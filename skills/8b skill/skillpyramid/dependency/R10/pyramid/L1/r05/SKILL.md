@@ -1,35 +1,35 @@
 ---
 name: dependency-r10-r05
 description: |
-  Produce mapped_rows for reporting-line detail using reusable group expansion
+  Generate mapped rows via indexing with account group expansion and publication
 ---
 
-### Provisional Skill: Mapping with Account Index and Expansion  
+### Provisional Skill: Mapped Rows Generation via Indexing with Reused Group Expansion
+
 **Purpose**  
-Produce `mapped_rows` for reporting-line detail by leveraging a reusable group expansion operation.  
+Generate mapped rows by first building an account index and reusing the atomic account group expansion and publication operation.
 
 **When to Use**  
-- When mapping requires account-level expansion and indexing.  
-- When `index_accounts` and `expand_account` are prerequisites for `map_lines`.  
+When the deliverable requires mapping source rows to reporting lines after establishing an account index, with account group expansion and final publication handled through a reusable atomic operation.
 
 **Inputs / Expected Context**  
-- `dictionary_attached` for account expansion.  
-- Pre-existing `period_expanded` and `store_expanded` from `starting_stock` may reduce required operations.  
+- A preloaded `base_worksheet` from `starting_stock`  
+- A `dictionary_attached` for account mapping  
+- `source_rows` available for processing  
 
 **Workflow**  
-1. Execute `index_accounts` to create `account_index`.  
-2. [reuse skill: expand-group | when: expand_account | provides: account expansion]  
-3. Apply `map_lines` to generate `mapped_rows`.  
-4. Publish once `mapped_rows` is available.  
+1. **Build Account Index**: Execute `index_accounts` to create the necessary linkage between source accounts and supplier records.  
+2. **Reuse Group Expansion**: Trigger `[reuse skill: expand-group-and-publish | when: account expansion needed | provides: account_expanded]` to expand the account group and finalize the worksheet.  
+3. **Map Lines**: Apply `map_lines` to assign reporting lines to each original posting using the expanded account structure.  
+4. **Publish**: Submit the worksheet for delivery once `mapped_rows` is complete.  
 
 **Verification**  
-- Confirm `account_expanded` (via `expand-group`) is in `available_outputs`.  
-- Ensure `mapped_rows` is produced and publication succeeds.  
+Confirm `account_expanded` is available after the reuse operation, and `mapped_rows` is present before final publication.  
 
 **Constraints / Guardrails**  
-- Irreversible: Applying `expand-group` after candidate voiding fails.  
-- Requires `account_expanded` to be the outermost remaining group.  
-- Excludes aggregated outputs (`store_totals`) and bypasses mapping prerequisites.  
+- **Single Expansion**: The reuse operation strictly handles account expansion and publication; no additional steps (e.g., period/store expansion) are supported here.  
+- **No Reusability**: This skill cannot be applied to workflows requiring intermediate outputs like `store_totals` or `period_expanded`.  
+- **Irreversible**: Publication ends the order; no further processing is allowed after this step.  
 
 **Output**  
-- `mapped_rows` for reporting-line detail, leveraging reusable `expand-group` for account expansion.
+The `mapped_rows` result and a finalized worksheet ready for submission.

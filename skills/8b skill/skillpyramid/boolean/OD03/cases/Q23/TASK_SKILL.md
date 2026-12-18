@@ -3,33 +3,41 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion based on the first true condition from a predefined ordered sequence of order attributes.
+Evaluate ordered conditions to determine the applicable promotion, using a default fallback if no conditions are met.
 
 ## Possible Strategies
-1. Check if the order is a first-time purchase (a) 
-2. Verify store-brand item inclusion (e) 
-3. Confirm weekend order placement (f) 
-4. Use "No promotion" as default if all conditions are false
+1. **Identify True Facts**: Check which of the six facts (a, b, c, d, e, f) are true based on the order details.
+2. **Evaluate Conditions in Order**: 
+   - **Condition 1**: (a OR b) → "Double points"
+   - **Condition 2**: (c OR d) → "CNY 20 off"
+   - **Condition 3**: (e OR f) → "Free shipping"
+3. **Apply Default**: If all conditions are false, use "No promotion".
 
 ## Retrieved Lessons
-- When a customer has no prior orders (a = true) and other conditions are false, the promotion is "Double points" (OD-od03-h05)
-- Condition order determines promotion selection (OD-od03-h20)
-- Weekend orders (f) may not always trigger specific promotions (OD-od03-h17)
-- Store-brand items (e) can influence promotions but are secondary to condition order (OD-od03-h13)
+- **Condition Structure**: Conditions use OR logic, with each fact used exactly once across the three conditions.
+- **Priority Order**: Conditions are evaluated sequentially; the first true condition determines the promotion.
+- **Default Fallback**: "No promotion" applies only if all conditions are explicitly false.
 
 ## Execution Checklist
-1. Check if prior_completed_orders = 0 (condition a)
-2. If a is true, select "Double points" as promotion
-3. If a is false, check if product_brands includes store-brand item (condition e)
-4. If e is true, consider "CNY 20 off" promotion
-5. If e is false, check if order_day is Saturday/Sunday (condition f)
-6. If f is true, consider "Free shipping" promotion
-7. If all conditions are false, select "No promotion" as default
+1. **Check Facts**:
+   - **a (First Order)**: `prior_completed_orders == 0` → **True**
+   - **b (Member)**: `membership_status == "Member"` → **True**
+   - **c (App Order)**: `order_channel == "App"` → **False** (Website)
+   - **d (Subtotal ≥200)**: `merchandise_subtotal_cny_before_discounts_excluding_shipping >= 200` → **False** (86 < 200)
+   - **e (Store-Brand Item)**: `product_brands == "Includes a store-brand item"` → **True**
+   - **f (Weekend)**: `order_day == "Saturday"` → **True**
+
+2. **Evaluate Conditions**:
+   - **Condition 1**: (a OR b) → **True** (a and b are true). Apply **"Double points"**.
+   - **Condition 2**: (c OR d) → **False** (c and d are false).
+   - **Condition 3**: (e OR f) → **True** (e and f are true). However, Condition 1 already triggered a promotion.
+
+3. **Select Promotion**:
+   - The first true condition (Condition 1) determines the promotion: **"Double points"**.
 
 ## Cautions
-- Always evaluate conditions in the specified order (a → e → f)
-- Verify condition-to-promotion mappings based on historical patterns
-- Avoid assuming other conditions unless explicitly confirmed by observations
-- The feedback semantics mean correct labels confirm selections while incorrect feedback only rules out submitted options
+- **Condition Priority**: Ensure conditions are evaluated in the specified order. Earlier conditions override later ones.
+- **Fact Usage**: Each fact is used exactly once across conditions. No reuse of facts in multiple conditions.
+- **Default Applicability**: "No promotion" is only valid if all conditions are explicitly false, which is not the case here.
 
 Current observations and environment feedback always override this skill.

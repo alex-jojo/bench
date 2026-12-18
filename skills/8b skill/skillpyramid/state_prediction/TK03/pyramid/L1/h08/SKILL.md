@@ -1,23 +1,39 @@
 ---
 name: state-prediction-tk03-h08
 description: |
-  Skill: Valve Effects Based on Tank Comparisons with Reuse
+  Skill: Valve Rule Inference from Trajectory H08 with delta vector reuse
 ---
 
-### Skill: Valve Effects Based on Tank Comparisons with Reuse
+### Skill: Valve Rule Inference from Trajectory H08
 
-#### **Supported Rules**
-[reuse skill: valve-comparison-adjustment | when: valve action is specified | provides: deterministic tank level adjustments based on comparisons]
+**Supported Rules**  
+- **V1 (A and B):**  
+  - **HIGH** (A > B): Trigger `[reuse skill: valve-delta-vector-application | when: V1-HIGH | provides: delta-vector-application]`  
+  - *Untested:* LOW (A < B) and EQUAL (A == B).  
 
-#### **Unresolved Cases**
-- **V3 (C > D):** No observed case to determine effect.
-- **V1 (A < B or A == B):** No observed case to determine effect.
-- **V2 (B < C or B == C):** No observed case to determine effect. Step 4's D change (3→4) implies an unaccounted adjustment, possibly due to a system error or misinterpretation.
+- **V2 (B and C):**  
+  - **HIGH** (B > C): Trigger `[reuse skill: valve-delta-vector-application | when: V2-HIGH | provides: delta-vector-application]`  
+  - *Untested:* LOW (B < C) and EQUAL (B == C).  
 
-#### **Observations**
-- The trajectory **H08** achieves the goal, confirming the rules apply correctly in observed cases.
-- **Untested possibilities** exist for all valves in non-observed comparison states (e.g., V2's effect when B < C). 
-- **Evidence rules out** certain assumptions (e.g., V3's effect when C > D) due to lack of data.
+- **V3 (C and D):**  
+  - **LOW** (C < D): Trigger `[reuse skill: valve-delta-vector-application | when: V3-LOW | provides: delta-vector-application]`  
+  - **EQUAL** (C == D): Trigger `[reuse skill: valve-delta-vector-application | when: V3-EQUAL | provides: delta-vector-application]`  
+  - *Untested:* HIGH (C > D).  
 
-#### **Caveats**
-- Step 4's D change (3→4) for V2 is inconsistent with the valve's assigned tanks (B and C), indicating potential data anomalies or misinterpretations. This does not invalidate the supported rules but highlights unresolved ambiguities.
+**Observations**  
+- The rules for **V3** (LOW and EQUAL) are validated by steps 1, 2, and 6.  
+- **V2** (HIGH) is confirmed by steps 4 and 7.  
+- **V1** (HIGH) is validated by steps 3 and 5.  
+- Other comparison cases (LOW/EQUAL for V1/V2, HIGH for V3) remain untested.  
+
+**Unresolved Cases**  
+- The impact of **LOW/EQUAL** for V1 and V2, and **HIGH** for V3, cannot be inferred from the provided trajectory. These scenarios may require additional data.  
+
+**Evidence Cited**  
+- Trajectory H08 steps 1–7 demonstrate the rules for V1 (HIGH), V2 (HIGH), and V3 (LOW/EQUAL).  
+- No steps test other comparison cases, leaving their behavior speculative.  
+
+**Note**  
+This skill applies only to the observed rules and cannot generalize to untested scenarios.  
+
+[reuse skill: valve-delta-vector-application | when: valve-comparison-case | provides: delta-vector-application]

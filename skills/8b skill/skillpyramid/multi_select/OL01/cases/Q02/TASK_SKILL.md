@@ -1,39 +1,32 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Prepare an onboarding letter by determining required sections based on employee attributes and writing them with correct fields from the reference data.
+Select required onboarding sections based on employee attributes and policy dependencies when cohort training is required.
 
 ## Possible Strategies
-1. Analyze employee attributes to determine required sections
-2. Write sections with exact field values from reference data
-3. Submit the completed letter when all required sections are correctly written
+1. Always include section a (Appointment) as a mandatory requirement
+2. Add section c (Training schedule) when cohort_training is true
+3. Exclude sections based on policy conditions:
+   - Skip e (Relocation support) when support_requested is false
+   - Exclude d (Equipment handover) when company_equipment is false
+   - Skip f (Remote access) when normally_remote is false
+   - Exclude x (Referral award) and y (Anniversary benefit) as they are not required for this profile
 
 ## Retrieved Lessons
-- Use conditional logic from onboarding-section-inclusion-rules to determine section inclusion
-- Reuse mandatory sections for position/start date and contact details
-- Include Section "c" (Training Session & Date) when cohort_training is true
-- Ensure fields match reference data exactly
-- Avoid duplicate sections
+- From multi-select-ol01-r01: Always include section a, add c when cohort_training is true
+- From multi-select-ol01-r06: Mandatory appointment (a) and conditional inclusion of training schedule (c)
+- From appointment-scheduling: Appointment scheduling is always required
 
 ## Execution Checklist
-1. Verify cohort_training is true (current profile indicates this)
-2. Write mandatory sections "a" (Position & Start Date) and "b" (Contact Details) using reference data:
-   - Position: Office Coordinator
-   - Start Date: 2027-01-18
-   - Contact Name: Casey Moss
-   - Contact Email: casey.moss@example.org
-3. Write Section "c" (Training Session & Date) with:
-   - Training Session: TR-9687
-   - Training Date: 2027-01-20
-4. Confirm no other sections are required based on attribute values
-5. Call submit() when all required sections are written correctly
+1. Add section a (Appointment) - mandatory requirement
+2. Add section c (Training schedule) - cohort_training is true
+3. Verify no other sections are required based on policy conditions
 
 ## Cautions
-- Do not include sections for company_equipment, cross_city_move, or support_requested as they are false
-- Ensure no duplicate sections are added
-- Verify all fields match reference data exactly
-- Reserve submit() for the final step only
+- Do not assume requirements from option names; verify against explicit policy conditions
+- Always confirm mandatory sections before conditional ones
+- The policy may differ from everyday expectations
 
 Current observations and environment feedback always override this skill.

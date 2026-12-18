@@ -1,26 +1,22 @@
 ---
 name: dependency-fp02-r15
 description: |
-  Skill: **Build Floor Slabs as a Required Final Step**
+  Provisional Skill: **Necessity of `build_floor_slabs` for Deliverable Completion**
 ---
 
-### Skill: **Build Floor Slabs as a Required Final Step**
+### Provisional Skill: **Necessity of `build_floor_slabs` for Deliverable Completion**
 
-**Supported Rules:**  
-1. **Necessity of `build_floor_slabs`:** If the target deliverable requires `floor_slabs` and the inventory lacks this output after completing `extrude_walls`, `resolve_door_positions`, and `cut_openings`, then `build_floor_slabs` must be executed before submission.  
-   - *Applicability:* Valid when `floor_slabs` is the required_output and is absent from `available_outputs` post-`cut_openings`.  
-   - *Evidence:* Trajectory R15 failed publication because `floor_slabs` was missing, despite having `wall_solids` and `walls_with_openings`.  
+#### **Established Observations**  
+The trajectory **R15** fails during publication because the required output `floor_slabs` is absent from the final inventory. The sequence of actions (extruding walls, resolving door positions, cutting openings) generates intermediate artifacts like `wall_solids`, `door_positions`, and `walls_with_openings`, but none of these tools or outputs directly produce `floor_slabs`. The `build_floor_slabs` tool, which explicitly creates `floor_slabs`, is never invoked in this trajectory.  
 
-2. **Order Dependency:** `build_floor_slabs` should precede `publish` to ensure the required output is in the inventory.  
-   - *Applicability:* When `publish` is called but `floor_slabs` is not yet generated.  
+#### **Ruled Out Possibility**  
+The evidence rules out the possibility that intermediate steps (e.g., `extrude_walls`, `cut_openings`) could indirectly satisfy the deliverable requirement for `floor_slabs`. The tool `build_floor_slabs` is the sole producer of `floor_slabs` in the available toolset, and its absence in the trajectory directly correlates with the publication rejection.  
 
-**Unresolved Cases:**  
-- **Alternative Outputs:** Could `floor_slabs` be derived indirectly (e.g., from `wall_solids` or `metric_mosaic`)? The evidence rules this out, as no tool in the trajectory produces `floor_slabs` except `build_floor_slabs`.  
-- **Conditional Requirements:** Might `floor_slabs` be optional in some scenarios? The task explicitly mandates delivering "floor slab for every enclosed room," implying it is always required.  
+#### **Untested Possibility**  
+An untested possibility is whether alternative workflows (e.g., combining `stitch_sheets` or `calibrate_mosaic` with untried tools) might generate `floor_slabs` through indirect means. However, the tools listed do not support such derivations, and the trajectory’s failure confirms that `build_floor_slabs` is explicitly required.  
 
-**Caveats:**  
-- A single failure (e.g., R15) does not establish an "always" rule, but it confirms `build_floor_slabs` is critical for this instance.  
-- If `floor_slabs` were already present in `starting_stock`, this rule would not apply.  
+#### **Applicability and Constraints**  
+This skill applies to instances where `floor_slabs` is a required output and the tool `build_floor_slabs` is available. It does **not** establish an "always" rule, as other instances might have different toolsets or workflows. Alternative explanations (e.g., missing starting_stock) are preserved but not tested in this case.  
 
-**Trajectory Reference:**  
-- **R15** demonstrates that omitting `build_floor_slabs` leads to publication rejection, validating the necessity of this step.
+#### **Citation**  
+Trajectory **R15** (FP02) demonstrates that omitting `build_floor_slabs` leads to publication rejection, confirming its necessity.

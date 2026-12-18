@@ -1,40 +1,44 @@
 ---
 name: mx-mx09-h09
 description: |
-  Evaluates email priority using the standardized condition-checking skill
+  Skill for H09 with integrated executive/service failure priority check
 ---
 
-# Email Priority Evaluation Skill
+# Skill for H09 (Revised)
 
 ## Purpose
-Determines email priority by delegating to the standardized condition-checking skill, ensuring consistent evaluation of six priority factors.
+Determine email priority using a shared executive/service failure trigger and original conditions.
 
 ## When to Use
-- When assessing email urgency based on organizational policy
-- When any of the six conditions (a-f) are present in the email
-- When other priority rules (e.g., executive override) are not applicable
+- Emails requiring priority assessment based on service failure, executive sender, or urgent requests
 
 ## Inputs / Expected Context
-- Email content with facts a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request)
-- Organizational priority policy (P0 > P1 > P2 > P3)
+- Email content analysis
+- Sender role identification
+- Workaround availability
+- Deadlines or urgency indicators
 
 ## Workflow
-1. **Delegate Evaluation**: Use [reuse skill: priority-assignment-conditions | when: priority evaluation | provides: structured condition checking]
-2. **Follow Standard Logic**: The referenced skill evaluates conditions in order: (a OR b OR c) → P0; (d OR e) → P1; f → P2; default P3
-3. **Special Case Handling**: If a service failure (a) occurs without a deadline (d), and the sender is an executive (e) with an explicit urgent request (f), the priority defaults to P3 only if the customer's business is unaffected (b is false) and no workaround (c) is available
+1. [reuse skill: check-executive-or-service-failure | when: e or a | provides: P0]
+   - If sender is executive (e) or service failure (a) is reported, assign **P0**
+2. If Condition 1 is false: Check if (a AND b) OR c
+   - If true, assign **P3** (service failure + no workaround)
+3. If Condition 1 is false and no P0 trigger: Check for deadline (d), executive (e), or urgent request (f)
+   - If any are true, assign **P2** or **P1** accordingly
+4. Default to **P3** if no conditions are met
 
 ## Verification
-- Confirm the reuse reference is correctly implemented
-- Validate that the referenced skill handles standard condition prioritization
-- Cross-check special case handling with historical feedback records
+- Confirm P0 assignment for executive senders or service failures
+- Validate P3 for service failures with no workaround
+- Ensure proper priority escalation for deadlines/urgency
 
 ## Constraints / Guardrails
-- **Delegation Requirement**: Must use the standardized skill for condition evaluation
-- **Non-Negotiable**: The referenced skill's logic takes precedence over local overrides
-- **Ordered Evaluation**: Conditions are strictly evaluated in sequence (1 > 2 > 3)
+- Maintains original Condition 1 priority over non-P0 factors
+- Preserves original P3 default when no conditions apply
+- Does not override explicit deadlines (d) or urgent requests (f) when both conditions are true
 
 ## Output
-- **P0** when a, b, or c is true
-- **P1** when d/e apply but a/b/c are false
-- **P2** when f is true but Conditions 1-2 are false
-- **P3** as default when no conditions are met
+- **P0** for executive senders or service failures
+- **P3** for service failures with no workaround
+- **P1/P2** for urgent requests/deadlines when applicable
+- **P3** as default when no conditions apply

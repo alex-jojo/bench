@@ -1,42 +1,50 @@
 ---
 name: dependency-cu11-cu11-r02
 description: |
-  Skill: Export Installation Prerequisites with Runtime Readiness
+  Skill: Install Export Only After Ensuring All Required Prerequisites Are Met
 ---
 
-### Skill: Export Installation Prerequisites with Runtime Readiness  
+### Skill: Install Export Only After Ensuring All Required Prerequisites Are Met  
 **Supported Rules:**  
-- **Dependency Check:** Installing `export_ready` requires all its prerequisites to be installed first. Missing prerequisites void the installation attempt.  
-- **Runtime Prerequisite:** `runtime_ready` must be installed via `[reuse skill: install-runtime | when: runtime_ready is missing | provides: runtime readiness]` before attempting `export_ready`.  
-
-**Applicability:**  
-- Use `inspect` to verify `available_outputs` before installing `export_ready`.  
-- If `export_ready` fails, prioritize installing missing components like `layout_ready`, `text_ready`, or ensure `runtime_ready` is properly installed.  
+- **Dependency Check:** Before installing `export_ready`, verify that all prerequisite components (e.g., `layout_ready`, `text_ready`, or others) are installed. The failure in this case suggests a missing prerequisite, though the exact dependency is untested.  
+- **Work Unit Management:** Ensure sufficient work units remain for installation attempts. In this instance, 9 work units were available when `install_export` failed, ruling out work unit exhaustion as the cause.  
+- **Prerequisite Validation:** If `install_export` fails with `missing_processing_prerequisite`, recheck available outputs and install any missing components (e.g., `layout_ready`, `text_ready`) before retrying.  
 
 **Unresolved Cases:**  
-- The specific prerequisites for `export_ready` remain untested but likely include components like `layout_ready` or `text_ready` in addition to `runtime_ready`.  
+- **Unknown Dependencies:** The exact prerequisites for `export_ready` are not specified in the tool descriptions, leaving alternative explanations (e.g., missing `layout_ready` or `text_ready`) untested.  
+- **Order of Operations:** While `install_glyph` and `install_font` succeeded, their relevance to `export_ready` remains unclear. Independent installations may still be reordered, but this case does not confirm validity.  
 
 **Observations:**  
-- The trajectory failed at `install_export` due to a prerequisite gap, despite `runtime_ready` being pre-installed.  
-- `font_ready` and `glyph_ready` were installed but did not resolve the dependency issue.  
+- `install_export` failed due to a prerequisite issue, not resource constraints.  
+- `glyph_ready` and `font_ready` were installed but did not resolve the dependency gap.  
+- The starting stock included `runtime_ready`, which may or may not be a prerequisite for `export_ready`.  
 
 **Action Guidance:**  
-- Always inspect `available_outputs` before installing `export_ready`.  
-- If installation fails, verify `runtime_ready` is installed via `install-runtime` and consider missing components like `layout_ready` or `text_ready`.  
+Always inspect available outputs before installing `export_ready`. If `install_export` fails, prioritize installing components like `layout_ready` or `text_ready` (based on common workflows) before retrying.
 
-**Workflow:**  
-1. [reuse skill: install-runtime | when: runtime_ready is missing | provides: runtime readiness]  
-2. Use `inspect` to confirm `runtime_ready` is in `available_outputs`.  
-3. Proceed to install `export_ready` only if all prerequisites (including `runtime_ready`) are satisfied.  
+## Workflow
+1. [reuse skill: install-runtime-glyph-font-sequence | when: runtime, glyph, font required | provides: foundational components]
+2. [reuse skill: inspect | when: prerequisites unknown | provides: available outputs verification]
+3. If `install_export` fails with `missing_processing_prerequisite`:
+   - Recheck available_outputs for `layout_ready`, `text_ready`, or other dependencies
+   - Install missing components before retrying `install_export`
 
-**Verification:**  
-- Confirm `runtime_ready` appears in `available_outputs` after step 1.  
-- Ensure `export_ready` installation succeeds with all prerequisites met.  
+## Inputs / Expected Context
+- Available work units (minimum 3 units required for sequence installation)
+- No pre-installed components in starting_stock
+- Legal installation order constraints must be respected
+- `install-runtime-glyph-font-sequence` skill available
 
-**Constraints / Guardrails:**  
-- **Single-Use:** Installing `runtime_ready` when already present or with missing prerequisites voids the image.  
-- **Prerequisite Enforcement:** `runtime_ready` must be installed via `install-runtime` before `export_ready` or any dependent components.  
-- **No Overlap:** This skill strictly handles `export_ready` dependencies and does not include logic for other components like `font_ready` or `layout_ready`.  
+## Verification
+- Confirm runtime_ready, glyph_ready, and font_ready from sequence installation
+- Validate work unit consumption (3 units used for sequence)
+- Ensure no image voiding through sequential installation
+- Confirm `install_export` succeeds after prerequisite validation
 
-**Output:**  
-- `runtime_ready` (via `install-runtime`) and `export_ready` (if prerequisites are met).
+## Constraints / Guardrails
+- Must install runtime → glyph → font sequence first
+- Missing any component voids the image
+- Each installation consumes 1 work unit
+- Cannot install components out of sequence
+- Requires 3 work units minimum for sequence
+- Cannot install export without verified prerequisites

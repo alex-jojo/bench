@@ -1,34 +1,37 @@
 ---
 name: dependency-w06-r19
 description: |
-  Provisional Skill: Form core only if needed, then activate joint and shape it for unit assembly.
+  Assemble product-vela using direct tool execution for prerequisites
 ---
 
-### Purpose
-Produce a product-vela-ready unit by forming the core when necessary, activating and shaping the joint, and assembling the unit.
+### Product-Vela Assembly with Direct Tool Execution
 
-### When to Use
-When starting_stock contains `treat_core` (optional), and `activate_joint` is required for joint shaping. Use `reuse-shape-joint` for the joint-shaping step.
+**Purpose**  
+Produce product-vela by executing tools directly when their prerequisites are satisfied in starting_stock, bypassing intermediate steps.
 
-### Inputs / Expected Context
-- `treat_core` (optional) in starting_stock to skip `form_core`.
-- `output:activate_joint` must be available for joint shaping.
+**When to Use**  
+- When starting_stock contains treated core and all required tool prerequisites.  
+- For assembling product-vela with direct execution of form_core, activate_joint, shape_joint, and assemble_unit.  
 
-### Workflow
-1. [reuse skill: reuse-shape-joint | when: `output:activate_joint` is available | provides: `output:shape_joint`]
-2. If `treat_core` is missing, run `form_core` to produce `output:form_core`.
-3. Run `assemble_unit` to produce `output:assemble_unit`.
-4. Run `tune_unit` to produce `output:tune_unit`.
-5. Run `package_unit` to produce `output:package_unit`.
-6. Submit via `deliver` when all product-vela acceptance outputs are available.
+**Inputs / Expected Context**  
+- Starting_stock includes treated core (from `treat_core`).  
+- All tools (`form_core`, `activate_joint`, `shape_joint`, `assemble_unit`) have prerequisites met in starting_stock.  
 
-### Verification
-Check `available_outputs` for `shape_joint`, `assemble_unit`, `tune_unit`, and `package_unit` before submission.
+**Workflow**  
+1. [reuse skill: direct-tool-execution | when: form_core prerequisites are met | provides: form_core output]  
+2. [reuse skill: direct-tool-execution | when: activate_joint prerequisites are met | provides: activate_joint output]  
+3. [reuse skill: direct-tool-execution | when: shape_joint prerequisites are met | provides: shape_joint output]  
+4. [reuse skill: direct-tool-execution | when: assemble_unit prerequisites are met | provides: assemble_unit output]  
+5. Submit assembled unit for delivery acceptance.  
 
-### Constraints / Guardrails
-- `form_core` is optional; skip if `treat_core` is in starting_stock.
-- `reuse-shape-joint` must succeed before `assemble_unit`.
-- All product-vela acceptance outputs must be present for `deliver`.
+**Verification**  
+- Confirm `available_outputs` includes `output:form_core`, `output:activate_joint`, `output:shape_joint`, and `output:assemble_unit`.  
+- Validate no prerequisites were missing in starting_stock.  
 
-### Output
-- `output:package_unit` ready for delivery via `deliver`.
+**Constraints / Guardrails**  
+- Only valid when all tool prerequisites are explicitly met in starting_stock.  
+- Single-use: Repeating steps after success scraps the workpiece.  
+- Cannot be applied to tools requiring intermediate steps (e.g., `calibrate_bench`, `tune_unit`).  
+
+**Output**  
+- Assembled unit ready for delivery acceptance.

@@ -1,36 +1,38 @@
 ---
-name: HT-ht08-h19
+name: ht08-h19-hechuan-hotel
 description: |
-  Selects hotel based on condition a with reuse of condition-a-hotel-selector for prioritization logic
+  Selects Hechuan Hotel when condition a is true via the standardized condition evaluation workflow
 ---
 
-# HT-ht08-h19 Hotel Selector
+# HT-ht08-h19 - Hechuan Hotel Rule
 
 ## Purpose
-Determines hotel selection when condition `a` (meeting before 09:00) is true by reusing the canonical condition-a-hotel-selector skill for prioritization logic.
+Selects Hechuan Hotel when condition a (meeting before 09:00 the day after check-in) is true, using the standardized condition evaluation workflow.
 
 ## When to Use
-- When condition `a` is strictly true (meeting starts before 09:00 on the day after check-in)
-- As part of the prioritized condition evaluation sequence `a → b → c`
+- When condition a is explicitly met
+- When evaluating hotel selection through the shared condition-checking process
 
 ## Inputs / Expected Context
-- Evaluation of conditions `a`, `b`, and `c` in sequence
-- Confirmation that `a` is the first true condition in the evaluation order
+- Trip itinerary with check-in date/time
+- Meeting schedule (condition a)
+- Output from the condition-evaluation-workflow
 
 ## Workflow
-1. Check if condition `a` is true (meeting before 09:00)
-2. [reuse skill: condition-a-hotel-selector | when: `a = true` | provides: hotel selection for condition `a`]
-3. If all conditions are false, use the default hotel (Hechuan)
+1. [reuse skill: condition-evaluation-workflow | when: conditions a, b, c are evaluated | provides: first true condition]
+2. If the evaluation result is condition **a**, select **Hechuan Hotel**
+3. If the evaluation result is not a, defer to other condition-specific rules
 
 ## Verification
-- Confirm the submitted label matches the hotel selected by condition-a-hotel-selector when `a = true`
-- Validate that `a` is evaluated before other conditions in the sequence
+- Confirm Hechuan Hotel is selected when condition a is true
+- Ensure condition-evaluation-workflow is called first
+- Validate no direct condition checks are performed in this skill
 
 ## Constraints / Guardrails
-- Cannot override condition `a` if it is explicitly the first true condition
-- Must respect the evaluation order (`a → b → c`) when determining the correct hotel
-- Default hotel (Hechuan) is only used when all conditions are false
-- Delegates hotel prioritization logic to condition-a-hotel-selector to maintain atomicity
+- Does not handle conditions b, c, or fallback logic
+- Assumes condition-evaluation-workflow handles all condition checks
+- Only applies to condition a mappings
 
 ## Output
-- Hotel selection based on the first true condition in the evaluation sequence
+- **Hechuan Hotel** when condition a is true
+- Delegates to other skills for non-a conditions

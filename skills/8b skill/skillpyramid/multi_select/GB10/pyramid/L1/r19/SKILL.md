@@ -1,39 +1,45 @@
 ---
 name: multi-select-gb10-r19
 description: |
-  Gift Box Packing Rules with Conditional Item Inclusion (revised)
+  Skill: Gift Box Packing Rules Based on Order Attributes with Reuse
 ---
 
-# Gift Box Packing Rules with Conditional Item Inclusion (R19)
+### Skill: Gift Box Packing Rules Based on Order Attributes with Reuse
 
-## Purpose
-Applies conditional item inclusion logic to pack a gift box based on order attributes, with focus on unresolved item rules.
+**Applicability Rules:**
+- **Item c (Birthday card):** Required **if** `birthday` is true.  
+  - *Evidence:* Trajectory R19's order had `birthday: true`, but the final box excluded `c`. The task failed, implying `c` was required but omitted.  
+  - *Unresolved:* Could `c` be excluded if `gift_wrap` is false? No direct evidence.  
 
-## When to Use
-- When packing a gift box with conditional requirements for items a, b, d, e, x.
-- When gift wrapping conditions (gift_wrap) and delivery type (courier) influence item inclusion.
+- **Item e (Decorative ribbon):** Required **if** `gift_wrap` is true.  
+  - *Evidence:* Trajectory R19's order had `gift_wrap: false`, and `e` was not included.  
+  - *Unresolved:* Could `e` be required for `courier` deliveries? No evidence.  
 
-## Inputs / Expected Context
-- `birthday` (boolean): Indicates if the order is for a birthday.
-- `gift_wrap` (boolean): Indicates if gift wrapping is requested.
-- `courier` (boolean): Indicates if delivery is via courier.
-- `first_order` (boolean): Indicates if the customer is placing their first order.
-- `member` (boolean): Indicates if the customer is a store member.
-- Shelf item IDs (a, b, c, d, e, f, x, y) and their inclusion conditions.
+- **Item f (Extra cushioning pad):** Required **if** `courier` is true.  
+  - *Evidence:* Trajectory R19's order had `courier: true`, and `f` was included (rewarded).  
+  - *Untested:* Could `f` be required for `first_order`? No evidence.  
 
-## Workflow
-1. [reuse skill: conditional-item-inclusion | when: `birthday`, `gift_wrap`, `courier`, `first_order`, and `member` are evaluated | provides: conditional item inclusion logic]
-2. Pack all items returned by the shared skill's output list.
-3. Use `seal()` only when the box contains exactly the required items (no extras).
+- **Item a (Tea) and b (Cookies):** Always required.  
+  - *Evidence:* Both were included in R19's box (rewarded), and no attribute conflicts.  
+  - *Unresolved:* Could they be conditional on `member` or `first_order`? Not tested.  
 
-## Verification
-- Confirm the box contains all required items (including conditionally required items from shared logic).
-- Ensure no unneeded items are included and all required items are present.
+- **Item y (Coaster):** Not required in this profile.  
+  - *Evidence:* Included in R19's box but rewarded 0, suggesting it was unneeded.  
+  - *Untested:* Could `y` be required for `gift_wrap` or other profiles? No evidence.  
 
-## Constraints / Guardrails
-- Only valid shelf items (a, b, c, d, e, f, x, y) can be packed.
-- Items cannot be removed once packed.
-- Sealing is only allowed when the box contains the correct items.
+**Packing & Sealing Procedure:**  
+1. [reuse skill: pack-a-b-f-for-gift-wrap | when: `gift_wrap` is true | provides: `a`, `b`, `f`]  
+2. If `courier` is true, pack `f` (Extra cushioning pad).  
+3. If `birthday` is true, pack `c` (Birthday card).  
+4. If `gift_wrap` is true, pack `e` (Decorative ribbon).  
+5. Avoid packing `y` (Coaster) unless explicitly required.  
+6. Seal only when the box contains exactly the required items.  
 
-## Output
-- A sealed box with exactly the items required by the order attributes, including conditionally required items from shared logic.
+**Unresolved Uncertainty:**  
+- Whether `a` and `b` are always required or conditional on other attributes.  
+- Whether `y` is required for `gift_wrap` or other profiles.  
+- Whether `c` is excluded when `gift_wrap` is false.  
+
+**Citations:**  
+- Trajectory R19: `birthday: true`, `gift_wrap: false`, `courier: true` → box included `a`, `b`, `f`, but excluded `c` (task failed).  
+- Reward for `y` was 0, indicating it was unneeded in this profile.

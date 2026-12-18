@@ -1,32 +1,51 @@
 ---
 name: state-prediction-q08-h09
 description: |
-  Skill: Color-Specific Rearrangement Rules for Key Presses with Reuse
+  Applies key-specific card rearrangement rules using position-based logic
 ---
 
-### Skill: Color-Specific Rearrangement Rules for Key Presses with Reuse
+# Key-Specific Card Rearrangement Rules
 
-**Supported Rules:**
-1. **K1 (G) - BOTH_LEFT (cards in positions 1–3):**  
-   [reuse skill: detect-position-case-and-move | when: K1 pressed with BOTH_LEFT | provides: position-case-specific movement]  
-   *Example:* In trajectory `H09`, pressing K1 on initial queue `["R41","G72","G75","B27","B23","R85"]` (G cards at positions 2 and 3) resulted in `["R41","G72","B27","B23","R85","G75"]` (G75 moved to position 6).
+## Purpose
+Execute color-based card transformations for keys K1, K2, and K3 using position-specific logic to modify the queue state.
 
-2. **K3 (B) - SPLIT (cards in both halves):**  
-   [reuse skill: detect-position-case-and-move | when: K3 pressed with SPLIT | provides: position-case-specific movement]  
-   *Example:* Pressing K3 on `["R41","G72","B27","B23","R85","G75"]` (B cards at positions 3 and 4) resulted in `["G75","R41","G72","B27","B23","R85"]` (B cards shifted to positions 4 and 5).
+## When to Use
+- When pressing a key (K1, K2, K3) associated with a specific color (G, R, B)
+- When the queue contains exactly two cards of the target color
+- When the color's cards are in positions 1-3 (left half), 4-6 (right half), or split between halves
 
-3. **K2 (R) - SPLIT (cards in both halves):**  
-   [reuse skill: detect-position-case-and-move | when: K2 pressed with SPLIT | provides: position-case-specific movement]  
-   *Example:* Pressing K2 on `["G75","R41","G72","B27","B23","R85"]` (R cards at positions 2 and 6) resulted in `["G75","G72","B27","B23","R85","R41"]` (R cards shifted to positions 5 and 6).
+## Inputs / Expected Context
+- Current queue state (6-card sequence)
+- Target color (G, R, or B) mapped to the pressed key
+- Key identifier (K1, K2, or K3) for color mapping
 
-4. **K2 (R) - BOTH_RIGHT (cards in positions 4–6):**  
-   [reuse skill: detect-position-case-and-move | when: K2 pressed with BOTH_RIGHT | provides: position-case-specific movement]  
-   *Example:* Pressing K2 on `["G75","G72","B27","B23","R85","R41"]` (R cards at positions 5 and 6) resulted in `["G75","G72","R85","B23","B27","R41"]` (R85 moved to position 3).
+## Workflow
+1. **Determine Color**: Map the key to its assigned color (K1→G, K2→R, K3→B).
+2. **Position Analysis**: [reuse skill: card-position-based-rearrangement | when: color-position-check | provides: card-position-analysis] to identify card positions and determine the case (BOTH_LEFT/BOTH_RIGHT/SPLIT).
+3. **Apply Key-Specific Transformation**:
+   - **For K1 (Green)**:
+     - **BOTH_LEFT**: Move the rightmost G card to position 6, left card remains.
+     - **BOTH_RIGHT**: Move the leftmost G card to position 1, right card remains.
+     - **SPLIT**: Move the left G card to position 1, right G card to position 6.
+   - **For K2 (Red)**:
+     - **BOTH_LEFT**: Move the rightmost R card to position 6, left card remains.
+     - **BOTH_RIGHT**: Swap the leftmost R card (position 5) with the card at position 3.
+     - **SPLIT**: Move the left R card to position 1, right R card to position 6.
+   - **For K3 (Blue)**:
+     - **BOTH_LEFT**: Move the rightmost B card to position 6, left card remains.
+     - **BOTH_RIGHT**: Move the leftmost B card to position 1, right card remains.
+     - **SPLIT**: Swap the left B card with position 2, and the right B card with position 4.
 
-**Unresolved Cases:**
-- **K3 (B) - BOTH_LEFT or BOTH_RIGHT:** No evidence provided.  
-- **K2 (R) - BOTH_LEFT:** No evidence provided.  
-- **K1 (G) - SPLIT:** No evidence provided.  
+## Verification
+- Confirm the target color's cards are in the correct positions before and after transformation.
+- Validate that transformations follow the defined key-specific rules for the determined case.
+- Ensure the queue length remains 6 cards.
 
-**Applicability:**  
-These rules apply to the observed cases in trajectory `H09`. Other scenarios may behave differently, as the evidence does not generalize beyond the given steps. Always verify effects in new contexts.
+## Constraints / Guardrails
+- Requires exactly two cards of the target color.
+- Cannot be used when the color's cards are in ambiguous positions (e.g., overlapping halves).
+- Key-specific rules override general position-based transformations.
+
+## Output
+- Modified queue state after applying key-specific transformations
+- [reuse skill: card-position-based-rearrangement | when: color-position-check | provides: card-position-analysis]

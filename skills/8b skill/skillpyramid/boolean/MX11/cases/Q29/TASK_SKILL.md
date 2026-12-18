@@ -1,32 +1,35 @@
-# Email Priority Evaluator
+# Email Priority Assessment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on organizational policies and email content facts.
+Assigns priority (P0, P1, P2, P3) based on email content using a structured decision framework that evaluates service failure, customer impact, deadlines, executive urgency, and workaround availability.
 
 ## Possible Strategies
-1. Check for service failure (a) and business impact (b) or no workaround (c) - prioritize P0 if true
-2. Check for deadline (d) with executive sender (e) or explicit urgent request (f) - prioritize P1 if true
-3. Check for executive sender (e) or urgent request (f) - prioritize P2 if true
-4. Default to P3 if none of the above conditions are met
+1. Check for service failure (a) and customer impact (b) first as they trigger highest priority (P0)
+2. Evaluate executive sender (e) or urgent request (f) for P2 priority
+3. Check for deadlines (d) or workaround availability (c) for P1/P0
+4. Default to P3 if no critical factors are present
 
 ## Retrieved Lessons
-- Prioritize conditions in strict order (P0 > P1 > P2 > P3)
-- Service failure (a) and business impact (b) are higher priority than deadline (d) or urgent request (f)
-- Workaround availability (c) overrides deadline/urgency when present
-- Executive sender (e) and urgent request (f) are secondary unless higher conditions fail
+- Service failure (a) and customer impact (b) always trigger P0
+- Executive sender (e) or urgent request (f) trigger P2 when a/b are false
+- Deadline (d) or workaround availability (c) influence P1/P0 decisions
+- Priority conditions must be evaluated in strict order: a → b → c → d → e → f
 
 ## Execution Checklist
-- Check if (service failure AND business impact) OR no workaround is true → P0
-- If false, check if (deadline AND executive sender) OR urgent request is true → P1
-- If false, check if executive sender OR urgent request is true → P2
-- If all false, default to P3
+- Check if email reports service failure (a): "internal processing service is running normally" → false
+- Check if customer business is affected (b): "customer has confirmed their work is proceeding normally" → false
+- Check if no workaround exists (c): "workaround is available" → false
+- Check for stated deadline (d): "no agreed delivery date" → false
+- Check if sender is executive (e): "Project Specialist" → false
+- Check for urgent request (f): "follow up on usual schedule" → false
+- Since all conditions are false, assign default priority P3
 
 ## Cautions
-- Assumes email content accurately reflects service status and business impact
-- May misclassify if email lacks clear indicators (e.g., ambiguous "follow usual schedule")
-- Deadline presence requires explicit mention in email body
-- Executive sender must have "executive" role in email metadata
+- Conditions must be evaluated in exact order: a → b → c → d → e → f
+- Default P3 only when all conditions are false
+- Sender role must be explicitly executive for condition e
+- No workaround (c) only triggers P0 when combined with deadline (d)
 
 Current observations and environment feedback always override this skill.

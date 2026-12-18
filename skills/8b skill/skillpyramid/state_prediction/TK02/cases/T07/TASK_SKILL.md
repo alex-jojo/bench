@@ -1,29 +1,30 @@
-# Valve-Driven Tank Adjustment for V3 with LOW Comparison
+# Valve Delta Prediction for V3 LOW Comparison
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the water levels in tanks A, B, C, and D after opening valve V3, given the initial levels and a comparison result of LOW between tanks C and D.
+Apply standardized delta vectors for V3 when its comparison case is LOW to compute new tank levels.
 
 ## Possible Strategies
-1. **Identify connected tanks**: Valve V3 connects tanks C and D.
-2. **Confirm comparison state**: The comparison between C and D is LOW (C < D).
-3. **Apply adjustment rules**: For V3, when comparison is LOW, the left tank (C) increases by 1, while the right tank (D) remains unchanged.
-4. **Clamp values**: Ensure all levels are non-negative (no clamping needed in this case).
+1. Confirm V3 is the active valve
+2. Verify C < D comparison (7 < 9)
+3. Apply delta vector [-1, 0, -1, 0] to all tanks
+4. Clamp values to ≥0
 
 ## Retrieved Lessons
-- **Valve-comparison-adjustment-pattern**: Adjustments are based on comparison outcomes. For LOW, the left tank increases.
-- **State-prediction-tk02-h19**: Opening V3 increases the left tank (C) by 1 regardless of comparison.
-- **State-prediction-tk02-h06**: For V3's LOW comparison, the left tank (C) increases by 1.
+- For V3 LOW (C < D), delta = [-1, 0, -1, 0] (from valve-low-delta-v1-v2-v3)
+- All four tanks receive full delta vector simultaneously
+- Non-connected tanks (A and B) still receive delta changes
 
 ## Execution Checklist
-- **Initial levels**: [9, 6, 7, 9]
-- **Valve action**: V3 (connected to C and D)
-- **Comparison**: LOW (C < D)
-- **Adjustment**: Increase C by 1, D remains unchanged
-- **Final levels**: [9, 6, 8, 9]
+- Confirm valve action is V3
+- Verify C < D comparison (7 < 9)
+- Apply delta vector [-1, 0, -1, 0] to all tanks
+- Clamp values to ≥0
 
 ## Cautions
-- Assumes fixed adjustment rules for V3 when comparison is LOW.
-- Requires exact verification of the comparison state (C < D) before applying adjustments.
-- No other valves are active, so only C and D are affected.
+- Delta vector is fixed for LOW comparison
+- All tanks receive delta changes even if not directly connected
+- No other valves are active
+
+Current observations and environment feedback always override this skill.

@@ -1,30 +1,30 @@
 ---
 name: dependency-r09-r15
 description: |
-  Resolve mapping failures by ensuring prerequisite group expansion before applying map_lines.
+  Ensure mapping requires source rows generated via group expansion
 ---
 
-### Skill: Ensure Group Expansion Before Mapping  
-**Rule**: Reuse the `expand-group` skill to expand the required group (store, period, or account) before applying `map_lines`. This ensures `source_rows` are available as a prerequisite, preventing candidate voids.  
+# Mapping Requires Source Rows
 
-**Applicability**: Valid when `map_lines` is called without confirmed `source_rows`. Requires `inspect` to verify the absence of expanded group outputs before applying `expand-group`.  
+## Purpose
+Guarantee that `map_lines` can execute by verifying `source_rows` availability through prior group expansion.
 
-**Unresolved Cases**:  
-- If the group expansion is not required, alternative workflows (e.g., `aggregate`) may suffice, but this rule applies only to group expansion tasks.  
-- A failed `expand-group` (e.g., due to missing prerequisites) would void the candidate, but this is handled by the tool's constraints.  
+## When to Use
+When the deliverable depends on `mapped_rows`, which requires `source_rows` to be present in the worksheet.
 
-**Cited Evidence**:  
-- Trajectory R15 failed due to missing `source_rows`, aligning with the need for group expansion as a prerequisite.  
-- `expand-group` successfully handles store/period/account expansions in R01–R03, validating its role in resolving this issue.  
+## Inputs / Expected Context
+The worksheet must contain the base supplier batch and any necessary prerequisites for group expansion. The group must be the outermost remaining group.
 
-**Workflow**:  
-1. Use `[reuse skill: expand-group | when: group expansion needed | provides: expanded group output]` to expand the required group.  
-2. Confirm expanded output via `inspect`.  
-3. Proceed with `map_lines` once prerequisites are met.  
+## Workflow
+1. [reuse skill: expand-group | when: group expansion required | provides: expanded group output]
+2. Apply `map_lines` to assign reporting lines to original postings, ensuring `source_rows` is available from prior expansion steps.
 
-**Constraints**:  
-- Only applicable to workflows requiring group expansion as a prerequisite for mapping.  
-- Cannot bypass missing prerequisites; voids the candidate if `expand-group` fails.  
+## Verification
+Check that `source_rows` is present in `available_outputs` after group expansion and before `map_lines` execution.
 
-**Output**:  
-- Resolved workflow with `source_rows` available for `map_lines`, avoiding candidate voids.
+## Constraints / Guardrails
+- Group expansion must precede `map_lines` to ensure `source_rows` availability.
+- This operation is single-use and voids the candidate if reapplied without proper prerequisites.
+
+## Output
+The mapped rows (`mapped_rows`) as required by the deliverable, contingent on successful source row generation.

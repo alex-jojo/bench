@@ -1,38 +1,35 @@
 ---
 name: multi-select-ol09-r06
 description: |
-  Section Inclusion Rules Based on Employee Attributes (reusing foundational sections)
+  Skill for selecting onboarding sections based on cross_city_move and normally_remote flags
 ---
 
-# Section Inclusion Rules Based on Employee Attributes
+# Multi-Select Onboarding Sections R06
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, reusing foundational sections a and b.
+Determines required onboarding sections when cross_city_move and normally_remote conditions are both true.
 
 ## When to Use
-- When generating an onboarding letter with conditional section inclusion.
-- Requires employee attributes like `cohort_training`, `cross_city_move`, and `normally_remote`.
+When cross_city_move is true and normally_remote is true, requiring specific onboarding sections.
 
 ## Inputs / Expected Context
-- Employee attributes: `cohort_training`, `cross_city_move`, `normally_remote`, `support_requested`.
-- Reference data for all sections, including sections a and b.
+- cross_city_move: boolean indicating if the employee is moving cities
+- normally_remote: boolean indicating if the employee usually works remotely
 
 ## Workflow
-1. [reuse skill: always-required-sections-a-b | when: foundational sections required | provides: Position & Start Date, Contact Name & Email]
-2. If `cohort_training` is true, write section "c" (Training Session & Date).
-3. If `cross_city_move` is true, write section "e" (Relocation Contact & Deadline).
-4. If `normally_remote` is true, write section "f" (Access Slot).
-5. If `support_requested` is true, write section "x" (Referral Code) only if no other conditional sections are present.
+[reuse skill: appointment-onboarding | when: onboarding initiated | provides: mandatory appointment]
+Add section "a" (Appointment) as the foundational step.  
+If cross_city_move is true and normally_remote is true:  
+- Add section "x" (Referral award)  
+- Add section "y" (Anniversary benefit)  
 
 ## Verification
-- Confirm sections a and b are included via reuse with correct data.
-- Validate conditional sections (c, e, f, x) are added only when their attributes are true.
-- Ensure no duplicates and all sections meet field value requirements.
+Confirm "a" is included, and "x" and "y" are added under the specified conditions.
 
 ## Constraints / Guardrails
-- Sections a and b must be included exactly once via reuse.
-- Conditional sections may not override each other; prioritize based on attribute truthiness.
-- Section "x" is only allowed when no other conditional sections are present.
+- "e" (Relocation support) is excluded when support_requested is false  
+- "d" (Equipment handover) is excluded when company_equipment is false  
+- "c" (Training schedule) and "f" (Remote access) remain untested  
 
 ## Output
-- A completed onboarding letter with mandatory sections a and b, plus conditional sections based on employee attributes.
+Onboarding sections "a", "x", and "y" added under cross_city_move and normally_remote conditions.

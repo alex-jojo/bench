@@ -1,35 +1,50 @@
 ---
 name: mx-mx09-h16
 description: |
-  Assigns priority P3 when customer business is blocked (b = true) but a workaround exists (c = false), with no deadline/urgent request.
+  Determine email priority using executive sender or service failure check from shared skill, then evaluate other conditions
 ---
 
-# MX-mx09-h16 Priority Assignment
+# Email Priority Determination with Executive/Service Failure Check
 
 ## Purpose
-Assigns priority P3 when a customer's business is blocked without a workaround, and no urgent request or deadline is present.
+Determine email priority by first checking for executive sender (e) or service failure (a) to trigger P0, then evaluating other conditions using a shared atomic skill.
 
 ## When to Use
-- When evaluating emails where b = true, c = false, d = false, e = false, f = false
-- As a fallback when general priority rules do not apply
+- When assessing email priority with potential executive involvement or service issues
+- When standard priority rules (b, c, d, f) may apply after initial checks
 
 ## Inputs / Expected Context
-- Email content with facts a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request)
-- Organizational priority policy (P0 > P1 > P2 > P3)
+- Sender role (e)
+- Email content indicating service failure (a)
+- Customer business impact (b)
+- Workaround availability (c)
+- Deadline information (d)
+- Urgent request indicators (f)
 
 ## Workflow
-1. [reuse skill: priority-assignment-conditions | when: email priority conditions are present | provides: structured evaluation of a-f]
-2. If b = true, c = false, d = false, e = false, f = false → Assign **P3**
-3. Otherwise, use output from priority-assignment-conditions
+1. [reuse skill: check-executive-or-service-failure | when: e or a | provides: P0 trigger]
+   - If executive sender (e) or service failure (a) is detected, assign **P0** immediately
+2. If no P0 trigger from step 1:
+   - Check if customer's business is affected (b). If true, proceed to step 3
+   - Check if no workaround is available (c). If true, proceed to step 4
+   - Check if deadline (d) or urgent request (f) is present. If true, proceed to step 5
+3. If business impact (b) is true but no deadline/urgent request: Assign **P2**
+4. If no workaround (c) is available but no deadline/urgent request: Assign **P2**
+5. If deadline (d) or urgent request (f) is present: Assign **P1**
+6. If none of the above: Assign **P3** as default
 
 ## Verification
-- Confirm b = true, c = false, d = false, e = false, f = false for P3
-- Validate that general priority rules apply when conditions differ
+- Confirm executive status (e) or service failure (a) in email content
+- Validate that P0 is assigned for executive/service failure cases
+- Ensure other conditions (b, c, d, f) are evaluated in correct order when P0 is not triggered
 
 ## Constraints / Guardrails
-- **Special Case**: Explicitly defaults to P3 for blocked customer with workaround
-- **Dependent Logic**: Requires priority-assignment-conditions for broader condition coverage
+- Executive/service failure check (e/a) takes precedence over all other conditions
+- Does not override explicit deadlines (d) or urgent requests (f) when both conditions are true
+- Maintains original priority logic for non-P0 cases
 
 ## Output
-- **P3** when b = true, c = false, d = false, e = false, f = false
-- Output from priority-assignment-conditions for other scenarios
+- **P0** if sender is executive (e) or service failure (a) is reported
+- **P1** if deadline (d) or urgent request (f) is present
+- **P2** if business impact (b) or no workaround (c) is true
+- **P3** as default when none of the above conditions apply

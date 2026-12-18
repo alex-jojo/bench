@@ -1,37 +1,46 @@
 ---
 name: state-prediction-tk05-h13
 description: |
-  Predicts tank level changes based on valve activation and tank comparisons using reusable adjustment logic.
+  Skill: Valve Delta Rules from Trajectory H13 with Reused Delta Logic
 ---
 
-# Valve Effects Based on Tank Comparisons
+### Skill: Valve Delta Rules from Trajectory H13
 
-## Purpose
-Predicts tank level changes when a valve opens by delegating comparison-based adjustments to a shared skill. This skill defines valve-specific rules for V1, V2, and V3 while reusing the core comparison adjustment logic.
+#### **Observed Rules**
+1. **Valve V1 (A-B):**  
+   - **Comparison: LOW (A < B)** → Delta: **[-1, 0, +1, 0]**  
+     *Example:* Initial [3,4,6,5] → After V1: [2,4,7,5].  
+     *Explanation:* A decreases by 1, C increases by 1 (others unchanged).
 
-## When to Use
-- When predicting tank level changes after activating a valve (V1, V2, or V3).
-- When the comparison between connected tanks (A-B, B-C, or C-D) determines the adjustment rules.
+2. **Valve V2 (B-C):**  
+   - **Comparison: LOW (B < C)** → Delta: **[+1, 0, +1, 0]**  
+     *Example:* Initial [2,4,7,5] → After V2: [3,4,8,5].  
+     *Explanation:* A and C increase by 1 (others unchanged).
 
-## Inputs / Expected Context
-- Current levels of all four tanks in [A, B, C, D] order.
-- The valve being activated (V1, V2, or V3).
-- The comparison result (HIGH, EQUAL, LOW) between the valve's connected tanks.
+3. **Valve V3 (C-D):**  
+   - **Comparison: HIGH (C > D)** → Delta: **[0, -1, 0, -1]**  
+     *Example:* Initial [4,4,9,5] → After V3: [4,3,9,4].  
+     *Explanation:* B and D decrease by 1 (others unchanged).
 
-## Workflow
-1. **Determine Comparison**: Compare the levels of the tanks connected by the activated valve (A-B for V1, B-C for V2, C-D for V3).
-2. **Trigger Adjustment**: Use the [reuse skill: tank-comparison-adjustment | when: valve activation and tank comparison | provides: level adjustments based on comparison result and valve rules] to apply the valve-specific changes.
-3. **Clamp to Zero**: Set any tank level below zero to zero after adjustments.
+#### **Unresolved Cases**
+- **Valve V1:**  
+  - No data for **EQUAL** (A = B) or **HIGH** (A > B).  
+  - Hypotheses: Could involve symmetric adjustments (e.g., +1 to A, -1 to B) or zero changes, but **evidence rules out** non-observed patterns.
 
-## Verification
-- Confirm that only the activated valve's rules are applied.
-- Ensure all tank changes occur simultaneously and are based on the comparison result.
-- Validate that levels are clamped to zero if negative.
+- **Valve V2:**  
+  - No data for **EQUAL** (B = C) or **HIGH** (B > C).  
+  - Hypotheses: Could involve negative deltas (e.g., -1 to B, -1 to C), but **evidence rules out** non-observed patterns.
 
-## Constraints / Guardrails
-- Only the specified valve's adjustment rules are applied.
-- Other valves remain inactive during this step.
-- No external factors affect the adjustment logic.
+- **Valve V3:**  
+  - No data for **EQUAL** (C = D) or **LOW** (C < D).  
+  - Hypotheses: Could involve positive deltas (e.g., +1 to C, +1 to D), but **evidence rules out** non-observed patterns.
 
-## Output
-- Updated levels of all tanks after the adjustment, with levels clamped to zero if necessary.
+#### **Key Observations**
+- **All deltas apply to all four tanks** (per problem instructions), even if non-connected tanks are unchanged.  
+- **No single step** in H13 reaches the goal [4,1,9,2], but the trajectory provides consistent delta rules for observed comparisons.  
+- **Untested scenarios** (e.g., EQUAL comparisons) remain ambiguous and cannot be generalized from this instance.  
+
+#### **Conclusion**
+The trajectory establishes specific delta rules for V1, V2, and V3 under observed comparison cases. Other scenarios require further experimentation.
+
+[reuse skill: valve-delta-rule-comparison-cases | when: valve action and comparison case | provides: standardized delta vectors for all four tanks]

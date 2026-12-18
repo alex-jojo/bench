@@ -1,39 +1,39 @@
 ---
 name: multi-select-gb11-r19
 description: |
-  Gift Box Packing Skill with Conditional Item Inclusion (Profile-Specific Rules)
+  Skill: Gift Packing Rules for Profile-14 with Conditional Item Inclusion
 ---
 
-# Gift Box Packing Skill with Conditional Item Inclusion
+# Gift Packing Rules for Profile-14 with Conditional Item Inclusion
 
 ## Purpose
-Pack a gift box with items conditionally required based on order attributes, incorporating shared logic for core conditions while applying profile-specific rules.
+Apply conditional item inclusion logic to pack items based on order attributes for Profile-14.
 
 ## When to Use
-- When packing a gift box with conditional item requirements
-- When order attributes like `gift_wrap`, `first_order`, or `courier` are known
+- When packing a gift box for a customer with `first_order`: true, `gift_wrap`: true, `birthday`: false, `member`: true, `courier`: false
+- When items b, e, a, and d need conditional inclusion based on `first_order` and `gift_wrap`
 
 ## Inputs / Expected Context
-- Order attributes: `gift_wrap`, `first_order`, `courier`
-- Shelf item IDs: a (Tea), b (Cookies), d (Tasting sample), e (Decorative ribbon), x (Brand sticker)
+- Order attributes: `first_order`, `gift_wrap`, `birthday`, `member`, `courier`
+- Shelf item IDs: b (Cookies), e (Decorative ribbon), a (Tea), d (Tasting sample)
 
 ## Workflow
-1. [reuse skill: conditional-item-inclusion | when: gift_wrap=true or first_order=true | provides: conditional item inclusion]
-2. If `gift_wrap` is true:
-   - Pack `a` (Tea) explicitly (shared skill does not include this rule)
-3. If `first_order` is true:
-   - Pack `d` (Tasting sample) explicitly (shared skill includes this but requires confirmation)
-4. Avoid packing `y` (Coaster) unless explicitly required by other attributes
+1. [reuse skill: conditional-item-inclusion | when: first_order is true | provides: pack item b]
+2. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack item e]
+3. [reuse skill: conditional-item-inclusion | when: first_order is true | provides: pack item a]
+4. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack item d]
+5. Confirm the box contains exactly items b, e, a, and d. Do not include item y (Coaster) under these conditions.
+6. Seal only after verifying the correct composition.
 
 ## Verification
-- Confirm `a` (Tea) is included when `gift_wrap` is true
-- Ensure `d` (Tasting sample) is included when `first_order` is true
-- Verify no unneeded items like `y` (Coaster) are packed
+- Confirm items b, e, a, and d are packed exactly once when their respective attributes are true.
+- Ensure no extraneous items (like y) are included in the final box.
 
 ## Constraints / Guardrails
-- Assumes `conditional-item-inclusion` handles base conditions
-- Explicitly overrides shared skill's exclusion of `a` (Tea) under `gift_wrap`
-- Maintains exclusion of `y` (Coaster) per profile rules
+- Only applies to the observed profile (`birthday`: false, `member`: true, `first_order`: true, `gift_wrap`: true, `courier`: false).
+- Does not handle items x (Brand sticker), f (Extra cushioning pad), or c (Birthday card) under current conditions.
+- Must be used with the `conditional-item-inclusion` skill for attribute-based inclusion logic.
 
 ## Output
-- A box containing items required by `gift_wrap`, `first_order`, and profile-specific rules
+- A gift box containing exactly one unit of items b, e, a, and d when their conditions are met.
+- No inclusion of item y (Coaster) under the observed profile's conditions.

@@ -1,22 +1,26 @@
 ---
 name: dependency-cu02-cu02-r01
 description: |
-  Skill: Sequential Component Installation for Export Readiness
+  Provisional Skill: Sequential Component Installation for Export Readiness
 ---
 
-### Skill: Sequential Component Installation for Export Readiness  
+### Provisional Skill: Sequential Component Installation for Export Readiness  
 **Supported Rules:**  
-- **Prerequisite Installation:** To achieve `export_ready`, all components listed in the trajectory (`runtime`, `glyph`, `font`, `text`, `layout`, `pdf`, `export`) must be installed sequentially. This aligns with the observed steps where each installation added a new output, incrementally building toward the final goal.  
-- **Independent Reordering:** While the trajectory follows a specific order, the common instructions allow reordering independent installations. However, this instance adheres to a linear sequence, suggesting that dependencies (explicit or implicit) may exist between components.  
-- **Submission Condition:** All required outputs (`export_ready`) must be present before submission. The trajectory confirms this by installing all components prior to calling `submit_installation`.  
+1. **Dependency Order:** Install components in the sequence: `runtime`, `glyph`, `font`, `text`, `layout`, `pdf`, then `export`. This order ensures prerequisites are met for subsequent installations.  
+2. **Prerequisite Validation:** Each installation step must check if the component is missing and not already ready (e.g., `runtime_ready` is added before `glyph_ready`).  
+3. **Final Submission:** Once `export_ready` is installed, submit the image only if all required outputs (e.g., `font_ready`, `layout_ready`, etc.) are present.  
+
+**Observations Establish:**  
+- The trajectory successfully installs all components without irreversible failures, confirming the sequence is valid for this case.  
+- The `export_ready` component is installed last, aligning with the target output, and submission succeeds when all dependencies are fulfilled.  
+
+**Untested Possibilities:**  
+- Alternative installation orders (e.g., installing `export` before `pdf`) may or may not work. This case does not rule out such possibilities.  
+- The necessity of installing all components (e.g., `runtime`, `font`, `text`) before `export` is implied by the success of this path but not universally proven.  
 
 **Unresolved Cases:**  
-- **Dependency Verification:** The evidence does not explicitly confirm whether components like `runtime` or `pdf` are direct prerequisites for `export_ready`. The observed success may stem from a chain of dependencies or coincidental order.  
-- **Alternative Orders:** While the trajectory’s sequence works, other valid orders (e.g., installing `pdf` before `layout`) could also succeed, as the problem allows reordering independent installations.  
+- Whether missing components (e.g., skipping `layout`) would invalidate the workflow.  
+- Whether the sequence could be reordered while maintaining dependencies (e.g., `layout` before `pdf`).  
 
-**Observations:**  
-- The trajectory’s steps incrementally added outputs (`runtime_ready`, `glyph_ready`, etc.), with no irreversible failures, confirming the validity of the sequence.  
-- The final submission was accepted, validating that all components were installed correctly.  
-
-**Untested Possibility:**  
-A different installation order (e.g., `install_pdf` first) might still succeed, but this case does not rule out or confirm such alternatives. The evidence supports the given sequence but does not exclude others.
+**Applicability:**  
+This skill applies to work orders requiring `export_ready` as the final output, assuming component dependencies are linear and prerequisites must be installed in the observed order.

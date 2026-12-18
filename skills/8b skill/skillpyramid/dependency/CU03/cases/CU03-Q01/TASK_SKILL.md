@@ -1,32 +1,57 @@
-# Install Export and Preview Components
+# Export and Preview Installation Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install Export and Preview components to meet the target output requirements using existing foundational components from starting_stock.
+Install Export (export_ready) and Preview (preview_ready) components with prerequisite validation, using shared installation patterns from retrieved skills.
 
 ## Possible Strategies
-1. Verify foundational components (font_ready, glyph_ready, runtime_ready, text_ready) are available
-2. Install Export component to produce export_ready
-3. Install Preview component to produce preview_ready
-4. Submit installation when both required outputs are available
+1. Inspect initial state to confirm available outputs and resources
+2. Install required components in dependency-aware sequence
+3. Validate prerequisites before installation
+4. Submit when both target outputs are ready
 
 ## Retrieved Lessons
-- Use `inspect` to confirm foundational components are present before installation
-- Preview installation requires runtime/glyph foundation (already satisfied)
-- Avoid redundant installations of already available components
-- Work units must be available for installation attempts
+- Use shared prerequisite validation from component-installation-prerequisite-validation
+- Install dependencies in sequence when required (e.g., raster_ready, screen_ready for preview)
+- Avoid redundant installations beyond required outputs
+- Monitor work units and call limits
 
 ## Execution Checklist
-1. **Inspect Available Outputs**: Use `inspect` to confirm font_ready, glyph_ready, runtime_ready, and text_ready are in available_outputs
-2. **Install Export**: Execute `install_export` to produce export_ready (consumes 1 work unit)
-3. **Install Preview**: Execute `install_preview` to produce preview_ready (consumes 1 work unit)
-4. **Submit Installation**: Use `submit_installation` when both export_ready and preview_ready are in available_outputs
+1. **Inspect Initial State**: 
+   - Confirm available_outputs contains font_ready, glyph_ready, runtime_ready, text_ready
+   - Verify work_units (11) and remaining_calls (13)
+
+2. **Install Raster (if missing)**:
+   - Check if raster_ready is in available_outputs
+   - If missing: install_raster (costs 1 work unit, 1 call)
+   - Confirm raster_ready in available_outputs
+
+3. **Install Screen (if missing)**:
+   - Check if screen_ready is in available_outputs
+   - If missing: install_screen (costs 1 work unit, 1 call)
+   - Confirm screen_ready in available_outputs
+
+4. **Install Export**:
+   - Check if export_ready is in available_outputs
+   - If missing: install_export (costs 1 work unit, 1 call)
+   - Confirm export_ready in available_outputs
+
+5. **Install Preview**:
+   - Check if preview_ready is in available_outputs
+   - If missing: install_preview (costs 1 work unit, 1 call)
+   - Confirm preview_ready in available_outputs
+
+6. **Submit Installation**:
+   - Verify both export_ready and preview_ready are in available_outputs
+   - Use submit_installation (costs 0 work units, 1 call)
 
 ## Cautions
-- Do not install components that are already ready to avoid voiding the image
-- Verify work_units are available before installation (minimum 2 units required)
-- Confirm no missing prerequisites for Preview installation (runtime/glyph foundation already satisfied)
-- Submission ends the work order, so ensure both required outputs are ready before final step
+- Missing prerequisites (raster_ready, screen_ready) will void the image
+- Resource limits: 11 work units available for 4 installations (11-4=7 remaining)
+- Remaining calls: 13 total, 4 used for installations + 1 for submission = 5 used (8 remaining)
+- Do not install unnecessary components (e.g., layout, pdf, print)
+- Always inspect available_outputs before installation
+- Submission ends the work order
 
 Current observations and environment feedback always override this skill.

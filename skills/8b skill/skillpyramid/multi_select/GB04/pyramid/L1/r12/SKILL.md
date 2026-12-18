@@ -1,30 +1,41 @@
 ---
 name: multi-select-gb04-r12
 description: |
-  Gift Packing Skill for Profile-16 with conditional item inclusion
+  Skill: Gift Box Packing Policy with gift-wrap base requirements
 ---
 
-# Gift Packing Skill for Profile-16
+### Skill: Gift Box Packing Policy with gift-wrap base requirements
 
-## Applicability Rules
-- **b (Cookies):** Always required. No conditions specified.
-- **c (Birthday card):** Required **only if** `birthday` is true. **Tested:** Excluded when `birthday` is false (R12).
-- **d (Tasting sample):** Required if `gift_wrap` is true. **Tested:** Included when `gift_wrap` is false (R12), indicating possible error.
-- **e (Decorative ribbon):** Required if `gift_wrap` is true. **Tested:** Included when `gift_wrap` is false (R12), indicating possible error.
-- **f (Extra cushioning pad):** Required if `courier` is true. **Unresolved:** Not tested in this trajectory.
-- **y (Coaster):** Required if `courier` is true. **Tested:** Included when `courier` is true (R12), but task failed, suggesting possible over-inclusion.
+**Applicability Rules:**
+- **Item c (Birthday card):** Required **only if** `birthday` is true.  
+  - *Evidence:* In R12, `birthday` is false, yet the box included `c` (reward 0). This suggests `c` is **not required** here, aligning with the rule.  
+  - *Unresolved:* If `birthday` were true, `c` would be required. No conflicting evidence here.  
 
-## Packing & Sealing Procedure
-1. **Always pack:** `b` (Cookies).
-2. **Conditionally pack:**  
-   [reuse skill: conditional-item-inclusion-based-on-attributes | when: order attributes are known | provides: conditional item inclusion logic]
-3. **Avoid packing:** `d`, `e`, `c` when their conditions are false (as in R12).
-4. **Seal only when** the box contains exactly the required items and no extras.
+- **Item y (Coaster):** Required **only if** `gift_wrap` is true.  
+  - *Evidence:* In R12, `gift_wrap` is false, yet `y` was packed (reward 0). This confirms `y` is **not required** here.  
+  - *Unresolved:* If `gift_wrap` were true, `y` would be required.  
 
-## Unresolved Uncertainty
-- **Items f, x:** Conditions not tested in this trajectory. May depend on unobserved attributes.
-- **Items d, e:** Conflicting evidence: included in R12 (task failed) but not explicitly ruled out by policy.
-- **Item y:** Included when `courier` is true, but task failure suggests possible over-inclusion.
+- **Items d (Tasting sample), f (Extra cushioning pad), x (Brand sticker):** Not required in this profile.  
+  - *Evidence:* `d` was packed (reward 0), `f` and `x` were not packed. This implies they are **not required** here.  
 
-## Cited Evidence
-- **R12:** Failed task with box containing `b, d, e, y, a, c` despite `birthday=false`, `gift_wrap=false`, and `courier=true`. This rules out `c` and `e` when their conditions are false.
+**Procedure:**  
+1. **Base Requirement (gift_wrap = true):**  
+   [reuse skill: gift-wrap-base-items | when: gift_wrap is true | provides: core gift wrap items a, b, e]  
+   - This handles the mandatory items for gift wrapping.  
+
+2. **Conditional Additions:**  
+   - Pack **c** only if `birthday` is true.  
+   - Pack **y** only if `gift_wrap` is true (already covered by base skill).  
+
+3. **Avoid packing:**  
+   - **d**, **f**, **x** in this profile.  
+
+4. **Sealing:**  
+   - Seal the box only after confirming all required items are included (no extras, no omissions).  
+
+**Unresolved Uncertainty:**  
+- Whether **a** and **b** are always required (no evidence confirms or denies this).  
+- Why **d** was packed in R12 (could be an untested possibility or a mistake).  
+
+**Cited Evidence:**  
+- R12: `birthday`=false, `gift_wrap`=false, `c`, `e`, `y` included (incorrect), `d` included (reward 0).

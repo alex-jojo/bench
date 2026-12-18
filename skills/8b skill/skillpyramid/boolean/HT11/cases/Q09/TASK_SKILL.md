@@ -1,33 +1,30 @@
-# Hotel Selection with Condition Evaluation
+# Hotel Selection by Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel based on the first true condition from the prioritized evaluation sequence (a → b → c → d → e → f). If no conditions are met, select the default hotel.
+Selects the appropriate hotel by evaluating conditions in a strict order (a → b → c) and applying the first true condition or default.
 
 ## Possible Strategies
-1. **Check Condition a**: If the first meeting starts strictly before 09:00 on the day after check-in (e.g., 08:59), prioritize this condition.
-2. **Check Condition b**: If the lead guest arrives via train (conventional or high-speed), prioritize this condition.
-3. **Check Condition c**: If the booking covers at least three consecutive nights, prioritize this condition.
-4. **Default**: If all conditions are false, select the default hotel (Qinglan Hotel).
+1. Check if the meeting starts before 09:00 (condition a). If true, select Songting Hotel.
+2. If condition a is false, check if the lead guest arrives via train (condition b). If true, select Hechuan Hotel.
+3. If conditions a and b are false, check if the booking covers three consecutive nights (condition c). If true, select Qinglan Hotel.
+4. If all conditions are false, use the default selection.
 
 ## Retrieved Lessons
-- **Train Arrival (Condition b)**: When the lead guest arrives by train, **Hechuan Hotel** is selected (from `train-arrival-hotel-selection`, `ht-ht11-h06`).
-- **Meeting Time (Condition a)**: If the first meeting is before 09:00, delegate to condition-evaluation-logic (from `hotel-selection-for-condition-a`).
-- **Three-Night Stay (Condition c)**: If the booking includes three consecutive nights, **Hechuan Hotel** is selected (from `ht-ht11-h10`, `ht11-h01-hechuan-hotel`).
+- **HT-ht11-h05**: When condition `a` (meeting before 09:00) is true, Songting Hotel is the default selection.
+- **HT-ht11-h20**: If condition `b` (train arrival) is true and no higher-priority conditions apply, Hechuan Hotel is selected.
+- **HT-ht11-h02**: If conditions `a`, `b`, and `c` are false but condition `d` (arrival after 22:00) is true, Qinglan Hotel is selected.
 
 ## Execution Checklist
-1. **Verify Condition a**: Confirm the first meeting starts strictly before 09:00 (e.g., 08:59).  
-   - If true: Use the hotel mapped to condition a (unknown from context; default to condition-evaluation-logic).
-2. **Verify Condition b**: Confirm the lead guest arrives via train (conventional passenger train).  
-   - If true: Select **Hechuan Hotel** (from `train-arrival-hotel-selection`, `ht-ht11-h06`).
-3. **Verify Condition c**: Confirm the booking covers at least three consecutive nights.  
-   - If true: Select **Hechuan Hotel** (from `ht-ht11-h10`, `ht11-h01-hechuan-hotel`).
-4. **Default**: If all conditions are false, select **Qinglan Hotel**.
+- **Check condition a**: The first meeting starts at 08:59, which is strictly before 09:00. This makes condition `a` true.
+- **Apply condition a rule**: Since `a` is true, select **Songting Hotel** as the default.
+- **Verify no higher-priority conditions**: Ensure conditions `b` and `c` are not true before `a`. While the lead guest arrives by train (b = true) and the stay is 3 nights (c = true), condition `a` takes precedence in the evaluation order.
+- **Final selection**: Confirm **Songting Hotel** is chosen based on the first true condition (`a`).
 
 ## Cautions
-- **Condition Priority**: Conditions are evaluated in strict order (a > b > c > d > e > f). Ensure no higher-priority condition is overlooked.
-- **Ambiguity in Condition a**: If condition a is true but no hotel is explicitly mapped, rely on condition-evaluation-logic (default to Hechuan if train arrival is also true).
-- **Train Arrival Conflicts**: If both condition a and b are true, condition a takes precedence, but the hotel selection for a is unclear. Prioritize train arrival (b) if condition a’s mapping is ambiguous.
+- **Condition priority**: Always follow the strict evaluation order (a → b → c). Even if `b` and `c` are true, `a` overrides them.
+- **Arrival time cutoff**: The arrival at 21:59 falls before the 22:00 cutoff for condition `d`, so it does not apply.
+- **Lead guest's prior visit**: The lead guest has visited before (e = false), but this does not affect the evaluation of conditions `a`, `b`, or `c`.
 
 Current observations and environment feedback always override this skill.

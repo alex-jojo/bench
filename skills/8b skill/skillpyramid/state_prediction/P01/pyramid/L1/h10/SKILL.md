@@ -1,42 +1,49 @@
 ---
 name: state-prediction-p01-h10
 description: |
-  Skill Output with Reused Cell Toggle Operation
+  Skill: Board Transition Rules for Glyphs g1, g2, and g3 with base toggle operation
 ---
 
-### Skill Output
+# Skill: Board Transition Rules for Glyphs g1, g2, and g3
 
-# Transition Rules for Glyphs g1, g2, and g3
+## Purpose
+Defines transition rules for glyphs g1, g2, and g3, using a base toggle operation for g1/g2 and extended logic for g3.
 
-## Glyph g1 (g1) Transition Rule
-- **Rule**: Clicking a g1 cell (glyph g1) toggles its own cell and the two adjacent cells (up/down/left/right) if the clicked cell is 0, and toggles the cell's state. 
+## When to Use
+- When applying transition rules to a 3x3 board with glyphs g1, g2, and g3
+- After initializing the board state and identifying the clicked cell
 
-## Glyph g2 (g2) Transition Rule
-- **Rule**: Clicking a g2 cell (glyph g2) toggles its own cell and the two adjacent cells (up/down/left/right) if the clicked cell is 1, and toggles the cell's state. 
+## Inputs / Expected Context
+- The clicked cell's current value (0 or 1)
+- The cell's glyph type (g1, g2, or g3)
+- The original board state for simultaneous updates
 
-## Glyph g3 (g3) Transition Rule
-- **Rule**: Clicking a g3 cell (glyph g3) toggles its own cell and the two adjacent cells (up/down/left/right) if the clicked cell is 0, and toggles the cell's state. 
+## Workflow
+1. **Base Toggle Operation**  
+   [reuse skill: toggle-clicked-cell | when: g1/g2 clicked | provides: 0↔1 flip]  
+   - Apply the base toggle to g1/g2 cells using the referenced skill
 
-## Application Procedure
+2. **Glyph-Specific Rules**  
+   - **g3**: Toggle clicked cell and left neighbor if clicked cell was 1  
+     - Example: Clicking **B** (g3, 1) → B becomes 0 and **A** (left) becomes 0  
+     - Note: Conflicting evidence exists for edge cases (e.g., **D** click)  
 
-1. **Identify the Glyph**: Determine the glyph (g1, g2, or g3) of the clicked cell.
-2. **Check State**: Check whether the clicked cell is 0 or 1 before the click.
-3. **Apply Rule**:
-   - **For g1**: 
-     - [reuse skill: cell-toggle-rule | when: clicked cell is g1 | provides: toggle cell value]
-     - If the clicked cell is 0, toggle the two adjacent cells (up/down/left/right).
-     - If the clicked cell is 1, toggle the two adjacent cells (up/down/left/right).
-   - **For g2**: 
-     - [reuse skill: cell-toggle-rule | when: clicked cell is g2 | provides: toggle cell value]
-     - If the clicked cell is 1, toggle the two adjacent cells (up/down/left/right).
-     - If the clicked cell is 0, toggle the two adjacent cells (up/down/left/right).
-   - **For g3**: 
-     - [reuse skill: cell-toggle-rule | when: clicked cell is g3 | provides: toggle cell value]
-     - If the clicked cell is 0, toggle the two adjacent cells (up/down/left/right).
-     - If the clicked cell is 1, toggle the two adjacent cells (up/down/left/right).
-4. **Boundary Handling**: If the clicked cell is at the edge of the board, only toggle the cells that exist (e.g., no cell to the left of the leftmost cell).
+3. **Simultaneous Update**  
+   - Apply all changes using the original board state  
+   - Preserve boundary constraints and avoid chained effects  
 
-## Unresolved Cases
+## Verification
+- Confirm base toggle works for g1/g2 via [reuse skill: toggle-clicked-cell]  
+- Validate g3 behavior matches documented examples (e.g., **B** click)  
+- Ensure no unintended neighbor interactions beyond specified rules  
 
-- The exact behavior of the glyphs when the clicked cell is at the edge of the board is not fully clarified in the provided data.
-- The interaction between different glyphs and their transition rules is not explicitly detailed, but the rules are assumed to be consistent across all instances of the same glyph.
+## Constraints / Guardrails
+- **No neighbor interactions**: Base toggle only affects clicked cell  
+- **Boundary handling**: Left neighbor for g3 is clipped at column 1  
+- **Glyph specificity**: g3's extended logic must be applied after base toggle  
+
+## Output
+- Updated board state with:  
+  - Flipped g1/g2 cells via [reuse skill: toggle-clicked-cell]  
+  - g3-specific changes (self + left neighbor toggle on 1-click)  
+  - All other cells unchanged

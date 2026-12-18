@@ -1,32 +1,38 @@
 ---
-name: multi-select-mr10-r10
+name: device-requirements-large-meeting-remote-breakout
 description: |
-  Configures devices for training sessions with specific presentation and remote attendance requirements
+  Configures devices for large meetings with remote attendees and breakout groups, relying on foundational room setup
 ---
 
-### Skill:  
-**Rule:** When `training` is true, `presentation` is true, `remote_attendees` is true, and `breakout_groups` is true, set devices **a**, **b**, **c**, **d**, and **x** to **on**. All other devices should be off.  
+# Device Requirements for Large Meetings with Remote Attendees and Breakout Groups
 
-**Applicability:**  
-- This rule applies to the booking in **R10** (training: true, presentation: true, remote_attendees: true).  
-- The initial state had **x** on, but it was turned off during the steps, leading to task failure. The final on-list (**a**, **b**, **c**, **d**) omitted **x**, which may have been required.  
+## Purpose
+Enables video conferencing and collaborative tools for large meetings with remote participants and breakout groups, building on foundational room setup.
 
-**Workflow:**  
-1. [reuse skill: activate-a-b-deactivate-y | when: training and breakout_groups are true | provides: a and b on, y off]  
-2. Turn on device **c** if it is off  
-3. Turn on device **d** if it is off  
-4. Turn on device **x** if it is off  
-5. Turn off all other devices  
+## When to Use
+- When organizing large meetings with remote attendees and breakout groups
+- After completing the main-lighting-and-door-sign setup as a prerequisite
 
-**Verification:**  
-- Confirm `a`, `b`, `c`, `d`, and `x` are on  
-- Confirm all other devices are off  
+## Inputs / Expected Context
+- Room booking request specifying `large_meeting` and `remote_attendees` as true
+- `breakout_groups` attribute indicating need for collaborative tools
 
-**Constraints / Guardrails:**  
-- Only applies when `training`, `presentation`, `remote_attendees`, and `breakout_groups` are all true  
-- Preserves existing rules for other attribute combinations  
-- Does not modify devices outside the specified set  
+## Workflow
+1. [reuse skill: main-lighting-and-door-sign | when: preparing room | provides: basic lighting and occupancy sign]
+2. Enable video conferencing terminal (d) to support remote attendees  
+3. Enable shared whiteboard link (f) to facilitate breakout groups  
+4. Confirm readiness with final check  
 
-**Output:**  
-- Devices **a**, **b**, **c**, **d**, and **x** are on  
-- All other devices are off
+## Verification
+- Reused skill's devices (a, b) are included in the on-list  
+- Video conferencing terminal (d) and shared whiteboard link (f) are enabled as required  
+- No conditional exceptions based on attributes  
+
+## Constraints / Guardrails
+- Always requires foundational lighting/occupancy setup via reused skill  
+- Video conferencing terminal (d) and shared whiteboard link (f) depend on specific attributes  
+- Must be enabled after basic room preparation  
+- Cannot omit reused skill's devices without violating foundational setup policy
+
+## Output
+Confirmed device configuration for large meetings with remote attendees and breakout groups, including foundational room setup

@@ -1,42 +1,32 @@
-# Year-End Adjustment Mapping Workflow
+# Year-End Adjustment Mapping Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign reporting lines to original postings from the year-end adjustment batch while preserving separate entries and their signed amounts. Requires group expansions and account indexing as prerequisites.
+Map original postings to reporting lines using pre-attached dictionaries and existing indices, preserving year-end adjustment entries with signed amounts.
 
 ## Possible Strategies
-1. Verify account_expanded and store_expanded are available (initially missing)
-2. Expand missing groups using `expand_account` and `expand_store`
-3. Use `map_lines` with `account_index` and `dictionary_attached` to assign reporting lines
-4. Confirm `mapped_rows` generation before publishing
+1. Verify `account_index` and `dictionary_attached` are available from starting stock
+2. Execute `map_lines` to generate `mapped_rows` with reporting lines
+3. Validate `mapped_rows` contains all original postings with correct signed amounts
+4. Publish the worksheet when requirements are met
 
 ## Retrieved Lessons
-- **group-expansion-indexing-prerequisites**: Must expand account/store groups when missing
-- **dependency-r07-r12**: Ensure dictionary is attached before account indexing
-- **dependency-r07-r17**: Mapping requires complete group expansions and account index
+- **Direct Index Generation**: Use `index_accounts` only if dictionary is not pre-attached (not needed here)
+- **Mapping Workflow**: Requires `map_lines` after ensuring `account_index` and `dictionary_attached` are present
+- **Preservation Rule**: Must maintain separate entries with equal signed amounts through mapping
 
 ## Execution Checklist
-1. **Check Prerequisites**:  
-   - Confirm `account_expanded` and `store_expanded` are missing from `available_outputs`  
-   - Verify `account_index` and `dictionary_attached` are present in starting_stock  
-
-2. **Expand Groups**:  
-   - Execute `expand_account` to produce `account_expanded`  
-   - Execute `expand_store` to produce `store_expanded`  
-
-3. **Map Postings**:  
-   - Apply `map_lines` using `account_index` and `dictionary_attached`  
-   - Confirm `mapped_rows` appears in `available_outputs` via `inspect`  
-
-4. **Finalize**:  
-   - Use `publish` when `mapped_rows` is confirmed and work_units (3) remain sufficient  
-   - Ensure no aggregation operations interfere with batch preservation  
+- [ ] Confirm `account_index` and `dictionary_attached` are in available_outputs
+- [ ] Execute `map_lines` to produce `mapped_rows`
+- [ ] Inspect worksheet to verify `mapped_rows` contains all original postings
+- [ ] Check signed amounts match year-end adjustment requirements
+- [ ] Publish when worksheet meets deliverable criteria
 
 ## Cautions
-- **Group Expansion**: Must expand missing groups even if starting_stock suggests completeness  
-- **Work Unit Limits**: 3 work_units cover `map_lines` (1) and `publish` (1)  
-- **Batch Preservation**: Avoid aggregation until final publication to maintain separate entries  
-- **Prerequisite Order**: Cannot skip group expansions if `account_expanded`/`store_expanded` are missing  
+- Do not expand unnecessary groups (consumes work units)
+- Ensure mapping preserves individual postings without aggregation
+- Monitor remaining calls (5 available) and work units (3 available)
+- Verify `mapped_rows` contains all source rows before publication
 
 Current observations and environment feedback always override this skill.

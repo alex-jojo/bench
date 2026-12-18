@@ -3,28 +3,36 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the `output:calibrate_bench` by executing the `calibrate_bench` tool when all required inputs are present in starting_stock and submit the result.
+Produce the calibrated fixture output (`output:calibrate_bench`) by leveraging pre-existing stock components and executing required processing steps in the correct sequence.
 
 ## Possible Strategies
-1. **Verify Starting Stock**: Confirm that all required inputs (`output:form_core`, `output:shape_joint`, `output:activate_joint`, `output:treat_core`) are present in starting_stock.
-2. **Execute Calibration**: Run the `calibrate_bench` tool directly since all prerequisites are already fulfilled.
-3. **Submit Output**: Use `finish_work_order` to submit the completed calibrated fixture output.
+1. **Confirm Prerequisites**: Verify that `output:form_core`, `output:shape_joint`, and `output:activate_joint` are available from starting stock.
+2. **Execute Assembly**: Run `assemble_unit` to generate the assembly-station output, as it is a prerequisite for `calibrate_bench`.
+3. **Calibrate Fixture**: Use `calibrate_bench` to produce the target output.
+4. **Submit Workpiece**: Use `finish_work_order` to submit the calibrated fixture for acceptance.
 
 ## Retrieved Lessons
-- **dependency-w08-r06**: The `calibrate_bench` workflow requires `treat_core`, `shape_joint`, and `assemble_unit` as prerequisites. However, the starting_stock already includes `output:form_core`, `output:shape_joint`, `output:activate_joint`, and `output:treat_core`, which may fulfill the required inputs.
-- **dependency-w08-r15**: The `calibrate_bench` tool requires `treat_core`, `activate_joint`, `shape_joint`, and `form_core` as prerequisites, all of which are present in starting_stock.
-- **dependency-w08-r12**: The `shape_joint` output is already present, eliminating the need to re-produce it.
+- **dependency-w08-r06**: `calibrate_bench` requires `assemble_unit` and `shape_joint`. Since `shape_joint` is already in starting stock, focus on completing `assemble_unit` first.
+- **dependency-w08-r05**: `assemble_unit` depends on `form_core` (present in stock), `shape_joint` (present in stock), and `activate_joint` (present in stock). No additional processing is needed for these inputs.
+- **dependency-w08-r18**: Submission failure in prior trajectories highlights the necessity of completing all prerequisites (e.g., `assemble_unit`) before using `finish_work_order`.
 
 ## Execution Checklist
-1. **Check Starting Stock**: Confirm `output:form_core`, `output:shape_joint`, `output:activate_joint`, and `output:treat_core` are available (already stated in starting_stock).
-2. **Run Calibration**: Execute `calibrate_bench` to produce `output:calibrate_bench`.
-3. **Inspect Outputs**: Use `inspect` to verify `output:calibrate_bench` is in `available_outputs`.
-4. **Submit Work Order**: Use `finish_work_order` to submit the calibrated fixture output.
+1. **Confirm Inputs**: Ensure `form_core`, `shape_joint`, and `activate_joint` are available (already in starting stock).  
+2. **Run `assemble_unit`**:  
+   - Tool: `assemble_unit`  
+   - Inputs: `output:form_core`, `output:shape_joint`, `output:activate_joint`  
+   - Output: `output:assemble_unit`  
+3. **Run `calibrate_bench`**:  
+   - Tool: `calibrate_bench`  
+   - Inputs: `output:assemble_unit` (from previous step)  
+   - Output: `output:calibrate_bench`  
+4. **Submit via `finish_work_order`**:  
+   - Tool: `finish_work_order`  
+   - Target: `output:calibrate_bench`  
 
 ## Cautions
-- **Prerequisite Assumption**: Assumes all required inputs are present in starting_stock. If any are missing, additional steps (e.g., `assemble_unit`) may be required.
-- **Resource Limits**: Ensure `remaining_calls` and `work_units` are sufficient before executing `calibrate_bench`.
-- **Single-Use Compliance**: Repeating `calibrate_bench` after success will fail due to `candidate_void`.
-- **Submission Tool**: Use `finish_work_order` instead of `deliver` since the target is a local output (`output:calibrate_bench`).
-
+- **Prerequisite Order**: `assemble_unit` must complete before `calibrate_bench` to avoid `missing_processing_prerequisite` errors.  
+- **Resource Management**: Use 2 work units for `assemble_unit` and 1 for `calibrate_bench`, leaving 21 units remaining.  
+- **Submission Tool**: Use `finish_work_order` instead of `deliver` since the target is a local order, not a delivery order.  
+- **No Redundant Steps**: Starting stock includes `treat_core` and `form_core`, but these are not required for this workflow.  
 Current observations and environment feedback always override this skill.

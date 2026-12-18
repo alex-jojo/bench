@@ -1,31 +1,29 @@
 ---
 name: dependency-fp08-r20
 description: |
-  Provisional Skill: Floor-Plan Completion Workflow
+  Provisional Skill: Floor-Plan Completion Sequence
 ---
 
-### Provisional Skill: Floor-Plan Completion Workflow  
-**Supported Rules**:  
-1. **Floor Slabs and Walls Must Be Built Before Openings**:  
-   - `build_floor_slabs` and `extrude_walls` must precede `cut_openings` to ensure structural components exist for openings.  
-   - *Observation (R20, Step 2)*: `wall_solids` (from `extrude_walls`) is a prerequisite for `cut_openings`.  
+### Provisional Skill: Floor-Plan Completion Sequence  
+**Supported Rules:**  
+1. **Floor Slabs and Walls Must Be Constructed First:**  
+   - `build_floor_slabs` and `extrude_walls` are prerequisites for the final model. Observations in trajectory R20 confirm that `floor_slabs` and `wall_solids` are generated before resolving door positions or cutting openings.  
+   - **Applicability:** Required for any instance with a "complete_model" target.  
+   - **Unresolved Case:** If floor slabs or walls are missing from starting_stock, this step would fail, but the trajectory assumes these are available.  
 
-2. **Door Position Resolution is Required for Openings**:  
-   - `resolve_door_positions` must occur before `cut_openings` to define opening locations.  
-   - *Observation (R20, Step 3–4)*: `door_positions` (from Step 3) is a direct input to `cut_openings` (Step 4).  
+2. **Door Openings Require Intermediate Steps:**  
+   - `resolve_door_positions` must precede `cut_openings` to produce `walls_with_openings`. Trajectory R20 validates this dependency.  
+   - **Applicability:** Mandatory for models with scheduled door openings.  
+   - **Untested Possibility:** Could door positions be inferred without explicit resolution? The evidence rules this out here, as `door_positions` is a required input for `cut_openings`.  
 
-3. **Publication Depends on Complete Artifact Set**:  
-   - `publish` requires `walls_with_openings`, `floor_slabs`, and other base outputs (e.g., `assembled_plan`, `room_boundaries`).  
-   - *Observation (R20, Step 5)*: `walls_with_openings` is finalized before publication.  
+3. **Final Publication Depends on All Artifacts:**  
+   - `publish` requires `floor_slabs`, `wall_solids`, `walls_with_openings`, and other components (e.g., `assembled_plan`, `room_boundaries`). Trajectory R20’s successful publication confirms this.  
+   - **Applicability:** General rule for deliverables requiring full model integration.  
+   - **Alternative Explanation:** If `walls_with_openings` is missing, publication would fail. This aligns with the trajectory’s success.  
 
-**Unresolved Cases**:  
-- **No Doors Scenario**: If no door openings are scheduled, `resolve_door_positions` and `cut_openings` may be omitted. However, this trajectory does not test this case.  
-- **Alternative Calibration Paths**: The use of `metric_mosaic` (from starting_stock) bypasses `calibrate_east_sheet`/`calibrate_west_sheet`, but this is valid only if the mosaic is pre-aligned.  
+**Citations:**  
+- Trajectory R20 (steps 1–5) demonstrates the sequence and dependencies.  
+- Observations in steps 1–4 show incremental output creation.  
+- The final `publish` step in step 5 confirms all required outputs are present.  
 
-**Applicability**: This workflow applies when the starting_stock includes `assembled_plan`, `wall_network`, and `room_boundaries`, and the target requires walls with openings and floor slabs.  
-
-**Caveats**:  
-- A single successful trajectory does not confirm these steps are universally required (e.g., workflows with pre-existing openings or different calibration methods may vary).  
-- Missing intermediate outputs (e.g., no `door_positions`) would invalidate `cut_openings`, but this is not tested here.  
-
-**Cited Trajectory**: R20 (FP08) demonstrates the workflow’s validity under the recorded conditions.
+**Limitation:** This sequence is validated for FP08 but may not apply universally (e.g., if starting_stock differs).

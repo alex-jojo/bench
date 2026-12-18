@@ -1,38 +1,36 @@
 ---
 name: dependency-r08-r16
 description: |
-  Ensures load_dictionary is completed before map_lines to prevent candidate voiding.
+  Provisional Skill: **Precedence of `load_dictionary` Before `map_lines` with Group Expansion**
 ---
 
-### Provisional Skill:  
-**Rule:** When using `map_lines`, ensure `load_dictionary` is completed first. Failure to attach the dictionary (via `load_dictionary`) before mapping lines voids the candidate.  
+### Provisional Skill: **Precedence of `load_dictionary` Before `map_lines` with Group Expansion**
 
-**Applicability:**  
-- **Supported:** If `load_dictionary` is performed prior to `map_lines`, the mapping step can proceed without voiding the candidate.  
-- **Untested:** The necessity of `expand_account` or `expand_period` for `map_lines` remains unresolved.  
+**Purpose**  
+Ensure `load_dictionary` is executed before `map_lines` to prevent failures, while incorporating group expansion as a prerequisite for dictionary attachment.
 
-**Observations:**  
-- In trajectory **R16**, `map_lines` failed after `index_accounts` but before `load_dictionary`, leading to a void. This confirms `load_dictionary` is explicitly required.  
-- The initial missing outputs included `dictionary_attached`, which was never addressed, confirming its critical role as a prerequisite.  
+**When to Use**  
+When `map_lines` is required for reporting line assignment, and group expansion (e.g., `account_expanded`, `period_expanded`) is necessary to unlock prerequisites for dictionary attachment.
 
-**Workflow Addendum:**  
-1. [reuse skill: expand-group | when: expand account | provides: account_expanded]  
-2. [reuse skill: expand-group | when: expand period | provides: period_expanded]  
-3. [reuse skill: expand-group | when: expand store | provides: store_expanded]  
+**Inputs / Expected Context**  
+- A group name (e.g., `account`, `period`, `store`) to expand.  
+- The worksheet must contain the supplier's batch and prerequisite outputs like `account_index`.  
+- No prior expansion of the same group by the supplier or during this order.  
 
 **Workflow**  
-1. **Verify Dictionary Attachment**: Confirm `load_dictionary` has been completed to avoid voiding the candidate.  
-2. **Reuse Group Expansion**: [reuse skill: expand-group | when: expand account | provides: account_expanded]  
-3. **Proceed with Mapping**: Execute `map_lines` only after ensuring `load_dictionary` and required expansions are complete.  
+1. [reuse skill: expand-group-to-materialize-key | when: group expansion required | provides: expanded group key]  
+   Expand the target group (e.g., `account`, `period`, `store`) to materialize its key output (e.g., `account_expanded`).  
+2. Execute `load_dictionary` to attach the account dictionary.  
+3. Verify `dictionary_attached` is present in `available_outputs`.  
+4. Proceed to `map_lines` to assign reporting lines, ensuring prerequisites are met.  
 
 **Verification**  
-- Confirm `dictionary_attached` is present in `available_outputs` before `map_lines`.  
-- Ensure no irreversible failures occur during expansion or mapping.  
+Confirm `dictionary_attached` is available after `load_dictionary` and that the expanded group key (e.g., `account_expanded`) is present in `available_outputs`.  
 
 **Constraints / Guardrails**  
-- **Dictionary Dependency**: `load_dictionary` is explicitly required before `map_lines`.  
-- **Group Expansion**: Reuse `expand-group` for account, period, or store expansions as needed.  
-- **No Redundancy**: This skill does not handle aggregation; it only enforces prerequisites.  
+- **Single-use**: Reusing the same group expansion voids the candidate.  
+- **Prerequisites**: Ensure group expansion and `account_index` are completed before `load_dictionary`.  
+- **Irreversibility**: Failed expansions or missing prerequisites permanently void the candidate.  
 
 **Output**  
-- `dictionary_attached` and expanded group outputs (`account_expanded`, `period_expanded`, `store_expanded`) available for subsequent steps.
+A validated workflow ensuring `load_dictionary` precedes `map_lines` and group expansion is completed to unlock dictionary attachment.

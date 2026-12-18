@@ -1,26 +1,41 @@
 ---
 name: dependency-cu06-cu06-r06
 description: |
-  Manages print component installation with prerequisite validation using shared atomic operations
+  Skill: Targeted Component Installation with Dependency Awareness
 ---
 
-### Provisional Skill: Print Component Dependency Management  
+### Skill: Targeted Component Installation with Dependency Awareness  
 **Supported Rules:**  
-1. **Use [reuse skill: prerequisite-validation-installation | when: installing print component | provides: prerequisite validation and sequential installation]** to validate dependencies before installing `print_ready`.  
-2. **Independent installations may be reordered** only if dependencies are satisfied via the shared validation process.  
-3. **Failure due to missing prerequisites** (e.g., `install_print` voiding the image) indicates untested dependencies not inferred from `starting_stock` or prior steps.  
+1. **Install Only Required Components:** Focus on the explicitly needed output (e.g., `glyph_ready`) and avoid installing unrelated components (e.g., `print_ready`) unless their dependencies are confirmed.  
+2. **Check Prerequisites Before Installation:** Ensure all dependencies for a component are met before attempting installation. For example, `print_ready` may require specific pre-installed components not listed in the task.  
+3. **Avoid Unnecessary Reordering:** Independent installations (e.g., `font_ready`, `screen_ready`) can be added but may introduce conflicts if not aligned with the task’s scope.  
 
-**Observations Establish:**  
-- `install_print` failed with `missing_processing_prerequisite`, ruling out work-unit exhaustion or redundant installation.  
-- `available_outputs` at step 5 included `font_ready`, `glyph_ready`, `runtime_ready`, `screen_ready`, `text_ready`—but no dependency for `print_ready` was fulfilled.  
+**Observations:**  
+- The task succeeded in producing `glyph_ready` (step 1) but failed later due to an irreversible failure during `install_print` (step 5).  
+- The failure was attributed to a `missing_processing_prerequisite`, suggesting `print_ready` required unmet dependencies or incompatible co-installed components (e.g., `text_ready`, `screen_ready`).  
+- The starting stock included `runtime_ready`, which may have been a hidden prerequisite for later steps, but its role in the failure is unconfirmed.  
 
 **Unresolved Cases:**  
-- The exact prerequisite for `install_print` remains untested (e.g., `layout_ready`, `preview_ready`, or another component).  
-- The failure does not confirm or deny whether `print_ready` depends on components not listed in `starting_stock` or installed later.  
+- **Untested Possibility:** The `print_ready` failure could stem from a dependency on an unstated component (e.g., `layout_ready` or `raster_ready`) or a conflict with `text_ready`.  
+- **Evidence Rules Out:** Installing `glyph_ready` alone (without additional components) would not inherently cause failure, as it was successfully produced in step 1.  
 
-**Alternative Explanations:**  
-- The voided state might stem from an unlisted dependency (e.g., `layout` or `pdf` components).  
-- The order of installations (`install_print` before `install_layout`) could be legally reordered if dependencies were met, but this was not tested.  
+**Preserved Alternatives:**  
+- The task might have succeeded if `print_ready` was omitted, but this requires verifying if the original target (glyph_ready) was fully validated before the failed step.  
+- The `runtime_ready` component’s role in the failure remains ambiguous, as it was already present in the starting stock.  
 
-**Applicability:**  
-This rule applies to workflows requiring multiple component installations where dependencies are not explicitly documented in `starting_stock` or `available_outputs`. Use [reuse skill: prerequisite-validation-installation | when: installing print component | provides: prerequisite validation and sequential installation] to verify prerequisites before installing components like `print`.
+**Applicability:** This skill applies to workflows where the required output is singular and non-overlapping with optional components, ensuring minimal risk of dependency conflicts.
+
+### Workflow  
+1. [reuse skill: sequential-component-installation | when: runtime_required | provides: runtime_ready, glyph_ready, font_ready, text_ready, layout_ready, pdf_ready]  
+2. Confirm `available_outputs` includes `glyph_ready` before proceeding to target-specific steps.  
+
+**Verification**  
+Confirm `available_outputs` contains `glyph_ready` and any optional components installed in the specified order before proceeding to the target component.
+
+**Constraints / Guardrails**  
+- Installing a component with missing prerequisites voids the image.  
+- The dependency chain (runtime → glyph → font → text → layout → pdf) is managed by the reused skill.  
+- Optional components (export, preview, print, raster, screen) must be explicitly requested.  
+
+**Output**  
+A fully installed dependency chain up to `glyph_ready` with optional higher-level components ready for target-specific workflows.

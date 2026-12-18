@@ -1,31 +1,35 @@
-# Valve Activation Level Prediction
+# Valve Effect Prediction Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict tank levels after opening a specified valve (V1, V2, or V3) using comparison-based adjustments between connected tanks.
+Predict the resulting water levels in all four tanks after opening a specified valve with a given comparison case, applying fixed delta vectors based on valve rules.
 
 ## Possible Strategies
-1. Identify the valve's connected tanks (V3 connects C and D)
-2. Compare the current levels of connected tanks (C=3 vs D=8) to determine comparison state (LOW)
-3. Apply V3's adjustment rules for LOW comparisons: decrease left tank (C) by 1, increase right tank (D) by 1
-4. Clamp all tank levels to ensure non-negative values
+1. Identify the valve (V3) and its connected tanks (C and D)
+2. Confirm the comparison case (LOW) based on current levels (C=3 < D=8)
+3. Apply the delta vector for V3 LOW case: [-1, 0, -1, +1] (from state-prediction-tk01-h13)
+4. Clamp all values to non-negative integers
 
 ## Retrieved Lessons
-- Use standardized comparison adjustments from valve-comparison-adjustment for all valves
-- V3 specifically affects tanks C and D with LOW/EQUAL/HIGH rules
-- Only the specified valve's adjustments are applied
+- Valve V3's LOW case delta vector is [-1, 0, -1, +1] (from state-prediction-tk01-h13)
+- All four tanks are updated simultaneously with the same delta vector
+- Negative values are clamped to zero
 
 ## Execution Checklist
-- Verify valve V3 connects tanks C and D
-- Confirm initial levels: C=3, D=8
-- Determine comparison: 3 < 8 → LOW
-- Apply adjustment: C=3-1=2, D=8+1=9
-- Maintain A=6, B=4 (unaffected by V3)
-- Ensure all levels ≥ 0
+- Confirm valve identity: V3
+- Verify comparison case: C (3) < D (8) → LOW
+- Apply delta vector: [-1, 0, -1, +1]
+- Calculate new levels:
+  - A: max(0, 6 + (-1)) = 5
+  - B: max(0, 4 + 0) = 4
+  - C: max(0, 3 + (-1)) = 2
+  - D: max(0, 8 + 1) = 9
 
 ## Cautions
-- Only apply adjustments for the specified valve
-- Ensure simultaneous changes to connected tanks
-- Clamp values to zero if negative
+- Ensure comparison is evaluated before applying delta
+- All tank updates must occur simultaneously
+- Clamping to zero is mandatory for negative results
+- This solution assumes the delta vector from state-prediction-tk01-h13 is valid for the given comparison case
+
 Current observations and environment feedback always override this skill.

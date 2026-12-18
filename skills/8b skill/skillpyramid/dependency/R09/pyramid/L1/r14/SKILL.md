@@ -1,26 +1,41 @@
 ---
-name: dependency-r09-r14
+name: avoid-reapplying-expand-group
 description: |
-  Prevent redundant indexing by reusing expand-group for account expansion and conditionally applying index_accounts when account_index is missing
+  Prevent reapplying single-use group expansion to avoid candidate voiding
 ---
 
-### Skill: Prevent Redundant Indexing and Ensure Group Expansion  
-**Rule**: Reuse the `expand-group` skill to expand the account group before checking for `account_index`. If `account_index` is present, skip `index_accounts`. Otherwise, proceed.  
+### Provisional Skill: Avoid Reapplying Single-Use Group Expansion
 
-**Applicability**: Valid when the workflow requires `index_accounts` but `account_index` may already exist. Requires confirmation via `inspect` that `account_expanded` is available (via `expand-group`) and `account_index` is not present.  
+**Supported Rules:**  
+If the required expanded group output (`store_expanded`, `period_expanded`, or `account_expanded`) is already present in `starting_stock` or `available_outputs`, skip calling `expand_group` to prevent voiding the candidate. This applies when the target deliverable requires a group expansion and the starting stock includes the expanded group output.  
 
-**Workflow**:  
-1. [reuse skill: expand-group | when: account group needs expansion | provides: account_expanded]  
-2. Inspect `available_outputs` to confirm `account_index` is not present.  
-3. If `account_index` is absent, apply `index_accounts` to generate it.  
+**Applicability:**  
+This rule is valid in cases where the supplier or prior steps have already fulfilled the prerequisite for group expansion. For example, if `store_expanded` is listed in `starting_stock`, reapplying `expand_group` with `store` as the group type will trigger an irreversible failure, as observed in trajectory R14.  
 
-**Verification**:  
-- Confirm `account_expanded` is present after `expand-group` (via `inspect`).  
-- Ensure `index_accounts` is only applied when `account_index` is missing.  
+**Unresolved Cases:**  
+- If the required expanded group output is absent from `starting_stock` and `available_outputs`, `expand_group` may be necessary. However, this scenario is not tested in the provided evidence.  
+- The order of operations (e.g., expanding groups like `store_expanded` before mapping) may affect success, but this dependency is not explicitly validated here.  
 
-**Constraints / Guardrails**:  
-- Fails irreversibly if `account_index` is already present (per tool constraints).  
-- Requires `expand-group` to be called first to ensure prerequisites for `index_accounts`.  
+**Citations:**  
+- Trajectory R14: Attempting `expand_group` after the expanded group output was already in `starting_stock` caused a `candidate_void` error, confirming that reapplying single-use steps is invalid.  
+- Public task context: Processing is single-use, and applying an operation already performed voids the candidate.  
 
-**Output**:  
-- `account_index` if not already present, or no change if it exists.
+**Alternative Explanations:**  
+- The failure in R14 might also stem from missing prerequisites for `map_lines` or other steps, but the explicit void from `expand_group` is the terminal cause.  
+- If the expanded group output were not in `starting_stock`, `expand_group` would be required, but this case is not tested.  
+
+**Conclusion:**  
+This skill prioritizes checking for existing outputs before applying processing steps, avoiding conflicts and ensuring efficient use of calls.
+
+## Workflow
+1. Check if the required expanded group output (`store_expanded`, `period_expanded`, or `account_expanded`) is present in `starting_stock` or `available_outputs`.
+2. If the output is already available, skip calling `expand_group`.
+3. If the output is missing, call `[reuse skill: expand-group | when: group expansion needed | provides: expanded group output]` with the appropriate group type (store, period, or account).
+
+## Constraints / Guardrails
+- The group must be the outermost remaining group.
+- The `expand_group` tool must be used for the specific group type.
+- This operation is single-use and voids the candidate if reapplied.
+
+## Output
+The expanded group output (e.g., `store_expanded`, `period_expanded`, or `account_expanded`) as required by the deliverable.

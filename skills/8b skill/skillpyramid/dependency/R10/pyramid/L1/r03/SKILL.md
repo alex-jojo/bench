@@ -1,40 +1,33 @@
 ---
 name: dependency-r10-r03
 description: |
-  Expand account group using the shared expand-group skill to produce account_expanded output
+  Account expansion workflow using reusable group expansion capability
 ---
 
-### Provisional Skill:  
-**When the required output is `account_expanded`, use the `expand-group` skill with the account parameter to generate it.**  
+### Provisional Skill: **Account Expansion with Atomic Reuse**
 
-### Observations:  
-- The trajectory (R03) demonstrates that `expand_account` directly produces `account_expanded` (step 3), which is the required output for the deliverable.  
-- The sequence of expanding `store`, `period`, and `account` groups (steps 1–3) aligns with the need to open outermost groups before accessing nested data.  
-- Publishing succeeds after `account_expanded` is available (step 4), confirming it meets the target.  
+**Supported Rule**  
+When the required output is `account_expanded`, invoke the atomic group expansion and publication capability. This is confirmed by the trajectory (R03), where `expand_account` (Step 3) generates `account_expanded` in the available outputs, enabling successful publication.  
 
-### Untested Possibilities:  
-- **Alternative order of expansions**: Could `expand_period` or `expand_store` be omitted? The evidence does not rule this out, as the trajectory’s success does not depend on these steps for the final output.  
-- **Dependency on other tools**: Could `load_dictionary` or `map_lines` be required before `expand_account`? The trajectory does not include such steps, but the required output (`account_expanded`) is achieved without them, leaving this unresolved.  
+**Applicability**  
+This rule applies when the target deliverable explicitly requires `account_expanded` and no other outputs (e.g., `mapped_rows`, `store_totals`) are needed. It assumes the base worksheet and prerequisites (e.g., `source_rows`) are already present.  
 
-### Resolved Cases:  
-- **`expand_account` is necessary**: The evidence explicitly rules out skipping this step, as `account_expanded` is the required output and its absence would prevent publication.  
-- **Single-step sufficiency**: The trajectory shows that `expand_account` alone (without prior expansions) could suffice if the worksheet’s structure already includes the account group.  
+**Workflow**  
+1. [reuse skill: expand-group-and-publish | when: required output is account_expanded | provides: group expansion and publication]  
+2. Verify `account_expanded` appears in `available_outputs` before finalizing.  
 
-### Applicability:  
-This rule applies when the deliverable explicitly requires `account_expanded` and no other grouping dependencies are explicitly stated. It does **not** apply to cases requiring aggregated totals (`store_totals`) or mapped rows (`mapped_rows`).  
+**Inputs / Expected Context**  
+- A preloaded `base_worksheet` from `starting_stock`  
+- Explicit requirement for `account_expanded` as the sole deliverable  
+- No prerequisites like `mapped_rows` or `account_index` required for this atomic step  
 
-### Citation:  
-Trajectory R03 confirms `expand_account` produces `account_expanded` and enables successful publication.  
+**Verification**  
+Confirm the expanded group (`account_expanded`) is in `available_outputs` before publishing. Publication succeeds only if the expanded output is valid and no prerequisites are missing for the deliverable.
 
-### Workflow  
-1. [reuse skill: expand-group | when: account | provides: expand account group]  
-2. Verify `account_expanded` is available in `available_outputs`.  
-3. Publish the worksheet once `account_expanded` meets the deliverable criteria.  
+**Constraints / Guardrails**  
+- **Single Expansion Only**: This operation is strictly for expanding the account group. Other group types must use separate skills.  
+- **No Intermediate Steps**: Cannot be applied to workflows requiring mapping, aggregation, or multiple expansions.  
+- **Irreversible**: Publication ends the order; no further processing is allowed after this step.  
 
-### Constraints / Guardrails  
-- This operation is irreversible and voids the candidate if applied after the required output is already present.  
-- Requires the account group to be the outermost remaining group in the worksheet.  
-- Cannot be used for aggregated outputs (`store_totals`) or mapped rows (`mapped_rows`).  
-
-### Output  
-- The `account_expanded` output directly satisfies the deliverable.
+**Output**  
+The `account_expanded` output and a finalized worksheet ready for submission.

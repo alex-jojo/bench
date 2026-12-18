@@ -1,11 +1,27 @@
 
 
-The path `sdk/tests/payments/v1/generated/models/refund.test.ts` satisfies **condition a** (directory after `sdk/tests/` is `payments`), which takes precedence over other conditions due to evaluation order. Despite containing `generated` (condition c), **condition a is checked first**, ensuring the correct team is `@example/payments`. 
-
 **Skill**:  
-When a path matches **condition a** (payments directory), it overrides other conditions like **b** (tests root) or **c/d/e** (generated/v2/models). This ensures `@example/payments` is prioritized for paths under `sdk/tests/payments/`. 
+When evaluating a file path, follow this priority order:  
+1. **Condition a**: If the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`, assign to `@example/payments`.  
+2. **Condition c/d/e/f**: If any directory component is `generated`, `v2`, `models`, or the filename ends with `.py`, assign to `@example/sdk-tooling`.  
+3. **Condition b**: If the path starts with `sdk/tests/`, assign to `@example/quality`.  
+4. **Default**: If none of the above apply, use the default (untested, but likely `@example/core`).  
 
-**Unresolved Alternative**:  
-Could `generated` directories in `payments` override condition a? The example in H07 suggests ambiguity, but **condition a is explicitly evaluated first**, making it the definitive rule. 
+**Instance-Specific Guidance**:  
+- **Condition a** takes precedence over `sdk/tests/` paths (condition b) and tooling directories (condition c/d/e/f).  
+- **Condition c/d/e/f** overrides `sdk/tests/` paths if present, mapping to `@example/sdk-tooling`.  
+- **Condition b** applies only if no higher-priority conditions are met.  
+- **Unresolved Alternatives**:  
+  - The default label (`@example/core`) remains untested and requires further validation.  
+  - Overlapping conditions (e.g., `sdk/tests/payments/` with `generated/`) are resolved by prioritizing `a` first.  
+  - Paths with `v2` or `models` in non-`sdk` contexts may map differently, but this is untested.  
 
-**Label**: `@example/payments`
+**Example**:  
+- `sdk/tests/payments/v1/generated/models/refund.test.ts` → `@example/payments` (condition a).  
+- `sdk/src/orders/v1/generated/models/dispatch.ts` → `@example/sdk-tooling` (condition c).  
+- `sdk/tests/orders/v1/custom/codecs/test_dispatch_codec.py` → `@example/quality` (condition b).  
+- `sdk/tests/orders/v1/generated/models/test_dispatch.py` → `@example/sdk-tooling` (condition c).  
+
+**Unresolved**:  
+- The default label’s team assignment is unconfirmed.  
+- Condition `f` (`.py` files) may overlap with `c` (generated), but no examples clarify this.

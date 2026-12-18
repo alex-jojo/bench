@@ -1,33 +1,25 @@
 ---
 name: dependency-fp12-r04
 description: |
-  Ensure floor slabs are built and door positions are resolved before publishing, with explicit reuse of door position calculation.
+  Skill: Mandatory Floor Slabs Construction Before Publication with door position resolution prerequisite
 ---
 
-### Provisional Skill: Ensure Floor Slabs and Door Positions Before Publishing  
-**Purpose**  
-Verify that `floor_slabs` are built and door positions are resolved before attempting to publish the `complete_model` deliverable.  
+### Skill: Mandatory Floor Slabs Construction Before Publication  
+**Supported Rule**: The `build_floor_slabs` tool must be executed after `resolve-door-positions` to fulfill the `complete_model` deliverable.  
+**Applicability**: This rule applies when the starting inventory lacks `floor_slabs` and the target requires "room floors and walls with door openings."  
+**Observations**:  
+- Trajectory R04 failed publication despite having `walls_with_openings` but missing `floor_slabs` (not in `starting_stock` or intermediate outputs).  
+- The `build_floor_slabs` step was omitted, indicating it is a prerequisite for `complete_model`.  
+**Unresolved Case**: If `floor_slabs` were already present in the starting inventory, this rule would not apply. However, the evidence here rules out such a scenario.  
+**Alternative Explanation**: The `complete_model` might theoretically be achievable without floor slabs, but the rejection of publication in R04 confirms that floor slabs are explicitly required.  
+**Citation**: Trajectory R04 (step 5 publication rejection) validates the necessity of `floor_slabs` for successful delivery.
 
-**When to Use**  
-When the starting inventory lacks `floor_slabs` or `door_positions`, and the workflow requires physical floor elements and door alignment for final output.  
+## Workflow  
+1. [reuse skill: resolve-door-positions | when: wall network is ready | provides: door positions for floor slab alignment]  
+2. Execute `build_floor_slabs` to create required floor slabs.  
+3. Proceed to `publish` after confirming `floor_slabs` are in `available_outputs`.
 
-**Inputs / Expected Context**  
-- Valid wall geometry (`wall_solids` or `wall_network`)  
-- No missing `floor_slabs` in the inventory  
-
-**Workflow**  
-1. [reuse skill: resolve-door-positions | when: wall geometry is resolved | provides: door positions]  
-2. Confirm `door_positions` appears in `available_outputs`  
-3. Execute `build_floor_slabs` to generate floor slabs  
-4. Proceed to `publish` only after both `floor_slabs` and `door_positions` are confirmed  
-
-**Verification**  
-Check that `door_positions` and `floor_slabs` are present in `available_outputs` before submission.  
-
-**Constraints / Guardrails**  
-- Requires explicit wall geometry input (network or solids)  
-- Must precede `build_floor_slabs` and `publish` in workflows requiring door alignment  
-- Cannot operate if `door_positions` or `floor_slabs` are missing from inventory  
-
-**Output**  
-Ensures `floor_slabs` and `door_positions` are available for successful `publish` of `complete_model`
+## Constraints / Guardrails  
+- Requires successful completion of `resolve-door-positions` before executing `build_floor_slabs`.  
+- Single-use tool; cannot be repeated without voiding the workflow.  
+- Assumes `wall_network` and `room_boundaries` are already validated in preceding steps.

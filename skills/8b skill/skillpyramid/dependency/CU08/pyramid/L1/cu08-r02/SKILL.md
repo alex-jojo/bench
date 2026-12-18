@@ -1,42 +1,34 @@
 ---
 name: dependency-cu08-cu08-r02
 description: |
-  Skill: Export Installation Dependency on Layout Component with Text Readiness
+  Installs export_ready component after shared foundational components
 ---
 
-### Skill: Export Installation Dependency on Layout Component  
-**Supported Rules:**  
-- **Install Export** requires **layout_ready** as a prerequisite (untested possibility).  
-- **Missing prerequisites** during installation void the image and end the order.  
-- **Independent installations** (e.g., font, text) do not satisfy export dependencies.  
+### Provisional Skill: Export Installation Dependency with Shared Component Reuse
 
-**Observations:**  
-- The trajectory failed when installing `export_ready` due to a "missing_processing_prerequisite" error.  
-- At the time of the failed install, available outputs included `font_ready`, `glyph_ready`, `runtime_ready`, and `text_ready`, but **layout_ready** was absent.  
-- The error rules out dependencies already present (font, glyph, runtime, text) as the cause.  
+**Purpose**  
+Installs required components for export readiness by reusing a shared component installation sequence.
 
-**Unresolved Cases:**  
-- The exact prerequisite for `export_ready` is unspecified in the tool description.  
-- **layout_ready** is a plausible missing component, but this remains untested without explicit confirmation.  
-- Other components (e.g., `pdf_ready`, `preview_ready`) were not installed, so their role is indeterminate.  
+**When to Use**  
+When installing `export_ready` and ensuring all foundational components (`runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, `layout_ready`, `raster_ready`, `pdf_ready`) are available.
 
-**Applicability:**  
-- This rule applies to workflows requiring `export_ready`, emphasizing the need to verify prerequisites before installation.  
-- **Do not assume** dependencies are satisfied unless explicitly confirmed by inspection or tool documentation.  
+**Inputs / Expected Context**  
+- Starting stock with no pre-installed components  
+- Available work units for installation steps  
+- No prior installation of the seven shared components  
 
-**Note:** A single failure does not confirm or deny dependencies; further testing is required.
+**Workflow**  
+1. [reuse skill: sequential-component-installation | when: "install shared components" | provides: "runtime, glyph, font, text, layout, raster, pdf readiness"]  
+2. Verify `layout_ready` and `pdf_ready` are in `available_outputs` via `inspect`  
+3. Install `export_ready` using `install_export` if prerequisites are met  
 
-## Workflow
-1. [reuse skill: runtime-glyph-font-text-installation | when: runtime_ready | provides: text_ready]  
-2. [install_layout | when: layout_ready | provides: layout_ready]  
-3. [install_export | when: export_ready | provides: export_ready]  
+**Verification**  
+Confirm all seven shared components are in `available_outputs` before attempting export installation. Submission is only valid when export dependencies are satisfied.
 
-## Verification
-- Confirm `text_ready` from the reused sequence and `layout_ready` are in `available_outputs`  
-- Ensure no irreversible failures occurred during installation  
+**Constraints / Guardrails**  
+- Strict dependency order: skipping the shared component sequence voids the image  
+- Each component must be installed exactly once via the shared sequence  
+- Missing prerequisites at any step causes irreversible failure  
 
-## Constraints / Guardrails
-- Must use `runtime-glyph-font-text-installation` to achieve `text_ready` first  
-- Must explicitly install `layout_ready` before `export_ready`  
-- Cannot skip `layout_ready` without voiding the image  
-- Cannot install non-sequential components (e.g., `pdf`) without voiding the image
+**Output**  
+`export_ready` component installed with all foundational dependencies fulfilled

@@ -1,26 +1,35 @@
-# Predict Track State After K1 Press
+# Button Edit Track Classification
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the track configuration and station relationships after pressing K1 (AB), focusing on the classification of the AB pair before the press.
+Predict the relationship type (direct/indirect/disconnected) of the inspection pair before a button press based on current track state and button edit rules.
 
 ## Possible Strategies
-1. **Analyze Current Tracks**: Confirm AB is present in the initial observation, making the relationship **direct**.
-2. **Evaluate Toggle Effect**: Pressing K1 removes AB, requiring re-evaluation of connectivity via other tracks.
-3. **Classify Post-Press State**: Determine if AB becomes **indirect** or **disconnected** after the track is removed.
+1. Check if the inspection pair track exists directly
+2. Determine if stations are connected via other tracks (indirect)
+3. Apply button-specific edit rules from retrieved skills
+4. Classify relationship based on pre-press state
 
 ## Retrieved Lessons
-- **state-prediction-r12-h12**: K1 toggles the AB track. Since AB is present initially, pressing K1 removes it.
-- **state-prediction-r12-h16**: Use track-relationship-checker to classify connectivity. Before pressing, AB is **direct** due to the existing track.
-- **state-prediction-r12-h01**: Reuse track-relationship-checker to validate classifications. After removing AB, A and B remain connected via AC/AD/AE and BC/BD/BE, making the relationship **indirect**.
+- **K1 (AB) edit rules**: 
+  - Direct relationship → remove AB (state-prediction-r12-h09)
+  - Indirect relationship → add AB (state-prediction-r12-h20)
+  - Disconnected → add AE (state-prediction-r12-h07)
+- **Relationship classification**: 
+  - Direct: Track exists between stations (state-prediction-r12-h02)
+  - Indirect: Connected via other tracks
+  - Disconnected: No route exists
 
 ## Execution Checklist
-- **Pre-Press Check**: Confirm AB is present in the initial tracks (AB, AC, AD, AE, BC, BD, BE, CE). This confirms a **direct** connection.
-- **Toggle Track**: Press K1 to remove AB.
-- **Post-Press Check**: Verify A and B are connected through other stations (e.g., A-C-B, A-D-B, A-E-B), resulting in an **indirect** connection.
+1. **Verify current tracks**: Confirm AB exists in before state
+2. **Check direct connection**: AB is explicitly listed in current tracks
+3. **Determine relationship**: Since AB exists directly, relationship is "direct"
+4. **Apply edit rule**: For K1 with direct relationship, track AB will be removed
 
 ## Cautions
-- Ensure the toggle operation only affects the AB track and leaves other tracks unchanged.
-- The classification before the press is **direct**, but after the press, it becomes **indirect** due to remaining connections.
+- Assumes button edit rules are deterministic
+- Requires accurate initial track state observation
+- The same button can have different effects based on current relationship state
+
 Current observations and environment feedback always override this skill.

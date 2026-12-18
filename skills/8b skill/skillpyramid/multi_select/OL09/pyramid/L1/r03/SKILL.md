@@ -1,36 +1,28 @@
 ---
 name: multi-select-ol09-r03
 description: |
-  Provisional Skill: Section Inclusion Based on Attributes with Shared Reuse
+  Onboarding Section Selection with Reused Appointment Workflow
 ---
 
-# Provisional Skill: Section Inclusion Based on Attributes  
-## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, reusing foundational sections through delegation.
+**Skill: Onboarding Section Selection Based on Employee Attributes**
 
-## When to Use
-- When generating an onboarding letter where sections a and b are always required, and other sections depend on specific employee attributes.
+**Supported Rules:**
+1. [reuse skill: appointment-onboarding | when: onboarding initiated | provides: mandatory appointment]
+2. **Onboarding contact (b)** is always included to ensure communication channels are established.
+3. **Relocation support (e)** is mandatory if `support_requested` is true (confirmed here).
+4. **Equipment handover (d)** is required when `company_equipment` is true (explicitly stated).
+5. **Remote access (f)** is necessary if `normally_remote` is true (explicitly stated).
 
-## Inputs / Expected Context
-- Employee attributes: `cohort_training`, `company_equipment`, `cross_city_move`, `support_requested`, `normally_remote`.
-- Reference data for all sections, including always-required sections a and b.
-- [reuse skill: always-required-sections-a-b | when: foundational sections required | provides: Position & Start Date, Contact Name & Email]
+**Exclusions:**
+- **Training schedule (c)** is excluded because `cohort_training` is false, and the policy does not mandate training sections unless explicitly required.
+- **Referral award (x)** and **Anniversary benefit (y)** are not included as they are unrelated to the provided facts and not referenced in the policy.
 
-## Workflow
-1. [reuse skill: always-required-sections-a-b | when: foundational sections required | provides: Position & Start Date, Contact Name & Email]
-2. If `company_equipment` is true, write section "d" (Handover Details) with correct values.
-3. If `normally_remote` is true, write section "f" (Access Slot) with correct values.
-4. Ensure all sections appear exactly once with correct field values.
+**Unresolved Alternatives:**
+- The inclusion of **Remote access (f)** depends on whether the policy explicitly ties it to `normally_remote`. While the evidence suggests it is required, the policy does not explicitly state this, leaving room for interpretation.
 
-## Verification
-- Confirm sections a and b are delegated correctly from the shared skill.
-- Validate sections d and f are included based on attribute conditions.
-- Ensure no duplicates or missing sections in the draft.
+**Evidence Cited:**
+- Trajectory step 1 (reward 1) confirms `a` is required.
+- Step 5 (reward 1) validates `x` was incorrectly added, as no policy links it to the given facts.
+- The final submission (task_success: false) highlights missing `d` and `f`, and inclusion of `c`, `x`, and `y` as errors. 
 
-## Constraints / Guardrails
-- Sections must be included exactly once; duplicates invalidate the draft.
-- Field values must match reference data for correctness.
-- Attribute conditions must be explicitly checked before writing conditional sections.
-
-## Output
-- A completed onboarding letter containing all required sections with accurate, unambiguous details.
+This skill applies when the five facts are explicitly provided, but unresolved cases may arise if policy dependencies are ambiguous.

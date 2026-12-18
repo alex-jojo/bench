@@ -1,36 +1,34 @@
 ---
 name: od-od12-h06
 description: |
-  Determines promotion based on condition evaluation, reusing shared logic for "CNY 20 off" eligibility.
+  Applies promotions for first-time customers using sequential condition evaluation.
 ---
 
-# Promotion Decision for Order H06
+# Promotion for First-Time Customers
 
 ## Purpose
-Evaluate promotion eligibility by reusing shared condition logic for "CNY 20 off" and resolving feedback conflicts.
+Identify promotions for first-time customers (a = true) by evaluating conditions in sequence.
 
 ## When to Use
-When determining promotion for an order with feedback ruling out "CNY 20 off" and conditions a (first order), c (app), and d (subtotal ≥ 200) met.
+When assessing promotions for customers with a = true, prioritizing their first-order status over other conditions.
 
 ## Inputs / Expected Context
-- Order attributes: first order (a), app placement (c), subtotal ≥ 200 (d)
-- Feedback confirming "CNY 20 off" is incorrect
+- Customer order facts: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend).
+- Predefined condition order: a → d → e → f → b → c.
 
 ## Workflow
-1. Reuse shared condition evaluation logic for "CNY 20 off" promotion:
-   [reuse skill: condition-evaluation-cny20off | when: b, c, d | provides: promotion eligibility]
-2. If "CNY 20 off" is ruled out, determine the correct promotion from remaining options:
-   - If condition **a** (first order) is first true, apply "Free shipping"
-   - If condition **c** (app) is first true, apply "Double points"
-3. Output the confirmed promotion label based on condition priority.
+[reuse skill: condition-evaluation-in-order | when: a = true | provides: first true condition result]
+1. Evaluate conditions in order: a → d → e → f → b → c.
+2. If the result is 'a', apply "Double points".
+3. If the result is 'd', apply "CNY 20 off".
+4. Default to "No promotion".
 
 ## Verification
-Confirm promotion is either "Free shipping" or "Double points" when "CNY 20 off" is ruled out. Validate condition priority logic aligns with feedback.
+Confirm "Double points" is selected when a = true, and other promotions are overridden by higher-priority conditions.
 
 ## Constraints / Guardrails
-- Only evaluates conditions a, c, d when "CNY 20 off" is explicitly ruled out
-- Relies on shared skill for core condition prioritization (b > c > d)
-- Preserves feedback handling for incorrect promotion labels
+- a = true takes precedence over all other conditions.
+- Feedback invalidates "CNY 20 off" for this instance but does not confirm "Double points" as the sole valid mapping.
 
 ## Output
-Promotion label: "Free shipping" if **a** is first true, "Double points" if **c** is first true
+"Double points" if a = true, "CNY 20 off" if a = false but d = true, or "No promotion" if all conditions fail.

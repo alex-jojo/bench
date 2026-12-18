@@ -1,34 +1,33 @@
 ---
 name: od-od09-h16
 description: |
-  Applies "CNY 20 off" promotion when condition d is the first true condition in the evaluation sequence
+  Applies "CNY 20 off" promotion when conditions are met, using condition-order-evaluator for prioritized condition checking.
 ---
 
 # CNY 20 Off Promotion Rule
 
 ## Purpose
-Applies the "CNY 20 off" promotion specifically when the merchandise subtotal meets the threshold and is evaluated before other conditions.
+Applies the "CNY 20 off" promotion when the merchandise subtotal meets the threshold, using a shared condition evaluation workflow.
 
 ## When to Use
-When condition d (subtotal ≥200) is the first true condition in the sequential evaluation of a-f, and the promotion "CNY 20 off" is intended for this scenario.
+When determining promotions based on subtotal thresholds, with condition priority defined by a separate evaluator.
 
 ## Inputs / Expected Context
-- Condition d (subtotal ≥200) must be the first true condition in the evaluation sequence
-- Promotion mappings must include d → "CNY 20 off"
+- Fact d (subtotal ≥200) as the first condition in the evaluation sequence.
+- Fact e (store-brand item) as the second condition.
+- Fact f (order placed on Saturday or Sunday) as the third condition.
+- Default promotion "No promotion" if all conditions are false.
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: conditions a-f are checked in order | provides: first true condition]
-1. Retrieve the first true condition from the evaluation sequence
-2. If the first true condition is d, apply "CNY 20 off" promotion
-3. If the first true condition is not d, do not apply this promotion
+[reuse skill: condition-order-evaluator | when: d, e, f are the three conditions | provides: prioritized promotion selection]
+If the evaluator returns "CNY 20 off" (when d is true), apply the promotion. Otherwise, use the evaluator's result.
 
 ## Verification
-Confirm "CNY 20 off" is applied only when d is the first true condition in the evaluation sequence. Validate that conditions are checked in the specified order via the referenced skill.
+Confirm "CNY 20 off" is applied when d is true and no earlier conditions override it.
 
 ## Constraints / Guardrails
-- Only applies when d is the first true condition
-- Requires proper condition evaluation order from condition-evaluation-sequence
-- Does not handle other promotions (e.g., store-brand items, app orders)
+- Requires condition-order-evaluator to be defined with d, e, f as the three conditions.
+- Does not handle promotion-to-condition mapping; assumes external rules.
 
 ## Output
-"CNY 20 off" promotion applied when condition d is the first true condition in the evaluation sequence
+The promotion applied based on the first true condition or the default.

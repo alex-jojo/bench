@@ -1,37 +1,33 @@
-# Room Setup for Training Sessions
+# Device Configuration for Training Sessions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure meeting rooms for training sessions by applying device policies based on booking attributes and ensure all required devices are in the correct state.
+Configure room devices for training sessions based on attribute-driven policies, ensuring only required devices are enabled.
 
 ## Possible Strategies
-1. Identify required devices based on the training attribute.
-2. Adjust devices c, e, f, y according to policy rules.
-3. Confirm all required devices are on and others are off.
+1. Evaluate training session attributes (presentation, remote_attendees, large_meeting, breakout_groups)
+2. Apply device selection rules from policy and reference material
+3. Enable required devices one at a time
+4. Confirm room readiness with final check
 
 ## Retrieved Lessons
-- **Device 'c' must be on** when `training` is true (confirmed in multi-select-mr09-r20).
-- **Devices 'b' and 'd' are always required to be on** regardless of attributes (confirmed in multi-select-mr09-r20).
-- **Devices 'x' and 'y' must be off** when `training` is true (confirmed in multi-select-mr09-r20).
-- **Device 'f' is always required to be on** (confirmed in multi-select-mr09-r20).
-- **Device 'e' is not explicitly required** during training, so it should be turned off if not needed.
+- **Training sessions** require foundational devices even without large_meeting attributes.
+- **Video conferencing terminal (d)** is required for remote_attendees, but this is false.
+- **Lectern amplification (e)** is required for training sessions regardless of other attributes.
+- **Main lighting (a)** and **door occupancy sign (b)** are always required for training setups.
 
 ## Execution Checklist
-1. **Check if 'b' and 'd' are on**:
-   - If not, turn them on using `set_device('b', true)` and `set_device('d', true)`.
-2. **Check if 'e' is off**:
-   - If on, turn it off using `set_device('e', false)`.
-3. **Check if 'y' is off**:
-   - If on, turn it off using `set_device('y', false)`.
-4. **Confirm 'c' and 'f' are on** (already on in initial state).
-5. **Call `ready()`** when all required devices are on and others are off.
+1. **Check training status**: Confirm `training = true` (already satisfied).
+2. **Enable main lighting (a)**: Required for all training sessions.
+3. **Enable door occupancy sign (b)**: Required for all training sessions.
+4. **Enable lectern amplification (e)**: Required for audio during training.
+5. **Call ready()**: Confirm the on-list contains exactly the required devices.
 
 ## Cautions
-- **Initial device states may be incorrect**: Policy rules take precedence over current states.
-- **Ensure 'b' and 'd' are always on** even if not explicitly mentioned in the initial state.
-- **Avoid turning off required devices**: 'c' and 'f' are explicitly required for training.
-- **Do not assume 'e' is required**: Turn it off if not needed to match the policy.
-- **Verify all adjustments** before calling `ready()` to ensure compliance with the policy.
+- Avoid enabling devices not explicitly required by attributes (e.g., projector, whiteboard).
+- Do not assume device necessity based solely on name matching.
+- Verify the on-list is empty before calling ready() if no devices are required.
+- Training sessions may require additional devices not covered by this skill.
 
 Current observations and environment feedback always override this skill.

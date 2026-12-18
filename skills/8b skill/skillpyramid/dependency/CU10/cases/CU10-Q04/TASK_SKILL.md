@@ -1,30 +1,26 @@
-# Print Installation Dependency Check
+# Install Print Ready Workstation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Print component (`print_ready`) with all required dependencies and submit the completed workstation.
+Install the Print component to produce `print_ready` and submit the work order when the required output is complete.
 
 ## Possible Strategies
-1. Verify all prerequisites for `print_ready` are present in `available_outputs`
-2. Install the `print_ready` component using `install_print`
-3. Submit the work order with `print_ready` when all requirements are met
+1. Verify `print_ready` is not already available in `available_outputs`.
+2. Install the Print component using `install_print` to produce `print_ready`.
+3. Submit the installation once `print_ready` is confirmed.
 
 ## Retrieved Lessons
-- **Dependency Validation**: Always inspect available outputs before installation to avoid voiding the image (from dependency-cu10-cu10-r18)
-- **Prerequisite Order**: `print_ready` requires `font_ready`, `glyph_ready`, `raster_ready`, `runtime_ready`, and `text_ready` to be installed first (from dependency-cu10-cu10-r13 and dependency-cu10-cu10-r14)
-- **Single-Use Constraint**: Installing with missing prerequisites will permanently void the image (from dependency-cu10-cu10-r14)
+- **Prerequisite Check**: `print_ready` requires `runtime_ready` (already present in starting_stock).
+- **Single-Use Constraint**: Installing components with missing prerequisites voids the image.
+- **Submission Rule**: Submit only when `print_ready` is explicitly produced.
 
 ## Execution Checklist
-1. **Inspect Current State**: Use `inspect` to confirm `available_outputs` contains `font_ready`, `glyph_ready`, `raster_ready`, `runtime_ready`, and `text_ready` (already present in starting_stock)
-2. **Install Print Component**: Execute `install_print` to produce `print_ready`
-3. **Submit Work Order**: Use `submit_installation` to finalize the order when `print_ready` is available
+1. **Inspect Available Outputs**: Use `inspect` to confirm `print_ready` is not already in `available_outputs`.
+2. **Install Print Component**: If `print_ready` is missing, call `install_print` to produce it. This consumes 1 work unit.
+3. **Submit Installation**: Once `print_ready` is confirmed in `available_outputs`, call `submit_installation` to finalize the work order.
 
 ## Cautions
-- Installing `print_ready` with missing dependencies will void the image (confirmed by dependency-cu10-cu10-r14)
-- Ensure remaining work units (11) are sufficient for installation and submission
-- Verify starting_stock components match required dependencies (font, glyph, raster, runtime, text)
-- Do not install additional components unless required by the target output
-- The order of installation must follow prerequisite dependencies to avoid irreversible failures
-
-Current observations and environment feedback always override this skill.
+- **Work Unit Limit**: Only 11 work units are available; ensure installation steps do not exceed this.
+- **Prerequisite Validity**: `runtime_ready` is already present in starting_stock, so no additional steps are needed.
+- **Submission Validity**: Submit only when `print_ready` is explicitly produced to avoid voiding the image.

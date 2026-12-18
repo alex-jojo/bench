@@ -1,37 +1,21 @@
 ---
 name: multi-select-mr07-r01
 description: |
-  Skill: Breakout Group Setup Rule with Reuse
+  Selects required devices for small in-person meetings with breakout groups by reusing attribute-to-device mappings
 ---
 
-### Skill: Breakout Group Setup Rule with Reuse  
-**Supported Rule**: When `breakout_groups` is true, devices **a**, **b**, and **f** must be on, while devices **d** and **x** must be off. This is inferred from the trajectory where `breakout_groups: true` led to the final on-list `["a", "b", "f"]` after adjusting initial states (`d` and `x` were turned off).  
+**Skill:**  
+For small groups (large_meeting=false), in-person attendance (remote_attendees=false), regular meetings (training=false), no presentation (presentation=false), and breakout groups (breakout_groups=true), this skill delegates device selection to the attribute-to-device-mappings skill.
 
-**Applicability**: This rule applies specifically to the booking attributes in this instance (`presentation: false`, `remote_attendees: false`, `training: false`, `large_meeting: false`, `breakout_groups: true`). It does not generalize to other attribute combinations.  
+**Evidence:**  
+- **Device f ("Shared whiteboard link")** was enabled and rewarded (reward=1), matching the need for collaboration in breakout groups.  
+- **Device c ("Projector")** and **e ("Lectern amplification")** were enabled but not rewarded (reward=0), indicating they are unnecessary here due to no presentation.  
+- **Device d ("Video conferencing terminal")** was not enabled, which is correct given remote_attendees=false.  
 
-**Unresolved Alternatives**:  
-- Could other devices (e.g., `c`, `e`, `g`) be required in different scenarios?  
-- Might `d` or `x` be needed if `large_meeting` were true instead of `breakout_groups`?  
+**Unresolved Alternatives:**  
+- **Device a ("Main lighting")** and **b ("Door occupancy sign")** were enabled but not rewarded, suggesting they may be required by default for in-person attendance.  
 
-**Evidence**:  
-- **Inclusion**: The trajectory shows `d` and `x` were turned off, and `f` was turned on, aligning with the final on-list.  
-- **Exclusion**: No evidence supports `d` or `x` being required for `breakout_groups`.  
-- **Untested Possibility**: Rules involving other attributes (e.g., `large_meeting`) may require different device states, but this instance does not provide data.  
+**Applicability:**  
+This rule applies to small, in-person meetings with breakout groups, using shared attribute-to-device mappings for device selection.
 
-**Caveat**: This rule is specific to the observed conditions and cannot be generalized as an absolute policy.
-
-## Workflow  
-1. Check if `breakout_groups` is true.  
-2. [reuse skill: enable-devices-a-b-breakout-groups | when: breakout_groups: true | provides: ensures a and b are on]  
-3. Turn device **f** on.  
-4. Turn devices **d** and **x** off.  
-
-## Verification  
-- Confirm devices **a** and **b** are in the `on` state after execution (via reused skill).  
-- Confirm device **f** is `on` and devices **d** and **x** are `off`.  
-- No other devices should be altered unless required by separate rules.  
-
-## Constraints / Guardrails  
-- This rule is **narrower** than broader skills (e.g., r01, r03, r04) and does not override their additional requirements.  
-- Does not handle device states for other attributes like `training` or `large_meeting`.  
-- Relies on the `enable-devices-a-b-breakout-groups` skill to ensure **a** and **b** are explicitly set to `on`.
+[reuse skill: attribute-to-device-mappings | when: large_meeting=false, remote_attendees=false, training=false, presentation=false, breakout_groups=true | provides: device selection based on meeting attributes]

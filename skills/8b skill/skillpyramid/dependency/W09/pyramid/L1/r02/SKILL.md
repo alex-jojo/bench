@@ -1,33 +1,35 @@
 ---
 name: dependency-w09-r02
 description: |
-  Form Core After Ensuring Treated Core Availability
+  Form Core Directly from Treated Core using Direct Tool Execution
 ---
 
-### Form Core After Ensuring Treated Core Availability  
+### Provisional Skill: Form Core Directly from Treated Core  
 **Purpose**  
-Produce `output:form_core` only after confirming `output:treat_core` is available, either from starting stock or via a dedicated treatment operation.  
+Delegate core-forming when treated_core is available via direct tool execution.  
 
 **When to Use**  
-- When `output:form_core` is required and `output:treat_core` is a prerequisite.  
-- When `output:treat_core` must be explicitly generated before proceeding.  
+- When **treated_core** is confirmed in starting_stock or available_outputs.  
+- When **output:form_core** is the target deliverable without requiring intermediate steps.  
 
 **Inputs / Expected Context**  
-- Starting stock may or may not include `output:treat_core`.  
-- If missing, the `treat-core-operation` skill must be invoked to generate it.  
+- **treated_core** must be present in starting_stock or confirmed via inspection.  
+- The work order must explicitly require **output:form_core** as the final output.  
 
 **Workflow**  
-1. [reuse skill: treat-core-operation | when: treat_core is not available | provides: treat_core]  
-2. Apply `form_core` tool to produce `output:form_core`.  
-3. Verify output availability via inspection.  
+1. **Inspect** to verify **treated_core** is available.  
+2. [reuse skill: direct-tool-execution | when: treated_core is available | provides: form_core execution]  
+3. **Re-inspect** to confirm **output:form_core** is produced.  
+4. **Submit** via **finish_work_order** for local targets.  
 
 **Verification**  
-- Confirm `output:form_core` is in `available_outputs` after execution.  
-- Ensure the operation is recorded in `episode_completed_operations`.  
+- Confirm **output:form_core** appears in available_outputs after execution.  
+- Ensure no prerequisites are missing, as indicated by inspection reports.  
 
 **Constraints / Guardrails**  
-- Single-use: Repeating `form_core` after success scraps the workpiece.  
-- `treat_core` generation is optional but required if not present in starting stock.  
+- **Instance-specific**: Only valid when **treated_core** is confirmed via inspection.  
+- **No Redundancy**: Avoid execution if prerequisites are unverified.  
+- **Tool-Specific**: Only applies to **form_core** when **treated_core** is available.  
 
 **Output**  
-- `output:form_core` produced by the core-forming station.
+- **output:form_core** produced directly by the tool, ready for reuse or submission.

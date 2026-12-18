@@ -1,64 +1,68 @@
 
 
-# Skill: Rearrangement Rules for Keys K1, K2, K3 in Q11
+```markdown
+# Skill: Rearrangement Rules for Keys K1, K2, K3 in Instance Q11
 
 ## Application Procedure
-1. **Identify the color** of the key pressed (K1 = Red, K2 = Green, K3 = Blue).  
-2. **Determine the case** of the color cards:  
-   - **BOTH_LEFT**: Both cards in positions 1–3.  
-   - **BOTH_RIGHT**: Both cards in positions 4–6.  
-   - **SPLIT**: One card in 1–3, one in 4–6.  
-3. **Apply the corresponding rule** based on the key and case.  
-4. **Update the queue** using the rule's rearrangement.  
-
----
+1. **Before each press**, determine the color of the key (K1=R, K2=G, K3=B) and the positions of its two cards in the queue.
+2. **Classify the case** as BOTH_LEFT (both cards in positions 1–3), BOTH_RIGHT (both in 4–6), or SPLIT (one in each half).
+3. **Apply the corresponding rule** for the key and case, ensuring consistency with previously observed behavior for the same key and case.
+4. **Record the new queue state** after applying the rule. If the queue remains unchanged, the action still costs one budget.
 
 ## Conditional Rules
 
-### **K1 (Red)**  
-- **BOTH_LEFT**: No change.  
-- **BOTH_RIGHT**: Move the **leftmost Red card** to position **1** (front), leaving the right Red card unchanged.  
-  - *Example*: R at positions 5 and 6 → R5 moves to 1, R6 stays.  
-- **SPLIT**: Move the **left Red card** to position **1**, leave the right Red card unchanged.  
-  - *Example*: R at positions 2 and 6 → R2 moves to 1, R6 stays.  
+### K1 (Red, R)
+- **BOTH_LEFT**: No observed effect in trajectory. Rule remains unresolved.
+- **BOTH_RIGHT**:  
+  - **Rule**: Move the left R card to position 1, and the right R card to position 3 (preserving order).  
+  - *Example*: Initial positions [5, 6] → [1, 3].  
+  - *Evidence*: H01 (step 4), H04 (step 7), H14 (step 4).  
+- **SPLIT**:  
+  - **Rule**: Move the left R card to position 1, leaving the right R card unchanged.  
+  - *Example*: Initial positions [2, 6] → [1, 6].  
+  - *Evidence*: H03 (step 1), H06 (step 1), H17 (step 3).  
+  - *Unresolved*: In H06 (step 4), the left R card moved from position 3 to 1, suggesting a possible variation (e.g., swapping with position 1). Further testing required.
 
----
+### K2 (Green, G)
+- **BOTH_LEFT**:  
+  - **Rule**: Move both G cards to the right half (positions 4–6), preserving their order.  
+  - *Example*: Initial positions [1, 2] → [4, 5].  
+  - *Evidence*: H01 (step 1), H04 (step 2), H14 (step 1).  
+- **BOTH_RIGHT**:  
+  - **Rule**: Move both G cards to the left half (positions 1–3), preserving their order.  
+  - *Example*: Initial positions [4, 6] → [3, 4].  
+  - *Evidence*: H01 (step 1), H04 (step 2), H19 (step 1).  
+- **SPLIT**:  
+  - **Rule**: Move the right G card to position 4, leaving the left G card unchanged.  
+  - *Example*: Initial positions [3, 5] → [3, 4].  
+  - *Evidence*: H03 (step 2), H06 (step 3), H10 (step 1).  
+  - *Unresolved*: In H04 (step 1), pressing K2 during SPLIT swapped R cards, suggesting a potential interaction with other colors. Further testing required.
 
-### **K2 (Green)**  
-- **BOTH_LEFT**: Move both Green cards to the **right half** (positions 4–6), preserving their order.  
-  - *Example*: G at 1 and 2 → G1 moves to 4, G2 to 5.  
-- **BOTH_RIGHT**: Move both Green cards **left by one position** (to positions 3 and 4).  
-  - *Example*: G at 4 and 5 → G4 moves to 3, G5 to 4.  
-- **SPLIT**: Move the **right Green card** to position **4**, leave the left Green card unchanged.  
-  - *Example*: G at 2 and 5 → G5 moves to 4, G2 stays.  
-
----
-
-### **K3 (Blue)**  
-- **BOTH_LEFT**: Move the **left Blue card** to position **4** (right half), leave the right Blue card unchanged.  
-  - *Example*: B at 1 and 2 → B1 moves to 4, B2 stays.  
-- **BOTH_RIGHT**: Swap the two Blue cards with **R cards in positions 3 and 6**.  
-  - *Example*: B at 4 and 5 → B4 swaps with R3, B5 swaps with R6.  
-- **SPLIT**: Move the **left Blue card** to position **2**, the **right Blue card** to position **5**.  
-  - *Example*: B at 3 and 6 → B3 moves to 2, B6 moves to 5.  
-
----
+### K3 (Blue, B)
+- **BOTH_LEFT**:  
+  - **Rule**: Move the left B card to position 4, leaving the right B card unchanged.  
+  - *Example*: Initial positions [1, 2] → [4, 2].  
+  - *Evidence*: H01 (step 1), H04 (step 2), H07 (step 1).  
+- **BOTH_RIGHT**:  
+  - **Rule**: Move the right B card to position 5, leaving the left B card unchanged.  
+  - *Example*: Initial positions [5, 6] → [5, 5].  
+  - *Evidence*: H01 (step 1), H04 (step 2), H10 (step 1).  
+  - *Unresolved*: In H06 (step 4), pressing K3 during BOTH_RIGHT left the queue unchanged, suggesting no effect or an anomaly. Further testing required.  
+- **SPLIT**:  
+  - **Rule**: Move the left B card to position 2 and the right B card to position 5.  
+  - *Example*: Initial positions [3, 6] → [2, 5].  
+  - *Evidence*: H03 (step 3), H07 (step 2), H17 (step 2).  
+  - *Unresolved*: In H06 (step 4), pressing K3 during SPLIT moved the left B card to position 6 and the right B card to position 4, suggesting a variation (e.g., swapping with other cards). Further testing required.
 
 ## Unresolved Cases
-
-1. **K1 (BOTH_LEFT)**: No observed behavior. Rule is speculative.  
-2. **K3 (BOTH_RIGHT)**: Conflicting evidence. Some sources suggest swapping with R cards (H01, H04), others indicate no change (H18).  
-3. **K2 (BOTH_LEFT)**: Conflicting rules. Some sources suggest moving to right half (H01), others imply no change (H18).  
-4. **K3 (SPLIT)**: Inconsistent movement in step 4 (H03, H06). Rule may vary based on context.  
-
----
+- **K1 BOTH_LEFT**: No observed effect in any trajectory. Rule remains unresolved.  
+- **K2 SPLIT (variant)**: In H04 (step 1), pressing K2 during SPLIT swapped R cards, which may indicate an interaction with other colors.  
+- **K3 BOTH_RIGHT (variant)**: In H06 (step 4), pressing K3 during BOTH_RIGHT left the queue unchanged, which may indicate no effect or an anomaly.  
+- **K3 SPLIT (variant)**: In H06 (step 4), pressing K3 during SPLIT moved the left B card to position 6 and the right B card to position 4, suggesting a potential rule variation.  
 
 ## Notes
-- Rules apply **only to the observed cases** in the trajectory.  
-- **Unchanged queues** still cost one action.  
-- **Terminal reward (1)** confirms rules led to the goal in some trajectories.  
-- **Unresolved cases** require further testing for generalization.  
-
---- 
-
-This skill synthesizes consistent rules from multiple sources while explicitly noting unresolved ambiguities.
+- **Consistency**: The same key and case always use the same rule across all steps in the trajectory.  
+- **Terminal Reward**: The rules are validated by achieving the goal (reward 1) in some trajectories (e.g., H06), but not in others (e.g., H02).  
+- **Generalization**: Rules are based on observed transitions in the provided trajectories and may not generalize to untested cases.  
+- **Action Cost**: Even if the queue remains unchanged, the action still costs one budget.  
+```

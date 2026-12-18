@@ -1,45 +1,31 @@
-# Onboarding Letter Creation
+# Onboarding Section Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes like training needs and equipment provision, using reference data for field values.
+Identify required onboarding sections based on employee attributes and policy rules, ensuring consistent application of conditional logic
 
 ## Possible Strategies
-1. Identify mandatory sections A and B through reuse
-2. Add conditional sections D and C based on true flags
-3. Verify field values match reference data
-4. Submit the complete letter
+1. Always include mandatory "Appointment (a)" section
+2. Add "Training schedule (c)" when cohort_training is true
+3. Add "Equipment handover (d)" when company_equipment is true
+4. Exclude sections not explicitly mandated by policy
 
 ## Retrieved Lessons
-- Use position-start-date-contact-info for foundational sections A and B
-- Include Section C (Training Session & Date) when cohort_training is true
-- Include Section D (Handover Details) when company_equipment is true
-- Exclude conditional sections when their flags are false
+- Mandatory "a" section required through policy
+- "c" required for cohort training
+- "d" required for company equipment
+- "b", "e", "f", "x", "y" excluded due to false conditions
 
 ## Execution Checklist
-1. Write Section A (Position/Start Date) using reference data:
-   - Position: Project Analyst
-   - Start Date: 2027-02-01
-
-2. Write Section B (Contact Info) using reference data:
-   - Contact Name: Alex Reed
-   - Email: alex.reed@example.org
-
-3. Write Section C (Training Session & Date) when cohort_training is true:
-   - Training Session: TR-7317
-   - Training Date: 2027-02-04
-
-4. Write Section D (Handover Details) when company_equipment is true:
-   - Handover Method: desk pickup
-   - Handover Date: 2027-01-29
-
-5. Call submit() after all required sections are written
+- Add section "a" (Appointment) - mandatory
+- Add section "c" (Training schedule) - cohort_training is true
+- Add section "d" (Equipment handover) - company_equipment is true
+- Submit when all required sections are added
 
 ## Cautions
-- Verify all fields match the reference data exactly
-- Do not include sections for false flags (support_requested, cross_city_move, normally_remote)
-- Ensure no duplicate sections are added
-- Confirm all required sections are present before submission
+- Do not include sections not explicitly mandated by policy
+- Verify each section's dependency rules
+- Current observations override all recommendations
 
 Current observations and environment feedback always override this skill.

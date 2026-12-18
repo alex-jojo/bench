@@ -1,33 +1,33 @@
-# Email Priority Assessment
+# Email Priority Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine email priority (P0-P3) based on service failure, customer impact, deadlines, executive sender status, and urgent action requests.
+Evaluates email priority by leveraging shared condition-checking logic to assign P0-P3 based on service failure, business impact, deadlines, and urgency.
 
 ## Possible Strategies
-1. **Check for executive sender (e) or deadline (d)** using the priority-determinant-e-d skill
-2. **Evaluate service failure (a) and customer impact (b)** if executive/deadline conditions are not met
-3. **Check for no workaround (c)** as a secondary priority trigger
-4. **Default to P3** if no conditions apply
+1. Extract key facts from the email content
+2. Check if service failure (a) and business impact (b) are reported
+3. Verify if a deadline (d) is explicitly stated and if sender is executive (e)
+4. Confirm if no workaround (c) is available or urgent request (f) is made
+5. Apply the first true condition from the shared evaluation logic
 
 ## Retrieved Lessons
-- **priority-determinant-e-d**: Executive senders (e) and deadlines (d) override other conditions, with both triggering P0
-- **mx-mx02-h11**: Service failure (a) and customer impact (b) together trigger P0, but this email lacks customer impact
-- **mx-mx02-h06**: No workaround (c) alone triggers P2, but this email has both service failure (a) and no workaround (c)
+- Uses standardized condition-checking framework from condition-priority-evaluation
+- Prioritizes service failure (a) and deadline (d) as primary factors
+- Recognizes executive sender (e) and urgent requests (f) as secondary factors
+- Applies strict condition evaluation order: (a AND b) OR (d AND e) → P0, (c OR f) → P1, (e OR f) → P2, default P3
 
 ## Execution Checklist
-1. **Check sender role**: Confirm sender is executive (e) - **Yes** (Chief Operating Officer)
-2. **Check for deadline (d)**: Confirm stated deadline - **Yes** (November 10, 09:00)
-3. **Check for urgent action (f)**: Confirm explicit urgent request - **Yes** ("This is urgent. Please act immediately")
-4. **Check service failure (a)**: Confirm service failure - **Yes** ("internal processing service has failed")
-5. **Check customer impact (b)**: Confirm business impact - **No** ("customer has confirmed their work is unaffected")
-6. **Check no workaround (c)**: Confirm no workaround - **Yes** ("no workaround available")
+- Check if service failure (a) is reported: "internal processing service has failed"
+- Verify explicit deadline (d): "delivery must be completed by 09:00 on November 10"
+- Confirm executive sender (e): "Chief Operating Officer"
+- Check for urgent request (f): "This is urgent. Please act immediately"
+- Apply condition 1: (d AND e) → P0 since deadline and executive sender are both true
 
 ## Cautions
-- Executive sender (e) and deadline (d) both present → P0 override
-- Urgent request (f) is secondary to e/d conditions
-- Service failure (a) without customer impact (b) does not trigger P0
-- No workaround (c) alone triggers P2 but is secondary to e/d conditions
+- Conditions must be evaluated in strict order; executive status (e) only overrides if earlier conditions are false
+- Ensure all six facts (a, b, c, d, e, f) are used exactly once across conditions
+- Do not override business impact (b) or service failure (a) when applicable
 
 Current observations and environment feedback always override this skill.

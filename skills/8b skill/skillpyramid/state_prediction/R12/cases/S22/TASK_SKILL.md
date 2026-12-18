@@ -1,33 +1,29 @@
-# Track State Predictor
+# Button Press Track Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the track configuration and station relationships after a single button press by toggling the inspection_pair track and evaluating connectivity.
+Predict the track map after pressing a button by analyzing the inspection pair's pre-press relationship and applying toggle rules.
 
 ## Possible Strategies
-1. Verify initial track presence of inspection pair (BE)
-2. Apply K3 button's toggle effect (remove BE track)
-3. Analyze post-toggling connectivity between B and E using track-relationship-checker
+1. Identify the inspection pair for the button (K3: BE)
+2. Determine the pre-press relationship (direct/indirect/disconnected) between the inspection pair stations
+3. Apply the toggle operation based on the relationship
+4. Predict the resulting track configuration
 
 ## Retrieved Lessons
-- **state-prediction-r12-h16**: Use track-relationship-checker for classification
-- **state-prediction-r12-h12**: Button toggles direct connections
-- **state-prediction-r12-h09**: Button effects require track presence analysis
+- **K3 (BE) Toggle Rule**: Pressing K3 toggles the BE track (state-prediction-r12-h12). If BE exists, it is removed; if absent, it is added.
+- **Relationship Classification**: Direct relationship means a direct track exists between the stations (state-prediction-r12-h02).
+- **Track Removal**: When BE is directly connected, pressing K3 removes the BE track (state-prediction-r12-h10).
 
 ## Execution Checklist
-1. **Initial Track Check**: Confirm BE is present in current tracks
-2. **Track Toggle**: Remove BE track as K3 press effect
-3. **Connectivity Analysis**: 
-   - Check if B and E are directly connected (no, BE is removed)
-   - Verify indirect connections through other tracks:
-     - B → A → E (AB and AE present)
-     - B → D → E (BD and DE present)
-4. **Classification Decision**: Determine relationship as indirect
+1. **Check Current Tracks**: Confirm BE is present in the initial observation.
+2. **Determine Relationship**: Since BE is directly connected, the pre-press relationship is **direct**.
+3. **Apply Toggle Operation**: Pressing K3 removes the BE track.
+4. **Predict New Tracks**: Remove BE from the current tracks, keeping all other tracks unchanged.
 
 ## Cautions
-- Button effect depends on current track state (BE is present, so removal creates indirect connection)
-- Track removal may create disconnected states if no alternative routes exist
-- Multiple routes can affect indirect connections (two paths exist here)
+- Assumes consistent button behavior; verify pre-press track existence.
+- If BE is absent, the toggle would add it instead. Current observation shows BE is present.
 
 Current observations and environment feedback always override this skill.

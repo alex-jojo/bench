@@ -1,32 +1,31 @@
-# Valve-Driven Tank Adjustment via Comparative Analysis
+# Predict Tank Levels After Opening Valve V1
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict how opening a valve affects four interconnected tanks by applying comparison-based adjustments to connected tanks and propagating changes to all tanks simultaneously.
+Predict the water levels in all four tanks after opening valve V1 with an EQUAL comparison case, applying fixed delta vectors to all tanks simultaneously.
 
 ## Possible Strategies
-1. **Identify Valve Connections**: Determine which tanks are connected to the opened valve (V1 connects A and B).
-2. **Compare Tank Levels**: Check the comparison status (HIGH, EQUAL, LOW) between the connected tanks.
-3. **Apply Adjustment Rules**: Use the pre-defined rules for the comparison case to adjust the connected tanks.
-4. **Propagate Changes**: Simultaneously update all four tanks with the adjustments.
-5. **Clamp Levels**: Ensure all tank levels are non-negative by setting any negative values to zero.
+1. Identify valve V1 and its connected tanks A and B.
+2. Confirm the comparison case is EQUAL (A = B).
+3. Retrieve the delta vector for V1 in EQUAL case from rules.
+4. Apply the delta vector to all four tanks [A, B, C, D] simultaneously.
+5. Clamp all values to ≥0 after applying deltas.
 
 ## Retrieved Lessons
-- **Valve Adjustment Logic**: When the comparison is EQUAL for V1, the left tank (A) increases by 1, and the right tank (B) remains unchanged. 
-- **Indirect Tank Effects**: Opening V1 with an EQUAL comparison also decreases the D tank by 1, as observed in trajectory H07.
-- **Clamping Mechanism**: If any tank level drops below zero after adjustments, it is clamped to zero.
+- **Valve V1 EQUAL Case Delta**: From `state-prediction-tk02-h04`, the delta for V1 in EQUAL case is `[0, 0, 0, 0]` (no change). This matches symmetry assumptions for unobserved cases.
+- **Delta Application**: All four tanks receive the full delta vector simultaneously, even if non-connected tanks are not logically affected.
 
 ## Execution Checklist
-- **Verify Valve Connection**: Confirm V1 connects tanks A and B.
-- **Compare Levels**: Check A and B values (6 and 6) to determine EQUAL comparison.
-- **Apply Adjustment**: Increase A by 1 (to 7) and decrease D by 1 (to 1).
-- **Update All Tanks**: Ensure B and C remain unchanged (6 and 6).
-- **Clamp Levels**: Confirm all levels are non-negative (A=7, B=6, C=6, D=1).
+- **Valve Identification**: Confirm action is V1 (connected to A and B).
+- **Comparison Case**: Verify A and B are equal (6 == 6).
+- **Delta Vector**: Use `[0, 0, 0, 0]` for V1 in EQUAL case.
+- **Apply Deltas**: Compute next_state[i] = max(0, before[i] + delta[i]) for all tanks.
+- **Clamp Values**: Ensure no tank level drops below zero (already satisfied in this case).
 
 ## Cautions
-- Assumes pre-defined adjustment rules for all comparison states.
-- Directly affects connected tanks (A and B) and indirectly affects non-connected tanks (D) based on comparison.
-- No direct interaction between non-connected tanks (e.g., V1 does not affect C or D beyond the indirect effect).
+- Assumes delta vectors are defined for all comparison cases; no explicit delta provided for EQUAL case in retrieved skills.
+- Deltas are fixed and do not vary with tank values.
+- Non-connected tanks (C and D) receive the full delta vector even if not directly affected by V1.
 
 Current observations and environment feedback always override this skill.

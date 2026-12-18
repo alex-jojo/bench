@@ -1,55 +1,36 @@
-# Supplier Application Review with Attribute-Driven Checks
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate supplier applications by inspecting checks based on attribute conditions and submitting a decision (approve/request_changes) after verifying all applicable checks.
+Systematically determine applicable checks for supplier applications based on attribute dependencies, inspect required checks, and submit findings according to policy rules.
 
 ## Possible Strategies
-1. **Determine Applicable Checks**: Use attribute combinations to identify which checks (A, D, E) apply based on the current profile.
-2. **Inspect Required Checks**: Execute inspections for applicable checks using the `inspect` tool.
-3. **Compile Findings**: Collect findings and evidence IDs from inspections.
-4. **Submit Report**: Use `submit_report` with findings and decision based on defect presence.
+1. Always perform entity verification checks (A and B) first
+2. Inspect platform payment authorization (D) due to platform settlement channel
+3. Check data processing terms (E) due to personal data access
+4. Verify all findings and submit report with appropriate decision
 
 ## Retrieved Lessons
-- **Check A (Entity Identity)**: Always required. Verify applicant name matches credential.
-- **Check D (Platform Payment Authorization)**: Required if `settlement_channel == platform`.
-- **Check E (Data Processing Terms)**: Required if `data_access == personal`.
-- **Check B (Account Ownership)**: Not applicable for `supplier_tier == standard`.
-- **Check C (Direct Settlement Documents)**: Not applicable for `settlement_channel == platform`.
-- **Check F (Onsite Staff Credentials)**: Not applicable for `onsite_service == false`.
+- Entity verification checks (A/B) are always required regardless of attributes
+- Platform payment authorization (D) is required when settlement_channel is platform
+- Data processing terms (E) are required when data_access is personal
+- Onsite service checks (F) are only required when onsite_service is true
+- Settlement region (domestic/overseas) affects direct settlement document checks (C) when channel is direct
 
 ## Execution Checklist
-1. **Check A**: 
-   - **Action**: `inspect("P1", "A")`
-   - **Condition**: Always required.
-   - **Finding**: Verify "consistent" or defect (e.g., "subject_identity_mismatch").
-   - **Evidence ID**: From inspection result (e.g., "M1").
-
-2. **Check D**: 
-   - **Action**: `inspect("P1", "D")`
-   - **Condition**: `settlement_channel == platform`.
-   - **Finding**: Verify "consistent" or defect (e.g., "platform_authorization_invalid").
-   - **Evidence ID**: From inspection result (e.g., "M4").
-
-3. **Check E**: 
-   - **Action**: `inspect("P1", "E")`
-   - **Condition**: `data_access == personal`.
-   - **Finding**: Verify "consistent" or defect (e.g., "data_terms_missing").
-   - **Evidence ID**: From inspection result (e.g., "M5").
-
-4. **Submit Report**: 
-   - **Action**: `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
-   - **Condition**: After inspecting all applicable checks.
-   - **Decision**: 
-     - **Approve** if all findings are "consistent".
-     - **Request Changes** if any finding is defective.
+1. Inspect Check A (Entity identity) - Always required
+2. Inspect Check B (Account ownership) - Always required
+3. Inspect Check D (Platform payment authorization) - Settlement_channel is platform
+4. Inspect Check E (Data processing terms) - Data_access is personal
+5. Verify all findings for consistency
+6. Submit report with findings and decision
 
 ## Cautions
-- **Check A** must always be inspected, even if other checks fail.
-- **Check D** and **E** depend on specific attribute values (`platform` and `personal`).
-- **Check B, C, F** are not applicable for this profile and should be skipped.
-- Reserve one call for `submit_report` after completing all inspections.
-- Ensure all findings are included in the report, even if defects are found.
+- Entity verification checks must be completed before other validations
+- Platform payment authorization is required for platform settlements
+- Data processing terms are mandatory for personal data access
+- Always inspect all applicable checks even after finding defects
+- Use request_changes if any findings are defective, otherwise approve
 
 Current observations and environment feedback always override this skill.

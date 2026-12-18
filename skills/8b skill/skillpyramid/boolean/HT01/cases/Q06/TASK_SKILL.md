@@ -1,33 +1,38 @@
-# Hotel Selection Based on Trip Conditions
+# Hotel Selection by Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the correct hotel based on the company's travel policy by evaluating conditions a, b, c, and using the default when necessary.
+Select the appropriate hotel based on travel policy conditions a (early meeting), b (train arrival), c (consecutive nights), and a default fallback.
 
 ## Possible Strategies
-1. Check if the meeting starts strictly before 09:00 (condition a).
-2. Verify if the lead guest's final intercity leg is a train (condition b).
-3. Confirm the booking covers at least three consecutive nights (condition c).
-4. If all conditions are false, apply the default selection based on arrival time and first visit status.
+Evaluate conditions in priority order: a → b → c → default. Use the first true condition's mapped hotel. If all conditions are false, use the default.
 
 ## Retrieved Lessons
-- When condition a (meeting before 09:00) is true, Songting Hotel is selected (HT-ht01-h10).
-- When condition b (train arrival) is true, Qinglan Hotel is selected (HT-ht01-h09).
-- When condition c (3+ consecutive nights) is true, the default selection is applied.
-- The default selection considers arrival time (d) and first visit (e) if conditions a, b, and c are false.
+- **condition-order-hotel-mapping**: Conditions are evaluated in fixed order (a → b → c → default). Each condition maps to a specific hotel:
+  - **a (meeting before 09:00)** → Qinglan Hotel
+  - **b (train arrival)** → Yunbo Hotel
+  - **c (three consecutive nights)** → Hechuan Hotel
+  - **Default** → Qinglan Hotel
 
 ## Execution Checklist
-1. **Check condition a**: The meeting starts at 09:00, which is not strictly before 09:00 → **false**.
-2. **Check condition b**: The lead guest arrived by intercity coach (not train) → **false**.
-3. **Check condition c**: The booking covers 3 consecutive nights → **true**.
-4. **Apply condition c logic**: Since condition c is true, use the default selection.
-5. **Default selection**: Evaluate arrival time (22:00 on check-in date) and first visit (true). The default maps to **Qinglan Hotel** based on priority rules and feedback patterns.
+1. **Check condition a**: Is the first meeting strictly before 09:00?  
+   - If **true**, select **Qinglan Hotel** and complete.  
+   - If **false**, proceed to condition b.  
+
+2. **Check condition b**: Is the lead guest's intercity leg a train (not coach/flight/car)?  
+   - If **true**, select **Yunbo Hotel** and complete.  
+   - If **false**, proceed to condition c.  
+
+3. **Check condition c**: Is the booking for at least three consecutive nights?  
+   - If **true**, select **Hechuan Hotel** and complete.  
+   - If **false**, proceed to default.  
+
+4. **Default**: If all conditions a, b, c are false, select **Qinglan Hotel**.
 
 ## Cautions
-- Conditions a and b are prioritized over others.
-- The default selection depends on arrival time (d) and first visit (e).
-- Ensure no other conditions override the default when c is true.
-- Verify that the default aligns with the company's travel policy for arrival time and first visits.
-
+- Conditions must be evaluated in **strict order**: a → b → c → default.  
+- Ensure accurate interpretation of arrival time (d) and intercity leg type (b).  
+- The default (Qinglan Hotel) is only used when all conditions are explicitly false.  
+- Verify that "three consecutive nights" (c) aligns with the booking duration.  
 Current observations and environment feedback always override this skill.

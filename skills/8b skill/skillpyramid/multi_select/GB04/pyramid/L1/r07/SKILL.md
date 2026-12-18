@@ -1,31 +1,45 @@
 ---
 name: multi-select-gb04-r07
 description: |
-  Gift Packing Skill with Conditional Logic Reuse
+  Gift Box Packing Skill with base gift wrap requirements
 ---
 
-# Gift Packing Skill (Provisional)
+## Gift Box Packing Skill
 
-## Applicability Rules
-- **c (Birthday card)**: Required **if** `birthday` is true (handled by shared conditional logic).  
-- **Other items**: Inclusion determined by `conditional-item-inclusion-based-on-attributes` skill.
+### Applicability Rules
+[reuse skill: gift-wrap-base-items | when: gift_wrap is true | provides: base gift wrap items]
 
-## Packing & Sealing Procedure
-1. [reuse skill: conditional-item-inclusion-based-on-attributes | when: order attributes known | provides: conditional item inclusion]
-2. Pack items from the conditional inclusion result.
-3. Seal the box **only after** all required items are included.  
+### Packing and Sealing Procedure
+1. **Base Requirements (gift_wrap = true)**:  
+   - Pack `a` (Tea)  
+   - Pack `b` (Cookies)  
+   - Pack `e` (Decorative ribbon)  
 
-## Unresolved Uncertainty
-- **c (Birthday card)**: Required only when `birthday` is true (confirmed by R07's failure). No evidence rules out additional conditions.  
-- **Other items**: No conflicting examples exist to challenge conditional inclusion logic.  
+2. **Conditional Additions**:  
+   - **c (Birthday card)**: Required when `birthday` is true.  
+   - **x (Brand sticker)**: Required when `gift_wrap` is true.  
+   - **y (Coaster)**: Required when `gift_wrap` is true.  
+   - **f (Extra cushioning pad)**: Required when `courier` is true.  
+   - **d (Tasting sample)**: Required when `first_order` is true.  
+   - **b (Cookies)**: Required when `member` is true.  
+   - **a (Tea)**: Required when `first_order` is true.  
 
-## Verification
-- Confirm conditional items (from shared skill) are included exactly when their conditions are met
-- Ensure no items are included when conditions are false
+3. **Sealing**:  
+   - Seal the box only after confirming it contains exactly the required items (no extras, no omissions).  
 
-## Constraints / Guardrails
-- Depends on `conditional-item-inclusion-based-on-attributes` for core conditional logic
-- Does not handle packing or sealing operations
+### Verification
+- Confirm the box contains:  
+  - Base items: `a`, `b`, `e` (via gift-wrap-base-items)  
+  - Conditional items: `c`, `x`, `y`, `f`, `d`, `b`, `a` (based on attributes)  
+- Ensure no unneeded items are included.  
 
-## Output
-- Gift box containing conditional items (based on attributes) and no always-required items
+### Constraints / Guardrails
+- Items are packed in full quantities as per the conditions.  
+- No item removal is allowed.  
+- Additional items (e.g., `c`, `d`, `f`, `x`, `y`) are included only when their conditions are met.  
+- Overrides or conflicts with base requirements must be explicitly defined.  
+
+### Output
+- A sealed box containing:  
+  - Base items: `a`, `b`, `e`  
+  - Conditional items: `c`, `x`, `y`, `f`, `d`, `b`, `a` (as applicable)

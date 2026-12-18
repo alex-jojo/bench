@@ -1,34 +1,34 @@
-# Predict Valve Effects
+# Predict Tank Levels After Valve Operation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict water levels in four tanks after opening a specified valve (V1/V2/V3) based on pre-opening comparisons between connected tanks.
+Predict water levels in four tanks after opening a specified valve (V1/V2/V3) with a known comparison case (LOW/EQUAL/HIGH) between its connected tanks.
 
 ## Possible Strategies
-1. Verify the comparison state between tanks connected to the target valve
-2. Apply the fixed adjustment pattern for the valve's comparison state
-3. Clamp all tank levels to zero if they drop below zero
+1. Identify the valve (V2) and comparison case (HIGH) from the input
+2. Retrieve the delta vector for V2 HIGH from the valve-delta-vectors-for-comparison-cases skill
+3. Apply the delta vector [-1, +1, -1, 0] to all four tanks simultaneously
+4. Clamp any negative values to zero
 
 ## Retrieved Lessons
-- Use consistent rules for V1-V3 with validated patterns from valve-comparison-effects
-- Apply adjustments simultaneously for all connected tanks
-- Always clamp values to zero after calculations
+- Valve V2 (B-C) with HIGH comparison case uses delta vector [-1, +1, -1, 0]
+- Delta vectors affect all four tanks even if not directly connected to the valve
+- Negative values must be clamped to zero
 
 ## Execution Checklist
-- Confirm valve action (V2 in this case)
-- Verify B > C comparison (current levels: B=6, C=1)
-- Apply V2's HIGH rule: B increases by 1, C decreases by 1
-- Calculate new levels: 
-  - A remains 0 (unaffected by V2)
-  - B becomes 6 + 1 = 7
-  - C becomes 1 - 1 = 0
-  - D remains 5 (unaffected by V2)
-- Confirm all levels are nonnegative
+1. Confirm valve is V2 and comparison case is HIGH
+2. Apply delta vector [-1, +1, -1, 0] to [A, B, C, D] levels
+3. Calculate new levels:
+   - A: max(0, 0 + (-1)) = 0
+   - B: 6 + 1 = 7
+   - C: 1 + (-1) = 0
+   - D: 5 + 0 = 5
+4. Output final levels [0, 7, 0, 5]
 
 ## Cautions
-- Ensure comparison evaluation happens before applying changes
-- Verify zero-flooring for all tanks
-- Only one valve opens per action
+- Only applies to V2 HIGH comparison case
+- Delta vectors affect all tanks even if not directly connected
+- Clamping ensures no negative values
 
 Current observations and environment feedback always override this skill.

@@ -1,36 +1,39 @@
-# Meeting Room Setup with Attributes
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the room based on booking attributes (breakout groups, presentation, remote attendees) and device setup policies, ensuring required devices are on and others are off.
+Device Configuration for training sessions with breakout groups, large meetings, and remote attendees
 
 ## Possible Strategies
-1. **Identify Required Devices**: 
-   - For `remote_attendees = true` and `breakout_groups = true`, ensure devices **d**, **e**, **f** are **on** (from R05).
-   - For `presentation = true`, keep device **a** **on** (from R11).
-   - For `breakout_groups = true`, ensure device **f** remains **on** (from R04).
-2. **Adjust Current State**:
-   - Turn **e** **on** if it's off (initial state shows it's off).
-   - Turn **c** **off** if it's on (from R05 and R18).
-   - Leave **a**, **b**, **d**, **f** **on** as they align with policies.
-3. **Final Check**:
-   - Confirm all required devices are **on** and others are **off** before calling `ready()`.
+1. Enable main lighting (a) for visibility in training sessions and large meetings
+2. Activate door occupancy sign (b) for room status indication
+3. Use video conferencing terminal (d) for remote connectivity
+4. Enable shared whiteboard link (f) for breakout group collaboration
+5. Include projector (c) for training materials
+6. Add lectern amplification (e) for audio support in large groups
 
 ## Retrieved Lessons
-- **R05**: When `remote_attendees` and `breakout_groups` are true, **d**, **e**, **f** must be on. Device **c** is off.
-- **R18**: For `remote_attendees` and `large_meeting` true, **a** and **b** are on. However, **c** is off.
-- **R04**: For `breakout_groups` true, **f** must remain on. **e** is on if training is true.
-- **R11**: `presentation` true requires **a** to stay on. Turning off **f** or **y** causes failure.
+- Main lighting (a) is required for training, large meetings, or remote attendees
+- Door occupancy sign (b) is always needed for training with breakout groups
+- Video conferencing terminal (d) is essential for remote attendees and breakout groups
+- Shared whiteboard link (f) enables collaboration in breakout groups
+- Projector (c) supports training materials in large meetings
+- Lectern amplification (e) provides audio support for large groups
 
 ## Execution Checklist
-- **Check device e**: If off, call `set_device("e", true)`.
-- **Check device c**: If on, call `set_device("c", false)`.
-- **Verify final state**: Ensure **a**, **b**, **d**, **e**, **f** are on; **c** is off.
-- **Call ready()**: Only after all adjustments are confirmed.
+1. Enable device `a` (Main lighting) for visibility in training sessions and large meetings
+2. Enable device `b` (Door occupancy sign) to indicate room status
+3. Enable device `d` (Video conferencing terminal) for remote connectivity
+4. Enable device `f` (Shared whiteboard link) for breakout group collaboration
+5. Enable device `c` (Projector) for training materials
+6. Enable device `e` (Lectern amplification) for audio support in large groups
+7. Call `ready()` to confirm room setup
 
 ## Cautions
-- Assumes device catalog mappings align with policy rules (e.g., **e** is tied to `presentation`/`training`).
-- No commands available for execution in this framework; adapt to current action space.
-- Policy may require additional devices (e.g., **y**) not addressed in retrieved skills.
+- Do not enable background music (x) or decorative lights (y) unless explicitly required
+- Verify each device is enabled only once
+- Ensure all required devices are included in the final on-list
+- Exclude devices not specified in the policy guidelines
+
 Current observations and environment feedback always override this skill.

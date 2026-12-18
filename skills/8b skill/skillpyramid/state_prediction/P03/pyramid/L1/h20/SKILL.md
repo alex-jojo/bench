@@ -1,59 +1,44 @@
 ---
 name: state-prediction-p03-h20
 description: |
-  Skill: Board Transition Rules for Glyphs g1, g2, g3 with Toggle Reuse
+  Skill for P03: Transition Rules for Glyphs g1, g2, g3 with cell toggle reuse
 ---
 
-# Skill: Board Transition Rules for Glyphs g1, g2, g3
+# Skill for P03: Transition Rules for Glyphs g1, g2, g3
 
-## Glyph g1
-**Rule**:  
-- **When clicked and value is 1**: [reuse skill: toggle-cell-value | when: g1 cell value is 1 | provides: toggle cell value], then toggle the cell to the right and the cell below (if it exists).  
-- **When clicked and value is 0**: [reuse skill: toggle-cell-value | when: g1 cell value is 0 | provides: toggle cell value], then toggle only the cell itself.  
+## Purpose
+Applies glyph-specific transition rules using a reusable cell toggle capability for all glyphs.
 
-**Evidence**:  
-- **Step 1**: Clicking B (g1, 1) toggled B, C, and E (right and below).  
-- **Step 2**: Clicking H (g1, 1) toggled H and I (right, no cell below).  
-- **Step 5**: Clicking B (g1, 0) toggled B only.  
+## When to Use
+When applying transition rules for glyphs g1, g2, and g3 in the P03 task, using a shared cell toggle capability.
 
-**Application**:  
-For a g1 cell, check its value before the click. If it is 1, toggle itself (via `toggle-cell-value`) and the right neighbor, and the cell below (if within bounds). If it is 0, toggle only itself (via `toggle-cell-value`).  
+## Inputs / Expected Context
+- The clicked cell's glyph (g1, g2, or g3)
+- The clicked cell's current value (0 or 1)
+- The cell's position on the 3x3 board
 
----
+## Workflow
+1. **For g1:**  
+   [reuse skill: toggle-cell | when: clicking g1 cell | provides: toggle clicked cell]  
+   Toggle the cell to the right (same row) and the cell directly below (same column).  
+   - If at board edge, clip boundaries and skip unaffected cells.  
 
-## Glyph g2
-**Rule**:  
-- **When clicked and value is 0**: [reuse skill: toggle-cell-value | when: g2 cell value is 0 | provides: toggle cell value], then toggle only the cell itself.  
-- **When clicked and value is 1**: **Unresolved** (no evidence in the trajectory).  
+2. **For g2:**  
+   [reuse skill: toggle-cell | when: clicking g2 cell | provides: toggle clicked cell]  
+   No neighbor interactions.  
 
-**Evidence**:  
-- **Step 8**: Clicking A (g2, 0) toggled A only.  
-- No steps involve clicking a g2 cell with value 1.  
+3. **For g3:**  
+   [reuse skill: toggle-cell | when: clicking g3 cell | provides: toggle clicked cell]  
+   No neighbor interactions.  
 
-**Application**:  
-For a g2 cell, if its value is 0 before the click, toggle itself (via `toggle-cell-value`). If its value is 1, the rule is unknown and cannot be inferred from the provided data.  
+## Verification
+Confirm the clicked cell's value is toggled using the original board state.  
+Verify neighbor interactions match the glyph-specific rules.  
 
----
+## Constraints / Guardrails
+- Only affects the clicked cell and its explicitly defined neighbors.  
+- Neighbor interactions are glyph-specific and not part of the shared toggle operation.  
+- Applies simultaneously with other cell updates using the original board state.  
 
-## Glyph g3
-**Rule**:  
-- **When clicked**: [reuse skill: toggle-cell-value | when: g3 cell is clicked | provides: toggle cell value], then toggle only the cell itself regardless of its value.  
-
-**Evidence**:  
-- **Step 3**: Clicking G (g3, 1) toggled G only.  
-- **Step 4**: Clicking D (g3, 0) toggled D only.  
-- **Step 6**: Clicking G (g3, 0) toggled G only.  
-
-**Application**:  
-For a g3 cell, toggle itself (via `toggle-cell-value`) regardless of its value before the click.  
-
----
-
-## Unresolved Cases
-- **g2 when value is 1**: No observed transitions exist to determine the rule.  
-- **Boundary Conditions for g1**: The rule assumes the cell below exists; if it does not (e.g., bottom row), only the right neighbor is toggled.  
-
-**Example Prediction**:  
-If a new board has a g1 cell (value 1) at position D (row 2, column 1), clicking it would toggle D, E (right), and F (below) via `toggle-cell-value`. If the cell is at position I (row 3, column 3), clicking it would toggle I only (no right or below neighbors) via `toggle-cell-value`.  
-
-**Note**: This skill applies to any board and goal, but unresolved cases (e.g., g2 with value 1) require further observation.
+## Output
+The clicked cell's value is toggled (0 ↔ 1), with glyph-specific neighbor updates applied.

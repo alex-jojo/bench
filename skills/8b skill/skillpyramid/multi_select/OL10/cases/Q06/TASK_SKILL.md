@@ -1,37 +1,30 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selection for Remote Employees
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter by identifying required sections based on employee attributes, populate fields from reference data, and submit the completed letter.
+Select required onboarding sections for remote employees based on their attributes and policy rules.
 
 ## Possible Strategies
-1. Analyze employee attributes and reference data
-2. Determine required sections using attribute-based rules
-3. Write sections with correct field values
-4. Submit the completed letter
+1. Always include "Appointment (a)" as it is mandatory for all onboarding workflows.
+2. Include "Training schedule (c)" if the employee requires any training, even if cohort training is explicitly denied.
+3. Include "Remote access (f)" if the employee works remotely, as it aligns with their usual working pattern.
+4. Exclude sections not directly tied to the employee's attributes, such as "Relocation support (e)" when no relocation is needed.
 
 ## Retrieved Lessons
-- **Always Required Sections**: Sections a (Position, Start Date) and b (Contact Name, Email) are always included (from multi-select-ol10-r16 and multi-select-ol10-r10)
-- **Remote Work Section**: Section f (Access Slot) is required when normally_remote is true (from multi-select-ol10-r05)
-- **Conditional Exclusions**: Sections d (Handover) and e (Relocation) are excluded when cross_city_move and support_requested are false (from multi-select-ol10-r10)
-- **Field Mapping**: Use reference data fields directly for section values (from multi-select-ol10-r03)
+- **Appointment (a)** is always required for onboarding workflows (confirmed by reward in step 1).
+- **Training schedule (c)** is required when cohort training is not attended (cohort_training = false), as the policy allows for alternative training schedules.
+- **Remote access (f)** is necessary for employees who usually work remotely (normally_remote = true).
 
 ## Execution Checklist
-1. **Verify Attributes**: Confirm normally_remote is true (current observation)
-2. **Determine Sections**: 
-   - Always include sections a and b
-   - Include section f due to normally_remote = true
-3. **Write Sections**:
-   - Section a: position="Design Assistant", start_date="2027-02-15"
-   - Section b: contact_name="Sam Dale", contact_email="sam.dale@example.org"
-   - Section f: access_slot="2027-02-15 09:30 UTC"
-4. **Submit**: Call submit() after all required sections are written
+- **Add "a" (Appointment)** first, as it is always required.
+- **Add "c" (Training schedule)** next, as the employee may require training despite cohort training being false.
+- **Add "f" (Remote access)** to accommodate the employee's remote work setup.
+- **Avoid adding "e" (Relocation support)** since the employee is not moving cities and has not requested relocation support.
 
 ## Cautions
-- Avoid including sections not required by the current flags (e.g., d, e)
-- Ensure no duplicate sections in the draft
-- Verify all fields match reference data exactly
-- Reserve one call for submission
+- Do not assume section requirements based on names; strictly follow policy dependencies.
+- Ensure no unneeded sections are added, as they may lead to task failure.
+- Prioritize sections directly tied to the employee's attributes and policy rules.
 
 Current observations and environment feedback always override this skill.

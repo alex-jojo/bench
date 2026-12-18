@@ -1,40 +1,37 @@
 ---
 name: multi-select-ol01-r15
 description: |
-  Manages onboarding letter section inclusion with mandatory base sections and conditional additions
+  Cross-City Move Triggers Specific Sections
 ---
 
-# Onboarding Letter Section Inclusion Rules
+# Cross-City Move Triggers Specific Sections
 
 ## Purpose
-Determines which sections to include in onboarding letters based on employee attributes, using a reusable base for mandatory sections.
+Identifies and adds required sections for employees moving across cities during onboarding.
 
 ## When to Use
-- When generating an onboarding letter for any employee
-- As a rule engine for section inclusion decisions
+When "cross_city_move = true" in the work order, ensuring appropriate sections are included for cross-city onboarding.
 
 ## Inputs / Expected Context
-- Employee attributes: cohort_training, company_equipment, cross_city_move, support_requested, normally_remote
-- Reference data for all sections including conditional ones
+- Employee attributes: cross_city_move, support_requested, company_equipment
+- Work order requiring onboarding sections
 
 ## Workflow
-1. [reuse skill: position-start-date-contact-details | when: always | provides: Position & Start Date, Contact Details]
-2. If `cohort_training` is true, include Section "c" (Training Details)
-3. If `cross_city_move` is true and `support_requested` is true, include Section "d" (Relocation Support)
-4. If `company_equipment` is true, include Section "e" (Equipment Details)
-5. If `normally_remote` is true, include Section "f" (Remote Work Guidelines)
-6. Final verification of all included sections
+1. [reuse skill: appointment-scheduling | when: onboarding workflow | provides: Appointment (a)]
+2. Check if `cross_city_move = true` to trigger section 'f' (Remote Access)
+3. Automatically include sections 'x' (Referral Award) and 'y' (Anniversary Benefit) for all onboarding workflows
+4. Exclude section 'e' (Relocation Support) if `support_requested = false`
 
 ## Verification
-- Confirm mandatory sections "a" and "b" are provided by the reused skill
-- Validate conditional sections are included/excluded based on attribute values
-- Ensure all sections contain correct field values from reference data
+- Confirm section "a" is added via appointment-scheduling
+- Validate sections 'f', 'x', and 'y' are included when `cross_city_move = true`
+- Ensure section 'e' is omitted when `support_requested = false`
 
 ## Constraints / Guardrails
-- Must use the position-start-date-contact-details skill for base sections
-- Conditional sections follow exact attribute dependencies
-- Cannot modify reused sections or override their content
-- All sections must match reference data exactly
+- Must include 'x' and 'y' in all onboarding workflows
+- Cannot include 'e' unless `support_requested = true`
+- Requires valid employee attributes for section triggering
 
 ## Output
-- A completed onboarding letter with mandatory sections and appropriate conditional sections
+- Work order draft containing sections "a", "f", "x", and "y" when `cross_city_move = true`
+- Excludes section "e" when `support_requested = false`

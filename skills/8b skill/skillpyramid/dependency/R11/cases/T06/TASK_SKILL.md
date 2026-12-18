@@ -1,45 +1,56 @@
-# Generate Store Totals
+# Store-Period-Line Totals Generation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Automate financial reporting by expanding required groups, mapping reporting lines, aggregating data, and publishing store totals per period and store.
+Generate `store_totals` output satisfying the deliverable "Deliver one signed total per period, store and reporting line" by expanding period/store groups, mapping postings to reporting lines, and aggregating totals.
 
 ## Possible Strategies
-1. Expand missing groups (period/store) using `expand-group-output` to unlock source rows
-2. Load account dictionary for mapping
-3. Index accounts to link postings to records
-4. Map source rows to reporting lines
-5. Aggregate data by period/store/reporting line
-6. Publish final store_totals output
+1. Expand period and store groups using direct-group-expansion to establish grouping hierarchies
+2. Load account dictionary to enable line mapping
+3. Map original postings to reporting lines using account index
+4. Aggregate mapped data by period, store, and reporting line
 
 ## Retrieved Lessons
-- Use `expand-group-output` for group expansions when outputs are missing
-- Load dictionary before indexing accounts for mapping
-- Ensure period/store expansions are complete before mapping
-- Aggregate only after all mapping and indexing is complete
+- **direct-group-expansion**: Use for single-group expansion without intermediate processing
+- **dependency-r11-r07**: Store totals require sequential expansion, indexing, mapping, and aggregation
+- **period-expansion-requirement**: Validate period group is outermost remaining group before expansion
+- **dependency-r11-r17**: Map lines requires account expansion, dictionary attachment, and index accounts
 
 ## Execution Checklist
-1. **Check for missing expansions**: 
-   - If `period_expanded` or `store_expanded` missing, execute:
-     - `expand_period` → produces `period_expanded`
-     - `expand_store` → produces `store_expanded`
-2. **Load dictionary**: 
-   - Execute `load_dictionary` → produces `dictionary_attached`
-3. **Index accounts**: 
-   - Execute `index_accounts` → produces `account_index`
-4. **Map lines**: 
-   - Execute `map_lines` → produces `mapped_rows`
-5. **Aggregate totals**: 
-   - Execute `aggregate` → produces `store_totals`
-6. **Publish output**: 
-   - Execute `publish` to submit final worksheet
+1. **Expand Period Group**  
+   - Use `expand_period` to open period group (required for grouping key)
+   - Verify period_expanded output is available
+
+2. **Expand Store Group**  
+   - Use `expand_store` to open store group (required for grouping key)
+   - Confirm store_expanded output exists
+
+3. **Load Dictionary**  
+   - Execute `load_dictionary` to attach account dictionary
+   - Ensure dictionary_attached output is present
+
+4. **Index Accounts**  
+   - Run `index_accounts` to create account_index linking supplier records to reporting lines
+   - Validate account_index output is generated
+
+5. **Map Lines**  
+   - Apply `map_lines` to assign reporting lines to source accounts
+   - Confirm mapped_rows output matches deliverable requirements
+
+6. **Aggregate Totals**  
+   - Execute `aggregate` to produce store_totals with grouping keys: period, store, reporting line
+   - Verify store_totals output satisfies deliverable
+
+7. **Publish**  
+   - Submit worksheet for publication when all prerequisites are met
+   - Confirm remaining work units (≥1) and calls (≥1) before final action
 
 ## Cautions
-- Avoid redundant expansions of already-open groups
-- Ensure dictionary is loaded before indexing accounts
-- Monitor work units for aggregation operations (6 units available)
-- Verify group expansions unlock required source_rows before mapping
-- Do not perform aggregation without complete mapped_rows
+- **Group Hierarchy**: Period must be outermost group before expansion (validate via inspect)
+- **Prerequisite Order**: Expand period/store before loading dictionary and mapping
+- **Work Unit Limits**: 6 work units available - avoid unnecessary operations
+- **Single Use**: Each tool can only be applied once per order
+- **Void Risk**: Missing prerequisites (e.g., dictionary) will void processing
 
 Current observations and environment feedback always override this skill.

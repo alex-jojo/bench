@@ -1,40 +1,33 @@
 ---
-name: ht-ht09-h10
+name: HT-ht09-h10
 description: |
-  Determines hotel selection when condition a is true, excluding Songting Hotel
+  Determines the correct hotel based on condition evaluations, reusing shared logic for sequential condition checks.
 ---
 
-# Hotel Selection for Condition a
+# Hotel Selector for Condition a
 
 ## Purpose
-Identifies the correct hotel when condition a is satisfied, ensuring Songting Hotel is excluded based on feedback.
+Selects a hotel when condition **a** (meeting before 09:00 on check-in day) is true, using shared condition-checking logic.
 
 ## When to Use
-- Condition a (meeting before 09:00 on the day after check-in) is true
-- Hotel selection requires excluding Songting Hotel for this condition
+When evaluating condition **a** to determine hotel selection, delegating condition-checking to a shared skill.
 
 ## Inputs / Expected Context
-- Condition a status (meeting time)
-- Condition b status (train intercity leg)
-- Condition c status (three consecutive nights)
-- Default hotel option
-- Feedback confirming Songting Hotel is invalid for condition a
+- Condition **a** (boolean flag)
+- Hotel mapping for condition **a**
+- Reuse of shared condition-checking logic
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: conditions a/b/c are evaluated | provides: prioritized condition outcome]
-2. If condition a is true: 
-   - Exclude Songting Hotel from possible options
-   - Apply remaining condition-to-hotel mappings or default logic as determined by condition-evaluation-order
+1. [reuse skill: condition-to-hotel-selector | when: condition a is true | provides: sequential condition evaluation]
+2. If condition **a** is true, select **Yunbo Hotel** (as **Songting Hotel** was invalidated for this condition).
+3. If **a** is false, fall back to broader logic in the shared skill.
 
 ## Verification
-- Confirm Songting Hotel is excluded when condition a is true
-- Validate condition evaluation order (a → b → c) via condition-evaluation-order
-- Ensure no conflicts with other condition mappings
+Confirm hotel selection aligns with condition **a**'s mapping and shared evaluation order.
 
 ## Constraints / Guardrails
-- Must be used with condition-evaluation-order for proper prioritization
-- Feedback about Songting Hotel invalidity must be explicitly included
-- Cannot override condition evaluation sequence from condition-evaluation-order
+- Only applies to condition **a**; other conditions use shared logic.
+- Must be paired with condition-specific hotel mappings for accuracy.
 
 ## Output
-- Selected hotel from Yunbo, Hechuan, or Qinglan when condition a is true
+The hotel selected based on condition **a** or shared logic when **a** is false.

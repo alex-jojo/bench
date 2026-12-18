@@ -1,32 +1,33 @@
-# Valve Comparison Effects
+# Predict Tank Levels After Valve Operation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict water levels after opening a valve based on comparison logic between connected tanks, applying fixed adjustment patterns from the retrieved skill.
+Predict water levels in four tanks after opening a specified valve (V1/V2/V3) with a known comparison case (LOW/EQUAL/HIGH) between its connected tanks.
 
 ## Possible Strategies
-1. Identify the tanks connected to the target valve (V3 connects C and D)
-2. Apply the LOW comparison rule for V3: C decreases by 1, D increases by 1
-3. Maintain unchanged levels for non-target tanks (A and B)
-4. Ensure all values remain non-negative
+1. Identify the target valve (V3) and comparison case (LOW)
+2. Retrieve the delta vector for V3 LOW from the valve-delta-vectors-for-comparison-cases skill
+3. Apply the delta vector to all four tanks simultaneously
+4. Clamp any negative values to zero
 
 ## Retrieved Lessons
-- Valve V3 (C&D) follows specific adjustment patterns based on comparison results
-- The LOW comparison for V3 requires decreasing C and increasing D
-- All adjustments happen simultaneously across connected tanks
+- The delta vector for V3 LOW is [-1, 0, -1, +1] (from valve-delta-vectors-for-comparison-cases)
+- All four tanks receive delta updates even if not directly connected to the valve
+- Negative values must be clamped to zero
 
 ## Execution Checklist
-- Verify the valve action is V3
-- Confirm comparison result is LOW (C < D)
-- Apply C-1 and D+1 adjustments
-- Check for negative values (none required in this case)
-- Output final levels [A, B, C, D]
+1. Confirm valve is V3 and comparison case is LOW
+2. Apply delta vector [-1, 0, -1, +1] to all tanks:
+   - A: 6 + (-1) = 5
+   - B: 7 + 0 = 7
+   - C: 6 + (-1) = 5
+   - D: 7 + 1 = 8
+3. Verify all values are ≥0 (no clamping needed in this case)
 
 ## Cautions
-- Ensure correct tank pairing for comparison (V3 affects C/D)
-- Verify simultaneous adjustments for all connected tanks
-- Apply zero-flooring after all calculations
-- No other valves are activated in this scenario
+- This calculation assumes the delta vector for V3 LOW is [-1, 0, -1, +1]
+- The delta vector affects all four tanks even if not directly connected to V3
+- No examples exist for V3 EQUAL/HIGH cases
 
 Current observations and environment feedback always override this skill.

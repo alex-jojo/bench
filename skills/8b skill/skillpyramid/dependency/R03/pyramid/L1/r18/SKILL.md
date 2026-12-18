@@ -1,34 +1,29 @@
 ---
-name: period-expansion-requires-account-expansion
+name: dependency-r03-r18
 description: |
-  Ensure period expansion is completed before publication by reusing account expansion as a prerequisite.
+  Skill: Period Expansion Requirement
 ---
 
-# Period Expansion Requires Account Expansion
+### Skill: Period Expansion Requirement  
+**Purpose**  
+Ensure period expansion is applied when required by the deliverable.  
 
-## Purpose
-Ensure period expansion is completed before publication by reusing account expansion as a prerequisite.
+**When to Use**  
+Use this skill when the target deliverable explicitly requires `period_expanded` as an output.  
 
-## When to Use
-Use this operation when the worksheet requires period expansion (`period_expanded`) for publication, and account expansion (`account_expanded`) is a prerequisite.
+**Inputs / Expected Context**  
+- The worksheet must contain the base worksheet and any required preconditions (e.g., `dictionary_attached` for account expansion).  
+- The group to expand must be specified as `period`.  
 
-## Inputs / Expected Context
-- The worksheet must contain the supplier's batch as the base input.
-- The `period_expanded` output must not already be present in `available_outputs`.
-- The `account_expanded` output must be available via reuse or prior processing.
+**Workflow**  
+1. [reuse skill: expand-group | when: period expansion | provides: period_expanded]  
 
-## Workflow
-1. [reuse skill: expand-account | when: account expansion required | provides: account_expanded]
-2. Apply the `expand_period` tool to the worksheet.
-3. Verify that `period_expanded` is now available in `available_outputs`.
+**Verification**  
+Check that `period_expanded` appears in `available_outputs` after the expansion tool is applied.  
 
-## Verification
-Check that `period_expanded` is present in `available_outputs` after executing `expand_period` and that `account_expanded` was successfully reused.
+**Constraints / Guardrails**  
+- This skill is narrow and cannot handle multiple group expansions or workflows requiring additional steps (e.g., mapping, indexing).  
+- The expansion tool must be applied directly via `expand-group`; reordering or combining with other tools is outside this atomic operation's scope.  
 
-## Constraints / Guardrails
-- This operation is single-use. Applying it again will void the candidate.
-- Ensure that `period_expanded` is not already present before invoking this step.
-- Account expansion must be available via reuse or prior processing.
-
-## Output
-The `period_expanded` output, which exposes the period group for further processing.
+**Output**  
+The expanded period output (`period_expanded`) is available for subsequent steps.

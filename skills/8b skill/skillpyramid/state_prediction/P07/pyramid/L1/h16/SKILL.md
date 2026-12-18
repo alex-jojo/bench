@@ -1,49 +1,49 @@
 ---
 name: state-prediction-p07-h16
 description: |
-  Skill for P07: Transition Rules for Glyphs g1, g2, g3 with reusable toggle operation
+  Skill for Instance P07 with reuse of basic flip operation
 ---
 
-# Skill for P07: Transition Rules for Glyphs g1, g2, g3
+# Skill for Instance P07 with Reuse of Basic Flip
 
 ## Purpose
-Applies glyph-specific state transition rules using a reusable toggle operation for cell state inversion.
+Solve the P07 instance using a combination of basic cell flipping and g3-specific neighbor rules.
 
 ## When to Use
-- When applying transition rules for glyphs g1, g2, and g3
-- As a foundational skill for state prediction tasks
+- Solving the P07 instance with its specific glyph rules
+- When needing to flip g1/g2 cells using a reusable operation
+- When handling g3 cells with conditional left neighbor flips
 
 ## Inputs / Expected Context
-- Cell identifier (A-I)
-- Current state (0 or 1) of the cell before the click
-- Glyph type (g1/g2/g3) for state-dependent behavior
+- Button glyph (g1/g2/g3)
+- Current cell value (0 or 1)
+- Board state (for neighbor verification)
+- Clicked cell position (A-I)
+- [reuse skill: state-prediction-p07-basic-flip | when: g1/g2 click | provides: cell flip]
 
 ## Workflow
-1. **For g1**: [reuse skill: toggle-cell-state | when: clicking g1 | provides: toggle cell state]  
-   - Clicking toggles the button itself (no neighbor effects)
-
-2. **For g2**: [reuse skill: toggle-cell-state | when: clicking g2 | provides: toggle cell state]  
-   - Clicking toggles the button itself (no neighbor effects)
-
-3. **For g3**:  
-   - **State 0**: [reuse skill: toggle-cell-state | when: clicking g3 (state 0) | provides: toggle cell state]  
-     - Clicking toggles the button itself (no neighbor effects)  
-   - **State 1**:  
-     - [reuse skill: toggle-cell-state | when: clicking g3 (state 1) | provides: toggle cell state]  
-     - Toggle adjacent cells (up/down/left/right)  
-     - Example: Clicking D (g3, state 1) toggles D and E
+1. **Identify Glyph**: Confirm the clicked button's glyph (g1, g2, or g3)
+2. **Check Value**: Read the original value (0 or 1) of the clicked cell
+3. **Apply Rule Based on Glyph**:
+   - **For g1 or g2**: [reuse skill: state-prediction-p07-basic-flip | when: g1/g2 click | provides: cell flip]
+   - **For g3**: 
+     - Flip the clicked cell
+     - If original value was 1, flip the left neighbor (if it exists)
+4. **Simultaneous Updates**: Execute all changes using the original board state
+5. **Boundary Handling**: Clip at edges (no action for non-existent neighbors)
 
 ## Verification
-- Confirm the clicked cell's value has changed (0 ↔ 1)  
-- For g3 state 1: Verify adjacent cells (up/down/left/right) are also toggled  
-- Ensure no diagonal cells are modified  
+- Confirm g1/g2 cells flip using basic-flip
+- Validate g3 cells flip with left neighbor effect when original value was 1
+- Ensure all changes use the pre-click board state
 
 ## Constraints / Guardrails
-- Only affects the clicked cell and its immediate neighbors for g3 state 1  
-- Does not handle diagonal interactions  
-- Assumes valid cell identifier (A-I)  
-- Applies changes based on pre-click state  
+- Only applies to P07 instance configuration
+- g3 neighbor rules only affect left neighbors
+- Basic-flip handles g1/g2 flipping without neighbor effects
+- No chaining or sequential updates
 
 ## Output
-- Updated cell state (0 ↔ 1) for the clicked cell  
-- For g3 state 1: Additional toggles for adjacent cells (up/down/left/right)
+- Updated board state with:
+  - Flipped g1/g2 cells (via basic-flip)
+  - Flipped g3 cells and their left neighbors (when applicable)

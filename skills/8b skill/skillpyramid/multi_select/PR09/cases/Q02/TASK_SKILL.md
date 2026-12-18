@@ -1,37 +1,43 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Supplier application review with attribute-based check applicability and report submission for applications with settlement_channel: direct, data_access: anonymous, settlement_region: domestic, and supplier_tier: premium.
+Review supplier applications by determining applicable checks based on attribute dependencies, inspecting required checks, and submitting a report with findings and decision.
 
 ## Possible Strategies
-1. Inspect mandatory checks A (entity identity) and F (onsite staff credentials) first
-2. Evaluate conditional checks based on attribute combinations:
-   - Check B (Account ownership) always required
-   - Check C (Direct settlement documents) required for direct channel
-   - Check E (Data processing terms) not required for anonymous data access
-   - Check D (Platform authorization) not required for domestic region and direct channel
+1. Perform mandatory entity verification checks (A and B) first
+2. Inspect conditional checks based on attribute values:
+   - Check C for direct settlement channel
+   - Check E for personal data access
+   - Check D for platform settlement channel
+   - Check F for onsite service requirement
+3. Aggregate findings from all applicable checks
+4. Submit report with approval or change request decision
 
 ## Retrieved Lessons
-- Always inspect checks A and F as atomic components
-- Check B is always required regardless of attributes
-- Check C depends solely on settlement_channel being direct
-- Check E depends solely on data_access being personal
-- Check D depends on settlement_channel being platform or region being overseas
+- Entity verification checks (A/B) are always required regardless of other attributes
+- Direct settlement channel (C) is required when settlement_channel == "direct"
+- Data processing terms (E) are required when data_access == "personal"
+- Platform payment authorization (D) is required when settlement_channel == "platform"
+- Onsite staff credentials (F) are required when onsite_service == true
 
 ## Execution Checklist
-1. Inspect check A (Entity identity) using `inspect("P1","A")`
-2. Inspect check B (Account ownership) using `inspect("P1","B")`
-3. Inspect check C (Direct settlement documents) using `inspect("P1","C")` (required for direct channel)
-4. Inspect check F (Onsite staff credentials) using `inspect("P1","F")` (required for premium tier)
-5. Collect findings from all applicable checks
-6. Submit report with `submit_report("P1", {checks: [...], decision: "approve"})`
+1. Inspect Check A (Entity identity) using application_id "P1" and material_handle "M1"
+2. Inspect Check B (Account ownership) using application_id "P1" and material_handle "M2"
+3. Inspect Check C (Direct settlement documents) using application_id "P1" and material_handle "M3" (required for direct channel)
+4. Verify findings from all inspections:
+   - Check if any findings are defective (e.g., "subject_identity_mismatch")
+   - Ensure evidence IDs match material_handles
+5. Submit report with all applicable checks and decision:
+   - Use "approve" if all findings are consistent
+   - Use "request_changes" if any findings are defective
 
 ## Cautions
-- Always inspect checks A and F even if other checks fail
-- Verify check C applicability based on settlement_channel attribute
-- Ensure all required checks are inspected before submission
-- The final decision depends on defectiveness of any applicable findings
+- Always inspect mandatory checks (A/B) before conditional checks
+- Verify attribute values match check requirements (e.g., direct channel for C)
+- Ensure no duplicate inspections consume budget
+- Complete all applicable checks before submission
+- Premium tier applications may require additional verification for data access and settlement methods
 
 Current observations and environment feedback always override this skill.

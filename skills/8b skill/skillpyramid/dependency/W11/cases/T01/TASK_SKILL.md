@@ -1,30 +1,32 @@
-# Product Orion Assembly Workflow
+# Product Orion Activation Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a qualified product-orion by sequentially processing core and joint components, ensuring all required outputs are generated and submitted through the designated tool.
+Produce a qualified product-orion by sequentially activating joints, shaping, calibrating, and tuning when starting_stock contains no pre-existing outputs.
 
 ## Possible Strategies
-1. **Core and Joint Preparation**: Generate all required outputs (`shape_joint`, `activate_joint`, `calibrate_bench`, `tune_unit`) in sequence.
-2. **Submission**: Use `finish_work_order` once all required outputs are available, avoiding redundant steps.
+1. **Activate Joint First**: Since starting_stock has no operations, begin with `activate_joint` to create the required `output:activate_joint`.
+2. **Sequential Processing**: Follow with `shape_joint` (requires activated joint), `calibrate_bench` (for tuning preparation), and `tune_unit` to meet product-orion acceptance rules.
+3. **Direct Submission**: Use `finish_work_order` after completing all required outputs.
 
 ## Retrieved Lessons
-- **dependency-w11-r07**: Product-orion requires `shape_joint`, `calibrate_bench`, `tune_unit`, and `activate_joint` (from starting stock). 
-- **dependency-w11-r20**: Avoid redundant processing on pre-existing outputs. Since starting stock is empty, all outputs must be generated.
-- **dependency-w11-r08**: Sequential processing ensures dependencies are met (e.g., `shape_joint` → `calibrate_bench` → `tune_unit`).
+- **direct-processing-with-prerequisite**: Validate prerequisites before tool execution (e.g., `activate_joint` must run first for `shape_joint`).
+- **dependency-w11-r07**: Product-orion requires `activated_joint`, `shape_joint`, `calibrate_bench`, and `tune_unit` outputs in sequence.
+- **dependency-w11-r09**: Resource efficiency is critical (24 work units available for 4 steps).
 
 ## Execution Checklist
-1. **Shape Joint**: Run `shape_joint` to produce `output:shape_joint` (no prerequisites).  
-2. **Activate Joint**: Run `activate_joint` to produce `output:activate_joint` (no prerequisites).  
-3. **Calibrate Bench**: Run `calibrate_bench` after `shape_joint` and `activate_joint` are complete.  
-4. **Tune Unit**: Run `tune_unit` after `calibrate_bench` is complete.  
-5. **Final Inspection**: Use `inspect` to confirm all outputs (`shape_joint`, `activate_joint`, `calibrate_bench`, `tune_unit`) are available.  
-6. **Submit Product**: Use `finish_work_order` to submit the product-orion once all required outputs are present.
+1. **Check Starting Stock**: Confirm no pre-existing outputs via `inspect`.
+2. **Activate Joint**: Execute `activate_joint` (costs 1 work unit).
+3. **Shape Joint**: Run `shape_joint` (costs 1 work unit, requires `output:activate_joint`).
+4. **Calibrate Bench**: Execute `calibrate_bench` (costs 1 work unit).
+5. **Tune Unit**: Run `tune_unit` (costs 1 work unit, requires `output:calibrate_bench`).
+6. **Final Submission**: Use `finish_work_order` to submit all required outputs.
 
 ## Cautions
-- **No Redundant Steps**: Avoid reprocessing completed operations (e.g., repeating `shape_joint`).  
-- **Prerequisite Checks**: Ensure `shape_joint` and `activate_joint` are complete before `calibrate_bench`.  
-- **Work Unit Limits**: With 24 work units, prioritize critical steps to avoid resource exhaustion.  
-- **Submission Tool**: Use `finish_work_order` exclusively for product-orion; avoid `deliver` unless packaging is required.  
+- **No Reprocessing**: Starting_stock has no outputs; all steps are required.
+- **Resource Limits**: 4 work units used (leaves 20), 7 calls used (leaves 25).
+- **Order Sensitivity**: Skipping `calibrate_bench` would fail `tune_unit`.
+- **Submission Dependency**: All four outputs (`activate_joint`, `shape_joint`, `calibrate_bench`, `tune_unit`) must be present for `finish_work_order` to succeed.
+
 Current observations and environment feedback always override this skill.

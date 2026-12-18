@@ -1,44 +1,18 @@
 ---
 name: multi-select-ol02-r01
 description: |
-  Skill to generate onboarding letter sections by delegating section inclusion logic to a shared atomic skill
+  Skill with reuse of atomic appointment and remote access rules
 ---
 
-# Multi-Select OL02 R01 Skill  
+[reuse skill: appointment-remote-access | when: cross_city_move or normally_remote | provides: a and f]
 
-## Purpose  
-Generates onboarding letter sections by delegating section inclusion logic to a shared atomic skill while maintaining task-specific workflow for section writing and validation.  
+Based on the trajectory, the supported rules are:  
+- **Section "e" (Relocation support)** is not required because the employee has **not requested relocation support** (`support_requested = false`), despite moving from another city.  
+- **Sections "x" (Referral award)** and **"y" (Anniversary benefit)** are untested possibilities and not mandated by the facts provided.  
 
-## When to Use  
-Triggered when generating onboarding letters for employees with specific attribute combinations (e.g., cross-city moves, remote work status).  
+**Unresolved Alternatives:**  
+- The policy may allow **section "e"** if relocation support is implied by a cross-city move, but the evidence explicitly rules this out due to the absence of a support request.  
+- **Section "a"** could be optional, but the reward for its inclusion suggests it is required in this context.  
 
-## Inputs / Expected Context  
-- `cross_city_move`: Boolean indicating cross-city relocation  
-- `support_requested`: Boolean indicating relocation support request  
-- `normally_remote`: Boolean indicating remote work status  
-- `cohort_training`: Boolean indicating training participation  
-- `company_equipment`: Boolean indicating equipment provision  
-- `benefit_name`: String value for benefit sections  
-
-## Workflow  
-[reuse skill: section-inclusion-rules | when: determining section inclusion | provides: atomic section inclusion logic]  
-1. Call section-inclusion-rules to determine required sections based on attributes  
-2. For each required section:  
-   a. Write section with correct field values from reference data  
-   b. Ensure no duplicate sections are written  
-   c. Validate fields match reference data when included  
-
-## Verification  
-- Confirm all required sections are present  
-- Validate no duplicate sections exist  
-- Check fields match reference data when included  
-
-## Constraints / Guardrails  
-- Must follow section inclusion rules from shared skill  
-- Cannot include sections outside defined policy conditions  
-- Must ensure exactly one copy of each required section  
-
-## Output  
-- Onboarding letter with required sections based on employee attributes  
-- No duplicate sections  
-- All included sections meet policy conditions
+**Trajectory Evidence:**  
+- Adding "a" and "f" was rewarded, while "e," "x," and "y" were not. The final submission failed, indicating **"a" and "f"** are the correct sections.

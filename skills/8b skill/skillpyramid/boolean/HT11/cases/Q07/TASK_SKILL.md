@@ -1,36 +1,39 @@
-# Hotel Selection by Train Arrival
+# Hotel Selection by Condition Evaluation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate hotel based on the lead guest's train arrival and trip conditions using a structured evaluation framework. Prioritizes train arrival (condition `b = true`) when applicable.
+Select the appropriate hotel based on the company's travel policy by evaluating conditions in the order a → b → c → d → e → f and applying the first true condition or default.
 
 ## Possible Strategies
-1. Verify the lead guest's intercity transport type (train) to confirm condition `b = true`
-2. Check meeting timing (condition `a`) to ensure it's false (meeting starts at 09:30)
-3. Confirm stay duration (condition `c`) is false (one night stay)
-4. Evaluate arrival time (condition `d`) to confirm it's false (arrival at 19:30)
-5. Determine first visit status (condition `e`) is false (lead guest has visited before)
-6. Check group size (condition `f`) to confirm it's false (only one traveler)
+1. Check if the meeting starts before 09:00 (condition a). If true, select Songting Hotel.
+2. If condition a is false, verify if the lead guest arrives via train (condition b). If true, select Hechuan Hotel.
+3. If conditions a and b are false, confirm if the stay spans three consecutive nights (condition c). If true, apply specific rules.
+4. If conditions a, b, and c are false, check if arrival is at or after 22:00 (condition d). If true, select Qinglan Hotel.
+5. If all prior conditions are false, use the default selection based on other factors.
 
 ## Retrieved Lessons
-- When condition `b = true` (train intercity leg) and no higher-priority conditions (a-f) override, select **Hechuan Hotel**
-- Condition evaluation follows strict priority order: `a > b > c > d > e > f`
-- Train arrival (condition `b`) takes precedence when true and no earlier conditions are met
+- **ht-ht11-h05**: Meeting start time before 09:00 (a = true) triggers Songting Hotel selection.
+- **HT-ht11-h20**: Train arrival (b = true) selects Hechuan Hotel when it is the first true condition.
+- **HT-ht11-h06**: Three-night stay (c = true) influences selection but is overridden by earlier conditions.
+- **HT-ht11-h02**: Arrival after 22:00 (d = true) triggers Qinglan Hotel selection if prior conditions are false.
+- **HT-ht11-h12**: Strict a → b → c evaluation order is critical for decision-making.
 
 ## Execution Checklist
-- Confirm intercity transport is a high-speed train (condition `b = true`)
-- Verify meeting starts at 09:30 (condition `a = false`)
-- Confirm stay duration is one night (condition `c = false`)
-- Check arrival time is 19:30 (condition `d = false`)
-- Note lead guest has visited before (condition `e = false`)
-- Confirm only one traveler (condition `f = false`)
-- Select **Hechuan Hotel** as it's the mapped option for condition `b = true`
+- **Check condition a**: Meeting starts at 09:30 → **false**.
+- **Check condition b**: Lead guest arrives via high-speed train → **true** (train = true for b).
+- **Check condition c**: Stay is one night → **false**.
+- **Check condition d**: Arrival at 19:30 → **false** (before 22:00).
+- **Check condition e**: Lead guest has visited before → **false**.
+- **Check condition f**: Only one person traveling → **false**.
+
+**First true condition**: `b` (train arrival).  
+**Selected Hotel**: Hechuan Hotel (per HT-ht11-h20).
 
 ## Cautions
-- Assumes train arrival (b=true) when intercity leg is train
-- Does not override other conditions if they become true
-- Requires accurate identification of intercity transport type (train vs. non-train)
-- Ensures no higher-priority conditions (a-f) are met before applying condition `b`
+- Ensure all six facts are used exactly once in condition evaluation.
+- Prioritize condition evaluation order strictly (a → b → c → d → e → f).
+- Train arrival (b = true) overrides other factors when true.
+- Verify arrival time and meeting start time against exact cutoffs (e.g., 09:00, 22:00).
 
 Current observations and environment feedback always override this skill.

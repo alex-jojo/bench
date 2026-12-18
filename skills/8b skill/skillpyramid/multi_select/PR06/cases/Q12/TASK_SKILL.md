@@ -3,45 +3,38 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on attribute combinations, inspecting required checks, and submitting a compliant review report with approval or change request decision.
+Review the supplier application by determining applicable checks based on attributes, inspecting required checks, and submitting a report with findings and a decision.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute-based rules
-2. Inspect all applicable checks to obtain findings and evidence
-3. Compile findings into a structured report
-4. Submit report with approval or change request decision
+1. **Mandatory Checks**: Always inspect **Check A (Entity Identity)** and **Check B (Account Ownership)** regardless of other attributes.
+2. **Conditional Checks**: Inspect **Check D (Platform Payment Authorization)** if `settlement_channel` is `platform`. Inspect **Check F (Onsite Staff Credentials)** if `onsite_service` is `true`.
+3. **Defect Handling**: If any check has a defective finding, continue inspecting all applicable checks before finalizing the report.
 
 ## Retrieved Lessons
-- **supplier-application-check-applicability-rules**: 
-  - Check A (Entity identity) is always required
-  - Check B (Account ownership) is always required
-  - Check D (Platform payment authorization) applies when settlement_channel is platform
-  - Check F (Onsite staff credentials) applies when onsite_service is true
+- **Mandatory Checks (A and B)**: Always required, verified through entity identity and account ownership.
+- **Conditional Checks (D and F)**: Dependent on `settlement_channel` and `onsite_service` attributes.
+- **Tool Call Budget**: 12 calls available, prioritize mandatory checks first.
 
 ## Execution Checklist
-1. **Check Applicability** (no tool call needed):
-   - Check A: Always applicable
-   - Check B: Always applicable
-   - Check D: Applicable (settlement_channel is platform)
-   - Check F: Applicable (onsite_service is true)
-   - Check C: Not applicable (settlement_channel is not direct)
-   - Check E: Not applicable (data_access is none)
-
-2. **Inspect Applicable Checks** (use inspect function):
-   - Call `inspect("P1", "A")` to verify entity identity
-   - Call `inspect("P1", "B")` to verify account ownership
-   - Call `inspect("P1", "D")` to verify platform authorization
-   - Call `inspect("P1", "F")` to verify onsite credentials
-
-3. **Submit Report** (use submit_report function):
-   - Include all applicable checks with findings and evidence IDs
-   - Use `approve` if all findings are consistent
-   - Use `request_changes` if any findings are defective
+1. **Inspect Check A (Entity Identity)**:
+   - Command: `inspect("P1", "A")`
+   - Verify applicant's name matches the credential.
+2. **Inspect Check B (Account Ownership)**:
+   - Command: `inspect("P1", "B")`
+   - Verify applicant's entity ID matches the account owner's ID.
+3. **Inspect Check D (Platform Payment Authorization)**:
+   - Command: `inspect("P1", "D")`
+   - Required because `settlement_channel` is `platform`.
+4. **Inspect Check F (Onsite Staff Credentials)**:
+   - Command: `inspect("P1", "F")`
+   - Required because `onsite_service` is `true`.
+5. **Submit Report**:
+   - Command: `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
+   - Include findings and evidence IDs from inspections. Use `request_changes` if any finding is defective.
 
 ## Cautions
-- Tool call budget limits inspection depth (12 calls available)
-- Defective findings require continuing inspections
-- Submission must include all applicable checks
-- Always verify findings against historical trajectories
+- **Attribute Dependencies**: Ensure checks are applied based on attribute combinations (e.g., `settlement_channel` for D, `onsite_service` for F).
+- **Defect Handling**: Continue inspecting all applicable checks even after finding a defect.
+- **Tool Call Budget**: Conserve calls by prioritizing mandatory checks first and avoiding irrelevant inspections.
 
 Current observations and environment feedback always override this skill.

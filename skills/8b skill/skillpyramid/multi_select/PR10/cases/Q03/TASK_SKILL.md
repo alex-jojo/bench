@@ -3,33 +3,51 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by evaluating checks based on attribute combinations and submit findings with evidence IDs. The skill ensures all applicable checks are performed according to policy rules.
+Review a supplier application by determining applicable checks based on public attributes, inspecting required materials, and submitting a report with approval or request_changes decision.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute relationships
-2. Inspect required checks in any order
-3. Collect findings and evidence IDs
-4. Submit report with decision based on findings
+1. Determine applicable checks using attribute combinations from the retrieved rules
+2. Inspect all applicable checks to gather findings and evidence
+3. Compile findings into a report and submit decision
 
 ## Retrieved Lessons
-- **Check A (Entity Identity)**: Always applicable (retrieved from multi-select-pr10-r03)
-- **Check B (Account Ownership)**: Applicable when supplier_tier is premium (multi-select-pr10-r09)
-- **Check D (Platform Payment Authorization)**: Applicable when settlement_channel is platform (multi-select-pr10-r09)
-- **Check E (Data Processing Terms)**: Applicable when data_access is personal (multi-select-pr10-r19)
-- **Check F (Onsite Staff Credentials)**: Applicable when onsite_service is true (multi-select-pr10-r07)
+- Checks A-F have specific attribute dependencies:
+  - A: Always required
+  - B: Required if supplier_tier=premium or settlement_region=overseas
+  - C: Required if settlement_channel=direct
+  - D: Required if settlement_channel=platform
+  - E: Required if data_access=personal or supplier_tier=premium
+  - F: Required if onsite_service=true
 
 ## Execution Checklist
-1. **Check A**: Inspect entity identity using `inspect("P1", "A")`
-2. **Check B**: Inspect account ownership using `inspect("P1", "B")`
-3. **Check D**: Inspect platform payment authorization using `inspect("P1", "D")`
-4. **Check E**: Inspect data processing terms using `inspect("P1", "E")`
-5. **Check F**: Inspect onsite staff credentials using `inspect("P1", "F")`
-6. **Submit Report**: After collecting findings, call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
+1. **Check A (Entity Identity)**  
+   - Inspect using material_handle M1  
+   - Verify applicant name matches credential name  
+
+2. **Check B (Account Ownership)**  
+   - Inspect using material_handle M2  
+   - Confirm account owner entity ID matches applicant  
+
+3. **Check D (Platform Payment Authorization)**  
+   - Inspect using material_handle M4  
+   - Validate authorizing entity and signature verification  
+
+4. **Check E (Data Processing Terms)**  
+   - Inspect using material_handle M5  
+   - Ensure purpose limitations, access controls, and deletion terms exist  
+
+5. **Check F (Onsite Staff Credentials)**  
+   - Inspect using material_handle M6  
+   - Verify staff employer matches applicant and credentials are valid  
+
+6. **Submit Report**  
+   - Compile findings from inspections  
+   - Use submit_report with application_id=P1  
+   - Decision: approve if all findings are consistent, else request_changes  
 
 ## Cautions
-- Ensure checks are evaluated based on exactly two attributes as per policy
-- Avoid redundant inspections of the same check
-- Prioritize checks with higher policy relevance (e.g., Check D for platform settlements)
-- Complete all applicable checks regardless of findings
+- Policy may require checks based on attribute combinations not immediately obvious from names
+- Ensure all applicable checks are inspected before submission
+- Material defects may require additional inspections but do not affect applicability determination
 
 Current observations and environment feedback always override this skill.

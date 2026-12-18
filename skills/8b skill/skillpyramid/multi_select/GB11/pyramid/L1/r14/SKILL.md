@@ -1,31 +1,30 @@
 ---
 name: multi-select-gb11-r14
 description: |
-  Gift Packing Skill for Profile-30 with conditional item inclusion
+  Gift Packing Skill (Provisional) with conditional item inclusion
 ---
 
-## Gift Packing Skill for Profile-30 with Conditional Item Inclusion
+# Gift Packing Skill (Provisional)
 
-### Applicability Rules
-- **a (Tea)**: Required when `first_order` is true.  
-- **b (Cookies)**: Required when `member` is true.  
-- **c (Birthday card)**: Required when `birthday` is true.  
-- **d (Tasting sample)**: Required when `courier` is true.  
-- **e (Decorative ribbon)**: Required when `gift_wrap` is true.  
-- **f (Extra cushioning pad)**: Untested; possible conditions unknown.  
-- **x (Brand sticker)**: Untested; possible conditions unknown.  
-- **y (Coaster)**: Untested; possible conditions unknown.  
+## Applicability Rules
+- **a (Tea)**: Required when `first_order` is true (Trajectory R14, Step 1).  
+- **b (Cookies)**: Required when `first_order` is true (Trajectory R14, Step 2).  
+- **e (Decorative ribbon)**: Required when `gift_wrap` is true (Trajectory R14, Step 3).  
+- **d (Tasting sample)**: Required when `first_order` and `member` are both true (Trajectory R14, Step 4).  
 
-### Packing and Sealing Procedure
-1. **Check order attributes**: Confirm `first_order`, `member`, `courier`, `gift_wrap`, and `birthday`.  
-2. **[reuse skill: conditional-item-inclusion | when: order attributes are known | provides: conditional item inclusion]**  
-3. **Seal the box** only after all required items are packed (no extra items).  
+## Packing & Sealing Procedure
+1. [reuse skill: conditional-item-inclusion | when: first_order is true | provides: pack a]  
+2. [reuse skill: conditional-item-inclusion | when: first_order is true | provides: pack b]  
+3. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack e]  
+4. [reuse skill: conditional-item-inclusion | when: first_order and member are true | provides: pack d]  
+5. Call `seal()` after adding all required items.  
 
-### Unresolved Uncertainty
-- **Items f, x, y**: No evidence in this trajectory to determine their inclusion conditions.  
-- **Overlaps**: Could items be required by combinations of attributes (e.g., `member` and `gift_wrap`)? Not tested here.  
-- **Exclusions**: The absence of `c` (Birthday card) when `birthday` is false does not rule out its inclusion in other profiles.  
+## Unresolved Uncertainty
+- **c (Birthday card)**: Not included in R14 (birthday: false). No evidence confirms or rules out dependency on `birthday`.  
+- **f (Extra cushioning pad)**: Not included in R14. No evidence links to attributes.  
+- **x (Brand sticker)**: Not included in R14. No evidence links to attributes.  
+- **y (Coaster)**: Not included in R14. No evidence links to attributes.  
 
-### Cited Evidence
-- **Trajectory R14**: `gift_wrap` (true) → `e` included; `courier` (true) → `d` included; `member` (true) → `b` included; `first_order` (true) → `a` included.  
-- **No contradictions**: All packed items align with their respective attribute conditions.
+## Cited Evidence
+- Trajectory R14: Steps 1–4 confirm inclusion of a, b, e, d under `first_order`/`member`/`gift_wrap` conditions.  
+- No conflicting trajectories or failed attempts to constrain alternatives.

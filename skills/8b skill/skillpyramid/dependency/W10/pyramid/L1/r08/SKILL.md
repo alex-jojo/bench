@@ -1,43 +1,29 @@
 ---
 name: dependency-w10-r08
 description: |
-  Provisional Skill: Product Delivery Workflow with Direct Tool Application
+  Product Delivery Workflow with Direct Tool Execution
 ---
 
-### Provisional Skill: Product Delivery Workflow with Direct Tool Application  
+### Provisional Skill: Product Delivery Workflow  
 **Supported Rules**:  
-- **Core Preparation**: `form_core` and `treat_core` are prerequisites for core-related outputs (already present in starting stock).  
-- **Joint Processing**: `activate_joint` → `shape_joint` (sequential steps to prepare joints).  
-- **Fixture Calibration**: `calibrate_bench` must precede `tune_unit` (observed in trajectory).  
-- **Packaging**: `package_unit` requires all prior outputs (assembly, tuning, calibration).  
-- **Delivery**: `deliver` is triggered when all required outputs (`assemble_unit`, `package_unit`, `calibrate_bench`, `tune_unit`, `shape_joint`, `activate_joint`) are available.  
+1. **Prerequisites**: The workpiece must include `treated_core`, `formed_core`, and `assemble_unit` from starting stock.  
+2. **Processing Sequence**:  
+   - [reuse skill: execute-tool-directly | when: treated_core is present | provides: activate_joint]  
+   - [reuse skill: execute-tool-directly | when: formed_core is present | provides: shape_joint]  
+   - [reuse skill: execute-tool-directly | when: calibrate_bench is present | provides: calibrate_bench]  
+   - [reuse skill: execute-tool-directly | when: tune_unit is present | provides: tune_unit]  
+   - [reuse skill: execute-tool-directly | when: assemble_unit is present | provides: package_unit]  
+   - Each step produces a unique output, and all must be completed before delivery.  
+3. **Submission**: Use `deliver` once all required outputs are available.  
 
-**Applicability**:  
-This sequence works for product delivery orders requiring all outputs in the acceptance rule. Starting stock includes `form_core`, `treat_core`, and `assemble_unit`, reducing required steps.  
+**Observations**:  
+- The trajectory confirms that the sequence of processing steps (activating, shaping, calibrating, tuning, packaging) generates the necessary outputs for delivery.  
+- The `deliver` tool succeeds when all outputs are present, as evidenced by the terminal success.  
 
 **Unresolved Cases**:  
-- **Alternative Orders**: The evidence does not rule out reordering `calibrate_bench`/`tune_unit` or `activate_joint`/`shape_joint` (independent operations may be reordered).  
-- **Missing Prerequisites**: If any step’s input is absent, the workflow fails (e.g., missing `calibrate_bench` would block `tune_unit`).  
+- The order of independent operations (e.g., `calibrate_bench` vs. `tune_unit`) is not definitively tied to success in this case. Alternative sequences might also work, but this instance does not test them.  
+- The role of `assemble_unit` (already in starting stock) is untested in other workflows.  
 
-**Cited Observations**:  
-- `deliver` succeeded only after all 5 new required outputs were produced.  
-- No irreversible failures occurred, but the trajectory does not test all possible step orders.  
-
-**Note**: This skill assumes the target is a product delivery requiring all outputs; local orders may have different rules.
-
-## Workflow
-1. **[reuse skill: direct-tool-application | when: form_core is in starting_stock | provides: treat_core]**  
-2. **[reuse skill: direct-tool-application | when: treat_core is in starting_stock | provides: treat_core]**  
-3. **[reuse skill: direct-tool-application | when: activate_joint input is available | provides: activate_joint]**  
-4. **[reuse skill: direct-tool-application | when: shape_joint input is available | provides: shape_joint]**  
-5. **Run `calibrate_bench` to produce calibrated fixture**  
-6. **Run `tune_unit` after calibration**  
-7. **Run `package_unit` after all prior outputs are available**  
-8. **Trigger `deliver` when all required outputs are in available_outputs**  
-
-## Constraints / Guardrails
-- The input for `direct-tool-application` must be explicitly present in `starting_stock`; otherwise, the tool cannot be applied directly.  
-- Single-use: Repeating the tool after success scrapes the workpiece.  
-- Only applicable to tools with direct outputs (e.g., `treat_core`, `activate_joint`, `shape_joint`).  
-- If any prerequisite is missing, the workflow fails irreversibly.  
-- Independent operations like `calibrate_bench`/`tune_unit` or `activate_joint`/`shape_joint` may be reordered.
+**Caveats**:  
+- This sequence is optimal for the given starting stock but does not rule out other valid sequences for different configurations.  
+- A single successful example cannot confirm universal applicability.

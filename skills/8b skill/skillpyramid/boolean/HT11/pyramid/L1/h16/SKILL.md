@@ -1,34 +1,34 @@
 ---
-name: ht-ht11-h16
+name: HT-ht11-h16
 description: |
-  Selects Yunbo Hotel when conditions b = true and d = true using shared condition evaluation logic
+  Determines hotel selection when the lead guest arrives via train (fact b = true)
 ---
 
-# HT-ht11-h16: Yunbo Hotel Selection
+# Hotel Selection for Train Arrivals
 
 ## Purpose
-Selects Yunbo Hotel when the lead guest arrives via train (b = true) and arrival time is after 22:00 (d = true) using shared condition evaluation logic.
+Selects Yunbo Hotel when the lead guest's intercity leg is a train (fact b = true), following the strict condition evaluation order.
 
 ## When to Use
-- When the lead guest's intercity transport is a train (b = true)
-- When arrival time is after 22:00 on the check-in date (d = true)
+When the lead guest's intercity leg is a train (fact b = true) and the evaluation order (a → b → c) applies.
 
 ## Inputs / Expected Context
-- Trip itinerary details including intercity transport type (b) and arrival time (d)
-- Task-specific hotel options (Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel)
+- Trip itinerary with conditions a, b, c, d, e, f
+- Confirmation that fact b = true (train arrival)
 
 ## Workflow
-[reuse skill: condition-evaluation-logic | when: b = true and d = true | provides: prioritized hotel selection]
-1. Evaluate conditions a > b > c > d > e > f in order
-2. If no conditions are met, use default hotel selection
+[reuse skill: condition-evaluation-order | when: condition check | provides: ordered decision logic]
+1. Evaluate conditions in sequence: a → b → c
+2. If condition `b` (train intercity arrival) is true, select **Yunbo Hotel**
+3. If `b` is false, proceed to evaluate subsequent conditions
 
 ## Verification
-- Confirm b = true (train arrival) and d = true (arrival after 22:00)
-- Validate hotel selection matches Yunbo Hotel
+Confirm Yunbo Hotel is selected when fact b = true and no higher-priority condition (a) is met.
 
 ## Constraints / Guardrails
-- Only applicable when b = true and d = true
-- Must use shared condition evaluation logic for consistency
+- Only applies when fact b = true
+- Respects the strict evaluation order from condition-evaluation-order
+- Does not override lower-priority conditions (a, c)
 
 ## Output
-Yunbo Hotel when conditions b = true and d = true are met
+Yunbo Hotel selection when fact b = true and no higher-priority condition is met

@@ -1,35 +1,26 @@
 ---
 name: multi-select-gb02-r20
 description: |
-  Gift Box Packing Rules for Profile with `gift_wrap: true` and `birthday: true`, using shared tea and cookies packing
+  Skill: Gift Box Packing Rules for Profile-25 with Conditional Item Inclusion Overrides
 ---
 
-# Gift Box Packing Rules for Profile with `gift_wrap: true` and `birthday: true`
+### Skill: Gift Box Packing Rules for Profile-25 with Conditional Item Inclusion Overrides
 
-## Purpose
-Packs gift box items for profiles with `gift_wrap: true` and `birthday: true`, leveraging shared tea and cookies packing.
+#### Applicability Rules
+- **e (Decorative ribbon)**: Required **if** `gift_wrap` is true.  
+  *Evidence*: In trajectory R20, `gift_wrap` is true, and e is included in the successful box.  
+- **f (Extra cushioning pad)**: Required **if** `gift_wrap` is true.  
+  *Evidence*: In R20, `gift_wrap` is true, and f is included in the successful box.  
+- **c (Birthday card)**: **Excluded** when `gift_wrap` is true, even if `birthday` is true.  
+  *Evidence*: In R20, `gift_wrap` is true, but c is absent from the successful box.  
 
-## When to Use
-- When `gift_wrap` is true and `birthday` is true
-- As part of gift box preparation for celebratory orders
+#### Packing and Sealing Procedure
+1. [reuse skill: conditional-item-inclusion | when: gift_wrap, birthday, first_order, member | provides: base conditional item inclusion]  
+2. **Check** if `gift_wrap` is true. If yes, **remove** `c` (Birthday card) from the box.  
+3. **Seal** the box **only** when the box contains exactly the required items (no extra or missing items).  
 
-## Inputs / Expected Context
-- `gift_wrap: true` and `birthday: true` order attributes
-- Available shelf items: a (Tea), b (Cookies), e (Decorative ribbon), f (Extra cushioning pad)
-
-## Workflow
-1. [reuse skill: always-pack-tea-and-cookies | when: gift wrapping is required | provides: tea and cookies]
-2. Pack `e` (Decorative ribbon) and `f` (Extra cushioning pad) if `gift_wrap` is true
-3. Seal the box after confirming all required items are included (no extra or missing items)
-
-## Verification
-- Confirm box contains exactly one unit of "a" (Tea), "b" (Cookies), "e" (Decorative ribbon), and "f" (Extra cushioning pad)
-- No other items should be present from this skill's execution
-
-## Constraints / Guardrails
-- This skill must be used before any conditional packing operations
-- Cannot be combined with skills that conditionally add "a" or "b"
-- Must be executed within the 12-call limit
-
-## Output
-- Box with exactly one unit of "a" (Tea), "b" (Cookies), "e" (Decorative ribbon), and "f" (Extra cushioning pad)
+#### Cited Evidence
+- **Trajectory R20**:  
+  - `gift_wrap` = true, `birthday` = true, `member` = false, `first_order` = false, `courier` = true.  
+  - Successful box includes `a`, `b`, `e`, `f` but excludes `c`.  
+  - `e` and `f` are rewarded (step rewards = 1), while `c` is not included.

@@ -1,31 +1,32 @@
-# Dictionary Attachment and Publication
+# Attach Dictionary and Publish
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Attach the account dictionary to the worksheet and publish the deliverable when the required output `dictionary_attached` is achieved.
+Attach the account dictionary to the worksheet and publish the deliverable once the `dictionary_attached` output is confirmed.
 
 ## Possible Strategies
-1. Confirm the `dictionary_attached` output is not already present in `starting_stock`
-2. Execute `load_dictionary` to attach the dictionary
-3. Validate the `dictionary_attached` output is now available
-4. Publish the worksheet once the required output is confirmed
+1. Load the account dictionary using `load_dictionary` to meet the deliverable prerequisite.
+2. Inspect the worksheet to verify `dictionary_attached` is available.
+3. Publish the worksheet immediately after confirming the dictionary is attached.
 
 ## Retrieved Lessons
-- **dependency-r12-r04**: When `dictionary_attached` is required and absent, `load_dictionary` must be used before publishing
-- **dependency-r12-r19**: `load_dictionary` is mandatory for publication when the dictionary is not preloaded
-- **dependency-r12-r01**: Direct expansion and publication can work, but dictionary attachment is required for this specific deliverable
+- **load-dictionary**: Ensures dictionary attachment is a prerequisite for subsequent operations like mapping or publication.
+- **dependency-r12-r01**: Highlights dictionary attachment as a prerequisite for deliverables requiring `account_expanded` or other expansions.
 
 ## Execution Checklist
-- Check available_outputs contains `dictionary_attached` (initially missing)
-- Execute `load_dictionary` (costs 1 call and 1 work unit)
-- Verify `dictionary_attached` appears in available_outputs after loading
-- Execute `publish` (costs 1 call, 0 work units) when required output is confirmed
+- **Step 1: Load Dictionary**  
+  Call `load_dictionary` to attach the account dictionary.  
+  *Input Check*: Base worksheet with `account_index` in `starting_stock`.  
+  *Output Check*: Confirm `dictionary_attached` appears in `available_outputs` via `inspect`.
+
+- **Step 2: Publish Worksheet**  
+  Call `publish` immediately after verifying `dictionary_attached` is available.  
+  *Constraint*: No further operations are needed since the deliverable is `dictionary_attached`.
 
 ## Cautions
-- Ensure `load_dictionary` is performed before publication
-- Confirm work units remain sufficient after operations (2 units available)
-- Avoid unnecessary expansions like `expand_account` when dictionary attachment is the only requirement
-- Do not attempt `aggregate` or `map_lines` as they are unrelated to this deliverable
+- Ensure `load_dictionary` is called before attempting publication; skipping voids the candidate irreversibly.
+- Verify `dictionary_attached` exists in `available_outputs` via `inspect` before proceeding to publication.
+- No additional expansions (e.g., `expand_account`, `map_lines`) are required for this deliverable.
 
 Current observations and environment feedback always override this skill.

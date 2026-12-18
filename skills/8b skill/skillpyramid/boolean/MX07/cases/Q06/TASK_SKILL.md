@@ -1,35 +1,37 @@
-# Email Priority Assessment
+# Email Priority Evaluator
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on service failure, business impact, deadlines, sender role, and urgency signals.
+Classify email priority based on organizational policies by evaluating urgent requests, service failures, and business impact.
 
 ## Possible Strategies
-1. Check for explicit deadline (d) or urgent request (f) - prioritize P0
-2. Check for executive sender (e) or customer impact (b) - prioritize P1
-3. Check for no workaround (c) - prioritize P2
-4. Default to P3 if none apply
+1. Check for explicit urgent request indicators (f)
+2. Evaluate service failure (a) and business impact (b)
+3. Check for deadline (d)
 
 ## Retrieved Lessons
-- Emails with explicit urgent requests (f) or deadlines (d) trigger P0 regardless of other factors
-- Executive senders (e) or customer impact (b) trigger P1 if higher conditions are false
-- No workaround (c) triggers P2 when lower conditions are false
-- The order of condition evaluation is critical: d/f → e/b → c
+- **detect-explicit-urgent-request**: Identifies urgent request indicators to trigger P0 priority
+- **mx-mx07-h09**: Prioritizes urgent requests over other factors
+- **mx07-h05-priority**: Evaluates service failure and business impact for P1
 
 ## Execution Checklist
-- Check if email contains explicit deadline (d) or urgent request (f): 
-  - If true → label as P0
-- If not, check if sender is executive (e) or customer impacted (b): 
-  - If true → label as P1
-- If not, check if no workaround available (c): 
-  - If true → label as P2
-- If none apply, label as P3
+1. **Check for explicit urgent request (f)**:
+   - Look for phrases like "urgent", "immediately", or "act now"
+   - In this email: No explicit urgent request found (f = false)
+
+2. **Evaluate service failure (a) and business impact (b)**:
+   - Service failure: Confirmed (a = true)
+   - Business impact: Customer work unaffected (b = false)
+   - Since service failure is true, assign P1
+
+3. **Check for deadline (d)**:
+   - No deadline mentioned (d = false)
 
 ## Cautions
-- Always follow strict condition order: d/f > e/b > c
-- Verify urgency explicitly stated (f) or near deadlines (d) before defaulting to lower priorities
-- The absence of a deadline (d) or urgent request (f) does not automatically mean lower priority if other conditions apply
-- Executive senders (e) have lower priority than explicit urgency (f) or deadlines (d)
+- Conditions are evaluated in strict order: f > a/b > d
+- Default P3 only if all conditions are false
+- Executive sender (e) and workaround availability (c) are secondary factors
+- This email has a service failure (a = true) but no urgent request (f = false), so P1 is assigned
 
 Current observations and environment feedback always override this skill.

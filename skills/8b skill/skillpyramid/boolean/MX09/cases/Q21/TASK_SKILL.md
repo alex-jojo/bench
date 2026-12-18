@@ -1,37 +1,52 @@
-# Email Priority Assessment Skill
+# Email Priority Assessment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine email priority (P0-P3) by evaluating six conditions in sequence, prioritizing service failure, customer impact, or no workaround for P0, followed by deadlines/executives for P1, and urgent requests for P2, defaulting to P3.
+Classify email priority (P0-P3) based on service failure, executive sender, deadlines, customer impact, and urgent requests using organizational policy.
 
 ## Possible Strategies
-1. **Check for P0 Conditions**: Evaluate if the email reports a service failure (a), customer business impact (b), or no workaround (c). 
-2. **Check for P1 Conditions**: If no P0 conditions are met, evaluate for deadlines (d) or executive sender (e).
-3. **Check for P2 Conditions**: If no P0/P1 conditions are met, evaluate for explicit urgent requests (f).
-4. **Default to P3**: If no conditions are met, assign P3.
+1. Check if sender is executive (e) or reports service failure (a) → P0
+2. If no P0 trigger, check for stated deadline (d) → P2
+3. If no deadline, check if customer business is affected (b) and no workaround (c) → P1
+4. If none of the above, default to P3
 
 ## Retrieved Lessons
-- **Priority-Assignment-Conditions**: Use structured evaluation of a-f conditions in order.
-- **MX-mx09-h16**: Assign P3 when customer business is blocked (b) but workaround exists (c) with no deadline/urgent request.
-- **MX-mx09-h03**: Assign P2 to executives (e) or urgent requests (f) when no higher-priority conditions apply.
-- **Priority-P0-Triggers**: P0 is assigned when a, b, or c is true, overriding d/e/f.
+- **executive-or-service-failure-p0**: P0 for executives (e) or service failures (a)
+- **mx09-h17-deadline-priority**: P2 for deadlines (d) unless overridden by e/a
+- **check-executive-or-service-failure**: Verify executive status (e) or service failure (a)
+- **mx-mx09-h16**: Executive/service failure (e/a) takes precedence over all other conditions
 
 ## Execution Checklist
-- **Check Condition 1**: Is the email reporting a service failure (a), customer business impact (b), or no workaround (c)?  
-  - If **yes**, assign **P0**.  
-  - If **no**, proceed to Condition 2.  
-- **Check Condition 2**: Is there a deadline (d) or executive sender (e)?  
-  - If **yes**, assign **P1**.  
-  - If **no**, proceed to Condition 3.  
-- **Check Condition 3**: Is there an explicit urgent request (f)?  
-  - If **yes**, assign **P2**.  
-  - If **no**, assign **P3** as default.  
+1. **Check sender role**: 
+   - Is sender an executive? (Yue Lin is Chief Operating Officer → **true**)
+   - If yes → Assign **P0** immediately
+
+2. **Verify service status**: 
+   - Does email report service failure? 
+   - "Internal processing service is running normally" → **false**
+
+3. **Check for deadlines**: 
+   - Is there a stated deadline? 
+   - "We have not agreed on a delivery date" → **false**
+
+4. **Assess customer impact**: 
+   - Is customer business affected? 
+   - "Customer has confirmed their work is blocked" → **true**
+   - Is workaround available? 
+   - "We have verified that a workaround is available" → **false**
+
+5. **Check for urgent requests**: 
+   - Does sender ask for urgent action? 
+   - "Please follow up on the usual schedule" → **false**
+
+6. **Default priority**: 
+   - If no conditions apply → Assign **P3**
 
 ## Cautions
-- **Absolute Priority**: Service failure (a), customer impact (b), or no workaround (c) always override deadlines (d), executives (e), and urgent requests (f).  
-- **Non-Negotiable**: Even executives (e) or deadlines (d) cannot elevate priority beyond P0 if a/b/c apply.  
-- **Ordered Evaluation**: Conditions must be evaluated in sequence (1 > 2 > 3).  
-- **Workaround Existence**: A workaround (c false) negates customer impact (b) for priority calculation.  
+- Executive status (e) overrides all other conditions
+- Service failure (a) takes precedence over deadlines (d) and urgent requests (f)
+- Ensure strict evaluation order: e → a → d → b → c → default
+- "Follow usual schedule" indicates no urgent request (f = false)
 
 Current observations and environment feedback always override this skill.

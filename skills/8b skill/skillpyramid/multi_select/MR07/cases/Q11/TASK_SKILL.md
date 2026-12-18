@@ -1,50 +1,39 @@
-# Meeting Room Setup with Attribute-Driven Device Control
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the room based on booking attributes (breakout_groups, large_meeting, presentation, remote_attendees, training) using the venue's fixed policy. Ensure required devices are on, others are off, and call `ready()` when complete.
+Configure room devices for a training session with breakout groups, large attendance, presentation, remote attendees, and training by mapping attributes to required equipment.
 
 ## Possible Strategies
-1. Check all attributes: breakout_groups, large_meeting, presentation, remote_attendees, training.
-2. Apply device rules from retrieved skills for each attribute combination.
-3. Verify current device states against policy requirements.
-4. Toggle devices as needed while tracking remaining calls.
-5. Confirm all required devices are on, others are off, then call `ready()`.
+1. Enable main lighting (a) for all bookings
+2. Activate door occupancy sign (b) for large meetings
+3. Use video conferencing terminal (d) for remote attendees
+4. Enable projector (c) for presentations
+5. Activate lectern amplification (e) for training
+6. Enable shared whiteboard link (f) for breakout groups
 
 ## Retrieved Lessons
-- **Breakout Groups (true):** Ensure devices a/b are on (mapped to x/y in initial state). Turn off conflicting devices like c if large_meeting is also true.
-- **Large Meeting (true):** Turn on device d. Turn off device c if breakout_groups is true.
-- **Presentation (true):** Turn on device e.
-- **Remote Attendees (true):** Turn on devices d, e, f. Turn off device f/x if conflicting rules apply.
-- **Training (true):** Turn on device f.
+- Training sessions require audio/visual support (devices c and e) even without explicit presentation
+- Remote attendees necessitate video conferencing terminal (d)
+- Breakout groups require shared whiteboard link (f)
+- Large meetings need door occupancy sign (b)
+- Presentations require projector (c)
+- Main lighting (a) is always required
 
 ## Execution Checklist
-1. **Verify Attributes:** Confirm `breakout_groups`, `large_meeting`, `presentation`, `remote_attendees`, and `training` are all `true` in the booking.
-2. **Check Initial State:** 
-   - Devices x/y are already on (assumed to correspond to a/b for breakout_groups).
-   - No other devices are on (initial on-list is [x, y]).
-3. **Apply Breakout Groups Rule:**
-   - Ensure devices x/y (a/b) are on. (Already on, no action needed.)
-   - If large_meeting is true, turn off device c. (Add `set_device("c", false)` if c is on.)
-4. **Apply Large Meeting Rule:**
-   - Turn on device d. (Call `set_device("d", true)` if off.)
-5. **Apply Presentation Rule:**
-   - Turn on device e. (Call `set_device("e", true)` if off.)
-6. **Apply Remote Attendees Rule:**
-   - Turn on devices d, e, f. (Ensure d/e are on; call `set_device("f", true)` if off.)
-   - Turn off device f/x if conflicting rules require it. (Check if f/x should be off based on other attributes.)
-7. **Apply Training Rule:**
-   - Turn on device f. (Ensure f is on; call `set_device("f", true)` if off.)
-8. **Final Verification:**
-   - Confirm required devices (a/b, d, e, f) are on.
-   - Confirm conflicting devices (c, x) are off.
-   - Call `ready()` when all conditions are met.
+1. enable_device("a") - Main lighting (required for all bookings)
+2. enable_device("b") - Door occupancy sign (large_meeting = true)
+3. enable_device("c") - Projector (presentation = true)
+4. enable_device("d") - Video conferencing terminal (remote_attendees = true)
+5. enable_device("e") - Lectern amplification (training = true)
+6. enable_device("f") - Shared whiteboard link (breakout_groups = true)
+7. ready() - Confirm final device configuration
 
 ## Cautions
-- Assumes devices x/y correspond to a/b in retrieved skills. Verify this mapping if unsure.
-- Watch for conflicting rules (e.g., large_meeting and breakout_groups both requiring device d to be on).
-- If all switches start correct, the room can succeed with zero process points. Double-check initial states before proceeding.
-- Reserve one call to finish with `ready()`.
+- Avoid enabling devices not explicitly required by attribute mappings
+- Verify device order follows historical reward patterns
+- Do not assume device requirements based solely on attribute names
+- Ensure no extra devices are included in the final on-list
 
 Current observations and environment feedback always override this skill.

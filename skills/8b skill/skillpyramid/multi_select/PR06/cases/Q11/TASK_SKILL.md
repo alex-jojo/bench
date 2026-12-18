@@ -1,46 +1,39 @@
-# Supplier Application Review Workflow
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Systematically review supplier applications by evaluating check applicability based on attribute combinations and submitting required findings to approve or request changes.
+Review supplier applications by determining applicable checks based on attributes and submitting findings. The goal is to identify which checks apply, inspect them, and decide to approve or request changes.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute relationships
-2. Inspect each applicable check's material facts
-3. Compile findings and evidence IDs
-4. Submit a report with decision (approve/request_changes)
+1. **Mandatory Checks**: Always inspect Check A (Entity Identity) and Check B (Account Ownership) regardless of other attributes.
+2. **Conditional Checks**: Inspect Check C (Direct Settlement Documents) if `settlement_channel` is `direct`.
+3. **Unresolved Checks**: Inspect Check E (Data Processing Terms) if `data_access` is `personal` or if there is ambiguity in applicability rules.
+4. **Submit Report**: Compile findings from all applicable checks and decide based on consistency.
 
 ## Retrieved Lessons
-- **supplier-application-check-applicability-rules**: 
-  - Check C (Direct settlement documents) applies when settlement_channel is direct
-  - Check A and B are always required
-  - Other checks depend on specific attribute values
+- **Check A (Entity Identity)**: Always required. Verify applicant's name matches credential.
+- **Check B (Account Ownership)**: Always required. Compare applicant's entity ID with account owner's.
+- **Check C (Direct Settlement Documents)**: Applicable if `settlement_channel` is `direct`. Verify document validity.
+- **Check E (Data Processing Terms)**: Unresolved applicability. Inspect if `data_access` is `personal` or if rules are unclear.
 
 ## Execution Checklist
-1. **Check Applicability**:
-   - Check A (Entity identity): Always required
-   - Check B (Account ownership): Always required
-   - Check C (Direct settlement documents): Required if settlement_channel is direct (current value: direct)
-   - Other checks (D, E, F) not applicable based on current attributes
-
-2. **Inspect Materials**:
-   - Call `inspect("P1", "A")` for Entity identity (material M1)
-   - Call `inspect("P1", "B")` for Account ownership (material M2)
-   - Call `inspect("P1", "C")` for Direct settlement documents (material M3)
-
-3. **Compile Findings**:
-   - Collect `finding` and `evidence_id` from successful inspections
-   - Use findings to determine material consistency
-
-4. **Submit Report**:
-   - Call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
-   - Reserve one call for submission (total 12 calls allowed)
+1. **Check A**: Use `inspect("P1", "A")` to verify entity identity. 
+   - **Finding**: Consistent if applicant's name matches credential.
+   - **Evidence ID**: From inspect result.
+2. **Check B**: Use `inspect("P1", "B")` to verify account ownership.
+   - **Finding**: Consistent if applicant's entity ID matches account owner's.
+   - **Evidence ID**: From inspect result.
+3. **Check C**: Use `inspect("P1", "C")` since `settlement_channel` is `direct`.
+   - **Finding**: Consistent if documents are valid.
+   - **Evidence ID**: From inspect result.
+4. **Check E**: Inspect if `data_access` is `personal` (not applicable here) or if rules are unresolved.
+5. **Submit Report**: After inspecting all applicable checks, use `submit_report("P1", {checks, decision})`.
+   - **Decision**: `approve` if all findings are consistent; `request_changes` if any defect is found.
 
 ## Cautions
-- Always inspect all applicable checks even if material defects are found
-- Attribute dependencies may change applicability (e.g., settlement_region affects other checks)
-- Ensure no duplicate checks in the report
-- Current observations override all prior assumptions
+- **Policy Dependencies**: Checks depend on at most two attributes. Ensure checks are applied correctly based on these.
+- **Unresolved Checks**: If Check E's applicability is unclear, inspect it regardless of attributes.
+- **Defective Findings**: If any check has a defective finding (e.g., mismatch), use `request_changes`. Complete all applicable checks even after defects are found.
 
 Current observations and environment feedback always override this skill.

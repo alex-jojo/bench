@@ -1,39 +1,33 @@
 ---
 name: od-od11-h06
 description: |
-  Evaluates promotion based on condition prioritization using the shared schema, with specific feedback handling.
+  Applies "Double points" promotion when the first order condition (a) is the first true condition in sequential evaluation
 ---
 
-# Promotion Evaluation with Condition Prioritization
+# Promotion for First Order
 
 ## Purpose
-Determines the correct promotion label by evaluating ordered conditions against observed facts and feedback.
+Applies the "Double points" promotion when the customer's order is their first order, leveraging shared condition evaluation logic.
 
 ## When to Use
-- Promotions depend on customer facts (e.g., membership, order channel, subtotal)
-- Condition prioritization is critical for outcome determination
-- Feedback validation is required to confirm correctness
+When determining promotions for orders where the first order condition (a) is the first true condition in the evaluation sequence.
 
 ## Inputs / Expected Context
-- Observations: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend)
-- Condition order: (a AND b) > f > (d AND e)
-- Promotion mapping: (a AND b) → "Double points", f → "Free shipping", (d AND e) → "CNY 20 off"
-- Feedback: "CNY 20 off" is incorrect
+- Conditions a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (Saturday)
+- Shared condition evaluation logic from `condition-evaluation-logic`
 
 ## Workflow
-1. [reuse skill: condition-order-prioritization-schema | when: facts and condition order | provides: promotion evaluation]
-2. Validate against feedback to confirm correct label
-3. Output final promotion label from ["Double points", "Free shipping", "No promotion"]
+1. [reuse skill: condition-evaluation-logic | when: conditions a-f are evaluated | provides: promotion based on first true condition]
+2. If the first true condition is `a` (first order), return "Double points"
+3. If no conditions are met, default to "No promotion"
 
 ## Verification
-- Confirm "CNY 20 off" is excluded due to feedback
-- Ensure conditions are evaluated in (a AND b) > f > (d AND e) order
-- Verify output is among "Double points", "Free shipping", or "No promotion"
+Confirm that "Double points" is applied when `a` is true and no other conditions are met. Validate default behavior when all conditions are false.
 
 ## Constraints / Guardrails
-- Conditions must use all six facts exactly once
-- Promotion mapping must align with condition order
-- Feedback validation is mandatory for correctness
+- Must use the shared condition evaluation logic as the foundation
+- Only applies "Double points" when `a` is the first true condition
+- Preserves the evaluation order and default fallback from the shared logic
 
 ## Output
-Selected promotion label from: ["Double points", "Free shipping", "No promotion"]
+"Double points" if `a` is the first true condition, otherwise the result from the shared condition evaluation logic

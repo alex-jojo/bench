@@ -1,33 +1,33 @@
-# Valve Effect Prediction for Tank Levels
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Valve Delta Calculation for V3 with EQUAL Comparison
 
 ## Purpose
-Predict the resulting water levels in all four tanks after opening a specified valve (V1, V2, or V3) based on the comparison between connected tanks and predefined adjustment rules.
+Calculates the resulting water levels in [A, B, C, D] order after opening valve V3 with an EQUAL comparison between tanks C and D.
 
 ## Possible Strategies
-1. **Identify Valve and Connection**: Determine the valve (V3) and its connected tanks (C and D).
-2. **Compare Tanks**: Check the comparison result (EQUAL) between C and D.
-3. **Apply Adjustment Rules**: Use the predefined rules for V3's EQUAL comparison case.
-4. **Simultaneous Changes**: Update all affected tanks' levels simultaneously.
-5. **Clamp to Zero**: Ensure no tank level drops below zero.
+1. **Valve Identification**: Confirm action is V3 (C-D comparison)
+2. **Comparison Case**: Verify C and D levels are equal (9 = 9)
+3. **Delta Application**: Use delta vector [0, 0, 0, +1] from valve-delta-rule-comparison-cases
+4. **Simultaneous Update**: Apply delta to all tanks while clamping to ≥0
 
 ## Retrieved Lessons
-- **Valve V3 (C and D)**: 
-  - **LOW (C < D)**: C and D each increase by 1.
-  - **EQUAL (C = D)**: No explicit rule is provided in retrieved skills, but the problem states each valve has fixed changes for all comparison cases. Assuming no change for EQUAL based on lack of evidence.
-  - **HIGH (C > D)**: No explicit rule is provided in retrieved skills.
+- **Standardized Deltas**: Use [0, 0, 0, +1] for V3 EQUAL (from valve-delta-rule-comparison-cases)
+- **Comparison Logic**: Confirm C=D before applying delta (from state-prediction-tk05-h02)
+- **Delta Application**: Apply to all tanks simultaneously (from valve-rule-inference)
 
 ## Execution Checklist
-- **Valve Action**: V3
-- **Comparison**: EQUAL (C = D)
-- **Adjustment**: No change (assumed based on lack of explicit rules for EQUAL)
-- **Simultaneous Changes**: Apply adjustments to C and D.
-- **Clamp to Zero**: Ensure all levels are non-negative.
+- **Valve Check**: Confirmed action is V3 (C-D)
+- **Comparison**: C=9, D=9 → EQUAL
+- **Delta Vector**: [0, 0, 0, +1]
+- **Calculations**:
+  - A: 8 + 0 = 8
+  - B: 8 + 0 = 8
+  - C: 9 + 0 = 9
+  - D: 9 + 1 = 10
+- **Clamping**: All values ≥0
 
 ## Cautions
-- **Unresolved Cases**: The EQUAL comparison for V3 is untested in retrieved skills. This prediction assumes no change, which may not align with hidden rules.
-- **Zero Clamping**: Verify all levels are non-negative after adjustments.
-- **Valve Specificity**: Only V3's rules are applied; other valves remain inactive.
+- Ensure correct delta vector for V3 EQUAL
+- Verify comparison case before applying delta
+- Apply all updates simultaneously to maintain consistency
 
 Current observations and environment feedback always override this skill.

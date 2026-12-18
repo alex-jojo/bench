@@ -1,46 +1,39 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on attributes, inspecting materials, and submitting findings according to policy rules.
+Review supplier applications by determining applicable checks based on attribute combinations and submitting a compliant report.
 
 ## Possible Strategies
-1. Inspect mandatory checks first (Check A: Entity identity)
-2. Apply conditional checks based on attributes:
-   - Check D (Platform payment authorization) if settlement_channel is platform
-   - Check B (Account ownership) if supplier_tier is standard
-3. Compile findings and submit report
+1. Use attribute-based rules to identify applicable checks
+2. Inspect applicable checks in sequence
+3. Aggregate findings with evidence IDs
+4. Submit report with approval or change request decision
 
 ## Retrieved Lessons
-- Always inspect Check A for entity verification
-- Check D applies when settlement_channel is platform
-- Check B applies when supplier_tier is standard
-- Defective findings require request_changes
+- Attribute-based check selection from check-applicability-attribute-rules
+- Applicability rules for premium tiers and platform settlements from multi-select-pr04-r16
+- Inspection workflow from multi-select-pr04-r17
 
 ## Execution Checklist
-1. Inspect Check A (Entity identity) using application_id P1
-   - Verify applicant's name matches credential
-   - Expected finding: consistent
-   - Evidence ID: M1
+1. **Determine Applicable Checks**:
+   - Check A (Entity identity): Always required
+   - Check D (Platform payment authorization): Required when settlement_channel == "platform"
+   - Other checks (B, C, E, F) are not applicable for this profile
 
-2. Inspect Check D (Platform payment authorization) using application_id P1
-   - Check authorizing entity and signature verification
-   - Expected finding: consistent
-   - Evidence ID: M4
+2. **Inspect Applicable Checks**:
+   - Call `inspect("P1", "A")` to verify entity identity
+   - Call `inspect("P1", "D")` to verify platform authorization
 
-3. Inspect Check B (Account ownership) using application_id P1
-   - Compare applicant_entity_id with account_owner_entity_id
-   - Expected finding: consistent
-   - Evidence ID: M2
-
-4. Submit report with findings and evidence IDs
-   - Decision: approve if all checks are consistent, request_changes otherwise
+3. **Submit Report**:
+   - Include findings from checks A and D with evidence IDs
+   - Use `approve` if all findings are consistent, otherwise use `request_changes`
 
 ## Cautions
-- Always prioritize entity verification (Check A)
-- Conditional checks depend on specific attribute values
-- Defective material in any check requires request_changes
-- Ensure all applicable checks are inspected before submission
+- Policy is fixed across applications
+- Tool_call_budget is limited (12 calls)
+- Always inspect all applicable checks even if defects are found
+- Defective material requires inspection but doesn't invalidate applicability
 
 Current observations and environment feedback always override this skill.

@@ -1,36 +1,39 @@
-# Hotel Selection Based on Condition Evaluation
+# Hotel Selection Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel by evaluating conditions a, b, c, d, e, f in strict order and applying the company's travel policy mapping.
+Select the correct hotel based on the company's travel policy conditions and lead guest details.
 
 ## Possible Strategies
-1. Evaluate conditions in order: a > b > c > d > e > f.
-2. Map the first true condition to the corresponding hotel:
-   - **Condition b (train arrival)**: Select **Hechuan Hotel** (as per HT-ht07-h14).
-   - **Condition a (meeting before 09:00)**: Select **Songting Hotel** (as per HT-ht07-h06).
-   - **Condition c (3+ nights)**: Select **Yunbo Hotel** (as per HT-ht07-h16).
-   - **Condition d (arrival after 22:00)**: Select **Qinglan Hotel** (as per HT-ht07-h16).
-   - **Condition e (first visit)**: Select **Yunbo Hotel** (as per HT-ht07-h16).
-   - **Condition f (group travel)**: Select **Songting Hotel** (as per HT-ht07-h06).
-3. Default to **Qinglan Hotel** if all conditions are false.
+1. Evaluate conditions in order: a (meeting time), b (intercity leg), c (stay duration)
+2. Use the first true condition to determine the hotel
+3. If all conditions are false, use the default option
 
 ## Retrieved Lessons
-- **HT-ht07-h14**: Prioritize Hechuan Hotel when train arrival (b = true) is the first true condition.
-- **HT-ht07-h06**: Songting Hotel is selected when train arrival (b = true) is the first true condition.
-- **HT-ht07-h16**: Overrides for conditions c (Yunbo Hotel) and d (Qinglan Hotel) apply when true.
-- **Condition-evaluation-process**: Strict order evaluation (a > b > c > d > e > f) determines the selection.
+- When the lead guest's final intercity leg is a train (condition b = true), select **Hechuan Hotel** (confirmed by HT-ht07-h14)
+- When the lead guest's intercity leg is a high-speed train (condition b = true), the required hotel is **Songting Hotel** (confirmed by HT-ht07-h06)
+- If the stay is three consecutive nights (condition c = true) and the lead guest has visited the city before (condition e = false), the correct hotel is determined by condition c
+- If the first meeting starts strictly before 09:00 on the morning after check-in (condition a = true), the required hotel is not Qinglan Hotel (confirmed by HT-ht07-h18)
 
 ## Execution Checklist
-1. **Check condition a**: Is the meeting before 09:00?  
-   - *No* (meeting starts at 09:10). Proceed to condition b.
-2. **Check condition b**: Is the lead guest arriving by train?  
-   - *Yes* (intercity train). Select **Hechuan Hotel** (as per HT-ht07-h14).
-3. **Verify no conflicting conditions**: Ensure no higher-priority conditions (a, c, d, e, f) are true.  
-   - *No conflicts*. Final selection: **Hechuan Hotel**.
+1. Check if the first meeting starts strictly before 09:00 on the morning after check-in (condition a):
+   - If true, select the hotel associated with condition a
+   - If false, proceed to condition b
+2. Check if the lead guest's final intercity leg is a train (condition b):
+   - If true, select **Hechuan Hotel** (confirmed by HT-ht07-h14)
+   - If false, proceed to condition c
+3. Check if the booking covers at least three consecutive nights (condition c):
+   - If true, select the hotel associated with condition c
+   - If false, use the default option
+4. If all conditions are false, use the default hotel
 
 ## Cautions
-- Conflicts between skills mapping condition b to different hotels (Hechuan vs. Songting) require prioritizing the first true condition in the evaluation order.
-- Ensure the lead guest’s first visit (e = true) and trip duration (c = true) do not override condition b.
-- Default to Qinglan Hotel only if all conditions are false.
+- Conflicting condition mappings exist; prioritize condition evaluation order over direct matches
+- The lead guest is traveling alone (condition f = false), so it does not affect the selection
+- The arrival time (21:15) is before 22:00, so condition d is false
+- The first meeting starts at 09:10, so condition a is false
+- The stay is 5 consecutive nights, so condition c is true
+- The lead guest is visiting the city for the first time, so condition e is true
+
+Current observations and environment feedback always override this skill.

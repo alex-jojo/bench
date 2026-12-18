@@ -1,62 +1,64 @@
 ---
 name: state-prediction-tk05-h10
 description: |
-  Skill: Valve Behavior Based on Tank Comparisons with Reused Adjustment Logic
+  Skill: Valve Delta Rules from Trajectory H10 with Reuse
 ---
 
-### Skill: Valve Behavior Based on Tank Comparisons
+### Skill: Valve Delta Rules from Trajectory H10
 
-**Rules Established:**
-- **Valve V2 (B and C):**  
-  - When **B > C**, **C increases by 1** (observed in step 2: B=8, C=7 → C becomes 8).  
-  - **Unresolved:** Behavior when **B < C** or **B == C** is not tested in this trajectory.
+**Supported Rules:**
+1. **Valve V3 (C & D):**
+   - **EQUAL (C = D):** Δ = [0, 0, 0, +1]  
+     *(Example: [3,8,7,7] → [3,8,7,8])*  
+   - **LOW (C < D):** Δ = [0, -1, +1, +1]  
+     *(Example: [3,8,8,9] → [3,7,9,10])*  
 
-- **Valve V3 (C and D):**  
-  - When **C == D**, **D increases by 1** (observed in steps 1 and 3).  
-  - When **C < D**, **C decreases by 1** and **D increases by 1** (observed in step 4: C=8, D=9 → C=7, D=10).  
-  - **Unresolved:** Behavior when **C > D** is not tested in this trajectory.
+2. **Valve V2 (B & C):**
+   - **HIGH (B > C):** Δ = [0, 0, +1, 0]  
+     *(Example: [3,8,7,8] → [3,8,8,8])*  
 
-**Observations:**  
-- The trajectory H10 confirms that opening V3 adjusts levels based on the comparison between C and D.  
-- Opening V2 adjusts levels based on the comparison between B and C.  
-- Untested scenarios (e.g., C > D for V3 or B < C for V2) may involve different rules, but no evidence is provided to rule them out.  
+**Unresolved Cases:**
+- **Valve V3 (HIGH C > D):** No data provided.  
+- **Valve V2 (LOW B < C):** No data provided.  
+- **Valve V1 (A & B):** No data provided.  
 
-**Applicability:**  
-This skill applies to scenarios where the same valve assignments and comparison criteria are used. It supports predictions for V2 and V3 but cannot generalize to untested cases.
+**Key Observations:**
+- Non-connected tanks (e.g., B in V3's LOW case) may be affected by valve actions, contradicting initial assumptions.  
+- The delta vector for a valve depends on the comparison case and the valve's tank pair.  
+- Trajectory H10 confirms that the reward (goal achieved) is possible within the budget, but other scenarios remain untested.  
 
-[reuse skill: tank-comparison-adjustment | when: valve comparison triggers | provides: standardized adjustment logic]
-
-# Tank Comparison Adjustment Logic
+[reuse skill: valve-delta-rule-comparison-cases | when: valve action and comparison case are known | provides: standardized delta vector logic]
 
 ## Purpose
-Applies level changes to tanks based on their pairwise comparison (HIGH, EQUAL, LOW) when a valve is opened. This is the core mechanism shared across all valve effect skills.
+Applies specific valve delta rules from trajectory H10 while reusing standardized comparison-case delta logic from a shared skill.
 
 ## When to Use
-- When a valve opens and the comparison between its connected tanks is determined.
-- When the specific valve's adjustment rules are defined in a higher-level skill.
+When analyzing tank level changes for valves V2 and V3 in trajectory H10, with known comparison cases between connected tanks.
 
 ## Inputs / Expected Context
-- Current levels of the two tanks connected by the valve (e.g., A and B for V1).
-- The comparison result (HIGH, EQUAL, LOW) between the tanks.
-- Valve-specific adjustment rules (e.g., which tanks change and by how much).
+- Current water levels in [A, B, C, D] order
+- Valve action (V2 or V3)
+- Comparison result (HIGH, EQUAL, or LOW) between the valve's connected tanks
 
 ## Workflow
-1. **Compare Tanks**: Determine if the left tank's level is HIGH (>), EQUAL (=), or LOW (<) compared to the right tank.
-2. **Apply Adjustment**: 
-   - For **HIGH**: Apply the valve's rule for when the left tank is higher.
-   - For **EQUAL**: Apply the valve's rule for equal levels.
-   - For **LOW**: Apply the valve's rule for when the left tank is lower.
-3. **Simultaneous Changes**: Adjust all affected tanks' levels simultaneously.
-4. **Clamp to Zero**: If any tank's level drops below zero, set it to zero.
+1. **Determine Comparison Case**: Compare the left and right tanks connected to the valve (e.g., B vs C for V2).
+2. **Select Delta Vector**: 
+   - For **V2 (B-C)**:
+     - HIGH (B > C): [0, 0, +1, 0]
+   - For **V3 (C-D)**:
+     - EQUAL (C = D): [0, 0, 0, +1]
+     - LOW (C < D): [0, -1, +1, +1]
+3. **Apply Delta**: Use the shared skill to calculate full delta vector, then update all four tanks simultaneously using `max(0, before[i] + delta[i])`.
 
 ## Verification
-- Check that all changes occur simultaneously and are based on the comparison result.
-- Ensure tanks are clamped to zero if levels go negative.
+- Confirm deltas match observed examples (e.g., V2 HIGH increases C by 1, V3 LOW reduces B by 1 and increases C/D by 1).
+- Ensure levels are clamped to ≥0 after updates.
 
 ## Constraints / Guardrails
-- Only the specified valve's adjustment rules are applied.
-- Other valves remain inactive.
-- No external factors affect the adjustment logic.
+- **Unresolved Cases**: Rules for V2 LOW, V3 HIGH, and V1 actions are untested and may vary.
+- **Shared Logic Dependency**: Relies on the standardized delta rule skill for V1 and other unresolved cases.
+- **Consistency**: Deltas apply to all four tanks regardless of valve connectivity.
+- **Clamping**: Negative results are set to 0.
 
 ## Output
-- Updated levels of all tanks after the adjustment, with levels clamped to zero if necessary.
+Updated water levels in [A, B, C, D] order after applying the valve's delta vector.

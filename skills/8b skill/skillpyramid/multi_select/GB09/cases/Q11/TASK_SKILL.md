@@ -1,34 +1,38 @@
-# Gift Box Packing Rules Based on Order Attributes
+# Gift Box Packing Execution
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine which shelf items to pack based on order attributes (courier, gift_wrap, member) and pack exactly one unit of each required item before sealing the box.
+Pack exactly one unit of each required shelf item based on order attributes (birthday, gift_wrap, first_order, courier, member) and seal the box with no extraneous items.
 
 ## Possible Strategies
-1. Check order attributes: courier=true, gift_wrap=true, member=true
-2. Pack required items based on attribute conditions:
-   - Always include `e` (Decorative ribbon) when `gift_wrap` is true
-   - Always include `f` (Extra cushioning pad) when `courier` is true
-   - Include `a` (Tea) and `b` (Cookies) when `member` is true
-3. Seal the box only after confirming exactly one unit of each required item
+1. Evaluate order attributes: courier=true, gift_wrap=true, member=true, birthday=false, first_order=false
+2. Determine required items based on attribute combinations:
+   - Decorative ribbon (e) & Coaster (y) required for gift_wrap=true
+   - Extra cushioning pad (f) required for courier=true
+   - Brand sticker (x) required for member=true
+   - Tasting sample (d) required for gift_wrap=true (confirmed in R02, R10)
+3. Pack one unit of each required item
+4. Seal the box with no additional items
 
 ## Retrieved Lessons
-- **pack-f-if-courier**: Courier delivery requires extra cushioning pad (`f`)
-- **multi-select-gb09-r02**: Member status requires tea (`a`) and cookies (`b`)
-- **multi-select-gb09-r11**: Gift wrapping requires decorative ribbon (`e`)
+- Gift wrap (gift_wrap=true) requires decorative ribbon (e), coaster (y), and tasting sample (d)
+- Courier (courier=true) requires extra cushioning pad (f)
+- Member (member=true) requires brand sticker (x)
+- First_order and birthday attributes are not active in this profile
+- Always verify against the latest attribute combinations and historical trajectories
 
 ## Execution Checklist
-- **Check courier status**: If true, pack `f` (Extra cushioning pad)
-- **Check gift_wrap status**: If true, pack `e` (Decorative ribbon)
-- **Check member status**: If true, pack `a` (Tea) and `b` (Cookies)
-- **Verify box contents**: Ensure exactly one unit of each required item (`a`, `b`, `e`, `f`)
-- **Seal the box**: Call `seal()` when all required items are included and no extras exist
+- Check order attributes: courier=true, gift_wrap=true, member=true
+- Confirm required items: d (tasting sample), e (decorative ribbon), y (coaster), f (extra cushioning pad), x (brand sticker)
+- Execute pack(d), pack(e), pack(y), pack(f), pack(x) in any order
+- Reserve final call for seal() to ensure correct contents
+- Verify box contains exactly the required items (no extras, no omissions)
 
 ## Cautions
-- Do not include items not explicitly required by attributes (e.g., `c`, `d`, `x`, `y`)
-- Avoid adding extra units of required items
-- Verify attribute conditions before packing
-- Reserve one call to seal the box after all required items are packed
+- Assume attribute combinations may require multiple items
+- Avoid adding items not explicitly required by attributes
+- Reserve final seal call to ensure correct contents
+- Verify against historical trajectories for attribute-specific rules
 
 Current observations and environment feedback always override this skill.

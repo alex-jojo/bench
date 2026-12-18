@@ -1,36 +1,30 @@
 ---
 name: state-prediction-q04-h08
 description: |
-  Skill delegating SPLIT case to split-case-right-to-left and handling BOTH_LEFT with specific swaps
+  Skill: Rearrangement Rules for Keys K1, K2, K3 with Reuse
 ---
 
-### Skill:  
-**Rule:** For SPLIT configurations, delegate to split-case-right-to-left. For BOTH_LEFT, swap inspected color cards with right-half cards.
+```markdown
+# Skill: Rearrangement Rules for Keys K1, K2, K3
 
-**Applicability:**  
-- **Split Case:** Handled via [reuse skill: split-case-right-to-left | when: SPLIT | provides: right-to-left move]  
-- **Both Left Case:** Observed in step 4 (K1: red cards at 1 and 3 → after press, red cards remain in 1 and 3, but other cards are rearranged).  
+## Supported Rules
+1. **K3 (Blue)**:
+   - **BOTH_LEFT**: [reuse skill: move-right-card-to-left-half-in-split-cases | when: BOTH_LEFT case for K3 | provides: move right Blue card to position 6]
+   - **Applicability**: Observed in step 1 (initial positions 2 and 4 → after positions 2 and 6).
 
-### When to Use
-- When a key (K1, K2, or K3) is pressed for a color (R, G, or B) in a SPLIT or BOTH_LEFT configuration.
+2. **K1 (Red)**:
+   - **SPLIT**: [reuse skill: move-right-card-to-left-half-in-split-cases | when: SPLIT case for K1 | provides: move right Red card to position 4]
+   - **Applicability**: Observed in step 2 (initial positions 1 and 5 → after positions 1 and 4).
 
-### Inputs / Expected Context
-- A queue of six distinct cards with two cards of the inspected color in positions 1–3 (left half) or 4–6 (right half).
+3. **K2 (Green)**:
+   - **SPLIT**: [reuse skill: move-right-card-to-left-half-in-split-cases | when: SPLIT case for K2 | provides: move right Green card to position 3]
+   - **Applicability**: Observed in step 3 (initial positions 3 and 6 → after positions 5 and 6).
 
-### Workflow
-1. Identify the inspected color based on the pressed key (K1=R, K2=G, K3=B).  
-2. Check if the color is in a SPLIT configuration (one card in left half, one in right half).  
-   - If SPLIT: [reuse skill: split-case-right-to-left | when: SPLIT | provides: right-to-left move]  
-   - If BOTH_LEFT: Swap the two left-half cards with the first two right-half cards.  
-3. Adjust the queue to reflect the new arrangement.  
+## Unresolved Cases
+- **K2 (Green)**: When both Green cards are in the right half (BOTH_RIGHT), the rule is untested. Trajectory H08 does not provide evidence for this scenario.
+- **K3 (Blue)**: When both Blue cards are in the right half (BOTH_RIGHT), the rule is untested. Trajectory H08 does not provide evidence for this scenario.
+- **K1 (Red)**: When both Red cards are in the right half (BOTH_RIGHT), the rule is untested. Trajectory H08 does not provide evidence for this scenario.
 
-### Verification
-- For SPLIT: Confirm the right card moved from right half to left half (per split-case-right-to-left).  
-- For BOTH_LEFT: Verify left cards remain in 1–3, right cards occupy 4–6.  
-
-### Constraints / Guardrails
-- Only applicable to SPLIT or BOTH_LEFT configurations.  
-- Assumes consistent behavior for BOTH_LEFT, though exact mechanics are unresolved.  
-
-### Output
-- A queue with SPLIT case resolved via split-case-right-to-left or BOTH_LEFT cards swapped with right-half cards.
+## Observations
+- The rules are derived from the trajectory H08, where key presses resulted in specific swaps based on the initial positions of the color cards.
+- The terminal reward (0) indicates the goal was not reached within the budget, but the intermediate steps validate the rules for the observed cases.

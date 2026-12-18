@@ -1,32 +1,39 @@
-# Hotel Selection Policy
+# Hotel Selection via Condition Priority
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate hotel based on prioritized conditions (a > b > c > d > e > f) and company travel policies, defaulting to Qinglan Hotel when no conditions apply.
+Select a hotel based on the first true condition from a predefined sequence of criteria, with a fallback default when all primary conditions are false.
 
 ## Possible Strategies
-1. **Evaluate condition a**: Check if the meeting starts strictly before 09:00 (e.g., 08:30). If true, select a hotel mapped to condition a (Yunbo Hotel, as Songting and Hechuan were ruled out in historical feedback).
-2. **Evaluate condition b**: Confirm arrival via train (high-speed train in this case). If true, consider hotels mapped to train arrivals (Yunbo, Qinglan, Songting, Hechuan).
-3. **Evaluate condition c**: Verify 3 consecutive nights. If true, prioritize hotels mapped to multi-night stays (Hechuan, Songting, Qinglan).
-4. **Default**: If all conditions a–c are false, select Qinglan Hotel. However, in this case, condition a is true, so the default is not used.
+1. **Evaluate Conditions in Order**: Check conditions a (meeting time), b (intercity transport), and c (stay duration) sequentially.
+2. **Prioritize First True Condition**: The first true condition determines the hotel selection.
+3. **Eliminate Invalid Options**: Use retrieved lessons to rule out hotels based on condition triggers (e.g., Songting Hotel is invalid when a is true).
+4. **Default Fallback**: If all primary conditions are false, use the default option based on remaining factors (e.g., first visit, arrival time).
 
 ## Retrieved Lessons
-- **Condition a (meeting before 09:00)**: Historical feedback rules out Songting Hotel. Hechuan Hotel was also incorrect in similar scenarios, leaving Yunbo Hotel as the likely candidate.
-- **Condition b (train arrival)**: High-speed train arrivals map to Yunbo, Qinglan, Songting, or Hechuan, but condition a takes precedence.
-- **Condition c (3 consecutive nights)**: Validates the stay duration but is secondary to condition a.
-- **Default (Qinglan Hotel)**: Only applies if a, b, and c are false, which is not the case here.
+- **HT-ht04-h17**: When **a** (meeting before 09:00) is true, **Songting Hotel** is invalid.
+- **HT-ht04-h07**: When **a** is true, **Hechuan Hotel** is a valid option (based on historical data).
+- **HT-ht04-h10**: When **e** (first visit) is true and **a** is false, **Yunbo Hotel** is invalid.
+- **condition-evaluation-hotel-selection**: Conditions must be evaluated in strict order (a → b → c), with the first true condition overriding subsequent ones.
 
 ## Execution Checklist
-- **Check meeting time**: Confirm the first meeting starts at 08:30 (condition a = true).
-- **Verify arrival method**: High-speed train (condition b = true).
-- **Confirm stay duration**: 3 consecutive nights (condition c = true).
-- **Apply priority rules**: Condition a is the first true condition, so select the hotel mapped to a (Yunbo Hotel).
-- **Avoid incorrect options**: Exclude Songting and Hechuan based on historical feedback.
+1. **Check Condition a**: 
+   - Is the first meeting strictly before 09:00? (Yes, 08:30)
+   - **Action**: Rule out **Songting Hotel** (per HT-ht04-h17).
+2. **Check Condition b**: 
+   - Is the intercity leg a train? (Yes, high-speed train)
+   - **Action**: This is true but secondary to **a**.
+3. **Check Condition c**: 
+   - Is the stay 3 consecutive nights? (Yes)
+   - **Action**: This is true but secondary to **a**.
+4. **Determine Hotel**:
+   - Since **a** is true and **Songting Hotel** is invalid, select from **Hechuan Hotel**, **Yunbo Hotel**, or **Qinglan Hotel**.
+   - Based on HT-ht04-h07, **Hechuan Hotel** is a valid option when **a** is true.
 
 ## Cautions
-- **Ambiguity in mappings**: Condition a’s hotel mapping relies on historical feedback, which may not cover all scenarios.
-- **Prioritize condition order**: Always evaluate a > b > c > d > e > f strictly.
-- **Update defaults**: If conditions e (first visit) or f (group size) affect the selection, re-evaluate the priority order.
+- **Condition Order Matters**: Always evaluate **a** before **b** or **c**.
+- **Inconsistent Mapping**: The exact hotel for **a** is not definitively mapped in all cases (e.g., HT-ht04-h05 conflicts with HT-ht04-h07).
+- **Default Use**: Only use the default if all conditions (a, b, c) are false. In this case, **a** is true, so the default is not applicable.
 
 Current observations and environment feedback always override this skill.

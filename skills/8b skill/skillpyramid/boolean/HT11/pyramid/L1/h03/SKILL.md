@@ -1,34 +1,35 @@
 ---
-name: ht11-h03
+name: HT-ht11-h03
 description: |
-  Selects hotel based on condition evaluation logic for instance where all conditions are false
+  Selects hotel based on condition evaluation order and default fallback
 ---
 
-# Hotel Selection for Default Case
+# Hotel Selection with Default Fallback
 
 ## Purpose
-Determines the appropriate hotel when all conditions (a-f) are false by delegating to the shared condition evaluation logic.
+Selects a hotel using the condition evaluation order and applies a default when all conditions are false.
 
 ## When to Use
-- When all six conditions (a, b, c, d, e, f) are false
-- When the default hotel selection needs to be determined
+When all three conditions (a, b, c) are false and a default hotel selection is required.
 
 ## Inputs / Expected Context
-- Observations about meeting times (a), intercity transport (b), stay duration (c), arrival times (d), first visit status (e), and group size (f)
-- Task-specific hotel options (Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel)
+- Trip itinerary with conditions a, b, c, d, e, f
+- Hotel selection criteria based on condition evaluation
+- Confirmation that all conditions (a, b, c) are false
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: all conditions are false | provides: default hotel selection]
-2. Use the output of the condition evaluation logic as the final hotel selection
+1. [reuse skill: condition-evaluation-order | when: conditions a, b, c are checked | provides: strict evaluation sequence]
+2. If any condition (a, b, c) is true, use the corresponding hotel selection
+3. If all conditions are false, apply the default hotel selection
+4. Avoid "Qinglan Hotel" when lead guest is solo (f false), has visited before (e false), arrives by flight (b false), and stays for fewer than three nights (c false)
 
 ## Verification
-- Confirm that all conditions (a-f) are explicitly false
-- Validate that the default hotel selection matches the evaluation logic's output
+Confirm the hotel selection aligns with the first true condition in the evaluation sequence or the default fallback.
 
 ## Constraints / Guardrails
-- Must ensure all conditions are explicitly false before delegation
-- Cannot override the evaluation logic's default selection
-- Requires proper mapping of hotel options in the evaluation logic
+- Conditions must be evaluated in strict order (a → b → c)
+- Default selection only applies when all three conditions are false
+- No condition can override the evaluation sequence
 
 ## Output
-Hotel name selected through the condition evaluation logic's default mechanism
+The hotel selected based on the first true condition in the evaluation sequence or the default fallback

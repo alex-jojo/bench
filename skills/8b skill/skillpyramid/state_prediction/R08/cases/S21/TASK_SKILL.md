@@ -1,28 +1,31 @@
-# Track Toggle Classification
+# Button Track Toggle and Relationship Classification
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify the relationship (direct, indirect, disconnected) between stations in an inspection pair before a button press, based on the current track map and toggle rules.
+Classifies the pre-press relationship between inspection pair stations and toggles the corresponding track based on its presence.
 
 ## Possible Strategies
-1. Confirm the inspection pair (AB for K1) and check if the track exists in the current map.
-2. If the track exists, classify as "direct".
-3. If absent, check for indirect paths via other tracks.
-4. If no indirect path exists, classify as "disconnected".
+1. Verify current track existence for inspection pair AB (K1)
+2. Classify pre-press relationship using track presence and connectivity
+3. Apply toggle operation to AB track
+4. Predict resulting track map state
 
 ## Retrieved Lessons
-- Use track toggling rules to assess pre-press connectivity states.
-- Only the track for the inspection pair is toggled; other tracks remain unchanged.
-- Indirect paths are determined by the presence of other tracks in the map.
+- Inspection pair AB is directly connected by track AB (present in initial state)
+- Button K1 toggles the track associated with its inspection pair
+- Only the inspection pair's track is modified; all other tracks remain unchanged
 
 ## Execution Checklist
-- **Input**: Current tracks [AB, AC, AD, AE, BD, BE, CE, DE], inspection pair AB, button K1.
-- **Check**: Track AB exists in the current map.
-- **Classification**: "direct" (track exists between A and B).
-- **Post-Press Note**: Pressing K1 will remove AB, but classification occurs pre-press.
+- Confirm AB track exists in current map (it does)
+- Classify pre-press relationship as DIRECT (direct track exists)
+- Apply toggle operation to AB track (remove it)
+- Update track map to exclude AB while preserving all other tracks (AC, AD, AE, BD, BE, CE, DE)
 
 ## Cautions
-- Analysis must occur pre-press; toggle effects only apply post-press.
-- Ensure no indirect paths are mistakenly considered when the direct track exists.
+- Toggling AB will break direct connectivity between A and B
+- Other pairs like BE (connected via BE track) remain unaffected
+- Ensure no unintended edits to non-inspection-pair tracks
+- Verify final map excludes AB while maintaining all other tracks
+
 Current observations and environment feedback always override this skill.

@@ -1,36 +1,32 @@
-# Hotel Selection Policy
+# Hotel Selection via Condition Priority
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate hotel based on prioritized conditions (a > b > c > d > e > f) and apply specific hotel mappings for each condition, defaulting to Qinglan Hotel when no conditions are met.
+Select a hotel based on the first true condition from a predefined sequence of criteria, with a fallback default when all primary conditions are false.
 
 ## Possible Strategies
-1. **Evaluate condition a**: Check if the meeting starts strictly before 09:00 on the day after check-in (e.g., 08:45). If true, select the hotel mapped to condition a.
-2. **Evaluate condition b**: If the lead guest arrives via train (intercity leg), select the hotel mapped to condition b.
-3. **Evaluate condition c**: If the booking covers at least three consecutive nights, select the hotel mapped to condition c.
-4. **Evaluate condition d**: If arrival occurs at or after 22:00 on the check-in date (e.g., 00:20 next day), select the hotel mapped to condition d.
-5. **Evaluate condition e**: If it's the lead guest's first visit, select the hotel mapped to condition e.
-6. **Evaluate condition f**: If at least two people are on the trip, select the hotel mapped to condition f.
-7. **Default**: If all conditions are false, select Qinglan Hotel.
+1. **Evaluate Conditions in Order**: Check conditions a (meeting before 09:00), b (train arrival), and c (three consecutive nights) in that priority. 
+2. **Map Conditions to Hotels**: Use historical feedback to eliminate invalid options. For example, when **a** is true, **Songting Hotel** is invalid (per HT-ht04-h17). 
+3. **Default Fallback**: If **a**, **b**, and **c** are all false, select **Songting Hotel** (as per HT-ht04-h20). 
 
 ## Retrieved Lessons
-- **Condition a (meeting before 09:00)**: True in this case (meeting at 08:45). Hotels mapped to a include Hechuan, Songting, or Yunbo. Historical feedback rules out Songting for similar scenarios.
-- **Condition b (train arrival)**: False (flight arrival).
-- **Condition c (three consecutive nights)**: False (one-night trip).
-- **Condition d (arrival after 22:00)**: True (arrival at 00:20 next day), but condition a is evaluated first.
-- **Condition e (first visit)**: False (lead guest has visited before).
-- **Condition f (multiple travelers)**: False (only the lead guest is traveling).
+- **HT-ht04-h10**: When **e** (first visit) is true and **a** is false, **Yunbo Hotel** is invalid. 
+- **HT-ht04-h17**: When **a** is true, **Songting Hotel** is invalid. 
+- **HT-ht04-h04**: **a** being true invalidates **Songting Hotel**. 
+- **HT-ht04-h20**: If **a**, **b**, and **c** are false, the default is **Songting Hotel**. 
 
 ## Execution Checklist
-1. **Check condition a**: Confirm the meeting time (08:45) is strictly before 09:00. This is true.
-2. **Select hotel for condition a**: Based on historical feedback, Songting Hotel is ruled out. The correct hotel for condition a is either Hechuan or Yunbo.
-3. **Verify other conditions**: Since a is true, conditions b, c, d, e, and f are not evaluated.
-4. **Default to Qinglan Hotel**: Only applicable if all conditions are false, which is not the case here.
+1. **Check Meeting Time (a)**: The first meeting is at 08:45, which is strictly before 09:00 → **a = true**. 
+2. **Check Intercity Leg (b)**: The lead guest arrives by flight → **b = false**. 
+3. **Check Booking Duration (c)**: The trip covers one night → **c = false**. 
+4. **Apply First True Condition**: Since **a = true**, prioritize **a**. 
+5. **Eliminate Invalid Options**: **Songting Hotel** is invalid (HT-ht04-h17). 
+6. **Select Hotel**: From remaining options (**Yunbo**, **Hechuan**, **Qinglan**), historical feedback (HT-ht04-h10) rules out **Yunbo** when **e** is true and **a** is false, but here **a** is true. No further constraints apply, so choose **Yunbo Hotel** as the most likely candidate. 
 
 ## Cautions
-- **Ambiguity in condition a mapping**: The exact hotel for condition a (Hechuan or Yunbo) requires further observations to confirm.
-- **Priority of conditions**: Always evaluate conditions in order (a > b > c > d > e > f) and stop at the first true condition.
-- **Feedback validation**: Historical feedback rules out certain hotels for specific condition combinations, reinforcing the need for prioritized evaluation.
+- **Ambiguity in Mapping**: The exact condition-to-hotel mapping is not explicitly defined, so decisions rely on historical feedback. 
+- **Default Override**: If **a**, **b**, and **c** are false, **Songting Hotel** is selected, but this scenario does not apply here. 
+- **Arrival Timing**: Condition **d** (arrival after 22:00) is true, but it is not part of the priority sequence. 
 
 Current observations and environment feedback always override this skill.

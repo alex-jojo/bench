@@ -1,39 +1,32 @@
-# Hotel Selection Based on Travel Policy Conditions
+# Hotel Selection Based on Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate hotel based on the company's travel policy conditions and the lead guest's trip details.
+Select the appropriate hotel by evaluating conditions in a specified priority order (a → b → c) and using the first true condition's associated hotel or the default option.
 
 ## Possible Strategies
-Evaluate conditions a, b, c, d, e, and f in order. The first true condition determines the hotel selection. If all conditions are false, use the default option (Songting Hotel).
+1. **Evaluate Condition a**: Check if the meeting starts strictly before 09:00 on the day after check-in. If true, select the hotel associated with **a** (e.g., exclude Songting Hotel based on historical feedback).
+2. **Evaluate Condition b**: If **a** is false, check if the lead guest's intercity leg is a train. If true, select **Qinglan Hotel** (as per HT-ht06-h10 and HT-ht06-h15).
+3. **Evaluate Condition c**: If **b** is false, check if the booking covers at least three consecutive nights. If true, select the hotel linked to **c** (unspecified in retrieved skills, but prioritize this over default).
+4. **Default Option**: If all conditions are false, use the default based on arrival time (d), first visit (e), or group size (f).
 
 ## Retrieved Lessons
-- Condition `a` (meeting before 09:00): Yunbo Hotel (HT-ht06-h05)
-- Condition `b` (train arrival): Yunbo Hotel (HT-ht06-h11)
-- Condition `d` (arrival after 22:00): Qinglan Hotel (HT-ht06-h20)
-- Condition `e` (first visit): Hechuan Hotel (condition-evaluation-hechuan)
-- Default: Songting Hotel (condition-evaluation)
+- **Condition a (meeting before 09:00)**: Exclude Songting Hotel if true (HT-ht06-h01, HT-ht06-h12).
+- **Condition b (train arrival)**: Select Qinglan Hotel if true (HT-ht06-h10, HT-ht06-h15).
+- **Condition c (three nights)**: No explicit mapping exists in retrieved skills, but prioritize this condition over default.
+- **Default (arrival after 22:00)**: Use when all a, b, c are false (HT-ht06-h06).
 
 ## Execution Checklist
-1. **Check condition a**: Meeting starts before 09:00?  
-   - The first meeting starts at 09:30 → **False**.
-2. **Check condition b**: Arrival via train?  
-   - Lead guest arrives via flight → **False**.
-3. **Check condition c**: Stay covers at least three consecutive nights?  
-   - The stay is for 3 consecutive nights → **True**.
-4. **Check condition d**: Arrival at or after 22:00 on check-in date?  
-   - Arrival is at 23:00 → **True** (but condition c is already true).
-5. **Check condition e**: First visit to the city?  
-   - Lead guest is visiting for the first time → **True** (but condition c is already true).
-6. **Check condition f**: At least two people?  
-   - Only the lead guest → **False**.
-
-**First true condition**: Condition `c` (three consecutive nights).  
-**Selected Hotel**: Hechuan Hotel (based on condition-evaluation-hechuan for first visit, but condition `c` is prioritized due to earlier evaluation).
+1. **Check Condition a**: The first meeting starts at 09:30 (false).
+2. **Check Condition b**: Arrival via flight (false).
+3. **Check Condition c**: Stay is 3 consecutive nights (true). Select hotel linked to **c**.
+4. **Default**: Not applicable since **c** is true.
 
 ## Cautions
-- Assumes conditions are evaluated in strict order (a → b → c → d → e → f).
-- If condition `c` is true, subsequent conditions (d, e) are not checked.
-- Ensure accurate parsing of arrival time and meeting schedule.
-- The default (Songting Hotel) is only used if all conditions are false.
+- Avoid Songting Hotel if **a** is true.
+- Qinglan Hotel is valid for **b** (train arrival), but **b** is false here.
+- No explicit mapping for **c**; prioritize **c** over default.
+- Ensure conditions are evaluated in order (a → b → c).
+
+Current observations and environment feedback always override this skill.

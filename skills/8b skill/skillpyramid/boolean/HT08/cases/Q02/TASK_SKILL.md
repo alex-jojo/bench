@@ -1,30 +1,32 @@
-# Hotel Selector by Conditions
+# Hotel Selection Based on Condition Evaluation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel based on the company's travel policy by evaluating conditions a (meeting before 09:00), b (train arrival), and c (three consecutive nights) in order, with a default option if all conditions are false.
+Select the appropriate hotel by evaluating conditions a (early morning meeting), b (train arrival), and c (three-night stay) in order. If all are false, use the default option.
 
 ## Possible Strategies
-1. **Evaluate conditions in order**: Check if condition `a` (meeting before 09:00) is true first. If true, select the hotel associated with `a`.
-2. **Condition `a` prioritization**: If the first meeting is at 08:45 (before 09:00), prioritize hotels aligned with early morning meetings.
-3. **Condition `b` exclusion**: Since the lead guest arrives via flight (not train), condition `b` is false and skipped.
-4. **Condition `c` validation**: The trip spans 4 consecutive nights, making condition `c` true, but since `a` is already true, it is not evaluated further.
+1. **Check Condition a**: Determine if the first meeting is strictly before 09:00 on the day after check-in.
+2. **Check Condition b**: Verify if the lead guest's final intercity leg is a train (true) or other transport (false).
+3. **Check Condition c**: Confirm if the booking covers at least three consecutive nights.
+4. **Default**: If all conditions are false, use the default hotel based on other factors.
 
 ## Retrieved Lessons
-- **Condition `a` logic**: When a meeting starts before 09:00 (e.g., 08:45), hotels like Songting are prioritized.
-- **Default fallback**: If all conditions are false, the default hotel (Hechuan) is used, but this scenario does not apply here.
-- **Arrival time impact**: Arrival at 00:20 on the day after check-in (after 22:00 cutoff) affects availability but does not override condition `a`.
+- **Condition a (early meeting)**: Select **Songting Hotel** when true (e.g., meeting at 08:45).
+- **Condition b (train arrival)**: Select **Qinglan Hotel** when true.
+- **Condition c (three-night stay)**: Select **Hechuan Hotel** when true.
+- **First-time visitor (e = true)**: Overrides condition-based selection if explicitly stated in the trip details.
 
 ## Execution Checklist
-- **Check condition `a`**: Confirm the first meeting is at 08:45 (before 09:00). ✅ True
-- **Verify arrival method**: Confirm the lead guest arrives via flight (not train). ✅ True (b = false)
-- **Confirm trip duration**: Ensure the trip spans 4 consecutive nights. ✅ True (c = true, but `a` is evaluated first)
-- **Select hotel for condition `a`**: Choose Songting Hotel based on prioritization for early morning meetings.
+1. **Verify Meeting Time**: Confirm the first meeting is at 08:45 (before 09:00) → **Condition a is true**.
+2. **Check Intercity Transport**: The lead guest arrived by flight → **Condition b is false**.
+3. **Confirm Stay Duration**: 4 consecutive nights → **Condition c is true**.
+4. **Evaluate Conditions in Order**: Since **Condition a is true**, prioritize it over other conditions.
+5. **Check for Overrides**: The lead guest is visiting for the first time (e = true), but this is not part of the primary conditions (a, b, c). Use it only if all primary conditions are false.
 
 ## Cautions
-- **Avoid overriding condition `a`**: Even though the trip has 4 nights (c = true), condition `a` is evaluated first and takes precedence.
-- **Flight arrival handling**: Since condition `b` is false, ensure no train-specific logic is applied.
-- **Default hotel**: Only use Hechuan if all conditions (a, b, c) are false, which is not the case here.
+- **Condition a takes precedence** even if other conditions (like c) are also true.
+- **Flight arrivals (b = false)** require default handling if all primary conditions are false.
+- **First-time visitor (e = true)** is not part of the primary conditions but may influence the default selection if needed.
 
 Current observations and environment feedback always override this skill.

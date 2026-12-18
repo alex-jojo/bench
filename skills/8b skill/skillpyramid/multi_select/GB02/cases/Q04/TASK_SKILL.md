@@ -1,33 +1,41 @@
-# Gift Box Packing Rules Based on Order Attributes
+# Gift Box Conditional Packing
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required shelf items for gift boxing using fixed packing rules, pack exactly one unit of each required item, and seal the box.
+Determine which shelf items to pack based on order attributes like first_order, member, and gift_wrap, then seal the box with exactly those items.
 
 ## Possible Strategies
-1. Always pack Tea (a) and Cookies (b) as base items
-2. Add Coaster (y) for first_order true
-3. Add Brand sticker (x) for member true
-4. Seal box after confirming all required items
+1. Check order attributes: first_order=true, member=true, birthday=false, gift_wrap=false, courier=false
+2. Apply conditional rules from retrieved skills:
+   - For first_order=true: pack Tea (a) and Cookies (b)
+   - For member=true: reinforce inclusion of Tea (a) and Cookies (b)
+   - For gift_wrap=false: exclude Decorative ribbon (e) and related items
+   - For non-birthday: exclude Birthday card (c)
+3. Verify no extra items (x, y, d, f) are included
+4. Seal when box contains exactly required items
 
 ## Retrieved Lessons
-- Base items Tea (a) and Cookies (b) are always required (from multi-select-gb02-r04, r06, r17)
-- First_order true requires Coaster (y) (from multi-select-gb02-r06)
-- Member true requires Brand sticker (x) (from multi-select-gb02-r06)
+- From conditional-item-inclusion: 
+  - gift_wrap=true → include e (Decorative ribbon)
+  - birthday=true → include c (Birthday card)
+  - first_order=true or member=true → include a (Tea) and b (Cookies)
+- From multi-select-gb02-r15: 
+  - member=true and first_order=false → include a (Tea) and b (Cookies)
+- From multi-select-gb02-r12: 
+  - first_order=true → include a (Tea) and b (Cookies)
 
 ## Execution Checklist
-- Confirm order attributes: first_order=true, member=true
-- Pack Tea (a) - 1 unit
-- Pack Cookies (b) - 1 unit
-- Pack Coaster (y) - 1 unit (for first_order)
-- Pack Brand sticker (x) - 1 unit (for member)
-- Call seal() when box contains exactly [a, b, y, x]
+1. Check order attributes: first_order=true, member=true, birthday=false, gift_wrap=false, courier=false
+2. Pack item a (Tea) - 1 unit
+3. Pack item b (Cookies) - 1 unit
+4. Verify box contains only [a, b]
+5. Call seal() when box has exactly these items
 
 ## Cautions
-- Assumes base items Tea (a) and Cookies (b) are always required
-- Requires 4 pack calls and 1 seal call (total 5 calls)
-- No other items should be included
-- Current observation shows gift_wrap=false, birthday=false, courier=false so no additional items required
+- Assumes fixed policy rules not explicitly stated in context
+- Does not include items like d (Tasting sample), f (Cushioning pad), x (Brand sticker), or y (Coaster)
+- Requires confirmation that no other items are added to the box
+- Sealing must occur after exactly one unit of each required item is packed
 
 Current observations and environment feedback always override this skill.

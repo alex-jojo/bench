@@ -1,45 +1,30 @@
-# Setup Meeting Room for Breakout Groups and Remote Attendees
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the meeting room for breakout groups and remote attendees by ensuring required devices are on and others are off based on the booking attributes.
+Configure meeting room devices based on breakout groups and remote attendees attributes to ensure the room is ready for the booking.
 
 ## Possible Strategies
-1. Ensure devices **a** and **b** are on for breakout groups.
-2. Activate devices required for remote attendees (e.g., **d**, **e**, **f**).
-3. Turn off conflicting devices (e.g., **c**) if necessary.
-4. Confirm all required devices are on and others are off before calling `ready()`.
+1. **Identify Required Devices**: Based on the attributes `breakout_groups = true` and `remote_attendees = true`, determine the necessary devices using the provided reference material.
+2. **Enable Devices Sequentially**: Use the `enable_device(device)` tool to activate each required device one at a time.
+3. **Confirm Readiness**: Call the `ready()` function to confirm the room is configured correctly.
 
 ## Retrieved Lessons
-- **Enable Devices A and B for Breakout Groups**: Ensures **a** and **b** are on when `breakout_groups: true` (from `enable-devices-a-b-breakout-groups`).
-- **Remote Attendee Requirements**: Devices **d**, **e**, and **f** must be on when `remote_attendees: true` (from `multi-select-mr07-r05`).
-- **Conflict Resolution**: Device **c** must be off when `breakout_groups: true` (from `multi-select-mr07-r05`).
+- **Video Conferencing Terminal (d)**: Required for remote attendees (`remote_attendees = true`) as confirmed by historical records and trajectory R05.
+- **Shared Whiteboard Link (f)**: Required for breakout groups (`breakout_groups = true`) as indicated by the device-requirements-for-training-with-breakout-groups skill.
+- **Main Lighting (a)**: Always required for all bookings, as it was enabled in successful trajectories and confirmed as necessary.
 
 ## Execution Checklist
-1. **Verify Breakout Groups**:  
-   - If `breakout_groups: true`, ensure **a** and **b** are on.  
-     - Use `set_device("a", true)` if **a** is off.  
-     - Use `set_device("b", true)` if **b** is off.  
-
-2. **Handle Remote Attendees**:  
-   - If `remote_attendees: true`, ensure **d**, **e**, and **f** are on.  
-     - Use `set_device("d", true)` if **d** is off.  
-     - Use `set_device("e", true)` if **e** is off.  
-     - Use `set_device("f", true)` if **f** is off.  
-
-3. **Disable Conflicting Devices**:  
-   - If `breakout_groups: true`, ensure **c** is off.  
-     - Use `set_device("c", false)` if **c** is on.  
-
-4. **Final Confirmation**:  
-   - Call `ready()` only if all required devices are on and others are off.  
-   - Reserve one call to finish.  
+- **Check Attributes**: Confirm `breakout_groups = true` and `remote_attendees = true`.
+- **Enable Video Conferencing Terminal (d)**: Use `enable_device("d")` to support remote attendees.
+- **Enable Shared Whiteboard Link (f)**: Use `enable_device("f")` to facilitate breakout groups.
+- **Enable Main Lighting (a)**: Use `enable_device("a")` to ensure the room is adequately lit.
+- **Call ready()**: Execute `ready()` to confirm the room is configured correctly.
 
 ## Cautions
-- **Device Catalog Assumptions**: Assumes devices **a**, **b**, **c**, **d**, **e**, **f** exist in the catalog.  
-- **Policy Overrides**: If other attributes (e.g., `training`, `large_meeting`) apply, adjust based on their specific rules.  
-- **Initial State**: The initial observation (`a`, `x` on) may already satisfy some requirements but must be validated against the policy.  
-- **Remote Attendees**: If `remote_attendees: true` but `large_meeting: false`, ensure **d**, **e**, **f** are on without conflicting with other rules.  
+- **Avoid Extra Devices**: Do not enable devices not explicitly required by the attributes (e.g., projector `c`, lectern amplification `e`, door occupancy sign `b`).
+- **Fixed Policy**: The venue uses a fixed setup policy; ensure all decisions align with this policy.
+- **No Training**: Since `training = false`, avoid enabling devices specific to training sessions unless explicitly required by other attributes.
 
 Current observations and environment feedback always override this skill.

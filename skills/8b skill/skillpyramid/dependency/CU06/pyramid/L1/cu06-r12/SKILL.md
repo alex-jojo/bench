@@ -1,31 +1,32 @@
 ---
 name: dependency-cu06-cu06-r12
 description: |
-  Installs Preview after validated Layout prerequisite through shared validation process
+  Verifies prerequisite dependencies for preview installation using sequential component chain
 ---
 
-### Skill: Install Layout Before Preview  
-**Supported Rules**:  
-- `install_preview` requires `layout_ready` as a prerequisite (untested possibility).  
-- `install_layout` must be executed before `install_preview` to avoid "missing_processing_prerequisite" failures.  
+### Dependency Verification for Preview Installation  
+**Purpose**  
+Ensures all required components are installed in the correct order before attempting to install `preview_ready`.
 
-**Observations**:  
-- The trajectory failed at `install_preview` due to a prerequisite error, despite having `runtime_ready`, `font_ready`, `glyph_ready`, and `text_ready`.  
-- The absence of `layout_ready` in `available_outputs` at step 4 confirms the failure was caused by an unmet dependency.  
+**When to Use**  
+When installing `preview_ready` and needing to verify that all prerequisite components (e.g., `layout_ready`, `text_ready`) are available through the sequential dependency chain.
 
-**Unresolved Cases**:  
-- No direct evidence confirms `layout_ready` is a prerequisite for `install_preview`, but its absence aligns with the failure.  
-- Alternative dependencies (e.g., `install_raster` or `install_screen`) could also be required, but the evidence does not test these.  
+**Inputs / Expected Context**  
+- `starting_stock` contains `runtime_ready`  
+- `available_outputs` includes previously installed components from the dependency chain  
 
-**Applicability**:  
-- Apply this rule when `install_preview` is attempted to ensure `layout_ready` is installed first.  
-- Verify `available_outputs` before installing `preview_ready` to avoid irreversible failures.  
+**Workflow**  
+1. [reuse skill: sequential-component-installation | when: preview_required | provides: dependency_chain]  
+2. Confirm `available_outputs` includes `layout_ready` (and other required components) from the chain  
+3. [reuse skill: install_preview | when: preview_required | provides: preview_ready]  
 
-**Workflow**:  
-1. [reuse skill: prerequisite-validation-installation | when: installing preview | provides: prerequisite validation]  
-2. Execute `install_preview` only after validated dependency chain  
+**Verification**  
+Check that `available_outputs` contains `layout_ready` and other prerequisites before proceeding to install `preview_ready`.
 
-**Constraints / Guardrails**:  
-- Reuse of shared validation ensures no irreversible failures from missing prerequisites  
-- Maintains original dependency-specific logic while delegating validation to canonical skill  
-- Work unit management follows shared workflow constraints
+**Constraints / Guardrails**  
+- Requires successful completion of the sequential component chain up to `layout_ready`  
+- Installing `preview_ready` with missing prerequisites from the chain voids the image  
+- Reuse reference ensures dependency chain integrity  
+
+**Output**  
+`preview_ready` installed only after confirming all prerequisite components are available from the sequential dependency chain

@@ -1,29 +1,38 @@
 ---
 name: multi-select-gb02-r18
 description: |
-  Gift Box Packing Rules for Profile-17 with shared tea/cookies packing
+  Skill for gift box packing with courier-specific rules and conditional item inclusion
 ---
 
-# Gift Box Packing Rules for Profile-17  
-**Applicability Conditions:**  
-- **Item `c` (Birthday card):** Required **only if** `gift_wrap` is true.  
-- **Item `f` (Extra cushioning pad):** Required **only if** `courier` is true.  
-- **Item `e` (Decorative ribbon):** Required **only if** `gift_wrap` is true.  
-- **Items `d` (Tasting sample), `x` (Brand sticker), `y` (Coaster):** Not required under the observed conditions.  
+# Gift Box Packing Policy (Provisional) with Courier Rules
 
-**Procedure:**  
-1. [reuse skill: always-pack-tea-and-cookies | when: base requirement | provides: tea and cookies]  
-2. Pack `f` if `courier` is true.  
-3. Pack `c` and `e` only if `gift_wrap` is true.  
-4. Seal the box only after confirming all required items are included and no extras are present.  
+## Purpose
+Packs a gift box according to order attributes, with specific rules for courier delivery and conditional item inclusion.
 
-**Unresolved Uncertainty:**  
-- The necessity of `d`, `x`, and `y` remains untested. For example, `x` might be required for members (`member` true), but this was not observed in the provided trajectory.  
-- The inclusion of `c` in R18 (where `gift_wrap` was false) was incorrect, but this does not establish a universal "never" rule for `c` (e.g., `c` could still be required in other contexts).  
+## When to Use
+- When packing a gift box for an order with known attributes.
+- When courier delivery is requested, requiring extra cushioning.
 
-**Citations:**  
-- **R18:** The final box included `c` (Birthday card) despite `gift_wrap` being false, leading to a failed task. This suggests `c` is not required when `gift_wrap` is false.  
-- **R18:** `f` (Extra cushioning) was included, aligning with `courier` being true.  
-- **R18:** `a` and `b` were included unconditionally, consistent with their "always required" status.  
+## Inputs / Expected Context
+- `gift_wrap` (boolean): Indicates if gift wrapping is requested.
+- `birthday` (boolean): Indicates if the order is for a birthday.
+- `first_order` (boolean): Indicates if the customer is placing their first order.
+- `member` (boolean): Indicates if the customer is a store member.
+- `courier` (boolean): Indicates if the order is for courier delivery.
 
-**Note:** This skill applies only to the observed profile (`birthday` true, `gift_wrap` false, `courier` true). Other profiles may require adjustments.
+## Workflow
+1. [reuse skill: conditional-item-inclusion | when: gift_wrap, birthday, first_order, member | provides: conditional item inclusion]
+2. Pack `f` (Extra cushioning pad) if `courier` is true.
+3. Seal only when the box contains exactly the required items (no extras).
+
+## Verification
+- Confirm that the box contains all items from the reused skill and the courier-specific item `f`.
+- Ensure no unneeded items are included (e.g., `x`, `y`, `d`, `e` unless explicitly required).
+
+## Constraints / Guardrails
+- Only includes items from the shared skill and the courier-specific rule.
+- Excludes items with unresolved conditions (e.g., `d`, `e`, `x`, `y`).
+- Does not handle items dependent on untested attributes (e.g., `courier` for `f`).
+
+## Output
+- A sealed box containing exactly the items required by the active order attributes, including `f` for courier delivery.

@@ -1,37 +1,42 @@
 ---
 name: multi-select-pr04-r04
 description: |
-  Supplier Application Review Rules with Entity Identity Check
+  Determine check applicability using shared attribute-based rules
 ---
 
-# Supplier Application Review Rules
+# Supplier Application Check Applicability Rules
 
 ## Purpose
-Apply review checks to supplier applications based on predefined applicability rules and attribute conditions, starting with mandatory entity identity verification.
+Determine which checks are applicable based on shared attribute-based rules, delegating to a reusable skill for consistency.
 
 ## When to Use
-When reviewing supplier applications that require conditional checks for account ownership, settlement documents, data processing terms, and onsite staff credentials.
+- When evaluating check applicability for a supplier application
+- When determining which checks to inspect based on attribute values
 
 ## Inputs / Expected Context
-- Application attributes: `onsite_service`, `settlement_channel`, `data_access`, `supplier_tier`
-- Credential verification records
-- Platform payment authorization details
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region
 
 ## Workflow
-1. [reuse skill: check-entity-identity | when: Always required | provides: Entity identity verification]
-2. Perform **Check B (Account ownership)** if `onsite_service` is `true`
-3. Perform **Check E (Data processing terms)** if `data_access` is `anonymous` or `personal`
-4. Perform **Check C (Direct settlement documents)** if `settlement_channel` is `platform` (contrary to initial observation)
-5. Collect findings and evidence IDs from all applicable checks
-6. Submit report with `request_changes` if any defective findings are detected
+[reuse skill: check-applicability-attribute-rules | when: attribute-based applicability | provides: standardized check selection]
+
+1. **Inspect Applicable Checks**:  
+   - Use findings from `check-applicability-attribute-rules` to determine which checks apply.  
+   - Example: If `onsite_service == true`, Check B is applicable; if `data_access == "anonymous"`, Check E is applicable.  
+
+2. **Submit Report**:  
+   - Include only applicable checks with their findings and evidence IDs.  
+   - Use `request_changes` if any finding is defective (e.g., `account_owner_mismatch` in Check B).  
 
 ## Verification
-Confirm all required checks are executed based on attribute conditions. Validate that entity identity verification is always performed as a prerequisite.
+- Confirm attribute values match defined conditions in the shared skill  
+- Validate that only applicable checks are inspected  
+- Ensure findings align with attribute-based rules from the shared skill  
 
 ## Constraints / Guardrails
-- Must inspect all required checks regardless of intermediate findings
-- Check C applicability condition remains ambiguous and requires further validation
-- Check B and E may involve additional attributes not fully tested in current examples
+- Delegates to `check-applicability-attribute-rules` for standardized applicability logic  
+- No attribute dependencies for Check A (always applicable)  
+- Rules are derived from observed rewards (1 = applies, 0 = does not apply)  
 
 ## Output
-Report with findings, evidence IDs, and decision (approve/request_changes) based on all applicable checks
+- List of applicable checks with evidence IDs  
+- Findings for each applicable check

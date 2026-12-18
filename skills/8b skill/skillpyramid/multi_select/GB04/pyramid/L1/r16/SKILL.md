@@ -1,29 +1,33 @@
 ---
 name: multi-select-gb04-r16
 description: |
-  Gift Box Packing Rules for Profile-23 with Conditional Item Inclusion (reused core logic)
+  Gift Packing Skill (Provisional) with base gift wrap requirements
 ---
 
-### Skill: Gift Box Packing Rules for Profile-23 with Conditional Item Inclusion (reused core logic)
+# Gift Packing Skill (Provisional)
 
-#### Applicability Rules
-[reuse skill: conditional-item-inclusion-based-on-attributes | when: order attributes are known | provides: core conditional item logic]
+## Applicability Rules
+- **a (Tea)**: Required if `member` is true.  
+- **b (Cookies)**: Required if `member` is true.  
+- **d (Tasting sample)**: Required if `first_order` is true.  
+- **c (Birthday card)**: Required if `gift_wrap` is true.  
+- **f (Extra cushioning pad)**: Required if `gift_wrap` is true.  
+- **x (Brand sticker)**: Required if `member` or `first_order` is true.  
+- **y (Coaster)**: Untested; no evidence confirms or rules out dependency on `courier` or other attributes.
 
-- **Item a (Tea):** Included via shared logic (member = true)  
-- **Item b (Cookies):** Included via shared logic (first_order = true)  
-- **Item d (Tasting sample):** Included via shared logic (first_order = true)  
-- **Item c (Birthday card):** Subject to adjustment (excluded if gift_wrap = false)  
-- **Items e, f, x, y:** Explicitly excluded (context-specific override)  
+## Packing & Sealing Procedure
+1. [reuse skill: gift-wrap-base-items | when: gift_wrap is true | provides: core gift wrap items]
+2. Pack `b` (Cookies) if `member` is true.  
+3. Pack `a` (Tea) if `member` is true.  
+4. Pack `d` (Tasting sample) if `first_order` is true.  
+5. Pack `c`, `f` if `gift_wrap` is true.  
+6. Seal the box only after including exactly the required items (no extras, no omissions).  
 
-#### Packing & Sealing Procedure
-1. **Invoke** `conditional-item-inclusion-based-on-attributes` to determine base items.  
-2. **Adjust item c (Birthday card):** If `gift_wrap` is false, exclude it regardless of `birthday`.  
-3. **Exclude items e, f, x, y:** Remove these items from the box even if conditions in shared logic suggest inclusion.  
-4. **Pack items** based on the adjusted list.  
-5. **Seal** the box only after confirming the box contains exactly the required items (no extras, no omissions).  
+## Unresolved Uncertainty
+- **y (Coaster)**: No trajectory confirms or denies its inclusion under `courier` = true.  
+- **x (Brand sticker)**: Could depend on additional attributes (e.g., `courier` or `birthday`).  
+- **c, f**: Dependency on `gift_wrap` is inferred from R16, but no other trajectories validate this.  
 
-#### Unresolved Uncertainty
-- **Item c (Birthday card):** The absence in R16 does not rule out a dependency on `birthday` alone. Further examples with `gift_wrap` false and `birthday` true are needed to confirm exclusion.  
-
-#### Cited Evidence
-- **Trajectory R16:** Steps 1–3 confirm inclusion of "a", "b", and "d" under `member`, `first_order`, and `first_order` conditions. The exclusion of "c" and other items supports the rules above.
+## Cited Evidence
+- **R16**: `gift_wrap` = false → `c`, `f` excluded; `member` = true → `a`, `b` included; `first_order` = true → `d` included.  
+- **Untested possibilities**: `y` might depend on `courier`, or `x` could require `birthday`.

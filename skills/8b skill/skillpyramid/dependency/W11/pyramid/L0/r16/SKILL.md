@@ -1,23 +1,27 @@
 ---
 name: dependency-w11-r16
 description: |
-  Provisional Skill: Packaging-Station Output Dependency
+  Provisional Skill: **Package Unit Requires Assemble Unit as Prerequisite**
 ---
 
-### Provisional Skill: Packaging-Station Output Dependency  
-**Supported Rules**:  
-- **Required Outputs for `package_unit`**: The packaging-station output (`output:package_unit`) requires the `assemble_unit` output to be completed, as inferred from the failure in step 4.  
-- **Applicability**: This rule applies to work orders targeting `package_unit` where `assemble_unit` is not explicitly listed in starting_stock.  
-- **Unresolved Cases**: The exact acceptance rule for `package_unit` (e.g., whether `assemble_unit` is mandatory) remains unconfirmed, as the trajectory does not explicitly state dependencies.  
+### Provisional Skill: **Package Unit Requires Assemble Unit as Prerequisite**
 
-**Observations**:  
-- The failed attempt to run `package_unit` in step 4 was due to a **missing_processing_prerequisite**, indicating a prerequisite (likely `assemble_unit`) was unmet.  
-- The trajectory included `calibrate_bench`, `tune_unit`, and `form_core`, but **`assemble_unit` was not executed**, despite being part of the "listed processing" not performed in starting_stock.  
-- The **evidence rules out** the failure being caused by redundant steps (e.g., `calibrate_bench` or `form_core`), as those were already completed.  
+**Supported Rules:**  
+- **Product Acceptance Rule for `package_unit`:** Requires `assemble_unit` output to be completed before activation.  
+- **Processing Order Dependency:** `assemble_unit` must precede `package_unit` in workflows targeting `package_unit`.  
 
-**Alternative Explanations**:  
-- The `package_unit` might require additional outputs (e.g., `treat_core` or `shape_joint`), but the trajectory’s failure suggests the critical missing step was `assemble_unit`.  
-- The `assemble_unit` could be a prerequisite for `package_unit` in this instance, but this is not universally confirmed (e.g., other work orders might have different rules).  
+**Observations Establish:**  
+1. The `package_unit` step failed due to a **missing_processing_prerequisite** (terminal cause), indicating an unmet input requirement.  
+2. Available outputs before the failed step included `output:form_core`, `output:calibrate_bench`, `output:tune_unit`, and others, but **`assemble_unit` was absent**.  
+3. The starting stock already provided `treat_core`, `activate_joint`, and `shape_joint`, but these were not linked to the failure.  
 
-**Actionable Insight**:  
-To avoid failure, ensure `assemble_unit` is completed before attempting `package_unit` in future work orders targeting this output.
+**Distinguished Cases:**  
+- **Ruled Out:** The failure was not due to missing `calibrate_bench` or `form_core` (both were available).  
+- **Untested Possibility:** The failure could stem from an unobserved input (e.g., `tune_unit` or `assemble_unit`), but the evidence **strongly implicates** `assemble_unit` as the missing prerequisite.  
+
+**Alternative Explanations Preserved:**  
+- The `package_unit` might require additional outputs (e.g., `tune_unit` or `calibrate_bench`) not yet tested in this context.  
+- The failure could result from an unobserved rule (e.g., resource constraints or order-specific dependencies).  
+
+**Applicability:**  
+This skill applies to workflows targeting `package_unit` where `assemble_unit` is not already completed. It does not establish an absolute rule but highlights a **high-likelihood dependency** inferred from the observed failure.

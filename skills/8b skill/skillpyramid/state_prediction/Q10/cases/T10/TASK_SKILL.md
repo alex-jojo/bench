@@ -3,28 +3,37 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K3 (Red) when both cards are in the left half (BOTH_LEFT) using position-based rearrangement rules.
+Predict the queue state after pressing K3 (R) with a BOTH_LEFT position case, applying key-specific rearrangement rules.
 
 ## Possible Strategies
-1. Verify the target color (R) is in BOTH_LEFT positions (1-3)
-2. Apply the atomic position-based rearrangement rule for BOTH_LEFT: move both R cards to the right half (positions 4-6)
-3. Predict the resulting queue configuration
+1. Verify K3's color (R) position case is BOTH_LEFT.
+2. Identify source positions of both R cards in first three slots.
+3. Apply fixed rearrangement rule for K3/BOTH_LEFT case.
+4. Generate next_state by reordering queue according to rule.
 
 ## Retrieved Lessons
-- Use the atomic position-based-card-rearrangement skill for BOTH_LEFT case (move both cards to right half)
-- K3 maps to color R with specific movement rules for BOTH_LEFT
-- Ensure the same key-case pair follows consistent rearrangement logic
+- **position-case-detection-and-rearrangement**: For K3 (R) in BOTH_LEFT case, move left R to position 6 and right R to position 2.
+- **state-prediction-q10-h11**: Confirms K3/R uses shared position-case detection logic with defined rearrangement rules.
+- **state-prediction-q10-h07**: Ensures key-specific rules are applied consistently for K3/BOTH_LEFT.
 
 ## Execution Checklist
-- Confirm both R cards (R30 and R17) are in positions 1-3
-- Apply rule: move both R cards to positions 4-6
-- Maintain queue ID preservation
-- Verify no budget exhaustion
+1. **Verify Position Case**: Confirm both R cards (R30, R17) are in positions 1-3 (current queue: [G57, R30, R17, B53, G67, B77]).
+2. **Identify Source Positions**: Left R (R30 at position 2), Right R (R17 at position 3).
+3. **Apply Rule**: 
+   - Move left R (R30) to position 6.
+   - Move right R (R17) to position 2.
+4. **Generate next_state**: 
+   - Position 1: G57 (unchanged)
+   - Position 2: R17 (from position 3)
+   - Position 3: B53 (unchanged)
+   - Position 4: G67 (unchanged)
+   - Position 5: B77 (unchanged)
+   - Position 6: R30 (from position 2)
+   - Final queue: [G57, R17, B53, G67, B77, R30]
 
 ## Cautions
-- Ensure position case verification before action
-- Account for fixed queue ID preservation
-- Avoid applying rules beyond defined cases
-- Monitor action budget consumption
+- Assumes consistent rearrangement rules for K3/BOTH_LEFT case.
+- Requires accurate position case detection; invalid cases may require additional observations.
+- The same key and case always use the same rule within an instance.
 
 Current observations and environment feedback always override this skill.

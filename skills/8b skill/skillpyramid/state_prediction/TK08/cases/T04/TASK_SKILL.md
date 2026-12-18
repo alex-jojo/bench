@@ -1,28 +1,33 @@
-# Valve Comparison Effects
+# Valve Delta Prediction for V3 LOW
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict tank level changes when a valve opens based on comparisons between connected tanks. Each valve (V1-V3) has fixed adjustments for LOW, EQUAL, and HIGH comparisons.
+Predict water levels in four tanks after opening valve V3 with LOW comparison between tanks C and D.
 
 ## Possible Strategies
-1. Verify comparison status between connected tanks (A-B for V1, B-C for V2, C-D for V3)
-2. Apply valve-specific level adjustments for the comparison case
-3. Enforce non-negative levels and simultaneous changes
+1. Identify valve V3 and confirm comparison_case is LOW (C < D)
+2. Apply delta vector [-1, 0, -1, +1] from rules for V3-LOW
+3. Calculate new levels with max(0, before + delta)
 
 ## Retrieved Lessons
-- **valve-comparison-effects**: For V3 (C&D), LOW (C<D) causes C-1 and D+1. EQUAL (C=D) causes no change. HIGH (C>D) causes C+1 and D-1. Clamping to zero is required for negative values.
+- V3 LOW delta vector: [-1, 0, -1, +1] (from valve-delta-vectors-for-comparison-cases)
+- All four tanks receive delta updates simultaneously
+- Clamp values to ≥0 if negative
 
 ## Execution Checklist
-- Confirm valve action (V3) and comparison result (LOW)
-- Identify connected tanks (C&D)
-- Apply C-1 and D+1 adjustments
-- Verify levels remain non-negative
-- Output updated levels [A, B, C, D]
+- Verify valve is V3
+- Confirm comparison_case is LOW (C < D)
+- Apply delta vector [-1, 0, -1, +1] to [A, B, C, D]
+- Calculate: 
+  A = max(0, 5 + (-1)) = 4
+  B = max(0, 3 + 0) = 3
+  C = max(0, 3 + (-1)) = 2
+  D = max(0, 7 + 1) = 8
 
 ## Cautions
-- Only one valve opens per action
-- Tank levels are nonnegative integers
-- Unresolved cases (e.g., EQUAL for V2, HIGH for V3) are not tested in all scenarios
+- Delta vector affects all tanks even if not directly connected to V3
+- No negative values in this case, so no clamping needed
+- Only valid for V3-LOW comparison case
 
 Current observations and environment feedback always override this skill.

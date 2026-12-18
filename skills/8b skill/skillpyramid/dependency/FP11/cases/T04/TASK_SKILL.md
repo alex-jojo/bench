@@ -1,32 +1,48 @@
-# Complete Wall Model with Openings
+# Wall Openings Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct walls with all scheduled openings cut by extruding wall network into solids, resolving door positions using split axes, and applying openings.
+Deliver walls with all scheduled openings cut by sequentially extruding walls from the network, resolving door positions using the assembled plan, and cutting openings in wall solids.
 
 ## Possible Strategies
-1. Extrude wall_network to create wall_solids (requires `extrude_walls`)
-2. Resolve door positions using split_axes to generate door_positions (requires `resolve_door_positions`)
-3. Cut openings in wall_solids using door_positions to produce walls_with_openings (requires `cut_openings`)
-4. Submit final deliverable via `publish` when all prerequisites are met
+1. **Extrude Walls**: Use `extrude_walls` on the existing `wall_network` to generate `wall_solids`.
+2. **Resolve Door Positions**: Leverage `resolve_door_positions` with `assembled_plan` and `wall_network` to determine opening locations.
+3. **Cut Openings**: Apply `cut_openings` to `wall_solids` using resolved door positions to produce `walls_with_openings`.
 
 ## Retrieved Lessons
-- **Wall Extrusion Dependency**: `extrude_walls` must precede `cut_openings` as wall_solids are required for opening operations (dependency-fp11-r09)
-- **Door Position Prerequisites**: `resolve_door_positions` requires split_axes and wall_network from starting stock (dependency-fp11-r12)
-- **Inventory Validation**: Confirm wall_network and split_axes are present before initiating door position resolution (dependency-fp11-r18)
+- **dependency-fp11-r16**: Confirms `extrude_walls → resolve_door_positions → cut_openings` as a validated sequence for generating `walls_with_openings`.
+- **dependency-fp11-r06**: Emphasizes the necessity of `assembled_plan` and `wall_network` for accurate door position resolution.
+- **sequential-model-assembly**: Reinforces strict sequential execution to avoid missing prerequisites (e.g., wall solids must exist before openings are cut).
 
 ## Execution Checklist
-- **Confirm Inventory**: Verify wall_network and split_axes are in available_outputs
-- **Extrude Walls**: Execute `extrude_walls` to produce wall_solids (consumes 1 work unit)
-- **Resolve Positions**: Run `resolve_door_positions` to generate door_positions (no work units required)
-- **Cut Openings**: Apply `cut_openings` with wall_solids and door_positions to create walls_with_openings (consumes 1 work unit)
-- **Submit Deliverable**: Use `publish` when walls_with_openings is in inventory and work units remain (minimum 1 work unit required)
+1. **Extrude Walls**  
+   - **Action**: `extrude_walls`  
+   - **Inputs**: `wall_network` (from starting stock)  
+   - **Output**: `wall_solids` (required for subsequent steps)  
+   - **Check**: Confirm `wall_solids` is in `available_outputs` before proceeding.
+
+2. **Resolve Door Positions**  
+   - **Action**: `resolve_door_positions`  
+   - **Inputs**: `assembled_plan` (from starting stock), `wall_network` (from starting stock)  
+   - **Output**: `door_positions` (required for cutting openings)  
+   - **Check**: Ensure `door_positions` is generated before proceeding to the next step.
+
+3. **Cut Openings**  
+   - **Action**: `cut_openings`  
+   - **Inputs**: `wall_solids` (from `extrude_walls`), `door_positions` (from previous step)  
+   - **Output**: `walls_with_openings` (target deliverable)  
+   - **Check**: Verify `walls_with_openings` is in `available_outputs` to satisfy the task requirement.
+
+4. **Publish**  
+   - **Action**: `publish`  
+   - **Condition**: Only execute if `walls_with_openings` is confirmed in `available_outputs` and all resources (work units, calls) are sufficient.  
+   - **Check**: Ensure no missing inputs or prior failures in the sequence.
 
 ## Cautions
-- **Dependency Criticality**: Missing wall_network or split_axes will invalidate door positioning and opening cuts
-- **Work Unit Limits**: Extrusion and opening cuts consume work units - ensure 2 units remain for final submission
-- **Order Sensitivity**: Repeating steps or altering sequence (e.g., cutting before extrusion) will void the candidate
-- **Submission Check**: Always inspect available_outputs before publishing to confirm walls_with_openings is present
+- **Strict Order**: Reordering steps (e.g., cutting openings before resolving door positions) will void the workflow due to missing inputs.  
+- **Starting Stock**: Requires `wall_network` and `assembled_plan` in the initial inventory; these are provided in the task context.  
+- **Resource Limits**: Monitor remaining work units and calls to avoid exceeding limits during processing.  
+- **Irreversible Steps**: Once a processing tool is used, it cannot be repeated. Ensure all prerequisites are met before execution.  
 
 Current observations and environment feedback always override this skill.

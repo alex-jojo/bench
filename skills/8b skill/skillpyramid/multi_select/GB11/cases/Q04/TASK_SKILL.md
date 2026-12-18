@@ -1,44 +1,34 @@
-# Conditional Gift Box Packing Profile
+# Gift Box Packing Based on Order Profile
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Apply conditional item inclusion logic for Profile-21, determining required items based on `birthday` and `member` attributes while adhering to the fixed packing policy.
+Determine required shelf items based on order attributes (birthday, member) and pack exactly one unit of each required item before sealing the box.
 
 ## Possible Strategies
-1. Use `conditional-item-inclusion` for base rules
-2. Add unique rules for `first_order` when applicable
-3. Exclude items not required by any attribute
-4. Seal only when the box contains exactly the required items
+1. Identify required items using attribute-based rules from historical patterns
+2. Pack exactly one unit of each required item
+3. Verify no extraneous items are included
+4. Seal the box with the correct contents
 
 ## Retrieved Lessons
-- **conditional-item-inclusion**: 
-  - `birthday` → pack `c` (Birthday card)
-  - `member` → pack `b` (Cookies) and `a` (Tea)
-- **multi-select-gb11-r03**: 
-  - Exclude `y` (Coaster) from the box
-  - `member` → exclude `a` (Tea) if conflicting
-- **multi-select-gb11-r12**: 
-  - Add unique rule for `first_order` when true
-  - Assume `conditional-item-inclusion` handles base rules
+- **Birthday card (c)** is required when `birthday == true` (from multi-select-gb11-r04 and r15)
+- **Member status (true)** may influence inclusion of items, but no explicit rules exist for this profile
+- **Gift wrapping (false)** excludes items requiring `gift_wrap == true`
+- **First_order (false)** excludes items tied to first-time purchases
 
 ## Execution Checklist
-1. **Check order attributes**: 
-   - `birthday` is true → pack `c`
-   - `member` is true → pack `b` and `a`
-   - `first_order` is false → skip unique rule
-   - `gift_wrap` and `courier` are false → no additional items
+1. **Check order attributes**: birthday=true, member=true, first_order=false, gift_wrap=false, courier=false
 2. **Pack required items**:
-   - Call `pack("c")` for Birthday card
-   - Call `pack("b")` for Cookies
-   - Call `pack("a")` for Tea
-3. **Verify exclusions**:
-   - Ensure `y` (Coaster) is not packed
-   - Confirm no other items are added
-4. **Seal the box**:
-   - Call `seal()` only after confirming exactly `a`, `b`, and `c` are present
+   - [pack(c)] Include Birthday card (c) when `birthday == true`
+   - Verify no other items are included (e.g., exclude y, f, x, a, b, d)
+3. **Confirm box contents**: Must contain exactly one unit of item c
+4. **Seal the box**: Only after verifying correct composition
 
 ## Cautions
-- Conflicts between `member` and `conditional-item-inclusion` may require adjustment
-- Assumes no overlap between attribute conditions unless explicitly stated
-- Current observations and environment feedback always override this skill
+- Assumes fixed policy; no explicit rules for member status affecting item inclusion
+- No rules for courier or first_order in this profile
+- Avoid including items not explicitly required by attribute conditions
+- Ensure no extraneous items are added to the box
+
+Current observations and environment feedback always override this skill.

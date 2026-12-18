@@ -1,39 +1,56 @@
 ---
 name: state-prediction-tk10-h10
 description: |
-  Skill: Valve Effect Rule Based on Tank Comparison with Reused Adjustment Logic
+  Skill: Valve Delta Rules from Trajectory H10 with Delta Vector Reuse
 ---
 
-### Skill: Valve Effect Rule Based on Tank Comparison
+### Skill: Valve Delta Rules from Trajectory H10  
+**Supported Rules:**  
+- **V3 (C-D)**:  
+  - **EQUAL (C = D)**: Δ = [**+1**, **+1**, **0**, **-1**] (observed in step 1).  
+  - **HIGH (C > D)**: Δ = [**0**, **+1**, **-1**, **0**] (observed in step 3).  
+- **V2 (B-C)**:  
+  - **HIGH (B > C)**: Δ = [**+1**, **-1**, **0**, **-1**] (observed in step 2).  
+- **V1 (A-B)**:  
+  - **HIGH (A < B)**: Δ = [**0**, **-1**, **0**, **+1**] (observed in step 4).  
 
-**Purpose**  
-Apply valve adjustments based on tank comparisons using standardized logic from the tank-comparison-adjustment skill.
+**Unresolved Cases:**  
+- **V3 (LOW C < D)**, **V2 (EQUAL/LOW B-C)**, and **V1 (EQUAL/LOW A-B)**: No evidence in trajectory H10.  
+- **V2 (LOW B < C)** and **V1 (LOW A < B)**: Not tested.  
 
-**When to Use**  
-When a valve is opened, determine the comparison between connected tanks and apply valve-specific adjustments. This rule is validated by trajectory H10.
+**Observations:**  
+- The trajectory successfully reaches the goal [5,8,3,3] within the budget, confirming the validity of the observed delta vectors.  
+- All changes apply simultaneously to all four tanks, even if the valve only connects two.  
 
-**Inputs / Expected Context**  
-- Current levels of the four tanks in [A, B, C, D] order.  
-- The valve being opened (V1, V2, or V3).  
+**Note:** This skill applies only to the observed cases. Untested scenarios (e.g., V3 with LOW) could have different deltas, but the evidence does not rule them out.
 
-**Workflow**  
-1. **Input Parameters**: Receive current tank levels [A, B, C, D] and the valve being opened.  
-2. **Reuse Adjustment Logic**:  
-   ```text
-   [reuse skill: tank-comparison-adjustment | when: valve opened | provides: comparison and adjustment]
-   ```  
-   - Pass the current levels and valve type to the shared skill.  
-3. **Output Result**: Return the updated tank levels after applying the adjustment.  
+# Delta Vector Application for Valve-Comparison Cases
 
-**Verification**  
-- Confirm the comparison type matches the observed tank levels.  
-- Validate that adjustments align with the valve's rules for the comparison.  
-- Ensure all changes are applied simultaneously and clamped to zero if necessary.  
+## Purpose
+Applies a predefined delta vector to all four tanks (A, B, C, D) in parallel when a valve is opened, based on the comparison of its connected tanks. Levels are clamped to zero if negative.
 
-**Constraints / Guardrails**  
-- Only the specified valve is active; others remain unchanged.  
-- Adjustments are limited to -1, 0, or +1 per tank.  
-- Clamping to zero prevents negative levels.  
+## When to Use
+- After determining the valve and comparison case (HIGH/EQUAL/LOW)
+- When applying the delta vector from a valve-specific rule
 
-**Output**  
-- Updated levels of all four tanks after applying the valve's adjustment.
+## Inputs / Expected Context
+- Valve identifier (V1, V2, V3)
+- Comparison case (HIGH, EQUAL, LOW) derived from tank levels
+- Delta vector [ΔA, ΔB, ΔC, ΔD] for the valve-comparison pair
+
+## Workflow
+1. Determine the valve and comparison case from the before state.
+2. [reuse skill: delta-vector-application | when: valve and comparison case determined | provides: parallel delta application]
+3. Use the specified delta vector for the valve-comparison pair.
+
+## Verification
+- Confirm the delta-vector-application skill updates all four tanks simultaneously.
+- Verify levels are clamped to zero if negative.
+
+## Constraints / Guardrails
+- Delta vectors must be explicitly defined for each valve-comparison pair.
+- Applies to all four tanks regardless of valve connections.
+- No partial updates; all deltas are applied at once.
+
+## Output
+- New state [A', B', C', D'] with updated levels after delta application

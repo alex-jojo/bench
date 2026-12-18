@@ -1,33 +1,35 @@
 ---
 name: od-od01-h18
 description: |
-  Evaluates promotion eligibility using the CNY 20 off promotion condition check logic, preserving condition order and default behavior from the shared skill.
+  Determines promotion based on order facts using standardized condition evaluation from shared skill
 ---
 
-# Order Promotion Evaluation
+# OD-od01-h18 Promotion Evaluation
 
 ## Purpose
-Determines the applicable promotion for an order by evaluating conditions against the CNY 20 off promotion condition check logic, preserving condition order and default behavior.
+Determines the applicable promotion by reusing standardized condition evaluation logic for order facts f (weekend), d (subtotal ≥200), and e (store-brand).
 
 ## When to Use
-- When assessing promotions for orders with store-brand items (e), subtotal ≥ CNY 200 (d), or placed on weekends (f).
-- When the first true condition among these facts determines the promotion.
+When evaluating promotions for orders with potential weekend, subtotal, or store-brand triggers.
 
 ## Inputs / Expected Context
-- Order facts: `e` (store-brand item), `d` (subtotal ≥ CNY 200), `f` (Saturday/Sunday).
-- Condition evaluation order: `e` (first), then `d`, then `f`.
+- Fact f: Order placed on Saturday or Sunday
+- Fact d: Merchandise subtotal ≥ CNY 200
+- Fact e: Store-brand item included
+- Condition evaluation order: d → e → f (as defined in evaluate-promotion-conditions)
 
 ## Workflow
-1. [reuse skill: cny-20-off-promotion-condition-check | when: e, d, f | provides: promotion outcome]
-2. Return the promotion label from the condition check as the final decision.
+[reuse skill: evaluate-promotion-conditions | when: order facts d/e/f are available | provides: promotion determination]
+1. Reuse standardized condition evaluation sequence (d → e → f) from shared skill
+2. Default to "No promotion" if no conditions apply
 
 ## Verification
-- Confirm the promotion outcome matches the CNY 20 off promotion condition check logic when conditions e, d, or f are true.
-- Ensure "No promotion" is selected when all conditions are false.
+Confirm promotion selection aligns with the first true condition in the evaluation sequence. Validate default applies when all conditions are false.
 
 ## Constraints / Guardrails
-- Relies on the cny-20-off-promotion-condition-check skill's fixed condition order (e → d → f).
-- Does not handle combinations with other conditions (e.g., membership, app usage) or overrides.
+- Must use the exact condition order defined in evaluate-promotion-conditions
+- Cannot override promotion mapping rules
+- Requires proper context about facts d, e, and f
 
 ## Output
-- Promotion label from CNY 20 off promotion condition check logic.
+The promotion label determined by the first true condition in the evaluation sequence, or "No promotion" if none apply

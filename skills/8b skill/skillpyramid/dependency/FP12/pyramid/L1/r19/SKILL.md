@@ -1,31 +1,34 @@
 ---
 name: dependency-fp12-r19
 description: |
-  Generate walls with openings by resolving door positions and cutting openings.
+  Wall openings workflow requiring extrusion, door positioning, and cutting operations
 ---
 
-# Generate Walls with Openings  
-## Purpose  
-Create walls with scheduled door openings by first determining door positions and then applying openings to wall solids.  
+### Provisional Skill: Wall Openings Require Sequential Extrusion, Door Positioning, and Cutting  
 
-## When to Use  
-When `wall_solids` (from `extrude_walls`) are available and door openings need to be scheduled. Requires wall geometry input to derive door positions.  
+**Purpose**  
+Generate walls with scheduled door openings through sequential extrusion, door position resolution, and cutting operations.
 
-## Inputs / Expected Context  
+**When to Use**  
+When creating walls with door openings, requiring `wall_solids` from `extrude_walls` and other foundational outputs like `assembled_plan` or `room_boundaries`.
+
+**Inputs / Expected Context**  
 - `wall_solids` (from `extrude_walls`)  
-- Validated wall geometry ensuring no missing intersections or endpoints  
+- `assembled_plan` or `room_boundaries` for compatibility  
+- Valid wall network geometry and room boundaries for door positioning  
 
-## Workflow  
-1. [reuse skill: resolve-door-positions | when: wall_solids available | provides: door_positions]  
-2. Execute `cut_openings` using `door_positions` as input to produce `walls_with_openings`  
+**Workflow**  
+1. Execute `extrude_walls` to produce `wall_solids` as prerequisite for door positioning.  
+2. Resolve door positions using [reuse skill: resolve-door-positions | when: wall_solids are available | provides: door_positions].  
+3. Apply `cut_openings` to `wall_solids` with resolved door positions, producing `walls_with_openings`.  
 
-## Verification  
+**Verification**  
 Confirm `walls_with_openings` appears in `available_outputs` after execution.  
 
-## Constraints / Guardrails  
-- Requires explicit wall solids input  
-- Cannot operate on 2D footprints or unconnected axes  
-- Must precede `cut_openings` in workflows requiring physical openings  
+**Constraints / Guardrails**  
+- Requires valid `wall_solids` from prior extrusion; cannot proceed without.  
+- Single-use tool; repeating voids workflow.  
+- Does not apply to pre-defined openings in `starting_stock`.  
 
-## Output  
-`walls_with_openings` - Wall solids with scheduled door openings applied
+**Output**  
+`walls_with_openings` with scheduled door openings, ready for downstream processing.

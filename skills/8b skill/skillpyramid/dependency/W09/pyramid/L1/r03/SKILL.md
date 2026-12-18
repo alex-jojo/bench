@@ -1,28 +1,32 @@
 ---
 name: dependency-w09-r03
 description: |
-  Provisional Skill: Direct Output Activation for Local Targets with Core Treatment
+  Delegate direct tool execution for producing `output:activate_joint` using the shared pattern defined in `direct-tool-execution`
 ---
 
-### Provisional Skill: Direct Output Activation for Local Targets with Core Treatment  
-**Supported Rules**:  
-1. **Inspect Initial State**: Begin with `inspect` to confirm no prior operations or outputs exist.  
-2. **Apply Target-Specific Tool**: Use the tool directly producing the required output (e.g., `[reuse skill: treat-core-operation | when: output:treat_core | provides: treated core]` for `output:treat_core`, or `activate_joint` for `output:activate_joint`).  
-3. **Verify Output**: Re-inspect to confirm the output is available and the operation is recorded.  
-4. **Submit via `finish_work_order`**: Finalize the task with the designated submission tool.  
+### Provisional Skill: Direct Activation for Target Output  
+**Purpose**  
+Delegate direct tool execution for producing `output:activate_joint` using the shared pattern defined in `direct-tool-execution`.  
 
-**Applicability**:  
-This sequence works when the target output is a direct product of a single tool (e.g., `treat_core` via `treat-core-operation` or `activate_joint`). The example demonstrates a "one-step" local order where the required output is immediately achievable.  
+**When to Use**  
+- When the work order requires `output:activate_joint` and prerequisites are confirmed via inspection.  
+- When no intermediate steps (e.g., calibration, shaping) are mandated by the acceptance rule.  
 
-**Unresolved Cases**:  
-- **Multiple Dependencies**: If the target requires chaining tools (e.g., `form_core` → `treat_core`), this skill does not address sequential processing.  
-- **Indirect Outputs**: If the target depends on intermediate steps (e.g., `assemble_unit` requiring `shape_joint` and `form_core`), additional rules are needed.  
-- **Resource Constraints**: The example used 2 work units (1 for `activate_joint` or `treat_core`, 1 for submission). This skill assumes sufficient resources; further steps may be required if work units are limited.  
+**Inputs / Expected Context**  
+- A confirmed `available_outputs` state via `inspect` that includes all prerequisites for `activate_joint`.  
+- The target output `output:activate_joint` must be explicitly defined in the work order.  
 
-**Evidence Rules Out**:  
-- Repeating `treat_core` or `activate_joint` after success would scrap the workpiece (per "single-use" constraint).  
-- Skipping inspection after tool application risks undetected failures (observed in the example’s 100% success via verification).  
+**Workflow**  
+[reuse skill: direct-tool-execution | when: target is activate_joint and prerequisites are met | provides: direct tool execution]  
 
-**Preserved Alternatives**:  
-- Other tools (e.g., `calibrate_bench`, `shape_joint`, `form_core`) may be valid for different targets.  
-- Submission via `deliver` could be used for product orders, but this skill focuses on local targets.
+**Verification**  
+- Confirm `output:activate_joint` is in `available_outputs` after execution.  
+- Ensure no prerequisites are missing, as indicated by inspection reports.  
+
+**Constraints / Guardrails**  
+- **Instance-specific**: This rule applies only when prerequisites are explicitly confirmed via inspection.  
+- **No Redundancy**: Avoid executing this skill if prerequisites are unverified.  
+- **Tool-Specific**: The target tool must be `activate_joint`.  
+
+**Output**  
+- The target output `output:activate_joint` produced directly by `activate_joint`, ready for reuse or submission.

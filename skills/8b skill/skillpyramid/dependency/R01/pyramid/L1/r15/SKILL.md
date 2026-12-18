@@ -1,42 +1,36 @@
 ---
 name: dependency-r01-r15
 description: |
-  Provisional Skill: `map_lines_requires_source_rows` with expanded group prerequisite
+  Ensure dictionary loading precedes mapping, with group expansion as a prerequisite
 ---
 
-### Provisional Skill: `map_lines_requires_source_rows` with Expanded Group Prerequisite
+# Dependency-R01-R15: Dictionary & Group Expansion Preceding Mapping
 
-**Purpose**  
-Perform mapping of lines to reporting rows, ensuring prerequisite group expansion is completed before invoking `map_lines`.
+## Purpose
+Load the account dictionary before mapping, with group expansion (period, store, or account) as a required prerequisite to ensure source rows are available for mapping.
 
-**When to Use**  
-Use this skill when the deliverable includes mapped reporting lines (`mapped_rows`) and requires materializing a group (period, store, or account) prior to mapping. It ensures `source_rows` are available by leveraging group expansion.
+## When to Use
+When mapping lines (`map_lines`) is required but source rows are missing, necessitating group expansion to expose necessary data structures.
 
-**Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch (`base_worksheet`).  
-- The group to expand must be explicitly specified (e.g., `period`, `store`, or `account`).  
-- No additional grouping or mapping steps are required for the deliverable.  
+## Inputs / Expected Context
+- `available_outputs` must lack required expanded groups (`period_expanded`, `store_expanded`, or `account_expanded`).
+- `starting_stock` includes `account_index` but not source rows.
+- `load_dictionary` must succeed before `map_lines` is attempted.
 
-**Workflow**  
-1. **Expand the group**:  
-   [reuse skill: expand-group-publish | when: group expansion required | provides: expanded group key]  
-   - Apply `expand_period`, `expand_store`, or `expand_account` based on the deliverable's group requirement.  
-   - Publish the worksheet immediately after expansion to fulfill the deliverable.  
+## Workflow
+1. [reuse skill: expand-group | when: expand group | provides: expand group]  
+   Expand the required group (period, store, or account) using `expand_*` tools to expose source rows.  
+2. **Load Dictionary**: Execute `load_dictionary` to attach the account dictionary.  
+3. **Map Lines**: Attempt `map_lines` to produce `mapped_rows` for aggregation.  
+4. **Publish**: If mapping succeeds, publish the final output.
 
-2. **Map lines**:  
-   - Invoke `map_lines` to assign reporting lines to original postings.  
-   - Ensure `source_rows` are available in `available_outputs` before execution.  
+## Verification
+Confirm `period_expanded`, `store_expanded`, or `account_expanded` appears in `available_outputs` before mapping. Validate `mapped_rows` is generated if no further processing is needed.
 
-**Verification**  
-- Confirm the specified group is expanded (e.g., `period_expanded`, `store_expanded`, or `account_expanded`) in `available_outputs`.  
-- Validate that `map_lines` succeeds with `task_success`: `true` and `publication_accepted`: `true`.  
+## Constraints / Guardrails
+- **Single Group Expansion**: Only one group can be expanded per call. Multiple groups require sequential calls.  
+- **Prerequisite Order**: `expand-group` must precede `load_dictionary` to ensure source rows are available.  
+- **No Redundancy**: Reapplying `expand_*` on an already expanded group voids the candidate.  
 
-**Constraints / Guardrails**  
-- **Group Specificity**: Only `period`, `store`, or `account` groups are supported. Other group types are invalid.  
-- **No Redundancy**: This skill must be used only when the expanded group is a prerequisite for mapping. Additional steps (e.g., `aggregate`) are not supported.  
-- **Prerequisite Check**: Ensure the group is not already expanded in `available_outputs` to avoid redundant operations.  
-
-**Output**  
-- The expanded group key (e.g., `period_expanded`, `store_expanded`, or `account_expanded`) is available in `available_outputs`.  
-- The worksheet is published, fulfilling the deliverable.  
-- `mapped_rows` are generated via `map_lines` if prerequisites are met.
+## Output
+`mapped_rows` for aggregation, contingent on successful group expansion and dictionary loading.

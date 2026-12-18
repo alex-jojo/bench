@@ -1,56 +1,55 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Apply supplier review checks using atomic validation for entity identity (Check A) and onsite staff credentials (Check F), while maintaining distinct workflows for other checks based on application attributes.
+Review supplier applications by determining applicable checks based on attribute dependencies, inspecting required materials, and submitting a report with a decision.
 
 ## Possible Strategies
-1. Inspect mandatory checks A (entity identity) and F (onsite credentials) using atomic validation
-2. Evaluate conditional checks based on application attributes:
-   - Check C (Direct settlement documents) if settlement_channel is direct
-   - Check B (Account ownership) always required
-   - Check D (Platform payment authorization) if settlement_region is overseas or channel is platform
-   - Check E (Data processing terms) if data_access is personal
-3. Collect findings from all applicable checks
-4. Submit report with findings and evidence IDs
+1. Inspect entity identity (A) and account ownership (B) checks first as they are always required
+2. Inspect direct settlement documents (C) when settlement_channel is direct
+3. Inspect onsite staff credentials (F) when onsite_service is true
+4. Aggregate findings from all applicable checks
+5. Submit report with findings and decision
 
 ## Retrieved Lessons
-- Always inspect Check A (entity identity) and Check F (onsite credentials) using atomic validation
-- Check B (account ownership) is always required
-- Check C (direct settlement documents) applies when settlement_channel is direct
-- Check D (platform authorization) applies when settlement_region is overseas or channel is platform
-- Check E (data terms) applies when data_access is personal
+- Always require entity verification checks (A/B) through the shared skill
+- Conditional checks (C/F) depend on specific attribute combinations
+- Must complete mandatory checks before conditional inspections
+- No attribute dependencies for core entity verification
 
 ## Execution Checklist
-1. **Inspect Check A (Entity identity)**  
-   - Use atomic skill for entity identity verification  
-   - Verify applicant's name matches credential  
-   - Evidence ID: M1  
+1. **Inspect Entity Identity (A)**  
+   - Call: `inspect("P1", "A")`  
+   - Check if applicant's name matches credential  
 
-2. **Inspect Check B (Account ownership)**  
-   - Compare account owner's entity ID with applicant's  
-   - Evidence ID: M2  
+2. **Inspect Account Ownership (B)**  
+   - Call: `inspect("P1", "B")`  
+   - Verify account owner's entity ID matches applicant's  
 
-3. **Inspect Check C (Direct settlement documents)**  
-   - Verify document number, issuer, and validity on application date  
-   - Evidence ID: M3  
+3. **Inspect Direct Settlement Documents (C)**  
+   - Call: `inspect("P1", "C")`  
+   - Check document number, issuer verification, and validity for direct settlements  
 
-4. **Inspect Check F (Onsite staff credentials)**  
-   - Validate staff member's employer and credential validity  
-   - Evidence ID: M6  
+4. **Inspect Onsite Staff Credentials (F)**  
+   - Call: `inspect("P1", "F")`  
+   - Verify staff member's employer and credential validity  
 
 5. **Submit Report**  
-   - Include findings from all applicable checks  
-   - Use `request_changes` if any check has defective findings  
-   - Reserve one call for `submit_report` after completing inspections  
+   - Call: `submit_report("P1", {  
+       "checks": [  
+         {"check_id": "A", "finding": "...", "evidence_id": "..."},  
+         {"check_id": "B", "finding": "...", "evidence_id": "..."},  
+         {"check_id": "C", "finding": "...", "evidence_id": "..."},  
+         {"check_id": "F", "finding": "...", "evidence_id": "..."}  
+       ],  
+       "decision": "approve/request_changes"  
+     })`  
 
 ## Cautions
-- Always inspect Check A and F even if other checks fail
-- Check B has no attribute dependencies and must be inspected
-- Check C depends solely on `settlement_channel == "direct"`
-- Check D depends on `settlement_region == "overseas"` or `settlement_channel == "platform"`
-- Check E depends solely on `data_access == "personal"`
-- Current observations and environment feedback always override this skill
+- Policy may require checks based on attribute combinations not immediately obvious
+- Material defects may require additional inspections
+- Attribute values may affect multiple checks simultaneously
+- Always complete entity checks before proceeding to other validations
 
 Current observations and environment feedback always override this skill.

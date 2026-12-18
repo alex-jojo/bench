@@ -1,33 +1,30 @@
-# Attach Dictionary for Batch
+# Dictionary Attachment Handoff Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Attach the account dictionary to the worksheet when it is missing from the initial batch configuration, ensuring prerequisite group expansions and indexing are completed.
+Attach the account dictionary to the worksheet batch and publish the worksheet to fulfill the delivery requirement.
 
 ## Possible Strategies
-1. Verify the presence of `dictionary_attached` in `available_outputs` using `inspect`
-2. If missing, execute prerequisite group expansions (`expand_period`, `expand_account`, `expand_store`) and `index_accounts` via `group-expansion-indexing-prerequisites`
-3. Apply `load_dictionary` to attach the dictionary
-4. Publish the completed worksheet with `dictionary_attached` as the deliverable
+1. **Direct Dictionary Attachment**: Use `load_dictionary` to attach the dictionary since it is the only required output. 
+2. **Validation Check**: Confirm the dictionary is missing before applying `load_dictionary` to avoid redundant steps.
+3. **Final Publication**: Submit the worksheet immediately after attaching the dictionary, as no additional processing is needed.
 
 ## Retrieved Lessons
-- **dependency-r07-r09**: Requires prerequisite group expansions and indexing before dictionary attachment
-- **group-expansion-indexing-prerequisites**: Provides foundational operations for period, account, and store expansions along with account indexing
-- **dependency-r07-r12**: Ensures dictionary loading occurs after prerequisite expansions
+- **Critical Precondition**: `load_dictionary` must be applied before `publish` (dependency-r07-r09). 
+- **Direct Attachment**: The dictionary can be attached directly without intermediate expansions or mappings (dependency-r07-r04). 
+- **Resource Efficiency**: This workflow uses minimal calls (1 for `load_dictionary`, 1 for `publish`) and work units (2 total).
 
 ## Execution Checklist
-- [ ] Use `inspect` to confirm `dictionary_attached` is not already in `available_outputs`
-- [ ] If missing, verify `period_expanded`, `account_expanded`, `store_expanded`, and `account_index` are present
-  - [ ] If any are missing, execute `group-expansion-indexing-prerequisites` to create them
-- [ ] Apply `load_dictionary` to produce `dictionary_attached`
-- [ ] Use `publish` to submit the worksheet with `dictionary_attached` as the deliverable
+- **Confirm Missing Dictionary**: Use `inspect` to verify `dictionary_attached` is not in `available_outputs`.  
+- **Attach Dictionary**: Apply `load_dictionary` to produce `dictionary_attached`.  
+- **Validate Attachment**: Use `inspect` to confirm `dictionary_attached` is now available.  
+- **Publish Worksheet**: Execute `publish` to submit the completed worksheet.  
 
 ## Cautions
-- Assumes the account dictionary file is available in the base worksheet
-- Requires prerequisite group expansions and indexing if they are not already present
-- Failure to complete prerequisite steps voids the candidate
-- Use `inspect` before and after operations to verify output states
-- Limited to 4 calls and 2 work units; optimize steps to avoid resource exhaustion
+- Assumes the account dictionary is already supplied with the base worksheet.  
+- Requires exactly 2 work units (1 for `load_dictionary`, 1 for `publish`).  
+- Avoid unnecessary expansions (e.g., `expand_account`) since they are irrelevant to the deliverable.  
+- If `dictionary_attached` is already present, skip `load_dictionary` and proceed to `publish`.  
 
 Current observations and environment feedback always override this skill.

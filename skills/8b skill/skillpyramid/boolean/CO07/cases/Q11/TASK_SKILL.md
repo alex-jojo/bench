@@ -1,39 +1,35 @@
-# Codeowner Determination Skill
+# SDK File Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine code ownership by analyzing file paths against defined conditions and default rules.
+Classify SDK file paths into team ownership categories based on directory structure and filename patterns.
 
 ## Possible Strategies
-1. Split the path into components and identify the filename
-2. Check for condition a (payments directory) first
-3. Check for condition b (tests root) next
-4. Check for condition c (generated directory) 
-5. Check for condition d (v2 directory)
-6. Check for condition f (py file extension)
-7. Default to @example/core if all conditions fail
+1. Parse the file path into directory components
+2. Check conditions in strict order:
+   - Check for payments directory (a)
+   - Check for tests prefix (b)
+   - Check for tooling directories (c/d/e)
+   - Default to quality (f)
+3. Map first matching condition to team ownership
 
 ## Retrieved Lessons
-- Paths starting with `sdk/tests/payments/` always map to @example/payments (CO-co07-h15)
-- `generated` directories (condition c) can map to @example/payments but this was incorrect in some cases (CO-co07-h05)
-- `v2` directories (condition d) map to @example/quality (CO-co07-h07)
-- Paths starting with `sdk/tests/` map to @example/quality (CO-co07-h02)
-- The default team is @example/core when no conditions match
+- Use directory structure analysis and filename patterns to determine team ownership
+- Conditions must be evaluated in strict order: payments directory > tests prefix > tooling directories > default
+- Filename extensions (e.g., .ts) are part of the path analysis
+- Nested directories must be evaluated for all conditions
 
 ## Execution Checklist
-- Split path into components: sdk, src, orders, v1, custom, codecs, dispatch_codec.ts
-- Check condition a: No (directory after src is orders, not payments)
-- Check condition b: No (path starts with src, not tests)
-- Check condition c: No (no generated directory)
-- Check condition d: No (no v2 directory)
-- Check condition f: No (.ts file, not .py)
-- Default to @example/core since no conditions match
+- Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` → label `@example/payments`
+- If not, check if path starts with `sdk/tests/` → label `@example/quality`
+- If not, check if any directory component is `generated`, `v2`, or `models` → label `@example/sdk-tooling`
+- If none of the above, default to `@example/quality`
 
 ## Cautions
-- Default team assumption may not be explicitly defined in all cases
-- Overlapping condition matches require priority ordering as defined
-- File extensions are checked last and only apply to .py files
-- Some conditions (like generated directories) may have conflicting mappings
+- Conditions must be evaluated in strict order
+- Default team applies only if no conditions match
+- Filename extensions (e.g., `.ts`) are part of the path analysis
+- Nested directories must be evaluated for all conditions
 
 Current observations and environment feedback always override this skill.

@@ -1,52 +1,52 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate supplier applications using attribute-based check applicability and submit compliant reports with findings and evidence IDs.
+Supplier application review framework to determine applicable checks based on attribute combinations, inspect required checks, and submit compliant reports with approval or request_changes decisions.
 
 ## Possible Strategies
-1. Determine applicable checks based on (settlement_channel, data_access, onsite_service, supplier_tier) combinations
-2. Inspect all applicable checks to gather findings and evidence IDs
-3. Submit a report with findings and decision (approve/request_changes)
+1. Inspect mandatory checks (A and B) first as they are always required
+2. Evaluate conditional checks (C-F) based on attribute combinations
+3. Use attribute values to determine check applicability
+4. Submit findings after inspecting all applicable checks
 
 ## Retrieved Lessons
-- Use settlement-channel-check-applicability for C/D checks
-- Premium tier requires checks A and B
-- Personal data access requires check E
-- Onsite service requires check F
-- Platform channel requires check D
+- Always inspect checks A and B for entity identity and account ownership verification
+- Check D applies when settlement_channel is platform
+- Check E applies when data_access is personal
+- Check F applies when onsite_service is true or supplier_tier is premium
+- Complete all applicable checks even if defects are found
 
 ## Execution Checklist
-1. **Check D (Platform Payment Authorization)**  
-   - Inspect using `inspect("P1", "D")`  
-   - Verify authorizing entity and signature verification (material handle M4)  
+1. **Inspect Mandatory Checks**  
+   - Call: `inspect("P1", "A")` - Verify entity identity  
+   - Call: `inspect("P1", "B")` - Verify account ownership  
 
-2. **Check E (Data Processing Terms)**  
-   - Inspect using `inspect("P1", "E")`  
-   - Confirm purpose limitations, access controls, and deletion terms (material handle M5)  
+2. **Evaluate Conditional Checks**  
+   - Since settlement_channel is platform:  
+     - Call: `inspect("P1", "D")` - Verify platform payment authorization  
+   - Since data_access is personal:  
+     - Call: `inspect("P1", "E")` - Verify data processing terms  
+   - Since onsite_service is true:  
+     - Call: `inspect("P1", "F")` - Verify onsite staff credentials  
 
-3. **Check F (Onsite Staff Credentials)**  
-   - Inspect using `inspect("P1", "F")`  
-   - Verify staff employer and credential validity (material handle M6)  
-
-4. **Check A (Entity Identity)**  
-   - Inspect using `inspect("P1", "A")`  
-   - Compare applicant's name with credential (material handle M1)  
-
-5. **Check B (Account Ownership)**  
-   - Inspect using `inspect("P1", "B")`  
-   - Compare account owner's entity ID with applicant's (material handle M2)  
-
-6. **Submit Report**  
-   - Call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`  
-   - Use findings from inspections for report content  
+3. **Submit Report**  
+   - Call: `submit_report("P1", {  
+     "checks": [  
+       {"check_id": "A", "finding": "consistent", "evidence_id": "M1"},  
+       {"check_id": "B", "finding": "consistent", "evidence_id": "M2"},  
+       {"check_id": "D", "finding": "consistent", "evidence_id": "M4"},  
+       {"check_id": "E", "finding": "consistent", "evidence_id": "M5"},  
+       {"check_id": "F", "finding": "consistent", "evidence_id": "M6"}  
+     ],  
+     "decision": "approve"  
+   })`  
 
 ## Cautions
-- Ensure checks are applied based on exactly two attributes as per policy
-- Reserve one call for submission (12th call)
-- Complete all applicable checks even if defects are found
-- Verify material handles match check requirements (M1-M6)
-- Avoid inspecting irrelevant checks to conserve budget
-
+- Always complete all applicable checks even if defects are found
+- Do not assume check requirements based on names alone
+- Ensure correct attribute pairings for each check
+- Defective findings in conditional checks require request_changes but do not invalidate mandatory checks
+- Use the exact check_id values from the application's material_handles
 Current observations and environment feedback always override this skill.

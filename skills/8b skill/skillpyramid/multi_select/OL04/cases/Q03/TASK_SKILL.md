@@ -1,44 +1,33 @@
-# Onboarding Letter Preparation
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
-
-## Purpose
-Generate an onboarding letter with required sections based on employee attributes and reference data, ensuring field accuracy and policy compliance.
-
-## Possible Strategies
-1. Evaluate employee attributes to determine required sections
-2. Extract field values from reference data
-3. Write sections using write_section tool
-4. Submit the completed letter when all requirements are met
-
-## Retrieved Lessons
-- Always include Section a (Position & Start Date) and Section b (Contact Name & Email)
-- Include Section d (Handover Method & Date) when company_equipment is true
-- Verify field values match reference data exactly
-- Avoid duplicate sections and unnecessary additions
-
-## Execution Checklist
-1. **Evaluate Attributes**: 
-   - Check `company_equipment` (true) → requires Section d
-   - Other attributes (false) → no additional sections needed
-
-2. **Write Sections**:
-   - Write Section a with position and start date from reference
-   - Write Section b with contact name and email from reference
-   - Write Section d with handover method and date from reference
-
-3. **Validate**:
-   - Confirm all required sections are included once
-   - Ensure field values match reference data exactly
-   - Check for duplicate sections
-
-4. **Submit**:
-   - Call submit() when all sections are correctly written
-
-## Cautions
-- Incorrect field values (e.g., wrong dates) cause task failure
-- Duplicate sections are invalid even if first copy is correct
-- Always prioritize current observation data over generic rules
-- Section e (Relocation) and f (Access Slot) may require additional checks if attributes change
-
+# Onboarding Section Selection by Facts  
+  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+  
+## Purpose  
+Select exactly the sections required by policy, no more no less, based on employee attributes and company rules.  
+  
+## Possible Strategies  
+1. Always add sections a (Appointment) and b (Onboarding contact) as foundational requirements  
+2. Add section d (Equipment handover) when company_equipment is true  
+3. Exclude sections c (Training schedule) when cohort_training is false  
+4. Never include sections e (Relocation support), f (Remote access), x (Referral award), or y (Anniversary benefit) as they lack policy linkage to the provided facts  
+  
+## Retrieved Lessons  
+- Prioritize mandatory sections a and b in all cases  
+- Link equipment handover (d) directly to company_equipment being true  
+- Exclude training schedule (c) when cohort_training is false  
+- Avoid sections with no policy justification (e, f, x, y)  
+  
+## Execution Checklist  
+- Check if company_equipment is true → Add section d  
+- Always add sections a and b  
+- Verify cohort_training is false → Exclude section c  
+- Confirm support_requested and normally_remote are false → Exclude sections e and f  
+- Ensure no sections x or y are added  
+  
+## Cautions  
+- Policy may differ from intuitive expectations  
+- Avoid assuming requirements beyond the specified facts  
+- Ensure no duplicates or missing sections  
+- Follow the explicit policy linkage between facts and sections  
+  
 Current observations and environment feedback always override this skill.

@@ -1,47 +1,35 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Supplier application review using attribute-based check applicability, atomic identity/credentials validation, and conditional inspection workflow.
+Review supplier applications by determining applicable checks based on attribute dependencies and submitting findings using the inspect and submit_report tools.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute combinations
-2. Inspect all applicable checks using the inspect tool
-3. Compile findings and evidence IDs
-4. Submit report with approval or change request decision
+1. Perform mandatory entity verification checks (A and B) first
+2. Inspect conditional checks based on attribute values:
+   - Check D (Platform payment authorization) when settlement_channel is platform
+   - Check F (Onsite staff credentials) when onsite_service is true
+3. Aggregate findings from all applicable checks
+4. Submit report with findings and decision
 
 ## Retrieved Lessons
-- Reuse atomic checks for entity identity (Check A) and onsite credentials (Check F)
-- Platform payment (settlement_channel: platform) requires authorization check (Check D)
-- Onsite service (onsite_service: true) requires staff credential check (Check F)
-- Standard tier applications require basic identity verification
+- Always require entity verification checks (A and B) as per multi-select-pr09-r08
+- Conditional checks depend on specific attribute combinations from supplier-check-applicability-rules
+- Platform payment authorization (D) and onsite service checks (F) are required when conditions are met
 
 ## Execution Checklist
-1. **Inspect Check A (Entity identity)**  
-   - Always required  
-   - Use: `inspect("P1", "A")`  
-   - Verify applicant name matches credential  
-
-2. **Inspect Check D (Platform payment authorization)**  
-   - Required when settlement_channel is platform  
-   - Use: `inspect("P1", "D")`  
-   - Verify authorizing entity and signature  
-
-3. **Inspect Check F (Onsite staff credentials)**  
-   - Required when onsite_service is true  
-   - Use: `inspect("P1", "F")`  
-   - Validate staff employer and credential validity  
-
-4. **Submit Report**  
-   - Use: `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`  
-   - Include findings and evidence IDs from inspections  
-   - Use `request_changes` if any check has defective findings  
+1. Inspect Check A (Entity identity) using `inspect("P1", "A")`
+2. Inspect Check B (Account ownership) using `inspect("P1", "B")`
+3. Inspect Check D (Platform payment authorization) using `inspect("P1", "D")` (settlement_channel is platform)
+4. Inspect Check F (Onsite staff credentials) using `inspect("P1", "F")` (onsite_service is true)
+5. Collect findings and evidence IDs from all inspections
+6. Submit report with all applicable checks and decision based on findings
 
 ## Cautions
-- Always inspect Check A and F even if other checks fail
-- Platform payment (settlement_channel: platform) affects authorization checks
-- Defective materials require inspection but don't invalidate other checks
-- Reserve one call for submit_report after completing all inspections
+- Entity checks (A and B) are always required regardless of other attributes
+- Conditional checks must only be performed when their attribute conditions are met
+- Complete all applicable checks even if defects are found
+- Use `request_changes` if any findings are defective, otherwise approve
 
 Current observations and environment feedback always override this skill.

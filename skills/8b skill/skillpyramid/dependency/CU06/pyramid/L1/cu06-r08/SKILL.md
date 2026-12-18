@@ -1,45 +1,32 @@
 ---
 name: dependency-cu06-cu06-r08
 description: |
-  Ensures preview installation prerequisites are validated through delegated dependency checks using a shared atomic skill
+  Provisional Skill: **Preview Installation Prerequisites with Sequential Chain**
 ---
 
-### Provisional Skill: **Preview Installation Prerequisite Dependency**  
-**Supported Rules:**  
-- **Install Preview Only After Confirming All Prerequisites** (e.g., `layout_ready`, `raster_ready`, or other unobserved dependencies).  
-- **Failure to Install Preview Indicates Missing Prerequisites** (observed in this case).  
+### Provisional Skill: **Preview Installation Prerequisites with Sequential Chain**
 
-**Applicability:**  
-- Applies when `preview_ready` is attempted without explicit confirmation of required dependencies.  
-- Relevant for workflows requiring `preview_ready` as a final step.  
+**Purpose**  
+Verifies prerequisite dependencies for `preview_ready` by ensuring the full sequential component installation chain is completed before attempting installation.
 
-**Unresolved Cases:**  
-- The exact prerequisite(s) for `preview_ready` are not specified in the evidence.  
-- The failure could stem from unobserved dependencies (e.g., `export_ready`, `font_ready`, or interactions with `layout_ready`).  
+**When to Use**  
+When installing `preview_ready` and confirming all foundational components (runtime → glyph → font → text → layout → pdf) are installed in sequence to satisfy dependencies.
 
-**Evidence Rules Out:**  
-- Installing `preview_ready` after `layout_ready` and `raster_ready` alone is insufficient.  
-- The sequence of installing `glyph`, `font`, `text`, `layout`, and `raster` does not satisfy `preview`'s prerequisites.  
-
-**Action Guidance:**  
-- [reuse skill: prerequisite-validation-installation | when: installing preview_ready | provides: validated dependency chain]  
-- Inspect `available_outputs` before installing `preview_ready` to verify all dependencies.  
-- Avoid installing `preview` unless the exact prerequisites are confirmed.
+**Inputs / Expected Context**  
+- `starting_stock` contains `runtime_ready`  
+- `available_outputs` includes previously installed components from the dependency chain  
 
 **Workflow**  
-1. **Delegate to Shared Validation**: Use [reuse skill: prerequisite-validation-installation] to validate dependencies for `preview_ready`.  
-2. **Inspect Prerequisites**: Confirm `layout_ready`, `raster_ready`, and other required components exist in `available_outputs`.  
-3. **Sequential Installation**: Proceed only after validated dependencies are met, following the shared skill's dependency chain enforcement.  
+1. [reuse skill: sequential-component-installation | when: chain_required | provides: full_dependency_chain]  
+2. [reuse skill: install_preview | when: preview_required | provides: preview_ready]  
 
 **Verification**  
-- Confirm `available_outputs` includes all required components before installation.  
-- Validate submission occurs only after all dependencies are satisfied via the shared skill's checks.  
+Confirm `available_outputs` contains `preview_ready` only after the full dependency chain (runtime → ... → pdf) is successfully installed.  
 
 **Constraints / Guardrails**  
-- Installing `preview_ready` without prerequisite validation via the shared skill voids the image.  
-- The shared skill enforces dependency resolution before allowing component installation.  
-- Work units are consumed per installation step as defined by the shared skill's workflow.  
+- Installing `preview_ready` without completing the full dependency chain voids the image.  
+- The sequential-component-installation skill must execute fully before attempting `preview_ready`.  
+- Reuse references ensure dependency chain integrity and prevent irreversible failures.  
 
 **Output**  
-- `available_outputs` with validated dependencies for `preview_ready`  
-- Ensured dependency chain integrity through shared atomic validation
+A validated dependency chain (runtime → glyph → font → text → layout → pdf) with `preview_ready` installed successfully, satisfying all prerequisites.

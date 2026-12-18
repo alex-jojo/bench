@@ -1,33 +1,29 @@
-# File Ownership Determination
+# SDK File Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file ownership based on path conditions and CODEOWNERS policy using prioritized evaluation of directory structure and filename patterns.
+Classify file ownership in the SDK repository by evaluating directory structure and filename patterns against prioritized conditions.
 
 ## Possible Strategies
-1. Check if path matches sdk/src/payments/ or sdk/tests/payments/ (payments team)
-2. Check if path starts with sdk/tests/ (quality team)
-3. Check for generated/v2/models directories (sdk-tooling team)
-4. Default to core team if none apply
+1. Split the file path into directory components
+2. Check conditions in sequence:
+   - a) Payments module directory structure
+   - b) Test files in sdk/tests/
+   - c/d/e) Presence of generated/v2/models directories
+3. Apply default rule for .py files
 
 ## Retrieved Lessons
-- Prioritize payments directory check (condition a) over test path checks (condition b)
-- Evaluate condition a using payments-directory-check skill first
-- If condition a fails, check if path starts with sdk/tests/ (condition b)
-- If neither a nor b apply, evaluate generated/v2/models directories (conditions c/d/e)
-- Default to @example/core if all conditions fail
+- sdk-team-ownership-rules: Prioritize conditions in strict order (a > b > c/d/e > f). Test files in sdk/tests/ (but not payments) map to @example/quality. Presence of v2 directories triggers sdk-tooling ownership.
 
 ## Execution Checklist
-- Check if path starts with sdk/src/payments/ or sdk/tests/payments/ → if yes, return @example/payments
-- If not, check if path starts with sdk/tests/ → if yes, return @example/quality
-- If neither, check for directories named generated, v2, or models at any depth → if found, return @example/sdk-tooling
-- If none of the above, return @example/core
+- Split path into components: sdk, tests, orders, v2, custom, codecs, test_dispatch_codec.py
+- Check condition a: No, directory after sdk/tests/ is orders, not payments
+- Check condition b: Yes, path starts with sdk/tests/ but not sdk/tests/payments/
+- Check conditions c/d/e: No need, condition b already matches
+- Apply default f: Not required, condition b already matched
 
 ## Cautions
-- Conditions must be evaluated in strict priority order
-- Default case handles unexpected paths not matching any conditions
-- Ensure payments-directory-check is used before evaluating other conditions
-- Do not apply multiple conditions simultaneously
+- Conditions must be evaluated in strict order. Test files in sdk/tests/ (but not payments) always map to @example/quality. The presence of v2 directories only affects ownership if higher-priority conditions are not met.
 
 Current observations and environment feedback always override this skill.

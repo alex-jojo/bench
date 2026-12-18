@@ -1,27 +1,33 @@
-# Attach Account Dictionary for Batch Delivery
+# Dictionary Attachment Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Attach the account dictionary to the worksheet directly when the deliverable explicitly requires `dictionary_attached` and no group expansions are needed.
+Attach the account dictionary to the worksheet batch and submit the worksheet for delivery when `dictionary_attached` is the sole required output.
 
 ## Possible Strategies
-- Load the dictionary directly using `load_dictionary` since the target output is explicitly required and no group expansions are mentioned in the task instruction.
+1. **Verify Dictionary Status**: Use `inspect` to confirm `dictionary_attached` is missing from `available_outputs`.
+2. **Load Dictionary**: Execute `load_dictionary` to attach the dictionary, ensuring it is the only required output.
+3. **Finalize Submission**: Publish the worksheet once `dictionary_attached` appears in `available_outputs`.
 
 ## Retrieved Lessons
-- **dependency-r10-r04**: Confirms that `load_dictionary` should be used when the dictionary is pre-attached, avoiding redundant expansions.  
-- **expand-group**: Highlights that group expansions (store, period, account) are unnecessary here, as the deliverable does not require `source_rows`, `account_index`, or aggregated outputs.  
-- **load_dictionary**: Directly produces `dictionary_attached`, which is the sole required output for this task.
+- **Avoid Redundancy**: If `dictionary_attached` is already present (from starting stock or prior steps), skip loading to prevent irreversible failures (dependency-r10-r14).
+- **Direct Attachment**: Loading the dictionary directly (`load_dictionary`) suffices when no grouping or mapping operations (e.g., `expand_account`, `map_lines`) are needed (dependency-r10-r09).
+- **Irreversible Publication**: Publication ends the order; ensure all prerequisites (e.g., `base_worksheet`) are met before finalizing (dependency-r10-r03).
 
 ## Execution Checklist
-1. **Inspect** the worksheet to confirm `dictionary_attached` is not already in `available_outputs`.  
-2. **Load the dictionary** using `load_dictionary` to attach it to the workbook.  
-3. **Verify** that `dictionary_attached` appears in `available_outputs` after the operation.  
-4. **Publish** the worksheet once the dictionary is attached and the required output is confirmed.  
+- **Confirm Dictionary Absence**:  
+  `inspect` → Verify `dictionary_attached` is not in `available_outputs`.  
+- **Load Dictionary**:  
+  `load_dictionary` → Attach the dictionary (costs 1 call, 0 work units).  
+- **Validate Attachment**:  
+  `inspect` → Confirm `dictionary_attached` is now in `available_outputs`.  
+- **Publish Worksheet**:  
+  `publish` → Submit the worksheet if `dictionary_attached` is present and resources permit (remaining calls ≥ 1).  
 
 ## Cautions
-- Assumes the account dictionary is available in `starting_stock` (as stated in the task instruction).  
-- Avoids redundant group expansions (e.g., `expand_account`) that are not required for this deliverable.  
-- If `dictionary_attached` is already present, publication can proceed immediately without additional steps.  
+- **Resource Limits**: Ensure `remaining_calls` ≥ 1 and `work_units` ≥ 0 before loading.  
+- **No Group Expansions**: Avoid `expand_account` or other expansions unless explicitly required by the target output.  
+- **Single Use**: Once published, the order ends; no further operations are allowed.  
 
 Current observations and environment feedback always override this skill.

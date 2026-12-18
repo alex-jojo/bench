@@ -1,36 +1,34 @@
 ---
-name: multi-select-mr05-r14
+name: device-requirements-training-large-group
 description: |
-  Skill: Provisional Room Setup Rule for Training and Remote Attendance with Breakout Groups
+  Manages device setup for training sessions with large groups and breakout groups by reusing base devices
 ---
 
-### Skill: Provisional Room Setup Rule for Training and Remote Attendance with Breakout Groups  
-**Applicability**: When `training` is true and `remote_attendees` is true.  
-**Rule**: Reuse `device-configuration-breakout-groups` for breakout group setup, then turn on devices `c` and `e`, and turn off device `y`.  
+### Skill: Device Requirements for Training with Large Group and Breakout Groups  
+**Purpose**  
+Handles device configuration for training sessions involving large groups and breakout groups, leveraging shared base devices and adding session-specific equipment.
 
-**Evidence**:  
-- In the trajectory (R14), `training` and `remote_attendees` were both true. The steps turned on `c` and `e` (rewarded as correct changes) and turned off `y` (also rewarded). This aligns with the observed adjustments.  
-- The final state included `a`, `c`, `d`, `e` (but not `y`), suggesting `y` was intentionally disabled.  
+**When to Use**  
+When training = true, large_meeting = true, and breakout_groups = true. Applies to in-person training sessions with physical breakout spaces.
 
-**Unresolved Alternative**:  
-- The task failed (`task_success`: false), which could imply an untested requirement (e.g., another device like `b` or `f` needing to be on). However, the evidence does not confirm or rule out this possibility.  
+**Inputs / Expected Context**  
+- Training session confirmed (training = true)  
+- Large physical group (large_meeting = true)  
+- Breakout group activity planned (breakout_groups = true)  
+- No remote attendees (remote_attendees = false)  
 
 **Workflow**  
-1. **Check breakout_groups**: [reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: a and b on, d and x off]  
-2. **Activate devices c and e** (if initially off).  
-3. **Deactivate device y** (if initially on).  
-4. Confirm final states match the target configuration before calling `ready()`.  
+1. [reuse skill: base-devices-setup | when: large_meeting = true | provides: base room visibility and status]  
+2. Enable **Lectern amplification (e)** for training sessions (training = true)  
+3. Verify all required devices are active before proceeding  
 
 **Verification**  
-- Final `on` list must include `a`, `b`, `c`, `e` (but not `y`), and exclude `d` and `x` if `breakout_groups = true`.  
-- Reward points are earned for toggling `a` (on), `b` (on), `c` (on), `e` (on), `d` (off), `x` (off), and `y` (off).  
+Confirm **Main lighting (a)** and **Door occupancy sign (b)** are enabled via the **base-devices-setup** skill, and **Lectern amplification (e)** is active in the on-list.
 
 **Constraints / Guardrails**  
-- **Depends on** `device-configuration-breakout-groups` when `breakout_groups = true`.  
-- **No dependency** on other attributes (`presentation`, `large_meeting`, etc.) unless specified.  
-- **No override** for device states already correct in the initial setup.  
-- Must be used in conjunction with higher-level skills that handle attribute-specific rules (e.g., `training` or `large_meeting`).  
+- Cannot override the always-required nature of main lighting (a) and door occupancy sign (b) as managed by **base-devices-setup**  
+- Only applicable when training = true and large_meeting = true  
+- Breakout groups (breakout_groups = true) require additional space management beyond this skill
 
 **Output**  
-- Target device states: `a`, `b`, `c`, `e` are on; `d`, `x`, `y` are off.  
-- Ready to proceed with additional configuration for other attributes.
+The room is equipped with **Main lighting (a)** and **Door occupancy sign (b)** via **base-devices-setup**, ensuring basic functionality and accessibility, with **Lectern amplification (e)** activated for training sessions.

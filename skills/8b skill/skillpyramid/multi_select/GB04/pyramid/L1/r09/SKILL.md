@@ -1,42 +1,57 @@
 ---
 name: multi-select-gb04-r09
 description: |
-  Gift Box Packing Rules with Conditional Item Inclusion and First-Order Tasting Sample
+  Gift Box Packing Policy with base gift wrap requirements
 ---
 
-# Gift Box Packing Rules with Conditional Item Inclusion and First-Order Tasting Sample
+### Skill: Gift Box Packing Policy with Base Requirements
 
-## Purpose
-Applies conditional item inclusion logic for gift box packing, with a specific rule for first-order customers requiring a tasting sample.
+#### Purpose  
+Define gift box packing rules with a reusable base for gift wrapping requirements.
 
-## When to Use
-- When packing a gift box with conditional item requirements
-- When order attributes (birthday, courier, first_order, member, gift_wrap) are known
-- When handling first-order customer-specific rules
+#### When to Use  
+- When `gift_wrap` is true  
+- When handling order-specific item requirements (e.g., `first_order`, `birthday`)  
 
-## Inputs / Expected Context
-- `birthday` (boolean): Indicates if the order is for a birthday
-- `courier` (boolean): Indicates if delivery is via courier
-- `first_order` (boolean): Indicates if this is the customer's first purchase
-- `member` (boolean): Indicates if the customer is a store member
-- `gift_wrap` (boolean): Indicates if gift wrapping is requested
+#### Inputs / Expected Context  
+- `gift_wrap` (boolean)  
+- `birthday` (boolean)  
+- `first_order` (boolean)  
+- `member` (boolean)  
+- `courier` (boolean)  
 
-## Workflow
-1. **Reuse core logic:**  
-   [reuse skill: conditional-item-inclusion-based-on-attributes | when: `birthday`, `courier`, `first_order`, `member`, `gift_wrap` | provides: conditional item inclusion for `c`, `f`, `a`, `b`, `e`]  
-2. **Check context-specific rules:**  
-   - If `first_order` is true, include `d` (Tasting sample)  
-3. **Seal the box** only when it contains exactly the required items (confirmed by the policy).  
+#### Workflow  
+1. **Base Requirements (gift_wrap = true)**:  
+   [reuse skill: gift-wrap-base-items | when: gift_wrap is true | provides: a, b, e]  
+   - This handles core gift wrapping items: `a` (Tea), `b` (Cookies), and `e` (Decorative ribbon).  
 
-## Verification
-- Confirm items are included exactly when their conditions are met  
-- Ensure no unneeded items are added  
-- Validate `d` (tasting sample) is included only when `first_order` is true  
+2. **Additional Requirements**:  
+   - If `first_order` is true:  
+     - Include `b` (Cookies)  
+   - If `birthday` is true:  
+     - Include `c` (Birthday card)  
+   - If `courier` is true:  
+     - Include `f` (Extra cushioning pad)  
+   - If `member` is true:  
+     - Include `x` (Brand sticker)  
 
-## Constraints / Guardrails
-- Only handles the core conditional inclusion logic from the shared skill  
-- Adds a single context-specific rule for `first_order`  
-- Must be combined with the shared skill for full packing logic  
+3. **Exclude Unnecessary Items**:  
+   - Never include `d` (Tasting sample), `a` (Tea), `f` (Extra cushioning pad), `x` (Brand sticker), or `y` (Coaster) unless explicitly required.  
 
-## Output
-- List of items to include in the gift box based on order attributes, including a tasting sample for first-order customers
+4. **Seal the Box**:  
+   - Confirm all required items are included (no extras, no omissions).  
+
+#### Verification  
+- Confirm base items `a`, `b`, and `e` are included when `gift_wrap: true`.  
+- Verify additional items match `first_order`, `birthday`, and `courier` conditions.  
+- Ensure no unneeded items (e.g., `d`, `x`, `y`) are present.  
+
+#### Constraints / Guardrails  
+- Base items are managed by the referenced skill; no duplication allowed.  
+- Additional items must align with explicit conditions.  
+- No item removal is permitted.  
+
+#### Output  
+- A sealed box containing:  
+  - `a` (Tea), `b` (Cookies), `e` (Decorative ribbon) when `gift_wrap: true`  
+  - Additional items based on `first_order`, `birthday`, or `courier` attributes

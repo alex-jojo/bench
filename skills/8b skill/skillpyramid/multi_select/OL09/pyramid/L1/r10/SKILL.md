@@ -1,42 +1,29 @@
 ---
 name: multi-select-ol09-r10
 description: |
-  Provisional Skill: Onboarding Letter Section Inclusion Rules with reusable foundational sections
+  **Skill:**
 ---
 
-# Provisional Skill: Onboarding Letter Section Inclusion Rules
+**Skill:**  
+When an employee is moving from another city (`cross_city_move = true`), the sections **Appointment (a)** and **Training schedule (c)** are required. **Referral award (x)** and **Anniversary benefit (y)** may be included based on untested policies, as their applicability is not directly tied to the observed facts. **Relocation support (e)** is excluded because the employee did not request support (`support_requested = false`).  
 
-## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, delegating foundational sections to a reusable skill.
+**Evidence:**  
+- `cross_city_move = true` and `cohort_training = false` necessitated **a** and **c** (rewarded in steps 1, 2).  
+- **x** and **y** were added despite no direct linkage to the facts, indicating potential untested policies (unresolved alternative).  
+- **e** was omitted, consistent with `support_requested = false`.  
 
-## When to Use
-- When generating an onboarding letter for an employee with attributes affecting section requirements.
-
-## Inputs / Expected Context
-- Employee attributes: `cross_city_move`, `company_equipment`, `cohort_training`, `normally_remote`, `support_requested`.
-- Reference data for all sections, including always-required sections a and b.
+**Unresolved:**  
+The inclusion of **x** and **y** lacks explicit policy ties to the given facts, leaving their applicability as an untested possibility.
 
 ## Workflow
-[reuse skill: always-required-sections-a-b | when: letter generation | provides: Position & Start Date, Contact Name & Email]
-1. If `cross_city_move` is true:
-   - Write section "d" (Handover Details) with relocation coordinator info.
-   - Write section "e" (Relocation Support) with support details and requested status.
-2. If `cohort_training` is true:
-   - Write section "f" (Training) with session name, date, and location.
-3. If `company_equipment` is true:
-   - Write section "c" (Equipment Benefits) with benefit name and description.
-4. If `normally_remote` is true:
-   - Write section "g" (Remote Setup) with equipment guidelines and onboarding steps.
+[reuse skill: appointment-onboarding | when: onboarding initiated | provides: mandatory appointment]
+Add section "c" (Training schedule) as the second required step in every onboarding workflow for cross-city moves.
 
 ## Verification
-- Confirm sections a and b are present via reuse reference.
-- Validate conditional sections (d, e, f, c, g) appear only when their triggers are true.
-- Ensure no duplicates and all fields match reference data.
+Confirm section "a" (Appointment) is included via reuse and section "c" (Training schedule) is added to the draft before proceeding.
 
 ## Constraints / Guardrails
-- Reuse reference for sections a and b is mandatory.
-- Conditional sections must follow exact attribute triggers.
-- No section may appear more than once.
+Must always include "a" through reuse when onboarding is initiated. "c" is required specifically for cross-city moves.
 
 ## Output
-- A completed onboarding letter with mandatory sections a and b, plus conditional sections based on employee attributes.
+Sections "a" (Appointment) via reuse and "c" (Training schedule) added to the onboarding work order for cross-city moves.

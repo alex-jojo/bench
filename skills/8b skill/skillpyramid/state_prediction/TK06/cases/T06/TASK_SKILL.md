@@ -1,38 +1,34 @@
-# Predict Tank Levels After Valve Opening
+# Valve Change Prediction for V1-HIGH
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the resulting levels of all four tanks after opening a specified valve (V1, V2, or V3) based on the relative levels of its connected tanks before the operation.
+Predict tank levels after opening valve V1 with a HIGH comparison case between tanks A and B.
 
 ## Possible Strategies
-1. **Identify Valve Connections**: Determine which tanks are connected to the specified valve (V1: A & B; V2: B & C; V3: C & D).
-2. **Compare Tank Levels**: Evaluate the comparison result (HIGH, LOW, EQUAL) between the connected tanks using the initial levels.
-3. **Apply Valve Rules**: Use the fixed adjustment rules for the valve based on the comparison outcome.
-4. **Simultaneous Adjustments**: Apply all calculated changes to the tanks at once.
-5. **Clamp Levels**: Ensure no tank level drops below zero.
+1. Confirm valve action is V1
+2. Compare A and B levels to verify HIGH state (A > B)
+3. Retrieve delta vector for V1-HIGH case from predefined rules
+4. Apply delta to all four tanks simultaneously
+5. Clamp negative values to zero
 
 ## Retrieved Lessons
-- **Valve V1 (A & B) HIGH Case**: Based on state-prediction-tk06-h18 and state-prediction-tk06-h11, when A > B (HIGH), A increases by 1 while B remains unchanged. This aligns with observed examples where A increases under HIGH conditions.
-- **Clamping Rule**: If any tank's level becomes negative after adjustments, set it to zero.
+- **Valve V1-HIGH Delta**: [ +1, 0, -1, +1 ] (from state-prediction-tk06-h01)
+- **Clamping Rule**: Ensure all tank levels are non-negative using max(0, before[i] + delta[i])
 
 ## Execution Checklist
-- **Step 1: Validate Comparison**  
-  - Confirm the comparison (HIGH, LOW, EQUAL) between the connected tanks using the initial levels.  
-  - For V1: Compare A (10) and B (6). Since 10 > 6, the comparison is **HIGH**.
-
-- **Step 2: Apply Valve Rules**  
-  - For **V1 HIGH**:  
-    - **A increases by 1** (from 10 → 11).  
-    - **B remains unchanged** (6).  
-    - **C and D are unaffected** (4 and 10 remain the same).
-
-- **Step 3: Clamp Levels**  
-  - All tank levels are non-negative after adjustments. No clamping is required.
+1. **Validate Valve**: Confirm action is V1
+2. **Check Comparison**: Verify A (10) > B (6) = TRUE (HIGH)
+3. **Apply Delta**:
+   - A: 10 + 1 = 11
+   - B: 6 + 0 = 6
+   - C: 4 + (-1) = 3
+   - D: 10 + 1 = 11
+4. **Clamp Values**: All values are non-negative, no changes needed
 
 ## Cautions
-- **Unresolved Cases**: While V1's HIGH case is supported by multiple skills, ensure consistency with the observed rules.  
-- **Indirect Effects**: Avoid applying changes to tanks not directly connected to the valve (e.g., D in this case).  
-- **Edge Cases**: If a tank's level would drop below zero, explicitly set it to zero.
+- Assumes delta rules are predefined for V1-HIGH
+- Requires valid comparison case input (HIGH in this case)
+- No untested scenarios for this specific valve-comparison combination
 
 Current observations and environment feedback always override this skill.

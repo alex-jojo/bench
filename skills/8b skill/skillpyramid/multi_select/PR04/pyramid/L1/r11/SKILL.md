@@ -1,41 +1,34 @@
 ---
 name: multi-select-pr04-r11
 description: |
-  Supplier Application Review Rules with Check A delegated to check-entity-identity
+  Supplier Application Check Applicability Rules (reused from check-applicability-attribute-rules)
 ---
 
-# Supplier Application Review Rules
+# Supplier Application Check Applicability Rules
 
 ## Purpose
-Apply review checks to supplier applications based on predefined applicability rules, delegating entity identity verification to a shared skill.
+Determine applicable checks for supplier applications by delegating to a shared attribute-based rule set.
 
 ## When to Use
-When reviewing supplier applications with the following conditions:
-- Always require entity identity verification (Check A)
-- Apply Check B when supplier_tier is premium and settlement_channel is platform
-- Apply Check F when onsite_service is true
+- When evaluating check applicability for a supplier application
+- When determining which checks to inspect based on attribute values
 
 ## Inputs / Expected Context
-- Application attributes: supplier_tier, settlement_channel, settlement_region, data_access, onsite_service
-- Credential verification records
-- Entity ID records
-- Staff credential records
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region
 
 ## Workflow
-[reuse skill: check-entity-identity | when: Always required | provides: Entity identity verification]
-1. Verify entity identity using check-entity-identity
-2. If supplier_tier is premium and settlement_channel is platform, apply Check B
-3. If onsite_service is true, apply Check F
-4. For other checks (C, D, E), apply based on additional evidence from other trajectories
+[reuse skill: check-applicability-attribute-rules | when: evaluating check applicability | provides: attribute-based check rules]
 
 ## Verification
-Confirm entity identity verification is complete and check findings for consistency. For other checks, verify findings against material evidence.
+- Confirm attribute values match defined conditions
+- Validate that only applicable checks are inspected
+- Ensure findings align with attribute-based rules from the shared skill
 
 ## Constraints / Guardrails
-- Must always perform entity identity verification
-- Check B and F have conditional applicability
-- Other checks require additional evidence from other trajectories
-- Defective material does not affect applicability of required checks
+- Each check depends on at most two attributes
+- No attribute dependencies for Check A
+- Rules are derived from observed rewards (1 = applies, 0 = does not apply)
 
 ## Output
-Report with findings from applicable checks and decision (approve/request_changes)
+- List of applicable checks with evidence IDs
+- Findings for each applicable check

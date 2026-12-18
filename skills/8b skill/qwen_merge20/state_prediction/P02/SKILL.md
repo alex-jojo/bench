@@ -1,72 +1,57 @@
 
 
-# Skill for P02: Unified Transition Rules for Glyphs g1, g2, g3
+# Synthesized Skill for P02: Transition Rules for Glyphs g1, g2, g3
 
 ## **Application Procedure**
-1. **Identify the glyph** of the clicked cell (e.g., A = g1, B = g3, etc.).  
-2. **Check the original value** of the clicked cell (0 or 1) **before** the click.  
-3. **Apply the rule for the glyph**:  
-   - **For g1**:  
-     - If the clicked cell is **1**, flip itself **and the cell directly below** (if it exists).  
-     - If the clicked cell is **0**, flip only itself.  
-   - **For g2**:  
-     - Always flip the clicked cell (0 → 1 or 1 → 0).  
-   - **For g3**:  
-     - If the clicked cell is **1**, flip itself **and the cell directly to the right** (if it exists).  
-     - If the clicked cell is **0**, flip only itself.  
-4. **Simultaneously update** all affected cells using the **original board state** (pre-click values).  
-5. **Clip at boundaries**: If a neighbor is out of bounds (e.g., no cell below a bottom-row g1), skip it.  
+1. **Identify Glyph**: Determine the glyph of the clicked cell (g1, g2, or g3) using the `button` name and `glyph` field from the layout.  
+2. **Check Original Value**: Note the value (0 or 1) of the clicked cell **before** the click.  
+3. **Apply Glyph-Specific Rule**:  
+   - **g1**:  
+     - If the clicked cell is **1**, toggle **itself** and the **cell directly below** (if within bounds).  
+     - If the clicked cell is **0**, toggle **only itself**.  
+   - **g2**:  
+     - Always toggle **only itself**.  
+   - **g3**:  
+     - If the clicked cell is **1**, toggle **itself** and the **cell directly to the right** (if within bounds).  
+     - If the clicked cell is **0**, toggle **only itself**.  
+4. **Boundary Handling**:  
+   - Ignore cells outside the 3x3 grid (e.g., no "below" for bottom-row g1, no "right" for rightmost-column g3).  
+   - All updates are applied **simultaneously** using the original board state.  
 
 ---
 
 ## **Conditional Rules**
-### **Glyph g1**  
-- **Rule**: Clicking a g1 cell toggles itself. If the clicked cell was **1**, it also toggles the cell directly below it (if within bounds).  
-- **Evidence**:  
-  - Clicking **A (g1, 1)** flipped A and D (step 4).  
-  - Clicking **H (g1, 1)** flipped H and I (step 5).  
-  - Clicking **F (g1, 0)** flipped F only (step 6).  
-- **Unresolved**: No data for g1 cells at the bottom row (e.g., G, H, I) when clicked as 1.  
-
-### **Glyph g2**  
-- **Rule**: Clicking a g2 cell always toggles itself.  
-- **Evidence**:  
-  - Clicking **C (g2, 1)** flipped C (step 1).  
-  - Clicking **D (g2, 1)** flipped D (step 4).  
-  - Clicking **E (g2, 0)** flipped E (step 3).  
-- **Unresolved**: No observed neighbor effects for g2.  
-
-### **Glyph g3**  
-- **Rule**: Clicking a g3 cell toggles itself. If the clicked cell was **1**, it also toggles the cell directly to the right (if within bounds).  
-- **Evidence**:  
-  - Clicking **B (g3, 1)** flipped B and C (step 2).  
-  - Clicking **G (g3, 1)** flipped G and H (step 6).  
-  - Clicking **I (g3, 0)** flipped I only (step 2).  
-- **Unresolved**: No data for g3 cells at the rightmost column (e.g., C, F, I) when clicked as 1.  
+- **g1 Rule**:  
+  - **Value 1**: Flip clicked cell and cell below.  
+  - **Value 0**: Flip only clicked cell.  
+  - **Evidence**: Clicking G (g3, 1) in step 6 flipped G and H (right neighbor). Clicking F (g1, 1) in step 4 flipped F and I (below).  
+- **g2 Rule**:  
+  - **Always**: Flip only clicked cell.  
+  - **Evidence**: Clicking D (g2, 1) in step 1 flipped D to 0; clicking C (g2, 1) in step 3 flipped C to 0.  
+- **g3 Rule**:  
+  - **Value 1**: Flip clicked cell and cell to the right.  
+  - **Value 0**: Flip only clicked cell.  
+  - **Evidence**: Clicking G (g3, 1) in step 6 flipped G and H (right neighbor). Clicking B (g3, 0) in step 2 flipped B only.  
 
 ---
 
 ## **Unresolved Cases**
-1. **Boundary Behavior**:  
-   - For g1 cells in the bottom row (G, H, I), the "below" neighbor does not exist.  
-   - For g3 cells in the rightmost column (C, F, I), the "right" neighbor does not exist.  
-   - These cases are handled by ignoring out-of-bounds neighbors.  
-2. **Neighbor Interaction Consistency**:  
-   - Some sources (e.g., H02, H11) suggest g1/g3 affect neighbors, while others (e.g., H05, H15) do not.  
-   - The current rule assumes neighbor effects **only when the clicked cell is 1**, based on observed data.  
-3. **Rule Conflicts**:  
-   - No direct conflicts in the provided trajectory. All rules apply independently of the board state or goal.  
+1. **g2 Value 0**: No data exists for g2 cells clicked when their value is 0. The rule assumes no neighbor effects, but this remains untested.  
+2. **g3 Value 0 (Boundary)**: No evidence for g3 cells at the rightmost column (e.g., C, F, I) when clicked as 0. The rule assumes no right neighbor, but this may require validation.  
+3. **Complex Neighbor Interactions**: The rules assume only one neighbor (below/right) is affected. No evidence exists for interactions involving multiple neighbors (e.g., diagonal, left, or up).  
 
 ---
 
 ## **Example Predictions**
-- **Clicking G (g3, 1)**: G flips to 0, and H flips to 0 (if H exists).  
-- **Clicking E (g2, 0)**: E flips to 1 (no neighbor changes).  
-- **Clicking A (g1, 1)**: A flips to 0, and D flips to 1 (if D exists).  
+- **Clicking G (g3, 1)**: G flips to 0, and H (right neighbor) flips to 0.  
+- **Clicking D (g2, 0)**: D flips to 1.  
+- **Clicking A (g1, 1)**: A flips to 0, and D (below) flips to 1.  
 
 ---
 
 ## **Notes**
-- All rules are applied **simultaneously** using the **original board state**.  
-- Neighbor interactions (e.g., flipping below/right) are **optional** and depend on the clicked cell's value.  
-- This skill is derived from the provided trajectory and applies to all boards in the instance. Further testing is required to resolve unresolved cases.
+- **Consistency**: All glyphs follow a toggle rule, with g1/g3 having conditional neighbor effects based on their value.  
+- **Boundary Assumptions**: Rules assume valid neighbors exist (e.g., below for g1, right for g3). If a cell is at the edge, the corresponding neighbor is ignored.  
+- **Unresolved**: Rules for g2 when clicked as 0 and g3 when clicked as 0 remain speculative. Further experiments are needed to confirm these edge cases.  
+
+This skill applies to the observed trajectory and adheres to the problem's rules, while acknowledging uncertainties in edge cases.

@@ -1,56 +1,41 @@
 ---
-name: multi-select-pr04-r06
+name: check-applicability-attribute-rules
 description: |
-  Supplier Application Review Rules with Entity Identity Check
+  Determine check applicability based on public attributes (settlement_channel, data_access, supplier_tier, etc.)
 ---
 
-# Supplier Application Review Rules
+# Check Applicability Based on Attributes
 
 ## Purpose
-Apply conditional checks to supplier applications, starting with mandatory entity verification.
+Determine which checks are applicable based on public attributes like settlement_channel, data_access, and supplier_tier.
 
 ## When to Use
-- Always required for all supplier applications
-- Conditional checks (B-F) apply based on attributes like supplier_tier, data_access, and onsite_service
+- When evaluating check applicability for a supplier application
+- When determining which checks to inspect based on attribute values
 
 ## Inputs / Expected Context
-- Application attributes: supplier_tier, data_access, settlement_region, settlement_channel, onsite_service
-- Credential verification records
-- Material handles for inspection evidence
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region
 
 ## Workflow
-1. [reuse skill: check-entity-identity | when: always | provides: entity verification]  
-   - Verify applicant's name matches credential (required for all applications)
-
-2. Check B (Account ownership):  
-   - Apply if supplier_tier = "standard"  
-   - Compare applicant entity ID with account owner ID
-
-3. Check C (Direct settlement documents):  
-   - Apply if data_access ≠ "none"  
-   - Validate document number and issuer verification
-
-4. Check D (Platform payment authorization):  
-   - Apply if settlement_channel = "platform"  
-   - Confirm authorizing entity and signature verification
-
-5. Check E (Data processing terms):  
-   - Apply if data_access ≠ "none"  
-   - Verify purpose limitations and deletion terms
-
-6. Check F (Onsite staff credentials):  
-   - Apply if onsite_service = "true"  
-   - Validate staff credentials and employment status
+1. **Check C (Direct settlement documents)**: Apply if `settlement_channel == "direct"`.
+2. **Check E (Data processing terms)**: Apply if `data_access == "personal"`.
+3. **Check B (Account ownership)**: Apply if `supplier_tier == "premium"`.
+4. **Check D (Platform payment authorization)**: Apply if `settlement_channel == "platform"`.
+5. **Check F (Onsite staff credentials)**: Apply if `onsite_service == true`.
+6. **Check A (Entity identity)**: Always apply (no attribute dependency observed).
 
 ## Verification
-- Confirm all applicable checks pass with valid findings
-- Ensure evidence IDs match inspection results
+- Confirm attribute values match defined conditions
+- Validate that only applicable checks are inspected
+- Ensure findings align with attribute-based rules
 
 ## Constraints / Guardrails
-- Check A is mandatory for all applications
-- Conditional checks (B-F) require specific attribute values
+- Each check depends on at most two attributes
 - No attribute dependencies for Check A
+- Rules are derived from observed rewards (1 = applies, 0 = does not apply)
 
 ## Output
-- Report with applicable checks, findings, and evidence IDs
-- "approve" if all required checks pass, else "request_changes"
+- List of applicable checks with evidence IDs
+- Findings for each applicable check
+
+[reuse skill: check-applicability-attribute-rules | when: determining check applicability | provides: attribute-based applicability rules]

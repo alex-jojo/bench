@@ -1,37 +1,32 @@
-# Gift Box Packing Rules with Conditional Item Inclusion
+# Gift Box Packing for Birthday and Gift Wrap
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required shelf items based on order attributes, pack exactly one unit of each required item, and seal the box when all conditions are met.
+Pack the required items for a gift box when both `birthday` and `gift_wrap` attributes are true, and seal the box with exactly one unit of each required item.
 
 ## Possible Strategies
-1. Evaluate order attributes: birthday, gift_wrap, member, first_order, and courier.
-2. Use conditional logic to identify required items:
-   - **Birthday (true)**: Include `c` (Birthday card).
-   - **Gift Wrap (true)**: Include `a` (Tea), `b` (Cookies), `e` (Ribbon), `f` (Cushioning pad).
-   - **Member (true)**: Include `x` (Brand sticker).
-   - **First Order (true)**: Include `b` (Cookies) and `d` (Tasting sample).
-   - **Courier (true)**: Include `f` (Cushioning pad) and `y` (Coaster).
-3. Pack each required item once using `pack(item)`.
-4. Seal the box only after confirming it contains exactly the required items (no extras, no omissions).
+1. Verify `gift_wrap` and `birthday` attributes are true.
+2. Pack core gift wrap items (a, b, f) using the `pack-a-b-f-for-gift-wrap` skill.
+3. Add birthday card (c) due to `birthday` being true.
+4. Include brand sticker (x) due to `courier` being true.
+5. Seal the box after confirming exactly these items are included and no extras are present.
 
 ## Retrieved Lessons
-- **conditional-item-inclusion**: Items are included based on attribute-specific rules (e.g., `c` for birthday, `a`/`b`/`e`/`f` for gift_wrap).
-- **multi-select-gb10-r16**: Pack items from the conditional-item-inclusion output list.
-- **multi-select-gb10-r18**: Courier adds `f` and `y`; first_order adds `d`; member adds `x`.
+- **Core Gift Wrap Items**: When `gift_wrap` is true, pack `a` (Tea), `b` (Cookies), and `f` (Extra cushioning pad) as per `pack-a-b-f-for-gift-wrap`.
+- **Birthday Card**: When `birthday` is true, include `c` (Birthday card) as seen in `multi-select-gb10-r01`.
+- **Brand Sticker**: When `courier` is true, include `x` (Brand sticker) as per `multi-select-gb10-r01`.
 
 ## Execution Checklist
-- **Check order attributes**: Confirm `birthday`, `gift_wrap`, `member`, `first_order`, and `courier` are all true.
-- **Pack required items**:
-  - Call `pack("a")`, `pack("b")`, `pack("c")`, `pack("d")`, `pack("e")`, `pack("f")`, `pack("x")`, `pack("y")` in any order.
-- **Verify box contents**: Ensure no unneeded items are included (e.g., no duplicates beyond required items).
-- **Seal the box**: Call `seal()` only after confirming the box contains exactly the required items.
+- **Check Attributes**: Confirm `gift_wrap`, `birthday`, and `courier` are all true.
+- **Pack Core Items**: Use `pack(a)`, `pack(b)`, `pack(f)` to add Tea, Cookies, and Extra cushioning pad.
+- **Add Birthday Card**: Use `pack(c)` to include the Birthday card.
+- **Include Brand Sticker**: Use `pack(x)` to add the Brand sticker due to courier delivery.
+- **Seal Box**: Call `seal()` only after confirming the box contains exactly `a`, `b`, `c`, `f`, and `x` with no extras.
 
 ## Cautions
-- **Avoid extra items**: Do not pack items not specified by the conditional rules.
-- **Reserve one call for sealing**: Ensure 1 call remains after packing all required items.
-- **Handle overlaps**: Items like `b` and `f` may be included via multiple attributes but should only be packed once.
-- **Use exact shelf IDs**: Only use item IDs `a`, `b`, `c`, `d`, `e`, `f`, `x`, `y` as defined in the shelf list.
+- **Avoid Extra Items**: Ensure no additional items (e.g., `d`, `e`, `y`) are included unless explicitly required by other attributes.
+- **Attribute Dependencies**: This skill assumes `gift_wrap`, `birthday`, and `courier` are all true. Adjustments may be needed for different attribute combinations.
+- **No Conflicts**: The current profile does not indicate conflicts between attributes, so proceed with the listed items.
 
 Current observations and environment feedback always override this skill.

@@ -1,35 +1,43 @@
-# Reporting-Line Assignment Skill
+# Map Original Postings to Reporting Lines
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `mapped_rows` by indexing accounts, expanding the account group, mapping lines to reporting structure, and publishing the deliverable.
+Assign reporting lines to original postings using the account dictionary and index, ensuring prerequisite data is prepared before mapping.
 
 ## Possible Strategies
-1. Load account dictionary to enable mapping
-2. Index source accounts to link to supplier records
-3. Expand account group for structured mapping
-4. Assign reporting lines to original postings
-5. Publish final output
+1. Load the account dictionary and build the batch index to enable mapping.
+2. Expand the account group to unlock source rows if required.
+3. Map original postings to reporting lines using `map_lines`.
+4. Validate completion and publish the `mapped_rows` output.
 
 ## Retrieved Lessons
-- **dictionary_attached** is required before mapping operations
-- **source_rows** must be available before invoking `map_lines`
-- Avoid unnecessary expansions (period/store) if not required
-- Use `expand-group-to-expanded-output` for account expansion
+- **dependency-r02-r05**: Use `load_dictionary` and `index_accounts` for foundational data preparation. Expand `account` if `source_rows` are missing.
+- **dependency-r02-r06**: Sequentially apply `map_lines` after ensuring `dictionary_attached` and `account_index` are available.
+- **dependency-r02-r17**: Map lines to generate `mapped_rows` as the deliverable, bypassing aggregation steps.
 
 ## Execution Checklist
-1. **Verify Dictionary**: Check if `dictionary_attached` is available (from `load_dictionary`); if not, attach it first
-2. **Index Accounts**: Execute `index_accounts` to create `account_index` linking source accounts to supplier keys
-3. **Expand Account**: Use `expand_account` to generate `account_expanded` structure
-4. **Map Lines**: Apply `map_lines` to assign reporting lines to source postings, producing `mapped_rows`
-5. **Publish**: Call `publish` to submit worksheet with `mapped_rows` as deliverable
+1. **Check Prerequisites**:  
+   - Confirm `dictionary_attached` and `account_index` are not already present (failure if they exist).  
+   - Verify `starting_stock` includes the supplier's batch.  
+
+2. **Load Dictionary and Index**:  
+   - Apply `load_dictionary` to attach the account dictionary.  
+   - Apply `index_accounts` to build the batch index linking source accounts to supplier records.  
+
+3. **Unlock Source Rows**:  
+   - If `source_rows` are not in `available_outputs`, apply `expand_account` to open the account group.  
+
+4. **Map Postings**:  
+   - Apply `map_lines` to assign reporting lines to original postings, producing `mapped_rows`.  
+
+5. **Finalize Delivery**:  
+   - Use `inspect` to confirm `mapped_rows` is in `available_outputs`.  
+   - Apply `publish` to submit the worksheet for delivery.  
 
 ## Cautions
-- **Work Unit Limit**: 6 units available for processing (4 steps: load_dict, index, expand, map)
-- **Call Limit**: 8 calls available (5 steps: load_dict, index, expand, map, publish)
-- **Prerequisite Check**: Ensure `source_rows` are available from base worksheet before mapping
-- **No Period/Store Expansion**: This workflow excludes unnecessary group expansions
-- **Irreversible Failure**: Missing prerequisites (dictionary, source_rows) will void the candidate
+- **Redundant Operations**: Avoid reapplying `load_dictionary` or `index_accounts` if `dictionary_attached` or `account_index` already exist.  
+- **Missing Source Rows**: If `source_rows` are absent after expanding the account group, the mapping step fails irreversibly.  
+- **Resource Limits**: Ensure remaining calls and work units are sufficient for all steps (max 8 calls, 6 work units).  
 
 Current observations and environment feedback always override this skill.

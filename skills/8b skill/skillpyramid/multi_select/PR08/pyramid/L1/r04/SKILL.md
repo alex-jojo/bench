@@ -1,43 +1,54 @@
 ---
 name: multi-select-pr08-r04
 description: |
-  Provisional Skill: Applicability Rules for Supplier Review Checks with Reuse
+  Supplier Application Check Applicability Rules with Reuse
 ---
 
-### Provisional Skill: Applicability Rules for Supplier Review Checks with Reuse
+# Supplier Application Check Applicability Rules
 
-#### **Supported Rules**  
-1. **Check A (Entity identity)**  
-   - **Applicability**: Required when `data_access` is `none`.  
-   - **Evidence**: In trajectory R04 (step 3), `data_access` was `none`, and check A was applied with a reward of 1.  
-   - **Unresolved**: No evidence rules out other `data_access` values (e.g., `anonymous` or `personal`).  
+## Purpose
+Determines which checks (A-D) apply to a supplier application based on attribute combinations, using reusable checks for mandatory entity identity (A) and account ownership (B).
 
-2. **Check B (Account ownership)**  
-   - **Applicability**: Required when `settlement_region` is `overseas`.  
-   - **Evidence**: In trajectory R04 (step 1), `settlement_region` was `overseas`, and check B was applied with a reward of 1.  
-   - **Unresolved**: No evidence rules out other `settlement_region` values (e.g., `domestic`).  
+## When to Use
+- When evaluating check applicability for supplier applications
+- When settlement_channel is "platform" (for Check D)
+- Always requires checks A and B regardless of other attributes
 
-#### **Workflow Enhancements**  
-- **Check C/D Applicability**:  
-  [reuse skill: settlement-channel-check-applicability | when: settlement_channel is "direct" or "platform" | provides: automatic check applicability for C/D]  
-  - If `settlement_channel` is "direct", check C is applied.  
-  - If `settlement_channel` is "platform", check D is applied.  
+## Inputs / Expected Context
+- Application ID
+- Supplier_tier, settlement_region, settlement_channel, data_access, onsite_service attributes
+- Applicant's name, credential, entity ID, and account owner's entity ID
 
-#### **Unresolved Cases**  
-- **Checks E, F**: No observations provide evidence for their applicability.  
-  - **Check E (Data processing terms)**: No evidence on `data_access` or `supplier_tier` combinations.  
-  - **Check F (Onsite staff credentials)**: No evidence on `onsite_service` or `supplier_tier` combinations.  
+## Workflow
+1. **Check A (Entity Identity)**  
+   [reuse skill: always-required-checks-a-b | when: verifying entity identity | provides: mandatory identity verification]  
+   - Use `inspect(application_id, "A")` to verify applicant name matches credential name.  
+   - Record finding and evidence ID from successful inspection.  
 
-#### **Procedure for New Applications**  
-1. **Select Applicable Checks**:  
-   - Apply checks based on the above rules (A, B, and delegated C/D via reuse).  
-   - For unresolved checks (E, F), inspect them if their conditions are met (e.g., `data_access` is `personal` for E, `onsite_service` is `true` for F).  
-2. **Submit Report**:  
-   - Include only checks with confirmed applicability.  
-   - Use findings and evidence IDs from inspections.  
-   - Decide `approve` if all applicable checks pass; otherwise, request changes.  
+2. **Check B (Account Ownership)**  
+   [reuse skill: always-required-checks-a-b | when: verifying account ownership | provides: mandatory entity ID match]  
+   - Use `inspect(application_id, "B")` to verify applicant entity ID matches account owner's entity ID.  
+   - Record finding and evidence ID from successful inspection.  
 
-#### **Key Notes**  
-- **Shared Logic**: Delegated check applicability for C/D to `settlement-channel-check-applicability` for reuse.  
-- **Untested Possibilities**: Rules for E, F remain untested and require further observations.  
-- **Citation**: Trajectory R04 (steps 1–3) provides the basis for supported rules.
+3. **Check D (Platform Payment Authorization)**  
+   - Inspect application with check "D" if settlement_channel is "platform"  
+   - Record finding and evidence ID from successful inspection  
+
+4. **Submit Report**  
+   - Include findings for all inspected checks with evidence IDs  
+   - Use `approve` if all applicable checks are consistent; otherwise, use `request_changes`  
+
+## Verification
+- Confirm mandatory checks A and B are always inspected via reuse  
+- Ensure conditional check D is only applied when settlement_channel is "platform"  
+- Validate that no attribute dependencies override the always-required nature of A and B  
+
+## Constraints / Guardrails
+- **Always Required**: Checks A and B must be inspected for all applications via reuse  
+- **No Attribute Dependencies**: Applicability of A and B is not tied to settlement_region, settlement_channel, or other attributes  
+- **Conditional Check D**: Only applies when settlement_channel is "platform"  
+- **Material Quality**: Defective findings require `request_changes` but do not invalidate check requirements  
+
+## Output
+- Findings for Check A, B, and D (if applicable) with evidence IDs  
+- Decision: `approve` or `request_changes` based on findings

@@ -1,34 +1,38 @@
-# Floor Slab Delivery for Enclosed Rooms
+# Deliver Room Floor Slabs
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `floor_slabs` for all enclosed rooms by tracing room boundaries, validating door position dependencies, and executing explicit construction.
+Generate floor slabs for every enclosed room using the supplied drawing fragments and calibration tools, ensuring all required outputs are available before publication.
 
 ## Possible Strategies
-1. Use `trace_rooms` to identify room boundaries from source sheets.
-2. Validate door position prerequisites using `resolve_door_positions` with `wall_solids` and `assembled_plan`.
-3. Execute `build_floor_slabs` after confirming all dependencies are met.
-4. Publish `floor_slabs` once confirmed in inventory.
+1. Trace room boundaries from source sheets to define enclosed spaces
+2. Build wall footprints and extrude walls to create structural framework
+3. Resolve door positions and cut openings in wall solids
+4. Construct floor slabs based on completed room boundaries
+5. Verify all required outputs before final publication
 
 ## Retrieved Lessons
-- **dependency-fp06-r02**: Requires sequential processing of wall axes, intersections, and footprints before room tracing.
-- **dependency-fp06-r15**: Mandates validation of `wall_solids` and `door_positions` before slab construction.
-- **dependency-fp06-r19**: Explicitly requires `build_floor_slabs` tool execution to produce deliverable.
+- **Mandatory Floor Slab Construction**: `build_floor_slabs` must execute after wall preparation (extrude_walls → cut_openings) and before publication (dependency-fp06-r03)
+- **Dependency Chain**: Requires sequential execution of `trace_rooms` → `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` → `build_floor_slabs` (dependency-fp06-r12)
+- **Critical Prerequisite**: `room_boundaries` must exist before floor slab construction (dependency-fp06-r19)
+- **Publication Requirement**: Final publication depends on confirmed `floor_slabs` output (complete-model-sequence)
 
 ## Execution Checklist
-- **Confirm `room_boundaries` exists**: Execute `trace_rooms` if missing.  
-- **Validate door prerequisites**:  
-  - Ensure `wall_solids` (via `extrude_walls`) and `assembled_plan` (via `stitch_sheets`) are present.  
-  - Execute `resolve_door_positions` to generate `door_positions`.  
-- **Construct floor slabs**:  
-  - Run `build_floor_slabs` only after `room_boundaries` and `door_positions` are confirmed.  
-- **Finalize delivery**:  
-  - Use `publish` only when `floor_slabs` is in inventory.  
+1. **Trace Rooms**: Confirm `room_boundaries` exists in inventory (from `trace_rooms`)
+2. **Build Wall Footprints**: Execute `build_wall_footprints` if `wall_footprints` missing
+3. **Extrude Walls**: Run `extrude_walls` to generate `wall_solids`
+4. **Resolve Door Positions**: Use `resolve_door_positions` to determine opening locations
+5. **Cut Openings**: Execute `cut_openings` to create `walls_with_openings`
+6. **Build Floor Slabs**: Run `build_floor_slabs` only after confirming `room_boundaries` and `walls_with_openings`
+7. **Final Inspection**: Use `inspect` to verify `floor_slabs` exists in inventory
+8. **Publish**: Execute `publish` when all required outputs (including `floor_slabs`) are confirmed
 
 ## Cautions
-- Fails if `room_boundaries`, `wall_solids`, or `assembled_plan` are missing.  
-- Avoid redundant steps: `build_floor_slabs` must be executed explicitly.  
-- Ensure `door_positions` is validated before slab construction to prevent irreversible failures.  
+- Do not execute `build_floor_slabs` without confirmed `room_boundaries` or `walls_with_openings`
+- Ensure all prior steps in the dependency chain are completed before floor slab construction
+- Verify inventory contains `floor_slabs` before using `publish`
+- Avoid redundant operations - each step must be executed exactly once
+- If `room_boundaries` are missing, prioritize `trace_rooms` before proceeding
 
 Current observations and environment feedback always override this skill.

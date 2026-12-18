@@ -1,36 +1,34 @@
-# Onboarding Letter Creation Skill
+# Onboarding Section Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes, using reference data for field values.
+Select required onboarding sections based on employee attributes and policy rules when cross-city move and relocation support are requested.
 
 ## Possible Strategies
-1. Reuse foundational sections for position/start date and contact information
-2. Include conditional sections based on attribute combinations
-3. Validate section inclusion against policy constraints
-4. Submit the completed letter with all required sections
+1. Add "a" (Appointment) as mandatory through reuse reference
+2. Add "c" (Training schedule) due to cohort_training = true
+3. Add "e" (Relocation support) when cross_city_move and support_requested are both true
+4. Exclude "d" (Equipment handover) as company_equipment = false
+5. Exclude "f" (Remote access) as normally_remote = false
 
 ## Retrieved Lessons
-- Use always-required-sections-a-b for foundational information
-- Include section C (Training) when cohort_training is true
-- Include section E (Relocation Support) when both cross_city_move and support_requested are true
-- Avoid including sections for false attributes
-- Ensure all fields match reference data exactly
+- When cross_city_move and support_requested are true, add "e" (Relocation support)
+- When cohort_training is true, add "c" (Training schedule)
+- "a" (Appointment) is always required through reuse reference
+- Exclude sections not explicitly required by policy
 
 ## Execution Checklist
-1. Reuse sections a and b with position/start date and contact info
-2. Check if cohort_training is true → write section C with training details
-3. Check if cross_city_move and support_requested are both true → write section E with relocation details
+1. Add section "a" (Appointment) - Mandatory through reuse reference
+2. Add section "c" (Training schedule) - Required due to cohort_training = true
+3. Add section "e" (Relocation support) - Required due to cross_city_move = true and support_requested = true
 4. Verify no duplicate sections are added
-5. Confirm all fields match reference data
-6. Call submit() when all required sections are correctly included
+5. Confirm draft contains exactly the required section IDs once each
 
 ## Cautions
-- Do not include sections for false attributes
-- Ensure section E only appears when both cross_city_move and support_requested are true
-- Verify all field values match the reference data exactly
-- Avoid duplicate sections in the draft
-- Reserve one call for submit() after all sections are written
+- Avoid assuming section requirements based on names alone
+- Verify each catalog entry independently against policy
+- Cross-check for duplicate sections
+- Do not add sections not explicitly required by policy
 
 Current observations and environment feedback always override this skill.

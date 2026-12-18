@@ -1,41 +1,32 @@
-# Onboarding Letter Generation Skill
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates onboarding letters by evaluating employee attributes to determine required sections, extracting relevant fields from reference data, and submitting the completed letter.
+Select required section IDs for onboarding based on employee attributes and company policy
 
 ## Possible Strategies
-1. Reuse always-required sections (a and b) for all employees
-2. Conditionally add sections based on attribute values
-3. Verify field values match reference data
-4. Submit the completed letter with exactly one copy of each required section
+1. Check cross_city_move flag which is true
+2. Require relocation support (e) due to cross-city move
+3. Require onboarding contact (b) for cross-city moves
+4. Verify other flags (company_equipment, support_requested, normally_remote) are false
 
 ## Retrieved Lessons
-- Use always-required-sections for foundational content (position, start date, contact info)
-- Include section D (Move Details) when cross_city_move is true
-- Avoid adding sections unless their trigger conditions are met
-- Ensure field values exactly match reference data
-- Prevent duplicate sections in the draft
+- Cross-city moves always require relocation support (e) regardless of support_requested status
+- Onboarding contact (b) is mandatory for cross-city moves
+- Equipment handover (d) is only required if company_equipment is true
+- Appointment (a) is always required for onboarding
 
 ## Execution Checklist
-1. **Verify attributes**: Confirm cross_city_move is true (current observation)
-2. **Write section a** (Position & Start Date) with:
-   - position: "Project Analyst"
-   - start_date: "2027-02-22"
-3. **Write section b** (Contact Details) with:
-   - contact_name: "Robin Hale"
-   - contact_email: "robin.hale@example.org"
-4. **Write section d** (Move Details) with:
-   - handover_method: "desk pickup"
-   - handover_date: "2027-02-19"
-5. **Submit** the completed letter
+- Check cross_city_move flag
+- Add section e (Relocation support)
+- Add section b (Onboarding contact)
+- Add section a (Appointment)
+- Verify no other flags require additional sections
 
 ## Cautions
-- Do not include sections for attributes that are false (e.g., support_requested, company_equipment)
-- Ensure no duplicate sections are written
-- Field values must match reference data exactly
-- Reserve one call for submission
-- Current observations override all pre-defined rules
+- Do not assume section requirements based on flag names
+- Policy may require sections even if attributes are false
+- Submit only required sections in any order
 
 Current observations and environment feedback always override this skill.

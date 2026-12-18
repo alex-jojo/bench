@@ -1,31 +1,35 @@
-# Valve Effect Prediction for Tank Levels
+# Valve Action Tank Level Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the resulting levels of four tanks after opening a specified valve (V1, V2, or V3) based on initial comparisons between connected tanks and fixed adjustment rules.
+Predict tank levels after opening a specified valve (V1, V2, or V3) by determining the comparison case between connected tanks and applying standardized delta vectors.
 
 ## Possible Strategies
-1. **Identify Valve Connections**: Determine which tanks are connected to the specified valve (V1: A & B, V2: B & C, V3: C & D).
-2. **Confirm Comparison**: Verify the comparison (HIGH, LOW, EQUAL) between the connected tanks using initial levels.
-3. **Apply Valve Rules**: Use the valve-specific rules for the comparison type to calculate changes.
-4. **Simultaneous Adjustments**: Apply all calculated changes to the tanks at once.
-5. **Clamp Levels**: Ensure no tank level drops below zero.
+1. Identify the valve (V1/V2/V3) and its connected tanks.
+2. Compare the levels of the connected tanks to determine the comparison case (HIGH/EQUAL/LOW).
+3. Retrieve the delta vector for the valve and comparison case from predefined rules.
+4. Apply the delta vector to all four tanks simultaneously, clamping negative values to zero.
 
 ## Retrieved Lessons
-- **Valve V2 (B & C) EQUAL Case**: When B equals C, A increases by 1, while B, C, and D remain unchanged (confirmed by state-prediction-tk06-h13).
-- **General Rules**: Adjustments are applied simultaneously to all affected tanks, and levels are clamped to ≥0 after adjustments.
+- **Valve V2 (B ↔ C) EQUAL Case**: Delta vector is [1, 0, 0, 0] (from state-prediction-tk06-h01).
+- **Delta Application**: Use the shared `apply-delta-vector-based-on-comparison` skill to ensure consistent updates across all tanks.
+- **Clamping Rule**: If any tank level drops below zero, set it to zero.
 
 ## Execution Checklist
-- **Initial Levels**: [5, 5, 5, 8]
-- **Valve**: V2 (connected to B and C)
-- **Comparison**: EQUAL (B = C)
-- **Adjustment**: 
-  - **A increases by 1** (from 5 to 6)
-  - **B, C, D remain unchanged** (5, 5, 8)
-- **Final Levels**: [6, 5, 5, 8]
+1. **Identify Valve**: Confirm action is V2.
+2. **Determine Comparison Case**: 
+   - Compare B (5) and C (5). Since they are equal, comparison_case is EQUAL.
+3. **Retrieve Delta Vector**: 
+   - For V2 EQUAL, delta_vector is [1, 0, 0, 0].
+4. **Apply Delta Vector**:
+   - A: 5 + 1 = 6
+   - B: 5 + 0 = 5
+   - C: 5 + 0 = 5
+   - D: 8 + 0 = 8
+5. **Clamp Values**: All values are non-negative, no changes needed.
 
 ## Cautions
-- Assumes fixed adjustment rules for EQUAL comparisons; requires explicit valve-specific rules for accurate prediction.
-- Ensure no tank level drops below zero after adjustments.
-Current observations and environment feedback always override this skill.
+- Ensure delta vectors are correctly retrieved for the specified valve and comparison case.
+- Verify clamping is applied to prevent negative tank levels.
+- Validate that the delta vector matches the expected rules for the valve and comparison case.

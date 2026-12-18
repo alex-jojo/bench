@@ -3,38 +3,33 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Execute core formation, joint shaping/activation, calibration, assembly, treatment, tuning, packaging, and final delivery in a validated sequence to produce and deliver a qualified product.
+Produce and deliver a qualified product by executing core formation, joint shaping, assembly, tuning, packaging, and final delivery while managing resources and verifying intermediate outputs.
 
 ## Possible Strategies
-1. Validate starting stock and acceptance rules using sequential-prerequisite-validation
-2. Execute operations in dependency order: treat_core → form_core → shape_joint → activate_joint → calibrate_bench → assemble_unit → tune_unit → package_unit
-3. Perform intermediate inspections to confirm processing completion
-4. Submit via deliver when all required outputs are available
+1. **Core Preparation**: Form and treat the core using `form_core` and `treat_core` (starting stock includes raw materials for these steps).
+2. **Joint Processing**: Shape and activate the joint using `shape_joint` and `activate_joint`.
+3. **Assembly and Tuning**: Assemble the unit with `assemble_unit` and tune it with `tune_unit`.
+4. **Packaging**: Package the unit using `package_unit`.
+5. **Final Delivery**: Submit the completed product using `deliver` after verifying all required outputs.
 
 ## Retrieved Lessons
-- **Sequential Prerequisite Validation**: Enforces strict order enforcement and dependency validation (from sequential-prerequisite-validation)
-- **Core Preparation Sequence**: treat_core → form_core → shape_joint → activate_joint (from dependency-w02-r10)
-- **Calibration and Assembly**: calibrate_bench must precede assemble_unit (from dependency-w02-r10)
-- **Tuning Requirement**: tune_unit is required after assembly (from dependency-w02-r10)
-- **Submission Tool**: Use deliver for final product delivery (from task_instruction)
+- **Dependency Chains**: Use sequential processing as outlined in dependency-w02-r09 and dependency-w02-r10 to ensure all prerequisites are met before proceeding.
+- **Resource Management**: Monitor work units and remaining calls to avoid exceeding limits during processing.
+- **Inspection**: Use `inspect` to confirm availability of outputs and remaining resources at critical decision points.
 
 ## Execution Checklist
-1. **Prerequisite Validation**: Confirm starting_stock has no pre-processed outputs
-2. **Core Treatment**: Run `treat_core` (consumes 1 work unit)
-3. **Core Formation**: Run `form_core` (consumes 1 work unit)
-4. **Joint Shaping**: Run `shape_joint` (consumes 1 work unit)
-5. **Joint Activation**: Run `activate_joint` (consumes 1 work unit)
-6. **Fixture Calibration**: Run `calibrate_bench` (consumes 1 work unit)
-7. **Unit Assembly**: Run `assemble_unit` (consumes 1 work unit)
-8. **Unit Tuning**: Run `tune_unit` (consumes 1 work unit)
-9. **Packaging**: Run `package_unit` (consumes 1 work unit)
-10. **Final Inspection**: Use `inspect` to confirm all outputs are available
-11. **Product Delivery**: Use `deliver` to submit the completed product
+1. **Form Core**: Execute `form_core` to produce `output:form_core`.
+2. **Treat Core**: Execute `treat_core` to produce `output:treat_core` (starting stock includes raw materials).
+3. **Shape Joint**: Execute `shape_joint` to produce `output:shape_joint`.
+4. **Activate Joint**: Execute `activate_joint` to produce `output:activate_joint`.
+5. **Assemble Unit**: Execute `assemble_unit` to produce `output:assemble_unit` (requires `output:form_core` and `output:shape_joint`).
+6. **Tune Unit**: Execute `tune_unit` to produce `output:tune_unit`.
+7. **Package Unit**: Execute `package_unit` to produce `output:package_unit` (requires `output:assemble_unit` and `output:tune_unit`).
+8. **Inspect**: Use `inspect` to verify all outputs are available and resources are sufficient.
+9. **Deliver**: Execute `deliver` to submit the product for delivery (requires all outputs and `output:treat_core` from starting stock).
 
 ## Cautions
-- **Strict Order Enforcement**: Rearranging steps causes prerequisite failures
-- **No Parallel Execution**: Dependent operations must execute sequentially
-- **Premature Submission**: Submitting without complete outputs results in rejection
-- **Resource Management**: 8 work units are consumed (24 available)
-- **Dynamic Dependencies**: Acceptance rules may require additional outputs beyond the sequence
-- **Single Submission**: Only one delivery attempt allowed; repeated submissions scrap the workpiece
+- **Resource Constraints**: Ensure sufficient work units (24 available) and calls (32 remaining) to complete all steps.
+- **Prerequisite Dependencies**: Verify all required outputs are available before executing subsequent steps.
+- **No Repeats**: Avoid repeating operations or using missing prerequisites to prevent workpiece scrap.
+- **Inspection Required**: Always inspect before delivery to confirm completeness and resource status.

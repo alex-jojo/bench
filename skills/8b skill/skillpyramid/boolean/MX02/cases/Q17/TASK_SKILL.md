@@ -1,34 +1,34 @@
-# Email Priority Assessment
+# Email Priority Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate email priority based on service failure (a), customer impact (b), no workaround (c), deadline (d), executive sender (e), and urgent request (f) conditions. Assign P0-P3 according to the first true condition or default logic.
+Evaluates email priority by analyzing service failures, business impact, deadlines, executive involvement, and urgent requests using a standardized evaluation framework.
 
 ## Possible Strategies
-1. **Check service failure (a)**: Confirm if the email reports a service failure.
-2. **Check customer impact (b)**: Verify if the customer's business is affected.
-3. **Check no workaround (c)**: Determine if no workaround is available.
-4. **Evaluate deadline (d), executive (e), or urgent request (f)**: If a/b/c are false, prioritize based on d/e/f.
+1. Extract key facts from the email content
+2. Check conditions in this order: 
+   - (a AND b) OR (d AND e) → P0
+   - (c OR f) → P1
+   - (e OR f) → P2
+   - Default to P3 if all conditions are false
 
 ## Retrieved Lessons
-- **Service failure (a)**: If true, prioritize as P0 (overrides all other conditions).
-- **Customer impact (b)**: If true, prioritize as P0 (overrides all other conditions).
-- **No workaround (c)**: If true, prioritize as P2.
-- **Deadline (d) or executive (e)**: If true, prioritize as P1 (executive overrides deadline).
-- **Urgent request (f)**: If true, prioritize as P0 (overrides all other conditions).
+- Use standardized condition checks for service failures (a), business impact (b), deadlines (d), and urgency (f).
+- Map conditions to priority levels using ordered evaluation as defined in condition-priority-evaluation.
+- When a deadline (d) is explicitly stated and the sender is an executive (e), prioritize as P0.
 
 ## Execution Checklist
-- **Check service failure (a)**: The email states "internal processing service is running normally" → **a = false**.
-- **Check customer impact (b)**: The customer's work is "proceeding normally" → **b = false**.
-- **Check no workaround (c)**: A workaround is "available" → **c = false**.
-- **Evaluate deadline (d), executive (e), or urgent request (f)**:
-  - **Deadline (d)**: "Delivery must be completed by 09:00 on November 10" → **d = true**.
-  - **Executive (e)**: Sender is "Chief Operating Officer" → **e = true**.
-  - **Urgent request (f)**: "Please follow up on the usual schedule" → **f = false**.
-- **Priority Decision**: Since a/b/c are false, evaluate d/e/f. Executive (e) takes precedence over deadline (d) → **P1**.
+- Check if the email reports a service failure (a) - false
+- Check if the customer's business is affected (b) - false
+- Check if a deadline is explicitly stated (d) - true
+- Check if the sender is an executive (e) - true
+- Check if urgent action is requested (f) - false
+- Apply condition 1: (d AND e) → true → assign P0
 
 ## Cautions
-- Ensure conditions are evaluated in order: a → b → c → d/e/f.
-- Default to P3 only if all conditions (a, b, c, d, e, f) are false.
-- Avoid assuming urgency from deadlines alone; explicit urgent requests (f) trigger P0.
+- Ensure conditions are evaluated in the correct order (a → b → d → e → f)
+- Avoid assuming deadlines or executive involvement unless explicitly stated
+- The presence of a deadline with an executive sender (d AND e) triggers P0 regardless of other factors
+
+Current observations and environment feedback always override this skill.

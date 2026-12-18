@@ -1,40 +1,53 @@
 ---
 name: multi-select-pr08-r18
 description: |
-  Supplier Application Review Rules with Settlement Channel Check Reuse
+  Supplier Application Review Rules with Reuse of Always Required Checks
 ---
 
 # Supplier Application Review Rules
 
 ## Purpose
-Determines applicable checks for supplier applications using reusable settlement channel logic.
+Provides a structured review process for supplier applications, delegating mandatory checks to a reusable skill while retaining specific rules for other checks.
 
 ## When to Use
-Use this skill when reviewing supplier applications with attributes that determine check applicability.
+- When reviewing supplier applications requiring mandatory entity identity (A) and account ownership (B) checks
+- For applications where other checks (C-F) apply based on attributes like settlement_channel or supplier_tier
 
 ## Inputs / Expected Context
-- supplier_tier: "standard" or "premium"
-- settlement_channel: "direct" or "platform"
-- data_access: "none", "anonymous", or "personal"
-- onsite_service: true or false
+- Application ID
+- Applicant's name and credential name (for Check A)
+- Applicant's entity ID and account owner's entity ID (for Check B)
+- Settlement_channel, data_access, onsite_service, and supplier_tier attributes
+- Application-specific evidence from inspect calls
 
 ## Workflow
-1. [reuse skill: settlement-channel-check-applicability | when: settlement_channel is defined | provides: check C or D applicability]
-2. For premium-tier applications, apply Check A (Entity Identity) and Check B (Account Ownership)
-3. For personal data access, apply Check E (Data Processing Terms)
-4. For onsite services, apply Check F (Onsite Staff Credentials)
-5. Inspect all applicable checks using `inspect(application_id, check_id)`
-6. Collect findings and evidence IDs from valid inspections
-7. Submit report with `submit_report(application_id, report)` using findings
+1. **Delegate Mandatory Checks**  
+   [reuse skill: always-required-checks-a-b | when: application review | provides: entity identity and account ownership verification]  
+   - Automatically perform Check A and B using the reusable skill  
+   - Collect findings and evidence IDs from the delegated skill  
+
+2. **Inspect Conditional Checks**  
+   - Use `inspect` for checks matching these rules:  
+     - Check C (Direct Settlement Documents) if `settlement_channel` is "direct"  
+     - Check E (Data Processing Terms) if `data_access` is "personal" and `supplier_tier` is "premium"  
+     - Check F (Onsite Staff Credentials) if `onsite_service` is "true"  
+
+3. **Submit Report**  
+   - Include findings from all applicable checks (A-B via reuse, C-E-F via inspection)  
+   - Use `request_changes` if any check has a defective finding  
+   - Final decision based on all check results  
 
 ## Verification
-Confirm that checks are applied based on attribute values and that reusable logic is correctly delegated.
+- Confirm mandatory checks (A-B) are delegated to the reusable skill  
+- Validate conditional checks (C-E-F) are inspected based on attribute values  
+- Ensure findings from all checks are included in the report  
 
 ## Constraints / Guardrails
-- Requires valid settlement_channel value for C/D applicability
-- Maintains original rules for A, B, E, F checks
-- Delegates C/D logic to specialized skill
+- **Mandatory Delegation**: Checks A and B must always use the reusable skill  
+- **Attribute Independence**: Other checks (C-E-F) remain dependent on their specified attributes  
+- **No Overriding**: No attribute combinations can bypass the requirement for A and B  
 
 ## Output
-- Report with applicable checks, findings, and evidence IDs
-- Decision: approve or request_changes based on findings
+- Findings from Check A and B via the reusable skill  
+- Findings from inspected checks (C-E-F) with evidence IDs  
+- Decision: `approve` or `request_changes` based on all check results

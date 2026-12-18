@@ -1,33 +1,35 @@
-# Predict Queue After K3 Press
+# Predict K3 Split Rearrangement
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K3 when the color R is in a split position (one card in left half, one in right half).
+Predict the queue state after pressing K3 with a split color R case by applying position-based rearrangement rules for the Red color.
 
 ## Possible Strategies
-1. Identify the positions of both R cards in the current queue.
-2. Apply the split case rearrangement rule for K3 (R) based on observed patterns.
-3. Calculate the new queue configuration after applying the rule.
+1. Identify the positions of both Red cards in the current queue
+2. Confirm the split case (one card in left half, one in right half)
+3. Apply the specific rearrangement rule for K3 split case
+4. Generate the next_state by reordering the source positions according to the rule
 
 ## Retrieved Lessons
-- **K3 (R) Split Case Rule**: When R cards are split (one in left half, one in right half), pressing K3 moves the leftmost R card to the front of the queue (position 1). This rule is derived from state-prediction-q02-h04 and state-prediction-q02-h19, where K3 presses in split cases consistently moved the leftmost R card to the front.
-- **Consistent Behavior**: The same key-case rule applies across trials (as per problem constraints), ensuring predictable outcomes for K3 in split scenarios.
+- For K3 (Red) split case, the rearrangement rule is to move the left Red card to position 1 while keeping the right Red card in its original position (based on observed patterns in state-prediction-q02-h08 and state-prediction-q02-h10)
+- The queue must maintain six distinct cards with positional indices 1-6
+- Actions that leave the queue unchanged still consume one action
 
 ## Execution Checklist
-1. **Identify R Card Positions**: 
-   - Current queue: [G32, R34, G16, B69, B46, R23]
-   - R cards are at positions 2 (R34) and 6 (R23) → split case (left half: position 2; right half: position 6).
-2. **Apply K3 Split Rule**: 
-   - Move the leftmost R card (R34 at position 2) to the front (position 1).
-   - The rightmost R card (R23 at position 6) remains in the right half.
-3. **Update Queue**: 
-   - Shift other cards to the right to accommodate the moved R34.
-   - New queue: [R34, G32, G16, B69, B46, R23].
+1. **Identify R positions**: Current queue has R34 (position 2) and R23 (position 6)
+2. **Confirm split case**: One R in left half (position 2), one in right half (position 6)
+3. **Apply rule**: Move left R (position 2) to position 1, keep right R (position 6) unchanged
+4. **Generate next_state**: 
+   - Position 1: R34 (from position 2)
+   - Position 2: G32 (original position 1)
+   - Position 3: G16 (original position 3)
+   - Position 4: B69 (original position 4)
+   - Position 5: B46 (original position 5)
+   - Position 6: R23 (original position 6)
 
 ## Cautions
-- Ensure the split case is correctly identified (one card in left half, one in right half).
-- Verify that the rule applies consistently for K3 in split scenarios, as untested cases may require additional validation.
-- The rule assumes the same key-case behavior as observed in retrieved trajectories (e.g., K3 split → leftmost R to front).
-
+- Assumes consistent behavior for K3 split case based on observed patterns
+- Requires accurate identification of card positions
+- No effect if the queue is already in the target state
 Current observations and environment feedback always override this skill.

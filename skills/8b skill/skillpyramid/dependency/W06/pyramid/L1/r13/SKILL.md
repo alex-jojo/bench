@@ -1,25 +1,30 @@
 ---
 name: dependency-w06-r13
 description: |
-  Provisional Skill: Assembly-Station Output Production with Joint Shaping Reuse
+  Provisional Skill: Assembly-Station Output Requirements with Direct Execution
 ---
 
-### Provisional Skill: Assembly-Station Output Production with Joint Shaping Reuse  
-**Supported Rules:**  
-- **Required Outputs for `assemble_unit`:** The `assemble_unit` tool requires the **shaped joint** (produced via `shape-joint`) and **activated joint** (available in starting stock) as inputs. A calibrated fixture (`output:calibrate_bench`) must also be present before `assemble_unit` can proceed.  
-- **Dependency Order:** `shape-joint` must be executed **before** `calibrate_bench` and `assemble_unit`, as these outputs are prerequisites for the workflow.  
+### Provisional Skill: Assembly-Station Output Requirements with Direct Execution  
+**Supported Rules**:  
+- To produce `output:assemble_unit`, the following must be completed:  
+  1. [reuse skill: direct-tool-execution | when: calibrate_bench prerequisites met | provides: calibrated fixture]  
+  2. [reuse skill: direct-tool-execution | when: form_core prerequisites met | provides: formed core]  
+  3. [reuse skill: direct-tool-execution | when: treat_core prerequisites met | provides: treated core]  
+  4. `shape_joint` and `activate_joint` (already present in starting stock).  
 
-**Workflow:**  
-1. [reuse skill: reuse-shape-joint | when: `output:activate_joint` is available | provides: `output:shape_joint`]  
-2. Execute `calibrate_bench` to produce `output:calibrate_bench`.  
-3. Execute `assemble_unit` with `shaped_joint`, `activated_joint` (from starting stock), and `calibrate_bench` as inputs.  
+**Applicability**:  
+- This rule applies to work orders targeting `output:assemble_unit` where starting stock includes shaped and activated joints.  
+- The sequence `calibrate_bench → form_core → treat_core → assemble_unit` is critical to avoid missing prerequisites.  
 
-**Verification:**  
-- Confirm `output:shape_joint` is available after step 1.  
-- Confirm `output:calibrate_bench` is available after step 2.  
-- Confirm `output:assemble_unit` is available after step 3.  
+**Unresolved Cases**:  
+- **Untested Possibility**: Could `treat_core` be optional if `form_core` is skipped? The trajectory’s failure rules out this possibility, as `treat_core` was performed but `form_core` was missing.  
+- **Alternative Explanation**: The `assemble_unit` acceptance rule might implicitly require `calibrate_bench` and `form_core`, but the tool description does not explicitly state this. The terminal cause ("missing_processing_prerequisite") confirms `form_core` was unmet.  
 
-**Constraints / Guardrails:**  
-- This operation is single-use; repeating it after success will scrap the workpiece.  
-- Requires `output:activate_joint` to be present in starting_stock.  
-- `reuse-shape-joint` must complete successfully before proceeding to `calibrate_bench`.
+**Observations**:  
+- The trajectory failed at `assemble_unit` due to a missing prerequisite, likely `form_core`.  
+- `treat_core` was completed but did not resolve the failure, suggesting it is not a direct prerequisite for assembly.  
+- `calibrate_bench` and `shape_joint/activate_joint` were sufficient for partial progress but insufficient alone.  
+
+**Caveats**:  
+- A single example cannot confirm that `form_core` is always required. Further testing is needed to validate this dependency.  
+- The tool `assemble_unit`’s acceptance rule may vary across instances, but this trajectory’s failure provides a strong indication of the required sequence.

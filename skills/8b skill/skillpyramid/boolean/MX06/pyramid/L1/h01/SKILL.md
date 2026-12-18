@@ -1,37 +1,38 @@
 ---
 name: mx-mx06-h01
 description: |
-  Determines email priority using shared condition evaluation logic with task-specific context
+  Assign email priority using shared service failure logic for P0 and handle urgency/deadline conditions for P2.
 ---
 
-# Email Priority Determination
+# Priority Assignment with Shared Service Failure Logic
 
 ## Purpose
-Identifies the priority level (P0-P3) of an email based on organizational policy using shared condition evaluation logic while retaining task-specific context
+Assign email priority using shared service failure logic for P0 and handle urgency/deadline conditions for P2.
 
 ## When to Use
-- When assessing email urgency according to organizational priority rules
-- When evaluating emails with potential service failure, customer impact, or urgent requests
+- Emails with service failure (a), customer impact (b) with no workaround (c), stated deadlines (d), or urgent requests (f)
 
 ## Inputs / Expected Context
-- Email content containing potential service failure (a), customer impact (b), deadline (d), executive sender (e), or urgent request (f)
-- Task-specific context such as business impact or workaround availability
+- Email content with service failure, customer impact, deadlines, or urgent requests
+- Reuse of shared service failure logic from priority-assignment-service-failure
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: email priority evaluation | provides: standardized condition checking]
-2. Use the result from condition-evaluation-logic to determine final priority level
-3. If no conditions apply, default to P3
+1. [reuse skill: priority-assignment-service-failure | when: a or (b AND c) | provides: P0 assignment]
+   - If service failure (a) or customer impact (b) with no workaround (c) is detected, assign **P0**
+2. If no P0 is assigned, check for stated deadline (d) and urgent request (f):
+   - If both (d AND f) are true, assign **P2**
+3. Default: If no conditions are met, follow standard priority evaluation
 
 ## Verification
-- Confirm priority level matches the first true condition from condition-evaluation-logic
-- Validate that conditions are evaluated in the correct order
-- Ensure default P3 is used when no conditions apply
+Confirm:
+- P0 is assigned for service failure (a) or (b AND c)
+- P2 is assigned for (d AND f)
+- No P0 is assigned without explicit service failure or confirmed customer impact with no workaround
 
 ## Constraints / Guardrails
-- Must use the shared condition-evaluation-logic skill for consistent prioritization
-- Cannot override the priority determination from the shared skill
-- Maintains task-specific context while using standardized evaluation
-- Priority mapping: P0 > P1 > P2 > P3
+- Service failure (a) and (b AND c) always override other conditions
+- (d AND f) must both be true to trigger P2
+- Do not assign P0 without explicit service failure or confirmed customer impact with no workaround
 
 ## Output
-- Priority level (P0-P3) based on first true condition
+Priority level based on service failure (P0), urgency/deadline (P2), or standard evaluation

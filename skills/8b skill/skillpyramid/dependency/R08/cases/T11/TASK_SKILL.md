@@ -3,27 +3,29 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Financial Data Preparation: Deliver original postings with period, store, source account, and signed amount by expanding required groups and mapping lines.
+Deliver one original posting per row with period, store, source account, and signed amount by expanding necessary groups and ensuring prerequisite outputs are available.
 
 ## Possible Strategies
-Expand account and store groups sequentially, then map lines to original postings using available outputs. Verify worksheet meets deliverable requirements before publishing.
+1. Load the account dictionary to enable accurate mapping
+2. Expand the store group to unlock required keys
+3. Verify source_rows availability through inspection
+4. Publish immediately if deliverable criteria are met
 
 ## Retrieved Lessons
-- Use `expand_account` and `expand_store` to unlock source data when `source_rows` is unavailable.
-- Map lines to original postings using `map_lines` after group expansions.
-- Ensure group expansions follow outermost remaining group rules to avoid voiding the candidate.
+- **Group Expansion Dependency**: Account expansion requires `account_index` and `dictionary_attached` (dependency-r08-r11)
+- **Direct Publication**: Source rows can appear after store expansion (dependency-r08-r20)
+- **Shared Expansion Pattern**: Use the generalized group expansion capability (expand-group-to-materialize-key)
 
 ## Execution Checklist
-1. **Confirm Period Expansion**: Verify `period_expanded` is available (already in starting_stock).
-2. **Expand Account Group**: Apply `expand_account` to generate `account_expanded` (outermost remaining group).
-3. **Expand Store Group**: Apply `expand_store` to generate `store_expanded` (outermost remaining group).
-4. **Map Lines**: Use `map_lines` to assign reporting lines to original postings, producing `mapped_rows`.
-5. **Verify Output**: Confirm `mapped_rows` contains period, store, source account, and signed amount for each original posting.
-6. **Publish**: Submit worksheet via `publish` once `mapped_rows` meets deliverable requirements.
+1. **Load Dictionary** (`load_dictionary`) - Attach account dictionary to workbook
+2. **Expand Store** (`expand_store`) - Open exposed store group
+3. **Inspect** (`inspect`) - Verify `source_rows` appears in `available_outputs`
+4. **Publish** (`publish`) - Submit worksheet if deliverable criteria are met
 
 ## Cautions
-- **Group Order**: Expanding non-outermost groups voids the candidate. Ensure `account_expanded` and `store_expanded` are outermost.
-- **Prerequisite Check**: This skill assumes `account_expanded` and `store_expanded` are missing from `available_outputs`. If present, skip expansion.
-- **Output Mapping**: `mapped_rows` may be the actual deliverable if `source_rows` is not directly available. Verify contents before publishing.
-- **Resource Limits**: Use remaining calls (4) and work units (2) efficiently. Each tool use costs 1 call; mapping and publication cost 0.
+- **Prerequisite Check**: Ensure `dictionary_attached` is available before expansion
+- **Single-use Constraint**: Failed expansions permanently void the candidate
+- **Work Unit Limit**: Two work units available for processing steps
+- **Call Limit**: Four calls allowed for operations
+
 Current observations and environment feedback always override this skill.

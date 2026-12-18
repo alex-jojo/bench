@@ -1,39 +1,31 @@
 ---
 name: mx-mx02-h10
 description: |
-  Evaluates email priority using a shared executive/deadline determinant skill
+  Determines email priority by reusing standardized condition evaluation logic
 ---
 
-# Email Priority Evaluation
-
 ## Purpose
-Determines email priority by evaluating service failures, customer impact, deadlines, and executive senders using a shared priority determinant skill.
+Evaluates email priority by delegating condition checks to a shared skill that implements the standardized condition evaluation framework.
 
 ## When to Use
-- Emails requiring priority classification
-- When standard conditions (a, b, c) are ambiguous
-- When deadline (d) or executive sender (e) factors are present
+- When determining the urgency of an email based on service failure, business impact, workaround availability, deadlines, executive involvement, or urgent requests.
 
 ## Inputs / Expected Context
-- Email content with potential service failure (a), customer impact (b), or no workaround (c)
-- Deadline (d) or executive sender (e) indicators
-- Urgent request (f) markers
+- Facts a (service failure), b (business impact), c (no workaround), d (deadline), e (executive sender), f (urgent request)
 
 ## Workflow
-1. [reuse skill: priority-determinant-e-d | when: (e or d) present | provides: P0/P1 priority]
-2. If service failure (a) and customer impact (b) are both true → **P0**
-3. If no workaround (c) is true → **P2**
-4. Default → **P3**
+[reuse skill: condition-priority-evaluation | when: email priority evaluation | provides: standardized condition-checking]
+1. Pass all six facts (a, b, c, d, e, f) to the shared condition evaluation skill
+2. Return the priority level output from the shared skill
 
 ## Verification
-- Confirm P0/P1 priority when executive sender (e) or deadline (d) is present
-- Validate P2 assignment for no workaround (c)
-- Ensure P3 default applies when no priority determinants are met
+- Confirm the shared skill's conditions are evaluated in sequence
+- Validate that the correct priority is assigned based on the first true condition
 
 ## Constraints / Guardrails
-- Prioritizes executive sender (e) and deadline (d) over other conditions
-- Maintains original condition precedence for non-determinant cases
-- Requires explicit deadline or executive sender indicators for P0/P1
+- Must use the exact shared skill implementation
+- Cannot modify the condition evaluation order or logic
+- All six facts (a, b, c, d, e, f) must be passed as inputs
 
 ## Output
-- Priority level (P0, P1, P2, or P3) based on email content and sender context
+- Priority level P0, P1, P2, or P3 based on the first true condition

@@ -1,31 +1,31 @@
-# Configure Room for Remote Meeting
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices based on booking attributes and initial states, ensuring required devices are on and others are off for remote meetings.
+Configure room devices based on meeting attributes (breakout_groups, large_meeting, presentation, training) and policy constraints.
 
 ## Possible Strategies
-1. Use the device configuration rules from `device-configuration-by-attributes` to determine target states.
-2. Compare current on-list with target states.
-3. Adjust switches for mismatched devices.
-4. Confirm readiness by calling `ready()`.
+1. Enable **Video conferencing terminal (d)** for training sessions (confirmed by R04 and R16)
+2. Enable **Projector (c)** for presentation requirements
+3. Enable **Shared whiteboard link (f)** for breakout groups (confirmed by R12)
+4. Verify no additional devices are included beyond required ones
 
 ## Retrieved Lessons
-- **device-configuration-by-attributes** provides explicit rules for device states based on attributes like `remote_attendees`, `large_meeting`, and others. For example:
-  - Device 'x' and 'y' must be **off** when `remote_attendees` is true.
-  - Device 'd' must be **off** when `breakout_groups` is false.
-  - Always-on devices like 'a' and 'b' remain unchanged unless explicitly required by attributes.
+- **Video conferencing terminal (d)** is required for training sessions regardless of remote attendance (R04)
+- **Projector (c)** is needed for presentations (R12)
+- **Shared whiteboard link (f)** is required for breakout groups (R12)
+- **Main lighting (a)** and **Door occupancy sign (b)** are not required for this configuration (R12)
 
 ## Execution Checklist
-- **Check device 'd'**: Must be off (current state: on) → set to off.
-- **Check device 'x'**: Must be off (current state: on) → set to off.
-- **Check device 'y'**: Must be off (current state: on) → set to off.
-- **Verify all other devices**: 'a' and 'b' are always on; 'c', 'e', 'f' are off by default.
-- **Call ready()**: Only after all required devices are on and others are off.
+- Enable `d` (Video conferencing terminal) first for training
+- Enable `c` (Projector) for presentation
+- Enable `f` (Shared whiteboard link) for breakout groups
+- Call `ready()` after enabling all required devices
 
 ## Cautions
-- Prioritize `large_meeting` over `remote_attendees` for conflicting devices like 'y'.
-- Do not modify always-on devices ('a' and 'b') unless explicitly required by attributes.
-- Ensure no device is left in an incorrect state after adjustments.
+- Avoid enabling unnecessary devices like `a`, `b`, `e`, or `x` that don't contribute to the reward
+- Training bookings start with all devices off, so sequential enables are required
+- Final verification requires exact device list with no extras
+
 Current observations and environment feedback always override this skill.

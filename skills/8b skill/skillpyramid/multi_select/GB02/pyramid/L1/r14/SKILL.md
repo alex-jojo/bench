@@ -1,42 +1,38 @@
 ---
 name: multi-select-gb02-r14
 description: |
-  Gift Box Packing Rules (Trajectory R14) with shared tea/cookies packing
+  Gift Box Packing Rules with Conditional Item Inclusion and Courier Additions
 ---
 
-# Gift Box Packing Rules (Trajectory R14)
+# Gift Box Packing Rules with Conditional Item Inclusion and Courier Additions  
 
 ## Purpose
-Packs gift items based on order attributes, using a shared base operation for Tea and Cookies.
+Apply conditional item inclusion rules for gift boxes, leveraging shared logic for standard conditions and adding courier-specific requirements.
 
 ## When to Use
-- When gift wrapping, first_order, birthday, or courier status is true/false
-- As a base requirement for all gift boxes with conditional additions
+- When packing a gift box with known order attributes.
+- When the policy requires conditional inclusion of items based on attributes like `gift_wrap`, `birthday`, `first_order`, `member`, and `courier`.
 
 ## Inputs / Expected Context
-- Order attributes: birthday, member, first_order, gift_wrap, courier
-- Shelf items: a (Tea), b (Cookies), c (Birthday card), d (Tasting sample), f (Extra cushioning pad), e (Decorative ribbon), x (Brand sticker), y (Coaster)
+- `gift_wrap` (boolean): Indicates if gift wrapping is requested.
+- `birthday` (boolean): Indicates if the order is for a birthday.
+- `first_order` (boolean): Indicates if the customer is placing their first order.
+- `member` (boolean): Indicates if the customer is a store member.
+- `courier` (boolean): Indicates if the order is for courier delivery.
 
 ## Workflow
-1. [reuse skill: always-pack-tea-and-cookies | when: base requirement | provides: Tea and Cookies]
-2. Pack items based on the following order:  
-   - `c` (Birthday card) if `birthday` is true.  
-   - `f` (Extra cushioning pad) if `courier` is true.  
-   - `d` (Tasting sample) if `member` is true.  
-   - Skip `e`, `x`, and `y` unless further evidence confirms their conditions.  
-
-3. **Seal** the box only after confirming it contains exactly the required items (no extra units, no missing required items).  
+1. [reuse skill: conditional-item-inclusion | when: gift_wrap, birthday, first_order, or member | provides: standard conditional item inclusion]
+2. Pack `f` (Extra cushioning pad) **only if** `courier` is true.
+3. Seal the box only after confirming all required items are included and no extras are present.
 
 ## Verification
-- Confirm box contains exactly one unit of "a" (Tea) and "b" (Cookies) from the shared skill
-- Verify conditional items (c, f, d) are present when their attributes are true
-- Ensure no extra units or missing required items
+- Confirm that the box contains items from `conditional-item-inclusion` plus `f` if `courier` is true.
+- Ensure no unneeded items are included (e.g., `x`, `y`, or duplicates of required items).
 
 ## Constraints / Guardrails
-- This skill must be used before any conditional packing operations
-- Cannot be combined with skills that conditionally add "a" or "b"
-- Must be executed within the 12-call limit
-- Requires the always-pack-tea-and-cookies skill to be available
+- Relies on `conditional-item-inclusion` for core conditional logic.
+- Explicitly adds `f` for `courier`-dependent packing as a distinct rule.
+- Does not include items like `x` or `y` unless explicitly required by other conditions.
 
 ## Output
-- Box with exactly one unit of "a" (Tea) and "b" (Cookies), plus conditional items based on order attributes
+- A sealed box containing items from `conditional-item-inclusion` plus `f` if `courier` is true, with no extraneous items.

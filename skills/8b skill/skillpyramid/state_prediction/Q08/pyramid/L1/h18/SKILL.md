@@ -1,75 +1,54 @@
 ---
 name: state-prediction-q08-h18
 description: |
-  Apply color-based card rearrangement using shared position-case detection
+  Applies key-specific rearrangement rules using card-position-based logic to modify queue states for K1 (G), K2 (R), and K3 (B)
 ---
 
-### Provisional Skill: Color-Based Rearrangement Rules
-
-**Supported Rules:**  
-1. **For K3 (Blue):**  
-   - **SPLIT Case:** When both blue cards are in different halves, pressing K3 moves both to the left half.  
-   - **BOTH_LEFT Case:** When both blue cards are in the left half, pressing K3 swaps their positions.  
-
-2. **For K1 (Green):**  
-   - **BOTH_RIGHT Case:** When both green cards are in the right half, pressing K1 moves the leftmost green card to the front.  
-
-3. **For K2 (Red):**  
-   - **BOTH_RIGHT Case:** When both red cards are in the right half, pressing K2 swaps their positions.  
-
-**Applicability:**  
-- These rules apply to the specific instance where the same key-color pair and case (SPLIT, BOTH_LEFT, BOTH_RIGHT) consistently use the same rearrangement rule.  
-- The rules are derived from the trajectory's observed transitions.  
-
-**Unresolved Cases:**  
-- **BOTH_LEFT for K1 (Green):** Untested in this trajectory.  
-- **BOTH_LEFT for K2 (Red):** Similarly untested.  
-
-**Evidence:**  
-- **K3 (Blue):** Step 1: split → both left; Step 2: both left → swapped.  
-- **K1 (Green):** Step 3: both right → leftmost moved to front.  
-- **K2 (Red):** Step 4: both right → swapped.  
-
-**Terminal Outcome:**  
-Goal achieved within budget.  
-
-**Caveat:**  
-Rules are provisional and task-specific.  
+# Skill: Key-Specific Rearrangement Rules with Position-Based Logic
 
 ## Purpose
-Apply color-based card rearrangement using shared position-case detection logic.
+Apply color-specific rearrangement rules for keys K1 (G), K2 (R), and K3 (B) using a shared card-position-based logic to determine transformations based on card positions (BOTH_LEFT/BOTH_RIGHT/SPLIT).
 
 ## When to Use
-- When initiating a key press for a color (G, R, B) to rearrange cards based on their positions.
+- When pressing keys K1, K2, or K3 to trigger color-specific rearrangements
+- When the queue contains exactly two cards of the target color (G, R, or B)
+- When the color's cards are in positions 1-3 (left half) or 4-6 (right half)
 
 ## Inputs / Expected Context
-- A queue of six distinct cards (IDs and colors).
-- A target color (G, R, or B) associated with a key (K1, K2, or K3).
+- Current queue state (6-card sequence)
+- Key identifier (K1, K2, or K3) to determine target color
+- No additional inputs required for position analysis
 
 ## Workflow
-1. **Determine Key-Color Mapping:**  
+1. **Determine Target Color**:  
    - K1 → Green (G)  
    - K2 → Red (R)  
    - K3 → Blue (B)  
 
-2. **Detect Position Case:**  
-   ```text
-   [reuse skill: detect-position-case-and-move | when: color detected | provides: position-case analysis]
-   ```  
-   Pass the queue and target color to detect position case (BOTH_LEFT, BOTH_RIGHT, SPLIT).  
+2. **Reuse Position Logic**:  
+   [reuse skill: card-position-based-rearrangement | when: color-position-check | provides: card-position-analysis]  
 
-3. **Apply Movement:**  
-   - **BOTH_LEFT:** Swap positions (specific to K3/Blue).  
-   - **BOTH_RIGHT:** Move leftmost card to left half (specific to K1/Green or K2/Red).  
-   - **SPLIT:** Move rightmost card to left half (specific to K3/Blue).  
+3. **Apply Key-Specific Rules**:  
+   - **K3 (B)**:  
+     - **SPLIT**: Move left B to position 1, right B to position 3 (overrides shared rule for demonstration).  
+     - **BOTH_LEFT**: No explicit rule; further testing required.  
+   - **K1 (G)**:  
+     - **BOTH_RIGHT**: Move left G to position 1 (matches shared rule).  
+     - **Unresolved**: Non-adjacent G cards in second half require testing.  
+   - **K2 (R)**:  
+     - **SPLIT**: Move left R to position 2, right R to position 4 (overrides shared rule for demonstration).  
+     - **Unresolved**: Both R cards in first half require testing.  
 
 ## Verification
-- Confirm movement aligns with detected position case.  
-- Ensure queue state reflects applied rearrangement.  
+- Confirm positions of target color cards before and after transformation
+- Validate that transformations align with key-specific rules or shared logic
+- Ensure the queue length remains 6 cards
 
 ## Constraints / Guardrails
-- Assumes exactly two cards of the target color exist.  
-- Movement rules are task-specific and must be customized for each color/key pair.  
+- Requires exactly two cards of the target color
+- Overrides shared logic for key-specific cases (e.g., K3 SPLIT to position 3)
+- Cannot be used for colors with fewer than two cards or ambiguous positions
+- Depends on card-position-based-rearrangement for position analysis
 
 ## Output
-- Updated queue state after applying position-case-specific movement.
+- Modified queue state after applying key-specific or shared position-based transformations

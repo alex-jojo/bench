@@ -1,39 +1,37 @@
 ---
 name: multi-select-ol09-r15
 description: |
-  Determines onboarding letter sections based on employee attributes, reusing foundational sections from always-required-sections-a-b
+  Skill that requires conditional sections based on employee attributes, with mandatory appointment handled by reused skill
 ---
 
-# Onboarding Letter Section Inclusion Rules
+# Multi-Select Onboarding Section Selector
 
 ## Purpose
-Includes conditional sections in onboarding letters based on employee attributes while reusing mandatory sections from a shared skill.
+Determines required onboarding sections based on employee attributes, delegating mandatory appointment to a specialized skill.
 
 ## When to Use
-- When generating an onboarding letter with attribute-dependent section inclusion.
-- After incorporating foundational sections from always-required-sections-a-b.
+When evaluating required onboarding sections for an employee with known attributes.
 
 ## Inputs / Expected Context
-- Employee attributes: `cohort_training`, `normally_remote`, `cross_city_move`, `support_requested`, `company_equipment`.
-- Reference data for conditional sections (c, d, f, e, g).
+- cohort_training (boolean)
+- company_equipment (boolean)
+- support_requested (boolean)
+- normally_remote (boolean)
 
 ## Workflow
-[reuse skill: always-required-sections-a-b | when: letter generation | provides: Position & Start Date, Contact Info]
-1. If `cohort_training: true`, write section "c" (Training Details) with `training_session` and `training_date`.
-2. If `normally_remote: true`, write section "f" (Access Slot) with `access_slot`.
-3. If `cross_city_move: false`, write section "d" (Handover Details) with `handover_method` and `handover_date`.
-4. If `support_requested: true` and `cross_city_move: true`, write section "e" (Relocation Support) with `support_type`.
-5. If `company_equipment: true`, write section "g" (Equipment) with `equipment_list`.
+[reuse skill: appointment-onboarding | when: onboarding initiated | provides: mandatory appointment]
+If cohort_training is true, add section "c" (Training schedule).  
+If company_equipment is true, add section "d" (Equipment handover).  
+If support_requested is true, add section "e" (Relocation support).  
+If normally_remote is true, add section "f" (Remote access).  
 
 ## Verification
-- Confirm sections a and b are included via reuse with correct values.
-- Validate conditional sections (c, d, f, e, g) appear exactly once when their flags are true.
-- Ensure no duplicates or missing sections in the draft.
+Confirm "a" (Appointment) is included via reuse reference, and conditional sections are added based on attribute values.
 
 ## Constraints / Guardrails
-- Reuse reference must appear before conditional logic.
-- Conditional sections must follow exact flag dependencies.
-- Field values must match reference data for correctness.
+- "a" (Appointment) is always required through reuse
+- Conditional sections depend on explicit attribute values
+- Cannot add "x" (Referral award) or "y" (Anniversary benefit) without additional policy linkage
 
 ## Output
-- A completed onboarding letter with mandatory sections a/b and conditional sections based on employee attributes.
+Onboarding work order with mandatory appointment and conditionally required sections based on employee attributes

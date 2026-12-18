@@ -1,25 +1,33 @@
 ---
 name: dependency-fp01-r02
 description: |
-  Provisional Skill: Building Floor Slabs Requires Sequential Wall and Room Analysis
+  Provisional Skill:
 ---
 
-### Provisional Skill: Building Floor Slabs Requires Sequential Wall and Room Analysis  
-**Supported Rules**:  
-1. **Calibration and Assembly**: To produce `floor_slabs`, the east and west fragments must first be calibrated (`calibrate_east_sheet`, `calibrate_west_sheet`) and stitched into an assembled plan (`stitch_sheets`).  
-2. **Wall Network Construction**: Wall axes (`extract_wall_axes`), split intersections (`split_intersections`), and welded endpoints (`weld_endpoints`) are prerequisites for forming a coherent wall network (`wall_network`).  
-3. **Room Boundaries**: Tracing rooms (`trace_rooms`) generates `room_boundaries`, which are required to build floor slabs (`build_floor_slabs`).  
+### Provisional Skill:  
+**Sequence of Operations for Floor Slab Generation**  
+- **Calibrate fragments** (`calibrate_east_sheet`, `calibrate_west_sheet`) to align drawings.  
+- **Assemble the plan** (`stitch_sheets`) to merge fragments into a unified coordinate system.  
+- **Extract and refine wall axes** (`extract_wall_axes`, `split_intersections`, `weld_endpoints`) to form a coherent wall network.  
+- **Trace rooms** (`trace_rooms`) to identify room boundaries.  
+- **Build floor slabs** (`build_floor_slabs`) using room boundaries and wall networks.  
 
-**Observations**:  
-- The trajectory successfully completes the task by following this sequence, confirming the necessity of each step.  
-- The `floor_slabs` output is only produced after `room_boundaries` are traced, establishing a dependency.  
+---
 
-**Untested Possibilities**:  
-- Could `trace_rooms` be omitted if room boundaries are inferred from other data? The evidence here rules this out, as `room_boundaries` is explicitly required.  
-- Could wall network steps be skipped? The trajectory shows `wall_network` is a prerequisite for `floor_slabs`, but this may depend on specific instance rules.  
+### Observations Established:  
+1. **Calibration and assembly** (`calibrate_east_sheet`, `stitch_sheets`) are prerequisites for aligning fragments into a unified plan.  
+2. **Wall processing** (`extract_wall_axes`, `split_intersections`, `weld_endpoints`) is required to create a valid wall network (`wall_network`) before tracing rooms.  
+3. **Room boundaries** (`room_boundaries`) are necessary for `build_floor_slabs` to generate floor slabs.  
+4. The sequence ensures all intermediate outputs are available for subsequent steps, validating the workflow.  
 
-**Reservations**:  
-- This sequence works for `FP01`, but alternative workflows (e.g., using `extrude_walls` before `trace_rooms`) might exist in other instances.  
-- The role of `calibrate_mosaic` or `resolve_door_positions` is unresolved in this trajectory.  
+---
 
-**Applicability**: Valid for cases where `starting_stock` includes `source_sheets` and at least one metric fragment (e.g., `west_metric`).
+### Distinguished Possibilities:  
+- **Untested possibility**: Could `split_intersections` be performed before `extract_wall_axes`? The evidence does not address this, as the trajectory assumes `extract_wall_axes` first.  
+- **Ruled out**: Skipping `trace_rooms` would prevent `build_floor_slabs` from executing, as `room_boundaries` is a required input.  
+
+---
+
+### Caveats:  
+- A single successful trajectory does not confirm this sequence is the only valid path. Alternative orders (e.g., reordering wall processing steps) may also work if outputs remain available.  
+- The skill applies to cases with two fragments (east/west) and requires calibration, but may not generalize to multi-fragment or non-calibratable scenarios.

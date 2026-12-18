@@ -1,43 +1,41 @@
 ---
 name: multi-select-ol12-r20
 description: |
-  Onboarding letter section inclusion with conditional rules using shared foundational sections
+  Ensures mandatory sections for onboarding workflows, delegating appointment requirement to reusable component
 ---
 
-# Onboarding Letter Section Inclusion with Conditional Rules
+# Onboarding Section Requirements
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, delegating foundational sections to a shared skill.
+Identifies mandatory and conditional sections for onboarding workflows, leveraging reusable components for consistent requirements.
 
 ## When to Use
-When generating an onboarding letter for an employee with attributes that determine section inclusion.
+- When determining required sections for new employee onboarding
+- When evaluating conditional requirements based on employee attributes
 
 ## Inputs / Expected Context
-- Employee's position and start date (handled by shared skill)
-- Employee's contact name and email address (handled by shared skill)
-- Boolean attributes: cross_city_move, support_requested, cohort_training, normally_remote
-- Company equipment provision status
+- Employee attributes including cross_city_move, support_requested, cohort_training, company_equipment, and normally_remote
+- Onboarding workflow context
 
 ## Workflow
-[reuse skill: always-required-sections | when: foundational employee details are needed | provides: Position & Start Date (a), Contact Info (b)]
-
-1. If `cross_city_move` is true, include Section d (Handover Method & Date)
-2. If `support_requested` is true, include Section c (Relocation Support)
-3. If `cohort_training` is true, include Section e (Training)
-4. If `normally_remote` is true and `company_equipment` is false, include Section f (Remote Work Setup)
+[reuse skill: always-appointment | when: onboarding | provides: Appointment (a)]
+1. Evaluate conditional requirements based on employee attributes:
+   - If cohort_training = true → include Training schedule (c)
+   - If company_equipment = true → include Equipment handover (d)
+   - If support_requested = true and cross_city_move = true → include Relocation support (e)
+   - If normally_remote = true → include Remote access (f)
+2. Flag unresolved sections requiring policy clarification
 
 ## Verification
-Confirm:
-- Sections a/b are present via shared skill
-- Conditional sections d/c/e/f appear based on attribute values
-- No duplicate sections
-- All fields match reference data
+- Confirm Appointment (a) is included via reuse
+- Validate conditional sections against attribute values
+- Identify unresolved sections for further review
 
 ## Constraints / Guardrails
-- Cannot modify shared skill sections a/b
-- Must preserve attribute-based conditional logic
-- Sections c/e/f are optional and attribute-dependent
-- Must handle conflicts between attributes (e.g., remote work + equipment provision)
+- Cannot override mandatory sections (a)
+- Conditional requirements must align with documented policies
+- Unresolved sections must be flagged for policy review
 
 ## Output
-A complete onboarding letter with mandatory foundational sections and conditionally included sections based on employee attributes.
+- Onboarding sections including Appointment (a) and conditionally required sections
+- Identification of unresolved requirements needing policy clarification

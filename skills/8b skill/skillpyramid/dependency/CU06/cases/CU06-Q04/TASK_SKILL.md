@@ -1,28 +1,30 @@
-# Print Installation Workstation
+# Print Ready Installation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Print component (`print_ready`) on the workstation while validating prerequisites to avoid image voidance, ensuring all required outputs are available before submission.
+Install the Print component to achieve the `print_ready` output when all prerequisites are already satisfied in the starting stock.
 
 ## Possible Strategies
-1. Validate prerequisites for `print_ready` using dependency checks
-2. Install `print_ready` if not already available
-3. Submit the installation when all required outputs are confirmed
+1. Verify that `print_ready` is not already available in `available_outputs`
+2. Install the Print component using the dedicated `install_print` tool
+3. Submit the completed installation once all required outputs are ready
 
 ## Retrieved Lessons
-- **Prerequisite Validation**: Use `inspect` to confirm `layout_ready` (already in starting_stock) and other dependencies before installing `print_ready` (from `prerequisite-validation-installation`)
-- **Sequential Installation**: Follow the validated order from `dependency-cu06-cu06-r13` for Print component installation
-- **Resource Management**: Track work units (11 available) and remaining calls (13) for installation steps
+- **dependency-cu06-cu06-r13**: Requires sequential installation of components up to `print_ready` through the validated dependency chain
+- **sequential-component-installation**: Ensures prerequisite components are installed in the correct sequence
+- **dependency-cu06-cu06-r16**: Confirms `raster_ready` is installed before dependent components like Print
+- **dependency-cu06-cu06-r14**: Validates full dependency chain up to `layout_ready` before installing Print
 
 ## Execution Checklist
-- **Initial Inspection**: Use `inspect` to confirm `print_ready` is not in `available_outputs` and verify `layout_ready` (and other dependencies) are present
-- **Install Print**: Execute `install_print` to produce `print_ready` (consumes 1 work unit)
-- **Final Submission**: Use `submit_installation` when `print_ready` is confirmed in `available_outputs` (consumes 1 call)
+1. **Inspect** current available_outputs to confirm `print_ready` is not already present
+2. **Install Print** using `install_print` tool (produces `print_ready`)
+3. **Submit installation** via `submit_installation` when all required outputs are ready
 
 ## Cautions
-- Installing `print_ready` with missing prerequisites (e.g., `layout_ready`) voids the image
-- Ensure all dependencies are validated before installation
-- Track remaining work units (11 available) and calls (13 remaining) to avoid resource exhaustion
+- Assumes starting_stock includes all required prerequisites (runtime → glyph → font → text → layout → raster)
+- No work unit constraints in this scenario
+- Direct installation of Print without intermediate steps
+- Installing with missing prerequisites voids the image
 
 Current observations and environment feedback always override this skill.

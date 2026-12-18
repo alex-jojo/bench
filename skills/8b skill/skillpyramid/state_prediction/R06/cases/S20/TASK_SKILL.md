@@ -1,28 +1,35 @@
-# Track Prediction After Button Press
+# Track Map Prediction for K2 (CD)
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the track map and connectivity classification of an assigned station pair after a button press, considering track toggling and network state changes.
+Predict the complete track map after pressing K2 by analyzing the pre-press connectivity of inspection pair CD and applying the button's track edit.
 
 ## Possible Strategies
-1. **Verify Initial Track State**: Confirm the presence/absence of the track for the inspection pair (CD in this case).
-2. **Apply Button Press Effect**: Toggle the track between the inspection pair stations (add CD if absent, remove if present).
-3. **Classify Connectivity**: Evaluate the relationship between the stations after the track modification using network connectivity rules.
+1. Determine the pre-press relationship between stations C and D using track-presence-connectivity-check
+2. Identify K2's track edit (add/remove CD) based on inspection pair rules
+3. Apply the edit to the current track configuration
 
 ## Retrieved Lessons
-- **Track Toggle Rule**: Pressing a button toggles the track between its assigned stations (K2 toggles CD). 
-- **Connectivity Classification**: Direct connection exists if the track is present; indirect if no direct track exists but stations are connected via other tracks; disconnected otherwise.
-- **Initial State Analysis**: CD is absent in the current tracks, so pressing K2 adds it.
+- K2 toggles the CD track (state-prediction-r06-h20)
+- Pre-press relationship classification uses track-presence-connectivity-check (state-prediction-r06-h13)
+- Indirect connections exist through AC/AD/BD/DE (state-prediction-r06-h07)
 
 ## Execution Checklist
-- **Initial Track Check**: Confirm CD is absent from current tracks (AB, AC, AD, AE, BC, BD, CE, DE).
-- **Apply Toggle**: Press K2 to add CD track.
-- **Post-Press Classification**: CD now has a direct track, so classification is "direct".
+1. **Check Current Tracks**: Confirm presence of AC, AD, AE, BC, BD, CE, DE (no CD)
+2. **Classify Relationship**: 
+   - No direct CD track
+   - Indirect path via A (C-A-D) or E (C-E-D)
+   - Classification: **indirect**
+3. **Apply K2 Edit**: 
+   - CD track is absent → **add CD**
+4. **Predict Post-Press Tracks**: 
+   - Original tracks: AB, AC, AD, AE, BC, BD, CE, DE
+   - After adding CD: AB, AC, AD, AE, BC, BD, CE, DE, **CD**
 
 ## Cautions
-- Assumes consistent button behavior across states; requires careful network analysis after track modification.
-- Ensure no other tracks are altered beyond the inspection pair's toggle.
-- Verify that indirect paths are not incorrectly inferred due to track additions.
+- Assumes consistent button behavior (toggle CD track)
+- Requires accurate initial connectivity analysis
+- No other tracks are modified besides CD
 
 Current observations and environment feedback always override this skill.

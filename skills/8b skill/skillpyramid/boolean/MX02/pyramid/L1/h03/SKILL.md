@@ -1,33 +1,28 @@
 ---
 name: mx-mx02-h03
 description: |
-  Determines priority when sender is an executive (e) and no other conditions (a, b, c, d, f) apply.
+  Determines email priority by delegating to the standardized condition-checking process
 ---
 
-# Priority Determinant (Executive Only)
-
 ## Purpose
-Evaluates email priority when the sender is an executive (e) and no other conditions (a, b, c, d, f) are met, defaulting to P1.
+Evaluates email priority by delegating to the standardized condition-checking process.
 
 ## When to Use
-- Emails from executives (e)
-- When no service failure (a), customer impact (b), workaround (c), deadline (d), or urgency (f) is present
+- When determining the urgency of an email based on service failure, business impact, workaround availability, deadlines, executive involvement, or urgent requests.
 
 ## Inputs / Expected Context
-- Sender's executive status (e)
-- Absence of other conditions (a, b, c, d, f)
+- Facts a (service failure), b (business impact), c (no workaround), d (deadline), e (executive sender), f (urgent request)
 
 ## Workflow
-[reuse skill: priority-determinant-e-d | when: sender is executive (e) and no other conditions (a, b, c, d, f) apply | provides: priority based on executive status]
+[reuse skill: condition-priority-evaluation | when: email priority evaluation | provides: priority based on conditions]
 
 ## Verification
-- Confirm priority is P1 when executive sender (e) is present and no other conditions apply
-- Validate that other conditions (a, b, c, d, f) are explicitly absent
+- Confirm the standardized condition-checking process is applied.
+- Ensure the first true condition from the shared skill's logic determines the priority.
 
 ## Constraints / Guardrails
-- Only applies when no other conditions (a, b, c, d, f) are present
-- Assumes priority-determinant-e-d handles all executive-related priority logic
-- Does not override priority-determinant-e-d's evaluation order
+- Delegates to the standardized condition-checking process.
+- Preserves all six facts (a, b, c, d, e, f) as inputs.
 
 ## Output
-- Priority level (P1) when executive sender (e) is present and no other conditions (a, b, c, d, f) apply
+- Priority level P0, P1, P2, or P3 based on the first true condition from the shared logic.

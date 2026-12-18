@@ -1,35 +1,35 @@
-# Gift Box Packing for First Order Customers
+# Gift Box Packing Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Pack exactly one unit of each required shelf item for a first-order customer and seal the box based on order attributes.
+Determine required shelf items based on order attributes, pack exactly one unit of each required item, and seal the box following the fixed policy.
 
 ## Possible Strategies
-1. **Identify required items** using attribute-based rules:
-   - **Item 'a' (Tea)**: Required if `first_order` is true (from conditional inclusion logic).
-   - **Item 'd' (Tasting sample)**: Mandatory for first-order customers (explicit rule).
-   - **Item 'x' (Brand sticker)**: Required for first-order customers (from historical evidence).
-2. **Avoid unnecessary items** like 'e' (Decorative ribbon) when `gift_wrap` is false.
-3. **Seal the box** only after confirming all required items are included and no extras are present.
+1. Evaluate order attributes (birthday, first_order, gift_wrap)
+2. Identify required shelf items based on attribute combinations
+3. Pack exactly one unit of each required item
+4. Seal the box when all required items are present
 
 ## Retrieved Lessons
-- **Conditional inclusion logic** (from `conditional-item-inclusion-based-on-attributes`) confirms 'a' is required for `first_order` = true.
-- **Explicit first-order rule** (from `multi-select-gb04-r09`) mandates 'd' for all first-order profiles.
-- **Historical evidence** (from `multi-select-gb04-r10`) shows 'x' is required when `first_order` = true, regardless of other attributes.
+- When `gift_wrap` is true, base items `a` (Tea), `b` (Cookies), and `e` (Decorative ribbon) are required (from `gift-wrap-base-items`). 
+- When `first_order` is true and `gift_wrap` is false, additional items `a` (Tea), `b` (Cookies), and `d` (Tasting sample) are required (from `multi-select-gb04-r15`). 
+- `c` (Birthday card) is only required when `birthday` is true. 
+- `f` (Extra cushioning pad), `x` (Brand sticker), and `y` (Coaster) are not required under current conditions. 
 
 ## Execution Checklist
-- **Check order attributes**: Confirm `first_order` = true, `gift_wrap` = false, and other attributes.
+- **Check order attributes**: Confirm `gift_wrap` is false, `first_order` is true, and `birthday` is false.
 - **Pack required items**:
-  - Use `pack("a")` for Tea (required by `first_order`).
-  - Use `pack("d")` for Tasting sample (mandatory for first-order).
-  - Use `pack("x")` for Brand sticker (required for first-order).
-- **Verify box contents**: Ensure only 'a', 'd', and 'x' are present (no extras, no omissions).
-- **Seal the box**: Call `seal()` after confirming the box meets the criteria.
+  - Pack `a` (Tea) for first_order
+  - Pack `b` (Cookies) for first_order
+  - Pack `d` (Tasting sample) for first_order when gift_wrap is false
+- **Verify no extras**: Ensure no unneeded items (e.g., `c`, `e`, `f`, `x`, `y`) are included
+- **Seal the box**: Call `seal()` only when the box contains exactly `a`, `b`, and `d`
 
 ## Cautions
-- **Attribute conflicts**: If multiple attributes apply (e.g., `member` = true), re-evaluate item inclusion rules.
-- **No gift wrapping**: Items dependent on `gift_wrap` (like 'e') are excluded when `gift_wrap` = false.
-- **Profile-specific rules**: This skill applies only to `first_order` = true; other profiles require separate analysis.
+- Avoid packing `e` (Decorative ribbon) when `gift_wrap` is false
+- Do not include `c` (Birthday card) when `birthday` is false
+- Ensure no duplicate or missing items in the final box
+- Reserve one call to seal the box after confirming all required items are present
 
 Current observations and environment feedback always override this skill.

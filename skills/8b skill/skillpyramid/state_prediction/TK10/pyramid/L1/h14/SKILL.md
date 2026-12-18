@@ -1,38 +1,51 @@
 ---
 name: state-prediction-tk10-h14
 description: |
-  Skill that delegates valve adjustment logic to the tank-comparison-adjustment skill for standardized comparison and adjustment handling
+  Skill: Valve Rule Inference from Trajectory Observations with Delta Vector Reuse
 ---
 
-### Skill: Valve Effects Based on Comparison
+### Skill: Valve Rule Inference from Trajectory Observations
 
-**Purpose**  
-Determine and apply tank level adjustments when a valve is opened by delegating comparison and adjustment logic to a reusable shared skill.
+**Supported Rules:**
+- **V1 (A & B):**  
+  - **LOW (A < B):** `[0, -1, 0, +1]`  
+    *Example:* Step 1: A=8, B=10 → B decreases by 1, D increases by 1.  
+- **V2 (B & C):**  
+  - **HIGH (B > C):** `[-1, -1, 0, -1]`  
+    *Example:* Step 4: B=11, C=4 → B and D decrease by 1, A decreases by 1.  
+- **V3 (C & D):**  
+  - **HIGH (C > D):** `[0, +1, -1, 0]`  
+    *Example:* Step 2: C=6, D=4 → B increases by 1, C decreases by 1.  
+  - **EQUAL (C == D):** `[0, 0, 0, -1]`  
+    *Example:* Step 5: C=3, D=3 → D decreases by 1.  
 
-**When to Use**  
-When a valve (V1, V2, or V3) is opened, compare connected tanks and apply adjustments based on predefined rules. This skill delegates comparison logic to a reusable shared skill.
+**Unresolved Cases:**  
+- **V1:** Rules for EQUAL (A == B) and HIGH (A > B) are untested.  
+- **V2:** Rules for EQUAL (B == C) and LOW (B < C) are untested.  
+- **V3:** Rules for LOW (C < D) are untested.  
 
-**Inputs / Expected Context**  
-- Current levels of the four tanks in [A, B, C, D] order.  
-- The valve being opened (V1, V2, or V3).  
+**Observations:**  
+- The trajectory shows the valve actions and resulting state changes, but the final state `[10,13,2,2]` does not match the goal `[10,11,3,3]`, leading to a reward of 0.  
+- All rule applications are consistent with the observed steps, but no evidence exists for other comparison cases.  
 
-**Workflow**  
-1. **Determine Comparison**: Compare the two tanks connected by the valve (V1: A-B, V2: B-C, V3: C-D) to identify HIGH, EQUAL, or LOW.  
-2. **Apply Adjustment**: Delegate adjustment logic to the shared tank-comparison-adjustment skill.  
-   ```text
-   [reuse skill: tank-comparison-adjustment | when: valve opened | provides: level adjustments]
-   ```  
-3. **Simultaneous Changes**: All adjustments occur at once, with levels clamped to zero if negative.  
+**Key Takeaway:**  
+The rules for the specified cases are validated by the trajectory, but other scenarios remain untested. Future tasks should prioritize testing these unresolved cases.
 
-**Verification**  
-- Confirm the comparison type matches the observed tank levels.  
-- Validate that adjustments align with the shared skill's rules for the valve and comparison.  
-- Ensure all changes are applied simultaneously and clamped to zero if necessary.  
+## Workflow
+1. Identify the specified valve (V1, V2, V3) and comparison case (HIGH/EQUAL/LOW) from the before state.  
+2. Retrieve the delta vector for the valve-comparison pair using the rules:  
+   - V1 LOW: `[0, -1, 0, +1]`  
+   - V2 HIGH: `[-1, -1, 0, -1]`  
+   - V3 HIGH: `[0, +1, -1, 0]`  
+   - V3 EQUAL: `[0, 0, 0, -1]`  
+3. [reuse skill: delta-vector-application | when: delta application required | provides: parallel tank updates with clamping]  
+4. Verify the resulting state matches the goal or transition evidence.  
 
-**Constraints / Guardrails**  
-- Only the specified valve is active; others remain unchanged.  
-- Adjustments are limited to -1, 0, or +1 per tank.  
-- Clamping to zero prevents negative levels.  
+## Constraints / Guardrails
+- Delta vectors must be explicitly defined for each valve-comparison pair.  
+- Applies to all four tanks regardless of valve connections.  
+- No partial updates; all deltas are applied at once.  
+- Reuse delta-vector-application for parallel updates and clamping.  
 
-**Output**  
-- Updated levels of all four tanks after applying the valve's adjustment.
+## Output
+- New state [A', B', C', D'] with updated levels after delta application.

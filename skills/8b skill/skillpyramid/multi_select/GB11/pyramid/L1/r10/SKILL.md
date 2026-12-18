@@ -1,35 +1,39 @@
 ---
 name: multi-select-gb11-r10
 description: |
-  Skill: Gift Box Packing Policy for Profile-11 with conditional item inclusion
+  Gift Box Packing Policy with Conditional Item Inclusion for Gift Wrap
 ---
 
-# Gift Box Packing Policy for Profile-11
+# Gift Box Packing Policy (Provisional)
 
 ## Purpose
-Apply conditional item inclusion rules for Profile-11, reusing shared logic for attribute-based item selection.
+Apply conditional item inclusion rules to pack a gift box based on order attributes, ensuring items are added only when specified conditions are met.
 
 ## When to Use
-- When packing a gift box for Profile-11 with known order attributes
-- When `birthday` and `gift_wrap` attributes are true
+- When packing a gift box with conditional requirements for items like birthday cards and decorative ribbons.
+- When gift wrapping is requested (`gift_wrap: true`), include associated items.
 
 ## Inputs / Expected Context
-- Order attributes: `birthday` (true), `gift_wrap` (true)
-- Shelf item IDs: a (Tea), b (Cookies), c (Birthday card), d (Tasting sample), e (Decorative ribbon), f (Extra cushioning pad), x (Brand sticker)
+- Order attributes: `birthday` (bool), `gift_wrap` (bool), `member` (bool), `first_order` (bool), `courier` (bool)
+- Shelf items: `c` (Birthday card), `e` (Decorative ribbon), `a` (Tea), `b` (Cookies), `d` (Tasting sample)
 
 ## Workflow
-1. [reuse skill: conditional-item-inclusion | when: `birthday` and `gift_wrap` are true | provides: base item inclusion rules]
-2. **Exclude** items `x` (Brand sticker) and `y` (Coaster) from the final box
-3. **Seal** the box when it contains exactly the required items (no extras, no omissions)
+1. [reuse skill: conditional-item-inclusion | when: birthday is true | provides: pack item c]
+2. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack item e]
+3. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack item a]
+4. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack item b]
+5. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack item d]
+6. Seal when the box contains exactly the required items (no extras).
 
 ## Verification
-- Confirm items `b`, `d`, `a`, `e`, and `c` are included when `birthday` and `gift_wrap` are true
-- Ensure `x` and `y` are explicitly excluded
+- Confirm items `c` and `e` are included when `birthday` and `gift_wrap` are true, respectively.
+- Ensure items `a`, `b`, and `d` are only added when `gift_wrap` is true.
+- Validate no extra items are packed beyond the required conditions.
 
 ## Constraints / Guardrails
-- Only applies to Profile-11 with `birthday` and `gift_wrap` true
-- Does not handle untested conditions like `courier`, `member`, or `first_order`
-- Assumes no overlap between attribute conditions unless explicitly stated
+- Only applies to items explicitly defined in the skill's applicability rules.
+- Does not handle complex attribute combinations or exceptions.
+- Must be paired with attribute-specific rules for complete packing logic.
 
 ## Output
-- A box containing only items required by `birthday` and `gift_wrap` attributes, excluding `x` and `y`
+- A sealed box containing exactly the items required by the active order attributes.

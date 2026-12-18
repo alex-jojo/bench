@@ -1,38 +1,36 @@
 ---
 name: multi-select-gb10-r18
 description: |
-  Gift Box Packing Rules for Profile-30 with Conditional Item Inclusion
+  Gift Box Packing Rules with Gift Wrap Standard (reused core gift wrap items)
 ---
 
-# Gift Box Packing Rules for Profile-30 with Conditional Item Inclusion
+### Provisional Skill: Gift Box Packing Rules with Gift Wrap Standard
 
-## Purpose
-Applies conditional item inclusion logic for Profile-30 orders using a shared core skill for attribute-based item selection.
+#### **Applicability Rules**
+- **Item b (Cookies)**: Required when `first_order` is true.  
+  - *Evidence*: In R18, `first_order` is true, and `b` was packed (rewarded). No conflicting evidence.  
+  - *Unresolved*: Could be required for all orders, but no other trajectories are available to confirm.  
 
-## When to Use
-- For Profile-30 orders requiring conditional item inclusion based on `gift_wrap`, `courier`, `first_order`, `member`, and `birthday` attributes.
-- When the packing policy depends on specific attribute-value combinations for item inclusion.
+- **Item c (Birthday card)**: **Never required** when `birthday` is false.  
+  - *Evidence*: In R18, `birthday` is false, and `c` was not packed. No conflicting evidence.  
 
-## Inputs / Expected Context
-- `birthday` (boolean): Indicates if the order is for a birthday.
-- `gift_wrap` (boolean): Indicates if gift wrapping is requested.
-- `member` (boolean): Indicates if the customer is a store member.
-- `first_order` (boolean): Indicates if this is the customer's first purchase.
-- `courier` (boolean): Indicates if delivery is via courier.
-- Shelf item IDs and their corresponding condition rules (e.g., `e` when `gift_wrap` is true).
+- **Items x (Brand sticker) and y (Coaster)**: **Unresolved**.  
+  - *Evidence*: Not packed in R18. No trajectory confirms or denies their inclusion.  
 
-## Workflow
-1. [reuse skill: conditional-item-inclusion | when: applicable | provides: conditional item inclusion]
-2. Seal only after confirming the box contains exactly the required items (as per the policy).
+---
 
-## Verification
-- Confirm the box contains exactly the items required by the current order attributes.
-- Ensure no unneeded items are included and all required items are present.
+#### **Packing and Sealing Procedure**
+1. **Check** if `gift_wrap` is true.  
+2. **[reuse skill: pack-a-b-f-for-gift-wrap | when: gift_wrap is true | provides: core gift wrap items]**  
+3. **Pack** item `b` (Cookies) if `first_order` is true.  
+4. **Avoid** `d` (Tasting sample), `e` (Decorative ribbon), and `f` (Extra cushioning pad) unless explicitly required by other attributes (e.g., `birthday`, `courier`).  
+5. **Seal** only after confirming all required items are included and no unneeded items are present.  
 
-## Constraints / Guardrails
-- Only valid shelf items (a, b, c, d, e, f, x, y) can be packed.
-- Items cannot be removed once packed.
-- Sealing is only allowed when the box contains the correct items.
+---
 
-## Output
-- A sealed box with exactly the items required by the order attributes.
+#### **Unresolved Uncertainty**
+- **Items d, e, x, y**: No data to determine their inclusion rules.  
+- **Item f (Extra cushioning pad)**: Could be required in some profiles, but no evidence confirms or denies its inclusion in this case.  
+
+#### **Cited Evidence**
+- **R18**: Task failed with box containing `f`, `b`, `d`, `e`. `c` was omitted, aligning with `birthday` being false.

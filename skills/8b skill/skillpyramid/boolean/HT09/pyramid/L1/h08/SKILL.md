@@ -1,39 +1,37 @@
 ---
 name: ht-ht09-h08
 description: |
-  Hotel selection based on condition evaluation order and default logic
+  Skill for selecting hotel based on condition evaluation using shared logic
 ---
 
+# HT-ht09-h08 Hotel Selector
+
 ## Purpose
-Selects a hotel based on condition evaluation order and default logic using a reusable condition-checking process.
+Selects a hotel using sequential condition evaluation logic for instance H08.
 
 ## When to Use
-- Hotel selection requires condition-based prioritization
-- Multiple conditions (a, b, c) exist with defined evaluation order
-- Default logic must be applied when all conditions fail
+When evaluating conditions a, b, c for hotel selection in instance H08.
 
 ## Inputs / Expected Context
-- Condition a status (meeting before 09:00 post-check-in)
-- Condition b status (train intercity leg)
-- Condition c status (three consecutive nights)
-- Default hotel option
-- Condition-to-hotel mapping rules
+- Conditions a, b, c (boolean flags)
+- Hotel mappings for conditions a, b, c
 
 ## Workflow
-[reuse skill: condition-evaluation-order | when: conditions a/b/c need evaluation | provides: ordered condition checking]
-1. Evaluate conditions a, b, and c in sequence using the referenced skill
-2. Use the selected hotel from the condition evaluation result
-3. If no conditions apply, use the default hotel option
+[reuse skill: condition-to-hotel-selector | when: conditions a/b/c are evaluated | provides: hotel selection via condition priority]  
+1. Evaluate conditions a, b, c in sequence using shared logic.  
+2. For this instance:  
+   - Condition a: false (meeting at 09:30)  
+   - Condition b: false (flight intercity leg)  
+   - Condition c: true (three consecutive nights)  
+3. Select hotel mapped to condition c.  
 
 ## Verification
-- Confirm condition evaluation order (a → b → c)
-- Validate default logic application when all conditions fail
-- Ensure no condition overrides another in the sequence
+Confirm the selected hotel matches the mapping for condition c (Hechuan Hotel).
 
 ## Constraints / Guardrails
-- Must be used with condition-to-hotel mappings
-- Evaluation order cannot be modified without revalidation
-- Default logic must be explicitly defined for each use case
+- Conditions must be evaluated in strict order: a → b → c.  
+- Default logic only applies if all conditions are false.  
+- Must be paired with condition-specific hotel mappings for accurate results.
 
 ## Output
-- Selected hotel based on first true condition or default logic
+"hechuan-hotel"

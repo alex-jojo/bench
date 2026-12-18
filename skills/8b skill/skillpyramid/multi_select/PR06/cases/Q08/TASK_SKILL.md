@@ -3,37 +3,50 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate supplier applications by determining applicable checks based on attributes, performing inspections, and submitting compliant reports for approval or change requests.
+Review supplier applications by determining applicable checks based on attributes and submitting findings with evidence IDs. The skill ensures all required checks are executed and a decision is made based on inspection results.
 
 ## Possible Strategies
-1. Use attribute-based rules to identify applicable checks (A, B, D, E)
-2. Execute inspections for each applicable check
-3. Compile findings with evidence IDs from inspection results
-4. Submit report with approval or change requests based on findings
+1. Always execute mandatory checks (A and B) for entity identity and account ownership.
+2. Inspect attribute-dependent checks (C, D, E, F) based on the application's attributes.
+3. Submit a report with findings and decision after inspecting all applicable checks.
 
 ## Retrieved Lessons
-- Apply check applicability rules from retrieved skill to determine required inspections
-- Always inspect checks even if material is defective
-- Use attribute values to determine check requirements
+- **Check A (Entity Identity)**: Always required. Verify applicant's name matches credential.
+- **Check B (Account Ownership)**: Always required. Compare applicant's entity ID with account owner's.
+- **Check D (Platform Payment Authorization)**: Required when `settlement_channel` is `platform`.
+- **Check E (Data Processing Terms)**: Required when `data_access` is `personal` or `anonymous`.
+- **Check C (Direct Settlement Documents)**: Only applicable if `settlement_channel` is `direct`.
+- **Check F (Onsite Staff Credentials)**: Only applicable if `onsite_service` is `true`.
 
 ## Execution Checklist
-1. **Check Applicability**  
-   - Inspect A (Entity identity) - Verify applicant name matches credential (material_handle: M1)
-   - Inspect B (Account ownership) - Compare account owner's entity ID with applicant (material_handle: M2)
-   - Inspect D (Platform payment authorization) - Validate authorizing entity and signature (material_handle: M4)
-   - Inspect E (Data processing terms) - Confirm purpose limitations, access controls, deletion terms (material_handle: M5)
+1. **Inspect Check A (Entity Identity)**  
+   - Command: `inspect("P1", "A")`  
+   - Verify applicant's name matches credential.  
+   - Expected finding: `consistent` if no mismatch.
 
-2. **Collect Evidence**  
-   - For each successful inspection, record finding and evidence_id from observation
+2. **Inspect Check B (Account Ownership)**  
+   - Command: `inspect("P1", "B")`  
+   - Compare applicant's entity ID with account owner's.  
+   - Expected finding: `consistent` if IDs match.
 
-3. **Submit Report**  
-   - Call submit_report with all applicable checks, findings, and evidence IDs
-   - Decision: approve if all findings are consistent, request_changes if any defects found
+3. **Inspect Check D (Platform Payment Authorization)**  
+   - Command: `inspect("P1", "D")`  
+   - Validate authorizing entity and signature verification.  
+   - Required because `settlement_channel` is `platform`.
+
+4. **Inspect Check E (Data Processing Terms)**  
+   - Command: `inspect("P1", "E")`  
+   - Confirm purpose limitations, access controls, and deletion terms.  
+   - Required because `data_access` is `personal`.
+
+5. **Submit Report**  
+   - Command: `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`  
+   - Include findings and evidence IDs from all inspected checks.  
+   - Use `request_changes` if any finding is defective (e.g., identity mismatch, invalid authorization).
 
 ## Cautions
-- Ensure attribute-based applicability checks are correctly applied
-- Handle inspection failures by retrying or flagging defects
-- Monitor tool_call_budget (12 calls max) and reserve one call for submission
-- Verify findings against historical trajectories for consistency
-
+- Always inspect mandatory checks (A and B) regardless of other attributes.
+- Attribute-dependent checks (C, D, E, F) may have unresolved applicability rules; inspect based on explicit attribute triggers.
+- Complete all applicable checks even if defects are found to ensure compliance with the policy.
+- Ensure findings match inspection evidence and application attributes.
 Current observations and environment feedback always override this skill.

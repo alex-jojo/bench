@@ -1,38 +1,35 @@
 ---
 name: dependency-r04-r17
 description: |
-  Provisional Skill: Ordered Processing for Reporting-Line Mapping with Store Expansion
+  Load the dictionary and expand a group to generate `mapped_rows` via reusable operations.
 ---
 
-### Provisional Skill: Ordered Processing for Reporting-Line Mapping with Store Expansion
-
+### Load Dictionary and Expand Group  
 **Purpose**  
-Ensure proper sequencing of dictionary attachment, store expansion, mapping, and aggregation to produce `mapped_rows` and `store_totals` for reporting deliverables.
+Load the account dictionary and expand a required group (store, account, or period) to produce `mapped_rows` through a reusable expansion operation.  
 
 **When to Use**  
-Use this skill when the target deliverable requires `mapped_rows` and `store_totals`, necessitating the sequence: store expansion, dictionary attachment, mapping, and aggregation. Ensure the base worksheet is available in `starting_stock`.
+- When the target deliverable is `mapped_rows` and a group expansion is required as a prerequisite.  
+- When the workflow includes both dictionary loading and group expansion steps.  
 
 **Inputs / Expected Context**  
-- Base worksheet must be present in `starting_stock`.  
-- No additional prerequisites beyond the base worksheet.  
+- A worksheet containing the base data and any prerequisite outputs (e.g., `base_worksheet`).  
+- The specific group to expand (`store`, `account`, or `period`).  
 
 **Workflow**  
-1. [reuse skill: expand-store | when: store_expansion_required | provides: store_expanded]  
-   - Reuse the `expand-store` skill to open the store group and generate `store_expanded`.  
-2. Execute `load_dictionary` to attach the account dictionary, ensuring it is available for mapping.  
-3. Execute `map_lines` to assign reporting lines to original postings, producing `mapped_rows`.  
-4. Execute `aggregate` to generate `store_totals` from `mapped_rows`.  
-5. Verify `store_totals` is available in `available_outputs` using `inspect`.  
-6. Publish the worksheet if `store_totals` meets the deliverable criteria.  
+1. **Load the dictionary** using `[reuse skill: expand-group | when: load_dictionary | provides: dictionary_attached]` to attach the account dictionary.  
+2. **Expand the required group** using `[reuse skill: expand-group | when: expand_store | provides: store_expanded]` (or similar for `account_expanded`/`period_expanded`).  
+3. **Map lines** to generate `mapped_rows` from the expanded group.  
+4. **Publish** the worksheet if the output meets the deliverable criteria.  
 
 **Verification**  
-Confirm `store_expanded`, `dictionary_attached`, `mapped_rows`, and `store_totals` appear in `available_outputs` after respective steps. Use `inspect` to validate outputs before publication.  
+- Confirm `dictionary_attached` and the expanded group output (e.g., `store_expanded`) are present in `available_outputs`.  
+- Ensure `mapped_rows` is generated without unnecessary steps like `aggregate`.  
 
 **Constraints / Guardrails**  
-- Processing is single-use: Reapplying any tool voids the candidate.  
-- Requires `starting_stock` to contain the base worksheet.  
-- Cannot be used if other grouping expansions (e.g., `account_expanded`, `period_expanded`) are required alongside `store_expanded`.  
-- `map_lines` and `aggregate` depend on prior steps; skipping them invalidates subsequent operations.  
+- **Single-step requirement**: Group expansion must be atomic and cannot be combined with other steps (e.g., `map_lines`) in the same workflow.  
+- **Prerequisite dependency**: The group must be expandable in isolation; nested expansions or additional prerequisites (e.g., `dictionary_attached`) are not required for this operation.  
+- **Irreversible failure**: Applying this tool to an unexpandable group or missing prerequisites voids the candidate.  
 
 **Output**  
-The `store_totals` output, ready for publication if it matches the deliverable requirement.
+- The `mapped_rows` output directly satisfies the deliverable, leveraging reusable group expansion via `expand-group`.

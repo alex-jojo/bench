@@ -1,45 +1,34 @@
-# Email Priority Assessment Skill
+# Email Priority Assignment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on service failure, customer impact, urgency, and organizational policy.
+Assigns priority (P0-P3) to emails based on service failure, customer impact, urgent requests, and organizational policies.
 
 ## Possible Strategies
-Evaluate three ordered conditions:
-1. **Service Failure (a)**: If true → P0
-2. **Customer Impact (b)**: If true → P1
-3. **No Workaround (c)**: If true → P2
-Default to P3 if all conditions are false.
+1. Check if service failure (a) and customer impact (b) are confirmed. If true, assign **P0**.
+2. If service failure is confirmed but customer impact is not, evaluate urgency (f) or deadline (d) for **P1**.
+3. If no workaround (c) exists or a deadline (d) is stated, assign **P2**.
+4. If sender is an executive (e) and no earlier conditions apply, assign **P2**.
+5. If all conditions are false, default to **P3**.
 
 ## Retrieved Lessons
-- **MX-mx10-h03**: Critical issues with blocked customers and urgent requests trigger P0.
-- **MX-mx10-h06**: Service failures (a) directly map to P0.
-- **MX-mx10-h09**: Deadlines (d) and executive senders (e) influence priority but do not override service failures.
-- **MX-mx10-h04**: Service failures (a) always trigger P0 regardless of other factors.
+- **Condition-evaluation-for-priority-assignment**: Service failure (a) takes precedence over all other conditions. If a is true, priority is P0 regardless of other factors.
+- **MX-mx10-h11**: Confirmed service failure (a) and customer impact (b) together mandate **P0**.
+- **MX-mx10-h03**: Customer impact (b) or no workaround (c) alone would trigger **P2**, but these are overridden by a service failure (a).
+- **MX-mx10-h19**: Service failure (a) always overrides other conditions in the evaluation sequence.
 
 ## Execution Checklist
-1. **Check for service failure (a)**: 
-   - "internal processing service has failed" → **True**
-2. **Check for customer impact (b)**: 
-   - "customer's work is blocked" → **True**
-3. **Check for no workaround (c)**: 
-   - "no workaround available" → **True**
-4. **Check for deadline (d)**: 
-   - No deadline mentioned → **False**
-5. **Check for executive sender (e)**: 
-   - "Chief Operating Officer" → **True**
-6. **Check for urgent request (f)**: 
-   - "This is urgent. Please act immediately" → **True**
-
-**Priority Logic**: 
-- Condition **a** (service failure) is true → **P0** (highest priority)
-- Conditions **b** and **c** are also true but do not override **a** per policy.
+1. **Check service failure (a)**: "internal processing service has failed" → **True**.
+2. **Check customer impact (b)**: "customer work is blocked" → **True**.
+3. **Check urgent request (f)**: "This is urgent. Please act immediately" → **True**, but overridden by a.
+4. **Check deadline (d)**: "no delivery date or completion deadline" → **False**.
+5. **Check executive sender (e)**: "Chief Operating Officer" → **True**, but overridden by a.
+6. **Check no workaround (c)**: "no workaround available" → **True**, but overridden by a.
 
 ## Cautions
-- Always prioritize **a** (service failure) over other conditions.
-- Ensure **a** is explicitly confirmed in the email body.
-- Executive sender (**e**) and urgent request (**f**) are secondary factors.
-- Default to **P3** only if **a**, **b**, and **c** are all false.
+- **Service failure (a)** always takes precedence over other conditions, including urgent requests (f) and executive status (e).
+- **Customer impact (b)** and **no workaround (c)** are secondary conditions that only apply if a is false.
+- **Deadline (d)** and **urgent request (f)** only affect priority if earlier conditions (a, b, c) are false.
 
 Current observations and environment feedback always override this skill.

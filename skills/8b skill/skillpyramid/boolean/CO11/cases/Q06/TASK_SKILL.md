@@ -1,31 +1,31 @@
-# Codeowners Team Assignment Skill
+# Team Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine team ownership for files based on path patterns using priority conditions and default rules.
+Assign the correct team to a file path based on predefined conditions and prioritization rules.
 
 ## Possible Strategies
-1. Check if the path starts with `sdk/tests/` (condition b) - maps to `@example/quality`
-2. If not, check if the directory after `sdk/src/` or `sdk/tests/` is `payments` (condition a) - maps to `@example/payments`
-3. If not, check for `generated`, `v2`, or `models` directories (conditions c/d/e) - maps to `@example/sdk-tooling` or `@example/core`
-4. If none match, use default team `@example/sdk-tooling`
+1. Parse the file path into components and evaluate conditions in order: 
+   - Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a)
+   - If not, check if the path starts with `sdk/tests/` (condition b)
+   - If neither, check for directory components `generated`, `v2`, or `models` (conditions c/d/e)
+   - Default to `@example/core` if none apply
 
 ## Retrieved Lessons
-- Paths starting with `sdk/tests/` always map to `@example/quality` (CO-co11-h10, CO-co11-h05)
-- Condition b (tests) takes precedence over other conditions (CO-co11-h16, CO-co11-h13)
-- Payments directory (condition a) maps to `@example/payments` (CO-co11-h08)
-- Default team is `@example/sdk-tooling` when no conditions match (CO-co11-h19)
+- Conditions must be evaluated in strict order: a → b → (c/d/e) → default
+- The presence of `models` in the path does not override condition b if it is met
+- Filename extensions (e.g., `.ts`) are irrelevant unless part of conditions c/d/e
 
 ## Execution Checklist
-- Check if path starts with `sdk/tests/` → if yes, select `@example/quality`
-- If not, check if directory after `sdk/src/` or `sdk/tests/` is `payments` → if yes, select `@example/payments`
-- If not, check for `generated`, `v2`, or `models` directories → if found, select `@example/sdk-tooling` or `@example/core`
-- If none match, select default team `@example/sdk-tooling`
+- Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` → assign to `@example/payments`
+- If not, check if path starts with `sdk/tests/` → assign to `@example/quality`
+- If neither, check for directory components `generated`, `v2`, or `models` → assign to `@example/sdk-tooling`
+- If none of the above, assign to `@example/core`
 
 ## Cautions
-- Always prioritize condition b (tests) over other conditions
-- Verify that `generated`, `v2`, or `models` directories are evaluated only when higher-priority conditions are not met
-- The presence of `v1` in the path does not inherently assign a team
+- Conditions must be evaluated in strict order; no overlapping conditions are allowed
+- The default applies only when all conditions fail
+- Filename extensions are secondary to directory structure
 
 Current observations and environment feedback always override this skill.

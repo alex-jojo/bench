@@ -1,37 +1,33 @@
 ---
-name: od-od12-h20
+name: OD-od12-h20
 description: |
-  Determines promotion based on condition evaluation logic for "CNY 20 off" promotion, with "Double points" as the fallback when conditions are not met.
+  Apply "Free shipping" if the order includes a store-brand item and was placed on a weekend.
 ---
 
-# Promotion Determination for Order h20
+# OD-od12-h20
 
 ## Purpose
-Evaluate conditions using the shared "CNY 20 off" promotion logic and apply "Double points" as the default promotion if no conditions are met.
+Determine the promotion based on the order conditions, applying "Free shipping" when applicable.
 
 ## When to Use
-When determining promotion eligibility for an order that includes conditions related to app placement (c), store-brand items (e), and weekend orders (f).
+When evaluating promotions based on sequential condition checks with facts a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), and f (weekend).
 
 ## Inputs / Expected Context
-- Membership status (`b`)
-- Order placement method (`c`)
-- Merchandise subtotal (`d`)
-- Store-brand item presence (`e`)
-- Weekend order (`f`)
+- A set of six facts (a-f) with boolean values.
+- A predefined order of conditions to evaluate.
 
 ## Workflow
-1. [reuse skill: condition-evaluation-cny20off | when: evaluate b, c, d | provides: promotion eligibility]
-2. If the shared evaluation returns "CNY 20 off", apply that promotion.
-3. If the shared evaluation returns "No promotion", apply "Double points" as the default.
-4. Store-brand items (`e`) and weekend orders (`f`) are not evaluated in this logic unless explicitly structured in higher-priority conditions.
+1. [reuse skill: condition-evaluation-in-order | when: e AND f, d, c | provides: first true condition]
+2. If the first true condition is "e AND f", apply "Free shipping".
+3. If all conditions are false, apply "No promotion".
 
 ## Verification
-Confirm the promotion is "CNY 20 off" when any of the first three conditions (b, c, d) are true, and "Double points" when all are false.
+Confirm the promotion is applied based on the first true condition in the ordered list.
 
 ## Constraints / Guardrails
-- Conditions must be evaluated using the shared logic for consistency.
-- Store-brand items (`e`) and weekend orders (`f`) are not part of the shared condition evaluation.
-- This skill only handles promotion determination based on the shared logic; other promotions are managed separately.
+- Conditions must be evaluated in the specified order.
+- Each fact (a-f) is used exactly once across the three conditions.
+- The default "No promotion" applies only if all conditions are false.
 
 ## Output
-Promotion label: "CNY 20 off" if any of the first three conditions are true; otherwise "Double points".
+The result of the first true condition or "No promotion" if all conditions fail.

@@ -1,37 +1,54 @@
 ---
 name: state-prediction-r01-h03
 description: |
-  Skill: Track Relationship Classification Based on Initial State with Reuse
+  Applies inspection pair toggle rules while delegating relationship classification to a reusable skill
 ---
 
-### Skill: Track Relationship Classification Based on Initial State
+### Skill Output
 
 **Supported Rules:**
-1. **K2 (CD)**: In the initial state with tracks `["AC", "BC", "BD", "CD"]`, the stations C and D are **directly connected** via the CD track. This is confirmed by the presence of the CD track in the initial configuration.
-2. **K1 (AB)**: Stations A and B are **indirectly connected** through station C (A–C–B). The direct track AB is absent, but a route exists via C.
-3. **K3 (BE)**: Stations B and E are **disconnected**. The track BE is absent, and no other routes connect B to E in the initial state.
+- **K1 (AB):** Toggles the track between A and B.  
+  - **Pre-press relationship:** Indirect (A and B are connected via C).  
+  - **Post-press effect:** Direct (if AB is added) or disconnected (if removed).  
+- **K2 (CD):** Toggles the track between C and D.  
+  - **Pre-press relationship:** Direct (CD is present in the initial map).  
+  - **Post-press effect:** Removes CD (as seen in the first step's transition from `["AC","BC","BD","CD"]` to `["BC","BD","CD"]`).  
+- **K3 (BE):** Toggles the track between B and E.  
+  - **Pre-press relationship:** Disconnected (BE is absent in the initial map).  
+  - **Post-press effect:** Adds BE (as seen in step 3, where BE is introduced).  
 
-**Applicability:**
-- These rules apply to the initial state described in the trajectory (before any button presses). They are derived from the explicit track configuration and the definition of indirect/disconnected relationships.
-- The rules assume the initial state is unchanged and that the inspection_pairs map to the specified tracks.
+**Observations from Trajectory (H03):**
+- **K2 (CD):** In the first step, CD is removed, confirming the rule that K2 toggles CD.  
+- **K1 (AB):** In the second step, AB is added, transitioning from an indirect (via C) to a direct connection between A and B.  
+- **K3 (BE):** In the third step, BE is added, transitioning from disconnected to direct.  
+- **K1 (AB):** In the fourth step, AB is removed, reverting to an indirect connection between A and B.  
 
 **Unresolved Cases:**
-- The trajectory's steps (e.g., pressing K2 removing CD) may conflict with the initial state, but the initial configuration is explicitly given. Thus, the skill focuses on the initial state and does not infer button effects beyond the provided data.
-- Other track configurations or button interactions are not ruled out but are not part of the current analysis. 
+- **K2 (CD) in Step 1:** The after list includes CD, which contradicts the expected removal. This may indicate an error in the data or an untested edge case where the toggle operation is misapplied.  
+- **AE Addition:** The goal includes AE, but no button press explicitly toggles AE. This suggests the possibility of an unaccounted track addition, though the rules specify edits are limited to inspection pairs.  
 
-**Evidence:**
-- Trajectory H03 confirms the initial track set and the relationships derived from it. The terminal reward (1) indicates the goal was achieved, but this does not affect the classification of the initial state.
+**Conclusion:**  
+The rules are consistent with the trajectory's observed transitions, except for potential discrepancies in CD toggling and AE's origin. The skill supports applying the inspection pair's toggle rule while noting unresolved ambiguities in edge cases.
 
-## Workflow
-[reuse skill: track-toggle-classification | when: initial state | provides: classification]
-1. **Classify Relationships**: Use the track-toggle-classification skill to determine the relationship (direct, indirect, disconnected) between stations in the inspection pair based on the initial track configuration.
-2. **Apply Rules**: Derive classifications from the initial state's track presence/absence and connectivity paths.
+[reuse skill: track-presence-and-connectivity-checker | when: evaluating pre-press relationships | provides: direct/indirect/disconnected classification]
 
-## Verification
-- Confirm the classification aligns with the initial map state and inspection_pairs.
-- Validate that the skill does not apply toggle actions, as it focuses solely on pre-press state analysis.
+**Workflow**  
+1. **Evaluate Pre-Press Relationship**:  
+   - Use [reuse skill: track-presence-and-connectivity-checker | when: evaluating pre-press relationships | provides: direct/indirect/disconnected classification] to determine the current relationship between the inspection pair.  
+2. **Apply Toggle Action**:  
+   - Based on the inspection pair's button (K1/K2/K3), add or remove the corresponding track.  
+   - Update the track configuration and reclassify connectivity for affected stations.  
 
-## Constraints / Guardrails
-- Only analyzes the initial state; does not simulate button presses.
-- Relies on the track-toggle-classification skill to handle track presence checks and classification logic.
-- Assumes the initial track configuration is fixed and unmodified.
+**Verification**  
+- Confirm the classification matches the current map state and connectivity rules.  
+- Validate against observed transitions in trajectories (e.g., H05, H12).  
+
+**Constraints / Guardrails**  
+- Requires complete knowledge of the current track configuration.  
+- Cannot infer connectivity without explicit track data (e.g., no BFS/DFS logic).  
+- Assumes tracks are undirected (AB = BA).  
+- Depends on track-presence-and-connectivity-checker for accurate pre-press relationship classification.  
+
+**Output**  
+- Updated track configuration after applying the toggle action.  
+- Post-press relationship classification for the inspection pair.

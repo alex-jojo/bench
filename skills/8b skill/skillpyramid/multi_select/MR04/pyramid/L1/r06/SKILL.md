@@ -1,37 +1,45 @@
 ---
-name: multi-select-mr04-r06
+name: device-setup-presentations-remote
 description: |
-  Configure room devices using attribute-based state determination
+  Skill for enabling devices in presentations with remote attendees
 ---
 
-### Multi-Select MR04-R06: Attribute-Driven Device Setup
+### Skill: Device Setup for Presentations with Remote Attendees
 
-**Purpose**  
-Configure room devices based on `remote_attendees` and `breakout_groups` attributes by reusing a shared attribute-based state determination system.
+**Rule:** When `presentation` is true, `remote_attendees` is true, and `large_meeting` is false, the required devices are:  
+- **d** (Video conferencing terminal) — for remote participation and presentation sharing.  
+- **c** (Projector) — for displaying the presentation.  
+- **a** (Main lighting) — always required for visibility.  
+- **b** (Door occupancy sign) — to indicate the room is in use.  
 
-**When to Use**  
-- When `remote_attendees` is true and `breakout_groups` is true.  
-- When device states depend on combinations of these two attributes.  
+**Applicability:** This rule applies to small groups (`large_meeting = false`) with a presentation and remote attendees. It excludes `training` and `breakout_groups` since the task specifies a regular meeting (`training = false`) and no splitting into groups (`breakout_groups = false`).  
 
-**Inputs / Expected Context**  
-- Booking attributes: `remote_attendees`, `breakout_groups`.  
-- Initial device states from the room observation.  
+**Unresolved Alternatives:**  
+- The inclusion of **b** (Door occupancy sign) is not explicitly tied to any attribute in the policy, but the trajectory’s success suggests it is required in this setup.  
+- **f** (Shared whiteboard link) was not enabled, but its absence may depend on the absence of `breakout_groups` or other untested factors.  
 
-**Workflow**  
-1. **Check attributes**: Confirm `remote_attendees: true` and `breakout_groups: true`.  
-2. **Delegate configuration**: Use the shared skill to determine device states based on these attributes.  
-3. **Confirm completion**: Call `ready()` when all required devices are correctly configured.  
+**Evidence:**  
+- Trajectory **R06** enabled **d, c, a, b** and achieved a successful outcome.  
+- Rewards for each correct enable (steps 1–4) confirm these devices are required.  
+- The final `ready()` call validated the setup.  
 
-**Verification**  
-- Confirm devices match the final on-list after applying attribute-based rules.  
-- Ensure no device is left in an incorrect state (e.g., `a` and `b` must be off).  
+**Excluded Possibilities:**  
+- **e** (Lectern amplification) and **x** (Background music) were not required, as the task does not mention audio needs or ambiance.  
+- **f** (Shared whiteboard link) was omitted, consistent with `breakout_groups = false`.  
 
-**Constraints / Guardrails**  
-- Only use `remote_attendees` and `breakout_groups` attributes.  
-- Avoid modifying devices not covered by these attribute combinations.  
-- If multiple rules apply, prioritize the most specific attribute combination.  
+**Workflow:**  
+1. [reuse skill: main-lighting-enabling | when: any meeting setup | provides: main lighting activation]  
+2. Enable device **d** (Video conferencing terminal) for remote participation.  
+3. Enable device **c** (Projector) for presentation display.  
+4. Enable device **b** (Door occupancy sign) to indicate room usage.  
+5. Confirm readiness with `ready()`.  
 
-**Output**  
-- A list of devices in the correct state based on the booking attributes.
+**Verification:**  
+- Main lighting (a) must be in the on-list via the reused skill.  
+- Devices **d, c, b** must be enabled as per the workflow.  
+- Final `ready()` call confirms all required devices are active.  
 
-[reuse skill: set-device-states-by-attributes | when: remote_attendees and breakout_groups are true | provides: attribute-driven device configuration]
+**Constraints / Guardrails:**  
+- This skill requires `presentation = true`, `remote_attendees = true`, and `large_meeting = false`.  
+- Cannot be used for training sessions or breakout groups.  
+- Relies on the universal `main-lighting-enabling` skill for baseline lighting.

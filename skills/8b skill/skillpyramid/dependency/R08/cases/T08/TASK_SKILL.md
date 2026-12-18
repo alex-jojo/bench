@@ -1,34 +1,35 @@
-# Deliver Store Totals with Signed Period/Store/Reporting Line Totals
+# Year-End Adjustment Aggregation Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `store_totals` with signed totals per period, store, and reporting line while preserving year-end adjustment entries. Requires expanding groups, mapping source rows, and aggregation.
+Aggregate source rows into store_totals with signed totals per period, store, and reporting line, while preserving year-end adjustment batch entries.
 
 ## Possible Strategies
-1. Load account dictionary to enable mapping
-2. Index accounts using source_rows to create account_index
-3. Map source_rows to reporting lines using map_lines
-4. Aggregate mapped data into store_totals by period/store
-5. Publish final totals ensuring year-end adjustments remain intact
+1. Load the account dictionary to enable mapping
+2. Index accounts to link source accounts to supplier keys
+3. Map source rows to reporting lines using expanded groups
+4. Aggregate mapped rows into store_totals with required grouping keys
 
 ## Retrieved Lessons
-- **Dependency-r08-r07**: Expand store group before mapping (even if already expanded, verify availability)
-- **Dependency-r08-r20**: Group expansion → mapping → aggregation workflow
-- **Expand-group**: Outermost group expansion pattern with prerequisite checks
+- **Dictionary Attachment**: Use `load_dictionary` to attach the account dictionary (dependency-r08-r17)
+- **Group Expansion**: Ensure `account_expanded`, `period_expanded`, and `store_expanded` are available from starting_stock
+- **Mapping Workflow**: Follow the sequence of index_accounts → load_dictionary → map_lines (dependency-r08-r06)
+- **Aggregation**: Use `aggregate` to produce store_totals with period/store/reporting line grouping
 
 ## Execution Checklist
-1. **Confirm store_expanded availability** (already in starting_stock)
-2. **Load dictionary** (missing from initially_missing_outputs)
-3. **Index accounts** using source_rows (required for mapping)
-4. **Map lines** to create mapped_rows (missing from initially_missing_outputs)
-5. **Aggregate** mapped_rows to produce store_totals (required output)
-6. **Publish** when all prerequisites are met and adjustments preserved
+1. **Verify Prerequisites**: Confirm `account_expanded`, `period_expanded`, `store_expanded`, and `source_rows` are in available_outputs
+2. **Load Dictionary**: Execute `load_dictionary` to attach account dictionary (produces `dictionary_attached`)
+3. **Index Accounts**: Run `index_accounts` to create `account_index` linking source accounts to keys
+4. **Map Lines**: Apply `map_lines` using `account_index` and `dictionary_attached` to produce `mapped_rows`
+5. **Aggregate**: Use `aggregate` on `mapped_rows` to generate `store_totals` grouped by period, store, and reporting line
+6. **Publish**: Submit `store_totals` via `publish` when all grouping keys match deliverable requirements
 
 ## Cautions
-- **Adjustment Preservation**: Ensure mapping doesn't alter year-end adjustment entries
-- **Resource Limits**: 4 work units available for aggregation and publication
-- **Prerequisite Order**: Dictionary must be loaded before account indexing
-- **Group Validity**: Verify store is outermost group before expansion (already confirmed in starting_stock)
+- **Preservation**: Ensure mapping doesn't merge year-end adjustments with regular entries
+- **Single-Use**: Reusing group expansions or mapping steps voids the candidate
+- **Prerequisites**: Missing `dictionary_attached` or `account_index` prevents mapping
+- **Work Units**: This workflow uses 4 work units (load_dictionary, index_accounts, map_lines, aggregate) - verify remaining_work_units ≥ 4 before starting
+- **Grouping Keys**: Confirm aggregation uses exact keys: period, store, and reporting line
 
 Current observations and environment feedback always override this skill.

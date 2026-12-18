@@ -1,27 +1,31 @@
-# Preview Installation with Text Prerequisite
+# Install Preview Workstation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Preview component to achieve `preview_ready` output, leveraging existing `text_ready` from starting stock to avoid redundant installations.
+Install the Preview component to meet the target of having `preview_ready` for use, using the available tools and respecting resource limits.
 
 ## Possible Strategies
-1. Confirm `text_ready` is available from starting_stock
-2. Install `install_preview` to produce `preview_ready`
-3. Submit installation when `preview_ready` is confirmed
+1. Verify `preview_ready` is not already in `available_outputs`
+2. Install `preview_ready` using `install_preview`
+3. Confirm all required outputs are ready
+4. Submit installation
 
 ## Retrieved Lessons
-- **dependency-cu08-cu08-r11**: Direct installation of `preview_ready` is valid when `text_ready` is already present. Unnecessary installations of unrelated components (e.g., `runtime`, `font`) consume work units but do not invalidate the task.
-- **runtime-glyph-font-text-installation**: While this sequence ensures `text_ready`, it is unnecessary here since `text_ready` is already in starting_stock.
+- Use `inspect` to verify component availability before installation
+- Ensure no missing prerequisites for installation
+- Submit only when all requested outputs are ready
 
 ## Execution Checklist
-- **State Check**: Confirm `text_ready` is in `available_outputs` (already guaranteed by starting_stock)
-- **Install Preview**: Execute `install_preview` to produce `preview_ready`
-- **Submit Installation**: Use `submit_installation` when `preview_ready` is confirmed in `available_outputs`
+1. **Check Availability**: Use `inspect` to confirm `preview_ready` is not in `available_outputs`
+2. **Install Preview**: Execute `install_preview` to install the Preview component
+3. **Verify Completion**: Confirm `preview_ready` is in `available_outputs` after installation
+4. **Submit Installation**: Use `submit_installation` to finalize the work order
 
 ## Cautions
-- Do not install redundant components (e.g., `runtime`, `font`) as they consume work units without affecting task success
-- Ensure `text_ready` is present before installing `preview` to avoid voiding the image
-- Submission is only valid when `preview_ready` is confirmed
+- Installing without verifying prerequisites voids the image
+- Work units are limited (11 available)
+- Submission requires all requested outputs to be ready
+- Do not install if `preview_ready` is already present
 
 Current observations and environment feedback always override this skill.

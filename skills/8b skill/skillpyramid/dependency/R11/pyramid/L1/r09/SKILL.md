@@ -1,39 +1,21 @@
 ---
 name: dependency-r11-r09
 description: |
-  Attach dictionary and reuse group expansion from shared skill
+  Skill: Dictionary Attachment for Batch Handoff with Group Expansion Reuse
 ---
 
-### Provisional Skill: Dictionary Attachment with Group Expansion  
-**Purpose**  
-Attach the account dictionary and leverage the shared group expansion capability to fulfill deliverables requiring both dictionary handoff and group materialization.  
+### Skill: Dictionary Attachment for Batch Handoff with Group Expansion Reuse  
+**Rule**: When the required output is `dictionary_attached` and the worksheet lacks it, use `load_dictionary` to attach the account dictionary. If group expansion is needed as part of the workflow, reuse `direct-group-expansion` first.  
+**Applicability**: Valid when the target deliverable explicitly requires `dictionary_attached` (e.g., "Dictionary handoff" work orders) and the starting_stock does not include it. Also applies when the deliverable requires group expansion after dictionary attachment.  
+**Observations**:  
+- Trajectory R09 shows `load_dictionary` directly produces `dictionary_attached`, which matches the required output.  
+- The step reward increases by 1 after `load_dictionary`, confirming its correctness.  
+- Publication succeeds after this step, validating the output meets the deliverable.  
 
-**When to Use**  
-Use this skill when the deliverable requires `dictionary_attached` and a single group expansion (account, store, or period). It is applicable for workflows needing dictionary attachment as a prerequisite for group expansion.  
+**Unresolved Cases**:  
+- If the required output were not `dictionary_attached`, this rule would not apply.  
+- If `load_dictionary` were already performed or prerequisites missing, this action would fail (as per tool constraints).  
 
-**Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch and `base_worksheet`.  
-- The required output must include `dictionary_attached` and one of `account_expanded`, `store_expanded`, or `period_expanded`.  
-- No intermediate steps (e.g., mapping, indexing, aggregation) are required.  
+**Caveat**: This rule is specific to the "Dictionary handoff" task type. Other workflows may require different tools for `dictionary_attached` (e.g., if the dictionary is pre-attached).  
 
-**Workflow**  
-1. **Reuse Group Expansion**:  
-   [reuse skill: expand-group-output | when: group expansion needed | provides: expanded group output]  
-2. **Attach Dictionary**:  
-   - If `dictionary_attached` is missing, apply `load_dictionary` to attach the account dictionary.  
-3. **Verify Outputs**: Confirm both `dictionary_attached` and the target expanded group output are in `available_outputs`.  
-4. **Publish Worksheet**: Finalize the deliverable by publishing the worksheet.  
-
-**Verification**  
-- Check that `dictionary_attached` and the required expanded group output (e.g., `account_expanded`) are in `available_outputs`.  
-- Confirm publication succeeds with no missing prerequisites or errors.  
-
-**Constraints / Guardrails**  
-- Only supports one group expansion per deliverable.  
-- Dictionary attachment is mandatory for group expansion workflows.  
-- The expanded group must be the sole deliverable; additional outputs are not supported.  
-
-**Output**  
-- The `dictionary_attached` output materialized on the worksheet.  
-- The specified expanded group output (`account_expanded`, `store_expanded`, or `period_expanded`) materialized.  
-- The worksheet published with the deliverable fulfilled.
+[reuse skill: direct-group-expansion | when: group expansion is needed | provides: expanded group output]

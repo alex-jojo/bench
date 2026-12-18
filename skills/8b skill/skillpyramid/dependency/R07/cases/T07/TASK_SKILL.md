@@ -1,37 +1,48 @@
-# Reporting-Line Assignment with Group Expansion and Indexing
+# Reporting-Line Assignment for Source Accounts
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign reporting lines to original postings using expanded group data and an account index, ensuring all prerequisites are completed before mapping.
+Assign reporting lines to original postings and deliver the mapped_rows output, ensuring all required processing steps are completed.
 
 ## Possible Strategies
-1. Confirm prerequisite outputs (`period_expanded`, `account_expanded`, `store_expanded`, `account_index`) are available via `inspect`
-2. Execute `map_lines` to assign reporting lines using `store_expanded` and `account_index`
-3. Validate `mapped_rows` generation before `publish`
+1. Expand the store group to unlock source_rows (initially missing in starting_stock).
+2. Load the account dictionary to enable mapping via `map_lines`.
+3. Build the account index to link source accounts to supplier records.
+4. Map lines to assign reporting details to each original posting.
+5. Publish the worksheet once mapped_rows is generated.
 
 ## Retrieved Lessons
-- **Group Expansion Prerequisites**: Must complete `expand_period`, `expand_account`, `expand_store`, and `index_accounts` before mapping (from `group-expansion-indexing-prerequisites`)
-- **Account Index Dependency**: Requires `account_index` to be present before `map_lines` (from `dependency-r07-r16`)
-- **Mapping Sequence**: Map source rows to reporting lines only after all group expansions and indexing are complete (from `dependency-r07-r17`)
+- **Expand store groups first**: `expand_store` unlocks `source_rows` (initially missing), as observed in trajectory R20. This ensures access to source data before mapping.
+- **Dictionary attachment is mandatory**: `load_dictionary` must precede `index_accounts` (as seen in dependency-r07-r06), or the candidate is voided.
+- **Index before mapping**: `index_accounts` must complete before `map_lines` (dependency-r07-r06), as missing prerequisites void the workflow.
+- **Avoid aggregation**: Aggregation (`aggregate`) is not required for `mapped_rows` deliverables, as confirmed by trajectory R20's failed publication with `store_totals`.
 
 ## Execution Checklist
-1. **Verify Prerequisites**:  
-   - Check `available_outputs` contains `period_expanded`, `account_expanded`, `store_expanded`, and `account_index` via `inspect`  
-   - Confirm `dictionary_attached` is present (required for account mapping)
+1. **Expand Store Group**:  
+   - Use `expand_store` to unlock `source_rows` (initially missing).  
+   - **Check**: Confirm `store_expanded` is available in `available_outputs`.
 
-2. **Execute Mapping**:  
-   - Run `map_lines` to assign reporting lines using `store_expanded` and `account_index`  
-   - Validate `mapped_rows` appears in `available_outputs` after mapping
+2. **Load Account Dictionary**:  
+   - Use `load_dictionary` to attach the dictionary.  
+   - **Check**: Verify `dictionary_attached` appears in `available_outputs`.
 
-3. **Finalize Delivery**:  
-   - Use `publish` to submit `mapped_rows` when worksheet meets deliverable requirements  
-   - Ensure remaining work units (minimum 2) cover `map_lines` and `publish` operations
+3. **Index Accounts**:  
+   - Use `index_accounts` to build the batch index.  
+   - **Check**: Ensure `account_index` is generated and available.
+
+4. **Map Lines to Postings**:  
+   - Use `map_lines` to assign reporting lines to source accounts.  
+   - **Check**: Confirm `mapped_rows` is produced and matches the target deliverable.
+
+5. **Publish Results**:  
+   - Use `publish` to submit the worksheet once `mapped_rows` is complete.  
+   - **Check**: Ensure no prerequisites (e.g., missing `account_index`) prevent publication.
 
 ## Cautions
-- Missing any prerequisite output (e.g., unexpanded groups) voids the candidate  
-- Cannot reuse expanded groups or `account_index` after they are consumed  
-- Insufficient work units (<3) will prevent successful `map_lines` or `publish`  
-- Delaying `publish` after `mapped_rows` generation invalidates the deliverable  
+- **Order dependency**: Skipping `expand_store` or `load_dictionary` voids the candidate.  
+- **Prerequisite validation**: Always inspect `available_outputs` before each step to avoid redundant calls.  
+- **Work unit limits**: Use 4 work units efficiently—each step consumes 1 call.  
+- **Avoid aggregation**: Do not use `aggregate` unless totals are explicitly required (not in this task).  
 
 Current observations and environment feedback always override this skill.

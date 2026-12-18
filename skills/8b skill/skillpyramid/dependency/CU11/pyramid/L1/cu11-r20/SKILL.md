@@ -1,40 +1,33 @@
 ---
 name: dependency-cu11-cu11-r20
 description: |
-  Skill: Text Installation Completion with Runtime Prerequisite
+  Skill: Text Installation via Sequential Foundation
 ---
 
-### Skill: Text Installation Completion  
-**Supported Rules:**  
-1. **Required Output Priority:** Install only components necessary to achieve the required output (`text_ready`). Once `text_ready` is produced, submission is valid.  
-2. **Dependency Check:** Installing non-essential components (e.g., `screen`) after required outputs are met voids the image and fails the task.  
-3. **Resource Management:** Submit when all requested outputs are ready to avoid unnecessary installation attempts.  
+### Skill: Text Installation via Sequential Foundation  
+**Supported Rules**:  
+1. [reuse skill: install-runtime-glyph-font-sequence | when: runtime, glyph, font required | provides: runtime, glyph, font foundation] to satisfy core prerequisites.  
+2. **Install text component**: After foundational components are ready, install `text_ready` to fulfill the output requirement.  
+3. **Submit when complete**: Once `text_ready` is achieved, use `submit_installation` to finalize the order.  
+4. **Avoid unnecessary installations**: Installing components beyond the required output (e.g., `screen_ready`) risks voiding the image due to missing prerequisites.  
 
-**Applicability:**  
-- Valid for work orders requiring a single output (e.g., `text_ready`).  
-- Applicable when starting_stock includes prerequisites (e.g., `runtime_ready`).  
+**Observations**:  
+- The trajectory successfully installs `runtime_ready`, `glyph_ready`, `font_ready` via the shared sequence, then achieves `text_ready`, fulfilling the requirement.  
+- Attempting to install `screen_ready` after `text_ready` was achieved caused a failure due to an irreversibly voided candidate, demonstrating that non-essential installations disrupt the workflow.  
 
-**Unresolved Cases:**  
-- **Untested Possibility:** Could installing `screen` have been a prerequisite for `text_ready` in alternate scenarios?  
-- **Evidence Rules Out:** The failure confirms that installing non-essential components after achieving the required output invalidates the image.  
+**Preserved Alternatives**:  
+- If `text_ready` depends on additional components (e.g., `layout_ready` or `pdf_ready`), the chain might need reordering.  
+- If `screen_ready` is a prerequisite for `text_ready`, the failure could stem from an unmet dependency, but this is not indicated in the evidence.  
 
-**Observations:**  
-- `text_ready` was achieved in Step 3, with `font_ready`, `glyph_ready`, and `runtime_ready` available.  
-- Step 4’s attempt to install `screen` triggered a void, ending the task.  
-- Submission was not executed, leading to a failed outcome despite meeting the required output.  
+**Verification**:  
+- Confirm `runtime_ready`, `glyph_ready`, `font_ready`, and `text_ready` in available_outputs  
+- Ensure no image voiding through sequential installation  
+- Validate work unit consumption (minimum 4 units: 3 for foundation, 1 for text)  
 
-## Workflow
-1. [reuse skill: install-runtime | when: installing prerequisites | provides: runtime_ready]  
-2. Inspect `available_outputs` to confirm `runtime_ready` is present.  
-3. Install `font_ready` and `glyph_ready` as prerequisites for `text_ready`.  
-4. Proceed to install `text_ready` once prerequisites are met.  
-5. Submit when all requested outputs are ready.  
-
-## Verification
-Check that `runtime_ready`, `font_ready`, `glyph_ready`, and `text_ready` appear in `available_outputs` before submission.  
-
-## Constraints / Guardrails
-- **Single-Use:** Installing `runtime_ready` when it is already present or with missing prerequisites voids the image.  
-- **Prerequisite Enforcement:** `runtime_ready` must be installed before `font_ready`, `glyph_ready`, or `text_ready` to avoid irreversible failures.  
-- **No Overlap:** This skill strictly delegates `runtime_ready` installation to `install-runtime` and does not reimplement it.  
-- **No Non-Essential Components:** Installing components beyond `text_ready` prerequisites (e.g., `screen`) voids the image.
+**Constraints / Guardrails**:  
+- Must install in exact sequence: runtime → glyph → font → text  
+- Missing any component voids the image  
+- Each installation consumes 1 work unit  
+- Cannot install components out of sequence  
+- Requires minimum 4 work units (3 for foundation, 1 for text)  
+- No additional components may be installed beyond `text_ready`

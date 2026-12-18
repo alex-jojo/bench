@@ -1,38 +1,49 @@
-# Install Export and Print Components with Dependencies
+# Install Export and Print Workstation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install `export_ready` and `print_ready` components by resolving their dependencies in an optimal order, ensuring all prerequisites are met before submission.
+Install the Export and Print components to achieve `export_ready` and `print_ready` outputs, then submit the completed workstation.
 
 ## Possible Strategies
-1. Install foundational components required for `print_ready` (Runtime, Glyph, Font, Raster)
-2. Install `export_ready` independently as it has no explicit dependencies
-3. Verify both target outputs are available before submission
+1. Validate no existing components via inspection
+2. Install Export component using prerequisite validation
+3. Install Print component using prerequisite validation
+4. Confirm both outputs are available
+5. Submit completed installation
 
 ## Retrieved Lessons
-- **dependency-cu03-cu03-r13**: Print requires sequential installation of Runtime → Glyph → Font → Raster → Print
-- **dependency-cu03-cu03-r06**: Glyph installation depends on Runtime being available
-- **dependency-cu03-cu03-r10**: PDF installation requires runtime/glyph foundation (reused for Print dependencies)
-- **dependency-cu03-cu03-r05**: Direct installation of required components after shared foundation
+- Use `inspect` to confirm no existing components (starting_stock is empty)
+- Reuse `component-installation-prerequisite-validation` for both installations
+- Install components in parallel when no dependencies exist
+- Submit only when both required outputs are confirmed
 
 ## Execution Checklist
-1. **Inspect initial state** to confirm no pre-installed components
-2. **Install Runtime** (required for Glyph and Print)
-3. **Install Glyph** (requires Runtime)
-4. **Install Font** (required for Print)
-5. **Install Raster** (required for Print)
-6. **Install Print** (requires Runtime, Glyph, Font, Raster)
-7. **Install Export** (independent component)
-8. **Verify** both `export_ready` and `print_ready` are in `available_outputs`
-9. **Submit installation** when all required outputs are confirmed
+1. **Inspect Initial State**: 
+   - Use `inspect` to verify `available_outputs` is empty and no prerequisites exist
+   - Confirm `work_units` ≥ 2 (11 available) and `remaining_calls` ≥ 2 (13 available)
+
+2. **Install Export Component**: 
+   - Execute `install_export` to produce `export_ready`
+   - Validate prerequisites using `component-installation-prerequisite-validation` for `install_export`
+   - Consume 1 work unit
+
+3. **Install Print Component**: 
+   - Execute `install_print` to produce `print_ready`
+   - Validate prerequisites using `component-installation-prerequisite-validation` for `install_print`
+   - Consume 1 work unit
+
+4. **Verify Completion**: 
+   - Confirm `export_ready` and `print_ready` are in `available_outputs`
+   - Ensure no missing_processing_prerequisite errors
+
+5. **Submit Installation**: 
+   - Execute `submit_installation` when both required outputs are confirmed
+   - Consume 1 call (total calls used: 3/13)
 
 ## Cautions
-- Installing without prerequisite components will void the image
-- Work units are limited (11 available)
-- Must verify component availability before installation
-- Submission requires both target outputs to be complete
-- Installing components with missing prerequisites will end the order
-- The sequence of independent installations (e.g., Font/Raster) may be reordered but dependencies must be resolved
-
+- Installing with missing prerequisites voids the image (starting_stock is empty so this shouldn't apply)
+- Work units are limited (11 available; 2 used for installations)
+- No redundant installations - only install explicitly required components
+- Submission requires both outputs to be ready
 Current observations and environment feedback always override this skill.

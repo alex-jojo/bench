@@ -1,28 +1,40 @@
-# Promotion Selection Skill
+# Promotion Evaluator
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion based on the order's conditions and the priority of evaluated facts.
+Determine the applicable promotion based on evaluated conditions in a specific order.
 
 ## Possible Strategies
-1. Check if the order is the customer's first (a). If true, apply "Double points".
-2. If the first condition is false, check if the subtotal meets the threshold (d). If true, apply "CNY 20 off".
-3. If the second condition is false, check if the order includes a store-brand item (e). If true, apply "CNY 20 off".
-4. If all conditions are false, apply "No promotion".
+Evaluate the three conditions sequentially using the facts from the order. The first true condition determines the promotion. If all conditions are false, use the default "No promotion".
 
 ## Retrieved Lessons
-- **OD-od03-h05**: A first order (a = true) triggers "Double points".
-- **OD-od03-h13**: Store-brand items (e) and subtotal thresholds (d) strongly suggest "CNY 20 off".
-- **OD-od03-h20**: Subtotal ≥ CNY 200 (d) triggers "CNY 20 off" if evaluated first.
+- **Condition Prioritization**: Evaluate conditions in the order: (a OR b) → "Double points", (c OR d) → "CNY 20 off", (e OR f) → "Free shipping".
+- **Fact Usage**: Each fact (a, b, c, d, e, f) is used exactly once across the three conditions.
+- **Default Fallback**: If all conditions are false, apply "No promotion".
 
 ## Execution Checklist
-- **Check a (first order)**: If true, select "Double points".
-- **If a is false**, **check d (subtotal ≥ 200)**: If true, select "CNY 20 off".
-- **If d is false**, **check e (store-brand item)**: If true, select "CNY 20 off".
-- **If all false**, select "No promotion".
+1. **Check Condition 1**: Is (a OR b) true?  
+   - a = prior orders 0 (True)  
+   - b = membership "Member" (True)  
+   - **Result**: True → Apply "Double points".
+
+2. **If Condition 1 Fails**: Check Condition 2: Is (c OR d) true?  
+   - c = order through app (True)  
+   - d = subtotal ≥200 (True)  
+   - **Result**: True → Apply "CNY 20 off".
+
+3. **If Condition 2 Fails**: Check Condition 3: Is (e OR f) true?  
+   - e = store-brand item (True)  
+   - f = Saturday (False)  
+   - **Result**: True → Apply "Free shipping".
+
+4. **If All Conditions Fail**: Apply default "No promotion".
 
 ## Cautions
-- Conditions are evaluated in a specific order; ensure the correct sequence is followed.
-- Feedback may rule out certain options but not confirm others.
-- Prioritize "CNY 20 off" for store-brand items and subtotal thresholds unless overridden by earlier conditions.
+- Conditions must be evaluated in the specified order.
+- Ensure each fact is used exactly once across conditions.
+- The default "No promotion" applies only if all conditions are explicitly false.
+- Feedback rules out incorrect labels but does not confirm the correct one directly.
+
+Current observations and environment feedback always override this skill.

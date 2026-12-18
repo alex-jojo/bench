@@ -3,30 +3,40 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a qualified product-luma by executing required processing steps in sequential order, leveraging pre-prepared core and joint components from starting stock.
+Assemble a qualified product-luma by executing required processing steps on pre-existing core and joint components from starting stock, then submit for acceptance.
 
 ## Possible Strategies
-1. Validate availability of pre-prepared components: form_core, activate_joint, calibrate_bench, treat_core
-2. Execute required processing steps in dependency order: shape_joint → assemble_unit
-3. Submit completed product using finish_work_order
+1. Verify starting stock components (formed core, calibrated fixture, activated joint, treated core) are available
+2. Execute missing processing steps in optimal order: shape_joint → assemble_unit
+3. Ensure all required outputs for product-luma are achieved
+4. Submit completed product using finish_work_order
 
 ## Retrieved Lessons
-- **dependency-w02-r05**: Product-Luma requires sequential processing of form_core → activate_joint → shape_joint → calibrate_bench → assemble_unit
-- **dependency-w02-r08**: Delivery workflow confirms shape_joint and assemble_unit are critical for product qualification
-- **dependency-w02-r04**: Direct shaping from activate_joint is valid when pre-prepared
+- **dependency-w02-r05**: Sequential processing order (form_core → activate_joint → shape_joint → calibrate_bench → assemble_unit → finish_work_order) successfully produces product-luma
+- **dependency-w02-r18**: Product-luma requires form_core, shape_joint, calibrate_bench, treat_core, and activate_joint outputs
+- **dependency-w02-r19**: Product acceptance requires all listed processing outputs (treat_core, form_core, shape_joint, calibrate_bench, assemble_unit)
 
 ## Execution Checklist
-- Confirm shape_joint is not yet available (required for product-luma)
-- Execute `shape_joint` using pre-existing activate_joint from starting_stock
-- Confirm assemble_unit is not yet available (required for final assembly)
-- Execute `assemble_unit` using pre-existing calibrate_bench from starting_stock
-- Use `finish_work_order` to submit product-luma when all required outputs are available
+1. **Inspect** available_outputs to confirm starting stock components are present:
+   - Check for output:form_core (already present)
+   - Check for output:calibrate_bench (already present)
+   - Check for output:activate_joint (already present)
+   - Check for output:treat_core (already present)
+
+2. **Run shape_joint** if output:shape_joint is missing:
+   - Requires no inputs (already present in starting stock)
+   - Produces output:shape_joint
+
+3. **Run assemble_unit** if output:assemble_unit is missing:
+   - Requires inputs: form_core, activate_joint, shape_joint, calibrate_bench
+   - Produces output:assemble_unit
+
+4. **Submit** using finish_work_order when all required outputs (form_core, shape_joint, calibrate_bench, treat_core, activate_joint, assemble_unit) are available
 
 ## Cautions
-- Ensure no missing prerequisites before processing (e.g., shape_joint requires activate_joint)
-- Avoid redundant operations (e.g., treat_core is already in starting_stock)
-- Monitor work unit consumption (2 units required for shape_joint and assemble_unit)
-- Submit only when all required outputs are available to prevent rejection
-- Do not perform package_unit or tune_unit as they are not required for product-luma
-
+- Starting stock includes some completed outputs but not all
+- Resource limits (24 work units, 32 calls) must be respected
+- Processing order affects success probability
+- Submission requires complete product-luma outputs
+- Verify all required outputs are present before submission
 Current observations and environment feedback always override this skill.

@@ -1,35 +1,33 @@
 ---
 name: dependency-cu07-cu07-r16
 description: |
-  Validates raster installation prerequisites through shared runtime-glyph sequence
+  Prioritizes raster installation through shared prerequisite sequence
 ---
 
-# Raster Installation Dependency and Prerequisite Validation
+### Provisional Skill: Raster Installation as a Prerequisite
 
-## Purpose  
-Ensures raster installation prerequisites are met by leveraging the shared runtime-glyph sequence before proceeding with raster component installation.
+**Purpose**  
+Ensures `raster_ready` is installed via a validated prerequisite sequence before final output.
 
-## When to Use  
-Use this skill when installing `raster_ready` requires verifying prerequisite components and ensuring dependency sequences like runtime → glyph are properly executed.
+**When to Use**  
+Use this skill when `raster_ready` is required as a foundational output, and `runtime_ready` is present in starting stock.
 
-## Inputs / Expected Context  
-- `raster_ready` must be explicitly installed as the required output.  
-- No other components are required for this atomic sequence.  
+**Inputs / Expected Context**  
+- `runtime_ready` must be present in starting stock  
+- No other components are pre-installed  
 
-## Workflow  
-1. [reuse skill: runtime-glyph-installation | when: runtime and glyph prerequisites | provides: runtime_ready, glyph_ready]  
-2. Install `install_raster` to produce `raster_ready`.  
-3. Validate `raster_ready` is in `available_outputs` before proceeding.  
+**Workflow**  
+1. [reuse skill: sequential-prerequisite-installation | when: raster dependency required | provides: full prerequisite sequence]  
+2. Confirm `raster_ready` is produced as the fifth component in the sequence  
 
-## Verification  
-- Confirm `raster_ready` is present in `available_outputs`.  
-- Ensure no irreversible failures occurred during installation.  
-- Verify the runtime → glyph sequence completed successfully.  
+**Verification**  
+- Validate `raster_ready` appears as the fifth output in the installation sequence  
+- Ensure no steps are skipped or reordered in the sequence  
 
-## Constraints / Guardrails  
-- This sequence is critical for tasks requiring `raster_ready` or dependent components like `pdf_ready`.  
-- Installing `raster_ready` without prior `runtime_ready` or `glyph_ready` voids the image.  
-- Do not omit the runtime-glyph sequence; it is required for prerequisite validation.  
+**Constraints / Guardrails**  
+- Must use the full prerequisite sequence from the shared skill  
+- Cannot install components outside the sequence  
+- Work units must cover all installation steps  
 
-## Output  
-Provides `raster_ready` for use in higher-level tasks while ensuring critical dependency sequences are fulfilled.
+**Output**  
+- `raster_ready` as the fifth component in the sequence, ensuring dependency readiness for downstream tasks

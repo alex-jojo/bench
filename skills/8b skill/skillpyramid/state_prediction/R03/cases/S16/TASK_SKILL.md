@@ -1,35 +1,32 @@
-# Button Press Track Prediction Skill
+# Track Map Prediction for K1 Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts the connectivity classification (direct/indirect/disconnected) between station pair AB after pressing K1, considering track modifications and existing network topology.
+Predict the track map after pressing K1 and classify the pre-press relationship of the inspection pair AB.
 
 ## Possible Strategies
-1. Toggle AB track presence using track-toggle-mechanism
-2. Analyze updated track state for direct connection
-3. Evaluate indirect paths through remaining tracks
-4. Classify based on connectivity rules
+1. **Classify Pre-Press Relationship**: Use track-presence-check to determine if AB is directly connected, indirectly connected, or disconnected.
+2. **Apply Button Edit**: Based on the inspection pair (AB) and button (K1), toggle the track BE (as per rule K1 → BE).
+3. **Update Track Map**: Remove BE from the current tracks and evaluate new connectivity.
 
 ## Retrieved Lessons
-- **track-toggle-mechanism**: K1 toggles AB track presence/absence
-- **connectivity rules**: Direct connection requires AB track; indirect requires alternative paths
-- **path analysis**: Check for alternative routes through AD/BD, AE/BE, BC/CE networks
+- **K1 (AB)** toggles **BE** (from state-prediction-r03-h03 and state-prediction-r03-h05). 
+- **Direct/Indirect/Disconnected Classification** depends on track presence (from state-prediction-r03-h11 and state-prediction-r03-h05).
+- **Button Effects** are fixed per button, regardless of inspection pair (from state-prediction-r03-h14).
 
 ## Execution Checklist
-1. Confirm current AB track state (present in initial observation)
-2. Toggle AB track (remove it as per K1 action)
-3. Verify remaining tracks: AD, AE, BC, BD, BE, CE
-4. Check for alternative paths:
-   - A-D-B (AD + BD)
-   - A-E-B (AE + BE)
-   - A-D-C-B (AD + DC + BC)
-   - A-E-C-B (AE + EC + BC)
-5. Classify as indirect (no direct track but multiple alternative paths exist)
+1. **Pre-Press Relationship Check**: 
+   - AB is **direct** (track AB is present in initial tracks: AB, AD, AE, BC, BD, BE, CE).
+2. **Apply K1 Edit**: 
+   - Remove **BE** (since it is present in initial tracks).
+3. **Post-Press Tracks**: 
+   - Remaining tracks: AB, AD, AE, BC, BD, CE.
+4. **Post-Press Connectivity**: 
+   - AB remains direct. 
+   - A and B are still directly connected via AB.
 
 ## Cautions
-- Toggling AB may create new indirect connections
-- Ensure no unintended track modifications outside inspection_pairs
-- Verify all alternative paths are valid in current track configuration
-
-Current observations and environment feedback always override this skill.
+- Assumes the rule K1 → BE is valid despite conflicting skill descriptions. 
+- Requires accurate initial track state verification (BE is present before pressing K1). 
+- Does not account for indirect effects beyond the explicitly toggled track (BE).

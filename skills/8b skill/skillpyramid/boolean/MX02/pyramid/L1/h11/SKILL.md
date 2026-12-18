@@ -1,41 +1,29 @@
 ---
 name: mx-mx02-h11
 description: |
-  Determines priority when service failure and customer impact are explicitly reported, overriding other conditions.
+  Determines email priority by reusing standardized condition-checking logic from condition-priority-evaluation
 ---
 
-# Priority Determinant (Service Failure + Customer Impact)
-
 ## Purpose
-Evaluates email priority when service failure (a) and customer impact (b) are explicitly stated, triggering **P0** regardless of other conditions. Overrides deadline (d), executive sender (e), and urgent request (f) when applicable.
+Evaluates email priority by reusing standardized condition-checking logic from condition-priority-evaluation.
 
 ## When to Use
-- Emails confirming service failure (a) and customer impact (b)
-- When other conditions (d, e, f, c) are present but lower priority
+- When determining urgency of emails with explicit urgent requests (fact f) or deadlines (fact d)
 
 ## Inputs / Expected Context
-- Confirmation of service failure (a)
-- Explicit mention of customer impact (b)
-- Optional presence of deadline (d), executive sender (e), or urgent request (f)
+- Facts a (service failure), b (business impact), c (no workaround), d (deadline), e (executive sender), f (urgent request)
 
 ## Workflow
-1. If **a** and **b** are confirmed → **P0** (overrides all other conditions)
-2. If **a** or **b** are missing → [reuse skill: priority-determinant-e-d | when: e or d present | provides: P1/P0/P3 logic]
-   - If **e** is true → **P1**
-   - If **d** is true → **P1**
-   - If **e** and **d** are true → **P0**
-   - Default → **P3**
+1. [reuse skill: condition-priority-evaluation | when: email priority evaluation | provides: standardized condition-checking]
+2. Apply returned priority level to email classification
 
 ## Verification
-- Confirm **P0** is assigned when both **a** and **b** are explicitly stated
-- Validate that deadline (d), executive sender (e), and urgent request (f) are ignored in this case
-- Ensure fallback logic correctly applies priority-determinant-e-d when **a** or **b** are missing
+- Confirm priority level matches condition-priority-evaluation's output
+- Ensure conditions are evaluated in specified order
 
 ## Constraints / Guardrails
-- Only applicable when **a** and **b** are explicitly confirmed
-- Falls back to standard priority logic when **a** or **b** are missing
-- Assumes priority-determinant-e-d handles e/d evaluation in fallback scenarios
+- Must use condition-priority-evaluation skill for condition checking
+- Cannot reimplement condition evaluation logic locally
 
 ## Output
-- Priority level **P0** when both **a** and **b** are confirmed
-- Falls back to priority-determinant-e-d logic otherwise
+- Priority level P0, P1, P2, or P3 based on first true condition

@@ -1,25 +1,30 @@
-# Valve Comparison Effect Rules
+# Valve Delta Prediction Based on Comparison Cases
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the water levels in all four tanks after opening a specified valve, based on the comparison between its connected tanks.
+Applies deterministic delta vectors to all four tanks (A, B, C, D) when a valve is opened, based on the comparison case of its connected tanks. This pattern is shared across all lower-level skills.
 
 ## Possible Strategies
-1. Confirm the comparison state between the connected tanks of the specified valve.
-2. Apply the fixed level changes defined for the valve based on the comparison result.
-3. Ensure all tank levels are clamped to zero if negative after adjustments.
+1. Identify the valve (V3) and its connected tanks (C and D).
+2. Compare the connected tanks (C and D) to determine the case (EQUAL).
+3. Retrieve the delta vector for V3's EQUAL case from the rule table.
+4. Apply the delta vector to all four tanks simultaneously with zero-clamping.
 
 ## Retrieved Lessons
-- Valve V3 (C & D) has no effect when the comparison is EQUAL, as per the observed rules.
+- **Valve V3 (C-D) EQUAL case delta**: [-1, -1, +1, 0] (from state-prediction-tk09-h20)
+- **Clamping rule**: Negative values are set to 0.
+- **Fixed deltas**: The delta vector is fixed per valve-comparison pair.
 
 ## Execution Checklist
-- Verify the comparison between C and D is EQUAL (current levels: 1 and 1).
-- Apply no changes to any tanks since the EQUAL condition for V3 results in no adjustments.
-- Confirm all levels remain non-negative (no clamping needed).
+- Confirm valve is V3.
+- Verify comparison case is EQUAL (C=1, D=1).
+- Apply delta [-1, -1, +1, 0] to all tanks.
+- Clamp values to ≥0.
 
 ## Cautions
-- Assumes the comparison rules are correctly applied; verify tank level boundaries.
-- No changes occur for V3 when comparison is EQUAL, even if other tanks might be affected indirectly.
+- Requires access to valve delta rules.
+- Assumes comparison case is valid for the valve's connected tanks.
+- No partial application of deltas.
 
 Current observations and environment feedback always override this skill.

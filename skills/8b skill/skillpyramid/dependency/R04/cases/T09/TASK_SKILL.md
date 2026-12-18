@@ -1,31 +1,38 @@
-# Source Posting Extraction
+# Source Posting Register
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Extract original postings with required metadata (period, store, source account, signed amount) from the base worksheet when `source_rows` is not directly available.
+Generate `source_rows` by expanding groups, loading the dictionary, and mapping lines to fulfill the deliverable of one original posting per row with period, store, source account, and signed amount.
 
 ## Possible Strategies
-1. Expand store, account, and period groups to unlock `source_rows`
-2. Validate required fields exist in worksheet
-3. Publish final output
+1. Load the account dictionary to enable mapping.
+2. Expand the period group to unlock source rows.
+3. Expand the account group if needed for additional context.
+4. Map lines using the dictionary and expanded groups.
+5. Verify `source_rows` availability and publish.
 
 ## Retrieved Lessons
-- **dependency-r04-r08**: Requires expanding store, account, and period groups to enable `source_rows` publication
-- **expand-store**: Provides pattern for group expansion with single-use processing
-- **dependency-r04-r10**: Highlights dictionary attachment and expansion requirements for mapping
+- **`load_dictionary`**: Attach the account dictionary to enable mapping (from `dependency-r04-r05`).
+- **`expand_period`**: Unlock `source_rows` by expanding the period group (from `expand-group`).
+- **`map_lines`**: Assign reporting lines to original postings using the dictionary and expanded groups (from `dependency-r04-r10`).
 
 ## Execution Checklist
-1. Execute `expand_store` (1 call, 1 work unit) - Open store group
-2. Execute `expand_account` (1 call, 1 work unit) - Open account group
-3. Execute `expand_period` (1 call, 1 work unit) - Open period group
-4. Inspect `available_outputs` (1 call, 0 work units) - Confirm `source_rows` is unlocked
-5. Publish worksheet (1 call, 0 work units) - Submit when `source_rows` matches deliverable criteria
+1. **Load Dictionary**: Use `load_dictionary` to attach the account dictionary.  
+   - *Check*: Confirm `dictionary_attached` appears in `available_outputs`.  
+2. **Expand Period**: Apply `expand_period` to unlock `source_rows`.  
+   - *Check*: Verify `period_expanded` is in `available_outputs`.  
+3. **Expand Account** (if needed): Apply `expand_account` to unlock account-level details.  
+   - *Check*: Confirm `account_expanded` is available.  
+4. **Map Lines**: Use `map_lines` with the dictionary and expanded groups.  
+   - *Check*: Ensure `mapped_rows` is generated.  
+5. **Publish**: Submit the worksheet if `source_rows` are present in `available_outputs`.  
+   - *Check*: Confirm `source_rows` exist and work units/calls remain sufficient.  
 
 ## Cautions
-- Missing group expansions will block `source_rows` availability
-- Work unit limits restrict parallel operations (max 3 work units)
-- Publication requires complete output structure with all required fields
-- Cannot reapply expansions after publication due to single-use processing rules
+- **Prerequisite Dependency**: `load_dictionary` must succeed before mapping.  
+- **Single-Step Expansion**: Expand groups (e.g., `period_expanded`) in isolation; avoid nested expansions.  
+- **Irreversible Failure**: Missing prerequisites (e.g., `dictionary_attached`) void the candidate.  
+- **Work Unit Limits**: Ensure sufficient work units (3 available) for expansions and mapping.  
 
 Current observations and environment feedback always override this skill.

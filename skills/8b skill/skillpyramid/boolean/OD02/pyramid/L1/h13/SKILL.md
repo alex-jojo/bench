@@ -1,41 +1,30 @@
 ---
-name: od-od02-h13
+name: OD-od02-h13
 description: |
-  Applies promotions based on condition evaluation results from shared logic
+  Determines promotion for instance H13 using shared condition evaluation capabilities
 ---
 
-# Promotion Decision with Condition Evaluation
+# OD-od02-h13 Promotion Decision
 
 ## Purpose
-Applies promotions based on customer order characteristics using a standardized condition evaluation order.
+Applies promotion logic for a specific order instance by reusing shared condition evaluation capabilities.
 
 ## When to Use
-When determining promotions for orders with specific customer and transaction attributes.
+When determining promotions for orders with specific fact combinations (a, b, c, d, e, f) that require ordered condition checks.
 
 ## Inputs / Expected Context
-- a: First order status
-- b: Membership status
-- c: App channel usage
-- d: Subtotal ≥ CNY 200
-- e: Store-brand item inclusion
-- f: Weekend order placement
+- Six boolean facts: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend).
+- Pre-evaluated condition logic from shared skill.
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: evaluating conditions | provides: first true condition]
-2. Based on the first true condition from step 1:
-   - If d → apply "CNY 20 off"
-   - If e → apply "Free shipping"
-   - If f → apply "Free shipping"
-   - If a → apply "Double points"
-   - If b → apply "Double points"
-   - If c → apply "Double points"
-   - If no conditions met → apply "No promotion" default
+[reuse skill: Condition-Evaluation-Logic | when: promotion conditions | provides: condition-based promotion selection]
 
 ## Verification
-Confirm promotion mapping aligns with condition evaluation results. Validate that "CNY 20 off" is only applied when d is first true.
+Confirm promotion selection by validating the shared condition order and fact reuse pattern. Verify "Double points" as correct label per feedback.
 
 ## Constraints / Guardrails
-- Must use exact condition-to-promotion mapping from shared evaluation
-- Cannot modify condition prioritization
-- Requires all six facts to be available for complete evaluation
-- "Free shipping" applies to both e and f conditions
+- Relies on Condition-Evaluation-Logic for strict condition prioritization and fact reuse.
+- Requires facts a, b, c, d, e, f to be properly evaluated before condition checks.
+
+## Output
+Promotion label: "Double points" (confirmed correct per feedback)

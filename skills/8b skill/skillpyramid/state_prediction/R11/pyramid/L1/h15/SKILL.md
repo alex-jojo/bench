@@ -1,39 +1,37 @@
 ---
 name: state-prediction-r11-h15
 description: |
-  Skill for classifying BE connectivity after toggling track based on pre-press state
+  Evaluates button press effects on track relationships by classifying pre-press states using track-relationship-classifier
 ---
 
-### Skill:  
-**Button K3 (BE) toggles the direct connection between B and E.**  
-- **If the pair is indirect (no direct track, but connected via other stations)**: Pressing K3 adds the BE track, making the relationship **direct**.  
-- **If the pair is direct (BE track exists)**: Pressing K3 removes the BE track, making the relationship **disconnected**.  
-- **If the pair is disconnected (no route)**: Pressing K3 adds the BE track, making the relationship **direct**.  
+# Button Press Effects on Track Relationships
 
-**Applicability**: This rule applies when the button K3 is pressed in any state of the map. The effect depends on the pre-press classification of the BE pair.  
+## Purpose
+Evaluates how button presses affect track relationships by leveraging the track-relationship-classifier to determine pre-press states before applying track edits.
 
-**Unresolved Cases**:  
-- If the pair is **indirect** but the BE track is already present (contradicting the classification), the toggle would remove it, but this scenario is not observed in the trajectory.  
-- The trajectory does not test the case where the pair is **disconnected** and the BE track is removed (though the rule implies it would be added).  
+## When to Use
+- When analyzing button press effects on station connectivity.
+- Before applying track modifications to ensure accurate relationship classification.
 
-**Evidence**:  
-- **Trajectory H15** shows K3 toggling BE in steps where the pair transitions between indirect → direct → disconnected (steps 1, 7, and 3).  
-- The terminal reward confirms the sequence of toggles achieves the goal.  
-
-**Note**: The rule is derived from observed transitions in the trajectory, not from a single example. Alternative explanations (e.g., K3 affecting other tracks) are ruled out by the consistent toggling of BE.
+## Inputs / Expected Context
+- Current track configuration (explicit tracks present).
+- Inspection pair (e.g., "AB", "CD", "BE").
+- Map state (stations and existing tracks).
 
 ## Workflow
-[reuse skill: toggle-track-between-stations | when: K3 is pressed | provides: toggles BE track presence]  
-1. Identify the button press (K3) and its assigned station pair (BE).  
-2. Check the current classification of the BE pair (direct, indirect, disconnected).  
-3. The toggle operation modifies the track state, which affects the classification.  
-4. Determine the new classification based on the updated track state.  
+1. **Classify Relationship**: Use [reuse skill: track-relationship-classifier | when: determining pre-press relationship | provides: classification of direct/indirect/disconnected] to assess the inspection pair's relationship.
+2. **Apply Button Effect**: Toggle the specified track (per inspection pair) while preserving other tracks.
+3. **Validate Outcome**: Confirm the relationship change aligns with the track modification's expected impact.
 
 ## Verification
-- Confirm the BE track's presence/absence matches the toggle logic (added/removed based on pre-press classification).  
-- Ensure no other tracks are modified.  
+- Cross-check classifier output with manual relationship analysis.
+- Ensure track toggles produce consistent relationship changes (e.g., adding BE should transition from indirect to direct).
 
 ## Constraints / Guardrails
-- Only the BE track is modified, per the inspection_pair assignment.  
-- The toggle behavior is deterministic and does not depend on other tracks.  
-- The same button always toggles the same track, regardless of prior state.
+- Relies on track-relationship-classifier's accuracy for pre-press classification.
+- Assumes undirected tracks (AB = BA).
+- Does not handle cascading effects beyond direct track modifications.
+
+## Output
+- Updated track configuration after applying the button press.
+- Confirmed relationship classification (direct/indirect/disconnected) pre- and post-edit.

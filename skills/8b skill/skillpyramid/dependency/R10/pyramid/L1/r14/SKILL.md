@@ -1,35 +1,38 @@
 ---
 name: dependency-r10-r14
 description: |
-  Avoid redundant operations on pre-attached resources by reusing expand-group
+  Provisional Skill: **Avoid Redundant Dictionary Loading with Group Expansion**
 ---
 
-### Avoid Redundant Operations on Pre-Attached Resources
-
+### Provisional Skill: **Avoid Redundant Dictionary Loading with Group Expansion**  
 **Purpose**  
-Prevent irreversible errors by reusing the `expand-group` skill to expand single groups without redundant tool applications.
+Prevent redundant dictionary loading by checking for existing `dictionary_attached` output and delegate group expansion to a reusable atomic operation.
 
 **When to Use**  
-- When the worksheet already contains required outputs like `dictionary_attached` or `store_expanded`.  
-- Before applying tools that produce outputs already present in `available_outputs`.  
+When the workflow requires attaching an account dictionary but `dictionary_attached` is already present in `available_outputs`, or when expanding a grouping key (store, period, or account) as part of the deliverable.
 
 **Inputs / Expected Context**  
-- The worksheet must contain preconditions (e.g., `dictionary_attached` for account expansion).  
-- The target output must be one of the expanded group outputs (`store_expanded`, `period_expanded`, or `account_expanded`).  
+- A preloaded `base_worksheet` from `starting_stock`  
+- A specific grouping key (store, period, or account) to expand (optional)  
+- Presence of `dictionary_attached` in `available_outputs` (from starting stock or prior operations)  
 
 **Workflow**  
-1. [reuse skill: expand-group | when: group expansion needed | provides: expanded group output]  
-   - Use `expand-group` to directly expand the required group (store, period, or account).  
-2. Publish the worksheet once the expanded group meets the deliverable criteria.  
+1. **Check for Dictionary Attachment**:  
+   - If `dictionary_attached` is already in `available_outputs`, skip `load_dictionary` to avoid irreversible failure.  
+2. **Expand Group**:  
+   - [reuse skill: expand-group-and-publish | when: group expansion required | provides: expanded group output]  
+     - The shared operation handles expansion of `store`, `period`, or `account` groups.  
+3. **Publish**: Finalize the worksheet with `publish` once the expanded group (if applicable) and dictionary status are validated.  
 
 **Verification**  
-- Confirm the expanded group output (e.g., `store_expanded`) is present in `available_outputs`.  
-- Ensure publication succeeds after the expanded group is available.  
+Confirm `dictionary_attached` exists in `available_outputs` before attempting `load_dictionary`. If group expansion is required, ensure the expanded group output (e.g., `store_expanded`) is valid and publication succeeds without irreversible failures.  
 
 **Constraints / Guardrails**  
-- This operation is irreversible and voids the candidate if applied after the required output is already present.  
-- Requires the group to be the outermost remaining group in the worksheet.  
-- Cannot be used for aggregated outputs (`store_totals`) or mapped rows (`mapped_rows`).  
+- **Dictionary Redundancy**: Cannot reload `load_dictionary` if `dictionary_attached` is already present.  
+- **Group Expansion Dependency**: Must use the `expand-group-and-publish` skill for atomic execution of group expansions.  
+- **Irreversible Publication**: Publication ends the order; no further processing is allowed after this step.  
 
 **Output**  
-- The expanded group output (`store_expanded`, `period_expanded`, or `account_expanded`) directly satisfies the deliverable.
+- Validated `dictionary_attached` status  
+- Expanded group output (if applicable) from `expand-group-and-publish`  
+- Finalized worksheet ready for submission

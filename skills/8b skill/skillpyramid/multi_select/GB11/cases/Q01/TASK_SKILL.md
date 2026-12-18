@@ -3,31 +3,30 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Apply conditional item inclusion logic to pack exactly one unit of required shelf items based on order attributes, ensuring no unneeded items are included.
+Apply conditional item inclusion logic to pack items based on order attributes using reusable conditional rules.
 
 ## Possible Strategies
-1. Evaluate each shelf item against order attributes to determine required items
-2. Pack one unit of each required item using `pack(item)`
-3. Verify box contains exactly required items
-4. Seal the box with remaining calls
+1. Evaluate order attributes (birthday, gift_wrap, etc.) to determine required items
+2. Identify required shelf items based on policy
+3. Pack exactly one unit of each required item
+4. Seal the box with no extra items
 
 ## Retrieved Lessons
-- Use `conditional-item-inclusion` rules for attribute-based item selection
-- Exclude items like `y` (Coaster) that are never required
-- Assume no overlap between attribute conditions unless explicitly stated
-- Reserve one call to finish with `seal()`
+- When `gift_wrap` is false, include 'd' (Tasting sample)
+- Exclude items with no defined attribute linkage
+- Follow fixed policy over intuitive expectations
 
 ## Execution Checklist
-- Check order attributes: `birthday`, `member`, `first_order`, `gift_wrap`, `courier` are all false
-- Confirm no active flags mean no conditional items are required
-- Verify shelf items `a` (Tea), `b` (Cookies), `c` (Birthday card), `d` (Tasting sample), `e` (Decorative ribbon), `f` (Extra cushioning pad), `x` (Brand sticker) are not required
-- Ensure `y` (Coaster) is never packed
-- Call `seal()` when box is empty
+1. Check order attributes: birthday=false, member=false, first_order=false, gift_wrap=false, courier=false
+2. Confirm 'd' (Tasting sample) is required when `gift_wrap` is false
+3. Pack 'd' using `pack('d')`
+4. Verify box contains exactly one unit of 'd'
+5. Call `seal()` to complete the process
 
 ## Cautions
-- Policy depends on order attributes; incorrect attribute values may require different item selections
-- Assume no default items are required when no attributes are active
-- Do not pack items not specified in conditional rules
-- Reserve one call for sealing
+- Assume no active flags unless explicitly stated
+- Verify item requirements against all applicable attributes
+- If additional attributes become active, re-evaluate requirements
+- Do not include items with no defined attribute linkage
 
 Current observations and environment feedback always override this skill.

@@ -1,37 +1,43 @@
 ---
 name: state-prediction-q08-h14
 description: |
-  Skill: Observed Rearrangement Rules for Key Presses in Instance Q08 with Reused Position Detection
+  Skill: Key-Specific Rearrangement Rules Using Position-Based Logic
 ---
 
-### Skill: Observed Rearrangement Rules for Key Presses in Instance Q08 with Reused Position Detection
+## Skill: Key-Specific Rearrangement Rules Using Position-Based Rearrangement
 
-**Supported Rules:**
-1. **K1 (G):**  
-   - [reuse skill: detect-position-case-and-move | when: K1 is pressed | provides: position-case detection and movement]  
-   - Applies the shared position-case logic for G cards.  
+### Supported Rules
+- **K3 (B)**: When both B cards are in the **right half** (positions 4-6), the action swaps the two B cards with the first two cards in the left half (positions 1-3).  
+  - *Example*: Initial state: `["R51","G25","R99","B16","G11","B89"]` → After K3 press: `["R99","R51","G25","B16","G11","B89"]` (B16 and B89 swapped with R51 and R99).  
+  - *Unresolved*: If both B cards are in the left half, the rule is untested.
 
-2. **K2 (R):**  
-   - [reuse skill: detect-position-case-and-move | when: K2 is pressed | provides: position-case detection and movement]  
-   - Applies the shared position-case logic for R cards.  
+- **K2 (R)**: When both R cards are in the **left half** (positions 1-3), the action moves the R cards to the right by one position, swapping with the third card.  
+  - *Example*: Initial state: `["R99","R51","G25","B16","G11","B89"]` → After K2 press: `["B16","R99","R51","G25","G11","B89"]` (R cards shift right, B16 moves to position 1).  
+  - *Unresolved*: If R cards are split or both in the right half, the rule is untested.
 
-3. **K3 (B):**  
-   - [reuse skill: detect-position-case-and-move | when: K3 is pressed | provides: position-case detection and movement]  
-   - Applies the shared position-case logic for B cards.  
+- **K1 (G)**: When both G cards are in the **right half** (positions 4-6), the action moves one G card to the left half.  
+  - *Example*: Initial state: `["B16","R99","R51","G25","G11","B89"]` → After K1 press: `["G11","B16","R99","R51","G25","B89"]` (G11 moves to position 1).  
+  - When G cards are **split** (one in each half), the action moves the left G card to the right half.  
+  - *Example*: Initial state: `["G11","B16","R99","R51","G25","B89"]` → After K1 press: `["R51","B16","R99","G11","G25","B89"]` (G11 moves to position 4).  
+  - *Unresolved*: If both G cards are in the left half, the rule is untested.
 
-**Unresolved Cases:**  
-- **K3 (B) - BOTH_LEFT Case:** No observations were made for this scenario.  
-- **K2 (R) - SPLIT Case:** No observations were made for this scenario.  
-- **K1 (G) - BOTH_LEFT/BOTH_RIGHT Cases:** No observations were made for these scenarios.  
+### Observations
+- **K3** and **K2** actions alter the queue by swapping or shifting cards, but their behavior in untested cases (e.g., both cards in the left half) remains unknown.  
+- **K1** consistently moves G cards between halves based on their initial positions, but its behavior when both G cards are in the left half is unconfirmed.  
+- The terminal reward of 0 indicates the goal state was not achieved within the budget, but this does not invalidate the observed rules.  
+- All steps in the trajectory are valid, and the rules apply to the recorded conditions.  
 
-**Evidence Rules Out:**  
-- The observed effects for K1, K2, and K3 are consistent with their respective cases (split, both-left, both-right). No contradictions in the trajectory.  
+### Unresolved Cases
+- **K3 (B)**: Behavior when both B cards are in the left half.  
+- **K2 (R)**: Behavior when R cards are split or both in the right half.  
+- **K1 (G)**: Behavior when both G cards are in the left half.  
 
-**Terminal Outcome:**  
-The trajectory ended without reaching the goal (reward 0), but the observed rules are valid for the recorded steps.  
+### Applicability
+These rules are applicable to the recorded conditions in the trajectory. Alternative explanations (e.g., different rearrangement logic) are not ruled out but are not supported by the evidence.  
 
-**Applicability:**  
-These rules apply to the specific instance Q08 and the given trajectory. Alternative explanations for untested cases (e.g., K3 in BOTH_LEFT) remain possible but are not ruled out by the evidence.  
-
-**Citation:**  
-Trajectory H14 (steps 1–7) provides the basis for this skill.
+## Workflow
+1. [reuse skill: card-position-based-rearrangement | when: color-position-check | provides: card-position-analysis]
+2. Based on the determined case (BOTH_LEFT/BOTH_RIGHT/SPLIT) and key-specific rules, apply the transformation:
+   - **K3 (B)**: If BOTH_RIGHT, swap B cards with first two of left half.
+   - **K2 (R)**: If BOTH_LEFT, shift R cards right by one position.
+   - **K1 (G)**: If BOTH_RIGHT, move one G card to left half; if SPLIT, move left G card to right half.

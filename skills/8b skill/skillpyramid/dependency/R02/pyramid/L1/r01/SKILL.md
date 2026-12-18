@@ -1,37 +1,33 @@
 ---
 name: dependency-r02-r01
 description: |
-  Provisional Skill: Direct Expansion for Period Handoff using reusable expansion logic
+  Expand period group after initializing dictionary and index operations using a shared foundational skill
 ---
 
-# Provisional Skill: Direct Expansion for Period Handoff
+### Period Expansion with Dictionary Setup
 
-## Purpose
-Leverage the reusable group expansion logic to handle period-specific deliverables when the worksheet contains the base batch.
+**Purpose**  
+Expand the period group directly to produce `period_expanded` when no additional grouping or mapping is required, after initializing foundational dictionary and index operations via a shared skill.
 
-## When to Use
-- The deliverable explicitly requires `period_expanded`
-- The worksheet already contains the base batch (`starting_stock`)
-- No additional preprocessing is required
+**When to Use**  
+When the target is to materialize the period key on records, and no additional grouping (e.g., store or account) is required. This skill assumes the base worksheet contains ungrouped data and requires dictionary setup for expansion.
 
-## Inputs / Expected Context
-- A worksheet containing the supplier's base batch (`starting_stock`)
-- Availability of the `expand-group-to-expanded-output` skill for group expansion
-- Sufficient work units to execute the expansion and publication
+**Inputs / Expected Context**  
+- `starting_stock` must include the supplier's batch and unprocessed data.  
+- No prior `dictionary_attached` or `account_index` outputs.  
 
-## Workflow
-1. **Verify Conditions**: Confirm the worksheet contains `starting_stock` and the deliverable is `period_expanded`
-2. **Execute Expansion**: [reuse skill: expand-group-to-expanded-output | when: period group expansion | provides: period_expanded]
-3. **Publish**: Immediately call `publish` to submit the worksheet as the deliverable
+**Workflow**  
+1. **Initialize Dictionary and Index**: [reuse skill: load-dictionary-and-index-accounts | when: period expansion needed | provides: dictionary and index]  
+2. **Expand Period**: If `period_expanded` is required and the base worksheet is available, apply `expand_period` to open the period group.  
+3. **Publish**: Submit the worksheet for delivery once `period_expanded` is confirmed in `available_outputs`.  
 
-## Verification
-- Confirm `period_expanded` is present in the worksheet after expansion
-- Ensure `publish` is called successfully without voiding the candidate
+**Verification**  
+Confirm `dictionary_attached`, `account_index`, and `period_expanded` are present in `available_outputs` after execution.  
 
-## Constraints / Guardrails
-- **Single Group Expansion**: Only period group expansion is supported by this skill
-- **No Preprocessing**: Assumes base worksheet is preloaded with `starting_stock`
-- **Irreversible Failure**: If expansion fails, the candidate is voided
+**Constraints / Guardrails**  
+- Requires `starting_stock` to contain the supplier's batch.  
+- Fails if `load_dictionary` or `index_accounts` are already applied (redundant operations void the candidate).  
+- Assumes no additional grouping (e.g., `store_expanded`) is required.  
 
-## Output
-The worksheet containing `period_expanded` and the deliverable published as-is
+**Output**  
+Provides `period_expanded` for direct publication, with foundational dictionary and index operations completed via the shared skill.

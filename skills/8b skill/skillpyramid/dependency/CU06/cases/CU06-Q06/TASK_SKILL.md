@@ -1,46 +1,48 @@
-# Export, Preview, and Print Installation Workflow
+# Workstation Export, Preview, and Print Installation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install Export, Preview, and Print components to meet the target workstation configuration, leveraging prerequisite validation and optimal installation sequencing.
+Install Export, Preview, and Print components in sequential dependency order while managing work units and avoiding prerequisite violations.
 
 ## Possible Strategies
-1. Validate dependencies using shared prerequisite validation logic
-2. Install required components in dependency-validated order
-3. Prioritize components with explicit dependency requirements first
+1. Verify starting_stock components (font_ready, glyph_ready, runtime_ready)
+2. Install missing components in sequential order: text → layout → pdf → export → preview → print
+3. Validate all required outputs are ready before submission
 
 ## Retrieved Lessons
-- Use prerequisite-validation-installation for dependency checks
-- Install layout_ready before print_ready (from dependency-cu06-cu06-r14)
-- Install screen_ready before preview_ready (from dependency-cu06-cu06-r11)
-- Maintain work unit efficiency with 11 available units
+- Use sequential-component-installation to ensure prerequisite order
+- Verify dependencies before installation to avoid image voidance
+- Manage work units efficiently (11 available)
 
 ## Execution Checklist
-1. **Initial Inspection**: 
-   - Confirm available_outputs contains font_ready, glyph_ready, runtime_ready
-   - Verify work_units (11) and remaining_calls (13)
+1. **Inspect Initial State**:  
+   Use `inspect` to confirm starting_stock contains `font_ready`, `glyph_ready`, `runtime_ready` and no other installations
 
-2. **Dependency Validation**:
-   - Use `inspect` to confirm no missing prerequisites for export_ready
-   - Validate layout_ready prerequisite for print_ready
-   - Validate screen_ready prerequisite for preview_ready
+2. **Install Text Component**:  
+   If `text_ready` not in `available_outputs`, execute `install_text` (costs 1 work unit)
 
-3. **Component Installation**:
-   - Install layout_ready (if missing) using install_layout
-   - Install screen_ready (if missing) using install_screen
-   - Install export_ready using install_export
-   - Install preview_ready using install_preview
-   - Install print_ready using install_print
+3. **Install Layout Component**:  
+   If `layout_ready` not in `available_outputs`, execute `install_layout` (costs 1 work unit)
 
-4. **Final Verification**:
-   - Confirm all required outputs (export_ready, preview_ready, print_ready) are in available_outputs
-   - Ensure no prerequisites were missing during validation
+4. **Install PDF Component**:  
+   If `pdf_ready` not in `available_outputs`, execute `install_pdf` (costs 1 work unit)
+
+5. **Install Export Component**:  
+   If `export_ready` not in `available_outputs`, execute `install_export` (costs 1 work unit)
+
+6. **Install Preview Component**:  
+   If `preview_ready` not in `available_outputs`, execute `install_preview` (costs 1 work unit)
+
+7. **Install Print Component**:  
+   If `print_ready` not in `available_outputs`, execute `install_print` (costs 1 work unit)
+
+8. **Submit Installation**:  
+   When `export_ready`, `preview_ready`, and `print_ready` are confirmed in `available_outputs`, execute `submit_installation`
 
 ## Cautions
-- Installing components with missing prerequisites will void the image
-- Work units are limited (11 available) - optimize installation order
-- Reordering installations may require re-validation of dependencies
-- Submission only when all three target outputs are confirmed ready
-
+- Installing without verifying prerequisites voids the image
+- Work units are limited (11 available); prioritize critical components first
+- Components must be installed in legal sequence (runtime → glyph → font → text → layout → pdf → export → preview → print)
+- Do not install unnecessary components (e.g., raster, screen) unless required
 Current observations and environment feedback always override this skill.

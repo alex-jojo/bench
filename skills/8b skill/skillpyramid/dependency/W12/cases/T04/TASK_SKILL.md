@@ -1,31 +1,26 @@
-# Direct Shaped Joint Production
+# Produce Shaped Joint Directly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce `output:shape_joint` directly from starting stock without intermediate processing steps when no prerequisites are required.
+Produce the `output:shape_joint` directly using the joint-shaping tool when no prerequisites are observed in the starting stock.
 
 ## Possible Strategies
-1. Verify starting stock has no prior operations
-2. Execute `shape_joint` tool directly to generate output
-3. Confirm output availability via inspection
-4. Submit using `finish_work_order` for local acceptance
+Apply the `shape_joint` tool directly to generate the required output, as no prior processing is needed and the tool is available in the action space.
 
 ## Retrieved Lessons
-- **direct-tool-execution**: Execute tools directly when no hidden prerequisites exist
-- **dependency-w12-r12**: Verify prerequisites via inspection before execution (even if none are required)
-- **dependency-w12-r04**: Shape_joint can be executed directly if activate_joint is present, but starting_stock is empty here
+- **direct-tool-application**: Apply tools directly when inputs are available. 
+- **dependency-w12-r12**: Shaped Joint Production via Treated Core (adapted for cases where `treated_core` is pre-existing or irrelevant). 
 
 ## Execution Checklist
-- Confirm starting_stock shows "No listed processing operation has been performed"
-- Execute `shape_joint` tool (no inputs required)
-- Inspect to verify `output:shape_joint` appears in available_outputs
-- Submit using `finish_work_order` for local target acceptance
+1. **Verify Tool Availability**: Confirm `shape_joint` is listed in the current action space.  
+2. **Execute Tool**: Run the `shape_joint` processing step to produce `output:shape_joint`.  
+3. **Confirm Output**: Use `inspect` to verify `output:shape_joint` appears in `available_outputs`.  
+4. **Submit Result**: Use `finish_work_order` to submit the completed output for acceptance.  
 
 ## Cautions
-- Assumes no hidden prerequisites (explicitly confirmed by starting_stock state)
-- Requires inspection before and after execution to verify state
-- Cannot be used if any prerequisites (like calibration) are implicitly required
-- Starting_stock must be explicitly confirmed as empty before execution
+- Assumes no hidden prerequisites; verify tool availability in the current action space before execution.  
+- If `treated_core` is required (per dependency-w12-r12) but not present, this skill may fail. Ensure `treated_core` is available if prerequisites exist.  
+- Avoid unnecessary steps like `form_core` or `treat_core` unless explicitly required by other rules.  
 
 Current observations and environment feedback always override this skill.

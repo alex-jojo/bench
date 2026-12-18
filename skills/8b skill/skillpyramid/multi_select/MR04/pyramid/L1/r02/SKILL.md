@@ -1,36 +1,38 @@
 ---
-name: multi-select-mr04-r02
+name: device-requirements-training-remote-presentation
 description: |
-  Configure room devices using attribute-based state determination logic
+  Skill: Device Requirements for Training with Remote Attendees and Presentation, referencing main lighting as a shared part
 ---
 
-### Skill: Attribute-Based Device Configuration
+### Skill: Device Requirements for Training with Remote Attendees and Presentation
 
 **Purpose**  
-Delegate device state determination to a standardized attribute-to-device mapping system.
+Configures essential devices for training sessions with remote attendees and presentations, reusing main lighting as a shared baseline.
 
 **When to Use**  
-- When configuring room devices based on booking attributes like `training`, `breakout_groups`, or `remote_attendees`.  
-- When device states depend on attribute evaluations from the booking context.
+For training sessions (`training = true`) with remote attendees (`remote_attendees = true`) and presentations (`presentation = true`), excluding breakout groups (`breakout_groups = false`).
 
 **Inputs / Expected Context**  
-- Booking attributes: `presentation`, `remote_attendees`, `training`, `large_meeting`, `breakout_groups`.  
-- Initial device states from the room observation.
+- `training` (boolean)  
+- `remote_attendees` (boolean)  
+- `presentation` (boolean)  
+- `breakout_groups` (boolean)  
 
 **Workflow**  
-1. **Trigger shared logic**: Use the standardized attribute-to-device mapping system to determine target device states.  
-2. **Execute configuration**: Call `set_device(device, on)` for each device based on the shared logic's output.  
-3. **Confirm completion**: Call `ready()` when all required devices are correctly configured.
+1. [reuse skill: main-lighting-enabling | when: any meeting | provides: main lighting]  
+2. If `presentation` is true, enable device `c` (Projector).  
+3. If `remote_attendees` is true, enable device `d` (Video conferencing terminal).  
+4. Confirm all enabled devices via `ready()`.  
 
 **Verification**  
-- Confirm devices match the final on-list after applying attribute-based rules.  
-- Ensure no device is left in an incorrect state (e.g., `x` must be off for `large_meeting`).
+- Main lighting (a) must be confirmed via the reused skill.  
+- Projector (c) and Video conferencing terminal (d) must be in the on-list if their conditions are met.  
+- No extraneous devices should be enabled.  
 
 **Constraints / Guardrails**  
-- Only use attributes explicitly defined in the booking context.  
-- Avoid modifying devices not covered by the attribute rules.  
+- Cannot omit the reused main lighting skill due to universal requirement.  
+- Only enables devices explicitly tied to conditions (c, d).  
+- Does not handle breakout groups or other unlisted devices.  
 
 **Output**  
-- A list of devices in the correct state based on the booking attributes.
-
-[reuse skill: set-device-states-by-attributes | when: attribute-based device configuration | provides: standardized attribute-to-device mapping]
+The on-list must include device `a` (via reuse), and optionally `c`/`d` based on conditions, with no errors from redundant or missing devices.

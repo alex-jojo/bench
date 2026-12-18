@@ -1,31 +1,29 @@
-# Team Ownership Determination
+# File Ownership Rules
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign the correct team label to a file path based on structured conditions and default fallbacks.
+Classify file ownership based on directory structure and filename patterns using priority rules.
 
 ## Possible Strategies
-1. Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` → assign to @example/payments
-2. If not, check if the path starts with `sdk/tests/` → assign to @example/quality
-3. If not, check if any directory component is `generated`, `v2`, or `models` at any depth → assign to @example/sdk-tooling
-4. If none of the above, assign to @example/core
+1. Check if the path matches condition **a** (payments directory directly after `sdk/src/` or `sdk/tests/`). If yes, assign to `@example/payments`.
+2. Else, check if the path starts with `sdk/tests/` (condition **b**). If yes, assign to `@example/quality`.
+3. Else, check if any directory component is `generated`, `v2`, or `models` (conditions **c**, **d**, or **e**). If yes, assign to `@example/sdk-tooling`.
+4. Else, if the filename ends with `.py` (condition **f**), assign to `@example/core`.
 
 ## Retrieved Lessons
-- Priority conditions (a-e) and default mapping from team-ownership-rules
-- Conditions are evaluated in strict priority order (a > b > c)
-- Default applies only if all conditions are false
-- Filename extensions (e.g., .py) are not part of the conditions
+- Priority-based path evaluation: Payments directories take precedence over tests directories, which take precedence over generated/v2/models directories.
+- Filename suffix rule only applies when no other conditions match.
 
 ## Execution Checklist
-- Split the path into components: ["sdk", "tests", "orders", "v2", "custom", "models", "dispatch.test.ts"]
-- Check condition a: Is the path starting with `sdk/src/payments/` or `sdk/tests/payments/`? No
-- Check condition b: Does the path start with `sdk/tests/`? Yes → Assign to @example/quality
-- Validate team assignment aligns with priority order
+- Check if path starts with `sdk/tests/` (condition **b**). If true, select `@example/quality`.
+- If condition **b** is false, check for `generated`, `v2`, or `models` directories (conditions **c**, **d**, or **e**). If found, select `@example/sdk-tooling`.
+- If no directory conditions match, check if filename ends with `.py` (condition **f**). If true, select `@example/core`.
+- If all conditions fail, default to `@example/core`.
 
 ## Cautions
-- Paths with multiple matching conditions may require deeper analysis of directory hierarchy
-- Conditions are evaluated in strict priority order (a > b > c)
-- Filename extensions (e.g., .py) are not part of the conditions
+- Conditions must be evaluated in strict order. Do not skip or reorder checks.
+- The filename suffix rule only applies when no other conditions match. Do not apply it prematurely.
+- Ensure the path is split correctly into directory components for condition checks.
 
 Current observations and environment feedback always override this skill.

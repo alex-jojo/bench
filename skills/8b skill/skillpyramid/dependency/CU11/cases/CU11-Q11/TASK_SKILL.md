@@ -1,36 +1,31 @@
-# Install Preview and Print Workstation
+# Preview and Print Installation Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install Preview and Print components to meet the target workstation configuration, ensuring both `preview_ready` and `print_ready` are available for use.
+Install Preview and Print components when foundational dependencies (font, glyph, layout, runtime, text) are already present in starting_stock, then submit the installation once both outputs are ready.
 
 ## Possible Strategies
-Install `preview_ready` and `print_ready` directly if prerequisites are met, then submit the completed workstation. Leverage existing `runtime_ready` from starting stock to avoid redundant installations.
+1. Verify foundational components are present in starting_stock
+2. Install Preview component to produce preview_ready
+3. Install Print component to produce print_ready
+4. Submit installation when both required outputs are available
 
 ## Retrieved Lessons
-- **Prerequisite Validation**: Confirm `runtime_ready` is already present (from starting stock) before proceeding.  
-- **Component Independence**: `preview_ready` and `print_ready` can be installed in parallel if no dependencies exist.  
-- **Resource Management**: Track work units and remaining calls to avoid premature exhaustion.  
+- **Foundation Validation**: Confirm runtime, glyph, font, layout, and text components are already present in starting_stock (no need to reinstall)
+- **Direct Installation**: Install Preview and Print components directly since their prerequisites are satisfied
+- **Resource Management**: Track work_units (11 available) and remaining_calls (13) to ensure sufficient resources for installation and submission
 
 ## Execution Checklist
-1. **Inspect Current State**:  
-   - Use `inspect` to verify `preview_ready` and `print_ready` are missing from `available_outputs`.  
-   - Confirm `runtime_ready` is present (already in starting stock).  
-
-2. **Install Missing Components**:  
-   - If `preview_ready` is missing, execute `install_preview`.  
-   - If `print_ready` is missing, execute `install_print`.  
-
-3. **Verify Installation**:  
-   - Re-inspect `available_outputs` to confirm both `preview_ready` and `print_ready` are now present.  
-
-4. **Submit Workstation**:  
-   - Use `submit_installation` once both required outputs are confirmed.  
+- [ ] Inspect available_outputs to confirm starting_stock components (font_ready, glyph_ready, layout_ready, runtime_ready, text_ready)
+- [ ] Install Preview component using `install_preview` to produce `preview_ready`
+- [ ] Install Print component using `install_print` to produce `print_ready`
+- [ ] Submit installation using `submit_installation` when both `preview_ready` and `print_ready` are confirmed in available_outputs
 
 ## Cautions
-- **No Redundant Installs**: Skip `install_runtime` since `runtime_ready` is already in starting stock.  
-- **Prerequisite Checks**: Ensure no missing dependencies for `preview_ready` or `print_ready` (e.g., `layout_ready` or `text_ready` from starting stock).  
-- **Work Unit Limits**: Installing two components costs 2 work units (remaining: 11 → 9). Always leave at least 1 work unit for verification.  
+- Ensure no work_units are exhausted during installation (11 available, 2 units used for installations)
+- Avoid installing duplicate components (already verified in starting_stock)
+- Confirm all prerequisites for Preview and Print are met before installation
+- Submit only when both required outputs are available to prevent invalid submissions
 
 Current observations and environment feedback always override this skill.

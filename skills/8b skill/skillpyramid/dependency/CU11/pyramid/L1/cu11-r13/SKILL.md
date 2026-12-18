@@ -1,37 +1,40 @@
 ---
 name: dependency-cu11-cu11-r13
 description: |
-  Installs print_ready after ensuring runtime_ready is available via install-runtime, then submits.
+  Sequential Component Installation for Print Readiness with Shared Foundation
 ---
 
-### Provisional Skill:  
-**Installs `print_ready` after delegating `runtime_ready` installation to `install-runtime`, then submits.**  
+## Purpose
+Installs the critical runtime → glyph → font sequence using a shared foundation skill, then proceeds with text, raster, and print to achieve `print_ready`.
 
-#### Supported Rules:  
-1. **Prerequisite Enforcement**: Delegates `runtime_ready` installation to `install-runtime` before proceeding to `print_ready`.  
-2. **Direct Installation Sufficiency**: `print_ready` alone enables submission, as confirmed by `publication_accepted`.  
-3. **Independent Reordering**: Non-essential components (e.g., `font`, `glyph`) are optional but must not interfere with required workflows.  
+## When to Use
+- When requiring foundational components for print readiness
+- When starting with empty starting_stock or needing to reset component state
 
-### When to Use  
-When `print_ready` is the target output and `runtime_ready` must be installed via `install-runtime` as a prerequisite.  
+## Inputs / Expected Context
+- Available work units (minimum 6 units required)
+- No pre-installed components in starting_stock
+- Legal installation order constraints must be respected
 
-### Inputs / Expected Context  
-- `runtime_ready` must be available or installable via `install-runtime`.  
+## Workflow
+1. [reuse skill: install-runtime-glyph-font-sequence | when: runtime required | provides: runtime foundation]
+2. install_text
+3. install_raster
+4. install_print
 
-### Workflow  
-1. [reuse skill: install-runtime | when: install runtime | provides: runtime_ready]  
-2. Use `install_print` to install the locked Print component.  
-3. Confirm `print_ready` appears in `available_outputs`.  
-4. Submit the work image for final validation.  
+## Verification
+- Confirm runtime_ready, glyph_ready, font_ready, text_ready, raster_ready, and print_ready in available_outputs
+- Ensure no image voiding through sequential installation
+- Validate work unit consumption (6 units used: 3 for shared sequence, 1 for each remaining component)
 
-### Verification  
-- Check `runtime_ready` and `print_ready` are in `available_outputs` before submission.  
-- Confirm `publication_accepted` indicates successful submission.  
+## Constraints / Guardrails
+- Must use the shared sequence for runtime → glyph → font
+- Remaining components (text, raster, print) must follow in exact order
+- Missing any component voids the image
+- Each installation consumes 1 work unit
+- Requires 6 work units minimum
+- Cannot install components out of sequence
+- Cannot skip components in the shared sequence
 
-### Constraints / Guardrails  
-- **Single-Use**: Installing `runtime_ready` or `print_ready` when already present voids the image.  
-- **Prerequisite Order**: `runtime_ready` must be installed before `print_ready` to avoid irreversible failures.  
-- **No Overlap**: This skill strictly handles `print_ready` and its dependencies; unrelated components (e.g., `font`, `layout`) are optional.  
-
-### Output  
-`print_ready` is produced, enabling submission via `submit_installation`.
+## Output
+Available_outputs containing runtime_ready, glyph_ready, font_ready, text_ready, raster_ready, and print_ready

@@ -1,51 +1,60 @@
 ---
 name: dependency-w12-r07
 description: |
-  Product-Orion Acceptance Workflow with Direct Tool Execution via Shared Atomic Skill
+  Sequential Processing for Product Acceptance with Direct Tool Reuse
 ---
 
-### Provisional Skill: Product-Orion Acceptance Workflow  
+### Sequential Processing for Product Acceptance with Direct Tool Reuse  
 **Supported Rules:**  
-1. **Core Formation and Treatment:** `form_core` and `treat_core` must precede `assemble_unit` to ensure the core is both shaped and treated.  
-2. **Joint Activation and Calibration:** `activate_joint` and `calibrate_bench` are prerequisites for `assemble_unit` (already provided in starting stock).  
-3. **Tuning as a Required Step:** `tune_unit` must be executed before final assembly to ensure functional alignment.  
-4. **Submission Condition:** `finish_work_order` is valid only after all required outputs (`assemble_unit`, `form_core`, `treat_core`, `tune_unit`) are available.  
+- **Core Formation and Treatment:** `form_core` and `treat_core` must precede `assemble_unit` to produce a valid core assembly.  
+- **Joint and Fixture Prerequisites:** `shape_joint` and `calibrate_bench` (already in starting stock) are foundational for subsequent steps.  
+- **Final Submission:** `finish_work_order` requires all outputs from `tune_unit`, `form_core`, `treat_core`, and `assemble_unit` to meet the "product-orion" acceptance rule.  
 
 **Applicability:**  
-This workflow applies to product-orion orders where the starting stock includes `activate_joint` and `calibrate_bench`, and the target requires assembly of a treated core and tuned unit.  
+This sequence is valid for product acceptance when starting stock includes `shape_joint`, `activate_joint`, and `calibrate_bench`. The steps ensure all required outputs are generated before submission.  
 
 **Unresolved Cases:**  
-- If `form_core` or `treat_core` is omitted, the workflow fails (observed in this trajectory as a critical step).  
-- If `tune_unit` is skipped, the assembly may not meet quality standards (untested possibility; evidence rules out its omission here).  
-- Alternative paths (e.g., using `package_unit` before assembly) are not validated but could exist under different acceptance rules.  
+- **Alternative Orderings:** Could `tune_unit` or `treat_core` be reordered without compromising success? The evidence does not test this.  
+- **Missing Prerequisites:** If `form_core` or `treat_core` were omitted, the acceptance rule would fail (untested).  
+- **Resource Constraints:** The trajectory assumes sufficient work units (24 → 20 spent); failures due to resource exhaustion are not observed here.  
 
 **Observations:**  
-- The sequence `tune_unit → [reuse skill: direct-tool-execution | when: treat_core | provides: output:treat_core] → [reuse skill: direct-tool-execution | when: form_core | provides: output:form_core] → assemble_unit → finish_work_order` was successful.  
-- Starting stock provided `activate_joint` and `calibrate_bench`, reducing required steps.  
-- All outputs were verified via `inspect` before submission.  
+- The trajectory confirms that completing `tune_unit`, `treat_core`, `form_core`, and `assemble_unit` in sequence, followed by `finish_work_order`, achieves success.  
+- No irreversible failures occurred, and the submission tool was correctly applied.  
 
 **Caveats:**  
-This trajectory does not establish a universal rule; success depends on the target’s acceptance criteria and starting stock.
+This skill is provisional and applies only to the observed conditions. Other configurations (e.g., missing starting stock, different acceptance rules) may require adjustments.
+
+## Purpose
+Execute sequential tool applications with direct tool reuse to achieve product acceptance, ensuring all required outputs are generated before submission.
+
+## When to Use
+- Target deliverable requires a product-orion acceptance rule
+- Starting stock includes `shape_joint`, `activate_joint`, and `calibrate_bench`
+- All required tool outputs must be generated in sequence
+
+## Inputs / Expected Context
+- Starting stock: `shape_joint`, `activate_joint`, `calibrate_bench`
+- Available work units (minimum 24)
+- No prior processing operations listed in starting_stock
 
 ## Workflow
-1. **Execute** `tune_unit` to ensure functional alignment.  
-2. **[reuse skill: direct-tool-execution | when: treat_core | provides: output:treat_core]**  
-3. **[reuse skill: direct-tool-execution | when: form_core | provides: output:form_core]**  
-4. **Execute** `assemble_unit` to combine treated core with other components.  
-5. **Submit** using `finish_work_order` for local targets or `deliver` for product/delivery orders.  
+1. [reuse skill: direct-tool-application | when: form_core | provides: form_core output]
+2. [reuse skill: direct-tool-application | when: treat_core | provides: treat_core output]
+3. [reuse skill: direct-tool-application | when: assemble_unit | provides: assemble_unit output]
+4. [reuse skill: direct-tool-application | when: tune_unit | provides: tune_unit output]
+5. Execute `finish_work_order` to submit all required outputs
 
-## Inputs / Expected Context  
-- Starting stock must include `activate_joint` and `calibrate_bench`.  
-- `tune_unit` must be available for execution.  
+## Verification
+- Confirm `form_core`, `treat_core`, `assemble_unit`, and `tune_unit` outputs are present in available_outputs
+- Validate submission success via inspection or delivery acceptance
+- Ensure no unnecessary processing steps were executed
 
-## Verification  
-- Confirm `treat_core` and `form_core` outputs via `inspect` after direct execution.  
-- Ensure `assemble_unit` is completed and validated.  
+## Constraints / Guardrails
+- Only applicable when no prerequisites are observed in starting_stock
+- Cannot handle workflows requiring intermediate steps (e.g., calibration, core-forming)
+- Does not account for hidden dependencies not detected in starting_stock
 
-## Constraints / Guardrails  
-- Requires `tune_unit` to be executed prior to core treatment.  
-- Cannot omit `form_core` or `treat_core` without workflow failure.  
-- Starting stock must satisfy all tool-specific input requirements for direct execution.  
-
-## Output  
-- Final assembled unit ready for submission via `finish_work_order` or `deliver`.
+## Output
+- Required tool outputs: `form_core`, `treat_core`, `assemble_unit`, `tune_unit`
+- Submission confirmation via `finish_work_order`

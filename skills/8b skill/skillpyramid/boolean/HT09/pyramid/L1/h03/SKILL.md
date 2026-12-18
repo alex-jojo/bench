@@ -1,41 +1,33 @@
 ---
-name: ht-ht09-h03
+name: HT-ht09-h03
 description: |
-  Hotel selection for instance H03 using shared condition evaluation logic
+  Evaluates trip conditions to select a hotel using shared condition-checking logic.
 ---
 
-# Hotel Selection for Instance H03
+# Hotel Selection Based on Trip Conditions
 
 ## Purpose
-Selects the appropriate hotel based on condition evaluation order and default logic for instance H03, leveraging shared condition-checking capabilities.
+Selects a hotel by evaluating trip conditions using a shared condition-checking mechanism.
 
 ## When to Use
-- Hotel selection requires condition-based prioritization for instance H03
-- Multiple conditions (a, b, c) exist with defined evaluation order
-- Default logic must be applied when all conditions fail
+When determining a hotel for a business trip with conditions a, b, c, and a default option.
 
 ## Inputs / Expected Context
-- Condition a status (meeting before 09:00 post-check-in)
-- Condition b status (train intercity leg)
-- Condition c status (three consecutive nights)
-- Default hotel option
-- Instance-specific condition-to-hotel mappings
+- Conditions a, b, c (boolean flags)
+- Hotel options: ["Songting Hotel", "Yunbo Hotel", "Hechuan Hotel", "Qinglan Hotel"]
+- Default hotel selection logic
 
 ## Workflow
-[reuse skill: condition-evaluation-order | when: conditions a, b, c are evaluated | provides: hotel selection]
-1. Validate instance-specific condition-to-hotel mappings
-2. Pass conditions and default hotel to shared evaluation logic
-3. Return hotel selection result from the shared evaluation process
+1. [reuse skill: condition-to-hotel-selector | when: conditions a, b, c | provides: hotel selection based on first true condition]
+2. Use the output from the selector to finalize the hotel choice.
 
 ## Verification
-- Confirm instance-specific mappings are validated before evaluation
-- Validate that shared evaluation logic handles condition sequence (a → b → c)
-- Ensure default logic applies when all conditions fail
+Confirm the selected hotel matches the first true condition's mapping or the default logic.
 
 ## Constraints / Guardrails
-- Must be used with properly validated instance-specific mappings
-- Evaluation order is strictly enforced by the shared skill
-- Default logic must be explicitly defined for this instance
+- Must use the shared condition-to-hotel-selector for condition evaluation.
+- Hotel options must align with the provided list.
+- Default logic is only used when all conditions are false.
 
 ## Output
-- Selected hotel based on first true condition or default logic for instance H03
+The hotel selected based on the first true condition or default logic.

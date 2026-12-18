@@ -3,26 +3,27 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K2 (Green) with a BOTH_RIGHT position case, applying color-specific rearrangement rules.
+Predict the queue state after pressing K2 with color G in BOTH_RIGHT position case using defined rearrangement rules.
 
 ## Possible Strategies
-1. Verify the current positions of Green cards (G27 at 4, G99 at 6) confirm BOTH_RIGHT.
-2. Apply the rule for K2 (Green) in BOTH_RIGHT: move the left Green card (position 4) to position 5.
-3. Predict the resulting queue configuration.
+1. Confirm K2's color (G) from inspection_colors
+2. Verify position case (BOTH_RIGHT) by checking G card positions
+3. Apply K2's rearrangement rule for BOTH_RIGHT case
+4. Generate next_state queue based on the rule
 
 ## Retrieved Lessons
-- **color-position-rearrangement-schema**: BOTH_RIGHT requires moving both cards to the left half, but specific rules for Green in BOTH_RIGHT involve moving the left card to position 5.
-- **state-prediction-q12-h01**: K2 (Green) in BOTH_RIGHT moves the left Green card to position 5.
-- **state-prediction-q12-h03**: K2 (Green) in BOTH_RIGHT involves moving the left card to position 5.
+- For K2 (Green) in BOTH_RIGHT case: "No change" per rearrangement-rules-keys-k1-k2-k3
+- The same key and case always use the same rearrangement rule
+- Actions that leave the queue unchanged still cost one action
 
 ## Execution Checklist
-1. **Verify Position Case**: Confirm G27 (position 4) and G99 (position 6) are in positions 4–6 (BOTH_RIGHT).
-2. **Apply Rule**: Move G27 (left Green card) from position 4 to position 5.
-3. **Predict Result**: The queue becomes [R43, B66, R13, B3, G27, G99].
+- Verify G cards are in positions 4-6 (current queue: G27 at 4, G99 at 6)
+- Apply K2's BOTH_RIGHT rule: No change to queue
+- Output the original queue as next_state
 
 ## Cautions
-- Ensure the rule applies only to observed cases (BOTH_RIGHT for Green).
-- No action is taken for G99 (position 6) as it remains in the right half.
-- The action consumes one budget unit regardless of queue change.
+- Assumes rule consistency for same key/case
+- No action_space available for execution
+- Verify position case matches before applying rules
 
 Current observations and environment feedback always override this skill.

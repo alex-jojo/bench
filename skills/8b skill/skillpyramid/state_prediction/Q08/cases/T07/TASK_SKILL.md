@@ -1,33 +1,27 @@
-# Predict Queue After K2 Press
+# Predict K2 Split Rearrangement
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K2 (Red) with a split position case, applying the specific movement rule for R cards in SPLIT configuration.
+Predict the queue state after pressing K2 when the color R is split between the first and second halves of the queue.
 
 ## Possible Strategies
-1. Confirm the current positions of R cards in the queue.
-2. Apply the SPLIT-case movement rule for K2/R, which involves moving the rightmost R card to the left half.
-3. Compute the resulting queue configuration after the movement.
+1. Identify the positions of both R cards in the current queue.
+2. Confirm the position case is SPLIT (one R in first half, one in second half).
+3. Apply the predefined rearrangement rule for K2's SPLIT case.
 
 ## Retrieved Lessons
-- **detect-position-case-and-move**: Use position-case detection to identify SPLIT configuration for R cards.
-- **state-prediction-q08-h17**: Apply movement rules for K2/R in SPLIT case by moving the rightmost card to the left half.
-- **state-prediction-q08-h15**: Use observed patterns where SPLIT case involves reordering across halves.
+- **card-position-based-rearrangement**: For SPLIT case, move the left card to position 1 and the right card to position 6.
+- **state-prediction-q08-h01**: For K2 (R) SPLIT, move left R to position 1 and right R to position 6.
+- **state-prediction-q08-h06**: For K2 (R) SPLIT, shift both cards right with wrapping (e.g., (1,4) → (2,5), etc.).
 
 ## Execution Checklist
-1. **Identify R Cards**: Locate both R cards in the current queue: R62 (position 2) and R65 (position 4).
-2. **Confirm SPLIT Case**: Verify one R card is in the left half (position 2) and the other in the right half (position 4).
-3. **Apply Movement Rule**: Move the rightmost R card (R65 at position 4) to the left half. Based on observed patterns, this involves swapping R65 with the first card in the left half (G5 at position 1).
-4. **Update Queue**: After swapping, the new queue becomes:
-   - Position 1: R65
-   - Position 2: R62
-   - Position 3: G85
-   - Position 4: G5
-   - Position 5: B31
-   - Position 6: B93
+- **Identify R positions**: Current queue is [G5, R62, G85, R65, B31, B93]. R cards are at positions 2 (R62) and 4 (R65).
+- **Determine case**: SPLIT (one in first half, one in second half).
+- **Apply transformation**: Move left R (position 2) to position 1, right R (position 4) to position 6.
+- **Generate new queue**: [R62, G85, G5, B31, B93, R65].
 
 ## Cautions
-- Movement rules are environment-specific; ensure alignment with observed patterns.
-- SPLIT case may involve swapping rather than direct repositioning.
-- Verify the final queue matches the expected rearrangement logic for K2/R.
+- Assumes the rule for K2's SPLIT case is to move left R to position 1 and right R to position 6.
+- Requires accurate identification of R card positions.
+- No further validation steps are included due to sparse action space.

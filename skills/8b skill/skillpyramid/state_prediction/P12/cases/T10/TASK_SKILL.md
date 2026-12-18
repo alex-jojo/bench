@@ -1,27 +1,27 @@
-# Glyph Transition Rule Application for g3 (0 State)  
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+# Unified Glyph Transition Rules for g1, g2, g3  
 
 ## Purpose  
-Apply g3 glyph transition rules to predict the board state after clicking a cell with value 0, using simultaneous updates and boundary clipping.  
+Define cell state transitions for glyphs g1, g2, g3 based on clicked cell value (0/1) and neighbor relationships. Applies to 3x3 boards with boundary clipping.  
 
 ## Possible Strategies  
-1. Confirm the clicked cell (H) has glyph g3 and pre-click value 0.  
-2. Apply g3 rule for 0 state: toggle only the clicked cell.  
-3. Preserve all other cells from the original board state.  
+1. **Map the board state** to cell values (A=0, B=1, C=0, D=0, E=1, F=0, G=0, H=0, I=1)  
+2. **Identify the clicked cell** (H) with glyph g3 and original value 0  
+3. **Apply g3 rules**: Always flip the clicked cell (H) regardless of its value  
+4. **Verify neighbor interactions**: g3 has no neighbor effects per rules  
+5. **Compute simultaneous updates**: Only H changes from 0→1  
 
 ## Retrieved Lessons  
-- **state-prediction-p12-glyph-rules**: g3 0-state toggles only the clicked cell; no neighbor interactions. Boundary clipping ensures no invalid cell references.  
+- **board-transition-rules-g1g2g3** confirms g3 always flips itself with no neighbor interactions  
+- Use original board state (010010001) for all calculations  
+- Boundary cells (like H) have no out-of-bounds neighbors to affect  
 
 ## Execution Checklist  
-- **Verify clicked cell**: Confirm H is g3 with pre-click value 0 (original board: 010010001).  
-- **Apply rule**: Toggle H (0 → 1) using original board values.  
-- **Preserve others**: Keep A=0, B=1, C=0, D=0, E=1, F=0, G=0, I=1 unchanged.  
-- **Output result**: New board state is 010010011.  
+- Confirm clicked cell H has glyph g3 and value 0  
+- Flip H's value from 0 to 1  
+- Leave all other cells unchanged (A=0, B=1, C=0, D=0, E=1, F=0, G=0, I=1)  
+- Verify new state is 010010011  
 
 ## Cautions  
-- No neighbor toggles occur for g3 0-state.  
-- Ensure all changes use the original board state (not updated values).  
-- Boundary clipping is automatic—no invalid cell references.  
-
-Current observations and environment feedback always override this skill.
+- Ensure no neighbor interactions are applied to g3  
+- Double-check that all updates use the original board state  
+- Avoid chaining updates - all changes are simultaneous

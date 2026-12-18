@@ -1,37 +1,40 @@
-# Email Priority Evaluator
+# Email Priority Assessment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine email priority (P0-P3) by evaluating six conditions in a predefined order based on the organization's policy.
+Classify email priority (P0-P3) based on service failure, deadlines, executive senders, urgent requests, and business impact according to organizational policy.
 
 ## Possible Strategies
-1. **Check for Service Failure or No Workaround**: If the email reports a service failure (a) or states no workaround is available (c), assign **P0** immediately.
-2. **Evaluate Deadline or Executive Request**: If no P0 conditions are met, check for a stated deadline (d) or executive sender (e) to assign **P1**.
-3. **Check for Urgent Request**: If no higher priority conditions apply, verify if the sender explicitly requests urgent action (f) to assign **P2**.
-4. **Default to P3**: If none of the above conditions are met, assign **P3** as the default priority.
+1. Check for service failure (a) or deadline (d) first
+2. Evaluate business impact (b) or executive sender (e)
+3. Assess no workaround (c) or urgent request (f)
+4. Default to P3 if none apply
 
 ## Retrieved Lessons
-- **Priority-Assignment-Conditions**: Conditions are evaluated in strict order (a/b/c > d/e > f). Service failure (a) and no workaround (c) always trigger P0.
-- **Priority-P0-Triggers**: Confirms that service failure (a) and no workaround (c) are sufficient for P0, overriding deadlines (d) and urgent requests (f).
-- **MX-Mx09-H16**: Highlights that customer impact (b) without a workaround (c) would require special handling, but this case has service failure (a) and no workaround (c), which are stronger triggers.
-- **MX-Mx09-H03**: Reinforces that urgent requests (f) only elevate priority if no P0 conditions are met, which is not the case here.
+- **Executive or Service Failure (P0)**: Prioritize P0 if sender is executive (e) or service failure (a) is reported.
+- **Deadline/Workaround Priority**: Assign P1 for deadlines (d) or urgent requests (f) when higher conditions aren't met.
+- **Business Impact**: Assign P2 if customer business is affected (b) with no workaround (c).
 
 ## Execution Checklist
-- **Check Condition 1**: Does the email report a service failure (a) or state no workaround (c)?  
-  - If **yes**, assign **P0**.  
-  - If **no**, proceed to Condition 2.  
-- **Check Condition 2**: Is there a stated deadline (d) or executive sender (e)?  
-  - If **yes**, assign **P1**.  
-  - If **no**, proceed to Condition 3.  
-- **Check Condition 3**: Does the sender explicitly request urgent action (f)?  
-  - If **yes**, assign **P2**.  
-  - If **no**, assign **P3** as default.  
+1. **Check Service Failure or Deadline (a OR d)**:
+   - Does the email report a service failure? (a)
+   - Is there a stated deadline? (d)
+   - ✅ **If either is true**: Assign **P0** (service failure) or **P1** (deadline)
+2. **Evaluate Executive Sender or Business Impact (e OR b)**:
+   - Is the sender an executive? (e)
+   - Is the customer's business affected? (b)
+   - ✅ **If either is true**: Assign **P0** (executive) or **P2** (business impact)
+3. **Assess No Workaround or Urgent Request (c OR f)**:
+   - Is there no workaround available? (c)
+   - Is there an explicit urgent request? (f)
+   - ✅ **If either is true**: Assign **P1** (urgent request) or **P2** (no workaround)
+4. **Default**: If all conditions fail, assign **P3**
 
 ## Cautions
-- **Absolute Priority**: Service failure (a) or no workaround (c) always override deadlines (d) and urgent requests (f).  
-- **Deadline Format**: Ensure the deadline is explicitly stated (e.g., "must be completed by [date/time]").  
-- **Urgent Request Clarity**: Verify the sender explicitly asks for "urgent" or "immediate" action; vague requests (e.g., "please act quickly") do not trigger P2.  
-- **Executive Override**: Executives (e) can only elevate priority if no P0 conditions are met.  
+- **Order Matters**: Always evaluate conditions in sequence (a/d → e/b → c/f)
+- **No Overriding**: Urgent requests (f) do not override service failures (a)
+- **Deadline Specificity**: Deadlines (d) only trigger P1 if no higher conditions apply
+- **Workaround Dependency**: No workaround (c) only triggers P2 if no higher conditions apply
 
 Current observations and environment feedback always override this skill.

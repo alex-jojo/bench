@@ -3,29 +3,40 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce `output:calibrate_bench` by directly executing the `calibrate_bench` tool when the `activated_joint` is available in starting stock and no additional prerequisites are required.
+Generate the calibrated fixture output (`output:calibrate_bench`) directly using the pre-existing activated joint from starting stock, then submit the completed output.
 
 ## Possible Strategies
-1. Confirm `activated_joint` is present in starting stock
-2. Execute `calibrate_bench` tool to generate `output:calibrate_bench`
-3. Verify output availability via inspection
-4. Submit using `finish_work_order` when requirements are met
+1. Confirm the activated joint is available via inspection
+2. Execute the calibrate_bench processing tool to produce the target output
+3. Verify the output is available through inspection
+4. Submit the completed workpiece using the designated submission tool
 
 ## Retrieved Lessons
-- **dependency-w01-r06**: Direct single-output processing applies to `calibrate_bench` when no prerequisites are listed in acceptance rules
-- **direct-single-output-processing**: Execute dedicated tool (`calibrate_bench`) for standalone calibration tasks
-- **dependency-w01-r11**: Requires `activated_joint` from starting stock (already present) and `calibrated_fixture` output (produced by this skill)
+- **Direct Calibration Path**: When `output:calibrate_bench` is the target and `output:activate_joint` is present in starting stock, calibrating the bench directly produces the required output without intermediate steps (dependency-w01-r06).
+- **Submission via `finish_work_order`**: The task requires using `finish_work_order` for submission when the target output is achieved (dependency-w01-r06).
+- **Inspection as Validation**: Initial inspection confirms no pre-existing outputs except the activated joint, while post-processing inspection verifies the calibrated fixture output is available (dependency-w01-r06).
 
 ## Execution Checklist
-- Confirm `activated_joint` is available in starting stock (already present)
-- Execute `calibrate_bench` tool to produce `output:calibrate_bench`
-- Use `inspect` to verify `output:calibrate_bench` appears in `available_outputs`
-- Submit using `finish_work_order` when output is confirmed
+1. **Confirm Activated Joint Availability**  
+   - Use `inspect` to verify `output:activate_joint` is present from starting stock  
+   - *No action required if starting stock explicitly states it is present*
+
+2. **Calibrate the Bench**  
+   - Execute `calibrate_bench` to produce `output:calibrate_bench`  
+   - *Requires 1 work unit*
+
+3. **Verify Calibration Output**  
+   - Use `inspect` to confirm `output:calibrate_bench` is now available  
+   - *Must complete before submission*
+
+4. **Submit Final Output**  
+   - Use `finish_work_order` to submit the calibrated fixture output  
+   - *No work units required for submission*
 
 ## Cautions
-- Ensure no additional prerequisites are required for `calibrate_bench` (tool description does not specify input dependencies)
-- Verify `output:calibrate_bench` appears in `available_outputs` before submission
-- No other processing steps are needed since starting stock contains required input
-- Limited to single-output processing without sequential dependencies
+- **No Intermediate Steps Needed**: The workflow assumes no additional processing is required since the activated joint is already present  
+- **Single-Use Constraint**: Repeating `calibrate_bench` or any completed operation will scrap the workpiece  
+- **Resource Management**: This sequence uses 2 work units (1 for calibration) and 3 calls (2 inspections + 1 calibration + 1 submission)  
+- **Submission Requirement**: Failure to use `finish_work_order` will leave the workpiece unsubmitted, violating the task's acceptance rule  
 
 Current observations and environment feedback always override this skill.

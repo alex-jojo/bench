@@ -1,56 +1,34 @@
 
 
 ```markdown
-## Decision Procedure for Hotel Selection
+## Merged Skill for Hotel Selection
 
-**Priority Order of Evaluation**:  
-1. **Condition a** (meeting starts strictly before 09:00 on the day after check-in)  
-2. **Condition d** (arrival after 22:00 on the check-in date)  
-3. **Condition e** (first visit to the destination city)  
-4. **Default** (if all three conditions are false)  
+**Priority Order**: Evaluate conditions in the sequence **a → b → c**. If all are false, use the default (Qinglan Hotel, based on H12, H14, and H02).
 
----
+### Condition Mapping
+1. **Condition a (meeting before 09:00)**:  
+   - **If true**: Select **Qinglan Hotel** (confirmed by H05, H19; H01, H07, H08 rule out Hechuan).  
+   - **If false**: Proceed to **condition b**.
 
-### **Condition a (Meeting Before 09:00)**  
-- **Mapped to**: **Songting Hotel** (confirmed by H06 and H10, where `a = true` and feedback ruled out Hechuan).  
-- **Conflict Note**: H05 and H19 suggest `a → Qinglan`, but these cases may involve other conditions overriding `a`.  
+2. **Condition b (train arrival)**:  
+   - **If true**: Select **Yunbo Hotel** (confirmed by H03, H11, H16; H13, H18 suggest Qinglan, but these are exceptions where other conditions override).  
+   - **If false**: Proceed to **condition c**.
 
----
+3. **Condition c (three consecutive nights)**:  
+   - **If true**: Select **Hechuan Hotel** (confirmed by H20).  
+   - **If false**: Proceed to default.
 
-### **Condition d (Arrival After 22:00)**  
-- **Mapped to**: **Qinglan Hotel** (confirmed by H14, H19, and H18).  
-- **Conflict Note**: H12 (f = true → Qinglan) and H14 (e = true → Qinglan) support this mapping.  
+### Default Rule  
+- **If a, b, c are all false**: Select **Qinglan Hotel** (H12, H14, H02). This aligns with scenarios where group size (f) or first visit (e) influence the default, but no explicit mapping exists for these factors.
 
----
+### Unresolved Conflicts  
+- **Condition a**: Conflicting mappings (Qinglan vs. Songting). H05 and H19 prioritize Qinglan, while H06 and H10 suggest Songting. Further data is needed to resolve this.  
+- **Condition b**: Conflicting mappings (Yunbo vs. Qinglan). H03, H11, H16 support Yunbo, while H13, H18 suggest Qinglan. Priority is given to Yunbo due to more consistent feedback.  
+- **Condition d/e/f**: No explicit mappings in the three primary conditions. Default assumes Qinglan unless overridden by other factors.
 
-### **Condition e (First Visit)**  
-- **Mapped to**: **Qinglan Hotel** (confirmed by H14).  
-- **Conflict Note**: H12 (f = true → Qinglan) and H19 (a = true → Qinglan) may overlap with this mapping.  
-
----
-
-### **Default (All a, d, e False)**  
-- **Mapped to**: **Qinglan Hotel** (default for H02 is not Hechuan; H12 and H14 suggest Qinglan as a fallback).  
-- **Unresolved**: No explicit default mapping in sources, but Qinglan is the most consistent fallback.  
-
----
-
-### **Unresolved Conflicts**  
-1. **Condition b (Train Arrival)**:  
-   - Sources conflict between **Yunbo** (H03, H11, H16) and **Qinglan** (H09, H13, H18).  
-   - **Action**: Prioritize train arrival as a separate condition if it appears in the three ordered conditions.  
-
-2. **Condition c (Three Consecutive Nights)**:  
-   - Consistently maps to **Hechuan Hotel** (H15, H20).  
-
-3. **Condition f (Multiple Travelers)**:  
-   - Maps to **Qinglan Hotel** (H12), but not part of the three ordered conditions.  
-
----
-
-### **Instance-Specific Guidance**  
-- **Prioritize `a` over `d` and `e`** when evaluating.  
-- **Avoid Hechuan Hotel** in cases where `a` is true (H01, H08).  
-- **Qinglan Hotel** is the safest default if `a`, `d`, and `e` are false.  
-- **Check for condition c (Hechuan)** if the stay spans three nights.  
+### Instance-Specific Guidance  
+- **Always prioritize a > b > c**.  
+- **Avoid Hechuan Hotel** when **a** is true (H01, H07, H08).  
+- **Use Qinglan Hotel** as the default unless **c** is true (Hechuan) or **f** is true (Qinglan, H12).  
+- **Yunbo Hotel** is the safest choice for **b**-true cases, but verify against **a** or **c** if they are also true.
 ```

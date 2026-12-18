@@ -1,42 +1,53 @@
 ---
 name: multi-select-pr08-r12
 description: |
-  Supplier Application Check Applicability Rules with Reuse
+  Applicability rules for supplier checks with mandatory identity and ownership verification
 ---
 
-# Supplier Application Check Applicability Rules
+# Applicability Rules for Supplier Application Checks
 
 ## Purpose
-Determine which checks (A, E) apply based on supplier attributes and reuse the settlement-channel-check-applicability skill for C/D checks.
+Determines required checks for supplier applications by delegating mandatory entity identity (A) and account ownership (B) verification to a shared atomic skill, then applying attribute-based check rules.
 
 ## When to Use
-Use this skill when evaluating applications with defined `data_access`, `supplier_tier`, and `settlement_channel` attributes.
+- When evaluating check applicability for supplier applications
+- When settlement_channel, data_access, or other attributes influence check requirements
+- After verifying mandatory checks A and B through the shared skill
 
 ## Inputs / Expected Context
-- data_access: string ("none", "anonymous", or "personal")
-- supplier_tier: string ("standard" or "premium")
-- settlement_channel: string ("direct" or "platform")
+- Application ID
+- Settlement_channel, data_access, onsite_service, supplier_tier attributes
+- Applicant's name, credential name, entity ID, and account owner's entity ID (for mandatory checks)
 
 ## Workflow
-1. **Check E (Data processing terms)**  
-   - If `data_access = "anonymous"` **and** `supplier_tier = "premium"`, inspect Check E.  
-   - [reuse skill: settlement-channel-check-applicability | when: settlement_channel is defined | provides: check C or D applicability]  
-     - If the reused skill returns check_id "C", inspect **Check C**.  
-     - If the reused skill returns check_id "D", inspect **Check D**.  
+1. [reuse skill: always-required-checks-a-b | when: verifying entity identity and account ownership | provides: mandatory checks A and B]
+2. **Check C (Direct settlement documents)**  
+   - Use `inspect(application_id, "C")` if `settlement_channel` is "direct".  
+   - Record finding and evidence ID from successful inspection.  
 
-2. **Check A (Entity identity)**  
-   - If `supplier_tier = "premium"`, inspect Check A.  
+3. **Check E (Data processing terms)**  
+   - Use `inspect(application_id, "E")` if `data_access` is "anonymous".  
+   - Record finding and evidence ID from successful inspection.  
 
-3. **Submit findings** with evidence IDs from inspections.  
+4. **Conditional Checks**:  
+   - Inspect D (Platform payment authorization) if `settlement_region` is "overseas"  
+   - Inspect F (Onsite staff credentials) if `onsite_service` is "true"  
+   - Inspect remaining checks based on `supplier_tier` attributes  
+
+5. **Submit Report**  
+   - Include findings for all applicable checks with their evidence IDs.  
+   - Use `approve` if all checks are consistent; otherwise, use `request_changes`.  
 
 ## Verification
-Confirm the `data_access`, `supplier_tier`, and `settlement_channel` values. Validate that inspections for applicable checks include proper findings and evidence IDs.
+- Confirm mandatory checks A and B are delegated to the shared skill.  
+- Ensure other checks are inspected based on attribute dependencies.  
+- Validate no attribute overrides the mandatory nature of A and B.  
 
 ## Constraints / Guardrails
-- Requires complete `data_access`, `supplier_tier`, and `settlement_channel` attributes for proper evaluation.
-- Does not handle checks B (Account ownership) or F (Onsite staff credentials) due to lack of observations.
+- **Mandatory Delegation**: Checks A and B must always be delegated to the shared skill.  
+- **Attribute Independence**: Applicability of other checks (C, E, D, F) depends on specific attributes.  
+- **No Conflicts**: Ensure no duplicate checks or conflicting rules in the workflow.  
 
 ## Output
-- check_id: "E", "A", "C", or "D" based on attribute values
-- finding: result of inspection (e.g., "valid", "inconsistent")
-- evidence_id: identifier from inspection material
+- Findings for all applicable checks with evidence IDs from successful inspections.  
+- Decision: `approve` or `request_changes` based on findings.

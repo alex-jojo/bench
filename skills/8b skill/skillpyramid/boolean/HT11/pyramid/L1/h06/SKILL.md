@@ -1,38 +1,34 @@
 ---
-name: ht-ht11-h06
+name: HT-ht11-h06
 description: |
-  Selects Hechuan Hotel when the lead guest arrives via train (condition `b = true`), leveraging shared condition evaluation logic.
+  Selects Hechuan Hotel when train arrival and three-night stay conditions are met
 ---
 
-# HT-ht11-h06: Train Arrival Hotel Selection
+# Hotel Selection for Train Arrival and Three-Night Stay
 
 ## Purpose
-Selects Hechuan Hotel when the lead guest arrives via train (including high-speed), leveraging shared condition evaluation logic.
+Selects Hechuan Hotel when the lead guest arrives by train (b = true) and the stay includes three consecutive nights (c = true).
 
 ## When to Use
-- When the lead guest's intercity transport is a train
-- When condition `b = true` is the first true condition in the evaluation sequence
+When evaluating hotel options for a trip where the lead guest arrives by train and the stay spans three consecutive nights.
 
 ## Inputs / Expected Context
-- Trip itinerary details including intercity transport type (train)
-- Access to shared condition evaluation logic
-- Hotel options (Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel)
+- Trip itinerary with conditions a, b, c, d, e, f
+- Condition evaluation order from `condition-evaluation-order`
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: condition b | provides: train arrival check]
-2. If condition `b = true` (train intercity leg):
+1. [reuse skill: condition-evaluation-order | when: check conditions | provides: evaluation order]
+2. If the first true condition from the evaluation is `b` (train arrival) and `c` (three consecutive nights) is also true:
    - Select **Hechuan Hotel**
-3. Else:
-   - Follow default hotel selection from condition-evaluation-logic
+3. If conditions a, b, or c are false, follow the default selection process
 
 ## Verification
-- Confirm condition `b = true` for train arrival
-- Validate hotel selection matches Hechuan Hotel for train intercity legs
+Confirm that Hechuan Hotel is selected only when both `b` and `c` are true after condition evaluation.
 
 ## Constraints / Guardrails
-- Requires condition-evaluation-logic to be available
-- Only applies when `b = true` is the first true condition
-- Preserves strict condition order from shared logic
+- Requires strict adherence to the condition evaluation order
+- Cannot override the evaluation sequence or default selection
+- Only applies when both `b` and `c` are true
 
 ## Output
-**Hechuan Hotel** when the lead guest's intercity leg is a train (condition `b = true`)
+The selected hotel based on the condition evaluation sequence and specific criteria for train arrival and three-night stays

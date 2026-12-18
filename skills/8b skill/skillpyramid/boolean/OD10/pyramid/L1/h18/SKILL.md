@@ -1,36 +1,44 @@
 ---
 name: od-od10-h18
 description: |
-  Handles promotion selection when all conditions evaluate to false by reusing the sequential condition evaluation process
+  Determines promotion based on ordered condition checks, defaulting to "No promotion" when no conditions are met.
 ---
 
-# Skill for Instance H18
+# Order Promotion Decision
 
 ## Purpose
-Determine the applicable promotion when all three conditions fail, applying the default "No promotion" label using a shared condition evaluation mechanism.
+Evaluate promotion eligibility by sequentially checking order conditions and applying the first matching promotion.
 
 ## When to Use
-When evaluating promotion eligibility for an order where all specified conditions are false, leveraging a shared condition evaluation mechanism.
+- For orders with conditional promotions based on customer history, subtotal, and product types
+- When promotions require strict condition ordering
+- When default behavior is needed for unmatched cases
 
 ## Inputs / Expected Context
-- Three ordered conditions (each with one or more facts)
-- A default promotion label ("No promotion")
-- A set of facts (a-f) relevant to the conditions
+- Order history (a)
+- Membership status (b)
+- App placement (c)
+- Subtotal (d)
+- Store-brand items (e)
+- Order day (f)
+- Default promotion ("No promotion")
 
 ## Workflow
-[reuse skill: evaluate-conditions-sequentially | when: conditions need sequential evaluation | provides: first true condition's promotion]
-1. Evaluate the first condition in sequence using the shared condition evaluation process
-2. If all conditions are false, apply the default promotion "No promotion"
-3. Document that individual true facts (e.g., `c` or `e`) are insufficient for promotion eligibility
+[reuse skill: sequential-condition-evaluator | when: "Evaluate promotion conditions" | provides: "Ordered condition promotion logic"]
+1. Check if (a AND b) → apply "Double points"
+2. Else check if (c AND d) → apply "CNY 20 off"
+3. Else check if (e AND f) → apply "Free shipping"
+4. Default to "No promotion" if all conditions fail
 
 ## Verification
-- Confirm "No promotion" is applied when all conditions are false
-- Validate that the shared condition evaluation process is correctly referenced
+- Confirm promotion matches first true condition
+- Validate default applies when all conditions are false
+- Ensure conditions are evaluated in stated order
 
 ## Constraints / Guardrails
-- Conditions must be explicitly ordered
-- Default must be specified for all condition combinations
-- Single true facts (like `c` or `e`) do not guarantee promotion eligibility
+- Conditions must use distinct facts (a-f)
+- Cannot handle overlapping condition logic
+- Requires explicit default promotion specification
 
 ## Output
-The promotion label determined by the first true condition or the default
+Promotion label ("Double points", "CNY 20 off", "Free shipping", or "No promotion")

@@ -1,27 +1,31 @@
-# Account Index Delivery Skill
+# Create Account Index from Base Worksheet
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate the `account_index` deliverable by attaching the account dictionary and executing the indexing operation, avoiding unnecessary expansions since the deliverable does not require grouped outputs.
+Generate the `account_index` output by loading the account dictionary and indexing source accounts from the base worksheet, fulfilling the requirement to link source account codes to supplier record keys.
 
 ## Possible Strategies
-1. **Attach Dictionary**: Use `load_dictionary` to ensure the account dictionary is attached before indexing.
-2. **Index Accounts**: Execute `index_accounts` to build the batch index linking source accounts to supplier record keys.
-3. **Publish**: Finalize the deliverable by calling `publish` once the index is generated.
+1. Load the account dictionary to enable account indexing.  
+2. Use the base worksheet data to create the `account_index` output.  
+3. Verify `account_index` is available before publishing.  
 
 ## Retrieved Lessons
-- **Dictionary Prerequisite** (from `dependency-r02-r12`): `load_dictionary` must precede `index_accounts` to avoid irreversible failure.
-- **Direct Indexing** (from `dependency-r02-r19`): Indexing can be performed directly on the base worksheet without expansion if the deliverable does not require grouped outputs.
+- **load-dictionary-and-index-accounts**: Dictionary loading is foundational for indexing; use `load_dictionary` first.  
+- **dependency-r02-r04**: Directly generate `account_index` after ensuring `dictionary_attached` is available.  
+- **sequential-account-expansion**: Avoid redundant expansions; focus on core indexing steps.  
 
 ## Execution Checklist
-- **Check Dictionary Attachment**: Confirm `dictionary_attached` is available. If missing, call `load_dictionary` (1 call, 1 work unit).
-- **Execute Indexing**: Call `index_accounts` to produce `account_index` (1 call, 1 work unit).
-- **Publish Deliverable**: Call `publish` to submit the worksheet with `account_index` (1 call, 0 work units).
+1. **Confirm base_worksheet is available** (already in starting_stock).  
+2. **Load Dictionary**: Apply `load_dictionary` to attach the account dictionary.  
+3. **Index Accounts**: Use `index_accounts` to create `account_index` from the base worksheet.  
+4. **Verify Outputs**: Check `available_outputs` includes `account_index` after execution.  
+5. **Publish**: Use `publish` to submit the worksheet with `account_index` as the deliverable.  
 
 ## Cautions
-- **Irreversible Failure**: Missing `dictionary_attached` voids the candidate. Ensure `load_dictionary` is called before `index_accounts`.
-- **Work Unit Limits**: This workflow uses 2 work units (1 for `load_dictionary`, 1 for `index_accounts`). Remaining calls: 3.
-- **No Group Expansion**: Avoid unnecessary expansions like `expand_account` to conserve work units and simplify the workflow.
+- Requires `base_worksheet` to contain unprocessed source account data.  
+- Fails if `load_dictionary` or `index_accounts` are already applied (redundant operations void the candidate).  
+- Limited work units (2) restrict expansion steps; prioritize core indexing.  
+- Ensure no other outputs (e.g., `source_rows`, `store_expanded`) are generated unless required.  
 
 Current observations and environment feedback always override this skill.

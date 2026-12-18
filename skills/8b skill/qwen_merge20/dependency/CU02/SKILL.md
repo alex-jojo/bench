@@ -1,66 +1,88 @@
 
 
-# CU02 Skill: Component Installation and Submission Protocol  
+```markdown
+# Skill: CU02 - Component Installation and Submission Protocol
 
-## Application Procedure  
-1. **Inspect Initial State**: Use `inspect` to identify available outputs (`available_outputs`) and starting_stock.  
-2. **Install Required Components**: Follow the dependency sequence to install components in the order: `runtime`, `glyph`, `font`, `text`, `layout`, `pdf`, `export`, and `preview` (if needed).  
-3. **Validate Prerequisites**: Before installing each component, confirm all prerequisites are present in `available_outputs` (e.g., `runtime_ready` for `glyph_ready`).  
-4. **Avoid Redundant Installations**: Skip components not required for the target output (e.g., `print_ready` if `raster_ready` is the sole requirement).  
-5. **Submit When Ready**: Call `submit_installation` only when all required outputs (e.g., `export_ready`, `font_ready`) are present and no prerequisites are missing.  
-
----
-
-## Conditional Rules  
-- **Dependency Chain**:  
-  - Install `runtime_ready` before `glyph_ready`, `font_ready`, and `text_ready`.  
-  - Install `layout_ready` after `text_ready` and `font_ready`.  
-  - Install `pdf_ready` after `layout_ready` and `text_ready`.  
-  - Install `export_ready` last, requiring `pdf_ready` and `layout_ready`.  
-  - Install `preview_ready` only if `layout_ready` or `text_ready` are present.  
-
-- **Prerequisite Validation**:  
-  - Installing a component without its prerequisites (e.g., `export_ready` without `pdf_ready`) voids the image.  
-  - Reuse `starting_stock` components (e.g., `runtime_ready`) to avoid redundant installations.  
-
-- **Submission Criteria**:  
-  - Submit only when all required outputs (e.g., `export_ready`, `font_ready`) are in `available_outputs`.  
-  - Delay submission to avoid irreversible failures from unmet dependencies.  
-
-- **Work Unit Management**:  
-  - Prioritize critical dependencies to avoid resource exhaustion.  
-  - Use `inspect` to track remaining work units before installing high-cost components.  
+## Application Procedure
+1. **Inspect Initial State**: Use `inspect` to verify `starting_stock` and `available_outputs`.  
+2. **Install Required Components**: Follow the dependency chain to install components in the sequence:  
+   `runtime → glyph → font → text → layout → pdf → export`.  
+   - Install each component only if it is missing and not already ready.  
+   - Reuse pre-installed components (e.g., `runtime_ready` from `starting_stock`).  
+3. **Validate Prerequisites**: Before installing a component, ensure all its dependencies are present in `available_outputs`.  
+4. **Submit When Ready**: Call `submit_installation` only when **all required outputs** (e.g., `export_ready`) are present in `available_outputs` and no prerequisites are missing.  
 
 ---
 
-## Unresolved Cases  
-1. **Exact Prerequisites for Components**:  
-   - The specific prerequisites for `preview_ready` (e.g., `layout_ready`, `text_ready`) are unclear.  
-   - The exact dependencies for `print_ready` (e.g., `raster_ready`, `font_ready`) are untested.  
+## Conditional Rules
+### 1. **Dependency Chain Enforcement**  
+- **Install in Order**:  
+  - `runtime_ready` must be installed before `glyph_ready`.  
+  - `glyph_ready` must be installed before `font_ready`.  
+  - `font_ready` must be installed before `text_ready`.  
+  - `text_ready` must be installed before `layout_ready`.  
+  - `layout_ready` must be installed before `pdf_ready`.  
+  - `pdf_ready` must be installed before `export_ready`.  
+- **Failure Consequence**: Installing a component without its prerequisites voids the image and ends the order.  
 
-2. **Alternative Installation Orders**:  
-   - Installing `layout_ready` before `pdf_ready` or `export_ready` may work if dependencies are met, but this is unconfirmed.  
-   - Skipping `runtime_ready` for `glyph_ready` could succeed in other contexts, though this instance rules it out.  
+### 2. **Prerequisite Validation**  
+- **Check Before Installation**:  
+  - Use `inspect` to confirm all dependencies (e.g., `layout_ready`, `font_ready`) are present before installing `pdf_ready` or `export_ready`.  
+  - If a component like `preview_ready` is attempted but fails with `missing_processing_prerequisite`, it indicates missing dependencies (e.g., `layout_ready` or `text_ready`).  
 
-3. **Submission Edge Cases**:  
-   - Submitting with partial outputs (e.g., `font_ready` alone) may fail if other components are required implicitly.  
-   - The necessity of installing all components (e.g., `runtime`, `font`) before `export` is implied but not universally proven.  
+### 3. **Submission Conditions**  
+- **Submit Only When Complete**:  
+  - `submit_installation` is valid **only** when all required outputs (e.g., `export_ready`) are in `available_outputs`.  
+  - Submitting prematurely (e.g., before `pdf_ready`) results in irreversible failure.  
 
-4. **Resource Constraints**:  
-   - Work unit limits (e.g., 11 units) may affect the number of steps, but this instance does not generalize to all configurations.  
+### 4. **Avoid Unnecessary Installations**  
+- **Do Not Install Redundant Components**:  
+  - Installing components like `preview_ready`, `print_ready`, or `screen_ready` unrelated to the required output (e.g., `export_ready`) risks voiding the image.  
+  - Example: Installing `preview_ready` without `layout_ready` or `text_ready` causes failure.  
+
+### 5. **Work Unit Management**  
+- **Prioritize Critical Steps**:  
+  - Use work units efficiently by installing only required components.  
+  - Avoid installing non-essential components (e.g., `font_ready` for `export_ready`) if work units are limited.  
 
 ---
 
-## Evidence Rules Out  
-- Installing non-essential components (e.g., `preview_ready`, `print_ready`) after the required output (e.g., `export_ready`) risks voiding the image.  
-- `install_export` fails if `pdf_ready` or `layout_ready` are missing, as confirmed by the trajectory.  
-- Submitting prematurely (before all required outputs are installed) results in failure, as seen in the `preview` case.  
+## Unresolved Cases
+1. **Alternative Installation Orders**:  
+   - Could `layout_ready` or `pdf_ready` be installed earlier if dependencies are met? The trajectory does not test this.  
+   - Is `runtime_ready` strictly required for `glyph_ready`, or is its installation coincidental?  
+
+2. **Prerequisite Ambiguity**:  
+   - The exact prerequisites for `preview_ready`, `print_ready`, or `screen_ready` are unknown.  
+   - Could `export_ready` be installed without `pdf_ready` if other dependencies are met?  
+
+3. **Component Redundancy**:  
+   - Are components like `glyph_ready` or `font_ready` strictly required for `export_ready`, or could they be omitted in other contexts?  
+
+4. **Submission Edge Cases**:  
+   - Does `submit_installation` require all components in `available_outputs` to be installed, or only the required output (e.g., `export_ready`)?  
 
 ---
 
-## Preserved Alternatives  
-- The task might succeed if `submit_installation` is called immediately after the last required component (e.g., `export_ready`).  
-- The failure of `install_preview` could stem from unlisted dependencies (e.g., `raster_ready` or `screen_ready`) not explicitly mentioned in the tools.  
+## Evidence-Ruled Out Cases
+- **Font Installation**: Installing `font_ready` without `runtime_ready` or `glyph_ready` causes failure.  
+- **Preview Installation**: `preview_ready` requires unlisted dependencies (e.g., `layout_ready` or `text_ready`).  
+- **Export Installation**: `export_ready` cannot be installed without `pdf_ready`, which depends on `layout_ready` and `text_ready`.  
 
----  
-**Note**: This skill applies to workflows requiring `export_ready` or `font_ready` as the final output, assuming linear dependencies and no unlisted prerequisites. Unresolved cases may require further testing in different contexts.
+---
+
+## Supported Cases
+- **Successful Trajectory**:  
+  - Installing `runtime → glyph → font → text → layout → pdf → export` completes the task without voiding the image.  
+  - `submit_installation` succeeds only when all required outputs are present.  
+- **Failure Scenarios**:  
+  - Attempting to install `preview_ready` without `layout_ready` or `text_ready` results in `missing_processing_prerequisite`.  
+  - Installing non-essential components (e.g., `screen_ready`) without prerequisites voids the image.  
+
+---
+
+## Notes
+- This skill assumes a linear dependency chain for `export_ready`. Other workflows may require different sequences.  
+- All rules are based on the observed trajectory and cannot be generalized to all possible scenarios.  
+- Use `inspect` after each installation step to validate `available_outputs` and avoid irreversible failures.
+```

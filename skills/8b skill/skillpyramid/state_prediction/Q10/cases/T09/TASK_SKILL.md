@@ -1,33 +1,34 @@
-# Predict K3 Rearrangement for BOTH_RIGHT Case
+# Predict Queue After K3 Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue configuration after pressing K3 (R) with BOTH_RIGHT position case.
+Predict the queue state after pressing K3 (R) with BOTH_RIGHT position case for color R.
 
 ## Possible Strategies
-1. Identify the target color (R) for K3
-2. Verify the position case (BOTH_RIGHT) for R cards
-3. Apply the rearrangement rule for R in BOTH_RIGHT configuration
-4. Predict the resulting queue state
+1. Confirm R card positions (4-6) in current queue
+2. Apply K3's BOTH_RIGHT rearrangement rule: move left R to position 5, right R remains at 6
+3. Generate next_state by reordering cards according to rule
 
 ## Retrieved Lessons
-- **position-based-card-rearrangement**: When cards are in BOTH_RIGHT, move both to the left half (positions 1–3)
-- **state-prediction-q10-h08**: For K3 (R) in BOTH_RIGHT, the rule is to move both cards to the left half
-- **state-prediction-q10-h11**: The same key-case pair follows consistent rearrangement logic
+- **position-case-detection-and-rearrangement**: K3's BOTH_RIGHT rule moves left R to position 5, right R remains at 6
+- **state-prediction-q10-h11**: Shared logic for K3's position-case detection and rearrangement
 
 ## Execution Checklist
-1. **Verify color mapping**: K3 → R (confirmed)
-2. **Identify R cards**: R56 (position 4), R26 (position 6) → BOTH_RIGHT case (positions 4–6)
-3. **Apply rearrangement rule**: Move both R cards to the left half (positions 1–3)
-4. **Predict new positions**:
-   - R56 (position 4) → position 2
-   - R26 (position 6) → position 4
-   - Shift existing left half cards (G73, B20, G10) to the right
-5. **Final queue**: [G73, R56, B20, R26, G10, B91]
+- **Current queue**: G73 B20 G10 R56 B91 R26
+- **Step 1**: Verify R cards are in positions 4 (R56) and 6 (R26) - confirmed
+- **Step 2**: Apply K3's BOTH_RIGHT rule:
+  - Move left R (position 4) to position 5
+  - Keep right R (position 6) unchanged
+- **Step 3**: Reorder queue:
+  - Positions 1-3 remain: G73 B20 G10
+  - Position 4 becomes B91 (original position 5)
+  - Position 5 becomes R56 (original position 4)
+  - Position 6 remains R26
 
 ## Cautions
-- Ensure position case classification is accurate
-- Account for action cost even with no visible change
-- Verify color-key mapping consistency
-- The same key-case pair follows the same rearrangement logic
+- Assumes rule table exists for K3's BOTH_RIGHT case
+- Requires accurate position detection of R cards
+- No other actions available in current action space
+
+Current observations and environment feedback always override this skill.

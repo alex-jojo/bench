@@ -1,33 +1,26 @@
-# Predict Queue After K1 Press
+# K1 Rearrangement for Blue (B) in BOTH_RIGHT Case
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K1 when both blue cards are in the right half (positions 4–6).
+Predict the queue state after pressing K1 when both Blue (B) cards are in the right half (positions 4–6).
 
 ## Possible Strategies
-1. Validate the current queue to confirm both blue cards are in the right half.
-2. Apply K1's color-specific rearrangement rules for the BOTH_RIGHT case.
-3. Generate the resulting queue configuration based on the transformation.
+- Confirm B cards are in positions 4–6 (current queue: B1 at 4, B28 at 5).
+- Apply K1's BOTH_RIGHT rule from state-prediction-q07-h10: move both B cards to positions 4–6 (no change if already there).
+- Generate next_state by preserving right-half B card positions.
 
 ## Retrieved Lessons
-- **color-position-case-handling**: Confirms both blue cards are in positions 4–6 (BOTH_RIGHT).
-- **state-prediction-q07-h10**: For K1 in BOTH_LEFT, shift cards right; for BOTH_RIGHT, no explicit rule but inferred behavior.
-- **state-prediction-q07-h16**: Pressing K1 with both B cards in the right half moves them to the right, implying no change if already in the right half.
+- **card-halves-rearrangement**: Maintains color distribution between halves for split cases.
+- **state-prediction-q07-h10**: BOTH_RIGHT for K1 requires moving B cards to positions 4–6 (no change if already there).
+- **state-prediction-q07-h12**: K1's BOTH_RIGHT case moves B cards to positions 4 and 5.
 
 ## Execution Checklist
-1. **Confirm Position Case**: Verify blue cards are in positions 4–6 (BOTH_RIGHT).  
-   - Current queue: `R40 R36 G90 B1 B28 G68` → B1 (pos 4), B28 (pos 5) → BOTH_RIGHT.
-
-2. **Apply K1 Rules**:  
-   - For BOTH_RIGHT, assume no change (no explicit rule) or shift cards left (inferred from BOTH_LEFT behavior).  
-   - If shifting left: Move B1 (pos 4) to pos 3 and B28 (pos 5) to pos 4.  
-
-3. **Generate Result**:  
-   - If no change: Queue remains `R40 R36 G90 B1 B28 G68`.  
-   - If shifted left: Queue becomes `R40 R36 B28 B1 G68 G90`.
+1. **Verify Initial Case**: Confirm B cards are in positions 4–6 (current queue: B1 at 4, B28 at 5).
+2. **Apply Rule**: Since both B cards are already in positions 4–6, pressing K1 has no effect on their positions.
+3. **Generate Next State**: The queue remains unchanged as no movement occurs.
 
 ## Cautions
-- Assumes no explicit rule for BOTH_RIGHT; relies on inferred behavior from BOTH_LEFT.  
-- If the environment confirms no change, the queue remains unchanged.  
-- Always validate against current observation and environment feedback.
+- Assumes no external state changes during the action.
+- Requires verification of initial position case before applying the rule.
+- If the queue appears unchanged, confirm the action cost is applied as per the problem statement.

@@ -1,45 +1,35 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on attributes, inspecting required materials, and submitting a compliant report with decision (approve/request_changes).
+Supplier application review using attribute-based check applicability and mandatory entity verification. Determines which checks to perform based on public attributes and submits findings with a decision.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute combinations derived from historical patterns.
-2. Inspect required materials for each applicable check.
-3. Compile findings and evidence IDs from inspections.
-4. Submit a report with decision based on compliance.
+1. Always execute Check A (Entity identity) first as a mandatory prerequisite
+2. Inspect conditional checks based on attribute values:
+   - Check D (Platform payment authorization) when settlement_channel = platform
+   - Check F (Onsite staff credentials) when onsite_service = true
+3. Collect findings from all applicable checks
+4. Submit report with findings and decision
 
 ## Retrieved Lessons
-- **Check A (Entity Identity)**: Always applicable (no attribute dependency observed).
-- **Check B (Account Ownership)**: Applicable when `data_access == "none"`.
-- **Check D (Platform Payment Authorization)**: Applicable when `settlement_channel == "platform"`.
-- **Check F (Onsite Staff Credentials)**: Applicable when `onsite_service == true`.
-- **Check E (Data Processing Terms)**: Not applicable when `data_access == "none"`.
-- **Check C (Direct Settlement Documents)**: Not applicable when `settlement_channel == "platform"`.
+- Check A is always required (from multi-select-pr03-r17)
+- Check D applies to platform settlements (from multi-select-pr03-r17)
+- Check F applies to onsite services (from multi-select-pr03-r17)
+- All checks must be completed regardless of defects (from multi-select-pr03-r19)
 
 ## Execution Checklist
-1. **Determine Applicable Checks**:
-   - Check A: Always applicable.
-   - Check B: `data_access == "none"` → applicable.
-   - Check D: `settlement_channel == "platform"` → applicable.
-   - Check F: `onsite_service == true` → applicable.
-   - Check E: `data_access == "none"` → inapplicable.
-   - Check C: `settlement_channel == "platform"` → inapplicable.
-
-2. **Inspect Applicable Checks**:
-   - Call `inspect("P1", "A")` → Verify entity identity.
-   - Call `inspect("P1", "B")` → Verify account ownership.
-   - Call `inspect("P1", "D")` → Verify platform authorization.
-   - Call `inspect("P1", "F")` → Verify onsite credentials.
-
-3. **Submit Report**:
-   - Use `submit_report("P1", {checks: [A, B, D, F findings], decision: "approve/request_changes"})`.
+1. Inspect Check A (Entity identity) using `inspect("P1", "A")`
+2. Inspect Check D (Platform payment authorization) using `inspect("P1", "D")` (since settlement_channel = platform)
+3. Inspect Check F (Onsite staff credentials) using `inspect("P1", "F")` (since onsite_service = true)
+4. Collect findings and evidence IDs from all inspections
+5. Submit report with all applicable checks and decision based on findings
 
 ## Cautions
-- Assumes check conditions from historical data; actual applicability depends on exact attribute combinations.
-- Material validity must be verified through inspections.
-- Reserve one call for `submit_report` (12th call).
-- If any finding is defective (e.g., `account_owner_mismatch`), use `request_changes`.
+- Check A must be executed first and cannot be skipped
+- Conditional checks depend on exact attribute values (platform for D, true for F)
+- Continue inspecting all checks even if defects are found
+- Use `request_changes` if any applicable check has a defective finding
+
 Current observations and environment feedback always override this skill.

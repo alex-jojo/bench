@@ -1,34 +1,40 @@
 ---
-name: dependency-cu03-cu03-r16
+name: raster-installation-with-dependency-awareness
 description: |
-  Skill: Raster Installation with Preview Dependency Caution
+  Installs raster component with dependency-aware workflow using shared prerequisite validation
 ---
 
-### Skill: Raster Installation with Preview Dependency Caution  
-**Supported Rules:**  
-1. **Required Output Focus:** Install only components necessary for the target output (`raster_ready`).  
-2. **Prerequisite Validation:** Ensure all dependencies for a component are met before installation (e.g., `preview` may require unobserved components).  
-3. **Single-Use Constraint:** Installing an already-ready component or one with missing prerequisites voids the image, ending the order.  
+# Raster Installation with Dependency Awareness
 
-**Applicability:**  
-- **Validated:** Installing `raster` after `layout`, `text`, `font`, `glyph`, and `runtime` is permissible if `raster_ready` is the sole required output.  
-- **Unresolved:** The failure of `install_preview` (step 6) indicates a missing prerequisite, but the exact dependency (e.g., `export`, `print`, or an unlisted component) remains undetermined.  
+## Purpose  
+Installs the raster component (`raster_ready`) by sequentially installing prerequisite components (`glyph`, `font`, `text`, `layout`) while leveraging shared prerequisite validation logic.
 
-**Untested Possibility:**  
-- `preview` might require an uninstalled component (e.g., `export` or `screen`) or a specific installation order not observed in this trajectory.  
+## When to Use  
+Use this skill when installing the `raster_ready` output, requiring sequential installation of `glyph`, `font`, `text`, and `layout` components. It applies to workflows where dependency awareness is critical to avoid irreversible failures.
 
-**Evidence Rules Out:**  
-- Installing `preview` after `raster_ready` is invalid in this context due to a missing prerequisite, even though `raster_ready` was successfully installed.  
+## Inputs / Expected Context  
+- `available_outputs`: List of pre-installed components from `starting_stock` or prior installations.  
+- `runtime_ready`: Retained supplied output from `starting_stock`.  
+- `install_tool`: Specific tool for target component (e.g., `install_raster`).  
 
-**Preserved Alternatives:**  
-- In other scenarios, `preview` might install successfully if its dependencies are met.  
-- The trajectory confirms that `raster_ready` can be achieved independently of `preview`, making it unnecessary for the task.  
+## Workflow  
+1. **Reuse Prerequisite Validation**:  
+   ```text
+   [reuse skill: component-installation-prerequisite-validation | when: installing raster | provides: prerequisite checks]
+   ```  
+   Validate that `glyph`, `font`, `text`, and `layout` are installed before proceeding.  
+2. **Install Raster Component**: Execute `install_raster` to produce `raster_ready`.  
+3. **Avoid Non-Essential Steps**: Do not install `preview` or other unrelated components to prevent voiding the image.  
 
-**Action Guidance:**  
-Avoid installing `preview` unless its prerequisites are explicitly confirmed. Prioritize the required output (`raster_ready`) and verify component readiness via `inspect` before proceeding.
+## Verification  
+- Confirm `raster_ready` is in `available_outputs` after successful installation.  
+- Ensure no prerequisite violations occurred during the workflow.  
 
-## Workflow
-1. [reuse skill: install-runtime-and-glyph | when: runtime_and_glyph_required | provides: runtime_ready, glyph_ready]
-2. Install `raster` component using `install_raster` tool
-3. Verify `raster_ready` is in available_outputs
-4. If `preview` is required, inspect for missing prerequisites before installing
+## Constraints / Guardrails  
+- **Single-Use Rule**: Installing `raster` with missing prerequisites voids the image.  
+- **Dependency Chain**: Must install `glyph`, `font`, `text`, and `layout` in sequence.  
+- **No Redundant Installations**: Only install components explicitly required for `raster_ready`.  
+
+## Output  
+- `raster_ready` produced by `install_raster`.  
+- Valid `available_outputs` list with no missing_processing_prerequisite errors.

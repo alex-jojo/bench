@@ -1,39 +1,33 @@
 ---
 name: dependency-r02-r12
 description: |
-  Ensure dictionary is attached before account indexing to prevent failure.
+  Ensure dictionary attachment and account indexing as prerequisite steps for data processing workflows
 ---
 
-# Dependency R02-R12: Account Indexing with Dictionary Attachment
+### Provisional Skill: Dictionary Attachment and Account Indexing as Prerequisite Steps
 
-## Purpose
-Guarantee the account dictionary is attached before executing `index_accounts` to avoid irreversible failures when generating `account_index`.
+**Purpose**  
+Verify that foundational operations `load_dictionary` and `index_accounts` are executed before task-specific logic, ensuring required outputs like `dictionary_attached` and `account_index` are available for downstream processing.
 
-## When to Use
-- The deliverable explicitly requires `account_index`.
-- The worksheet contains the base batch (`starting_stock`).
-- No prior dictionary attachment has been performed.
+**When to Use**  
+When the worksheet requires `dictionary_attached` and `account_index` as prerequisites for operations like `expand_account`, `map_lines`, or `aggregate`, and when the `load-dictionary-and-index-accounts` skill is available.
 
-## Inputs / Expected Context
-- A worksheet with the supplier's base batch (`starting_stock`).
-- A target output of `account_index`.
-- Sufficient work units to execute `load_dictionary` and `index_accounts`.
+**Inputs / Expected Context**  
+- `starting_stock` must include the supplier's batch and unprocessed data.  
+- No prior `dictionary_attached` or `account_index` outputs.  
+- The `load-dictionary-and-index-accounts` skill must be available for reuse.
 
-## Workflow
-1. **Check Deliverable**: Confirm the target output is `account_index`.
-2. **Reuse Expand Group**: [reuse skill: expand-group-to-expanded-output | when: account_expanded | provides: expanded account data]
-3. **Attach Dictionary**: Call `load_dictionary` to attach the account dictionary to the workbook.
-4. **Index Accounts**: Execute `index_accounts` to build the batch index linking source accounts to supplier record keys.
-5. **Verify Completion**: Confirm `account_index` is generated and no prerequisites are missing.
+**Workflow**  
+[reuse skill: load-dictionary-and-index-accounts | when: dictionary attachment and account indexing required | provides: dictionary_attached, account_index]  
+1. **Verify Outputs**: Confirm `dictionary_attached` and `account_index` are present in `available_outputs` before proceeding with task-specific operations.
 
-## Verification
-- Ensure `dictionary_attached` is present after `load_dictionary`.
-- Validate `account_index` is produced without voiding the candidate.
+**Verification**  
+Check that `dictionary_attached` and `account_index` appear in `available_outputs` after the reuse operation completes successfully.
 
-## Constraints / Guardrails
-- **Mandatory Prerequisite**: `load_dictionary` must precede `index_accounts` to avoid irreversible failure.
-- **No Overlap**: This skill only applies to `account_index` deliverables; other expanded outputs use `expand-group-to-expanded-output`.
-- **Irreversible Failure**: Missing dictionary attachment or premature `index_accounts` invocation voids the candidate.
+**Constraints / Guardrails**  
+- Requires `starting_stock` to contain the supplier's batch.  
+- Fails if `load-dictionary-and-index-accounts` is unavailable or if its prerequisites are not met.  
+- Cannot be applied after `dictionary_attached` or `account_index` already exist (redundant operations void the candidate).
 
-## Output
-The worksheet containing the `account_index` deliverable with the dictionary properly attached.
+**Output**  
+Provides guaranteed `dictionary_attached` and `account_index` outputs, enabling downstream operations like expansion, mapping, and aggregation while preserving task-specific logic in higher-level skills.

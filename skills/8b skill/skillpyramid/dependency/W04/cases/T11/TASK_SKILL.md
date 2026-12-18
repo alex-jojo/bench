@@ -1,45 +1,35 @@
-# Product Delivery Sequence with Core-Joint Integration
+# Product Delivery Sequence
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce and deliver a qualified product using pre-existing treated core, activated joint, and formed core outputs while respecting resource constraints.
+Produce and deliver a qualified product by sequentially processing core and joint components, assembling the unit, tuning and packaging it, then delivering the final product using required outputs from starting stock.
 
 ## Possible Strategies
-1. Use pre-existing core/joint outputs to minimize redundant processing
-2. Sequentially execute assembly, tuning, and packaging operations
-3. Submit final product via deliver tool after verifying all required outputs
+1. Confirm starting stock includes treated_core, activated_joint, and formed_core
+2. Calibrate the bench to produce calibrated fixture (required for assembly)
+3. Assemble unit using form_core, treat_core, and calibrated fixture
+4. Tune the assembled unit
+5. Package the tuned unit before delivery
+6. Submit the packaged product for delivery acceptance
 
 ## Retrieved Lessons
-- **Core-Joint Integration**: Pre-existing treated_core, activated_joint, and formed_core eliminate the need for core-preparation-sequence (dependency-w04-r08, dependency-w04-r10)
-- **Delivery Requirements**: Must include all outputs except calibrated fixture (dependency-w04-r20)
-- **Resource Management**: Monitor work_units (starting at 24) and remaining_calls (32)
+- **Core Preparation**: treat_core → form_core (already present in starting stock)
+- **Joint Activation**: activate_joint → shape_joint (activated_joint already present)
+- **Calibration Dependency**: calibrate_bench required for assembly (not in starting stock)
+- **Packaging Requirement**: package_unit must precede deliver (confirmed by dependency-w04-r20)
+- **Tuning Requirement**: tune_unit must be performed after core/joint processing
 
 ## Execution Checklist
-1. **Confirm Pre-Existing Outputs**: 
-   - Verify `treat_core`, `activate_joint`, and `form_core` are present via `inspect`
-   - Check `work_units` ≥ 24 and `remaining_calls` ≥ 32
-
-2. **Execute Assembly**:
-   - Run `assemble_unit` using `form_core` and `activate_joint` (cost: 1 work unit)
-   - Confirm `output:assemble_unit` via `inspect`
-
-3. **Perform Tuning**:
-   - Run `tune_unit` (cost: 1 work unit)
-   - Confirm `output:tune_unit` via `inspect`
-
-4. **Package Unit**:
-   - Run `package_unit` (cost: 1 work unit)
-   - Confirm `output:package_unit` via `inspect`
-
-5. **Final Submission**:
-   - Run `deliver` to submit product (cost: 0 work units)
-   - Verify `available_outputs` includes all required outputs except `calibrate_bench`
+1. **Calibrate Bench**: Run `calibrate_bench` to produce `output:calibrate_bench` (required for assembly)
+2. **Assemble Unit**: Run `assemble_unit` requiring `form_core`, `treat_core`, and `calibrate_bench`
+3. **Tune Unit**: Run `tune_unit` to produce `output:tune_unit`
+4. **Package Unit**: Run `package_unit` to produce `output:package_unit` (mandatory for delivery)
+5. **Deliver**: Use `deliver` tool with all required outputs: `treat_core`, `form_core`, `calibrate_bench`, `assemble_unit`, `tune_unit`, `package_unit`
 
 ## Cautions
-- **Resource Limits**: Ensure `work_units` ≥ 24 before starting (3 operations × 1 work unit = 3 units used)
-- **Output Verification**: Always inspect after each operation to confirm success
-- **No Redundant Processing**: Do not re-execute `treat_core`, `form_core`, or `activate_joint` as they are pre-existing
-- **Submission Requirements**: Must include `assemble_unit`, `tune_unit`, and `package_unit` outputs for delivery acceptance
-
-Current observations and environment feedback always override this skill.
+- Ensure all processing steps are completed before packaging
+- Monitor work unit consumption (4 units required for core sequence)
+- Verify deliver tool is correctly specified (submission_tool: deliver)
+- Do not skip calibrate_bench if not already present in starting stock
+- Confirm all outputs are available in available_outputs before proceeding to next step

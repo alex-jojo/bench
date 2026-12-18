@@ -1,70 +1,62 @@
 ---
 name: multi-select-pr12-r13
 description: |
-  Provisional Skill: Supplier Application Review Rules
+  Provisional Skill: Supplier Application Check Applicability Rules
 ---
 
-### Provisional Skill: Supplier Application Review Rules
+```markdown
+# Provisional Skill: Supplier Application Check Applicability Rules
 
-#### **Applicability Rules Derived from Trajectory R13**
-1. **Check C (Direct settlement documents)**  
-   - **Applies when** `settlement_channel` is **direct**.  
-   - **Observation**: In trajectory R13, the application had `settlement_channel: direct`, and check C was applied with reward 1.  
-   - **Unruled-out possibilities**: Could also depend on `settlement_region` (e.g., domestic vs. overseas), but no evidence is provided.  
+## Supported Rules
+1. **Check A (Entity identity)**  
+   - **Applicability**: Always required (no attributes tested in this case).  
+   - **Observation**: Applied in trajectory R13 (step 4, reward 1). The applicant's name matched the credential.  
+   - **Unresolved**: No evidence rules out its universality, but a single example cannot confirm an "always" rule.  
 
-2. **Check E (Data processing terms)**  
-   - **Applies when** `data_access` is **anonymous**.  
-   - **Observation**: In R13, `data_access: anonymous` and check E was applied with reward 1.  
-   - **Unruled-out possibilities**: Could also depend on `supplier_tier` (standard/premium), but no evidence is provided.  
+2. **Check B (Account ownership)**  
+   - **Applicability**: Required if `onsite_service` is `true`.  
+   - **Observation**: Applied in trajectory R13 (step 3, reward 1). The applicant's entity ID matched the account owner's.  
+   - **Unresolved**: No evidence rules out applicability when `onsite_service` is `false`.  
 
-3. **Check B (Account ownership)**  
-   - **Applies when** `supplier_tier` is **standard** (as in R13).  
-   - **Observation**: In R13, `supplier_tier: standard` and check B was applied with reward 1.  
-   - **Unruled-out possibilities**: Could also depend on `onsite_service` (true/false), but no evidence is provided.  
+3. **Check C (Direct settlement documents)**  
+   - **Applicability**: Required if `settlement_channel` is `direct`.  
+   - **Observation**: Applied in trajectory R13 (step 1, reward 1). Valid certificate and issuer verification were confirmed.  
+   - **Unresolved**: No evidence rules out applicability for other `settlement_channel` values.  
 
-4. **Check A (Entity identity)**  
-   - **Always applies** (no observed dependency on attributes).  
-   - **Observation**: In R13, check A was applied with reward 1 regardless of attributes.  
-   - **Unruled-out possibilities**: Could depend on `settlement_region` or `supplier_tier`, but no evidence is provided.  
+4. **Check D (Platform payment authorization)**  
+   - **Applicability**: Required if `settlement_channel` is `platform`.  
+   - **Observation**: Not tested in this trajectory.  
+   - **Unresolved**: No evidence confirms or denies its conditions.  
 
-5. **Check F (Onsite staff credentials)**  
-   - **Not observed** in R13.  
-   - **Unruled-out possibilities**: Could depend on `onsite_service` (true) or `supplier_tier` (standard).  
+5. **Check E (Data processing terms)**  
+   - **Applicability**: Required if `data_access` is `anonymous` or `personal`.  
+   - **Observation**: Applied in trajectory R13 (step 2, reward 1). All required terms were present.  
+   - **Unresolved**: No evidence rules out applicability when `data_access` is `none`.  
 
----
+6. **Check F (Onsite staff credentials)**  
+   - **Applicability**: Required if `onsite_service` is `true`.  
+   - **Observation**: Not tested in this trajectory.  
+   - **Unresolved**: No evidence confirms or denies its conditions.  
 
-#### **Key Observations**
-- **Ruled out**:  
-  - Check F is not required in this case (no evidence of applicability).  
-  - Check C does not apply when `settlement_channel` is **platform** (untested but implied by the policy’s two-attribute limit).  
+## Key Distinguishing Evidence
+- **Ruled Out**:  
+  - Check D and F were not inspected in this case, so their applicability conditions remain untested.  
+  - Check B and F are not required if `onsite_service` is `false`, but this has not been observed.  
 
-- **Untested possibilities**:  
-  - Check B may depend on `onsite_service` (true in R13).  
-  - Check E may depend on `supplier_tier` (standard in R13).  
-  - Check F may depend on `onsite_service` (true in R13).  
+- **Unresolved**:  
+  - Check A’s universality (always required) cannot be confirmed without further data.  
+  - Check D and F’s conditions depend on attributes not fully tested in this trajectory.  
 
----
+## Procedure for New Applications
+1. Inspect checks based on the above rules, prioritizing checks with confirmed conditions (e.g., Check C if `settlement_channel` is `direct`).  
+2. Submit a report with all applicable checks, using findings and evidence IDs from successful inspections.  
+3. If any check is defective, use `request_changes`; otherwise, approve.  
+4. Complete all applicable checks regardless of defects.  
 
-#### **Procedure for Applying Rules**
-1. **Inspect checks based on attributes**:  
-   - Use `settlement_channel: direct` → check C.  
-   - Use `data_access: anonymous` → check E.  
-   - Use `supplier_tier: standard` → check B.  
-   - Always inspect check A.  
-
-2. **Submit report**:  
-   - Include checks with findings and evidence IDs from successful inspections.  
-   - Use `approve` if all applicable checks are consistent; otherwise, use `request_changes`.  
-
-3. **Unresolved cases**:  
-   - Check F’s applicability requires further testing.  
-   - Dependencies for checks B, E, and F are not fully determined.  
-
-#### **Citations**  
+## Cited Observations
 - **Trajectory R13**:  
-  - Check C: Step 1 (`settlement_channel: direct`).  
-  - Check E: Step 2 (`data_access: anonymous`).  
-  - Check B: Step 3 (`supplier_tier: standard`).  
-  - Check A: Step 4 (no attribute dependency).  
+  - Check A (step 4, reward 1), Check B (step 3, reward 1), Check C (step 1, reward 1), Check E (step 2, reward 1).  
+- **Uninspected Checks**: D and F in this trajectory.  
+``` 
 
-This skill is limited to the observed conditions in R13 and cannot generalize to all applications.
+This skill preserves alternative explanations and distinguishes untested possibilities (e.g., Check D) from ruled-out cases (e.g., Check B not required when `onsite_service` is `false`).

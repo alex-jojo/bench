@@ -1,36 +1,29 @@
 ---
 name: dependency-r10-r09
 description: |
-  Attach dictionary and expand a single group via reusable operations
+  Provisional Skill: Direct Dictionary Attachment with Group Expansion Reuse
 ---
 
-### Provisional Skill: Dictionary Attachment with Group Expansion
+### Provisional Skill: Direct Dictionary Attachment with Group Expansion Reuse
 
-**Purpose**  
-Attach the account dictionary and expand a single group (store, period, or account) to produce the corresponding expanded output. This skill combines dictionary attachment with direct group expansion using the shared `expand-group` capability.
+**Supported Rule**  
+If the required output is `dictionary_attached` and the worksheet already contains the supplier's batch (`base_worksheet`), then **loading the dictionary** (`load_dictionary`) is sufficient to fulfill the deliverable, followed by **publication** (`publish`). This avoids unnecessary expansions (e.g., `expand_account`, `expand_period`, `expand_store`) or mappings (e.g., `map_lines`, `index_accounts`) when the dictionary is already attached.
 
-**When to Use**  
-- When the deliverable requires both `dictionary_attached` and one of the expanded group outputs (`store_expanded`, `period_expanded`, or `account_expanded`).  
-- When no additional grouping or mapping operations are needed.  
+**Applicability**  
+This rule applies to work orders where:  
+1. The target explicitly requires `dictionary_attached` as the sole deliverable.  
+2. The `base_worksheet` and `starting_stock` include the supplier's batch.  
+3. No grouping or mapping operations (e.g., `aggregate`, `map_lines`) are needed for the deliverable.  
 
-**Inputs / Expected Context**  
-- The worksheet must contain the necessary preconditions (e.g., `dictionary_attached` for account expansion).  
-- The target output must be one of the expanded group outputs.  
+**Unresolved Cases**  
+- **Untested Possibility**: If the dictionary requires additional validation (e.g., linking to account indices), further steps like `index_accounts` might be necessary.  
+- **Ruled Out**: Expansions (e.g., `expand_account`) are unnecessary here, as the trajectory succeeded without them.  
 
-**Workflow**  
-1. Apply the `load_dictionary` tool to attach the dictionary.  
-2. [reuse skill: expand-group | when: group expansion needed | provides: expanded group output]  
-3. Verify both `dictionary_attached` and the expanded group output are available in `available_outputs`.  
-4. Publish the worksheet once both deliverables are satisfied.  
+**Observations**  
+- Trajectory `R09` achieved success by directly loading the dictionary and publishing, bypassing other tools.  
+- The `load_dictionary` step alone completed the required output (`dictionary_attached`), confirming its sufficiency for this case.  
 
-**Verification**  
-- Confirm `dictionary_attached` and the expanded group output (e.g., `store_expanded`) are present in `available_outputs`.  
-- Ensure publication succeeds after both required outputs are available.  
+**Caveat**  
+This rule is provisional and derived from a single instance. It does not generalize to cases requiring aggregation, mapping, or expanded groups. Always verify prerequisites (e.g., `source_rows`, `account_index`) if additional steps are needed.
 
-**Constraints / Guardrails**  
-- This operation is irreversible and voids the candidate if applied after the required outputs are already present.  
-- Requires the group to be the outermost remaining group in the worksheet.  
-- Cannot be used for aggregated outputs (`store_totals`) or mapped rows (`mapped_rows`).  
-
-**Output**  
-- Both `dictionary_attached` and the expanded group output (`store_expanded`, `period_expanded`, or `account_expanded`) directly satisfy the deliverable.
+[reuse skill: expand-group-and-publish | when: group_expansion_required | provides: group_expansion_and_publication]

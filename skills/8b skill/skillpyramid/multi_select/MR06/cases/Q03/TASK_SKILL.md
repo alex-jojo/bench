@@ -1,39 +1,35 @@
-# Meeting Room Setup with Breakout Groups and Presentation
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices based on breakout_groups and presentation attributes, ensuring proper states for meetings with breakout sessions and presentations.
+Determine the required devices for a meeting room setup based on attributes like presentation, breakout groups, and attendance type.
 
 ## Possible Strategies
-1. **Identify Required Devices**:
-   - **Breakout Groups (true)**: Turn on devices `b`, `e`, and `f` (per device-setup-for-training-and-breakout-groups).
-   - **Presentation (true)**: Ensure device `a` is on (already on) and turn on device `c` (initially off).
-   - **General Off States**: Turn off device `y` (already off) and ensure no other devices are left in incorrect states.
-
-2. **Adjust Current State**:
-   - Compare the current on-list (`a`, `b`, `d`, `e`) with the target state derived from booking attributes.
-   - Activate required devices and deactivate others as needed.
-
-3. **Confirm Readiness**:
-   - Call `ready()` once all required devices are on and others are off.
+1. Enable main lighting (a) as it is always required.
+2. Check for presentation (true) to enable projector (c) and lectern amplification (e).
+3. Enable shared whiteboard link (f) for breakout groups (true).
+4. Include door occupancy sign (b) for in-person attendance (remote_attendees false).
+5. Confirm readiness after enabling all required devices.
 
 ## Retrieved Lessons
-- **device-setup-for-training-and-breakout-groups**: Breakout groups require `b`, `e`, and `f` to be on. Presentation may require `a` and `c` to be on.
-- **multi-select-mr06-r12**: Presentation (true) confirms `a` and `c` should be on.
-- **multi-select-mr06-r03**: Large meetings (false) do not affect `d`'s state, so it remains on.
+- **Main lighting (a)** is always required for room readiness.
+- **Projector (c)** and **lectern amplification (e)** are required for presentations (true).
+- **Shared whiteboard link (f)** is required for breakout groups (true).
+- **Door occupancy sign (b)** is required for in-person meetings (remote_attendees false).
+- **Video conferencing terminal (d)** and **decorative lights (y)** are not required in this configuration.
 
 ## Execution Checklist
-- **Check Current State**: Devices `a`, `b`, `d`, `e` are on. `c` and `f` are off. `y` is off.
-- **Set Device `c` to On**: Required for presentation (true).
-- **Set Device `f` to On**: Required for breakout groups (true).
-- **Verify Final State**: Ensure `a`, `b`, `c`, `d`, `e`, `f` are on. `y` is off.
-- **Call `ready()`**: Confirm all required devices are on and others are off.
+1. **Enable main lighting (a)** to ensure basic room illumination.
+2. **Enable projector (c)** for the presentation.
+3. **Enable lectern amplification (e)** to support presentation audio.
+4. **Enable shared whiteboard link (f)** to facilitate breakout group collaboration.
+5. **Enable door occupancy sign (b)** to indicate in-person attendance.
+6. Call **ready()** to confirm the room is properly configured.
 
 ## Cautions
-- **Device `d`**: Remains on as no conflicting rules apply (large_meeting is false).
-- **Device `y`**: Already off; no action needed.
-- **Unresolved Dependencies**: Ensure no other attributes (e.g., `training`, `remote_attendees`) inadvertently affect device states.
-- **Policy Compliance**: Follow the fixed setup policy strictly to avoid incorrect device states.
+- Avoid enabling unnecessary devices like video conferencing terminal (d) or decorative lights (y) as they are not required for this setup.
+- Prioritize devices based on the presence of presentation and breakout groups.
+- Ensure all required devices are enabled before confirming readiness to avoid setup failures.
 
 Current observations and environment feedback always override this skill.

@@ -1,40 +1,33 @@
-# Gift Box Attribute-Packing Skill
+# Gift Box Conditional Packing
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Apply attribute-driven item inclusion logic to pack exactly one unit of each required shelf item for a gift box based on order attributes.
+Determine which items to pack based on order attributes like birthday, gift_wrap, member, and pack exactly one unit of each required item before sealing the box.
 
 ## Possible Strategies
-1. Evaluate order attributes: birthday=true, gift_wrap=true, member=true, first_order=false, courier=false
-2. Apply core inclusion rules:
-   - Birthday cards (c) required for birthday=true (R07)
-   - Decorative ribbon (e) required for birthday=true and gift_wrap=true (R07, R01)
-   - Brand sticker (x) added for member=true (R02)
-3. Exclude items not required by attributes:
-   - Tasting sample (d) excluded as courier=false (R03)
-   - Extra cushioning (f) excluded as courier=false
-   - Coaster (y) excluded for gift_wrap=false (R01)
-4. Seal only when containing exactly c, e, x
+1. Evaluate order attributes: birthday (true), gift_wrap (true), member (true), first_order (false), courier (false).
+2. Identify required shelf items based on attribute combinations:
+   - **c (Birthday card)**: Required if `birthday` is true.
+   - **d (Tasting sample)**: Required if `member` is true.
+   - **e (Decorative ribbon)**: Required if `courier` is true (but `courier` is false here).
+   - **a (Tea)**: Required if `courier` or `first_order` is true (both false).
+   - **b (Cookies)**: Required if `first_order` is true (false).
+3. Pack exactly one unit of each required item and seal the box.
 
 ## Retrieved Lessons
-- From gift-box-packing-profile-02: Member=true requires brand sticker (x)
-- From gift-box-packing-rules: Birthday=true requires birthday card (c) and decorative ribbon (e)
-- From gift-box-packing-conditional: Gift_wrap=true with birthday=true requires decorative ribbon (e)
-- From gift-box-packing-profile-06: Coaster (y) is never required for gift_wrap=false
+- **conditional-item-packing-based-on-order-attributes**: Items are tied to at most two attributes, and inclusion depends on attribute truth values.
+- **multi-select-gb05-r02**: Items `c` (Birthday card) and `d` (Tasting sample) are required when `birthday` and `member` are true, respectively.
+- **multi-select-gb05-r18**: Gift wrapping (`gift_wrap` = true) may require additional items, but no explicit rules are defined here.
 
 ## Execution Checklist
-- Confirm birthday, gift_wrap, and member attributes are evaluated
-- Pack one unit of birthday card (c) for birthday=true
-- Pack one unit of decorative ribbon (e) for birthday=true and gift_wrap=true
-- Add brand sticker (x) for member=true
-- Verify no other items (a, b, d, f, y) are included
-- Reserve one call to seal the box with exactly [c, e, x]
+- **Check order attributes**: Confirm `birthday` = true, `gift_wrap` = true, `member` = true.
+- **Pack required items**:
+  - Call `pack("c")` for the Birthday card (required due to `birthday` = true).
+  - Call `pack("d")` for the Tasting sample (required due to `member` = true).
+- **Reserve one call for sealing**: After packing required items, call `seal()` to finalize the box.
 
 ## Cautions
-- Do not include tasting sample (d) or extra cushioning (f) when courier=false
-- Exclude coaster (y) for gift_wrap=false
-- Ensure no duplicates or omissions in the final box
-- Verify all required items are included before sealing
-
-Current observations and environment feedback always override this skill.
+- **Avoid assumptions**: Do not include items not explicitly tied to attributes (e.g., `e` or `a` are not required here).
+- **Verify exact requirements**: Ensure no extras or omissions in the final box.
+- **Seal only when ready**: Call `seal()` only after confirming all required items are packed exactly once.

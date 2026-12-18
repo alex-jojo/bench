@@ -1,40 +1,37 @@
 ---
 name: multi-select-mr10-r01
 description: |
-  Device Configuration for Breakout Groups with Conditional Reuse
+  Enables video conferencing terminal (d) for remote attendees when large_meeting and remote_attendees are true, reusing core lighting and occupancy setup
 ---
 
-### Device Configuration for Breakout Groups with Conditional Reuse
+# Large Meeting with Remote Attendees
 
-**Purpose**  
-Enforce device states for breakout groups by reusing shared training configuration logic when applicable.
+## Purpose
+Handles remote meeting setup by reusing essential room readiness components and adding video conferencing capabilities
 
-**When to Use**  
-- `breakout_groups` is true  
-- Optionally, when `training` is also true  
+## When to Use
+- When `large_meeting` is true and `remote_attendees` is true
+- For meetings requiring video conferencing with large in-person groups
 
-**Inputs / Expected Context**  
-- Booking attributes: `breakout_groups: true` (required), `training: true` (optional)  
-- Initial device states may vary  
+## Inputs / Expected Context
+- Room booking request with `large_meeting` = true
+- `remote_attendees` = true
+- No presentation or breakout groups
 
-**Workflow**  
-1. [reuse skill: activate-a-b-deactivate-y | when: training is true and breakout_groups is true | provides: turn on a and b, turn off y]  
-2. If `training` is false but `breakout_groups` is true:  
-   a. Turn on device **a** if it is off  
-   b. Turn off device **d** if it is on  
-   c. Turn off device **x** if it is on  
+## Workflow
+1. [reuse skill: main-lighting-and-door-sign | when: large_meeting and remote_attendees | provides: basic room setup]
+2. Enable video conferencing terminal (d) for remote participants
+3. Confirm readiness with final check
 
-**Verification**  
-- Confirm `a` is on (via shared skill or direct action)  
-- Confirm `d` and `x` are off (via direct action)  
-- If `training` is true, confirm `y` is off (via shared skill)  
+## Verification
+- Main lighting (a) and door occupancy sign (b) are enabled through reused skill
+- Video conferencing terminal (d) is active
+- No conflicting devices are present
 
-**Constraints / Guardrails**  
-- Only applies when `breakout_groups` is true  
-- If `training` is true, delegates to `activate-a-b-deactivate-y` for full configuration  
-- Preserves existing rules for other attribute combinations  
-- Does not modify devices outside of `a`, `d`, `x`, and `y` when `training` is true  
+## Constraints / Guardrails
+- Requires core lighting/occupancy setup from main-lighting-and-door-sign
+- Must enable video conferencing terminal for remote attendees
+- Cannot be used for non-large meetings or without remote participants
 
-**Output**  
-- Devices `a`, `d`, and `x` are in target states  
-- If `training` is true, device `y` is off
+## Output
+Confirmed large meeting setup with video conferencing and basic room readiness

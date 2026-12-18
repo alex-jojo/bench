@@ -1,29 +1,32 @@
-# Button Toggle Rule for Glyph g3 (0 Value)  
+# Button Click State Prediction for P08
 
-## Purpose  
-Predict the board state after clicking a cell with glyph g3 that has a value of 0, following transition rules that toggle the cell and conditionally affect neighbors.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Possible Strategies  
-1. **Confirm Glyph and Value**: Verify the clicked cell (H) has glyph g3 and value 0.  
-2. **Apply Base Toggle**: Flip the clicked cell's value (0 → 1) using the base toggle operation.  
-3. **Neighbor Interaction**: Since the original value was 0, no neighboring cells are toggled (per glyph-specific rules).  
-4. **Simultaneous Update**: Apply changes using the original board state to ensure consistency.  
+## Purpose
+Predict the board state after clicking a button with glyph g3, applying glyph-specific transition rules based on the clicked cell's original value.
 
-## Retrieved Lessons  
-- **toggle-cell-value**: Use the base operation to invert the clicked cell's value.  
-- **state-prediction-p08-h15**: Glyph g3 always triggers a toggle, but neighbor changes depend on the original value (1 → toggle neighbors, 0 → no changes).  
-- **state-prediction-p08-h08**: For g3, unconditional toggling applies regardless of cell value.  
+## Possible Strategies
+1. Identify the clicked cell's glyph (g3) and original value (0)
+2. Apply the g3 transition rule for 0 value: toggle the clicked cell and the cell to the right
+3. Calculate the new board state using the original values
 
-## Execution Checklist  
-- **Input Validation**: Confirm the clicked cell (H) has value 0 and glyph g3.  
-- **Cell Toggle**: Invert the value of cell H from 0 to 1.  
-- **Neighbor Check**: Skip toggling neighbors since the original value was 0.  
-- **Boundary Handling**: Ensure no out-of-bounds cells are affected.  
-- **Final State**: Combine the updated cell value with the original state of other cells.  
+## Retrieved Lessons
+- **Core Toggle Operation**: Use toggle-cell-value to flip the clicked cell's value (0↔1)
+- **Neighbor Interaction**: For g3 with original value 0, toggle the cell to the right
+- **Boundary Handling**: Clip changes at board boundaries (no changes for out-of-bounds neighbors)
 
-## Cautions  
-- **Glyph Dependency**: Rules for g3 require explicit handling of value-based behavior (toggle cell only when value is 0).  
-- **Simultaneous Updates**: Always use the original board state for calculations to avoid chained effects.  
-- **No Neighbor Changes**: For g3 with value 0, neighbors remain unchanged.  
+## Execution Checklist
+- Confirm the clicked cell is H (row 3, column 2) with glyph g3
+- Verify the clicked cell's original value is 0
+- Apply the g3 transition rule for 0 value:
+  - Toggle the clicked cell (H) from 0 to 1
+  - Toggle the cell to the right (I) from 1 to 0
+- Apply all changes simultaneously using the original board state
+- Ensure no other cells are modified
+
+## Cautions
+- Assumes the g3 transition rule for 0 value requires toggling the cell to the right
+- Requires the original board state for accurate calculation
+- Respects board boundaries (no changes for out-of-bounds neighbors)
 
 Current observations and environment feedback always override this skill.

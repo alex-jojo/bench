@@ -1,30 +1,33 @@
-# Source Posting Register
+# Source Posting Extraction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Deliver source postings with period, store, source account, and signed amount by expanding account, store, and period groups, then publishing the worksheet.
+Extract original postings with period, store, source account, and signed amount by expanding account, store, and period groups, then mapping lines to finalize the deliverable.
 
 ## Possible Strategies
-Expand account, store, and period groups to unlock source_rows metadata, then publish the worksheet. This approach avoids redundant operations and ensures required outputs are available.
+1. Expand account, store, and period groups sequentially using direct-group-expansion to expose required dimensions.
+2. Map lines to original postings using `map_lines` to assign reporting lines and finalize source_rows.
+3. Validate all required fields (period, store, source account, signed amount) are present in mapped_rows before publication.
 
 ## Retrieved Lessons
-- **expand-group-output**: Use expand_account, expand_store, and expand_period to generate required group outputs.
-- **dependency-r11-r08**: Sequential expansion of all three groups unlocks source_rows for publication.
-- **dependency-r11-r14**: Check for existing outputs in available_outputs/starting_stock to avoid redundant tool calls.
+- **direct-group-expansion**: Expand groups directly without intermediate steps when deliverable requires expanded group outputs.
+- **dependency-r11-r08**: Expand all three groups (account, store, period) before publication when deliverable requires period/store/account details.
+- **dependency-r11-r07**: Use group expansion as foundational step before mapping and aggregation.
 
 ## Execution Checklist
-1. **Check Available Outputs**: Use `inspect` to confirm `account_expanded`, `store_expanded`, and `period_expanded` are not already in `available_outputs` or `starting_stock`.
-2. **Expand Account Group**: Apply `expand_account` to generate `account_expanded` if missing.
-3. **Expand Store Group**: Apply `expand_store` to generate `store_expanded` if missing.
-4. **Expand Period Group**: Apply `expand_period` to generate `period_expanded` if missing.
-5. **Verify Outputs**: Confirm `account_expanded`, `store_expanded`, and `period_expanded` are in `available_outputs`.
-6. **Publish Worksheet**: Execute `publish` to submit the worksheet with `source_rows` as the deliverable.
+- **Confirm base_worksheet is available** (initially provided).
+- **Expand account group**: Use `expand_account` to produce `account_expanded`.
+- **Expand store group**: Use `expand_store` to produce `store_expanded`.
+- **Expand period group**: Use `expand_period` to produce `period_expanded`.
+- **Map lines**: Apply `map_lines` to generate `mapped_rows` linking postings to reporting lines.
+- **Verify source_rows**: Ensure `mapped_rows` contains period, store, source account, and signed amount for each posting.
+- **Publish**: Submit worksheet with valid `mapped_rows` matching deliverable criteria.
 
 ## Cautions
-- Do not expand groups if their outputs are already present in `available_outputs` or `starting_stock`.
-- Ensure sufficient work units (minimum 3) remain before final publication.
-- Avoid applying tools like `load_dictionary` if `dictionary_attached` is already available.
-- Publication succeeds only if all required outputs are present and no prerequisites are missing.
+- **Group Expansion Order**: Missing any group expansion (account/store/period) prevents successful publication.
+- **No Redundant Steps**: Avoid unnecessary operations like aggregation (`aggregate`) as deliverable does not require totals.
+- **Mapping Prerequisites**: Ensure all group expansions are complete before applying `map_lines`.
+- **Work Unit Limits**: Monitor remaining work units (3 available) to avoid failed processing steps.
 
 Current observations and environment feedback always override this skill.

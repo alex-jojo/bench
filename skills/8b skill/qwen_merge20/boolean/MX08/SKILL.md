@@ -1,27 +1,33 @@
 
 
 ```markdown
-**Skill:**  
-1. **Condition 1 (a):** If the email reports a service failure (a), assign **P0**.  
-2. **Condition 2 (b):** If the customer's business is affected (b), assign **P1**.  
-3. **Condition 3 (d):** If a deadline (d) is stated, assign **P1**.  
-4. **Condition 4 (c):** If no workaround is available (c), assign **P2**.  
-5. **Condition 5 (e/f):** If the sender is an executive (e) or explicitly requests urgent action (f), assign **P2**.  
-6. **Default:** If none of the above apply, assign **P3**.  
+## Merged Skill for Priority Determination
+
+**Decision Procedure:**  
+1. **Check for Service Failure (a):**  
+   - If the email reports a service failure (`a = true`), assign **P0**.  
+   - *Exception:* If `a` is true but the customer's business is unaffected (`b = false`) and a workaround exists (`c = true`), **P0** still applies (as per H07, H15, H20).  
+
+2. **Check for Customer Impact (b):**  
+   - If the customer's business is affected (`b = true`), assign **P1**.  
+   - *Exception:* If `b` is true and a deadline (`d`) or executive sender (`e`) is also present, **P1** takes precedence over **P2** (H06, H12, H18).  
+
+3. **Check for No Workaround (c):**  
+   - If no workaround is available (`c = true`), assign **P2**.  
+   - *Exception:* If `c` is true but `a` or `b` are also true, **P0** or **P1** overrides **P2** (H02, H10, H15).  
+
+4. **Default to P3:**  
+   - If `a`, `b`, and `c` are all false, assign **P3**.  
+   - *Exception:* If deadlines (`d`), urgency (`f`), or executive senders (`e`) are present but not tied to the three conditions, they are **not** evaluated unless the policy explicitly expands the conditions (H01, H17).  
 
 **Instance-Specific Guidance:**  
-- **Priority Order:** Service failure (a) > Customer impact (b) > Deadline (d) > No workaround (c) > Executive/urgent request (e/f).  
-- **Conflicts:** A deadline (d) and urgent request (f) both trigger **P1** or **P2**, but **P1** takes precedence over **P2** if d is true.  
-- **Unresolved Alternatives:**  
-  - If both **d** (deadline) and **f** (urgent request) are true, **P1** overrides **P2** (per H04).  
-  - If **c** (no workaround) is true but **d** is also true, **P1** (deadline) overrides **P2** (no workaround).  
-  - If **e** (executive) and **d** (deadline) are true, **P1** (deadline) overrides **P2** (executive).  
-- **Edge Cases:**  
-  - **P0** is only overridden by **a** (service failure), even if **b**, **c**, **d**, **e**, or **f** are true.  
-  - **P1** is prioritized over **P2** when **d** is true, regardless of **e** or **f**.  
-``` 
-
-**Unresolved Alternatives:**  
-- If **d** (deadline) and **f** (urgent request) are both true, the priority depends on whether **d** is evaluated before **f**. Current policy treats **d** as a higher priority than **f** (per H04).  
-- If **c** (no workaround) is true but **d** is also true, the system prioritizes **d** (P1) over **c** (P2), but this may not align with all scenarios.  
-- The role of **e** (executive) remains ambiguous in cases where **d** or **f** are true.
+- **Priority Order:** `a` > `b` > `c` > default.  
+- **Unresolved Conflicts:**  
+  - **Deadline (d) and Urgency (f):** Not part of the original three conditions but may require revisiting if future emails include them (H04, H11, H16).  
+  - **Executive Senders (e):** Not prioritized unless tied to urgency or deadlines (H03, H09).  
+- **Example Cases:**  
+  - `a = true` → **P0** (H07, H14, H20).  
+  - `b = true` → **P1** (H06, H12, H18).  
+  - `c = true` → **P2** (H10, H13).  
+  - `a, b, c = false` → **P3** (H01, H17).  
+```

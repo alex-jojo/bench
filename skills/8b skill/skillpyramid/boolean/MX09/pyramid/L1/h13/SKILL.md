@@ -1,38 +1,36 @@
 ---
-name: MX-mx09-h13
+name: mx-mx09-h13
 description: |
-  Determines email priority when a deadline is present without other urgent factors
+  Assign P2 priority for emails with deadlines or urgent requests, after checking for P0 conditions.
 ---
 
-# MX-mx09-h13: Deadline-Only Priority Rule
+# Email Priority with Deadline or Urgent Request
 
 ## Purpose
-Assigns **P2** to emails with deadlines (d) when no other urgent conditions (a, b, c, e, f) are met.
+Assign **P2** priority when an email contains a stated deadline (d) or an explicit urgent request (f), **after** verifying that P0 conditions (executive sender or service failure) do not apply.
 
 ## When to Use
-- When evaluating emails with explicit deadlines (d)
-- When no service failure (a), customer impact (b), or workaround absence (c) is reported
-- When the sender is not an executive (e) and no urgent request (f) is stated
+- The email contains a deadline (d) or an explicit urgent request (f)
+- P0 conditions (e or a) are not met
 
 ## Inputs / Expected Context
-- Email content with a stated deadline (d)
-- Absence of service failure (a), customer impact (b), or workaround absence (c)
-- Non-executive sender (e) and no urgent request (f)
+- Email content with deadline (d) or urgent request (f)
+- Confirmed absence of P0 conditions (e or a)
 
 ## Workflow
-1. **Check for deadline (d)**: If present and no other urgent conditions (a, b, c, e, f) are met
-2. **Assign P2**: Based on the priority-assignment-conditions skill's evaluation
-3. **Reuse Reference**: [reuse skill: priority-assignment-conditions | when: deadline (d) | provides: P2]
+1. [reuse skill: check-executive-or-service-failure | when: email contains e or a | provides: P0 priority]
+2. If P0 is not triggered, check if the email contains a deadline (d) or an explicit urgent request (f). If true, assign **P2**.
+3. If neither condition is met, use the default priority (P3).
 
 ## Verification
-- Confirm presence of deadline (d) in the email
-- Validate absence of a, b, c, e, or f
-- Cross-check with historical feedback records
+- Confirm no P0 conditions (e or a) are present in the email.
+- Ensure **P2** is assigned when deadline (d) or urgent request (f) is detected.
+- Validate default priority (P3) when neither condition applies.
 
 ## Constraints / Guardrails
-- **No Override**: Deadline (d) alone cannot elevate priority beyond P2
-- **Conditional Dependency**: Requires absence of all other urgent conditions (a, b, c, e, f)
-- **Non-Executive Context**: Only applies to non-executive senders (e)
+- P0 conditions (e or a) take precedence over this rule.
+- Only apply this rule when P0 conditions are explicitly not met.
+- Does not override service failure (a) or executive sender (e) when both conditions are true.
 
 ## Output
-- **P2** when deadline (d) is present and no other urgent conditions (a, b, c, e, f) apply
+- **P2** priority when deadline (d) or urgent request (f) is present and P0 conditions are not met.

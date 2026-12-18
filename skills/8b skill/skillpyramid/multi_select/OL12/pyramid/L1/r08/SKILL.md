@@ -1,38 +1,40 @@
 ---
 name: multi-select-ol12-r08
 description: |
-  Onboarding Letter Section Inclusion with Conditional Rules
+  Onboarding Sections for Remote Employees Without Equipment
 ---
 
-# Multi-Select Onboarding Letter Section Inclusion
+# Onboarding Sections for Remote Employees Without Equipment
 
 ## Purpose
-Generates an onboarding letter with mandatory foundational sections and conditional sections based on employee attributes.
+Determines required onboarding sections for remote employees without company equipment, including conditional sections like referral awards and anniversary benefits.
 
 ## When to Use
-When creating an onboarding letter for an employee with specific attributes that determine additional section requirements.
+- When onboarding a remote employee without company-issued equipment
+- When evaluating sections beyond the foundational Appointment (a)
 
 ## Inputs / Expected Context
-- Employee's position and start date
-- Employee's contact name and email address
-- Attributes: support_requested, normally_remote, cross_city_move, company_equipment
+- `normally_remote = true`
+- `company_equipment = false`
+- `cross_city_move = false`
+- `support_requested = true` (but not tied to relocation)
+- No explicit referral or anniversary context
 
 ## Workflow
-1. [reuse skill: always-required-sections | when: base structure required | provides: Position & Start Date, Contact Information]
-2. If `support_requested` is true, include Section E with relocation contact and deadline
-3. If `normally_remote` is true, include Section F with access slot
-4. Verify all fields match reference data exactly
+1. [reuse skill: always-appointment | when: onboarding workflow starts | provides: mandatory appointment inclusion]
+2. Validate inclusion through system checks
+3. Proceed to evaluate other conditionally required sections
 
 ## Verification
-Confirm:
-- Sections A/B are present with correct fields from always-required-sections
-- Conditional sections E/F include only when their attributes are true
-- All field values match reference data (e.g., `access_slot` must be `2027-06-14 11:00 UTC`)
+- Confirm section 'a' (Appointment) is added via reuse
+- Ensure no policy exceptions override its inclusion
+- Validate conditional sections (x, y) based on untested policies
 
 ## Constraints / Guardrails
-- Only include sections A/B via the reuse reference
-- Conditional sections E/F must use exact reference values
-- No other sections may be included without explicit attribute triggers
+- Cannot exclude section 'a' due to policy
+- Conditional sections (x, y) depend on untested policies
+- Must follow workflow order for dependency validation
 
 ## Output
-A complete onboarding letter containing mandatory Position & Start Date (Section A), Contact Info (Section B), and conditional sections E/F when their attributes are true, with all fields accurately populated.
+- Appointment (a) added via reuse
+- Conditional sections (x, y) evaluated based on untested policies

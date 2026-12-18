@@ -1,44 +1,35 @@
 ---
 name: state-prediction-q10-h18
 description: |
-  Skill: Key Press Effects Based on Color Positioning (reused)
+  Applies position case detection and key-specific rearrangement rules for K2 (Blue) and K3 (Red) using shared logic
 ---
 
-### Skill: Key Press Effects Based on Color Positioning (reused)
+## Skill: Applies Position Case Rules for K2 and K3
 
-**Rules Supported:**  
-1. **K2 (Blue):**  
-   - When both blue cards are in positions 1–3 (BOTH_LEFT), press K2 to trigger position-based card rearrangement.  
-   - When blue cards are split (SPLIT), press K2 to trigger position-based card rearrangement.  
+### Purpose
+Executes rearrangement actions for K2 (Blue) and K3 (Red) by leveraging shared position case detection and transformation logic.
 
-2. **K3 (Red):**  
-   - When both red cards are in positions 1–3 (BOTH_LEFT), press K3 to trigger position-based card rearrangement.  
+### When to Use
+- When applying K2 or K3 press actions
+- When the target color's cards are in BOTH_LEFT, SPLIT, or BOTH_RIGHT configurations
 
-**Applicability:**  
-These rules apply to the observed cases in trajectory H18. Untested scenarios (e.g., BOTH_RIGHT for K2/K3, or SPLIT for K1) may behave differently. The terminal reward of 0 indicates the goal was not achieved within the budget, but individual steps (e.g., K2 in step 2) were effective in rearranging cards.  
+### Inputs / Expected Context
+- Current queue state with six distinct card IDs
+- Target key (K2 for Blue, K3 for Red)
+- Predefined position case rules from the shared skill
 
-**Unresolved Cases:**  
-- **K1 (Green):** No observations in the trajectory, so its behavior remains unknown.  
-- **BOTH_RIGHT for K2/K3:** Not tested in this instance.  
-- **SPLIT for K1:** Unexplored, requiring further experimentation.  
+### Workflow
+1. **Detect and Transform**: Use [reuse skill: position-case-detection-and-rearrangement | when: position case detection | provides: case classification] to identify BOTH_LEFT/SPLIT/BOTH_RIGHT for the target color and apply key-specific transformation rules for K2 or K3.
+2. **Validate Execution**: Confirm the shared skill's output matches documented behavior for K2/B or K3/R, including unchanged queues consuming one action.
 
-**Citation:** Trajectory H18 demonstrates the effects of K2 and K3 under BOTH_LEFT and SPLIT conditions.  
+### Verification
+- Confirm transformations match shared skill's documented behavior
+- Validate that unchanged queues still consume one action (per problem constraints)
 
-```text
-[reuse skill: position-based-card-rearrangement | when: color-specific key press | provides: position-dependent card swaps]
-```  
+### Constraints / Guardrails
+- Relies on shared skill's consistent case classification within instances
+- Handles unresolved cases by following shared skill's guidance for ambiguity
+- Maintains the requirement that same key/case pairs use identical rules
 
-**Workflow**  
-1. Identify the color assigned to the pressed key (K2: Blue, K3: Red).  
-2. Locate both cards of the target color in the queue.  
-3. Determine their position case (BOTH_LEFT, SPLIT).  
-4. Trigger the position-based card rearrangement skill with the color and case.  
-
-**Verification**  
-- Confirm card positions change according to the position case rule.  
-- Ensure the same key-case pair follows the same rearrangement logic.  
-
-**Constraints / Guardrails**  
-- Requires exactly two cards of the target color in the queue.  
-- Does not handle card swaps beyond the defined cases.  
-- Assumes consistent behavior for the same key-case pair.
+### Output
+- Modified queue state after applying K2 or K3 press action based on position cases

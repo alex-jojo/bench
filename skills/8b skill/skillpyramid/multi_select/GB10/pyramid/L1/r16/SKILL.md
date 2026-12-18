@@ -1,39 +1,32 @@
 ---
 name: multi-select-gb10-r16
 description: |
-  Skill: Gift Box Packing Rules Based on Order Attributes with Conditional Item Inclusion
+  Gift Packing Skill for Profile-23 with reusable gift wrap logic
 ---
 
-# Gift Box Packing Rules Based on Order Attributes  
+## Gift Packing Skill for Profile-23
 
-## Purpose
-Determines which items to pack based on order attributes using conditional logic from the shared skill.
+### Applicability Rules
+- **a (Tea)**: Required when `gift_wrap` is true.  
+- **b (Cookies)**: Required when `gift_wrap` is true.  
+- **c (Birthday card)**: Required when `birthday` is true.  
+- **d (Tasting sample)**: Required when `gift_wrap` is false.  
+- **e (Decorative ribbon)**: Untested; may depend on `gift_wrap` or other attributes.  
+- **f (Extra cushioning pad)**: Required when `gift_wrap` is true.  
+- **x (Brand sticker)**: Untested; may depend on `member` or other attributes.  
+- **y (Coaster)**: Untested; no clear pattern in this trajectory.  
 
-## When to Use
-- When packing a gift box with conditional item requirements based on order attributes.
-- When the packing policy depends on attribute values like `birthday`, `gift_wrap`, `courier`, `first_order`, or `member`.
+### Packing and Sealing Procedure
+1. [reuse skill: pack-a-b-f-for-gift-wrap | when: `gift_wrap` is true | provides: Packs a, b, f for gift wrap]
+2. Pack **c** if `birthday` is true.
+3. Pack **d** if `gift_wrap` is false.
+4. Seal only after confirming all required items are included and no extras are present.  
 
-## Inputs / Expected Context
-- `birthday` (boolean): Indicates if the order is for a birthday.
-- `gift_wrap` (boolean): Indicates if gift wrapping is requested.
-- `courier` (boolean): Indicates if delivery is via courier.
-- `first_order` (boolean): Indicates if the customer is placing their first order.
-- `member` (boolean): Indicates if the customer is a store member.
-- Shelf item IDs and their corresponding condition rules (e.g., `c` when `birthday` is true).
+### Unresolved Uncertainty
+- **e, x, y**: No evidence in this trajectory to confirm their inclusion conditions.  
+- **c (Birthday card)**: Missing in R16’s failed attempt, suggesting it is required when `birthday` is true, but this must be validated against other profiles.  
 
-## Workflow
-1. [reuse skill: conditional-item-inclusion | when: order attributes are evaluated | provides: conditional item inclusion logic]
-2. For each item in the output list from the shared skill, call `pack(item)`.
-3. Seal the box **only** when it contains exactly the required items (no extras, no omissions).
-
-## Verification
-- Confirm the box contains exactly the items required by the current order attributes.
-- Ensure no unneeded items are included and all required items are present.
-
-## Constraints / Guardrails
-- Only valid shelf items (a, b, c, d, e, f, x, y) can be packed.
-- Items cannot be removed once packed.
-- Sealing is only allowed when the box contains the correct items.
-
-## Output
-- A sealed box with exactly the items required by the order attributes.
+### Key Observations
+- **R16 (Trajectory ID: R16)**: The box contained **d, a, b** but lacked **c** (Birthday card), leading to `task_success`: false. This implies **c** is required for `birthday`: true.  
+- **Untested Possibility**: **d** might be included when `gift_wrap` is false, but this requires validation against other profiles.  
+- **Evidence Rules Out**: Including **e, f, x, y** in this profile (with `gift_wrap`: false, `courier`: true, `member`: true) is not supported by the observed outcome.

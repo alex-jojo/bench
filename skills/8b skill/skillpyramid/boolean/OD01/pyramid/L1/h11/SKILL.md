@@ -1,34 +1,34 @@
 ---
 name: od-od01-h11
 description: |
-  Applies "CNY 20 off" promotion when order is a first order via app and meets CNY 20 off conditions.
+  Applies "Double points" promotion when customer has first order (a) and placed via app (c), delegating to shared condition evaluator for other cases
 ---
 
+# OD-od01-h11 Promotion Rule
+
 ## Purpose
-Determines promotion for first orders placed via app by delegating to CNY 20 off promotion logic.
+Applies "Double points" promotion when customer has first order (a) and placed via the app (c), using shared condition evaluation for other scenarios.
 
 ## When to Use
-- When evaluating promotions for first orders (a) placed via app (c).
-- When the promotion depends on store-brand items, subtotal ≥ CNY 200, or weekend orders.
+When determining promotions for customers with first orders placed via the app, where (a AND c) takes precedence over other conditions.
 
 ## Inputs / Expected Context
-- Order facts: `a` (first order), `c` (placed via app).
-- Reuse cny-20-off-promotion-condition-check for evaluating e, d, f conditions.
+- Fact a: Customer's first order
+- Fact c: Order placed through the app
+- [reuse skill: evaluate-promotion-conditions | when: d, e, f | provides: promotion label]
 
 ## Workflow
-1. Check if `a` (first order) and `c` (placed via app) are true.
-2. [reuse skill: cny-20-off-promotion-condition-check | when: a and c are true | provides: CNY 20 off promotion check]
-3. Return the result from the CNY 20 off promotion evaluation.
+1. Check if (a AND c) is true. If yes, apply "Double points" promotion.
+2. If (a AND c) is false, delegate to [reuse skill: evaluate-promotion-conditions | when: d, e, f | provides: promotion label] to determine promotion based on d, e, f facts in sequence.
+3. If all conditions are false, apply default "No promotion".
 
 ## Verification
-- Confirm "CNY 20 off" is applied when a and c are true and any of e, d, or f is true in order.
-- Ensure "No promotion" is selected if a or c is false, or all CNY 20 off conditions are false.
+Confirm "Double points" is applied when (a AND c) is true. Validate shared evaluator handles d, e, f conditions when (a AND c) is false.
 
 ## Constraints / Guardrails
-- Requires both a and c to be true to trigger CNY 20 off evaluation.
-- Does not handle other promotions or conditions outside of CNY 20 off.
-- Depends on cny-20-off-promotion-condition-check for condition evaluation logic.
+- (a AND c) takes precedence over other conditions
+- Shared evaluator must be used for d, e, f conditions
+- Cannot be used independently of promotion mapping rules
 
 ## Output
-- "CNY 20 off" if a and c are true and any of e, d, or f is true in order.
-- "No promotion" if a or c is false, or all CNY 20 off conditions are false.
+The promotion label determined by (a AND c) condition or shared evaluator, or default "No promotion" if none apply

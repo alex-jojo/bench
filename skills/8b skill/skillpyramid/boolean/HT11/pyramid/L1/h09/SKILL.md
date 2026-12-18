@@ -1,36 +1,33 @@
 ---
-name: ht-ht11-h09
+name: HT-ht11-h09
 description: |
-  Selects Yunbo Hotel when condition a is true using shared condition evaluation logic
+  Selects Yunbo Hotel when condition `a` (early morning meeting) is the first true condition in the evaluation sequence
 ---
 
-# HT-ht11-h09: Yunbo Hotel Selection
+# Hotel Selection for Early Morning Meetings
 
 ## Purpose
-Selects Yunbo Hotel when condition a (meeting before 09:00 on check-in day) is true, using shared condition evaluation logic.
+Selects **Yunbo Hotel** when a meeting starts strictly before 09:00 on the day after check-in, following the strict condition evaluation order.
 
 ## When to Use
-- When condition a is true in the condition evaluation sequence
-- As part of hotel selection workflow with shared condition logic
+When the first true condition in the evaluation sequence (`a` → `b` → `c`) is `a` (meeting before 09:00).
 
 ## Inputs / Expected Context
-- Observation about meeting time (a)
-- Access to condition-evaluation-logic skill
-- Task-specific hotel options (Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel)
+- Trip itinerary with conditions `a`, `b`, `c`, `d`, `e`, `f`
+- Hotel selection criteria based on condition evaluation order
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: condition a is true | provides: hotel selection]
-2. If the first true condition is a, select Yunbo Hotel
-3. If condition a is false, allow evaluation logic to process remaining conditions
+[reuse skill: condition-evaluation-order | when: evaluating hotel selection conditions | provides: prioritized condition checks]
+1. Confirm condition `a` (meeting before 09:00) is the first true condition in the evaluation sequence
+2. If `a` is true, select **Yunbo Hotel** as the contract hotel
 
 ## Verification
-- Confirm condition a is true in the evaluation sequence
-- Validate hotel selection matches Yunbo Hotel when condition a is met
+Validate that `a` is the first true condition and the selection aligns with the evaluation order.
 
 ## Constraints / Guardrails
-- Requires condition-evaluation-logic to be available
-- Only applies when condition a is true
-- Does not override evaluation logic for other conditions
+- Only applies when `a` is the first true condition
+- Does not override other conditions or evaluation order logic
+- Assumes proper input context with valid condition values
 
 ## Output
-Hotel name corresponding to condition a (Yunbo Hotel) when true
+**Yunbo Hotel** selected when `a` is the first true condition in the evaluation sequence

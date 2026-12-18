@@ -1,36 +1,34 @@
 ---
 name: dependency-r02-r14
 description: |
-  Avoid redundant `load_dictionary` calls when `dictionary_attached` is already in `starting_stock`.
+  Prevent redundant dictionary loading by reusing foundational dictionary and index setup
 ---
 
-# Avoid Redundant Dictionary Load
+### Avoid Redundant Dictionary Loading
 
-## Purpose
-Prevent unnecessary `load_dictionary` operations by checking if `dictionary_attached` is already available in the initial worksheet.
+**Purpose**  
+Prevent unnecessary reprocessing of `dictionary_attached` and `account_index` by reusing the canonical `load-dictionary-and-index-accounts` skill.
 
-## When to Use
-- The worksheet contains `dictionary_attached` in `starting_stock`.
-- The task requires avoiding redundant operations to maintain efficiency.
+**When to Use**  
+When `dictionary_attached` or `account_index` might be missing from `available_outputs`, but `starting_stock` contains the supplier's batch.
 
-## Inputs / Expected Context
-- A worksheet with `dictionary_attached` explicitly listed in `starting_stock`.
-- No prior `load_dictionary` operations executed.
+**Inputs / Expected Context**  
+- `starting_stock` includes supplier batch and unprocessed data  
+- `available_outputs` may lack `dictionary_attached` or `account_index`  
+- No prior `load_dictionary` or `index_accounts` operations performed  
 
-## Workflow
-1. **Check Availability**: Verify if `dictionary_attached` is present in `starting_stock`.
-2. **Skip Load**: If confirmed, skip calling `load_dictionary` to avoid redundancy.
-3. **Proceed**: Allow subsequent operations (e.g., expansion) to proceed without reattaching the dictionary.
+**Workflow**  
+1. **Check Availability**: Verify if `dictionary_attached` and `account_index` exist in `available_outputs`  
+2. **Reuse Foundation**: If missing, apply `[reuse skill: load-dictionary-and-index-accounts | when: dictionary_missing | provides: dictionary_and_index]`  
+3. **Proceed Safely**: Continue with downstream operations knowing foundational outputs are guaranteed  
 
-## Verification
-- Confirm `load_dictionary` is not called when `dictionary_attached` is already in `starting_stock`.
-- Ensure no candidate voids occur due to redundant operations.
+**Verification**  
+Confirm `dictionary_attached` and `account_index` are present in `available_outputs` after execution  
 
-## Constraints / Guardrails
-- **No Dictionary Check**: This skill does not handle cases where `dictionary_attached` is absent.
-- **Single Use**: This check is valid only for the initial worksheet state; subsequent changes are outside its scope.
+**Constraints / Guardrails**  
+- Requires `starting_stock` to contain supplier batch  
+- Fails if `load_dictionary` or `index_accounts` are already applied (redundant operations void the candidate)  
+- Cannot be applied after `dictionary_attached` is already present  
 
-## Output
-A worksheet with `dictionary_attached` preserved from `starting_stock`, enabling downstream operations like expansion without redundant steps.
-
-[reuse skill: expand-group-to-expanded-output | when: dictionary_attached is confirmed | provides: direct group expansion]
+**Output**  
+Guarantees `dictionary_attached` and `account_index` are available for downstream operations like expansion, mapping, and aggregation

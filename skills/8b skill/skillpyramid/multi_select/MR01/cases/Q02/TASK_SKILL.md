@@ -1,31 +1,34 @@
-# Device Configuration for Presentation Meetings
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices for presentations using attribute-driven rules, ensuring required devices are on and non-essential devices are off.
+Configure room devices for meetings based on attributes like presentation, remote attendees, and group size while adhering to venue policies.
 
 ## Possible Strategies
-1. Activate devices a, b, and c based on presentation attribute
-2. Deactivate devices d, e, and others not required for presentations
-3. Verify final state matches policy requirements
+1. Enable main lighting (a) as a foundational requirement for any meeting
+2. Activate projector (c) when presentation is true
+3. Enable video conferencing terminal (d) only if remote_attendees is true
+4. Activate door occupancy sign (b) as a policy-driven requirement for all meetings
+5. Verify no unnecessary devices are enabled
 
 ## Retrieved Lessons
-- **attribute-driven-device-configuration**: For presentations, activate devices a, b, c and deactivate non-essential devices
-- **multi-select-mr01-r16**: Presentation requires a, b, c to be on; other devices should be off
-- **multi-select-mr01-r04**: Training and large meetings require specific device states, but these attributes are false in this case
+- Main lighting (a) is required for all meetings (multi-select-mr01-r20)
+- Projector (c) is required for presentations (multi-select-mr01-r09)
+- Door occupancy sign (b) is required for all meetings per venue policy (multi-select-mr01-r20)
+- Video conferencing terminal (d) is only required for remote attendees (multi-select-mr01-r09)
+- No additional devices are required for this configuration based on attribute values
 
 ## Execution Checklist
-1. Check current device states: a, b, d, e are on
-2. Activate device c (required for presentations)
-3. Deactivate device d (non-essential for presentations)
-4. Deactivate device e (non-essential for presentations)
-5. Call ready() to confirm room readiness
+1. Enable device 'a' (Main lighting) - Required for all meetings
+2. Enable device 'c' (Projector) - Required for presentation
+3. Enable device 'b' (Door occupancy sign) - Venue policy requirement
+4. Call ready() to confirm configuration
 
 ## Cautions
-- Assumes policy rules take precedence over initial device states
-- Requires sequential device adjustments with individual set_device calls
-- Verify each change before proceeding to next step
-- Reserve final ready() call until all required devices are properly configured
+- Do not enable video conferencing terminal (d) when remote_attendees is false
+- Verify no other devices are enabled that don't align with the current attributes
+- The door occupancy sign (b) is required even for small meetings per venue policy
+- Avoid enabling devices not confirmed by trajectory rewards or policy statements
 
 Current observations and environment feedback always override this skill.

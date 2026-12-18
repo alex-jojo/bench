@@ -1,31 +1,33 @@
-# Hotel Selection Based on Condition Priority
+# Condition Priority Hotel Assignment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate hotel based on the priority evaluation of conditions a (early meeting), b (train arrival), and c (three-night stay).
+Selects the appropriate hotel for a business trip by evaluating conditions in priority order (a → b → c) and applying a default if no conditions are met.
 
 ## Possible Strategies
-1. Check if condition a (meeting before 09:00) is true. If yes, select Songting Hotel.
-2. If condition a is false, check condition b (train intercity leg). If true, select Songting Hotel.
-3. If both a and b are false, check condition c (three consecutive nights). If true, select Songting Hotel.
-4. If all conditions are false, use the default hotel selection (excluding Qinglan Hotel).
+1. Evaluate conditions in strict priority order (a → b → c).
+2. Select the hotel corresponding to the first true condition.
+3. Apply the default selection (Qinglan Hotel) if all conditions are false.
 
 ## Retrieved Lessons
-- **HT-ht12-h20**: Select Songting Hotel when condition a is true (meeting before 09:00).
-- **HT-ht12-h15**: Select Songting Hotel when condition b (train arrival) is the first true condition.
-- **HT-ht12-h19**: Select Songting Hotel when condition c (three-night stay) is the first true condition.
+- **condition-priority-hotel-assignment**: Use ordered condition evaluation with default fallback. Conditions must be evaluated in fixed priority order (a → b → c). No condition overrides earlier conditions in the sequence. Default selection (Qinglan Hotel) is only used when all primary conditions (a-c) are false.
 
 ## Execution Checklist
-1. **Check condition a**: Verify if the first meeting after check-in starts before 09:00.  
-   - In this case, the meeting starts at 08:30, so **condition a is true**.
-2. **Evaluate priority**: Since condition a is true, prioritize it over conditions b and c.  
-   - Even though the intercity leg is a train (condition b), condition a takes precedence.
-3. **Select hotel**: Based on condition a being true, select **Songting Hotel**.
+- **Check condition a**: Is the meeting starting strictly before 09:00 on the day after check-in?  
+  - **Yes**: Select hotel mapped to condition a (e.g., Songting Hotel).  
+  - **No**: Proceed to condition b.  
+- **Check condition b**: Is the lead guest's intercity leg a train?  
+  - **Yes**: Select hotel mapped to condition b (e.g., Yunbo Hotel).  
+  - **No**: Proceed to condition c.  
+- **Check condition c**: Does the booking cover at least three consecutive nights?  
+  - **Yes**: Select hotel mapped to condition c (e.g., Hechuan Hotel).  
+  - **No**: Apply default selection (Qinglan Hotel).  
 
 ## Cautions
-- Ensure strict adherence to the condition priority order (a → b → c).
-- Confirm timing data accuracy for condition a (e.g., 08:30 is valid for condition a).
-- Exclude Qinglan Hotel unless conditions e, c, and d are all true, which is not the case here.
+- Assumes condition-to-hotel mapping exists; requires accurate timing and trip details.  
+- Conditions must be evaluated in fixed priority order (a → b → c).  
+- Hotel-specific mappings are defined in implementing skills, but conflicting mappings (e.g., a → Songting, Qinglan, or Hechuan) are resolved via priority order and feedback.  
+- Current observations and environment feedback always override this skill.  
 
 Current observations and environment feedback always override this skill.

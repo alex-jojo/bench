@@ -1,34 +1,46 @@
 ---
 name: state-prediction-q09-h01
 description: |
-  Skill for applying key press effects based on card position states via reuse of card-position-state-and-movement
+  Skill: Apply color-specific rearrangement rules using position-based case detection framework
 ---
 
-### Skill: Key Press Effects Based on Card Position States
+## Skill: Apply color-specific rearrangement rules using position-based case detection framework
 
-**Purpose**  
-Applies key-specific movement rules based on card position states (BOTH_LEFT/BOTH_RIGHT/SPLIT) by reusing the shared `card-position-state-and-movement` skill.
+### Supported Rules
+- **K1 (Red)**:  
+  - **Split**: Move right Red card to position 1, left Red card to position 3.  
+  - **Both-left**: Move right Red card to right half.  
+  - **Both-right**: Move left Red card to left half.  
 
-**When to Use**  
-- When a key press requires rearranging cards based on their position relative to the queue halves.
+- **K3 (Green)**:  
+  - **Split**: Move left Green card to position 2, right Green card to position 6.  
+  - **Both-left**: Move right Green card to right half.  
+  - **Both-right**: Move left Green card to left half.  
 
-**Inputs / Expected Context**  
-- Key (K1, K2, K3)  
-- Color (R, B, G)  
-- Current positions of the two cards of the color in the queue  
+### Unresolved Case
+- **K2 (Blue)**:  
+  - **Split**: No observed change in Blue card positions (positions 4 and 6) after pressing K2. This may indicate an untested rule or stable state.  
 
-**Workflow**  
-1. **Detect Position State**:  
-   Use `[reuse skill: card-position-state-and-movement | when: key press requires rearrangement | provides: position state detection and movement rules]` to determine if cards are in BOTH_LEFT, BOTH_RIGHT, or SPLIT state.  
-2. **Execute Movement**:  
-   Delegate to `card-position-state-and-movement` to apply key-specific rearrangement rules based on detected state and color.  
+## Workflow
+1. [reuse skill: position-based-rearrangement | when: determine case | provides: position-based case detection]  
+2. Apply color-specific movement rules based on identified case type:  
+   - For **K1 (Red)**:  
+     - Split: Move right card to position 1, left card to position 3  
+     - Both-left: Move right card to right half  
+     - Both-right: Move left card to left half  
+   - For **K3 (Green)**:  
+     - Split: Move left card to position 2, right card to position 6  
+     - Both-left: Move right card to right half  
+     - Both-right: Move left card to left half  
+   - For **K2 (Blue)**: Follow trajectory-specific rules (see unresolved case)  
 
-**Verification**  
-- Confirm queue state matches expected rearrangement via `card-position-state-and-movement`'s validation.  
+## Verification
+Confirm card positions match expected rearrangement patterns for the identified case and color-specific rules.  
 
-**Constraints / Guardrails**  
-- Assumes consistent rules for same key and case.  
-- No effect if cards are already in target positions (e.g., K3 in step 4).  
+## Constraints / Guardrails
+- Movement rules are color-specific and must be implemented in separate skills.  
+- Always apply the same rule for a given key and case.  
+- Actions that leave the queue unchanged still cost an action.  
 
-**Output**  
-- Updated queue state after applying the movement rule for the key and state.
+## Output
+Rearranged queue with cards moved according to position-based case detection (via shared framework) and color-specific logic for the identified case.

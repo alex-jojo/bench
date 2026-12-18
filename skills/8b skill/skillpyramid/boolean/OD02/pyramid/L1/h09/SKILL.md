@@ -1,36 +1,32 @@
 ---
-name: od-od02-h09
+name: OD-od02-h09
 description: |
-  Applies "Double points" promotion when app channel (c) and subtotal ≥ CNY 200 (d) are both true, using condition evaluation order from shared skill
+  Applies "Double points" promotion when app placement (c) and subtotal ≥200 (d) conditions are met, using shared condition evaluation logic.
 ---
 
-# Double Points Promotion
+# OD-od02-h09
 
 ## Purpose
-Applies "Double points" promotion when an order meets specific conditions related to app usage and subtotal.
+Applies "Double points" promotion if the order was placed through the app (c) and the subtotal is at least CNY 200 (d), using shared condition evaluation logic.
 
 ## When to Use
-When evaluating promotions for orders placed through the app with a subtotal of at least CNY 200.
+When determining promotions based on app placement and subtotal, leveraging shared condition evaluation.
 
 ## Inputs / Expected Context
-- a: First order status
-- b: Membership status
-- c: App channel usage
-- d: Subtotal ≥ CNY 200
-- e: Store-brand item inclusion
-- f: Weekend order placement
+- Six boolean facts: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend).
+- Three ordered conditions using the six facts exactly once.
 
 ## Workflow
-[reuse skill: condition-evaluation-order | when: conditions are checked in order d > e > f > a > b > c | provides: condition prioritization]
-
-1. Evaluate conditions in order d > e > f > a > b > c using shared skill
-2. If the first true condition is d (subtotal ≥ CNY 200) and condition c (app channel) is also true, apply "Double points"
-3. If no conditions are met, apply "No promotion" default
+1. [reuse skill: Condition-Evaluation-Logic | when: c and d are true | provides: promotion selection]
+2. If the first true condition is c (app) and d (subtotal ≥200), apply "Double points".
+3. If none of the conditions are met, apply "No promotion".
 
 ## Verification
-Confirm conditions are evaluated in order d > e > f > a > b > c. Validate that "Double points" is applied only when both d and c are true.
+Confirm promotion selection by checking the order of conditions and ensuring each fact is used exactly once.
 
 ## Constraints / Guardrails
-- Must strictly follow condition evaluation order from shared skill
-- Requires all six facts to be available for complete evaluation
-- Does not handle promotions outside of "Double points" logic
+- Conditions must be evaluated in strict order.
+- Each of the six facts must be used exactly once across the three conditions.
+
+## Output
+Promotion label: "Double points" or "No promotion".

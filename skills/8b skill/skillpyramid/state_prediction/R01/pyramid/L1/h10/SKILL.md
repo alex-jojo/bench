@@ -1,43 +1,42 @@
 ---
 name: state-prediction-r01-h10
 description: |
-  Skill: Button Press Toggles Track Between Specified Stations using track-toggle-classification
+  Skill: Button Effects and Relationship Classification with Reuse
 ---
 
-### Skill: Button Press Toggles Track Between Specified Stations
+### Skill: Button Effects and Relationship Classification with Reuse
 
-**Supported Rules:**  
-- **Button Press Effect:** Pressing a button toggles the presence of the track between the two stations specified in `inspection_pairs`. For example, pressing **K1** (AB) removes AB if present, or adds it if absent. This applies consistently across all steps in the trajectory.  
-- **Applicability:** This rule holds for all button presses in the recorded trajectory, including repeated presses (e.g., K1 pressed multiple times, toggling AB on and off).  
+**Purpose**  
+Applies button-specific track modifications and classifies pre-press relationships using a reusable connectivity checker.
 
-**Observations from Trajectory (H10):**  
-- **K1 (AB):**  
-  - Step 1: Pressing K1 removes AB (initial presence → absence).  
-  - Step 3: Pressing K1 adds AB (absence → presence).  
-- **K3 (BE):**  
-  - Step 2: Pressing K3 adds BE (initial absence → presence).  
-  - Step 4: Pressing K3 removes BE (presence → absence).  
-  - Step 7: Pressing K3 adds BE (absence → presence).  
-- **K2 (CD):**  
-  - Step 6: Pressing K2 removes CD (presence → absence).  
+**When to Use**  
+- When determining the effect of a button press on track configuration  
+- When classifying relationships (direct/indirect/disconnected) pre-press  
 
-**Unresolved Cases:**  
-- **Ambiguity in Track Removal/Addition:** If a track is not explicitly listed in the `after` state, it may imply removal, but this could be due to other steps (e.g., multiple button presses). However, the trajectory confirms that toggling is consistent with the inspection_pairs.  
-- **Indirect Connectivity:** The trajectory does not explicitly test indirect routes (e.g., A→C→D vs. A→D). The skill assumes direct track toggling, but indirect paths may still exist if other tracks are present.  
+**Inputs / Expected Context**  
+- Current track configuration (e.g., ["AB", "AC", "CD", "DE"])  
+- Inspection pair (e.g., AB, CD, BE)  
+- Button identifier (K1, K2, K3)  
 
-**Example Evidence:**  
-- In step 2, pressing K3 (BE) toggles BE, confirming that the button effect is deterministic.  
-- The terminal reward (1) indicates the goal was achieved, but the exact tracks achieving it are not fully detailed, leaving indirect connectivity as a possible explanation.  
+**Workflow**  
+1. **Classify Pre-Press Relationship**:  
+   [reuse skill: track-presence-and-connectivity-checker | when: pre-press analysis | provides: direct/indirect/disconnected classification]  
+2. **Apply Button Effect**:  
+   - `K1`: Remove AB  
+   - `K2`: Add CD  
+   - `K3`: Remove BE  
+3. **Update Track Map**:  
+   Modify the track configuration based on the applied button effect.  
 
-**Conclusion:**  
-The skill is validated by the consistent toggling behavior of the buttons. While indirect routes are not ruled out, the evidence supports the rule that each button press toggles the specified track.
+**Verification**  
+- Confirm the classification matches the current map state and connectivity rules.  
+- Validate that button effects toggle tracks as specified in the rule table.  
 
-## Workflow
-1. **[reuse skill: track-toggle-classification | when: assessing track state and classification | provides: classifies relationship and toggles track]**  
-   - Leverages the shared classification and toggle logic to determine pre-press relationship and apply the track change.  
-2. **Verify Toggle Outcome:** Confirm the track's presence/absence matches the expected toggle action.  
+**Constraints / Guardrails**  
+- Requires accurate track configuration input.  
+- Cannot infer connectivity without explicit track data.  
+- Assumes tracks are undirected (AB = BA).  
 
-## Constraints / Guardrails
-- Only affects the track specified in the inspection pair.  
-- Assumes the same button and relationship always select the same edit.  
-- Does not account for indirect paths unless explicitly tracked.
+**Output**  
+- Updated track configuration after the button press.  
+- Pre-press relationship classification (direct/indirect/disconnected).

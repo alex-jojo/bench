@@ -4,36 +4,65 @@
 # Onboarding Section Selection Skill
 
 ## Application Procedure
-1. Start with an empty draft.
-2. Add sections one by one based on the following rules.
-3. Submit when all required sections are added exactly once.
+1. **Always Add**:  
+   - **a (Appointment)**: Required for all onboarding processes.  
+   - **b (Onboarding contact)**: Required for all onboarding processes (confirmed by trajectory rewards).  
+
+2. **Conditional Additions**:  
+   - **c (Training schedule)**: Add if `cohort_training = true`.  
+   - **d (Equipment handover)**: Add if `company_equipment = true`.  
+   - **e (Relocation support)**: Add if `cross_city_move = true` (regardless of `support_requested`).  
+   - **f (Remote access)**: Add if `normally_remote = true`.  
+
+3. **Unresolved Options**:  
+   - **x (Referral award)** and **y (Anniversary benefit)**: Include if untested policies apply (e.g., default onboarding components), but no explicit conditions are tied to these sections.  
+
+4. **Final Step**: Submit when all required IDs are added once.  
+
+---
 
 ## Conditional Rules
-- **Always include**:
-  - `a` (Appointment) - Required for all onboarding processes.
-  - `b` (Onboarding contact) - Required for all onboarding processes.
+- **Always Required**:  
+  - `a` is always required (confirmed by reward in all trajectories).  
+  - `b` is always required (confirmed by reward in R19 and R14).  
 
-- **Include if condition is true**:
-  - `c` (Training schedule) - Required when `cohort_training = true`.
-  - `d` (Equipment handover) - Required when `company_equipment = true`.
-  - `e` (Relocation support) - Required when `cross_city_move = true` (regardless of `support_requested`).
-  - `f` (Remote access) - Required when `normally_remote = true`.
+- **Conditional Rules**:  
+  - **c**: Required if `cohort_training = true` (observed in R03, R10, R13).  
+  - **d**: Required if `company_equipment = true` (observed in R03, R09, R19).  
+  - **e**: Required if `cross_city_move = true` (observed in R01, R18, R20; even if `support_requested = false`).  
+  - **f**: Required if `normally_remote = true` (observed in R02, R19, R20; policy ambiguity remains).  
 
-- **Exclude unless explicitly tied to a fact**:
-  - `x` (Referral award) - No policy linkage to the given facts.
-  - `y` (Anniversary benefit) - No policy linkage to the given facts.
+- **Excluded Cases**:  
+  - **e** is not required if `cross_city_move = false` (e.g., R01, R07).  
+  - **x** and **y** are not required if no policy linkage exists (e.g., R07, R19).  
+
+---
 
 ## Unresolved Cases
-1. **Section e (Relocation support)**: 
-   - Conflicting evidence suggests `cross_city_move = true` triggers inclusion, but `support_requested = true` may override this. However, trajectory evidence (e.g., R04) shows `e` was added when `cross_city_move = true` and `support_requested = false`, implying `cross_city_move` is the primary condition. This remains unresolved for cases where `support_requested` is false but `cross_city_move = true`.
+1. **Section x (Referral award)**:  
+   - Included in some trajectories (R01, R08, R10) but not tied to explicit facts.  
+   - Policy ambiguity: May be a default component or conditional on untested criteria (e.g., role, start date).  
 
-2. **Section f (Remote access)**: 
-   - Policy ambiguity: `normally_remote = true` is a clear trigger, but `normally_remote = false` may still require `f` in some contexts (e.g., on-site roles with remote access needs). No definitive rule exists for this scenario.
+2. **Section y (Anniversary benefit)**:  
+   - Included in some trajectories (R01, R10, R13) but no explicit policy linkage.  
+   - Policy ambiguity: May depend on untested factors (e.g., start date, anniversary eligibility).  
 
-3. **Sections x and y**: 
-   - Included in some trajectories (e.g., R01, R08) without explicit policy linkage. These are considered untested and should be excluded unless additional facts (e.g., referral programs, anniversary eligibility) are provided.
+3. **Section b (Onboarding contact)**:  
+   - Always required (confirmed in R19, R14), but some sources (R02) suggest it may be optional.  
+
+4. **Section f (Remote access)**:  
+   - Required if `normally_remote = true` (observed in R02, R19, R20), but policy ambiguity persists.  
+
+---
 
 ## Notes
-- **Precedence**: `cross_city_move = true` overrides `support_requested = false` for `e`.
-- **Output Requirements**: Submit only when all required sections are added exactly once. Duplicates or missing sections fail the task.
+- **Conflict Resolution**:  
+  - **e** is required if `cross_city_move = true` (overriding `support_requested` in some cases).  
+  - **x** and **y** are untested; their inclusion depends on unobserved policies.  
+- **Policy Ambiguity**:  
+  - **f** and **y** may depend on unstated rules (e.g., remote access for all new hires, anniversary benefits for all onboarding).  
+- **Evidence-Based Decisions**:  
+  - Always prioritize sections tied to explicit facts (e.g., `e` for `cross_city_move`, `d` for `company_equipment`).  
+  - Exclude sections without clear policy linkage (e.g., `x`, `y` unless untested conditions apply).  
+
 ```

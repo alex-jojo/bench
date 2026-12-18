@@ -1,38 +1,39 @@
 ---
 name: od-od10-h19
 description: |
-  Handle promotion selection for instance h19 with first-order condition using shared evaluation
+  Determines promotion when all three conditions (a, d, f) are false, defaulting to "No promotion" and validating "Free shipping" inapplicability.
 ---
 
-# Handle Promotion Selection for Instance H19
+# Promotion Decision for Default Case
 
 ## Purpose
-Determine promotion for an order where the customer's first order (a) is true, and other conditions are false. Delegates condition evaluation to a shared reusable process.
+Identify the correct promotion when all three conditions (prior orders 0, subtotal ≥200, weekend) are false, defaulting to "No promotion" and validating "Free shipping" inapplicability.
 
 ## When to Use
-When processing an order where fact a (first order) is true, and other conditions (b-f) are false. Specifically handles the scenario where "Free shipping" was incorrectly submitted.
+- When all three conditions (a, d, f) are explicitly false
+- When verifying default promotion behavior
+- When confirming invalidity of "Free shipping" in specific scenarios
 
 ## Inputs / Expected Context
-- Fact a (first order) is true
-- Facts b, c, d, e, f are false
-- Promotion conditions: a → "Double points", e → "CNY 20 off", f → "Free shipping"
-- Default promotion: "No promotion"
+- Three ordered conditions: (a) first order, (d) subtotal ≥200, (f) weekend
+- Default promotion value "No promotion"
+- Fact state confirming all three conditions are false
 
 ## Workflow
-1. [reuse skill: evaluate-conditions-sequentially | when: conditions ordered a→e→f | provides: first true condition promotion]
-2. Confirm "Double points" is applied due to fact a being true
-3. Validate "Free shipping" is ruled out per feedback
-4. Maintain default "No promotion" for unobserved condition combinations
+1. [reuse skill: sequential-condition-evaluator | when: conditions a, d, f are evaluated | provides: promotion decision]
+2. Confirm "Free shipping" is invalid based on condition failures
+3. Apply default promotion "No promotion" when all conditions fail
 
 ## Verification
-- Confirm "Double points" is selected when a is true
-- Validate feedback correctly rules out "Free shipping"
-- Ensure default remains available for other scenarios
+- Confirm "Free shipping" is ruled out as an invalid option
+- Validate "No promotion" is applied when all conditions are false
+- Ensure conditions are checked in the specified order (a → d → f)
 
 ## Constraints / Guardrails
-- Only applicable when a is true and other conditions are false
-- Preserves instance-specific promotion mappings (a→Double points)
-- Maintains uncertainty about unobserved condition relationships
+- Requires explicit confirmation all three conditions are false
+- Cannot handle cases where any condition is true
+- Must use "No promotion" as the default when conditions fail
+- Cannot validate other promotions like "Double points" or "CNY 20 off"
 
 ## Output
-Promotion label "Double points" for first orders, with "Free shipping" and "CNY 20 off" excluded per feedback
+The promotion label determined by the default behavior when all conditions (a, d, f) are false

@@ -1,33 +1,34 @@
 ---
-name: od09-h04
+name: od-od09-h04
 description: |
-  Determines promotion for an order meeting facts a (first order), b (member), and f (Saturday) by reusing the shared condition-evaluation-sequence workflow
+  Determines promotion based on condition order evaluation using a shared atomic skill.
 ---
 
-# Order Promotion Evaluation for a, b, f
+# Promotion Decision Maker
 
 ## Purpose
-Identifies the applicable promotion for an order that meets facts a (first order), b (member), and f (Saturday) by reusing the shared condition-evaluation-sequence workflow.
+Selects the correct promotion by delegating condition evaluation to a shared atomic skill.
 
 ## When to Use
-When evaluating promotions for orders that satisfy facts a, b, and f, with conditions checked in sequence (a-f) and the first true condition determining the outcome.
+When determining promotions based on ordered conditions (a-f) with a default fallback.
 
 ## Inputs / Expected Context
-- Order facts: a (first order), b (member), f (Saturday)
-- Promotion mappings (e.g., a → Double points, f → Free shipping)
+- Conditions: (a AND b), f, (d OR e)
+- Default promotion: "No promotion"
+- Observation facts: a, b, f, d, e
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: conditions a-f are checked sequentially | provides: first-true-condition promotion logic]
-1. Delegate condition evaluation to the shared workflow in condition-evaluation-sequence
-2. Apply the promotion from the first true condition in the evaluation sequence
+1. [reuse skill: condition-order-evaluator | when: conditions are evaluated | provides: promotion based on first true condition]
+2. Pass the three conditions and default promotion to the evaluator
+3. Return the evaluator's selected promotion
 
 ## Verification
-Confirm promotion matches the first true condition in the evaluation sequence. Validate that conditions are checked in the specified order (a-f).
+Confirm the evaluator returns "Double points" when (a AND b) is true, "CNY 20 off" when d is true, etc.
 
 ## Constraints / Guardrails
-- Must use the exact condition order from condition-evaluation-sequence
-- Cannot override the shared workflow's logic
-- Requires proper promotion mappings for each condition
+- Conditions must be in the exact order: (a AND b) → f → (d OR e)
+- Requires the condition-order-evaluator skill to be available
+- Does not handle promotion-to-condition mapping; assumes external rules
 
 ## Output
-The promotion applied based on the first true condition in the evaluation sequence (e.g., "Double points", "Free shipping")
+The promotion applied based on the first true condition or the default

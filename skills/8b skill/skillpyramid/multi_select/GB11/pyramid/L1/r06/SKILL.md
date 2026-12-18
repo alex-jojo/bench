@@ -1,29 +1,38 @@
 ---
 name: multi-select-gb11-r06
 description: |
-  Skill: Gift Box Packing Rules for Profile-02 with Conditional Item Inclusion
+  Gift Box Packing Rules Based on Order Attributes with Conditional Item Inclusion
 ---
 
-### Skill: Gift Box Packing Rules for Profile-02 with Conditional Item Inclusion
+# Gift Box Packing Rules Based on Order Attributes
 
-#### Applicability Rules
-- **Item a (Tea):** Required if `member` is true (via conditional logic).
-- **Item b (Cookies):** Required if `first_order` is false (via conditional logic).
-- **Item d (Tasting sample):** Required if `courier` is false (via conditional logic).
-- **Item e (Decorative ribbon):** Avoid when `gift_wrap` is false (via conditional logic).
-- **Item c (Birthday card):** Never required (not included in this profile).
-- **Item f (Extra cushioning pad):** Never required (not included in this profile).
-- **Item x (Brand sticker):** Unresolved (not packed in this profile).
-- **Item y (Coaster):** Unresolved (not packed in this profile).
+## Purpose
+Apply conditional item inclusion logic to pack gift boxes based on order attributes like `gift_wrap` and `birthday`.
 
-#### Packing & Sealing Procedure
-1. [reuse skill: conditional-item-inclusion | when: `member`, `first_order`, `courier`, `gift_wrap` | provides: conditional item inclusion]
-2. Seal only when the box contains exactly the items required by the active order attributes.
+## When to Use
+- When packing gift boxes with conditional requirements for items `a`, `b`, `d`, `c`, and `e`.
+- When `gift_wrap` and `birthday` attributes influence item inclusion.
 
-#### Unresolved Uncertainty
-- **Item e** may be required in scenarios where `gift_wrap` is true.
-- **Items x and y** could depend on `member` or `first_order` (not tested in this profile).
+## Inputs / Expected Context
+- Order attributes: `gift_wrap`, `birthday`, `courier`
+- Shelf item IDs: `a`, `b`, `d`, `c`, `e`
 
-#### Cited Evidence
-- **R06:** Task failed after packing **a**, **b**, **d**, and **e** (reward 0 for **e**).
-- **R06:** `gift_wrap` is false, ruling out **e** as required in this profile.
+## Workflow
+1. [reuse skill: conditional-item-inclusion | when: gift_wrap is false | provides: pack a, b, d]
+2. [reuse skill: conditional-item-inclusion | when: gift_wrap is false | provides: exclude e]
+3. [reuse skill: conditional-item-inclusion | when: birthday is true | provides: pack c]
+4. Seal the box after verifying all required items are included exactly once.
+
+## Verification
+- Confirm `a`, `b`, and `d` are packed when `gift_wrap` is false.
+- Ensure `e` is excluded when `gift_wrap` is false.
+- Validate `c` is included only when `birthday` is true.
+- Confirm no extra or missing units in the final box.
+
+## Constraints / Guardrails
+- Requires `conditional-item-inclusion` skill for attribute-based decisions.
+- Does not handle items `f`, `x`, `y` due to untested logic.
+- Must be paired with attribute-specific rules for complete packing logic.
+
+## Output
+- A gift box containing exactly the required items based on order attributes.

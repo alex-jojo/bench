@@ -1,37 +1,37 @@
 ---
 name: dependency-r10-r19
 description: |
-  Provisional Skill: Account Index Delivery Workflow with Group Expansion
+  Provisional Skill: **Account Index Generation Dependency** with expanded group reuse
 ---
 
-### Provisional Skill: Account Index Delivery Workflow with Group Expansion
+### Provisional Skill: **Account Index Generation Dependency**
 
 **Purpose**  
-Provision an account index delivery workflow that expands the account group using a shared reusable operation before generating the `account_index` output.
+Generate the `account_index` deliverable by first expanding the account group using a reusable atomic operation, then executing the required indexing step.
 
 **When to Use**  
-- When the deliverable requires `account_index` and the account group needs direct expansion.  
-- When no additional grouping or mapping operations are needed beyond the account expansion.  
+When the deliverable explicitly requires `account_index`, and the starting_stock includes `store_expanded`/`period_expanded` (required for group expansion). This skill delegates group expansion to a shared atomic operation.
 
 **Inputs / Expected Context**  
-- The worksheet must contain the necessary preconditions (e.g., `dictionary_attached` for account expansion).  
-- The target output must be `account_index`.  
+- A preloaded `base_worksheet` from `starting_stock`  
+- No prerequisites like `mapped_rows` or `store_totals` required for this atomic step  
 
 **Workflow**  
-1. [reuse skill: expand-group | when: account expansion needed | provides: account_expanded]  
-2. Apply the `index_accounts` tool to generate the `account_index` output.  
-3. Verify the `account_index` is available in `available_outputs`.  
-4. Publish the worksheet once the `account_index` meets the deliverable criteria.  
+1. **Expand the account group**:  
+   ```text
+   [reuse skill: expand-group-and-publish | when: account expansion needed | provides: expanded account group]
+   ```  
+   This step ensures `account_expanded` is generated and the worksheet is finalized via publication.  
+2. **Generate the account index**:  
+   Execute `index_accounts` to create the batch index linking source accounts to supplier record keys.  
 
 **Verification**  
-- Confirm the `account_expanded` output is present in `available_outputs` before `index_accounts`.  
-- Ensure `account_index` is generated and publication succeeds after all required outputs are available.  
+Confirm the `account_index` output is present in `available_outputs` before publication. The `inspect` step confirms `account_expanded` is available, and `index_accounts` is executed to fulfill the deliverable.  
 
 **Constraints / Guardrails**  
-- This operation is irreversible and voids the candidate if applied after the required output is already present.  
-- Requires the account group to be the outermost remaining group in the worksheet.  
-- Cannot be used for aggregated outputs (`store_totals`) or mapped rows (`mapped_rows`).  
-- Must ensure `dictionary_attached` is present before `index_accounts` is applied.  
+- **Single Expansion Only**: This operation is strictly for expanding the account group. Other expansions or additional steps must be handled in separate skills.  
+- **Mandatory Indexing**: `index_accounts` is a required step for `account_index`; skipping it will void the candidate.  
+- **Irreversible**: Publication ends the order; no further processing is allowed after this step.  
 
 **Output**  
-- The `account_index` output directly satisfies the deliverable, with group expansion handled via the shared `expand-group` skill.
+The `account_index` deliverable and a finalized worksheet ready for submission.

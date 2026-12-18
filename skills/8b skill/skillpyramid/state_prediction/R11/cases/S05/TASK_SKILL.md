@@ -1,33 +1,32 @@
-# Track State Prediction After Button Press
+# Button Press Track Prediction for K3 (BE)
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts the track map state after pressing a button and classifies the inspection pair's connectivity as direct, indirect, or disconnected.
+Predicts the track map after pressing K3 by analyzing the pre-press relationship between B and E and applying the button's edit rule.
 
 ## Possible Strategies
-1. Identify the button press and its assigned station pair (K3 → BE)
-2. Toggle the BE track based on current state (absent → add)
-3. Analyze connectivity between B and E in the updated map
+1. Classify the pre-press relationship between B and E using the current track state.
+2. Apply K3's button-specific rule based on the relationship classification.
+3. Update the track map by adding/removing the targeted track.
 
 ## Retrieved Lessons
-- **track-relationship-classification**: Direct connections require a direct track; indirect connections use existing paths
-- **state-prediction-r11-h08**: Only the inspection pair track is modified
-- **state-prediction-r11-h18**: Connectivity analysis must account for all possible routes
+- **state-prediction-r11-h18**: K3 adds BE if the relationship is indirect (no direct track but connected via other stations).
+- **state-prediction-r11-h05**: K3's effect depends on the relationship classification, with indirect paths requiring BE addition.
+- **state-prediction-r11-h13**: K3 removes indirect path tracks, but this conflicts with h18's direct BE addition. Prioritize h18's explicit BE toggle rule.
 
 ## Execution Checklist
-- **Current Tracks**: AB, AC, AD, AE, BC, CE, DE
-- **Button Press**: K3 (BE)
-- **Track Toggle**: Add BE (was absent)
-- **Connectivity Check**:
-  - Direct: BE track exists
-  - Indirect: Path through C (BC + CE)
-  - Disconnected: No path exists
-- **Classification**: Indirect (BE track absent, but B-E connected via C)
+1. **Verify current tracks**: AB, AC, AD, AE, BC, CE, DE (BE is absent).
+2. **Check B-E connectivity**:
+   - No direct BE track.
+   - Indirect paths exist: B-A-E (via AB and AE) and B-C-E (via BC and CE).
+3. **Classify relationship**: Indirect (connected through other tracks).
+4. **Apply K3 rule**: Add BE track (since it's absent and relationship is indirect).
+5. **Update track map**: Add BE to the existing tracks.
 
 ## Cautions
-- Assumes no unintended track modifications
-- Connectivity analysis must consider all existing tracks
-- Button press always toggles the same track for the same inspection pair
+- Button effects may vary based on current track state; prioritize explicit rules over indirect path modifications.
+- Ensure no other tracks are modified except the targeted BE track.
+- Relationship classification must consider all existing indirect connections.
 
 Current observations and environment feedback always override this skill.

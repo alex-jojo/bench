@@ -1,21 +1,21 @@
 ---
 name: dependency-fp01-r04
 description: |
-  Skill: Wall Openings Require Extrusion and Door Positioning
+  Provisional Skill:
 ---
 
-### Skill: Wall Openings Require Extrusion and Door Positioning  
-**Supported Rules:**  
-1. **Extrusion is mandatory**: To produce `walls_with_openings`, the wall solids (`wall_solids`) must first be generated via `extrude_walls` from `wall_footprints`. The absence of `wall_solids` in the trajectory’s inventory (starting_stock includes `wall_footprints` but not `wall_solids`) rules out skipping extrusion.  
-2. **Door positions are prerequisites**: `resolve_door_positions` (producing `door_positions`) is a required precursor to `cut_openings`, as openings depend on modeled door locations. The trajectory correctly included this step, but it was insufficient without extrusion.  
-3. **Publication dependency**: `publish` requires all deliverable artifacts (`walls_with_openings`) to be present. The trajectory failed because `walls_with_openings` was never generated.  
+### Provisional Skill:  
+**Rule**: To deliver walls with scheduled openings, the workflow must include `cut_openings` after resolving door positions (`resolve_door_positions`) and extruding walls (`extrude_walls`).  
+**Applicability**: This rule applies when the required output is `walls_with_openings` and the inventory includes `door_positions` and `wall_solids`.  
+**Unresolved Cases**: The trajectory does not test whether `cut_openings` is strictly necessary (e.g., could openings be inferred via alternative tools like `split_intersections`?).  
 
-**Unresolved Cases:**  
-- **Alternative path**: Could `cut_openings` operate on `wall_network` instead of `wall_solids`? The evidence does not confirm or deny this, as the trajectory did not test it.  
-- **Tool order ambiguity**: Could `trace_rooms` or `split_intersections` influence the outcome? The trajectory’s steps do not isolate these dependencies.  
+### Observations:  
+1. **Established**: The trajectory failed to produce `walls_with_openings`, which is the required deliverable. The `publish` step was rejected due to missing artifacts.  
+2. **Ruled Out**: The absence of `cut_openings` in the workflow directly correlates with the failure to generate `walls_with_openings`. This instance demonstrates that omitting this step voids the candidate deliverable.  
+3. **Untested Possibility**: Could `walls_with_openings` be achieved without `cut_openings` (e.g., via `split_intersections` or `resolve_door_positions` alone)? The evidence does not address this.  
 
-**Observations from Trajectory R04:**  
-- The trajectory included `resolve_door_positions` and `build_floor_slabs` but omitted `extrude_walls` and `cut_openings`.  
-- The `publish` step failed because `walls_with_openings` was absent, confirming that extrusion and cutting are critical.  
+### Alternative Explanations:  
+- The workflow might require `extrude_walls` before `cut_openings` (not tested here).  
+- Missing intermediate outputs (e.g., `wall_solids`) could also prevent success, but the trajectory’s starting stock includes `wall_solids`.  
 
-**Applicability:** This skill applies to instances where `wall_footprints` are present but `wall_solids` are not, and the target output is `walls_with_openings`.
+This single example does not establish a universal rule but highlights the critical role of `cut_openings` in this context.

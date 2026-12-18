@@ -3,47 +3,41 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine applicable checks for a supplier application based on attribute combinations, inspect required checks, compile findings, and submit a decision based on material consistency.
+Evaluate supplier applications by determining applicable checks based on attribute combinations, inspecting materials, and submitting findings with an approval or change request decision.
 
 ## Possible Strategies
 1. Use attribute-based rules to identify applicable checks
-2. Inspect each applicable check to gather findings and evidence
-3. Compile findings into a structured report
-4. Make approval or request changes decision based on findings
+2. Inspect all applicable checks in parallel
+3. Aggregate findings and submit a comprehensive report
 
 ## Retrieved Lessons
-- **Check A (Entity Identity)**: Required when supplier_tier is standard (current application attribute)
-- **Check B (Account Ownership)**: Required when settlement_region is domestic (current application attribute)
-- **Check D (Platform Payment Authorization)**: Required when settlement_channel is platform (current application attribute)
-- **Checks C, E, F**: Inapplicable due to data_access: none and onsite_service: false
+- Check A (Entity identity) is always applicable
+- Check D (Platform payment authorization) applies when settlement_channel is platform
+- Other checks depend on attributes not met in this application
 
 ## Execution Checklist
-1. **Attribute Evaluation**:
-   - Confirm application attributes: 
-     - settlement_region: domestic
-     - settlement_channel: platform
-     - data_access: none
-     - onsite_service: false
-     - supplier_tier: standard
+1. **Inspect Check A**  
+   - Call: `inspect("P1", "A")`  
+   - Expected finding: `consistent`  
+   - Evidence ID: `M1`  
 
-2. **Check Selection**:
-   - Inspect checks A, B, and D based on attribute rules
+2. **Inspect Check D**  
+   - Call: `inspect("P1", "D")`  
+   - Expected finding: `consistent`  
+   - Evidence ID: `M4`  
 
-3. **Inspection Execution**:
-   - Call `inspect("P1", "A")` for Entity Identity
-   - Call `inspect("P1", "B")` for Account Ownership
-   - Call `inspect("P1", "D")` for Platform Payment Authorization
-
-4. **Report Submission**:
-   - Collect findings and evidence IDs from inspections
-   - Submit report with:
-     - checks: [A, B, D]
-     - decision: approve (if all findings are consistent) or request_changes (if any defective findings)
+3. **Submit Report**  
+   - Call: `submit_report("P1", {  
+     "checks": [  
+       {"check_id": "A", "finding": "consistent", "evidence_id": "M1"},  
+       {"check_id": "D", "finding": "consistent", "evidence_id": "M4"}  
+     ],  
+     "decision": "approve"  
+   })`  
 
 ## Cautions
-- Budget constraints limit the number of inspections (12 calls max)
-- Defective material may require additional inspections
-- Always verify against the full policy and historical records for edge cases
-- Current observations and environment feedback always override this skill
+- No other checks apply due to attribute mismatches
+- Always verify findings against material handles
+- Final decision depends on all applicable checks
 
 Current observations and environment feedback always override this skill.

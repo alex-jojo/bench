@@ -1,34 +1,33 @@
 ---
 name: od-od09-h07
 description: |
-  Applies "Double points" promotion for new members based on condition evaluation
+  Determines promotion by reusing condition evaluation logic from condition-order-evaluator.
 ---
 
-# Promotion Decision for New Members
+# Order Promotion Resolver
 
 ## Purpose
-Applies the "Double points" promotion to new members when condition a (first order) is met through a standardized condition evaluation workflow.
+Selects the applicable promotion by leveraging a shared condition evaluation workflow.
 
 ## When to Use
-When determining promotions for orders where the customer is a new member (a: true) and has specific order characteristics.
+When determining promotions based on condition priority, with three ordered conditions derived from facts a-f.
 
 ## Inputs / Expected Context
-- Customer order details including first order status (a), membership (b), app usage (c), subtotal (d), store-brand items (e), and order day (f)
-- Promotion mapping rules (e.g., a → Double points)
+- Three conditions (e.g., a+b, d, e) selected from facts a-f.
+- A default promotion (e.g., "No promotion") if all conditions are false.
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: conditions a-f are checked | provides: promotion decision]
-1. Trigger the condition-evaluation-sequence skill to assess conditions a-f in order
-2. The first true condition determines the promotion application
-3. For this instance, condition a (first order) is true, mapping to "Double points"
+[reuse skill: condition-order-evaluator | when: conditions a-f are evaluated | provides: first true condition's promotion]
+1. Pass the three ordered conditions and default promotion to the condition-order-evaluator.
+2. Return the promotion result from the evaluator.
 
 ## Verification
-Confirm the promotion aligns with the first true condition in the evaluation sequence. Validate that conditions are checked in the specified order.
+Confirm the promotion matches the first true condition's mapped result from the evaluator.
 
 ## Constraints / Guardrails
-- Relies on the condition-evaluation-sequence skill for condition checking
-- Assumes promotion mappings are defined in the referenced skill
-- Maintains order of condition evaluation as specified
+- Conditions must follow the specified evaluation order.
+- The default promotion is only used when all conditions are false.
+- Assumes external mapping between conditions and promotions.
 
 ## Output
-The promotion applied based on the first true condition in the evaluation sequence
+The promotion applied based on the first true condition or the default.

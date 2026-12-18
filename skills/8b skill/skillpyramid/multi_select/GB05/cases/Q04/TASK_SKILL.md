@@ -1,44 +1,35 @@
-# Gift Box Packing for First Order
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
-
-## Purpose
-Pack gift boxes for first-time customers by applying attribute-driven item inclusion rules, ensuring exactly one unit of each required item is included before sealing.
-
-## Possible Strategies
-1. Identify required items based on `first_order: true` and other attributes
-2. Apply conditional rules from shared mapping logic
-3. Pack mandatory items unconditionally
-4. Exclude items not specified by the rules
-5. Seal only when the box contains exactly the required items
-
-## Retrieved Lessons
-- **Always required items**: Tea (a) and Cookies (b) are mandatory for all orders (from multi-select-gb05-r10)
-- **Conditional exclusions**: 
-  - Decorative ribbon (e) and Coaster (y) are excluded when `gift_wrap` is false (from multi-select-gb05-r01)
-  - Birthday card (c) and Extra cushioning pad (f) are excluded when `birthday` and `courier` are false (from gift-box-packing-rules)
-- **Profile-specific adjustments**: Brand sticker (x) is only added when `member` is true (from gift-box-packing-profile-02), which is not the case here
-
-## Execution Checklist
-1. **Confirm order attributes**: 
-   - `first_order`: true 
-   - `birthday`: false 
-   - `gift_wrap`: false 
-   - `member`: false 
-   - `courier`: false
-2. **Pack mandatory items**:
-   - Call `pack("a")` for Tea (always required)
-   - Call `pack("b")` for Cookies (always required)
-3. **Verify exclusions**:
-   - Do not pack `c`, `e`, `f`, `x`, or `y` due to attribute conditions
-4. **Final check**:
-   - Ensure box contains exactly `["a", "b"]`
-   - Call `seal()` when ready
-
-## Cautions
-- Do not add extra items beyond the required list
-- Ensure no unneeded items are included (e.g., `y` is excluded for `gift_wrap` = false)
-- Reserve one call to seal the box
-- The final box must contain exactly one unit of each required item and no others
-
+# Conditional Gift Box Packing for First Order  
+  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+  
+## Purpose  
+Pack exactly one unit of each required shelf item for a first-time order (first_order = true) and seal the box based on order attributes.  
+  
+## Possible Strategies  
+1. **Evaluate order attributes**: Confirm `first_order` is true and other attributes (`birthday`, `gift_wrap`, `courier`, `member`) are false.  
+2. **Identify required items**:  
+   - **a (Tea)**: Required if `courier` or `first_order` is true (per multi-select-gb05-r02 and multi-select-gb05-r14).  
+   - **b (Cookies)**: Required if `first_order` is true (per multi-select-gb05-r02 and multi-select-gb05-r14).  
+   - **Other items**: Exclude items tied to false attributes (e.g., `d` for `member`, `e` for `courier`, `x` for `member`).  
+3. **Pack items**: Use `pack(a)` and `pack(b)` to add one unit of each required item.  
+4. **Seal the box**: Call `seal()` only when the box contains exactly `a` and `b` with no extras.  
+  
+## Retrieved Lessons  
+- **conditional-item-packing-based-on-order-attributes**: Items are tied to at most two attributes; only pack if conditions are explicitly met.  
+- **multi-select-gb05-r14**: For `first_order` = true, `a` and `b` are required. Other items like `d` (Tasting sample) or `x` (Brand sticker) are excluded when their dependent attributes are false.  
+- **multi-select-gb05-r02**: `b` (Cookies) is required for `first_order` = true, while `a` (Tea) depends on `courier` or `first_order`.  
+  
+## Execution Checklist  
+- **Confirm attributes**: Verify `first_order` is true and other attributes are false.  
+- **Pack required items**:  
+  - Call `pack(a)` to add Tea.  
+  - Call `pack(b)` to add Cookies.  
+- **Avoid extras**: Do not include items like `c` (Birthday card), `d`, `e`, `f`, `x`, or `y` unless their conditions are explicitly met.  
+- **Seal the box**: Call `seal()` only after confirming the box contains exactly `a` and `b` with no additional items.  
+  
+## Cautions  
+- **Do not add unneeded items**: Items like `c` (Birthday card) or `x` (Brand sticker) are excluded when their dependent attributes (e.g., `birthday`, `member`) are false.  
+- **Avoid duplicates**: Each `pack()` call adds one unit, but only one unit of each required item is needed.  
+- **Reserve seal call**: Ensure sealing occurs only after confirming exact item requirements to avoid failed outcomes.  
+  
 Current observations and environment feedback always override this skill.

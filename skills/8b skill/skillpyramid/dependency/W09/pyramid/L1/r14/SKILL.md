@@ -1,39 +1,31 @@
 ---
-name: dependency-w09-r14
+name: calibrate-bench-prerequisites
 description: |
-  Provisional Skill: Calibrate Bench Requires Shaped Joint and Treated Core
+  Ensure `calibrate_bench` can be executed by delegating to direct tool execution when prerequisites are confirmed.
 ---
 
-### Provisional Skill: Calibrate Bench Requires Shaped Joint and Treated Core  
+### Calibrate Bench Prerequisites with Direct Execution  
 **Purpose**  
-Execute calibration of the bench, requiring both a shaped joint and a treated core as prerequisites.  
+Delegate to `direct-tool-execution` to execute `calibrate_bench` when prerequisites are confirmed via inspection.  
 
 **When to Use**  
-- When `calibrate_bench` is required with `shape_joint` and `treat_core` as prerequisites.  
-- When ensuring `output:treat_core` is available for downstream processes.  
+- When `calibrate_bench` is required and prerequisites (e.g., `shape_joint`, `tune_unit`) are confirmed via inspection.  
 
 **Inputs / Expected Context**  
-- Starting stock must include any required prerequisites for `treat_core` (if applicable).  
-- No prior `output:treat_core` in starting stock unless explicitly allowed.  
-- `output:shape_joint` must be available for calibration.  
+- A confirmed `available_outputs` state via `inspect` that includes all prerequisites for `calibrate_bench`.  
+- The target output `output:calibrate_bench` must be explicitly defined in the work order.  
 
 **Workflow**  
-1. [reuse skill: treat-core-operation | when: treat_core needed | provides: output:treat_core]  
-2. **Verify `output:treat_core` availability** via inspection.  
-3. **Proceed with `shape_joint`** if not already completed.  
-4. **Execute `calibrate_bench`** after ensuring all prerequisites are met.  
-5. **Verify calibration success** via inspection.  
+1. **[reuse skill: direct-tool-execution | when: prerequisites confirmed | provides: direct tool execution]**  
 
 **Verification**  
-- Confirm `output:treat_core` is in `available_outputs` after `treat-core-operation`.  
-- Ensure `output:shape_joint` is available before `calibrate_bench`.  
-- Confirm `calibrate_bench` is recorded in `episode_completed_operations`.  
+- Confirm `output:calibrate_bench` is in `available_outputs` after execution.  
+- Ensure prerequisites are explicitly confirmed via inspection reports.  
 
 **Constraints / Guardrails**  
-- Single-use: Repeating `treat_core` after success scraps the workpiece.  
-- Prerequisite dependency: `calibrate_bench` requires explicit completion of `treat_core` and `shape_joint`.  
-- No implicit prerequisites: Assumes `treat_core` can be applied directly unless restricted by context.  
+- **Instance-specific**: This rule applies only when prerequisites are explicitly confirmed via inspection.  
+- **No Redundancy**: Avoid executing this skill if prerequisites are unverified, as it may fail with `missing_processing_prerequisite`.  
+- **Tool-Specific**: The target tool must be explicitly defined (`calibrate_bench`).  
 
 **Output**  
-- `output:treat_core` from core-treatment station.  
-- Calibration confirmation via inspection.
+- The `calibrate_bench` output produced directly by the tool, ready for reuse or submission.

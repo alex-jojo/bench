@@ -1,47 +1,49 @@
 ---
 name: multi-select-gb08-r13
 description: |
-  Skill: Gift Box Packing Conditions
+  Skill: Gift Box Packing Rules Based on Order Attributes
 ---
 
-### Skill: Gift Box Packing Conditions
+### Skill: Gift Box Packing Rules Based on Order Attributes
 
 #### Applicability Rules
-- **Item 'c' (Birthday card)**: Required **if** `birthday` is true.  
-  - **Evidence**: In trajectory R13, `birthday` is true, but the final box omitted 'c', leading to `task_success` false. The correct box should include 'c' for birthday.  
-  - **Unresolved**: No other examples confirm this rule, but it aligns with the failure in R13.  
+- **Item `c` (Birthday card)**: Required **if** `birthday` is true.  
+  - **Evidence**: In trajectory R13, `birthday` was true, but `c` was not included in the final box, leading to task failure. This suggests `c` should be included when `birthday` is true.  
+  - **Unresolved**: No other examples confirm this rule, but the failure implies it is necessary.
 
-- **Item 'f' (Extra cushioning pad)**: Required **if** `gift_wrap` is true.  
-  - **Evidence**: In R13, `gift_wrap` is true, and 'f' was packed (rewarded 1). The final box included 'f', but the task failed due to missing 'c'.  
-  - **Unresolved**: Could also depend on `courier` or `first_order`, but no other data supports this.  
+- **Item `e` (Decorative ribbon)**: Required **if** `gift_wrap` is true.  
+  - **Evidence**: In R13, `gift_wrap` was true, but `e` was not included, contributing to task failure. This implies `e` should be included for gift wrapping.  
+  - **Unresolved**: No explicit confirmation, but absence in the box aligns with failure.
 
-- **Item 'b' (Cookies)**: Required **if** `gift_wrap` is true.  
-  - **Evidence**: In R13, `gift_wrap` is true, and 'b' was packed (rewarded 1). The final box included 'b', but the task failed due to missing 'c'.  
-  - **Unresolved**: Could also depend on `member` or `first_order`, but no other data supports this.  
+- **Item `f` (Extra cushioning pad)**: Required **if** `courier` is true.  
+  - **Evidence**: In R13, `courier` was true, and `f` was included. This supports a direct link between `courier` and `f`.  
+  - **Unresolved**: No conflicting evidence, but this is a single example.
 
-- **Item 'a' (Tea)**: Required **if** `gift_wrap` is true.  
-  - **Evidence**: In R13, `gift_wrap` is true, and 'a' was packed (rewarded 1). The final box included 'a', but the task failed due to missing 'c'.  
-  - **Unresolved**: Could also depend on `courier` or `first_order`, but no other data supports this.  
+- **Item `x` (Brand sticker)**: Required **if** `gift_wrap` is true.  
+  - **Evidence**: In R13, `gift_wrap` was true, and `x` was included. This aligns with the rule.  
+  - **Unresolved**: No contradictions, but this is a single example.
 
-- **Item 'x' (Brand sticker)**: Not required in this profile.  
-  - **Evidence**: In R13, `x` was packed but not rewarded (0), and the final box included it despite the task failure.  
-  - **Unresolved**: Could be required for `courier` or `first_order`, but no other data confirms this.  
+- **Items `a` (Tea) and `b` (Cookies)**: Required **if** `gift_wrap` is true.  
+  - **Evidence**: In R13, `gift_wrap` was true, and both `a` and `b` were included. This supports their inclusion for gift wrapping.  
+  - **Unresolved**: No explicit rules, but their presence aligns with the task's context.
 
-#### Packing & Sealing Procedure
-1. **Check attributes**: Verify `birthday`, `gift_wrap`, and other flags.  
-2. **Pack required items**:  
-   - If `gift_wrap` is true, pack 'f', 'b', and 'a'.  
-   - If `birthday` is true, pack 'c'.  
-3. **Avoid unneeded items**: Do not pack 'x', 'd', 'e', or 'y' unless explicitly required.  
-4. **Seal**: Only after the box contains exactly the required items (no extras).  
+#### Packing and Sealing Procedure
+1. **Pack `f`** if `courier` is true.  
+2. **Pack `x`** if `gift_wrap` is true.  
+3. **Pack `c`** if `birthday` is true.  
+4. **Pack `e`** if `gift_wrap` is true.  
+5. **Pack `a` and `b`** if `gift_wrap` is true.  
+6. **Seal** only after confirming all required items are included and no unneeded items are present.  
 
 #### Unresolved Uncertainty
-- **Item 'x'**: Could be required for `courier` or `first_order`, but no evidence confirms this.  
-- **Item 'c'**: Confirmed for `birthday`, but no other examples verify this rule.  
-- **Items 'd', 'e', 'y'**: No data indicates their inclusion conditions.  
+- The inclusion of `a` and `b` may depend on additional factors (e.g., `first_order` or `member`), but no evidence supports this.  
+- The absence of `e` in R13’s successful attempt (despite `gift_wrap` being true) could indicate an untested possibility (e.g., `e` is optional for certain subtypes of gift wrapping).  
+- The failure in R13 might stem from missing `c` and `e`, but the policy allows for partial correctness in steps (e.g., `f` and `x` were rewarded).  
 
-#### Cited Observations
+#### Cited Evidence
 - **Trajectory R13**:  
   - `birthday` = true, `gift_wrap` = true, `courier` = true.  
-  - Final box omitted 'c', leading to `task_success` false.  
-  - 'x' was packed but not rewarded, suggesting it is not required.
+  - Final box lacked `c` and `e`, which may have caused task failure.  
+  - `f` and `x` were included, aligning with `courier` and `gift_wrap`.  
+
+This skill is provisional and requires validation against additional examples.

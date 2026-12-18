@@ -1,30 +1,29 @@
-# Track Map Prediction After Button Press
+# Track Prediction for K1 AB Relationship
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the track configuration after a button press and classify the connectivity state of the inspection pair.
+Predicts the track map after pressing K1 by analyzing the pre-press relationship of inspection pair AB and applying the button's edit rule.
 
 ## Possible Strategies
-1. Verify the inspection pair assignment for the button (K1 → AB)
-2. Confirm the current track presence/absence for the pair (AB exists)
-3. Apply the button's track toggle effect (remove AB)
-4. Evaluate resulting connectivity state for the pair
+1. Classify AB's pre-press relationship using current tracks
+2. Apply K1's toggle effect based on classification
+3. Predict resulting track configuration
 
 ## Retrieved Lessons
-- Use deterministic toggle behavior for K1 (removes AB)
-- Check for indirect routes after track removal
-- Classify as indirect if no direct track exists but indirect routes are available
+- **state-prediction-r10-h05**: K1 toggles AB track presence based on pre-press relationship
+- **track-toggle-via-inspection-pairs**: Disconnected pairs get added, direct pairs get removed
+- **track-toggle-r10-h04**: Pre-press relationship determines toggle action (add/remove)
 
 ## Execution Checklist
-- Confirm K1 is assigned to AB pair
-- Verify AB track exists in current state
-- Remove AB track after button press
-- Check if A and B are connected through other tracks (AC/BC, AD/BD, AE/BE)
-- Classify as indirect if indirect routes exist
+1. **Verify current tracks**: Confirm AB is present in initial state
+2. **Classify relationship**: AB has direct connection (track exists)
+3. **Apply K1 effect**: Remove AB track (since it's direct)
+4. **Predict post-press**: Tracks become [AC, AD, AE, BC, BD, BE, DE]
 
 ## Cautions
-- Assumes deterministic toggle behavior for K1
-- Requires accurate initial track state verification
-- Does not account for indirect connections formed by other tracks
-- Environment feedback may reveal additional constraints
+- Assumes consistent button-action relationship
+- Requires accurate initial relationship classification
+- Does not account for indirect connections or dynamic changes beyond single button press
+
+Current observations and environment feedback always override this skill.

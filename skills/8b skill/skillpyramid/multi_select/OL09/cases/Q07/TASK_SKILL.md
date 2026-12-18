@@ -1,44 +1,30 @@
-# Onboarding Letter Section Inclusion Rules
+# Onboarding Section Selection OL09
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes, ensuring correct field values from reference data.
+Select required onboarding sections when cross_city_move is true, following policy rules and catalog entries.
 
 ## Possible Strategies
-1. Reuse foundational sections for position/start date and contact info
-2. Include conditional sections based on cross_city_move and other attributes
-3. Validate all sections against reference data for accuracy
+Use the cross_city_move flag as the primary trigger, cross-referencing policy rules for secondary dependencies.
 
 ## Retrieved Lessons
-- Always include sections a (Position & Start Date) and b (Contact Info) through reuse
-- For cross_city_move=true, include section g (Handover) with handover details
-- Avoid sections requiring support_requested=true or company_equipment=true when false
-- Ensure no duplicate sections and verify field values match reference data
+- Always include "a" (Appointment) as the foundational step
+- Exclude "e" (Relocation support) when support_requested is false
+- Avoid adding sections not explicitly required by policy
 
 ## Execution Checklist
-1. Reuse always-required-sections-a-b for sections a and b with:
-   - Position: Project Analyst
-   - Start Date: 2027-02-22
-   - Contact Name: Robin Hale
-   - Contact Email: robin.hale@example.org
-
-2. Write section "g" (Handover) with:
-   - Handover Method: desk pickup
-   - Handover Date: 2027-02-19
-
-3. Verify no other sections (c, d, e, f) are included since:
-   - cohort_training=false
-   - support_requested=false
-   - company_equipment=false
-   - normally_remote=false
-
-4. Submit the completed letter with exactly sections a, b, and g
+1. Add section "a" (Appointment) - mandatory for all onboarding
+2. Verify no other sections apply based on current flags:
+   - cross_city_move = true
+   - support_requested = false
+   - company_equipment = false
+   - normally_remote = false
+   - cohort_training = false
 
 ## Cautions
-- Do not include sections requiring support_requested=true or company_equipment=true
-- Ensure handover details match reference data exactly
-- Avoid adding sections not covered by policy rules
-- Verify no duplicate sections in the draft
+- Do not add "e" (Relocation support) without both cross_city_move and support_requested being true
+- Avoid adding sections not explicitly required by policy
+- Ensure no duplicates are added to the draft
 
 Current observations and environment feedback always override this skill.

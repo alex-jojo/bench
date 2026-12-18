@@ -1,33 +1,36 @@
-# Setup Remote Meeting Room
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the room for a meeting with remote attendees, ensuring all required devices are on and others are off based on booking attributes.
+Configure room devices for training sessions with breakout groups, large meetings, and presentations by mapping attributes to required equipment.
 
 ## Possible Strategies
-1. Verify remote_attendees is true and other attributes are false.
-2. Ensure devices a and b are on (already on).
-3. Turn off device d when large_meeting is false.
-4. Confirm no other devices need adjustment.
+1. Enable main lighting (a) as a baseline requirement
+2. Activate door occupancy sign (b) for large meetings
+3. Use projector (c) for presentations
+4. Enable lectern amplification (e) for training sessions
+5. Activate shared whiteboard link (f) for breakout groups
 
 ## Retrieved Lessons
-- **Remote attendees require a and b on**: From multi-select-mr07-r08, remote_attendees=true mandates devices a and b to be on.
-- **Large meetings require d on**: From multi-select-mr07-r08, large_meeting=true requires device d to be on. When false, d should be off.
-- **Breakout groups require f off**: From multi-select-mr07-r08, breakout_groups=false mandates device f to be off (already off).
+- Training sessions require audio/visual support (devices c and e) even without explicit presentation
+- Breakout groups necessitate shared whiteboard link (f)
+- Large meetings require door occupancy sign (b)
+- Presentations need projector (c)
+- Main lighting (a) is required for all bookings
 
 ## Execution Checklist
-1. **Check remote_attendees status**: Confirm remote_attendees is true.
-2. **Verify device a**: Ensure device a is on (already on).
-3. **Verify device b**: Ensure device b is on (already on).
-4. **Adjust device d**: Turn off device d if large_meeting is false.
-5. **Confirm device f**: Ensure device f is off (already off).
-6. **Check devices x and y**: No explicit rules require changes; leave as is.
-7. **Call ready()**: Once all required devices are on and others are off.
+- enable_device("a") - Main lighting (baseline requirement)
+- enable_device("b") - Door occupancy sign (large_meeting = true)
+- enable_device("c") - Projector (presentation = true)
+- enable_device("e") - Lectern amplification (training = true)
+- enable_device("f") - Shared whiteboard link (breakout_groups = true)
+- ready() - Confirm room readiness
 
 ## Cautions
-- **Assume policy rules**: Follow inferred rules for large_meeting and remote_attendees even if not explicitly stated.
-- **Avoid untested changes**: Do not alter devices without clear policy guidance.
-- **Reserve final call**: Ensure calls_left > 0 before calling ready().
+- Avoid enabling video conferencing terminal (d) as remote_attendees = false
+- Do not include background music (x) or decorative lights (y) without explicit attribute correlation
+- Verify device necessity through policy mappings rather than direct attribute correlation
+- Account for maximum two attribute dependencies per device
 
 Current observations and environment feedback always override this skill.

@@ -1,44 +1,36 @@
 ---
 name: state-prediction-tk05-h17
 description: |
-  Applies valve-specific adjustments using shared tank comparison logic. Delegates to tank-comparison-adjustment for core level changes.
+  Applies standardized delta rules for LOW comparison cases using shared valve delta logic
 ---
 
-# Valve Action Rules for Tank Level Changes
+# Valve Delta Rules for LOW Comparison (reused from standardized rules)
 
 ## Purpose
-Applies valve-specific adjustments to tank levels by delegating to a shared comparison logic skill. This skill defines how each valve affects connected tanks based on their comparison result.
+Applies pre-defined delta vectors for LOW comparison cases using the shared valve delta rule system.
 
 ## When to Use
-- When a valve (V1, V2, or V3) is activated and its connected tanks require level adjustments.
-- When the comparison between connected tanks (HIGH, EQUAL, LOW) is determined.
+When a valve (V1, V2, or V3) is activated and the comparison between its connected tanks indicates a LOW state (left < right).
 
 ## Inputs / Expected Context
-- Valve identifier (V1, V2, or V3).
-- Current levels of the two tanks connected by the valve.
-- Comparison result (HIGH, EQUAL, LOW) between the tanks.
-- Valve-specific adjustment rules (defined in the shared skill).
+- Current water levels in [A, B, C, D] order
+- Valve action (V1, V2, or V3)
+- Comparison result (LOW) between the valve's connected tanks
 
 ## Workflow
-1. **Determine Valve**: Identify the valve being activated (V1, V2, or V3).
-2. **Compare Tanks**: Calculate the comparison result (HIGH, EQUAL, LOW) between the connected tanks.
-3. **Delegate Adjustment**: 
-   ```text
-   [reuse skill: tank-comparison-adjustment | when: valve activated | provides: level changes]
-   ```
-   Pass the valve identifier and comparison result to the shared skill.
-4. **Simultaneous Changes**: Apply all level adjustments to connected tanks at once.
-5. **Clamp to Zero**: Ensure no tank level falls below zero.
+1. [reuse skill: valve-delta-rule-comparison-cases | when: LOW comparison | provides: standardized delta vectors]
+2. Apply the returned delta vector to all four tanks simultaneously using `max(0, before[i] + delta[i])`
 
 ## Verification
-- Confirm that adjustments are applied only to the specified valve's connected tanks.
-- Validate that changes occur simultaneously and are based on the comparison result.
-- Ensure tanks are clamped to zero if levels go negative.
+- Confirm deltas match the shared skill's LOW case definitions:
+  - V1 (A-B): [-1, 0, +1, 0]
+  - V2 (B-C): [+1, 0, +1, 0]
+  - V3 (C-D): [0, -1, +1, +1]
 
 ## Constraints / Guardrails
-- Only the specified valve's adjustment rules are applied.
-- Other valves remain inactive.
-- No external factors affect the adjustment logic.
+- Only handles LOW comparison cases; other cases (EQUAL/HIGH) require separate handling
+- Relies on the shared skill's delta vector definitions for consistency
+- Negative results are clamped to 0
 
 ## Output
-- Updated levels of all tanks after the adjustment, with levels clamped to zero if necessary.
+Updated water levels in [A, B, C, D] order after applying the LOW comparison delta vector

@@ -1,36 +1,40 @@
 ---
 name: dependency-r04-r07
 description: |
-  Sequential Processing for Store Totals with Reuse
+  Provisional Skill: Store Totals Publication Workflow with Group Expansion Reuse
 ---
 
-### Sequential Processing for Store Totals
-
+### Provisional Skill: Store Totals Publication Workflow with Group Expansion Reuse  
 **Purpose**  
-Produce `store_totals` by sequentially applying `load_dictionary`, `map_lines`, and `aggregate`, with a reuse reference to `expand-store` for store grouping.
+Produce and publish store totals by leveraging a reusable group expansion operation to streamline the workflow.
 
 **When to Use**  
-Use this skill when the deliverable requires `store_totals` and the starting_stock includes `base_worksheet`, `account_expanded`, `period_expanded`, and `source_rows`. The `store_expanded` prerequisite must be available via `expand-store` or starting_stock.
+- When the target output is `store_totals` and group expansion (e.g., `store_expanded`) is required as a prerequisite.  
+- When no further processing (e.g., `map_lines`, `aggregate`) is needed beyond the expanded group.  
 
 **Inputs / Expected Context**  
-- Base worksheet must be present in `starting_stock`.  
-- `store_expanded` must be available from prior processing (e.g., via `expand-store`).  
-- No missing prerequisites beyond the base worksheet and `store_expanded`.
+- A worksheet containing the base data and any prerequisite outputs (e.g., `source_rows`, `dictionary_attached`).  
+- The specific group to expand (`store`, `account`, or `period`).  
 
 **Workflow**  
-1. [reuse skill: expand-store | when: store_expanded is needed | provides: store_expanded]  
-2. Execute `load_dictionary` to produce `dictionary_attached`.  
-3. Execute `map_lines` to produce `mapped_rows` (requires `dictionary_attached`).  
-4. Execute `aggregate` to produce `store_totals` (requires `mapped_rows`).  
-5. Execute `publish` to submit the deliverable once `store_totals` is available.  
+1. **Reuse Group Expansion**:  
+   [reuse skill: expand-group | when: expand group needed | provides: expanded group]  
+   - Apply the `expand_group` skill to expand the required group (e.g., `store_expanded`).  
+   - Verify the expanded group output (e.g., `store_expanded`) is available in `available_outputs`.  
+
+2. **Proceed with Publication**:  
+   - If the expanded group meets the deliverable criteria, directly publish the worksheet.  
+   - If further processing is required (e.g., `map_lines`, `aggregate`), follow the original dependency chain:  
+     `load_dictionary` → `map_lines` → `aggregate` → `publish`.  
 
 **Verification**  
-Confirm `store_expanded` is available from `starting_stock` or via reuse. Validate `dictionary_attached`, `mapped_rows`, and `store_totals` appear in `available_outputs` before publication.  
+- Confirm the expanded group output (e.g., `store_expanded`) is present in `available_outputs`.  
+- Ensure publication occurs only when the deliverable (`store_totals`) is fully satisfied.  
 
 **Constraints / Guardrails**  
-- `aggregate` and `publish` are single-use: Reapplying voids the candidate.  
-- Requires `store_expanded` to be preloaded (via `expand-store` or starting_stock).  
-- Cannot be used if other grouping expansions (e.g., `account_expanded`, `period_expanded`) are required.  
+- **Single-step reuse**: The `expand-group` skill must be applied first to ensure prerequisites are met.  
+- **Irreversible failure**: Applying this tool to an unexpandable group or missing prerequisites voids the candidate.  
+- **No duplication**: This workflow assumes `expand-group` is already defined and available in `available_outputs`.  
 
 **Output**  
-The `store_totals` output, ready for publication if it matches the deliverable requirement.
+- The final deliverable `store_totals` or the expanded group output, depending on workflow requirements.

@@ -1,28 +1,30 @@
-# Valve Comparison Effects for V3
+# Deterministic Valve Comparison Delta Application
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts how opening valve V3 affects four tanks (A, B, C, D) based on the comparison between tanks C and D, applying simultaneous adjustments and ensuring non-negative levels.
+Apply fixed delta vectors to all four tanks simultaneously based on the comparison of a valve's connected tanks. This mechanism ensures deterministic state transitions through comparison-driven delta application.
 
 ## Possible Strategies
-1. Verify the comparison between tanks C and D is EQUAL (as given).
-2. Apply V3's fixed adjustment pattern for EQUAL comparison: both C and D increase by 1.
-3. Simultaneously update tanks C and D.
-4. Clamp values to zero if any tank's level drops below zero (not needed here).
+1. Identify the valve (V3 in this case)
+2. Compare connected tanks (C and D for V3)
+3. Retrieve delta vector for EQUAL comparison case
+4. Apply delta to all tanks simultaneously
 
 ## Retrieved Lessons
-- valve-comparison-effects: Provides the fixed change patterns for valves based on tank comparisons. For V3 and EQUAL comparison, both C and D increase by 1.
+- For V3 (C-D connection), EQUAL comparison case uses delta [0, 0, 0, +1] (from state-prediction-tk04-h05 and state-prediction-tk04-h19)
+- All changes are applied simultaneously to all tanks
+- Levels are clamped to zero if negative (not needed here)
 
 ## Execution Checklist
-- Confirm initial levels [A, B, C, D] = [8, 1, 5, 5].
-- Apply V3's EQUAL adjustment: C = 5 + 1 = 6, D = 5 + 1 = 6.
-- Ensure A and B remain unchanged (8, 1).
-- Validate all levels are non-negative (they are).
+- Confirm valve is V3
+- Verify C and D levels are equal (5=5)
+- Apply delta [0, 0, 0, +1] to all tanks
+- Ensure no negative levels (none in this case)
 
 ## Cautions
-- Ensure simultaneous application of changes to C and D.
-- Verify zero-bound constraint (no negative levels) after adjustments.
-- Only V3 is active; other valves (V1, V2) remain unchanged.
+- Assumes delta rules for V3 EQUAL case are correctly applied
+- No other valves are active
+- Comparison case must be accurately determined
 
 Current observations and environment feedback always override this skill.

@@ -1,43 +1,41 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Validate supplier applications by inspecting applicable checks based on attribute combinations and submit a decision.
+Determine applicable checks for supplier applications using attribute-based conditions and reusable components. Always execute Check A unconditionally.
 
 ## Possible Strategies
-1. Identify applicable checks using attribute conditions
-2. Inspect each applicable check to gather findings and evidence
-3. Submit a report with findings and decision based on policy
+1. Always execute Check A (Entity Identity) first
+2. Evaluate conditional checks based on attribute values:
+   - Check B (Account ownership) if supplier_tier is premium
+   - Check C (Direct settlement documents) if settlement_channel is direct
+   - Check F (Onsite staff credentials) if onsite_service is true
+   - Check E (Data processing terms) if data_access is not none
+3. Inspect all applicable checks in any order
+4. Submit report with findings and decision
 
 ## Retrieved Lessons
-- **Check A (Entity Identity)**: Required for premium-tier applications (retrieved from multi-select-pr03-r05 and r14)
-- **Check B (Account Ownership)**: Required for premium-tier applications (retrieved from multi-select-pr03-r05 and r13)
-- **Check C (Direct Settlement Documents)**: Required when settlement_channel is direct (retrieved from multi-select-pr03-r08)
-- **Check F (Onsite Staff Credentials)**: Required when onsite_service is true (retrieved from multi-select-pr03-r14)
+- Check A is always required as a mandatory prerequisite
+- Check B applies when supplier_tier is premium
+- Check C applies when settlement_channel is direct
+- Check F applies when onsite_service is true
+- Check E applies when data_access is not none
+- Check D applies when settlement_channel is platform
 
 ## Execution Checklist
-1. **Check Applicability**: 
-   - Inspect **Check A** (Entity Identity) for premium-tier applications
-   - Inspect **Check B** (Account Ownership) for premium-tier applications
-   - Inspect **Check C** (Direct Settlement Documents) for direct settlement_channel
-   - Inspect **Check F** (Onsite Staff Credentials) for onsite_service=true
-
-2. **Inspect Materials**:
-   - Use `inspect("P1", "A")` with material handle M1
-   - Use `inspect("P1", "B")` with material handle M2
-   - Use `inspect("P1", "C")` with material handle M3
-   - Use `inspect("P1", "F")` with material handle M6
-
-3. **Submit Report**:
-   - Include findings for all applicable checks
-   - Use `approve` if all findings are consistent
-   - Use `request_changes` if any findings are defective
+1. Call `inspect("P1", "A")` to verify entity identity
+2. Call `inspect("P1", "B")` since supplier_tier is premium
+3. Call `inspect("P1", "C")` since settlement_channel is direct
+4. Call `inspect("P1", "F")` since onsite_service is true
+5. Collect findings and evidence IDs from all applicable checks
+6. Call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
 
 ## Cautions
-- Attribute conditions may vary between episodes
-- Material quality affects findings but not applicability
-- Policy conditions are fixed across all applications
-- Some checks (D, E) may require additional data for full validation
+- Always apply Check A unconditionally first
+- Continue inspecting all checks even if defects are found
+- Use exact evidence IDs from inspection results
+- Budget limits apply to tool calls
+- Policy may require checks based on tier or service type
 
 Current observations and environment feedback always override this skill.

@@ -1,42 +1,34 @@
 ---
 name: multi-select-mr07-r06
 description: |
-  Skill for configuring devices in training, large meetings, and breakout groups with explicit device state overrides
+  Skill: Device Enablement for Large Meetings with Presentation and Breakout Groups using shared mappings
 ---
 
-### Skill: Device Configuration for Training, Large Meeting, and Breakout Groups
+# Device Enablement for Large Meetings with Presentation and Breakout Groups using shared mappings
 
-**Purpose**  
-Configures devices for bookings with training, large meetings, and breakout groups, including explicit overrides for conflicting device states.
+## Purpose
+Configures devices for large meetings with presentation and breakout groups by reusing attribute-to-device mappings.
 
-**When to Use**  
-This skill applies when `training: true`, `large_meeting: true`, and `breakout_groups: true`, with `remote_attendees: false`.
+## When to Use
+When setting up a room for a large meeting (`large_meeting = true`) with a presentation (`presentation = true`) and breakout groups (`breakout_groups = true`), where training is not required (`training = false`) and all attendees are in-person (`remote_attendees = false`).
 
-**Inputs / Expected Context**  
-- Booking attributes: `training: true`, `large_meeting: true`, `breakout_groups: true`, `remote_attendees: false`  
-- Initial device state may include unintended `b` and `c` devices that must be explicitly turned off.
+## Inputs / Expected Context
+- `large_meeting`: Boolean indicating group size
+- `presentation`: Boolean indicating presentation needs
+- `breakout_groups`: Boolean indicating group splitting
+- `training`: Boolean indicating training session
+- `remote_attendees`: Boolean indicating remote attendance
 
-**Workflow**  
-1. When `presentation` is true:  
-   - Turn `e` on (projector)  
-2. When `training` is true:  
-   - Turn `f` on (training equipment)  
-3. When `breakout_groups` is true:  
-   - [reuse skill: enable-devices-a-b-for-breakout-groups | when: breakout_groups is true | provides: ensures a and b are on]  
-   - Turn `x` on (breakout room equipment)  
-4. When `large_meeting` and `breakout_groups` are both true:  
-   - Turn `b` and `c` off (conflicting devices)  
+## Workflow
+[reuse skill: attribute-to-device-mappings | when: large_meeting, presentation, breakout_groups, training, remote_attendees | provides: device mappings]
 
-**Verification**  
-- Confirm `e`, `f`, and `x` are on  
-- Confirm `b` and `c` are off when `large_meeting` and `breakout_groups` are true  
-- No other devices should be altered unless required by separate rules  
+## Verification
+Confirm devices are enabled based on attribute values through observation rewards and final `ready()` success.
 
-**Constraints / Guardrails**  
-- Explicitly overrides `b` and `c` states when `large_meeting` and `breakout_groups` are true  
-- Does not handle device states for other attributes like `presentation` or `remote_attendees`  
-- Requires `breakout_groups` to be true for the shared skill to activate  
+## Constraints / Guardrails
+- Relies on attribute-to-device-mappings for device selection.
+- Assumes `training = false` and `remote_attendees = false` for this scenario.
+- No device is tied to more than two attributes.
 
-**Output**  
-- `e`, `f`, and `x` are on  
-- `b` and `c` are off when `large_meeting` and `breakout_groups` are true
+## Output
+Mapped device IDs (`a`, `b`, `c`, `e`, `f`) based on attribute values for large meetings with presentation and breakout groups.

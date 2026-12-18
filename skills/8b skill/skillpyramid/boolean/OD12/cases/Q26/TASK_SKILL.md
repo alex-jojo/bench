@@ -1,36 +1,35 @@
-# Promotion Selection with Conditional Logic
+# Promotion Selection Based on Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the applicable promotion by evaluating three prioritized conditions in sequence using order attributes (membership, order channel, subtotal, store-brand items, order day, and first-order status). Apply the first true condition's promotion; use the default if none are met.
+Determine the promotion based on the order's characteristics by evaluating conditions in sequence, applying the first true condition's promotion. If none apply, use the default.
 
 ## Possible Strategies
-1. **Check Membership Status (b)**: If the customer is a "Member", apply the corresponding promotion.
-2. **Verify App Placement (c) and Subtotal (d)**: If the order was placed via the app and subtotal ≥ CNY 200, apply "CNY 20 off".
-3. **Assess Store-Brand Items (e) and Weekend Orders (f)**: If the order includes store-brand items or was placed on a weekend, evaluate for "Double points" or "Free shipping".
-4. **Default to "No promotion"**: If all conditions are false.
+1. Check if the order meets the first condition (e.g., store-brand item).
+2. If not, check the second condition (e.g., subtotal threshold).
+3. If not, check the third condition (e.g., weekend purchase).
+4. If none apply, use the default promotion.
 
 ## Retrieved Lessons
-- **Condition-evaluation-cny20off**: Prioritizes `b` > `c` > `d` for "CNY 20 off".
-- **OD-od12-h08**: Uses `a ∧ b` for "Double points".
-- **OD-od12-h10**: Evaluates `e ∧ f` for store-brand/weekend promotions.
+- **OD-od12-h20**: Apply "Free shipping" if the order includes a store-brand item and was placed on a weekend.  
+- **OD-od12-h13**: Apply "CNY 20 off" if the customer is a member and placed the order on a weekend.  
+- **OD-od12-h10**: Apply "Double points" if the customer has no prior orders.  
+- **OD-od12-h02**: Prioritize conditions in the order [b, c, a, f, d, e], mapping "CNY 20 off" to membership (b) or app usage (c).
 
 ## Execution Checklist
-1. **Check Membership Status (b)**: 
-   - If `membership_status == "Member"`, apply "Double points" (from OD-od12-h08).
-   - If `membership_status == "Regular customer"`, proceed to next condition.
-2. **Verify App Placement (c) and Subtotal (d)**:
-   - If `order_channel == "App"` **and** `merchandise_subtotal_cny_before_discounts_excluding_shipping >= 200`, apply "CNY 20 off".
-3. **Assess Store-Brand Items (e) and Weekend Orders (f)**:
-   - If `product_brands == "Includes a store-brand item"` **and** `order_day == "Saturday/Sunday"`, apply "Free shipping".
-4. **Default**: If all conditions fail, return "No promotion".
+1. **Check if the order includes a store-brand item (e)**:  
+   - If true, evaluate if the order was placed on a weekend (f).  
+   - If both e and f are true, apply **"Free shipping"**.  
+   - If only e is true, check subsequent conditions.  
+2. **Check if the subtotal meets the threshold (d ≥ CNY 200)**:  
+   - If true, apply **"CNY 20 off"**.  
+3. **Check if the order was placed through the app (c)**:  
+   - If true, apply **"CNY 20 off"**.  
+4. **If all conditions fail**, apply **"No promotion"** as the default.  
 
 ## Cautions
-- **Condition Order**: Strictly evaluate `b` > `c` > `d` > `e` > `f`.
-- **Membership Status**: "Regular customer" is not eligible for "Double points".
-- **Weekend Orders**: Only apply if `order_day` is Saturday or Sunday.
-- **Subtotal**: Must exclude shipping and be ≥ CNY 200 for "CNY 20 off".
-- **Store-Brand Items**: Only evaluate if all prior conditions are false.
-
-Current observations and environment feedback always override this skill.
+- Conditions must be evaluated in strict order.  
+- "CNY 20 off" takes precedence over "Free shipping" if both conditions (b/c) are met.  
+- Ensure correct mapping of facts to conditions.  
+- The default applies only if all conditions are false.

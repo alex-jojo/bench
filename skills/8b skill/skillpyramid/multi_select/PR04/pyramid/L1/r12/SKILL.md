@@ -1,37 +1,45 @@
 ---
 name: multi-select-pr04-r12
 description: |
-  Supplier Application Review Rules with Check A Reuse
+  Supplier Application Check Applicability Rules with Reuse
 ---
 
-# Supplier Application Review Rules with Check A Reuse
+# Supplier Application Check Applicability Rules with Reuse
 
 ## Purpose
-Apply review rules for supplier applications, with mandatory entity identity verification as a shared prerequisite.
+Determine applicable checks for supplier applications by reusing attribute-based applicability rules from a shared skill.
 
 ## When to Use
-When reviewing supplier applications requiring entity identity verification and conditional checks for data processing, onsite staff, and settlement terms.
+- When evaluating check applicability for a supplier application
+- When determining which checks to inspect based on attribute values
 
 ## Inputs / Expected Context
-- Application attributes: settlement_channel, settlement_region, data_access, onsite_service, supplier_tier
-- Credential information for entity verification
-- Verification records for documents and authorization
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region
 
 ## Workflow
-1. [reuse skill: check-entity-identity | when: always | provides: entity identity verification]
-2. For Check B: Verify account ownership if data_access = "personal" and supplier_tier = "premium"
-3. For Check E: Verify data processing terms if data_access = "personal" and supplier_tier = "premium"
-4. For Check F: Verify onsite staff credentials if onsite_service = true
-5. For Check C: Verify direct settlement documents if settlement_channel = "direct"
-6. For Check D: Verify platform payment authorization if settlement_channel = "platform"
+1. **Reuse applicability rules**:  
+   ```text
+   [reuse skill: check-applicability-attribute-rules | when: evaluating check applicability | provides: attribute-based check rules]
+   ```
+   - Delegate applicability determination to the shared skill.  
+   - Inspect all checks identified as applicable by the shared skill.  
+   - Submit report with findings and evidence IDs from inspections.  
+   - Use `request_changes` if any finding is defective.  
+
+2. **Submit report**:  
+   - Include all applicable checks with findings and evidence IDs from inspections.  
+   - Final decision depends on findings, not applicability.  
 
 ## Verification
-Confirm all mandatory checks (A) are completed, and conditional checks (B-F) are applied based on attribute combinations.
+- Confirm attribute values are evaluated against shared rules
+- Validate that only applicable checks are inspected
+- Ensure findings align with attribute-based rules from the shared skill
 
 ## Constraints / Guardrails
-- Must inspect all mandatory checks (A) for every application
-- Conditional checks (B-F) only apply when their attribute conditions are met
-- Defective material in any check does not invalidate other applicable checks
+- Relies on shared skill for attribute-based applicability determination
+- No attribute dependencies for Check A (always applicable)
+- Rules are derived from observed rewards (1 = applies, 0 = does not apply)
 
 ## Output
-Report with findings, evidence IDs, and decision (approve/request_changes) based on completed inspections
+- List of applicable checks with evidence IDs
+- Findings for each applicable check

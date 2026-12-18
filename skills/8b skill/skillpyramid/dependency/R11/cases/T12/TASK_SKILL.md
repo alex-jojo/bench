@@ -1,33 +1,44 @@
-# Mapping Lines with Group Expansion
+# Map Reporting Lines from Postings
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign reporting lines to original postings using pre-expanded groups and available dictionary, ensuring year-end adjustments are preserved.
+Assign reporting lines to original postings using existing account expansion and dictionary attachment to generate `mapped_rows` for year-end adjustments, preserving separate entries with equal signed amounts.
 
 ## Possible Strategies
-1. Expand missing period and store groups to unlock source data
-2. Use pre-attached dictionary and existing account index for mapping
-3. Generate mapped_rows through line mapping
-4. Publish final worksheet with required deliverable
+1. Confirm `account_expanded` and `dictionary_attached` are available from starting_stock
+2. Use `map_lines` with `account_index` to assign reporting lines to source accounts
+3. Validate output meets preservation requirements before publication
 
 ## Retrieved Lessons
-- **expand-group-output**: Use `expand_period` and `expand_store` to materialize missing group outputs
-- **dependency-r11-r10**: Period expansion is prerequisite for mapping lines
-- **dependency-r11-r17**: Ensure mapped_rows is generated before any aggregation
+- **dependency-r11-r17**: Use existing account expansion and dictionary attachment to avoid redundant group expansion
+- **direct-group-expansion**: Skip account expansion since it's already in starting_stock
+- **dependency-r11-r06**: Prioritize loading dictionary and indexing accounts before line mapping
 
 ## Execution Checklist
-- Confirm `period_expanded` and `store_expanded` are missing from available_outputs
-- Execute `expand_period` to open period group
-- Execute `expand_store` to open store group
-- Verify `account_index` and `dictionary_attached` are available from starting_stock
-- Apply `map_lines` to assign reporting lines to original postings
-- Confirm `mapped_rows` appears in available_outputs
-- Use `publish` to submit worksheet with deliverable fulfilled
+1. **Inspect Available Outputs**:  
+   Use `inspect` to confirm `account_expanded`, `account_index`, and `dictionary_attached` are present in available_outputs
+
+2. **Map Lines to Postings**:  
+   Execute `map_lines` with:  
+   - `account_index` (from starting_stock)  
+   - `dictionary_attached` (from starting_stock)  
+   This produces `mapped_rows` containing original postings with assigned reporting lines
+
+3. **Verify Preservation Requirements**:  
+   Check `mapped_rows` contains:  
+   - Separate entries for year-end adjustments  
+   - Equal signed amounts for preserved entries  
+   - No unintended aggregation (ensure `store_totals` is not generated)
+
+4. **Publish Final Output**:  
+   Use `publish` when worksheet contains valid `mapped_rows` matching deliverable requirements
 
 ## Cautions
-- Expanding groups consumes 1 call/work unit each
-- Missing expansions prevent successful mapping
-- Preserve batch entries by avoiding aggregation
-- Verify all prerequisites before mapping
-- No additional operations needed since required outputs are already present
+- **No Redundant Expansion**: Skip `expand_account` since `account_expanded` is already available  
+- **Prevent Aggregation**: Avoid using `aggregate` which produces incompatible `store_totals`  
+- **Validate Order**: Ensure `map_lines` is executed after `dictionary_attached` and `account_index` are confirmed  
+- **Check Work Units**: Confirm 3 work units remain for mapping operation (cost: 1 work unit)  
+- **Monitor Calls**: Ensure 5 calls remain for inspection and publication steps  
+
+Current observations and environment feedback always override this skill.

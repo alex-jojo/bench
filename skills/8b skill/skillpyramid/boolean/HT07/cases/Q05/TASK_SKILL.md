@@ -1,41 +1,30 @@
-# Hotel Selection with Conditional Logic
+# Hotel Selection Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate hotel based on trip itinerary data by evaluating conditions in a strict priority order (a > b > c > d > e > f) and mapping the first true condition to a hotel option or defaulting to Qinglan Hotel.
+Select the appropriate hotel based on the company's travel policy by evaluating conditions related to meeting times, intercity transport, stay duration, arrival time, first visit status, and group size.
 
 ## Possible Strategies
-1. Evaluate conditions in order: a (meeting time), b (train arrival), c (three nights), d (arrival after 22:00), e (first visit), f (party size ≥2).
-2. Map the first true condition to its corresponding hotel (Songting for b=true, Hechuan for b=true, Yunbo for c=true, Qinglan for d=true).
-3. Default to Qinglan Hotel if all conditions are false.
+1. **Evaluate Conditions in Order**: Check if any of the first three conditions (a, b, c) are true. If any are true, select the corresponding hotel.
+2. **Default Policy**: If all three conditions are false, apply the default policy based on remaining factors like arrival time and group size.
 
 ## Retrieved Lessons
-- **condition-evaluation-process**: Conditions must be evaluated in strict order (a > b > c > d > e > f). The first true condition determines the hotel.
-- **HT-ht07-h06**: If condition b (train arrival) is true, select **Songting Hotel**.
-- **ht-ht07-h14**: If condition b (train arrival) is true, select **Hechuan Hotel**.
-- **HT-ht07-h16**: Override logic for conditions c (three nights) and d (arrival after 22:00) to select **Yunbo Hotel** or **Qinglan Hotel**, respectively.
+- **Condition b (Train Travel)**: If the lead guest's final intercity leg is a train, select Hechuan Hotel (HT-ht07-h14). 
+- **Condition a (Meeting Time)**: If the meeting starts strictly before 09:00 on the day after check-in, avoid Qinglan Hotel (HT-ht07-h18). 
+- **Condition c (Stay Duration)**: If the booking covers at least three consecutive nights, consider Yunbo Hotel (HT-ht07-h10). 
+- **Group Size (f)**: If at least two people are on the trip, prioritize hotels that accommodate groups.
 
 ## Execution Checklist
-1. **Check condition a**: Is the meeting strictly before 09:00 on the day after check-in?  
-   - *Answer*: No (meeting at 14:00).
-2. **Check condition b**: Is the lead guest's final intercity leg a train?  
-   - *Answer*: No (flight + metro, so b = false).
-3. **Check condition c**: Does the booking cover at least three consecutive nights?  
-   - *Answer*: No (only one night).
-4. **Check condition d**: Is arrival at or after 22:00 on the check-in date?  
-   - *Answer*: No (arrival at 20:40).
-5. **Check condition e**: Is this the lead guest's first visit?  
-   - *Answer*: No (visited before).
-6. **Check condition f**: Are there at least two people on the trip?  
-   - *Answer*: Yes (3 travelers).
+1. **Check Meeting Time (a)**: The first meeting is at 14:00 (after 09:00), so **a is false**.
+2. **Check Intercity Transport (b)**: The lead guest's final leg is a flight, not a train, so **b is false**.
+3. **Check Stay Duration (c)**: The trip covers one night, so **c is false**.
+4. **Check Arrival Time (d)**: Arrival is at 20:40 (before 22:00), so **d is false**.
+5. **Check First Visit (e)**: The lead guest has visited before, so **e is false**.
+6. **Check Group Size (f)**: Three travelers, so **f is true**.
 
-7. **Map first true condition (f)**: No explicit hotel mapping for f in retrieved skills.  
-   - **Default to Qinglan Hotel** (per condition-evaluation-process).
+Since all three primary conditions (a, b, c) are false, apply the default policy. The default considers group size (f = true) and arrival time (d = false). Based on the retrieved lessons, **Hechuan Hotel** is the most appropriate choice when train travel (b) is not applicable, and group size is a factor.
 
 ## Cautions
-- Ensure conditions are evaluated in strict priority order (a > b > c > d > e > f).
-- Flight arrivals (b=false) require default logic unless overridden.
-- Verify all six facts are uniquely applied across conditions.
-- No explicit mapping for condition f (party size ≥2); default to Qinglan Hotel.
-Current observations and environment feedback always override this skill.
+- The default policy relies on unlisted factors (e.g., group size). Avoid assumptions about conditions not explicitly evaluated.
+- If additional observations are available, re-evaluate the conditions in order of priority (a → b → c).

@@ -1,31 +1,33 @@
 ---
 name: dependency-r02-r06
 description: |
-  Provisional Skill: Reporting-Line Assignment Workflow with Expanded Group Reuse
+  Generate mapped_rows through sequential tool application after reusing foundational dictionary and index operations
 ---
 
-### Provisional Skill: Reporting-Line Assignment Workflow with Expanded Group Reuse  
-**Supported Rules:**  
-1. **Dictionary Attachment Prerequisite:** `load_dictionary` must precede `index_accounts` to establish the account mapping framework.  
-2. **Indexing Before Mapping:** `index_accounts` is required to generate `account_index`, which is a prerequisite for `map_lines` to assign reporting lines to source accounts.  
-3. **Final Publication:** Once `mapped_rows` is produced, `publish` must be called immediately to submit the deliverable, as delayed publication risks resource exhaustion or task failure.  
+### Sequential Tool Application for Reporting-Line Mapping  
+**Purpose**  
+Generate `mapped_rows` as the deliverable by sequentially applying tools after reusing foundational steps to ensure `dictionary_attached` and `account_index` are available.  
 
-**Applicability:**  
-This sequence applies when the target output is `mapped_rows` and the initial worksheet lacks `account_index` or `dictionary_attached`. It assumes the availability of `source_rows` and expanded groups (`account_expanded`, `period_expanded`, `store_expanded`).  
+**When to Use**  
+- When the worksheet requires `mapped_rows` as the deliverable.  
+- Assumes `starting_stock` includes `source_rows` and expanded groups (`account_expanded`, `period_expanded`, `store_expanded`).  
 
-**Unresolved Cases:**  
-- If `account_index` or `dictionary_attached` already exists, this workflow skips those steps.  
-- Alternative paths (e.g., using `aggregate` or `expand_*` tools) might be valid if the deliverable requires summarized data or nested groupings.  
-- The example does not address scenarios where `map_lines` fails due to missing prerequisites (e.g., unattached dictionary).  
+**Inputs / Expected Context**  
+- `starting_stock` must contain the supplier's batch and unprocessed data.  
+- No prior `dictionary_attached` or `account_index` outputs.  
 
-**Citation:** Trajectory R06 demonstrates success with this sequence, confirming its validity for the stated deliverable. However, it does not establish universal rules for all configurations.
+**Workflow**  
+1. **Reuse Foundation**: `[reuse skill: load-dictionary-and-index-accounts | when: load dictionary and index accounts | provides: dictionary_attached, account_index]` to ensure foundational outputs are available.  
+2. **Map Lines**: Apply `map_lines` (producing `mapped_rows`) only after `account_index` is created via the reused skill.  
+3. **Publish**: Submit the worksheet for publication once `mapped_rows` is generated.  
 
-## Workflow
-1. **Expand Required Group**: [reuse skill: expand-group-to-expanded-output | when: expanded group needed | provides: period_expanded/store_expanded/account_expanded]  
-   - If `account_expanded` is required, call `expand_account` to generate it.  
-   - If `period_expanded` is required, call `expand_period` to generate it.  
-   - If `store_expanded` is required, call `expand_store` to generate it.  
-2. **Load Dictionary**: [reuse skill: load_dictionary | when: dictionary not attached | provides: dictionary_attached]  
-3. **Index Accounts**: [reuse skill: index_accounts | when: account_index missing | provides: account_index]  
-4. **Map Lines**: [reuse skill: map_lines | when: mapped_rows not produced | provides: mapped_rows]  
-5. **Publish**: [reuse skill: publish | when: mapped_rows complete | provides: final deliverable]
+**Verification**  
+Confirm `mapped_rows` exists in `available_outputs` and publication is accepted when it is present.  
+
+**Constraints / Guardrails**  
+- Requires `starting_stock` to contain the supplier's batch.  
+- Fails if `load_dictionary` or `index_accounts` are already applied (redundant operations void the candidate).  
+- `map_lines` or `publish` cannot proceed without `dictionary_attached` and `account_index`.  
+
+**Output**  
+Provides `mapped_rows` as the required deliverable, validated through publication.

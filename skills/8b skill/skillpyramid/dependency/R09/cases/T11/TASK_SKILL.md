@@ -1,48 +1,32 @@
-# Source Posting Register
+# Source Posting Expansion for Delivery
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate source postings with period, store, source account, and signed amount metadata by expanding required groups, mapping lines, and validating outputs.
+Expand period and account groups to unlock source postings with period, store, source account, and signed amount metadata for delivery.
 
 ## Possible Strategies
-1. Expand missing groups (account and period) using the `expand-group` pattern
-2. Load account dictionary to enable mapping
-3. Map lines to original postings to produce `mapped_rows`
-4. Validate metadata presence in `mapped_rows` before final submission
+1. Expand remaining groups (period and account) using `expand_period` and `expand_account` since `store_expanded` is already available in starting_stock.
+2. Verify group expansions complete before publishing `source_rows`.
 
 ## Retrieved Lessons
-- Use `expand-group` for account and period expansions when `account_expanded`/`period_expanded` are missing
-- Load dictionary via `load_dictionary` before mapping
-- Map lines using `map_lines` to produce `mapped_rows` with required metadata
-- Verify `mapped_rows` contains period, store, source account, and signed amount fields
+- **dependency-r09-r08**: Sequential expansion of store → period → account groups is standard, but store_expanded is already available.
+- **dependency-r09-r10**: Group expansions (period/account) are prerequisites for mapping, but mapping is not required here.
+- **dependency-r09-r01**: Store expansion is already fulfilled via `store_expanded` in starting_stock.
 
 ## Execution Checklist
-1. **Check for missing groups**:  
-   - Use `inspect` to confirm `account_expanded` and `period_expanded` are missing
-
-2. **Expand account group**:  
-   - Apply `expand-group` with "account" parameter to produce `account_expanded`
-
-3. **Expand period group**:  
-   - Apply `expand-group` with "period" parameter to produce `period_expanded`
-
-4. **Load dictionary**:  
-   - Execute `load_dictionary` to attach account dictionary
-
-5. **Map lines**:  
-   - Run `map_lines` to generate `mapped_rows` with reporting line assignments
-
-6. **Validate metadata**:  
-   - Confirm `mapped_rows` contains period, store, source account, and signed amount fields
-
-7. **Publish**:  
-   - Execute `publish` when worksheet meets deliverable criteria (4 calls remaining, 2 work units)
+- [ ] Confirm `period_expanded` is missing from `available_outputs` (initially_missing_outputs includes it)
+- [ ] Confirm `account_expanded` is missing from `available_outputs` (initially_missing_outputs includes it)
+- [ ] Use `expand_period` to produce `period_expanded` (costs 1 call, 1 work unit)
+- [ ] Use `expand_account` to produce `account_expanded` (costs 1 call, 1 work unit)
+- [ ] Verify both `period_expanded` and `account_expanded` appear in `available_outputs` after expansions
+- [ ] Publish `source_rows` once all expansions complete (costs 0 calls, 0 work units)
 
 ## Cautions
-- Resource limits: 4 calls and 2 work units available
-- Ensure group expansions complete before mapping
-- Verify `mapped_rows` contains all required fields before final submission
-- Avoid redundant operations - `store_expanded` is already available in starting_stock
+- Work units limit: Only 2 work units available - prioritize essential expansions
+- Call limit: 4 remaining calls - expansions use 2 calls, leaving 2 for verification
+- Ensure period/account groups are outermost remaining groups before expansion
+- Do not apply expansions after `source_rows` becomes available (single-use rule)
+- Monitor `available_outputs` after each operation to confirm progress
 
 Current observations and environment feedback always override this skill.

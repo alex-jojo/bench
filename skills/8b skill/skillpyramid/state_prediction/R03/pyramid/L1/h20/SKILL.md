@@ -1,42 +1,36 @@
 ---
 name: state-prediction-r03-h20
 description: |
-  Evaluates station relationships after applying track-toggle-mechanism to inspection-pair tracks
+  Classifies pre-press relationships using track presence checks with delegated reuse
 ---
 
-### Skill: Station Relationship Evaluation
+### Skill: Button Action and Pre-Press Relationship Classification
 
 **Purpose**  
-Determines direct/indirect/disconnected classifications for inspection-pair stations after applying track-toggle-mechanism.
+Classify the pre-press relationship of a button's inspection pair using track presence analysis, delegating to the track-presence-check skill.
 
 **When to Use**  
-- After a button press on K1/K2/K3 to assess how track toggles affect station connectivity.  
-- When evaluating classification outcomes based on updated track states.  
+- Before pressing a button to determine the initial state of the inspection pair's track.  
+- When analyzing connectivity based on the current map state.  
 
 **Inputs / Expected Context**  
-- Button press action (K1, K2, or K3).  
-- Current track state (presence/absence of AB, CD, BE).  
-- Initial station relationships from the map state.  
+- The current track map (set of present tracks).  
+- The inspection pair (e.g., AB, CD, BE).  
+- [reuse skill: track-presence-check | when: checking track presence | provides: track presence and connectivity]
 
 **Workflow**  
-1. [reuse skill: track-toggle-mechanism | when: button press on K1/K2/K3 | provides: deterministic track toggle for inspection-pair]  
-   - Toggle the track assigned to the pressed button (AB for K1, CD for K2, BE for K3).  
-2. Analyze updated track state to classify station pairs:  
-   - **Direct**: Track exists between stations.  
-   - **Indirect**: Stations connected via other tracks.  
-   - **Disconnected**: No path exists between stations.  
-3. Validate classifications against initial map state and button press effects.  
+1. Use [reuse skill: track-presence-check] to determine the relationship type (direct/indirect/disconnected) for the inspection pair.  
+2. Validate the classification against the current track configuration and connectivity rules.  
 
 **Verification**  
-- Confirm the track toggle operation was applied correctly.  
-- Ensure classifications align with updated connectivity patterns.  
-- Check for unintended track modifications outside inspection_pairs.  
+- Confirm the relationship classification matches the track-presence-check output.  
+- Validate consistency with observed edits and map states.  
 
 **Constraints / Guardrails**  
-- Relies on track-toggle-mechanism to ensure deterministic track changes.  
-- Assumes initial map state is accurate for baseline comparisons.  
-- Does not account for off-target toggles; classifications depend on actual post-toggle connectivity.  
+- Relies on accurate track-presence-check results.  
+- Assumes the map state is accurate and up-to-date.  
 
 **Output**  
-- Classification (direct/indirect/disconnected) for each inspection-pair station.  
-- Updated track state after the toggle operation.
+- **Direct**: Track exists (e.g., AB is present).  
+- **Indirect**: Track absent but connected via other tracks.  
+- **Disconnected**: Track absent and no alternative paths exist.

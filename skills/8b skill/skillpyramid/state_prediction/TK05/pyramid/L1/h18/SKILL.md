@@ -1,60 +1,34 @@
 ---
 name: state-prediction-tk05-h18
 description: |
-  Valve Behavior Based on Tank Comparison with Reused Adjustment Logic
+  Skill: Valve Rule Extraction for Tank Level Changes with Reused Delta Logic
 ---
 
-### Skill: Valve Behavior Based on Tank Comparison
+## Skill: Valve Rule Extraction for Tank Level Changes with Reused Delta Logic
 
-**Supported Rules:**
+### Supported Rules
+- **V1 (A & B)**:
+  - **HIGH (A > B)**: [reuse skill: valve-delta-rule-comparison-cases | when: V1 HIGH | provides: [-1, +1, 0, +1]]
+  - **EQUAL (A == B)**: [reuse skill: valve-delta-rule-comparison-cases | when: V1 EQUAL | provides: [-1, 0, 0, 0]]
+  - **LOW (A < B)**: [reuse skill: valve-delta-rule-comparison-cases | when: V1 LOW | provides: [-1, 0, +1, 0]]
+- **V2 (B & C)**:
+  - **HIGH (B > C)**: [reuse skill: valve-delta-rule-comparison-cases | when: V2 HIGH | provides: [0, 0, +1, 0]]
+  - **EQUAL (B == C)**: [reuse skill: valve-delta-rule-comparison-cases | when: V2 EQUAL | provides: [-1, 0, +1, -1]]
+  - **LOW (B < C)**: [reuse skill: valve-delta-rule-comparison-cases | when: V2 LOW | provides: [+1, 0, +1, 0]]
+- **V3 (C & D)**:
+  - **HIGH (C > D)**: [reuse skill: valve-delta-rule-comparison-cases | when: V3 HIGH | provides: [0, -1, 0, -1]]
+  - **EQUAL (C == D)**: [reuse skill: valve-delta-rule-comparison-cases | when: V3 EQUAL | provides: [0, 0, 0, +1]]
+  - **LOW (C < D)**: [reuse skill: valve-delta-rule-comparison-cases | when: V3 LOW | provides: [0, -1, +1, +1]]
 
-1. **Valve V1 (A and B):**
-   - **HIGH (A > B):** A decreases by 1, B increases by 1.
-   - **LOW (A < B):** A increases by 1, B decreases by 1.
-   - **EQUAL (A = B):** No change (untested).
+### Applicability
+- **V1**: Applied in trajectory H18 (steps 5-6), where A > B (HIGH) led to A↓1, B↑1, and C↑1.
+- **V2**: Applied in trajectory H18 (steps 1-2), where B > C (HIGH) led to C↑1.
+- **V3**: Applied in trajectory H18 (steps 3-4), where C > D (HIGH) led to B↓1, D↓1 (conflict with valve assignment, but consistent with observed deltas).
 
-2. **Valve V2 (B and C):**
-   - **HIGH (B > C):** C increases by 1 (B remains unchanged).
-   - **LOW (B < C):** B increases by 1 (C remains unchanged).
-   - **EQUAL (B = C):** No change (untested).
+### Unresolved Cases
+- **V3 in HIGH case**: The delta affects B (not part of V3's assigned tanks), suggesting a potential inconsistency in the problem setup or untested rule. Further evidence is needed to validate this rule.
 
-3. **Valve V3 (C and D):**
-   - **HIGH (C > D):** D decreases by 1 (C remains unchanged).
-   - **LOW (C < D):** C increases by 1 (D remains unchanged).
-   - **EQUAL (C = D):** No change (untested).
-
-**Applicability:**
-- These rules are validated by the trajectory **H18**. For example, opening V2 when B > C (e.g., [8,7,3,2] → [8,7,4,2]) consistently increases C by 1. Similarly, V1's effect on A and B during HIGH (e.g., [8,5,5,0] → [7,6,5,1]) matches the observed pattern.
-
-**Unresolved Cases:**
-- **Equal comparisons** (A = B, B = C, C = D) are not tested in the given trajectory. The rules for these cases remain unverified and could vary based on unobserved scenarios.
-
-**Example Trajectory:**
-- **Step 1 (V2, HIGH):** [8,7,3,2] → [8,7,4,2] (C increases by 1).
-- **Step 5 (V1, HIGH):** [8,5,5,0] → [7,6,5,1] (A decreases, B increases).
-
-**Workflow:**
-1. **Determine Comparison**: Compare the connected tanks (e.g., A and B for V1) to get HIGH, EQUAL, or LOW.
-2. **Apply Adjustment**: 
-   ```text
-   [reuse skill: tank-comparison-adjustment | when: comparison result and valve type | provides: level changes based on valve rules]
-   ```
-3. **Simultaneous Changes**: Adjust all affected tanks' levels simultaneously.
-4. **Clamp to Zero**: If any tank's level drops below zero, set it to zero.
-
-**Verification:**
-- Check that all changes occur simultaneously and are based on the comparison result.
-- Ensure tanks are clamped to zero if levels go negative.
-
-**Constraints / Guardrails:**
-- Only the specified valve's adjustment rules are applied.
-- Other valves remain inactive.
-- No external factors affect the adjustment logic.
-
-**Inputs / Expected Context:**
-- Current levels of the two tanks connected by the valve (e.g., A and B for V1).
-- The comparison result (HIGH, EQUAL, LOW) between the tanks.
-- Valve type (V1, V2, or V3) being activated.
-
-**Output:**
-- Updated levels of all tanks after the adjustment, with levels clamped to zero if necessary.
+### Evidence from Trajectory H18
+- **V1 in HIGH**: Confirmed via steps 5-6.
+- **V2 in HIGH**: Confirmed via steps 1-2.
+- **V3 in HIGH**: Observed in steps 3-4, but conflicts with valve assignment. This remains an untested possibility unless additional data confirms the rule.

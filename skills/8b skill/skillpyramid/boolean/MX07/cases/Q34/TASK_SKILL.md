@@ -3,29 +3,51 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify the email's priority (P0-P3) based on service failure, business impact, urgency, and organizational policy.
+Classify email priority (P0-P3) based on organizational policies, focusing on urgent requests, service failures, and executive involvement.
 
 ## Possible Strategies
-Evaluate conditions in order of urgency: 
-1. **Service failure (a)** → P0
-2. **Business impact (b) or no workaround (c)** → P1
-3. **Deadline (d), executive sender (e), or urgent request (f)** → P2
-Default to P3 if none apply.
+1. Check for explicit urgent request (f), deadline (d), or executive sender (e) first
+2. If any of these conditions are met, assign priority based on the first true condition
+3. If not, evaluate service failure (a), business impact (b), or no workaround (c)
+4. Default to P3 if no conditions apply
 
 ## Retrieved Lessons
-- **MX-mx07-h13**: Prioritize P0 for deadlines (d) or urgent requests (f). P1 for executives (e) or business impact (b). P2 for no workaround (c). Default P3.
-- **MX-mx07-h16**: Business impact (b) directly triggers P0, overriding other factors.
-- **MX-mx07-h10**: Business impact (b) with no deadline (d), executive (e), or urgent request (f) defaults to P1.
-- **MX-mx07-h19**: No workaround (c) without service failure (a) triggers P1.
+- **detect-explicit-urgent-request**: Identifies urgent request keywords (e.g., "urgent", "immediately") for P0
+- **mx-mx07-h09**: Executive senders (e) trigger P0 regardless of other factors
+- **priority-evaluator**: Service failures (a) and business impact (b) trigger P1 if no higher priority conditions
 
 ## Execution Checklist
-1. **Check service failure (a)**: "internal processing service has failed" → **True**.
-2. **Check business impact (b) or no workaround (c)**: "customer's work is blocked" (b) and "no workaround available" (c) → **True**.
-3. **Check deadline (d), executive sender (e), or urgent request (f)**: No deadline (d), sender is executive (e), no urgent request (f) → **True** (e).
-4. **Apply first true condition**: Condition 1 (a) is true → **P0**.
+1. **Check executive sender (e)**: 
+   - Is the sender an executive? (Yue Lin is Chief Operating Officer)
+   - If yes → Assign **P0** immediately
+
+2. **Check for explicit urgent request (f)**: 
+   - Does the email contain "urgent", "immediately", or "act now"? 
+   - If yes → Assign **P0**
+
+3. **Check for deadline (d)**: 
+   - Is there a stated deadline? 
+   - If yes → Assign **P2**
+
+4. **Check service failure (a)**: 
+   - Does the email report a service failure? 
+   - If yes → Assign **P0**
+
+5. **Check business impact (b)**: 
+   - Is the customer's business affected? 
+   - If yes → Assign **P1**
+
+6. **Check no workaround (c)**: 
+   - Is there no workaround available? 
+   - If yes → Assign **P2**
+
+7. **Default**: 
+   - If none of the above → Assign **P3**
 
 ## Cautions
-- Ensure all six facts (a-f) are evaluated exactly once.
-- Avoid assumptions about missing facts (e.g., no explicit "urgent" phrasing).
-- Use the first true condition without overriding later conditions.
-- Verify urgency explicitly stated (f) or near deadlines (d) before defaulting to lower priorities.
+- Executive sender (e) always triggers P0 regardless of other factors
+- "Follow usual schedule" in email body does not negate executive sender (e) priority
+- Service failures (a) and business impact (b) only trigger P1 if no higher priority conditions
+- No explicit urgent request (f) even if sender is executive
+
+Current observations and environment feedback always override this skill.

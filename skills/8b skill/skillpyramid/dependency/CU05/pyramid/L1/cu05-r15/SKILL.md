@@ -1,37 +1,31 @@
 ---
 name: dependency-cu05-cu05-r15
 description: |
-  Provisional Skill: Component Installation Order Flexibility with Runtime Prerequisite
+  Skill: Sequential Component Installation for Target Output with Base Components
 ---
 
-### Provisional Skill: Component Installation Order Flexibility with Runtime Prerequisite
+### Skill: Sequential Component Installation for Target Output with Base Components  
+**Purpose**  
+Leverages core component installation to satisfy dependencies for target outputs through a reusable sequence.
 
-**Supported Rules:**  
-- [reuse skill: runtime-installation | when: runtime prerequisite | provides: runtime installation] before installing dependent components like `raster`.  
-- Reuse supplied and completed outputs to avoid redundant installations.  
-- Submit only after all required outputs (including indirectly dependent components) are ready.  
+**When to Use**  
+When installing components requiring runtime, glyph, font, and text as foundational prerequisites before proceeding to target outputs like raster_ready.
 
-**Applicability:**  
-This rule applies when the required output depends on multiple components, including a runtime prerequisite. The trajectory demonstrates that installing `runtime` first ensures foundational readiness for components like `raster`, while allowing flexible order for non-essential components (e.g., `font`, `text`).  
+**Inputs / Expected Context**  
+- `runtime_ready` must be available from starting stock  
+- No prior installations of glyph, font, or text  
 
-**Unresolved Cases:**  
-- **Dependency Hiding:** The evidence does not confirm whether components like `font` or `text` are prerequisites for `raster`. While the workflow succeeded, this could be coincidental or due to implicit dependencies.  
-- **Optimal Efficiency:** Installing unnecessary components may waste work units (e.g., `work_units` decreased from 11 to 6 during the trajectory). A more efficient path might exist if dependencies were explicitly known.  
+**Workflow**  
+1. [reuse skill: core-component-installation | when: runtime_ready | provides: core components]  
+2. Install `raster` to achieve the target output (`raster_ready`)  
 
-**Observations:**  
-- The trajectory successfully installed `raster_ready` after sequentially installing other components, with no irreversible failures.  
-- Submission was accepted, validating the workflow despite installing components not explicitly tied to the required output.  
+**Verification**  
+Check that `text_ready` (from base installation) and `raster_ready` appear in `available_outputs` sequentially.
 
-**Alternative Explanations:**  
-1. **Implicit Dependencies:** The required output (`raster_ready`) might depend on other components (e.g., `text`, `font`), making their installation necessary.  
-2. **Redundant Installations:** The workflow could have achieved the goal by installing only `raster` directly, but the trajectory’s success does not rule out this possibility.  
+**Constraints / Guardrails**  
+- Must use core-component-installation in exact order (runtime → glyph → font → text)  
+- Installing any component outside this sequence voids the image  
+- Each installation consumes 1 work unit  
 
-**Workflow:**  
-1. [reuse skill: runtime-installation | when: runtime prerequisite | provides: runtime installation] to ensure `runtime_ready` is available.  
-2. Install dependent components like `raster` in flexible order, reusing completed outputs.  
-3. Submit when all required outputs (including indirectly dependent components) are ready.  
-
-**Constraints / Guardrails:**  
-- Single-use installation: Installing runtime when already present voids the image.  
-- Required before: `raster`, `font`, `text`, and other components depending on `runtime_ready`.  
-- No work unit cost for inspection, only for installation.
+**Output**  
+Provides `raster_ready` as the final output, satisfying prerequisites for export, layout, preview, print, and screen workflows

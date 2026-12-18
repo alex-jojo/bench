@@ -1,37 +1,46 @@
 ---
 name: od-od10-h13
 description: |
-  Determine promotion for first order app users using sequential condition evaluation
+  Determines promotion for first-time app orders using sequential condition evaluation
 ---
 
-# Determine Promotion for First Order App Users
+# Promotion Determiner for First-Time App Orders
 
 ## Purpose
-Identify the promotion for customers with first orders placed via the app by leveraging sequential condition evaluation.
+Identify the applicable promotion for customers placing their first order via the app by evaluating conditions in sequence.
 
 ## When to Use
-When a customer has a first order (a) and placed the order through the app (c), triggering the "Double points" promotion.
+- When determining promotions for first-time app orders
+- When conditions include first order status, app usage, and subtotal/store-brand item checks
+- When default promotion behavior is required
 
 ## Inputs / Expected Context
-- Customer's first order status (a)
-- App order placement (c)
-- Store-brand item (e)
-- Subtotal ≥ CNY 200 (d)
-- Order day (f)
-- Default promotion ("No promotion")
+- `a` (first order)
+- `c` (app placement)
+- `d` (subtotal ≥200)
+- `e` (store-brand item)
+- `f` (Saturday/Sunday)
+- Default promotion: "No promotion"
 
 ## Workflow
-1. [reuse skill: evaluate-conditions-sequentially | when: conditions are evaluated in order | provides: first true condition's promotion]
-2. The promotion is determined by the first true condition from the sequential evaluation process
+1. [reuse skill: sequential-condition-evaluator | when: conditions are evaluated | provides: promotion]
+   - Conditions: 
+     1. `a AND c` → "Double points"
+     2. `d OR e` → "Free shipping"
+     3. `f` → "CNY 20 off"
+   - Default: "No promotion"
+2. Return the promotion label determined by the first true condition
 
 ## Verification
-- Confirm "Double points" is applied when a AND c are true
-- Validate default promotion when all conditions fail
+- Confirm "Double points" is applied when `a` and `c` are true
+- Validate other promotions are only applied if prior conditions fail
+- Ensure default is used when all conditions are false
 
 ## Constraints / Guardrails
-- Requires explicit condition ordering in the referenced skill
-- Assumes "Double points" is the correct promotion for a AND c
-- Does not handle condition overrides beyond the shared evaluation
+- Requires explicit condition ordering
+- Conditions must use distinct facts
+- Cannot handle overlapping fact usage
+- Default must be specified for all scenarios
 
 ## Output
-Promotion label determined by condition evaluation ("Double points" or default)
+The promotion label determined by the first true condition or the default

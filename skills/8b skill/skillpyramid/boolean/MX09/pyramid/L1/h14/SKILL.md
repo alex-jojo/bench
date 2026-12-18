@@ -1,44 +1,44 @@
 ---
 name: mx-mx09-h14
 description: |
-  Evaluates email priority based on service failure, customer impact, and other conditions using a standardized condition-checking skill
+  Prioritize P0 for emails with service failure (a) or executive sender (e) using shared logic
 ---
 
-# MX-mx09-h14: Email Priority Evaluation
+# Email Priority Evaluation H14
 
 ## Purpose
-Determines email priority by delegating to a standardized condition-checking skill that evaluates six distinct conditions in a predefined order.
+Determine email priority using shared executive/service failure rules and instance-specific conditions
 
 ## When to Use
-- When evaluating email priority under organizational policy
-- When any of the six conditions (a-f) are present in the email
-- When other priority rules (e.g., executive override) are not applicable
+- When evaluating email priority with service failure (a) or executive sender (e)
+- When deadline (d) or customer impact (b) exist but are overridden by a or e
 
 ## Inputs / Expected Context
-- Email content with facts a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request)
-- Organizational priority policy (P0 > P1 > P2 > P3)
+- Email content indicating service failure (a)
+- Sender role (e)
+- Stated deadline (d)
+- Customer business impact (b)
+- Workaround availability (c)
 
 ## Workflow
-1. [reuse skill: priority-assignment-conditions | when: email priority conditions are present | provides: structured condition evaluation]
-   - Evaluates conditions in order: 
-     1. (a OR b OR c) → Assign **P0**
-     2. (d OR e) → Assign **P1**
-     3. f → Assign **P2**
-   - Default: Assign **P3** if no conditions are met
+1. [reuse skill: check-executive-or-service-failure | when: a or e | provides: P0 trigger]
+2. If P0 not triggered, check for explicit deadline (d) or customer impact (b)
+3. If deadline (d) exists, prioritize P1
+4. If customer impact (b) exists but no deadline, check workaround (c)
+5. If no critical conditions, use default P3
 
 ## Verification
-- Confirm presence of a, b, or c in the email for P0
-- Validate that d/e apply but a/b/c are absent for P1
-- Ensure f is true but Conditions 1-2 are false for P2
-- Cross-check with historical feedback records
+- Confirm P0 assignment when a or e is present
+- Validate P1 for deadlines (d)
+- Ensure P3 default when no critical conditions
+- Check that shared logic doesn't conflict with instance-specific rules
 
 ## Constraints / Guardrails
-- **Absolute Priority**: a/b/c always override d/e/f
-- **Non-Negotiable**: Even executives (e) or deadlines (d) cannot elevate priority beyond P0 if a/b/c apply
-- **Ordered Evaluation**: Conditions are strictly evaluated in sequence (1 > 2 > 3)
+- Shared P0 logic takes precedence over other conditions
+- Maintains original priority hierarchy from H14
+- Preserves deadline (d) and impact (b) evaluation when a/e not present
 
 ## Output
-- **P0** when a, b, or c is true
-- **P1** when d/e apply but a/b/c are false
-- **P2** when f is true but Conditions 1-2 are false
-- **P3** as default when no conditions are met
+- P0 when service failure (a) or executive sender (e)
+- P1 with deadline (d)
+- P3 as default when no critical conditions

@@ -1,38 +1,37 @@
-# Product-Orion Assembly Workflow
+# Product Orion Production Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a qualified product-orion by leveraging pre-existing starting stock outputs and executing missing processing steps in optimal order.
+Produce a qualified product-orion by leveraging pre-existing starting stock outputs and executing required processing steps in optimal order.
 
 ## Possible Strategies
-1. Verify pre-existing outputs from starting stock
-2. Execute missing processing steps in optimal order
-3. Submit the completed product-orion through the designated submission tool
+1. Confirm all required inputs are present in starting stock
+2. Execute sequential processing steps: tune_unit → package_unit
+3. Submit final product using finish_work_order
 
 ## Retrieved Lessons
-- **Avoid redundant processing** (dependency-w11-r20): Do not reprocess outputs already present in starting stock (e.g., `treat_core`, `form_core`, `activate_joint`, `shape_joint`, `calibrate_bench`).
-- **Required outputs** (dependency-w11-r07): Ensure `shape_joint`, `calibrate_bench`, and `tune_unit` are completed, along with `activate_joint` from starting stock.
-- **Submission** (dependency-w11-r06): Use `finish_work_order` once all required outputs are available.
+- Use direct-processing-with-prerequisite for steps with available starting stock inputs
+- Follow dependency-w11-r09's workflow for product delivery
+- Adhere to dependency-w11-r13's assembly-station output dependency rules
 
 ## Execution Checklist
-1. **Confirm pre-existing outputs**: 
-   - `output:form_core` (formed core) is present
-   - `output:shape_joint` (shaped joint) is present
-   - `output:calibrate_bench` (calibrated fixture) is present
-   - `output:activate_joint` (activated joint) is present
-   - `output:treat_core` (treated core) is present
-   - `output:assemble_unit` (assembly-station output) is present
-
-2. **Execute missing processing**:
-   - Run `tune_unit` to produce `output:tune_unit` (requires 1 work unit, 1 call)
-
-3. **Submit completed product**:
-   - Use `finish_work_order` to submit `product-orion` (costs 0 work units, 0 calls)
+1. **Verify Starting Stock**: Confirm formed_core, shaped_joint, calibrated_fixture, activated_joint, treated_core, and assembly_station outputs are present
+2. **Run tune_unit**: 
+   - Requires calibrated_fixture (already in starting stock)
+   - Produces tuning_station output
+3. **Run package_unit**: 
+   - Requires all prior outputs (confirmed via inspection)
+   - Produces packaging_station output
+4. **Submit Product**: 
+   - Use finish_work_order to submit product-orion
+   - Ensure all acceptance rules are met (inspect available_outputs)
 
 ## Cautions
-- **Do not reprocess** pre-existing outputs (e.g., `form_core`, `treat_core`) as this will permanently scrap the workpiece.
-- **Verify all required outputs** (`shape_joint`, `calibrate_bench`, `tune_unit`, `activate_joint`) are available before submission.
-- **Monitor work units** (24 available) and remaining calls (32) to avoid resource exhaustion.
+- Do not reprocess outputs already in starting_stock
+- Monitor remaining work_units (24 available) - tune_unit (1) + package_unit (1) = 2 units used
+- Ensure all required outputs are present before submission
+- Verify no missing prerequisites through inspection
+- Use finish_work_order, not deliver, for product submission
 
 Current observations and environment feedback always override this skill.

@@ -1,41 +1,40 @@
-# Product Delivery Sequence with Pre-Existing Treated Core
+# Produce and Deliver Qualified Product
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce and deliver a qualified product when the treated core is already present in starting stock, following a sequential processing workflow to meet delivery acceptance criteria.
+Produce and deliver one qualified product by sequentially executing required processing steps using the available tools.
 
 ## Possible Strategies
-1. **Activate Joint**: Use `activate_joint` to generate `output:activate_joint` (required for `shape_joint`).  
-2. **Shape Joint**: Run `shape_joint` to produce `output:shape_joint` (requires `output:activate_joint`).  
-3. **Form Core**: Execute `form_core` to generate `output:form_core` (requires `output:treat_core` from starting stock).  
-4. **Assemble Unit**: Apply `assemble_unit` to create `output:assemble_unit` (requires `output:form_core` and `output:shape_joint`).  
-5. **Calibrate Bench**: Use `calibrate_bench` to produce `output:calibrate_bench` (required for `tune_unit`).  
-6. **Tune Unit**: Execute `tune_unit` to generate `output:tune_unit` (requires `output:assemble_unit` and `output:calibrate_bench`).  
-7. **Package Unit**: Run `package_unit` to create `output:package_unit` (requires all prior outputs).  
-8. **Deliver**: Submit via `deliver` to complete the product delivery task (requires all outputs in the sequence).  
+1. Use the pre-existing treated core from starting stock.
+2. Execute core formation (form_core) to generate required outputs.
+3. Perform joint shaping (shape_joint) and activation (activate_joint) to prepare components.
+4. Assemble the unit using shaped joint and activated joint.
+5. Calibrate the bench and tune the unit for quality assurance.
+6. Package the final product.
+7. Submit the product for delivery using the deliver tool.
 
 ## Retrieved Lessons
-- **Sequential Processing**: Leverage the pre-existing `treat_core` to skip redundant steps (e.g., `form_core` is required for `assemble_unit`).  
-- **Prerequisite Checks**: Ensure `activate_joint` is completed before `shape_joint` to avoid missing inputs.  
-- **Critical Output**: `package_unit` is explicitly required for delivery (as noted in `dependency-w05-r20`).  
+- **dependency-w05-r08**: Sequential processing with core formation ensures all dependencies are met before delivery.
+- **treat-core-formation**: Core treatment is foundational but already available in starting stock.
+- **dependency-w05-r05**: Reuse of pre-existing core treatment output streamlines the workflow.
+- **dependency-w05-r14**: Assemble_unit requires calibrate_bench, form_core, and activate_joint, which must be completed before submission.
 
 ## Execution Checklist
-1. **Verify Treated Core**: Confirm `output:treat_core` is available from starting stock.  
-2. **Activate Joint**: Run `activate_joint` to produce `output:activate_joint`.  
-3. **Shape Joint**: Execute `shape_joint` using `output:activate_joint`.  
-4. **Form Core**: Run `form_core` using `output:treat_core`.  
-5. **Assemble Unit**: Apply `assemble_unit` with `output:form_core` and `output:shape_joint`.  
-6. **Calibrate Bench**: Use `calibrate_bench` to generate `output:calibrate_bench`.  
-7. **Tune Unit**: Execute `tune_unit` with `output:assemble_unit` and `output:calibrate_bench`.  
-8. **Package Unit**: Run `package_unit` to complete all required outputs.  
-9. **Deliver**: Submit via `deliver` after confirming all outputs are available.  
+1. **Verify treated core availability** (already present in starting stock).
+2. **Run `form_core`** to produce `output:form_core` (requires 1 work unit).
+3. **Run `shape_joint`** to produce `output:shape_joint` (requires 1 work unit).
+4. **Run `activate_joint`** to produce `output:activate_joint` (requires 1 work unit).
+5. **Run `assemble_unit`** (requires `output:shape_joint` and `output:activate_joint` from steps 3-4; consumes 1 work unit).
+6. **Run `calibrate_bench`** to produce `output:calibrate_bench` (requires 1 work unit).
+7. **Run `tune_unit`** (requires `output:assemble_unit` and `output:calibrate_bench` from steps 5-6; consumes 1 work unit).
+8. **Run `package_unit`** (requires all prior outputs; consumes 1 work unit).
+9. **Submit via `deliver`** (requires all outputs except `output:treat_core` and `output:form_core`, which are already available).
 
 ## Cautions
-- **Prerequisite Failures**: Skipping `activate_joint` or `form_core` will prevent subsequent steps.  
-- **Work Unit Limits**: Monitor remaining work units (initially 24) to avoid failed processing.  
-- **Call Limits**: Complete all steps within 32 remaining calls.  
-- **Redundant Steps**: Repeating any operation (e.g., `shape_joint`) will scrap the workpiece.  
-- **Missing Outputs**: Ensure `package_unit` is executed to avoid delivery rejection.  
+- **Work unit limits**: 24 units are available; 7 units will be consumed by processing steps.
+- **Dependency order**: Skipping steps (e.g., `form_core`) will fail `assemble_unit` due to missing prerequisites.
+- **Redundancy**: Avoid repeating steps like `treat_core` or `calibrate_bench` to prevent workpiece scrap.
+- **Submission validation**: Ensure all outputs are in `available_outputs` before using `deliver`.
 
 Current observations and environment feedback always override this skill.

@@ -1,40 +1,31 @@
 ---
-name: od-od02-h20
+name: OD-od02-h20
 description: |
-  Applies "Double points" promotion when app channel (c) is the first true condition after evaluating d > e > f > a > b > c
+  Applies "Double points" promotion when the first true condition in the evaluation sequence is condition c (order through app).
 ---
 
-# Promotion via App Channel
+# OD-od02-h20
 
 ## Purpose
-Applies "Double points" promotion when order is placed through the app (c), after evaluating higher-priority conditions.
+Applies the "Double points" promotion when condition c (order placed through the app) is the first true condition in the evaluation sequence.
 
 ## When to Use
-When checking promotions and the app channel (c) is the first true condition after evaluating d > e > f > a > b > c.
+When determining promotions for orders where condition c is the first true condition in the evaluation sequence.
 
 ## Inputs / Expected Context
-- a: First order status
-- b: Membership status
-- c: App channel usage
-- d: Subtotal ≥ CNY 200
-- e: Store-brand item inclusion
-- f: Weekend order placement
+- Six boolean facts: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend).
+- Three ordered conditions using the six facts exactly once.
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: checking promotion eligibility | provides: condition priority sequence]
-2. If the first true condition is c (app channel):
-   - Apply "Double points" promotion
-3. Else:
-   - Follow promotion logic from other skills
+[reuse skill: Condition-Evaluation-Logic | when: condition c is true | provides: promotion selection based on condition order]  
+If the first true condition in the evaluation sequence is condition c, apply "Double points" promotion.
 
 ## Verification
-Confirm "Double points" is only applied when c is the first true condition after evaluating d > e > f > a > b > c.
+Confirm "Double points" is applied only when condition c is the first true condition in the evaluation sequence.
 
 ## Constraints / Guardrails
-- Only applies "Double points" when c is the first true condition
-- Requires all six facts to be available for complete evaluation
-- Depends on condition-evaluation-order for priority sequence
-- Cannot override condition evaluation order from condition-evaluation-order
+- Must use Condition-Evaluation-Logic for condition ordering and fact usage.
+- Cannot apply "Double points" if condition c is not the first true condition.
 
 ## Output
-[reuse skill: condition-evaluation-order | when: condition evaluation needed | provides: ordered condition checks]
+Promotion label: "Double points" when condition c is the first true condition in the evaluation sequence.

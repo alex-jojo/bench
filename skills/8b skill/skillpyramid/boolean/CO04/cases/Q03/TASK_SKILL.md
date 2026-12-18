@@ -1,33 +1,35 @@
-# File Team Assignment Skill
+# File Ownership Determination Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file ownership by evaluating path conditions against team ownership rules.
+Determine the correct team label for a changed file based on its path, using a prioritized evaluation of directory structure and filename patterns.
 
 ## Possible Strategies
-1. Split the file path into components and identify the filename
-2. Check conditions in priority order:
-   - Condition a: Check if path starts with `sdk/tests/payments/` or `sdk/src/payments/`
-   - Condition b: Check if path starts with `sdk/tests/` (but not payments)
-   - Condition c/d/e: Check if any directory component is `generated`, `v2`, or `models`
-3. Apply default rule if no conditions match
+1. **Check for payments directory**: If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, assign to `@example/payments`.
+2. **Check for generated/v2/models directories**: If any of these directories exist at any depth, assign to `@example/core`.
+3. **Check for sdk/tests prefix**: If the path starts with `sdk/tests/` but no higher-priority conditions are met, assign to `@example/sdk-tooling`.
+4. **Default to quality**: If no conditions match, assign to `@example/quality` (filename ends with `.py`).
 
 ## Retrieved Lessons
-- Use strict priority order for conditions: payments directory > test paths > generated/v2/models directories
-- Filename extensions are irrelevant unless explicitly tied to a condition
-- Overlapping conditions (e.g., `sdk/tests/payments/`) are resolved by priority order
+- **CO-co04-h19**: Paths starting with `sdk/tests/` map to `@example/sdk-tooling` unless overridden by `generated`, `v2`, or `models` directories.
+- **CO-co04-h08**: Paths meeting condition `b` (sdk/tests/) may map to `@example/quality` if not overridden, but this remains untested.
+- **CO-co04-h13**: Paths with `sdk/tests/payments/` (condition `a`) map to `@example/payments`, overriding other conditions.
+- **CO-co04-h15**: Condition `a` (payments directory) takes precedence over `b` (sdk/tests/ prefix).
+- **CO-co04-h06**: Paths starting with `sdk/tests/` map to `@example/sdk-tooling` by default.
 
 ## Execution Checklist
-- Split path into components: `sdk`, `tests`, `orders`, `v1`, `generated`, `codecs`, `test_dispatch_codec.py`
-- Check condition a: Path does not start with `sdk/tests/payments/` → false
-- Check condition b: Path starts with `sdk/tests/` → true
-- Do not check c/d/e as condition b is already true
-- Output label: @example/quality
+- **Check condition a**: Is the directory immediately after `sdk/src/` or `sdk/tests/` exactly `payments`?
+  - If yes → `@example/payments`
+- **Check condition b**: Does the path start with `sdk/tests/`?
+  - If yes → `@example/sdk-tooling`
+- **Check condition c/d/e**: Does the path contain `generated`, `v2`, or `models` at any depth?
+  - If yes → `@example/core`
+- **Default**: If no conditions match and the filename ends with `.py` → `@example/quality`
 
 ## Cautions
-- Conditions must be evaluated in strict priority order
-- Ensure path splitting correctly identifies directory components
-- Avoid assuming filename extensions have special meaning unless explicitly stated
+- **Condition order is critical**: Payments directories (`a`) > `generated/v2/models` (`c/d/e`) > `sdk/tests/` (`b`).
+- **Default fallback**: Only applies if no conditions match and the filename ends with `.py`.
+- **Conflicting conditions**: If a path satisfies both `a` and `b`, `a` takes precedence due to evaluation order.
 
 Current observations and environment feedback always override this skill.

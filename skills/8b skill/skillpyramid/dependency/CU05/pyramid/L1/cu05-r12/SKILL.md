@@ -1,40 +1,32 @@
 ---
 name: dependency-cu05-cu05-r12
 description: |
-  Skill: Dependency Verification for Preview Installation with Runtime Prerequisite
+  Skill: Preview Installation Dependency with Core Component Reuse
 ---
 
-### Skill: Dependency Verification for Preview Installation with Runtime Prerequisite  
-**Supported Rules:**  
-- **Prerequisite Check:** Install Preview only after confirming all required components (e.g., Layout, Text, Font, or others) are present in `available_outputs`.  
-- **Single-Use Constraint:** Installing a component with missing prerequisites voids the image and ends the order.  
-- **Independent Reordering:** Legal installations can be reordered, but dependencies must be resolved before final steps.  
+### Skill: Preview Installation Dependency  
+**Purpose**  
+Installs `preview_ready` after ensuring all prerequisite components are installed via a reusable core sequence.
 
-**Observations:**  
-- The trajectory failed at `install_preview` due to a `missing_processing_prerequisite` error.  
-- Before this step, `available_outputs` included `font_ready`, `glyph_ready`, `runtime_ready`, and `text_ready` but **not** `layout_ready` or other potential dependencies (e.g., `export_ready`, `raster_ready`).  
-- The starting stock provided `runtime_ready`, but no explicit dependency list exists for `preview_ready`.  
+**When to Use**  
+When installing `preview_ready` and the available outputs include `runtime_ready` from starting stock.
 
-**Unresolved Cases:**  
-- **Untested Possibility:** Preview might require components not installed (e.g., `layout_ready`, `export_ready`, or `screen_ready`), but the evidence does not specify which.  
-- **Alternative Explanation:** The failure could stem from an unlisted prerequisite or a misordered installation sequence.  
+**Inputs / Expected Context**  
+- `runtime_ready` must be available from starting stock  
+- No prior installations of glyph, font, or text  
 
-**Applicability:**  
-This skill applies to workflows requiring `preview_ready` as a final output. It emphasizes verifying dependencies before installation, avoiding irreversible failures.  
+**Workflow**  
+1. [reuse skill: core-component-installation | when: preview installation | provides: runtime, glyph, font, text]  
+2. Install `layout` to satisfy `preview_ready` prerequisite  
+3. Install `preview` to produce `preview_ready`  
 
-**Caveat:** A single failure does not confirm or deny all potential prerequisites; further testing with varied component orders is required.
+**Verification**  
+Check that `runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, and `layout_ready` appear in `available_outputs` sequentially before `preview_ready`.
 
-[reuse skill: runtime-installation | when: install runtime | provides: runtime_ready]
+**Constraints / Guardrails**  
+- Must install components in exact order (core sequence → layout → preview)  
+- Installing any component out of sequence voids the image  
+- Each installation consumes 1 work unit  
 
-### Workflow
-1. [reuse skill: runtime-installation | when: install runtime | provides: runtime_ready]  
-2. Confirm `runtime_ready` is in `available_outputs`  
-3. Verify required components (e.g., Layout, Text, Font) are present in `available_outputs` before proceeding to `install_preview`  
-
-### Verification
-Confirm `runtime_ready` appears in `available_outputs` after installation. Ensure all other dependencies (e.g., `layout_ready`, `text_ready`) are present before attempting `install_preview`. Failure to meet prerequisites voids the image (per skill r05 evidence).
-
-### Constraints / Guardrails
-- Single-use installation: Installing runtime when already present voids the image  
-- Required before: `preview_ready` and other dependent components  
-- No work unit cost for inspection, only for installation
+**Output**  
+Provides `preview_ready` as the final output, satisfying prerequisites for preview workflows

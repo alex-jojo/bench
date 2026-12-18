@@ -1,25 +1,25 @@
 ---
 name: dependency-fp01-r19
 description: |
-  Provisional Skill: Assembling and Structuring the Plan
+  Provisional Skill: Completing a Floor-Plan Model
 ---
 
-### Provisional Skill: Assembling and Structuring the Plan  
-**Supported Rules**:  
-1. **Stitching Sheets and Calibrating Fragments** is required to create an `assembled_plan` and calibrate metrics (`east_metric`, `west_metric`).  
-2. **Extracting Wall Axes** and **Splitting Intersections** are necessary to generate `wall_axes`, `split_axes`, and eventually a `wall_network`.  
-3. **Welding Endpoints** produces a `wall_network`, which is a prerequisite for further wall processing (e.g., extrusion or opening cuts).  
+### Provisional Skill: Completing a Floor-Plan Model  
+**Supported Rules:**  
+1. **Calibration and Assembly:** Calibrate both east and west fragments (`calibrate_east_sheet`, `calibrate_west_sheet`), then stitch them into an assembled plan (`stitch_sheets`). This establishes a unified coordinate system for subsequent operations.  
+2. **Wall Network Construction:** Extract wall axes (`extract_wall_axes`), split intersections (`split_intersections`), and weld endpoints (`weld_endpoints`) to form a coherent wall network (`wall_network`). This ensures walls are connected and geometrically consistent.  
+3. **Missing Components for Completion:** The `complete_model` deliverable requires additional steps not executed in the trajectory:  
+   - **Build floor slabs** (`build_floor_slabs`) to create room floors.  
+   - **Extrude walls** (`extrude_walls`) into full-height solids.  
+   - **Cut openings** (`cut_openings`) for door positions, which depend on resolved door positions (`resolve_door_positions`).  
+   - **Trace rooms** (`trace_rooms`) to define room boundaries and ensure all spatial elements are accounted for.  
 
-**Applicability**:  
-- These steps are valid for creating a structured plan but **do not suffice** for the final deliverable (`complete_model`).  
-- The workflow assumes that **floor slabs** (`floor_slabs`) and **walls with openings** (`walls_with_openings`) are required but were not generated in this trajectory.  
+**Observations:**  
+- The trajectory successfully generated `assembled_plan`, `wall_network`, and related outputs but omitted critical steps for finalizing the model.  
+- The `publish` step failed because the required outputs (`floor_slabs`, `wall_solids`, `walls_with_openings`, `room_boundaries`) were absent.  
 
-**Unresolved Cases**:  
-- **Untested Possibility**: Whether `build_floor_slabs` and `cut_openings` are mandatory for the target deliverable.  
-- **Evidence Rules Out**: The absence of `floor_slabs` or `walls_with_openings` in the final inventory directly caused the publication rejection (step 6).  
+**Unresolved Cases:**  
+- **Untested Possibility:** Could `metric_mosaic` (from `calibrate_mosaic`) have replaced some calibration steps? The evidence rules this out, as the trajectory used `stitch_sheets` instead.  
+- **Alternative Explanation:** The failure might stem from missing `resolve_door_positions` before `cut_openings`, but the trajectory did not attempt this sequence.  
 
-**Preserved Alternatives**:  
-- The sequence `stitch_sheets → extract_wall_axes → split_intersections → weld_endpoints` is valid but incomplete.  
-- The need for `resolve_door_positions` and `extrude_walls` remains unconfirmed but likely required for a complete model.  
-
-**Citation**: Trajectory `R19` (steps 1–6) confirms the necessity of assembling and structuring the plan but fails to include critical downstream steps.
+**Applicability:** This skill applies to instances where the starting stock includes source sheets and metric calibrations but lacks steps for floor construction, wall extrusion, and room tracing.

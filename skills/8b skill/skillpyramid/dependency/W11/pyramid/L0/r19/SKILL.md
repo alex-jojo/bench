@@ -1,25 +1,32 @@
 ---
 name: dependency-w11-r19
 description: |
-  Provisional Skill: Packaging Requirement for Delivery
+  Provisional Skill: **Delivery Requires Full Acceptance Rule Outputs**
 ---
 
-### Provisional Skill: Packaging Requirement for Delivery  
-**Supported Rules**:  
-- **Delivery Acceptance Rule**: A product order requires all outputs in its acceptance rule, which includes the `package_unit` output.  
-- **Processing Dependency**: The `package_unit` tool must be executed before the `deliver` tool to ensure the product meets delivery criteria.  
+### Provisional Skill: **Delivery Requires Full Acceptance Rule Outputs**
 
-**Observations**:  
-- The trajectory completed steps `treat_core`, `form_core`, `calibrate_bench`, `tune_unit`, and `assemble_unit`, but omitted `package_unit`.  
-- The `deliver` step was executed prematurely, resulting in a `publication_rejected` terminal outcome.  
-- The `available_outputs` after step 5 (before `deliver`) did not include `output:package_unit`, indicating a missing prerequisite for delivery.  
+**Supported Rules:**  
+- **Delivery acceptance** requires **all outputs in the target rule** (e.g., `delivered`).  
+- **Missing steps** (e.g., `package_unit`) invalidate submission, even if other outputs are present.  
+- **Inspection** (`inspect`) may be implicitly required before submission, but is not explicitly enforced in this instance.  
 
-**Untested Possibility**:  
-- The `package_unit` step might not be required in all scenarios (e.g., if the product is delivered unpackaged). However, the evidence rules out this possibility for the recorded conditions, as the rejection occurred despite completing other steps.  
+**Observations Establish:**  
+- The trajectory completed **5/6 required outputs** (`treat_core`, `form_core`, `calibrate_bench`, `tune_unit`, `assemble_unit`) but **omitted `package_unit`**.  
+- The `deliver` step failed with `publication_rejected`, correlating with the absence of `package_unit` in `available_outputs`.  
+- No `inspect` tool use occurred, leaving unresolved whether inspection is a prerequisite for delivery.  
 
-**Alternative Explanations**:  
-- The rejection could also stem from unobserved acceptance rules (e.g., calibration or tuning thresholds). However, the trajectory explicitly completed `calibrate_bench` and `tune_unit`, which are likely prerequisites.  
-- The `assemble_unit` output may not suffice without packaging, as the `deliver` tool’s acceptance rule explicitly demands all required outputs, including `package_unit`.  
+**Ruled Out:**  
+- The failure is **not due to missing joints** (`activate_joint`/`shape_joint` were in starting stock).  
+- The failure is **not due to resource exhaustion** (work units dropped from 24 to 19, leaving 19 remaining).  
 
-**Applicability**:  
-This skill applies to instances where delivery requires explicit packaging, as inferred from the rejection due to missing `package_unit`. Independent operations like calibration or tuning may still be necessary but are not the root cause in this case.
+**Untested Possibilities:**  
+- **Unpackaged product** (`package_unit` missing) directly caused rejection.  
+- **Implicit inspection** step was skipped, potentially invalidating the product.  
+
+**Alternative Explanations:**  
+- The `deliver` tool might require explicit `inspect` prior to submission, but this is not enforced in the observed steps.  
+- The `package_unit` step could be optional in some configurations, but the terminal outcome rules this out for this instance.  
+
+**Applicability:**  
+This skill applies to product delivery orders requiring **all outputs in the acceptance rule**. It does not establish a universal rule but highlights the observed dependency on `package_unit` in this case.

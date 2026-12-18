@@ -1,31 +1,35 @@
-# Valve Effect Prediction for Tank Levels
+# Valve State Prediction (TK03)
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict tank levels after opening a specified valve (V1, V2, or V3) based on pre-valve comparison (HIGH, EQUAL, LOW) using deterministic adjustment rules.
+Predict the resulting water levels in all four tanks after opening a specified valve, using comparison cases and predefined delta vectors.
 
 ## Possible Strategies
-1. Identify the valve action (V1, V2, or V3) and its assigned tanks.
-2. Compare the levels of the assigned tanks to determine the comparison state (HIGH, EQUAL, LOW).
-3. Apply the fixed four-tank changes based on the valve's comparison state using the shared adjustment logic.
-4. Clamp any negative levels to zero.
+1. Identify the activated valve (V1, V2, or V3) and its connected tanks.
+2. Compare the levels of the connected tanks to determine the comparison case (HIGH, EQUAL, LOW).
+3. Retrieve the delta vector for the valve and comparison case.
+4. Apply the delta vector to all four tanks simultaneously, clamping values to zero if negative.
 
 ## Retrieved Lessons
-- **Valve-comparison-adjustment**: Applies deterministic changes for each comparison state (HIGH, EQUAL, LOW) across all valves.
-- **State-prediction-tk03-h05**: Confirms that V1's LOW comparison increases B and decreases A.
-- **State-prediction-tk03-h01**: Ensures simultaneous adjustments and clamping of negative values to zero.
+- **Valve V1 (A-B) LOW**: Delta = [0, +1, 0, -1] (from `valve-delta-vector-application` and `state-prediction-tk03-h19`)
+- **Comparison Case Logic**: For V1, compare A and B. Use LOW when A < B.
+- **Delta Application**: All tanks are updated simultaneously with the same delta vector, even if not directly connected.
 
 ## Execution Checklist
-1. **Verify Comparison**: Confirm A < B (LOW) for V1 with initial levels [4, 10, 1, 4].
-2. **Apply Adjustments**:
-   - **A**: Increase by 1 (4 → 5)
-   - **B**: Decrease by 1 (10 → 9)
-   - **C and D**: Remain unchanged (1 and 4)
-3. **Clamp Levels**: Ensure all levels are non-negative (already satisfied).
-4. **Output Result**: Final levels [5, 9, 1, 4].
+1. **Confirm Valve**: Identified as V1.
+2. **Compare Tanks**: A=4, B=10 → A < B → LOW.
+3. **Apply Delta**: [0, +1, 0, -1].
+4. **Calculate New Levels**:
+   - A: 4 + 0 = 4
+   - B: 10 + 1 = 11
+   - C: 1 + 0 = 1
+   - D: 4 - 1 = 3
+5. **Clamp Values**: All values ≥ 0, no changes needed.
 
 ## Cautions
-- Assumes the comparison classification is accurate.
-- Requires simultaneous adjustments for all tanks.
-- Clamps negative values to zero if necessary.
+- Assumes delta vectors are correctly defined for the specified valve and comparison case.
+- Ensures simultaneous updates to all tanks, even if not directly connected.
+- No additional constraints beyond the provided rules.
+
+Current observations and environment feedback always override this skill.

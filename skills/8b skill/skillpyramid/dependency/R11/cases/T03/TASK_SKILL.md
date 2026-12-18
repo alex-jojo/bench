@@ -1,47 +1,33 @@
-# Reporting-Line Assignment Workflow
+# Reporting-Line Assignment Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign reporting lines to original postings by expanding necessary groups, indexing accounts, and generating `mapped_rows` as the deliverable.
+Assign reporting lines to original postings by expanding the account group, loading the dictionary, indexing accounts, and mapping lines to generate mapped_rows for publication.
 
 ## Possible Strategies
-1. **Load Dictionary**: Attach the account dictionary to enable account indexing.
-2. **Expand Period Group**: Use `expand_period` to unlock period metadata required for mapping.
-3. **Index Accounts**: Link source accounts to supplier keys using the dictionary.
-4. **Map Lines**: Assign reporting lines to original postings, generating `mapped_rows`.
-5. **Publish**: Submit the worksheet once `mapped_rows` is confirmed.
+1. Load the account dictionary to establish mapping framework
+2. Expand the account group to unlock source rows
+3. Build account index linking supplier records to reporting lines
+4. Map original postings to reporting lines using dictionary and index
 
 ## Retrieved Lessons
-- **Dependency-R11-R05**: Mapping requires period expansion and account indexing. Use `expand_period` and `index_accounts` before `map_lines`.
-- **Expand-Group-Output**: Expand groups directly via `expand_period` when pre-expanded groups are missing.
-- **Dependency-R11-R10**: Validate `period_expanded` and `account_index` prerequisites before mapping.
+- **Dictionary Attachment**: Must load_dictionary before mapping (from dependency-r11-r17)
+- **Group Expansion**: Requires expand_account before indexing (from dependency-r11-r06)
+- **Sequential Processing**: Index_accounts depends on dictionary and expanded groups (from dependency-r11-r12)
+- **Prerequisite Checks**: Missing steps void processing (from dependency-r11-r05)
 
 ## Execution Checklist
-1. **Load Dictionary**:  
-   - Use `load_dictionary` to attach the account dictionary.  
-   - Verify `dictionary_attached` appears in `available_outputs`.  
-
-2. **Expand Period Group**:  
-   - Execute `expand_period` to produce `period_expanded`.  
-   - Confirm `period_expanded` is added to `available_outputs`.  
-
-3. **Index Accounts**:  
-   - Run `index_accounts` to create `account_index`.  
-   - Ensure `account_index` exists before proceeding.  
-
-4. **Map Lines**:  
-   - Apply `map_lines` to assign reporting lines, generating `mapped_rows`.  
-   - Validate `mapped_rows` appears in `available_outputs`.  
-
-5. **Publish**:  
-   - Use `publish` to submit the worksheet with `mapped_rows` as the deliverable.  
-   - Confirm publication succeeds with no missing prerequisites.  
+1. **Load Dictionary** (`load_dictionary`) - Attach account dictionary if not already present
+2. **Expand Account** (`expand_account`) - Open account group to generate account_expanded
+3. **Index Accounts** (`index_accounts`) - Create account_index using dictionary and expanded group
+4. **Map Lines** (`map_lines`) - Assign reporting lines to source accounts with account_index
+5. **Publish** (`publish`) - Submit worksheet once mapped_rows is generated
 
 ## Cautions
-- **Prerequisite Checks**: Ensure `dictionary_attached` is present before indexing accounts.  
-- **Group Expansion**: Expand `period_expanded` explicitly if not available in `starting_stock`.  
-- **Resource Limits**: Monitor `remaining_calls` and `work_units` to avoid exceeding limits during expansion or mapping.  
-- **No Redundant Steps**: Avoid expanding unused groups (e.g., `store_expanded`) unless required by the deliverable.  
+- **Missing Dictionary**: Void processing if dictionary_attached is missing
+- **Unordered Steps**: Skipping group expansion before indexing voids candidate
+- **Prerequisite Failures**: Any missing output (dictionary, expanded group, index) ends the order
+- **No Aggregation**: Avoid using aggregate as it produces incompatible store_totals
 
 Current observations and environment feedback always override this skill.

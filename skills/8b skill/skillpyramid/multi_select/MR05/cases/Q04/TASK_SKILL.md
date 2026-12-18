@@ -1,33 +1,35 @@
-# Room Setup for Breakout Groups, Presentation, and Remote Attendees
+# Meeting Room Setup with Breakout Groups, Presentation, and Remote Attendees
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the room for a meeting with breakout groups, presentation, and remote attendees by adjusting device states according to the policy.
+Configure a meeting room with breakout groups, presentation support, and remote attendance by enabling the required devices based on the fixed setup policy.
 
 ## Possible Strategies
-1. **Apply breakout group rules**: Ensure devices `a` and `b` are on, and devices `d` and `x` are off.
-2. **Handle presentation requirements**: Ensure device `a` (projector) is on.
-3. **Support remote attendees**: Ensure device `d` (microphone) is on.
-4. **Adjust for breakout groups**: Turn off device `e` (screen) when breakout groups are active.
-5. **Verify final state**: Confirm all required devices are on and others are off before calling `ready()`.
+1. Enable **Main lighting (a)** and **Door occupancy sign (b)** as foundational devices for any meeting.
+2. Activate **Projector (c)** and **Lectern amplification (e)** for the presentation.
+3. Enable **Video conferencing terminal (d)** to accommodate remote attendees.
+4. Activate **Shared whiteboard link (f)** to support breakout group collaboration.
 
 ## Retrieved Lessons
-- **Breakout Groups**: Devices `a` and `b` must be on; `d` and `x` must be off (from `device-configuration-breakout-groups`).
-- **Presentation & Remote Attendees**: Device `a` (projector) is required for presentation, and device `d` (microphone) is required for remote attendees (from `multi-select-mr05-r17`).
-- **Screen Handling**: Device `e` must be off when breakout groups are active (from `multi-select-mr05-r17`).
+- **Main lighting (a)** and **Door occupancy sign (b)** are always required for basic room functionality (from `device-requirements-training-remote-breakout` and `device-requirements-training-remote-presentation`).
+- **Projector (c)** and **Lectern amplification (e)** are required for presentations (from `device-requirements-training-remote-presentation`).
+- **Video conferencing terminal (d)** is essential for remote attendees (from `device-requirements-training-remote-breakout`).
+- **Shared whiteboard link (f)** supports breakout groups (from `device-requirements-training-remote-breakout`).
 
 ## Execution Checklist
-1. **Check initial state**: Devices `a`, `b`, `d`, and `e` are on.  
-2. **Turn off device `e`**: Device `e` must be off for breakout groups.  
-3. **Verify device `d`**: Device `d` remains on for remote attendees (overrides breakout group rule).  
-4. **Confirm device `a` and `b`**: Already on, no action needed.  
-5. **Ensure device `x` is off**: Already off, no action needed.  
-6. **Call `ready()`**: All required devices are on, others are off.
+1. **Enable Main lighting (a)** for basic room visibility.
+2. **Enable Door occupancy sign (b)** to indicate room status.
+3. **Enable Projector (c)** for presentation visuals.
+4. **Enable Lectern amplification (e)** for presentation audio.
+5. **Enable Video conferencing terminal (d)** for remote access.
+6. **Enable Shared whiteboard link (f)** for breakout group collaboration.
+7. **Call ready()** to confirm the room is configured correctly.
 
 ## Cautions
-- **Conflict Resolution**: Remote attendees (`remote_attendees = true`) override breakout group rules for device `d`.  
-- **No Unnecessary Actions**: Avoid toggling devices already in the correct state.  
-- **Final Verification**: Always confirm the final `on` list matches the target configuration before calling `ready()`.
+- Avoid enabling **Background music (x)** or **Decorative lights (y)** as they are not required for this setup.
+- Ensure **Main lighting (a)** and **Door occupancy sign (b)** are always enabled, as they are foundational.
+- Do not assume device requirements based on attribute names alone; verify through policy relationships.
+- This setup applies specifically to meetings with breakout groups, presentations, and remote attendees. Adjustments may be needed for other scenarios.
 
 Current observations and environment feedback always override this skill.

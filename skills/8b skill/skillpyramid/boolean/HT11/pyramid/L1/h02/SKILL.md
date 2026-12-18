@@ -1,35 +1,35 @@
 ---
-name: hotel-selection-delegation
+name: HT-ht11-h02
 description: |
-  Delegates hotel selection to shared condition evaluation logic for trip itinerary analysis
+  Selects Qinglan Hotel when condition d (arrival at or after 22:00 on check-in date) is true, following the strict a → b → c evaluation order.
 ---
 
-# Hotel Selection Delegation
+# Hotel Selection for Condition d
 
 ## Purpose
-Streams the hotel selection process by delegating condition evaluation to a shared logic skill, ensuring consistent decision-making across different trip scenarios.
+Selects Qinglan Hotel when arrival time meets condition d, after verifying the a → b → c condition evaluation order.
 
 ## When to Use
-- When resolving hotel selection based on trip itinerary details
-- When conditions a-f are part of the decision-making framework
+When the arrival time is at or after 22:00 on the check-in date (condition d is true) and all prior conditions (a, b, c) are false.
 
 ## Inputs / Expected Context
-- Observations about meeting times (a), intercity transport (b), stay duration (c), arrival times (d), first visit status (e), and group size (f)
-- Task-specific hotel options (Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel)
+- Trip itinerary with conditions a, b, c, d, e, f
+- Confirmed that conditions a, b, and c are false
+- Condition d is true (arrival time ≥ 22:00 on check-in date)
 
 ## Workflow
-[reuse skill: condition-evaluation-logic | when: conditions a-f are evaluated | provides: first true condition result]
-1. Invoke shared condition evaluation logic to determine the first true condition
-2. Directly use the output hotel name from the shared logic as the selection result
+1. [reuse skill: condition-evaluation-order | when: check a, b, c | provides: first true condition]
+2. If conditions a, b, and c are all false:
+   3. Check condition d (arrival time ≥ 22:00)
+   4. If d is true, select Qinglan Hotel
 
 ## Verification
-- Confirm the shared condition evaluation logic is correctly invoked
-- Validate hotel selection matches the output from the shared logic
+Confirm that conditions a, b, and c are explicitly false, and d is true before selecting Qinglan Hotel.
 
 ## Constraints / Guardrails
-- Relies on strict condition evaluation order (a > b > c > d > e > f) defined in the shared logic
-- No local condition checking implemented - fully delegates to shared skill
-- Output is strictly determined by the shared logic's result
+- Requires prior confirmation that a, b, and c are false
+- Only applies when d is true
+- Must follow the a → b → c evaluation sequence
 
 ## Output
-Hotel name corresponding to the first true condition in the evaluation sequence
+"Qinglan Hotel" when condition d is true and conditions a, b, and c are false

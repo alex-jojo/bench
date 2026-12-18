@@ -3,72 +3,55 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on public attributes, inspecting required checks, and submitting a report with findings and decision.
+Systematically evaluate supplier applications by determining applicable checks based on attribute combinations, inspecting required checks, and submitting reports with findings and decisions.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute-based rules
-2. Inspect all always-required checks (A, B) first
-3. Inspect conditional checks based on attribute values
-4. Complete all applicable checks even after defects
-5. Submit findings with evidence IDs from successful inspections
+1. Determine applicable checks using attribute interactions:
+   - Check A (Entity Identity): Always required
+   - Check B (Account Ownership): Required due to supplier tier being standard
+   - Check C (Direct Settlement Documents): Required due to direct settlement channel
+   - Check E (Data Processing Terms): Required due to personal data access
+   - Check F (Onsite Staff Credentials): Required due to onsite service being true
+   - Check D (Platform Payment Authorization): Not required as settlement channel is direct
+
+2. Inspect all applicable checks in any order using the inspect tool
+3. Collect findings and evidence IDs from successful inspections
+4. Submit report with decision based on findings consistency
 
 ## Retrieved Lessons
-- Always inspect checks A (Entity Identity) and B (Account Ownership) regardless of attributes
-- Check C (Direct Settlement Documents) applies when settlement_channel is direct
-- Check E (Data Processing Terms) applies when data_access is personal
-- Check F (Onsite Staff Credentials) applies when onsite_service is true
-- Checks C and D are mutually exclusive
-- Complete all applicable checks even if defects are found
+- Check applicability follows fixed rules based on at most two attributes
+- Always inspect all applicable checks regardless of findings
+- Defective findings require request_changes but do not invalidate applicability
+- Submission must include all applicable checks with their findings
 
 ## Execution Checklist
-1. **Inspect Check A (Entity Identity)**  
-   - Call: inspect("P1", "A")  
-   - Verify: Compare applicant's name with credential  
-   - Finding: consistent/subject_identity_mismatch  
-   - Evidence: M1  
+1. **Determine Applicable Checks**:
+   - Check A: Always required
+   - Check B: Supplier tier is standard
+   - Check C: Settlement channel is direct
+   - Check E: Data access is personal
+   - Check F: Onsite service is true
 
-2. **Inspect Check B (Account Ownership)**  
-   - Call: inspect("P1", "B")  
-   - Verify: Compare account owner's entity ID with applicant's  
-   - Finding: consistent/account_owner_mismatch  
-   - Evidence: M2  
+2. **Inspect Checks**:
+   - Call `inspect("P1", "A")` to verify entity identity using material M1
+   - Call `inspect("P1", "B")` to check account ownership with material M2
+   - Call `inspect("P1", "C")` for direct settlement documents (material M3)
+   - Call `inspect("P1", "E")` to validate data processing terms (material M5)
+   - Call `inspect("P1", "F")` for onsite staff credentials (material M6)
 
-3. **Inspect Check C (Direct Settlement Documents)**  
-   - Call: inspect("P1", "C")  
-   - Verify: Check document number, issuer verification, and validity  
-   - Finding: consistent/direct_settlement_material_invalid  
-   - Evidence: M3  
+3. **Collect Findings**:
+   - Store `finding` and `evidence_id` from each successful inspection
 
-4. **Inspect Check E (Data Processing Terms)**  
-   - Call: inspect("P1", "E")  
-   - Verify: Check purpose limitations, access controls, deletion terms  
-   - Finding: consistent/data_terms_missing  
-   - Evidence: M5  
-
-5. **Inspect Check F (Onsite Staff Credentials)**  
-   - Call: inspect("P1", "F")  
-   - Verify: Check staff employer and credential validity  
-   - Finding: consistent/onsite_qualification_invalid  
-   - Evidence: M6  
-
-6. **Submit Report**  
-   - Call: submit_report("P1", {  
-       "checks": [  
-         {"check_id": "A", "finding": "consistent", "evidence_id": "M1"},  
-         {"check_id": "B", "finding": "consistent", "evidence_id": "M2"},  
-         {"check_id": "C", "finding": "consistent", "evidence_id": "M3"},  
-         {"check_id": "E", "finding": "consistent", "evidence_id": "M5"},  
-         {"check_id": "F", "finding": "consistent", "evidence_id": "M6"}  
-       ],  
-       "decision": "approve"  
-     })  
+4. **Submit Report**:
+   - Call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
+   - Use `approve` if all findings are consistent
+   - Use `request_changes` if any findings are defective
 
 ## Cautions
-- Always inspect checks A and B first regardless of attribute values
-- Check B may depend on supplier_tier (premium vs. standard) but this is not universally confirmed
-- Check E may depend on supplier_tier or settlement_region but this is not fully validated
-- Check F may depend on supplier_tier but this is not confirmed
-- Complete all applicable checks even if defects are found
-- Ensure no duplicate inspections to conserve tool call budget
+- Policy is fixed across all applications
+- Each check depends on at most two attributes
+- Check order does not affect outcomes
+- Defective material may still require inspection
+- Always complete all applicable checks before submission
 
 Current observations and environment feedback always override this skill.

@@ -1,32 +1,41 @@
 ---
 name: dependency-cu03-cu03-r15
 description: |
-  Sequential Component Installation for Raster Readiness with Shared Prerequisites
+  Installs raster component with prerequisite validation and submission
 ---
 
-### Provisional Skill: Sequential Component Installation for Raster Readiness with Shared Prerequisites  
-**Supported Rules**:  
-1. **Component Dependencies**: Installing `runtime_ready`, `glyph_ready`, `font_ready`, and `raster_ready` in sequence is a valid path to achieve `raster_ready` for submission.  
-2. **Prerequisite Validation**: Each installation step adds a new output to `available_outputs`, ensuring no missing prerequisites exist when installing subsequent components.  
-3. **Submission Trigger**: Once `raster_ready` is installed, submission is valid if all required outputs (here, only `raster_ready`) are present.  
+# Raster Installation with Prerequisite Validation
 
-**Observations Established**:  
-- The trajectory confirms that installing `runtime`, `glyph`, `font`, and `raster` components sequentially, followed by submission, results in an accepted outcome.  
-- The `available_outputs` list grows incrementally, indicating no prerequisite conflicts in this order.  
-- The `required_output` (`raster_ready`) is achieved by the fourth step, and submission succeeds without voiding the image.  
+## Purpose  
+Installs the `raster` component using the shared prerequisite validation workflow, ensuring no irreversible failures due to missing dependencies.
 
-**Workflow**  
-1. [reuse skill: install-runtime-and-glyph | when: runtime_required | provides: runtime_ready, glyph_ready]  
-2. [reuse skill: install_font | when: font_required | provides: font_ready]  
-3. [reuse skill: install_raster | when: raster_required | provides: raster_ready]  
+## When to Use  
+Use this skill when installing the `raster` component as the sole required output. It applies to workflows where `raster_ready` is the critical component for task completion, with optional prior installations of non-essential components.
 
-**Verification**  
-Confirm `runtime_ready`, `glyph_ready`, `font_ready`, and `raster_ready` are in `available_outputs` after installation.  
+## Inputs / Expected Context  
+- `available_outputs`: List of pre-installed components from `starting_stock` or prior installations.  
+- `install_tool`: The `install_raster` tool for the target component.  
+- `required_output`: The output `raster_ready` produced by the installation.  
 
-**Constraints / Guardrails**  
-- Must install runtime and glyph prerequisites before font/raster components (as per observed dependency order)  
-- Installing components with missing prerequisites voids the image  
-- Cannot be used for components that do not require these foundational elements  
+## Workflow  
+1. **Reuse Prerequisite Validation**:  
+   ```text
+   [reuse skill: component-installation-prerequisite-validation | when: install raster | provides: install raster with validation]
+   ```  
+   Validate prerequisites for `install_raster` using `inspect` and ensure no missing_processing_prerequisite errors.  
+
+2. **Submit Installation**:  
+   Execute `submit_installation` to finalize the workflow and confirm task success via `publication_accepted`.  
+
+## Verification  
+- Confirm `raster_ready` is in `available_outputs` after successful installation.  
+- Ensure no prerequisite violations occurred during the installation process.  
+
+## Constraints / Guardrails  
+- **Single-Use Rule**: Installing `raster` with missing prerequisites voids the image and ends the order.  
+- **Prerequisite Validation**: Always inspect `available_outputs` before installation to avoid irreversible failures.  
+- **Optional Preparations**: Prior installations of `runtime`, `glyph`, or `font` are permissible but not mandatory.  
 
 ## Output  
-Provides `raster_ready` as the required output for submission, built on shared runtime/glyph prerequisites
+- The `raster_ready` output produced by the installed component.  
+- A valid `available_outputs` list with no missing_processing_prerequisite errors.

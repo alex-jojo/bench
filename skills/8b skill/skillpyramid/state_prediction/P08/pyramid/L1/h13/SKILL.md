@@ -1,36 +1,39 @@
 ---
 name: state-prediction-p08-h13
 description: |
-  Applies the base toggle operation to any glyph cell (g1/g2/g3) as the core rule for all glyphs
+  Skill for P08: Transition Rules for Glyphs g1, g2, and g3 using shared toggle operation
 ---
 
-# Button Toggle Rule for Glyphs g1, g2, and g3
+# Toggle Glyph Transition Rules
 
 ## Purpose
-Apply the fundamental cell toggle operation to any glyph button (g1/g2/g3) as the core rule for all glyphs.
+Applies glyph-agnostic value flipping to cells with g1, g2, or g3 glyphs using the shared toggle-cell-value operation.
 
 ## When to Use
 - When a cell with glyph g1, g2, or g3 is clicked
-- As the base operation for all glyph-specific transition rules
+- As a composition layer for glyph-specific transition logic
 
 ## Inputs / Expected Context
-- The cell's current value (0 or 1) before the click
-- The cell's position on the 3x3 grid
-- The glyph type (g1/g2/g3) of the clicked button
+- The clicked cell's current value (0 or 1)
+- The cell's glyph (g1, g2, or g3)
+- The board state before the click
 
 ## Workflow
-1. [reuse skill: toggle-cell-value | when: cell is clicked | provides: value toggle]
-2. Confirm the clicked cell's value has flipped (0 ↔ 1)
-3. Ensure no other cells were modified
+[reuse skill: toggle-cell-value | when: clicking a cell | provides: flips the clicked cell's value]
+1. Apply the toggle operation to the clicked cell regardless of glyph type
+2. Leave all neighboring cells unchanged
+3. Apply changes simultaneously using the original board state
 
 ## Verification
-- Confirm the clicked cell's value has flipped
-- Ensure no other cells were modified
+- Confirm the clicked cell's value has changed
+- Ensure neighboring cells remain unaffected
+- Validate the operation works for all glyph types (g1, g2, g3)
 
 ## Constraints / Guardrails
-- Does not affect neighboring cells (per observed trajectory data)
-- Clips at board boundaries (no action taken for out-of-bounds cells)
-- Does not trigger chained clicks
+- Only affects the clicked cell
+- Does not modify neighboring cells
+- Applies regardless of glyph type
+- Respects board boundaries (no changes for out-of-bounds neighbors)
 
 ## Output
-The clicked cell's value is inverted (0 ↔ 1) regardless of glyph type
+- The updated board state with the clicked cell's value flipped

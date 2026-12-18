@@ -1,38 +1,34 @@
 ---
-name: multi-select-mr07-r18
+name: device-enablement-for-training-with-large-groups-and-presentations
 description: |
-  Configures devices for large meetings with breakout groups by reusing shared breakout group setup
+  Enables devices for training sessions using attribute-to-device mappings
 ---
 
-### Skill: Device Configuration for Large Meetings with Breakout Groups
+# Device Enablement for Training Sessions with Large Groups and Presentations
 
-**Purpose**  
-Configures devices for large meetings with breakout groups by reusing shared breakout group setup rules while handling additional requirements for large meetings.
+## Purpose
+Enables devices for training sessions by reusing attribute-to-device mappings to determine required equipment based on meeting attributes.
 
-**When to Use**  
-This rule applies when `large_meeting` is true and `breakout_groups` is true. It reuses the shared breakout group setup for devices 'a' and 'b' and adds large-meeting-specific device configurations.
+## When to Use
+When configuring devices for a training session with large groups and/or presentations. This skill delegates to a shared mapping logic for device selection.
 
-**Inputs / Expected Context**  
-- The booking attributes `large_meeting` and `breakout_groups` must both be true.  
-- The current room state may have devices in any initial state.
+## Inputs / Expected Context
+- `training`: Boolean indicating training session
+- `presentation`: Boolean indicating presentation needs
+- `large_meeting`: Boolean indicating group size
+- `remote_attendees`: Boolean indicating remote attendance
+- `breakout_groups`: Boolean indicating group splitting
 
-**Workflow**  
-1. [reuse skill: enable-devices-a-b-for-breakout-groups | when: breakout_groups is true | provides: ensures a and b are on]  
-2. If `large_meeting` is true:  
-   - Turn on device **d**  
-   - Turn on device **f**  
-3. Leave all other devices unchanged unless specified by other rules.  
+## Workflow
+[reuse skill: attribute-to-device-mappings | when: training = true | provides: device enablement based on attributes]
 
-**Verification**  
-- Confirm devices **a** and **b** are on (via shared skill)  
-- Confirm devices **d** and **f** are on when `large_meeting` is true  
-- No other devices should be altered unless required by separate rules  
+## Verification
+Confirm devices are enabled through observation rewards and final `ready()` success. The shared skill's workflow ensures proper device selection based on attributes.
 
-**Constraints / Guardrails**  
-- This skill is narrower than broader skills (e.g., r01, r03, r04) and does not override their additional requirements  
-- Does not handle device states for other attributes like `training` or `remote_attendees`  
-- Assumes the shared skill correctly handles device 'a' and 'b' states  
+## Constraints / Guardrails
+- Delegates entirely to the shared attribute-to-device-mappings skill for device selection.
+- No standalone device enablement logic remains in this skill.
+- Training requires audio/visual support (devices `c` and `e`) even without explicit presentation.
 
-**Output**  
-- Devices **a** and **b** are guaranteed to be on when `breakout_groups` is true  
-- Devices **d** and **f** are on when `large_meeting` is true
+## Output
+Mapped device IDs (`a`, `b`, `c`, `d`, `e`, `f`) based on attribute values through the shared skill's logic.

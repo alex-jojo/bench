@@ -1,33 +1,34 @@
-# File Ownership Determination
+# Determine Team Ownership
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign the correct team to a file path based on prioritized conditions, ensuring the highest priority condition determines ownership.
+Classify file paths into team ownership categories based on structured path conditions and CODEOWNERS policy.
 
 ## Possible Strategies
-1. Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a) → assign to `@example/payments`.
-2. If no match for condition a, check for any directory component being `generated`, `v2`, or `models` (conditions c/d/e) → assign to `@example/core`.
-3. If no match for previous conditions, check if the path starts with `sdk/tests/` (condition b) → assign to `@example/quality`.
-4. If none of the above, default to `@example/core`.
+1. Check if path matches sdk/src/payments/ or sdk/tests/payments/ (condition a)
+2. Verify if path starts with sdk/tests/ (condition b)
+3. Check for directory components matching generated/v2/models (conditions c/d/e)
+4. Confirm filename ends with .py (condition f)
 
 ## Retrieved Lessons
-- Prioritize condition a (payments directory) over other conditions.
-- Use strict order: a → c/d/e → b → default.
-- The presence of `generated`, `v2`, or `models` in any directory level triggers `@example/core` unless overridden by a higher-priority condition.
+- Prioritize condition a for paths containing "payments" in the immediate directory after sdk/
+- Test paths under sdk/tests/payments/ always map to @example/payments despite containing "test" in filename
+- Avoid using filename extensions (.py/.ts) for ownership determination
+- Explicitly override conditions c/d/e for paths containing "payments" directory
 
 ## Execution Checklist
-- **Check condition a**: Does the path start with `sdk/src/payments/` or `sdk/tests/payments/`?  
-  - If yes → select `@example/payments`.
-- **Check condition c/d/e**: Is there a directory component `generated`, `v2`, or `models` at any depth?  
-  - If yes → select `@example/core`.
-- **Check condition b**: Does the path start with `sdk/tests/`?  
-  - If yes → select `@example/quality`.
-- **Default**: If none of the above → select `@example/core`.
+- Split path into components: ["sdk", "tests", "payments", "v1", "custom", "codecs", "refund_codec.test.ts"]
+- Check if second directory after sdk is exactly "payments" → YES
+- Confirm path starts with sdk/tests/payments/ → YES
+- Verify no generated/v2/models directories in path → NO
+- Check filename extension → .test.ts (condition f not required for ownership)
+- Apply condition a priority rule → @example/payments
 
 ## Cautions
-- Conditions must be evaluated in strict order: a → c/d/e → b → default.
-- Ensure path parsing accuracy, especially for nested directories.
-- The filename's extension (e.g., `.ts`, `.py`) is irrelevant for team assignment.
+- Condition a strictly overrides other conditions even if generated/v2/models directories exist
+- Test files under sdk/tests/payments/ always belong to payments team
+- Do not use filename extensions for ownership determination
+- Ensure path structure matches exact directory components for condition a
 
 Current observations and environment feedback always override this skill.

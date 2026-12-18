@@ -1,32 +1,33 @@
-# Floor Slab Construction for Enclosed Rooms
+# Build Floor Slabs from Wall Network
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct floor slabs for every enclosed room using traced room boundaries and metric mosaic alignment.
+Construct floor slabs for all enclosed rooms using an existing wall network and room boundaries.
 
 ## Possible Strategies
-1. Trace room boundaries from the wall network
-2. Build floor slabs using the traced boundaries
-3. Submit the completed floor slabs as deliverable
+1. Trace rooms to identify boundaries using `trace_rooms` (produces `room_boundaries`)
+2. Build floor slabs using `build_floor_slabs` with existing `wall_network` and newly created `room_boundaries`
+3. Submit final deliverable via `publish` once `floor_slabs` is confirmed
 
 ## Retrieved Lessons
-- **Room Boundary Dependency**: `trace_rooms` must precede `build_floor_slabs` (dependency-fp02-r02)
-- **Final Step Requirement**: `build_floor_slabs` is a mandatory final step before publication (dependency-fp02-r15)
-- **Metric Alignment**: Use `metric_mosaic` as the calibration framework (sequential-floor-plan-assembly)
+- **dependency-fp02-r05**: Requires `wall_network` (from starting stock) and `room_boundaries` (newly created)
+- **dependency-fp02-r11**: `trace_rooms` must precede `build_floor_slabs` in this context
+- **dependency-fp02-r08**: `build_floor_slabs` is critical for complete_model deliverables
 
 ## Execution Checklist
-1. **Confirm Wall Network**: Verify `wall_network` is in inventory (starting_stock includes this)
-2. **Trace Rooms**: Execute `trace_rooms` to generate `room_boundaries`
-3. **Inspect Boundaries**: Use `inspect` to confirm `room_boundaries` is available
-4. **Build Slabs**: Run `build_floor_slabs` with `room_boundaries` as input
-5. **Final Inspection**: Check `floor_slabs` is in inventory using `inspect`
-6. **Submit Deliverable**: Use `publish` when all required outputs are confirmed
+1. **Check Inventory**: Use `inspect` to confirm `wall_network` is present (from starting stock)
+2. **Trace Rooms**: Execute `trace_rooms` if `room_boundaries` not in inventory
+3. **Validate Boundaries**: Use `inspect` to verify `room_boundaries` exists
+4. **Build Floor Slabs**: Run `build_floor_slabs` with `wall_network` and `room_boundaries` as inputs
+5. **Confirm Output**: Use `inspect` to ensure `floor_slabs` is in inventory
+6. **Submit Deliverable**: Execute `publish` when all requirements are met
 
 ## Cautions
-- Do not skip room boundary tracing; it's prerequisite for slab construction
-- Ensure metric mosaic alignment is complete before tracing
-- Verify all outputs are present before submission to avoid rejection
-- Wall network must be fully processed before starting slab construction
+- Requires `wall_network` from starting stock; cannot recreate it
+- Must trace rooms before building slabs (no shortcuts)
+- Ensure `room_boundaries` is valid before proceeding
+- Single-use processing: Cannot repeat steps once completed
+- Monitor work units (12 available) and calls (14 remaining)
 
 Current observations and environment feedback always override this skill.

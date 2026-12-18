@@ -1,36 +1,35 @@
 ---
 name: dependency-r10-r07
 description: |
-  Generate store totals through indexed mapping and aggregation with reuse of expand-group
+  Sequential Processing for Store Totals with Group Expansion
 ---
 
-### Generate Store Totals
+### Sequential Processing for Store Totals with Group Expansion  
 **Purpose**  
-Produce `store_totals` by mapping source data to reporting lines and aggregating results. This workflow reuses the `expand-group` skill to ensure required group expansions are available.
+Generate `store_totals` by first expanding the store group and then executing mapping and aggregation steps.  
 
 **When to Use**  
-- When generating `store_totals` from source rows with attached dictionaries and expanded groups.  
-- When direct group expansion is required as a prerequisite for mapping and aggregation.  
+When the deliverable requires expanding the store group (`store_expanded`) as the first step, followed by mapping and aggregation to produce `store_totals`.  
 
 **Inputs / Expected Context**  
-- `starting_stock` must include `source_rows`, `dictionary_attached`, and expanded groups (`account_expanded`, `period_expanded`, `store_expanded`).  
-- The worksheet must contain valid `available_outputs` for intermediate steps.  
+- A preloaded `base_worksheet` from `starting_stock`  
+- The `store_expanded` output must already be available (from `expand_store`)  
+- No prerequisites like `mapped_rows` or `account_index` required for this atomic step  
 
 **Workflow**  
-1. [reuse skill: expand-group | when: store expansion needed | provides: store_expanded]  
-2. Execute `index_accounts` to create `account_index`.  
-3. Run `map_lines` to generate `mapped_rows`.  
-4. Apply `aggregate` to derive `store_totals`.  
-5. Use `publish` to submit the worksheet.  
+1. **Expand the store group**:  
+   [reuse skill: expand-group-and-publish | when: need to expand store group | provides: store_expanded]  
+2. **Map lines**: Use `map_lines` to generate `mapped_rows` from the expanded data.  
+3. **Aggregate totals**: Apply `aggregate` to produce `store_totals` from `mapped_rows`.  
+4. **Publish**: Finalize the worksheet with `publish` once all required outputs are present.  
 
 **Verification**  
-- Confirm `store_expanded` is available before mapping begins.  
-- Validate `store_totals` is generated and published successfully.  
+Confirm `store_expanded` is in `available_outputs` before mapping. Validate `store_totals` is generated successfully before publishing.  
 
 **Constraints / Guardrails**  
-- Irreversible: Applying `expand-group` after `store_expanded` exists voids the candidate.  
-- Requires `store_expanded` to be the outermost remaining group.  
-- Cannot be used for non-store group expansions or standalone account mapping.  
+- **Single Expansion**: This operation is strictly for expanding the store group. Other expansions must be handled in separate skills.  
+- **No Reusability**: Cannot be applied to workflows requiring intermediate outputs like `mapped_rows` or `store_totals`.  
+- **Irreversible**: Publication ends the order; no further processing is allowed after this step.  
 
 **Output**  
-- `store_totals` directly satisfies the deliverable with 4 calls, validated by `terminal.task_success: true` and `process_score: 1.0`.
+The `store_totals` deliverable and a finalized worksheet ready for submission.

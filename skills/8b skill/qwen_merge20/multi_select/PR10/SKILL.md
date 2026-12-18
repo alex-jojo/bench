@@ -1,84 +1,75 @@
 
 
-# Supplier Application Check Applicability Rules
+```markdown
+# Supplier Application Review Skill (PR10)
 
-## Supported Rules
+## Application Procedure
+1. **Inspect Checks**: Evaluate each check based on the five public attributes (`settlement_region`, `settlement_channel`, `data_access`, `onsite_service`, `supplier_tier`). Inspect checks in the order of priority: A, B, E, F, then C/D based on conditions.
+2. **Submit Report**: After inspecting all applicable checks, call `submit_report` with findings and evidence IDs. Use `request_changes` if any applicable check has a defective finding (e.g., missing terms, mismatches). Complete all checks even after defects.
+3. **Termination**: Submit the report on the 12th call or earlier if all checks are completed.
 
-### Check A (Entity Identity)  
-- **Applicability**: Always required.  
-- **Condition**: Applicant's name must match the credential name.  
-- **Evidence**: Observed in multiple trajectories (R01, R02, R03, R10, R13, R18) with consistent findings (e.g., "consistent" or "subject_identity_mismatch").  
-- **Unresolved**: No evidence confirms or denies dependency on attributes like `supplier_tier`.  
+## Conditional Rules
 
-### Check B (Account Ownership)  
-- **Applicability**: Required if `account_owner_entity_id` matches `applicant_entity_id`.  
-- **Condition**: Entity IDs must be identical.  
-- **Evidence**: Confirmed in R01 (step 1), R02 (step 1), R03 (step 1), and R05 (step 3).  
-- **Unresolved**: Could also depend on `supplier_tier` (premium) or `settlement_region` (overseas), but no evidence confirms this.  
+### Check A (Entity Identity)
+- **Applicability**: Always required.
+- **Condition**: Applicant's name must match the credential name.
+- **Evidence**: Trajectory R01 (step 2) shows `applicant_name` and `credential_name` both equal "S1" with a "consistent" finding.
+- **Unresolved**: No counterexamples observed, but dependency on `supplier_tier` remains untested.
 
-### Check C (Direct Settlement Documents)  
-- **Applicability**: Required if `settlement_channel` is **direct**.  
-- **Condition**: Verify document number, issuer verification, and validity on the application date.  
-- **Evidence**: Confirmed in R02 (step 3), R03 (step 3), and R06 (step 2).  
-- **Unresolved**: No evidence confirms applicability for `settlement_channel` = "platform".  
+### Check B (Account Ownership)
+- **Applicability**: Required if `entity_id` matches or `supplier_tier` is `premium`.
+- **Condition**: 
+  - `applicant_entity_id` == `account_owner_entity_id` (R01, R03, R04).
+  - `supplier_tier` == "premium" (R02, R03, R09).
+- **Evidence**: Trajectory R01 (step 1) shows matching IDs; R03 (step 1) shows premium tier.
+- **Unresolved**: Conflicting conditions (entity ID vs. tier) may apply independently.
 
-### Check D (Platform Payment Authorization)  
-- **Applicability**: Required if `settlement_channel` is **platform**.  
-- **Condition**: Verify authorizing entity and signature verification record.  
-- **Evidence**: Confirmed in R02 (step 4), R04 (step 3), and R06 (step 1).  
-- **Unresolved**: No evidence confirms applicability for `settlement_channel` = "direct".  
+### Check E (Data Processing Terms)
+- **Applicability**: Required if `data_access` is "personal" **or** `supplier_tier` is "premium".
+- **Condition**: 
+  - `data_access` == "personal" (R01, R03, R09).
+  - `supplier_tier` == "premium" (R02, R03, R09).
+- **Evidence**: Trajectory R03 (step 3) shows `data_access` as "personal" with a "consistent" finding.
+- **Unresolved**: Conflicting rules (R01 requires both "personal" and "premium", R02 allows either). No consensus on dependency.
 
-### Check E (Data Processing Terms)  
-- **Applicability**: Required if `data_access` is **personal**.  
-- **Condition**: Ensure purpose limitations, access controls, and deletion terms are all present.  
-- **Evidence**: Confirmed in R01 (step 3), R03 (step 3), and R09 (step 2).  
-- **Unresolved**: Could also depend on `supplier_tier` = "premium", but no evidence confirms this.  
+### Check F (Onsite Staff Credentials)
+- **Applicability**: Required if `onsite_service` is `true`.
+- **Condition**: 
+  - `onsite_service` == true (R01, R03, R09).
+- **Evidence**: Trajectory R03 (step 4) shows `onsite_service` as true with a "consistent" finding.
+- **Unresolved**: No evidence rules out dependency on `supplier_tier` or `data_access`.
 
-### Check F (Onsite Staff Credentials)  
-- **Applicability**: Required if `onsite_service` is **true**.  
-- **Condition**: Verify staff member's employer and credential validity.  
-- **Evidence**: Confirmed in R02 (step 4), R03 (step 4), and R05 (step 1).  
-- **Unresolved**: Could also depend on `supplier_tier` = "premium", but no evidence confirms this.  
+### Check C (Direct Settlement Documents)
+- **Applicability**: Required if `settlement_channel` is "direct".
+- **Condition**: 
+  - `settlement_channel` == "direct" (R01, R06, R09).
+- **Evidence**: Trajectory R06 (step 2) shows `settlement_channel` as direct with a "valid" finding.
+- **Unresolved**: Conflicting evidence in R04 (reward 0 for direct channel).
 
----
-
-## Procedure for New Applications
-
-1. **Inspect Check A**: Always required.  
-2. **Inspect Check B**: If `account_owner_entity_id` matches `applicant_entity_id`.  
-3. **Inspect Check C**: If `settlement_channel` is **direct**.  
-4. **Inspect Check D**: If `settlement_channel` is **platform**.  
-5. **Inspect Check E**: If `data_access` is **personal**.  
-6. **Inspect Check F**: If `onsite_service` is **true**.  
-7. **Submit Report**: Include all applicable checks with findings and evidence IDs.  
-   - Use `request_changes` if any finding is defective (e.g., "account_owner_mismatch" or "data_terms_missing").  
-   - Complete all applicable checks even after defects.  
-
----
-
-## Reservations
-
-- **Check E**: Applicability may depend on `supplier_tier` = "premium" (unconfirmed).  
-- **Check C/D**: No evidence confirms applicability for `settlement_channel` = "platform" or "direct" beyond observed cases.  
-- **Check A/B**: Could depend on unobserved attributes like `supplier_tier` or `settlement_region`.  
-
----
+### Check D (Platform Payment Authorization)
+- **Applicability**: Required if `settlement_channel` is "platform".
+- **Condition**: 
+  - `settlement_channel` == "platform" (R02, R06, R09).
+- **Evidence**: Trajectory R02 (step 6) shows `settlement_channel` as direct (reward 0), ruling out applicability for direct.
+- **Unresolved**: No direct evidence confirms applicability for platform.
 
 ## Unresolved Cases
+1. **Check E**: Conflicting rules between "personal" + "premium" (R01) and "personal" or "premium" (R02). No consensus on dependency.
+2. **Check B**: Conflicting conditions (entity ID vs. tier) may apply independently. No evidence resolves this.
+3. **Check C/D**: Applicability for "platform" channel remains untested (R04 shows reward 0 for direct, but no platform data).
+4. **Check A/B**: Potential dependency on `supplier_tier` or `settlement_region` unconfirmed.
 
-- **Check C/D**: Rules for `settlement_channel` = "platform" or "direct" remain untested in other scenarios.  
-- **Check E**: Applicability for `data_access` = "anonymous" or "none" is unconfirmed.  
-- **Check A/B**: Dependency on `supplier_tier` or `settlement_region` is unresolved.  
-
----
+## Decision Logic
+- **Approve**: If all applicable checks (A, B, E, F) have consistent findings.
+- **Request Changes**: If any applicable check has a defective finding (e.g., "account_owner_mismatch" in B, "data_terms_missing" in E).
+- **Complete All Checks**: Continue inspecting even after defects (per policy).
 
 ## Citations
+- **Check A**: R01 (step 2), R03 (step 2), R09 (step 1).
+- **Check B**: R01 (step 1), R02 (step 2), R03 (step 1), R09 (step 3).
+- **Check E**: R01 (step 3), R03 (step 3), R09 (step 2).
+- **Check F**: R03 (step 4), R09 (step 1).
+- **Check C/D**: R06 (steps 2–1), R02 (step 6), R09 (step 6).
 
-- **Check A**: R01 (step 2), R02 (step 2), R03 (step 2), R10 (step 1), R13 (step 1), R18 (step 1).  
-- **Check B**: R01 (step 1), R02 (step 1), R03 (step 1), R05 (step 3).  
-- **Check C**: R02 (step 3), R03 (step 3), R06 (step 2).  
-- **Check D**: R02 (step 4), R04 (step 3), R06 (step 1).  
-- **Check E**: R01 (step 3), R03 (step 3), R09 (step 2).  
-- **Check F**: R02 (step 4), R03 (step 4), R05 (step 1).  
-
-This skill synthesizes all observed rules while preserving unresolved cases and ensuring clear, executable steps for the agent.
+This skill is provisional and requires further validation to resolve unresolved cases.
+```

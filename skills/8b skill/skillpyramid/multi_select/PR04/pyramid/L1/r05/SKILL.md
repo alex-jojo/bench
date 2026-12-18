@@ -1,38 +1,36 @@
 ---
 name: multi-select-pr04-r05
 description: |
-  Supplier Application Review Rules with Check A Reuse
+  Supplier Application Check Applicability with Attribute Rules
 ---
 
-# Supplier Application Review Rules
+# Supplier Application Check Applicability with Attribute Rules
 
 ## Purpose
-Apply review rules for supplier applications, starting with mandatory entity identity verification (Check A) and proceeding to conditional checks based on application attributes.
+Determine applicable checks for a supplier application using attribute-based rules and execute inspections.
 
 ## When to Use
-When reviewing supplier applications that require entity identity verification as a mandatory prerequisite, followed by conditional checks for account ownership, settlement documents, payment authorization, data processing terms, and onsite staff credentials.
+- When evaluating check applicability for a supplier application
+- When inspecting checks based on attribute values
 
 ## Inputs / Expected Context
-- Application attributes: `settlement_channel`, `onsite_service`, `data_access`, `supplier_tier`
-- Applicant's name from application
-- Credential name from verification records
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region
 
 ## Workflow
-1. [reuse skill: check-entity-identity | when: always required | provides: entity identity verification]
-2. If `settlement_channel == "platform"`, inspect Check D (Platform payment authorization)
-3. If `onsite_service == true`, inspect Check F (Onsite staff credentials)
-4. If `data_access != "none"`, inspect Check E (Data processing terms)
-5. Always inspect Check B (Account ownership)
-6. For Check C (Direct settlement documents), inspect only if `settlement_channel == "direct"`
+1. **Determine applicable checks**: Use [reuse skill: check-applicability-attribute-rules | when: evaluating check applicability | provides: attribute-based check selection] to identify which checks apply based on attributes.
+2. **Inspect checks**: For each applicable check, call `inspect(application_id, check_id)` to verify compliance.
+3. **Collect findings**: Gather findings and evidence IDs from successful inspections.
+4. **Submit report**: Compile findings into a report. Use `request_changes` if any finding is defective; otherwise, approve.
 
 ## Verification
-Confirm entity identity match (Check A) and validate conditional checks based on attribute values. Use evidence IDs from successful inspections to build the final report.
+- Confirm applicable checks match attribute-based rules
+- Validate that only inspected checks are included in the report
+- Ensure findings align with inspection results
 
 ## Constraints / Guardrails
-- Check A is always required regardless of other attributes
-- Conditional checks (B-F) depend on specific attribute values
-- Must inspect all applicable checks before submitting the report
-- Defective findings in any check require request_changes
+- Relies on pre-defined attribute-based applicability rules
+- Requires valid application attributes for accurate check selection
+- Must inspect all applicable checks before submission
 
 ## Output
-Evidence IDs from inspections of all applicable checks (A-F), with findings indicating compliance or defects
+- Report with findings, evidence IDs, and decision (approve/request_changes)

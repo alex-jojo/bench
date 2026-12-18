@@ -1,40 +1,33 @@
 ---
-name: multi-select-mr05-r07
+name: device-requirements-large-meeting-remote-presentation
 description: |
-  Configures devices for training with breakout groups using shared breakout group setup
+  Enables base devices for all meetings and adds projector/video conferencing for large remote presentations
 ---
 
-### Skill: Training with Breakout Groups Configuration
+### Skill: Device Requirements for Large Remote Presentations
 
 **Purpose**  
-Configures devices for training sessions that include breakout groups by leveraging shared breakout group setup rules and handling training-specific requirements.
+Provides foundational meeting devices plus specialized equipment for large meetings with remote attendees and presentations.
 
 **When to Use**  
-- When `training` is true and `breakout_groups` is true.  
-- As a specialized extension of the general breakout group configuration for training scenarios.  
+When `large_meeting` is true, `remote_attendees` is true, and `presentation` is true.
 
 **Inputs / Expected Context**  
-- Booking attributes: `training = true` and `breakout_groups = true`.  
-- Initial device states for **a**, **b**, **d**, **x**, and potential additional devices (e.g., **y**).  
+- Meeting attributes: `large_meeting` (true), `remote_attendees` (true), `presentation` (true)  
+- No explicit exclusion of base devices in policy rules  
 
 **Workflow**  
-1. [reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: device configuration for breakout groups]  
-   - Ensures **a** and **b** are on, **d** and **x** are off.  
-2. If `remote_attendees` is true:  
-   - Evaluate need for additional devices (e.g., **y**).  
-   - Proceed with caution, as this requirement is untested.  
-3. Confirm final states match the target configuration before calling `ready()`.  
+1. [reuse skill: base-devices-setup | when: any meeting | provides: base devices]  
+2. Enable **Projector (c)** when `presentation` is true and `large_meeting` is true.  
+3. Enable **Video Conferencing Terminal (d)** when `remote_attendees` is true and `presentation` is true.  
 
 **Verification**  
-- Final `on` list must include **a** and **b**, exclude **d** and **x**.  
-- Additional devices (e.g., **y**) are optional and require explicit validation.  
-- Reward points are earned for toggling **a** (on), **b** (on), **d** (off), and **x** (off).  
+Confirm **Main lighting (a)**, **Door occupancy sign (b)**, **Projector (c)**, and **Video Conferencing Terminal (d)** are enabled in the on-list.  
 
 **Constraints / Guardrails**  
-- **Depends on** the general breakout group configuration skill for core device states.  
-- **No override** for device states already correct in the initial setup.  
-- **Untested** handling of remote attendees and additional devices.  
+- Base devices (a, b) are always required and cannot be excluded.  
+- Additional devices (c, d) depend on `presentation` and `large_meeting`/`remote_attendees` attributes.  
+- No dependencies on `training` or `breakout_groups` for this configuration.  
 
 **Output**  
-- Target device states: **a** and **b** are **on**, **d** and **x** are **off**.  
-- Optional configuration for remote attendees (e.g., **y**) if required.
+The room is equipped with **Main lighting (a)**, **Door occupancy sign (b)**, **Projector (c)**, and **Video Conferencing Terminal (d)**, configured for large meetings with remote attendees and presentations.

@@ -1,36 +1,32 @@
 ---
 name: expand-group
 description: |
-  Expand a specific group (store, period, or account) using the corresponding expand tool to produce the group's expanded output.
+  Execute the atomic group expansion operation using the expand_* tool for a specific group type.
 ---
 
-### Skill: Expand Group for Required Output  
-**Purpose**  
-Provide a reusable operation to expand group hierarchies (store, period, account) using the appropriate `expand_*` tool.  
+# Expand Group
 
-**When to Use**  
-When a deliverable requires expanding a specific group type (store, period, or account) and the worksheet lacks the corresponding expanded output. Confirm via `inspect` that the group is not already expanded.  
+## Purpose
+Perform the atomic operation of expanding a specific group (store, period, or account) using the corresponding `expand_*` tool to produce the required expanded group output.
 
-**Inputs / Expected Context**  
-- A group type parameter (`store`, `period`, or `account`).  
-- A confirmed absence of the target expanded output (e.g., `store_expanded`, `period_expanded`, `account_expanded`).  
+## When to Use
+When the deliverable requires expanding a single group (store, period, or account) to produce the corresponding expanded group output.
 
-**Workflow**  
-1. Use `inspect` to verify the target group is not already expanded.  
-2. Reuse the appropriate `expand_*` tool based on the group type:  
-   ```text  
-   [reuse skill: expand_store | when: store group | provides: store_expanded]  
-   [reuse skill: expand_period | when: period group | provides: period_expanded]  
-   [reuse skill: expand_account | when: account group | provides: account_expanded]  
-   ```  
-3. Apply the selected tool to generate the expanded group output.  
+## Inputs / Expected Context
+The worksheet must contain the base supplier batch and any necessary prerequisites for the group expansion. The group must be the outermost remaining group.
 
-**Verification**  
-Check that the worksheet now contains the expanded group output (e.g., `store_expanded`).  
+## Workflow
+1. [reuse skill: expand-group | when: group expansion needed | provides: group expansion via expand_* tool]
+2. Apply the corresponding `expand_*` tool (e.g., `expand_store`, `expand_period`, or `expand_account`) based on the target group.
+3. The tool produces the expanded group output (e.g., `store_expanded`, `period_expanded`, or `account_expanded`).
 
-**Constraints / Guardrails**  
-- Only valid for group expansion tasks; other operations (e.g., `map_lines`, `aggregate`) are outside scope.  
-- Fails if prerequisites for `expand_*` tools are missing (handled by tool constraints).  
+## Verification
+Check that the expanded group output is available in `available_outputs` after applying the tool.
 
-**Output**  
-The expanded group output (e.g., `store_expanded`, `period_expanded`, `account_expanded`) as required by the deliverable.
+## Constraints / Guardrails
+- The group must be the outermost remaining group.
+- The corresponding `expand_*` tool must be used for the specific group.
+- This operation is single-use and voids the candidate if reapplied.
+
+## Output
+The expanded group output (e.g., `store_expanded`, `period_expanded`, or `account_expanded`) as required by the deliverable.

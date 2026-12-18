@@ -1,31 +1,36 @@
-# Predict K2 Rearrangement with BOTH_LEFT Case
+# Predict Queue After K2 Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K2 when both R cards are in the left half (positions 1-3) using color-specific positional rules.
+Predict the queue state after pressing K2 when both R cards are in the left half (BOTH_LEFT case) using color-position-based rearrangement rules.
 
 ## Possible Strategies
-1. Confirm K2 inspects color R
+1. Confirm K2's target color is red (R)
 2. Verify both R cards are in positions 1-3 (BOTH_LEFT case)
-3. Execute rearrangement rule for BOTH_LEFT with K2
-4. Validate resulting queue configuration
+3. Apply K2's rearrangement rule for BOTH_LEFT case
+4. Compute new queue order based on rearrangement
 
 ## Retrieved Lessons
-- **K2 (R) - BOTH_LEFT**: Swap the first and third positions in the left half (positions 1-3) to move R cards to the right half.
-- **Consistency**: The same key and case always use identical rearrangement rules.
-- **Action Cost**: Each press costs one action, even if the queue remains unchanged.
+- **color-position-based-rearrangement-schema**: For K2 in BOTH_LEFT, shift both cards right by one position.
+- **state-prediction-q03-h08**: For K2 in BOTH_LEFT, swap R cards with first two cards of right half (positions 4-5).
+- **state-prediction-q03-h16**: For K2 in SPLIT, move left card to next position; for BOTH_LEFT, use specific swapping rules.
 
 ## Execution Checklist
-1. **Identify Color**: K2 inspects color R (from inspection_colors: {"K1": "G", "K2": "R", "K3": "B"}).
-2. **Verify Position Case**: Current queue is [G53, R84, R16, B94, B11, G9]. Both R cards are in positions 2 and 3 (BOTH_LEFT case).
-3. **Apply Rule**: Swap positions 1 and 3 in the left half:
-   - Original left half: [G53 (pos1), R84 (pos2), R16 (pos3)]
-   - After swap: [R16 (pos1), R84 (pos2), G53 (pos3)]
-4. **Resulting Queue**: [R16, R84, G53, B94, B11, G9]
+1. **Confirm Target Color**: K2 is associated with red (R). Current queue has R84 (pos2) and R16 (pos3).
+2. **Verify Position Case**: Both R cards are in positions 2 and 3 (BOTH_LEFT).
+3. **Apply Rearrangement Rule**: 
+   - Swap R cards (positions 2 and 3) with first two cards of right half (positions 4 and 5: B94 and B11).
+4. **Compute New Queue**:
+   - Position 1: G53 (unchanged)
+   - Position 2: B94 (from pos4)
+   - Position 3: B11 (from pos5)
+   - Position 4: R84 (from pos2)
+   - Position 5: R16 (from pos3)
+   - Position 6: G9 (unchanged)
 
 ## Cautions
-- Assumes consistent rearrangement rules for same key/color case.
-- Requires valid action space for execution.
-- Untested cases for SPLIT configurations may vary.
-- Action cost is incurred regardless of queue change.
+- Assumes correct identification of BOTH_LEFT case.
+- Requires verified color-position mapping.
+- May need to account for card ID preservation.
+- Conflicting rules between general schema and specific trajectory examples require prioritizing specific case evidence.

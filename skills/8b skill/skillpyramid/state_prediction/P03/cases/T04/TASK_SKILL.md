@@ -1,32 +1,38 @@
-# Predict Board State for P03 Instance
+# Predict Board State After Click
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the next board state after clicking a cell in a 3x3 grid with glyph-specific toggle rules, focusing on glyph g3 transitions.
+Predict the board state after clicking a glyph-specific cell using transition rules that depend on the clicked cell's value and glyph type.
 
 ## Possible Strategies
-1. Identify the clicked cell's glyph (g3) and pre-click value (0)
-2. Apply the g3 toggle rule: toggle the clicked cell's value (0 → 1)
-3. Ensure no neighboring cells are modified for g3 (per observed patterns)
-4. Compute the new board state using the original values
+1. Identify the clicked cell's glyph and pre-click value from the original board state
+2. Apply glyph-specific transition rules using atomic toggle operations
+3. Calculate new cell values using neighbor interaction patterns defined in the rule tables
+4. Construct the post-click board state by applying changes simultaneously to all cells
 
 ## Retrieved Lessons
-- **toggle-cell-value**: Use this skill to flip the clicked cell's value (0 ↔ 1)
-- **state-prediction-p03-h20**: For g3 cells, toggle only the clicked cell regardless of its value
-- **state-prediction-p03-h14**: Glyph-specific rules apply independently of neighboring cells
+- **Glyph-specific rules**: Each glyph (g1, g2, g3) has distinct transition rules that define how clicking affects the cell and its neighbors
+- **Neighbor interactions**: Clicking a cell may affect specific neighbors based on the glyph type and the clicked cell's pre-click value
+- **Simultaneous updates**: All changes must be calculated using the original board state before any clicks
+- **Boundary clipping**: Neighbors outside the board boundaries are ignored
 
 ## Execution Checklist
-- **Verify clicked cell**: Confirm cell D (row 2, column 1) has glyph g3 and pre-click value 0
-- **Apply toggle**: Use toggle-cell-value to change D from 0 to 1
-- **Check boundaries**: D is not on an edge, so no boundary clipping needed
-- **Preserve state**: All changes are based on the original board state (111011101)
-- **Final state**: Resulting board is 111111101 (only D changes from 0 to 1)
+1. **Identify Glyph**: Confirm the clicked cell (D) has glyph g3
+2. **Pre-click Value**: Verify the clicked cell's value is 0
+3. **Apply Rule**: 
+   - For **g3** with pre-click value 0: 
+     - Toggle the clicked cell itself (D)
+     - Check for neighbor interactions (no valid neighbors for D's position)
+4. **Construct New State**: 
+   - Update cell D from 0 → 1
+   - Leave all other cells unchanged
+5. **Validate**: Confirm the new state matches the original board state with only cell D toggled
 
 ## Cautions
-- Do not modify neighboring cells for g3 (contrary to general rules)
-- Ensure all changes are applied simultaneously using the original state
-- This prediction assumes the observed g3 toggle pattern (only cell toggled) remains valid
-- No chained clicks or additional effects are triggered
+- Assumes glyph-specific rules are fully defined for all cases
+- Requires exact neighbor interaction patterns from rule tables
+- Boundary clipping must be applied when checking neighbors
+- No chained clicks or intermediate rewards are considered
 
 Current observations and environment feedback always override this skill.

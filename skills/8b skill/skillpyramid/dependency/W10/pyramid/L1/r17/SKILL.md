@@ -1,38 +1,31 @@
 ---
 name: dependency-w10-r17
 description: |
-  Provisional Skill: Packaging-Station Output Dependency with Direct Tool Reuse
+  Executes the packaging-station tool (`package_unit`) using the shared direct-execution pattern via `execute-tool-directly` when prerequisites are met.
 ---
 
-### Provisional Skill: Packaging-Station Output Dependency with Direct Tool Reuse
+## Purpose
+Executes the packaging-station tool (`package_unit`) using the shared direct-execution pattern when prerequisites are met.
 
-**Purpose**  
-Address packaging-station output dependencies by reusing the direct-tool-application skill when inputs are available.
+## When to Use
+When the prerequisite for `package_unit` is confirmed to be present in starting_stock and no intermediate steps are required.
 
-**When to Use**  
-- When `package_unit` requires unobserved prerequisites  
-- When `assemble_unit`, `calibrate_bench`, or other tools have been successfully executed  
-- When `starting_stock` contains necessary inputs for direct tool application  
+## Inputs / Expected Context
+- The prerequisite output must be present in starting_stock.
+- The target output is the direct result of the `package_unit` tool's execution.
 
-**Inputs / Expected Context**  
-- `starting_stock` containing `treat_core`, `form_core`, or other prerequisites  
-- Completed outputs from `activate_joint`, `shape_joint`, `assemble_unit`, or `calibrate_bench`  
-- A work order targeting `output:package_unit`  
+## Workflow
+1. Confirm the prerequisite is available in starting_stock.
+2. [reuse skill: execute-tool-directly | when: prerequisite is present | provides: package_unit output]
+3. Verify the `package_unit` output is listed in available_outputs.
 
-**Workflow**  
-1. **Inspect** to confirm `starting_stock` contains required inputs (e.g., `treat_core`, `form_core`).  
-2. **Reuse** [reuse skill: direct-tool-application | when: package_unit input is available | provides: package_unit output] to apply the tool directly.  
-3. **Reinspect** to verify `package_unit` output is in `available_outputs`.  
-4. **Submit** via `deliver` for product orders or `finish_work_order` for local targets.  
+## Verification
+Check that the `package_unit` output is listed in available_outputs after execution.
 
-**Verification**  
-- Confirm `package_unit` output appears in `available_outputs` after execution.  
-- Ensure no missing prerequisites (e.g., `tune_unit`, `inspect`) are required for the tool.  
+## Constraints / Guardrails
+- The prerequisite must be present in starting_stock; otherwise, this operation is invalid.
+- This operation cannot be used if the tool's execution requires additional steps beyond the starting_stock.
+- Relies on the `execute-tool-directly` skill to handle actual tool execution.
 
-**Constraints / Guardrails**  
-- The input must be explicitly present in `starting_stock`; otherwise, the tool cannot be applied.  
-- Single-use: Repeating the tool after success scrapes the workpiece.  
-- Only applicable when `package_unit` prerequisites are resolved through prior steps.  
-
-**Output**  
-The `package_unit` output ready for submission, leveraging direct tool application when inputs are available.
+## Output
+The output produced by the executed `package_unit` tool.

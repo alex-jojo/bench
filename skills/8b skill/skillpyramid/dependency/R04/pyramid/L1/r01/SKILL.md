@@ -1,33 +1,34 @@
 ---
 name: dependency-r04-r01
 description: |
-  Expand store group using shared expand-store skill for direct publication
+  Provisional Skill: Store Expansion Sufficiency using expand-group
 ---
 
-### Provisional Skill: Store Expansion for Direct Publication
-
+### Provisional Skill: Store Expansion Sufficiency  
 **Purpose**  
-Expand the store group using the shared `expand-store` skill to generate `store_expanded` output, enabling immediate publication when the deliverable requires this specific grouping.
+Leverage the `expand-group` skill to expand the store group directly, satisfying the deliverable with `store_expanded` output.  
 
 **When to Use**  
-Use this skill when the target output is explicitly `store_expanded` and no other grouping expansions (e.g., `account_expanded`, `period_expanded`) are needed. Ensure the base worksheet is available in `starting_stock`.
+- When the target output is explicitly `store_expanded`.  
+- When no further processing (e.g., `map_lines`, `aggregate`) is required.  
 
 **Inputs / Expected Context**  
-- Base worksheet must be present in `starting_stock`.  
-- No additional prerequisites beyond the base worksheet.  
+- A worksheet containing the base data and any prerequisite outputs (e.g., `base_worksheet`, `dictionary_attached`).  
+- The specific group to expand: `store`.  
 
 **Workflow**  
-1. [reuse skill: expand-store | when: store expansion needed | provides: store_expanded]  
+1. [reuse skill: expand-group | when: store_expanded | provides: group expansion]  
 2. Verify `store_expanded` is available in `available_outputs`.  
-3. Publish the worksheet if `store_expanded` meets the deliverable criteria.  
+3. Publish the worksheet immediately if the output meets the deliverable criteria.  
 
 **Verification**  
-Confirm `store_expanded` appears in `available_outputs` after the shared skill is applied. Use `inspect` to validate the output before publication.  
+- Confirm `store_expanded` is present in `available_outputs`.  
+- Ensure no additional steps (e.g., `map_lines`, `aggregate`) are required.  
 
 **Constraints / Guardrails**  
-- Processing is single-use: Reapplying the shared skill voids the candidate.  
-- Requires `starting_stock` to contain the base worksheet.  
-- Cannot be used if other grouping expansions (e.g., `account_expanded`, `period_expanded`) are required alongside `store_expanded`.  
+- **Single-step requirement**: This operation is atomic and cannot be combined with other steps.  
+- **Prerequisite dependency**: The group must be expandable in isolation; nested expansions or additional prerequisites (e.g., `dictionary_attached`) are not required.  
+- **Irreversible failure**: Applying this tool to an unexpandable group or missing prerequisites voids the candidate.  
 
 **Output**  
-The `store_expanded` output, ready for publication if it matches the deliverable requirement.
+- The `store_expanded` output directly satisfies the deliverable.

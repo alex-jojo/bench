@@ -4,55 +4,56 @@ description: |
   Provisional Skill: Supplier Application Review Rules
 ---
 
-```markdown
-# Provisional Skill: Supplier Application Review Rules
+### Provisional Skill: Supplier Application Review Rules
 
-## Applicability Rules (Based on R03 Trajectory)
-1. **Check C (Direct settlement documents)**  
-   - **Applicable if** `settlement_channel == "direct"`  
-   - **Inapplicable if** `settlement_channel == "platform"` (observed in R03: reward 0 for platform channel)  
-   - *Unresolved*: No evidence for cases where `settlement_channel` is neither direct nor platform.
+#### **Applicability Rules Derived from Observations**
+1. **Check C (Direct Settlement Documents)**  
+   - **Applicable only if** `settlement_channel == "direct"`.  
+   - **Evidence**: In the trajectory, `settlement_channel` was "platform" (reward 0), indicating inapplicability.  
+   - **Untested Possibility**: Could depend on other attributes (e.g., `supplier_tier`), but no data supports this.  
 
-2. **Check D (Platform payment authorization)**  
-   - **Applicable if** `settlement_channel == "platform"`  
-   - *Unresolved*: No evidence for cases where `settlement_channel` is neither direct nor platform.
+2. **Check D (Platform Payment Authorization)**  
+   - **Applicable if** `settlement_channel == "platform"`.  
+   - **Evidence**: In the trajectory, `settlement_channel` was "platform" (reward 1).  
+   - **Untested Possibility**: Could depend on `data_access`, but no data confirms this.  
 
-3. **Check E (Data processing terms)**  
-   - **Applicable if** `data_access != "none"` (observed in R03: reward 1 for "anonymous")  
-   - **Inapplicable if** `data_access == "none"`  
-   - *Unresolved*: No evidence for cases where `data_access` is "personal".
+3. **Check E (Data Processing Terms)**  
+   - **Applicable if** `data_access` is "anonymous" or "personal".  
+   - **Evidence**: In the trajectory, `data_access` was "anonymous" (reward 1).  
+   - **Untested Possibility**: Could depend on `supplier_tier`, but no data confirms this.  
 
-4. **Check F (Onsite staff credentials)**  
-   - **Applicable if** `onsite_service == true`  
-   - **Inapplicable if** `onsite_service == false` (observed in R03: reward 0 for false)  
-   - *Unresolved*: No evidence for cases where `onsite_service` is undefined.
+4. **Check A (Entity Identity)**  
+   - **Unresolved**: Reward 1 in the trajectory, but the applicability depends on material facts (e.g., name match) not tied to public attributes.  
+   - **Alternative Explanation**: May always apply, but this cannot be confirmed without further data.  
 
-5. **Checks A and B (Entity identity, Account ownership)**  
-   - **Always applicable** (observed in R03: reward 1 for both checks regardless of attributes)  
-   - *Unresolved*: No attribute dependency identified, but policy states checks are independent.
+5. **Check B (Account Ownership)**  
+   - **Unresolved**: Reward 1 in the trajectory, but the applicability depends on material facts (e.g., entity ID match) not tied to public attributes.  
+   - **Alternative Explanation**: May always apply, but this cannot be confirmed without further data.  
 
-## Procedure for New Applications
-1. **Inspect mandatory checks**: Always perform A and B.  
-2. **Conditional checks**:  
-   - Inspect C if `settlement_channel == "direct"`.  
-   - Inspect D if `settlement_channel == "platform"`.  
-   - Inspect E if `data_access != "none"`.  
-   - Inspect F if `onsite_service == true`.  
-3. **Submit report**:  
-   - Use findings from successful inspections.  
-   - Decide "approve" if all applicable checks are consistent; otherwise, "request_changes".  
+6. **Check F (Onsite Staff Credentials)**  
+   - **Unobserved**: No inspections or rewards in the trajectory.  
+   - **Untested Possibility**: Could depend on `onsite_service` or `supplier_tier`, but no data supports this.  
 
-## Resolved vs. Unresolved Cases
-- **Resolved**: Rules for C, D, E, F (based on R03).  
-- **Unresolved**:  
-  - Check A/B dependency (no attribute link observed).  
-  - Edge cases for `settlement_channel`, `data_access`, and `onsite_service` (e.g., undefined values).  
+#### **Key Observations**
+- **Settlement Channel** directly determines applicability for checks C and D.  
+- **Data Access** (anonymous/personal) may influence check E, but this is not definitively confirmed.  
+- **Material Facts** (e.g., name match, entity ID) are used for checks A and B, but their relationship to public attributes remains unclear.  
 
-## Cited Evidence
-- **R03, Step 4**: Check C reward 0 for `settlement_channel == "platform"`.  
-- **R03, Step 5**: Check E reward 1 for `data_access == "anonymous"`.  
-- **R03, Step 1/2**: Checks A/B always rewarded 1.  
-- **R03, Step 1**: Check F not inspected (onsite_service == false).  
-``` 
+#### **Unresolved Cases**
+- **Checks A and B**: Applicability relies on material facts not linked to public attributes.  
+- **Check F**: No evidence to infer rules.  
+- **Check E**: Could depend on additional attributes (e.g., `supplier_tier`), but no data confirms this.  
 
-This skill is provisional and applies only to the observed conditions in R03. Additional trajectories are needed to confirm rules for edge cases.
+#### **Procedure for New Applications**
+1. **Inspect checks** based on public attributes:  
+   - Check C if `settlement_channel == "direct"`.  
+   - Check D if `settlement_channel == "platform"`.  
+   - Check E if `data_access` is "anonymous" or "personal".  
+2. **Include checks A and B** if material facts (e.g., name match, entity ID) align with the application.  
+3. **Submit** findings with evidence IDs and decide `approve` if all applicable checks are consistent; otherwise, request changes.  
+
+#### **Citations**
+- **Trajectory R03**: Steps 1–6, rewards for checks A, B, D, E (1), and C (0).  
+- **Public Attributes**: `settlement_channel`, `data_access`, and `supplier_tier` drive check applicability.  
+
+This skill is provisional and requires further data to validate untested possibilities.

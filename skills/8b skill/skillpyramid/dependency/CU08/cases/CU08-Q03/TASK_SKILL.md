@@ -1,47 +1,33 @@
-# Print Ready Installation Skill
+# Install Print-Ready Workstation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Print component (`print_ready`) with required dependencies when starting with `glyph_ready` and `runtime_ready` components already available.
+Install the Print component (print_ready) after verifying foundational dependencies and within resource constraints.
 
 ## Possible Strategies
-1. Verify and install `text_ready` using the validated `runtime_ready → glyph_ready → font_ready → text_ready` sequence
-2. Install `layout_ready` as a prerequisite for `print_ready`
-3. Install `print_ready` directly
-4. Submit the completed workstation
+1. Confirm starting_stock contains glyph_ready and runtime_ready
+2. Install missing foundational components: font, text, layout
+3. Install Print component
+4. Submit when all required outputs are available
 
 ## Retrieved Lessons
-- **Runtime-Glyph-Font-Text Sequence**: Must install `runtime_ready → glyph_ready → font_ready → text_ready` in order (from `runtime-glyph-font-text-installation`)
-- **Layout Dependency**: `print_ready` requires `layout_ready` (from `dependency-cu08-cu08-r14`)
-- **Prerequisite Validation**: Cannot install `print_ready` without its prerequisites (from `dependency-cu08-cu08-r06`)
+- Use sequential-component-installation for foundational components
+- Ensure layout_ready is present before installing print_ready
+- Verify all outputs with inspect before submission
 
 ## Execution Checklist
-1. **Check Initial State**: 
-   - Confirm `glyph_ready` and `runtime_ready` are in `available_outputs` (starting_stock)
-   - Verify no other components (font_ready, text_ready) are already installed
-
-2. **Install Text Readiness**:
-   - Execute: `install_runtime` (already available, but required for sequence)
-   - Execute: `install_glyph` (already available, but required for sequence)
-   - Execute: `install_font` (not available)
-   - Execute: `install_text` (not available)
-
-3. **Verify Text Readiness**:
-   - Confirm `text_ready` is in `available_outputs`
-
-4. **Install Layout Component**:
-   - Execute: `install_layout` (requires `text_ready` as prerequisite)
-
-5. **Install Print Component**:
-   - Execute: `install_print` (requires `layout_ready` as prerequisite)
-
-6. **Submit Installation**:
-   - Execute: `submit_installation` when all required outputs (`print_ready`) are ready
+1. Inspect available_outputs to confirm glyph_ready and runtime_ready are present
+2. Install font_ready using install_font (requires runtime_ready)
+3. Install text_ready using install_text (requires font_ready)
+4. Install layout_ready using install_layout (requires text_ready)
+5. Install print_ready using install_print (requires layout_ready)
+6. Inspect available_outputs to confirm print_ready is present
+7. Submit_installation when all required outputs are available
 
 ## Cautions
-- Installing with missing prerequisites (e.g., `layout_ready` before `text_ready`) voids the image
-- Work units are limited (11 available). This sequence uses 4 units for text installation, 1 for layout, 1 for print = 6 total
-- Always verify `available_outputs` before installation to avoid redundant steps
-- If any installation fails, the image is permanently voided and the order ends
-- The sequence must be completed before submission
+- Installing with missing prerequisites voids the image
+- Limited work_units (11) - 4 installations will use 4 units
+- Starting_stock already includes glyph_ready and runtime_ready
+- Submit only when print_ready is confirmed in available_outputs
+Current observations and environment feedback always override this skill.

@@ -1,31 +1,31 @@
-# Promotion Eligibility Checker
+# Promotion Apply Order Check
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate the order's attributes to determine the applicable promotion from the four options: "Double points", "CNY 20 off", "Free shipping", or "No promotion".
+Applies promotion rules based on order facts by reusing shared condition evaluation logic for subtotal (d), store-brand (e), and weekend (f) checks while incorporating task-specific context.
 
 ## Possible Strategies
-1. Check if the customer is a member (b) or the subtotal meets the CNY 200 threshold (d) first, as these conditions are prioritized in the evaluation sequence.
-2. If those conditions are not met, evaluate store-brand item (e), subtotal ≥ CNY 200 (d), or weekend order (f) in sequence.
-3. If all conditions are false, default to "No promotion".
+1. Check if the order meets the conditions for "Double points" (a, c, d) using the shared evaluation logic.
+2. If not, evaluate conditions in the order of subtotal (d), store-brand (e), and weekend (f) as defined by the shared skill.
+3. Apply the first true condition or default to "No promotion".
 
 ## Retrieved Lessons
-- **od-od01-h20**: Prioritize checking membership (b) or subtotal (d) first, then evaluate store-brand (e), subtotal (d), or weekend (f) conditions.
-- **cny-20-off-condition-check**: Sequentially verify store-brand (e) → subtotal (d) → weekend (f) for promotion eligibility.
-- **od-od01-h09**: Double points apply when the customer is a first-time member (a) and a member (b), but this is secondary to CNY 20 off conditions.
+- **od-od01-h10**: First order via app with ≥CNY 200 subtotal triggers "Double points".
+- **evaluate-promotion-conditions**: Sequential condition evaluation framework (d → e → f).
+- **od-od01-h07**: Member with zero prior orders uses shared condition logic.
 
 ## Execution Checklist
-1. **Check membership (b)**: If true, apply "CNY 20 off".
-2. **If membership is false, check subtotal (d)**: If true, apply "CNY 20 off".
-3. **If both b and d are false, check store-brand (e)**: If true, apply "CNY 20 off".
-4. **If e is false, check subtotal (d)**: If true, apply "CNY 20 off".
-5. **If d is false, check weekend (f)**: If true, apply "CNY 20 off".
-6. **If all conditions are false, default to "No promotion"**.
+1. **Check for "Double points" priority**: 
+   - Confirm **a** (first order), **c** (app), and **d** (subtotal ≥200) are true.
+   - If all true, apply "Double points".
+2. **Evaluate sequential conditions**:
+   - **Check d** (subtotal ≥200): If true, apply "CNY 20 off".
+   - **Else check e** (store-brand): If true, apply "Double points".
+   - **Else check f** (weekend): If true, apply "Free shipping".
+   - **Else default to "No promotion"**.
 
 ## Cautions
-- Ensure conditions are evaluated in the correct order (b → d → e → d → f).
-- Avoid overlapping conditions (e.g., membership and app usage) unless explicitly allowed.
-- If the customer is a first-time member (a) and a member (b), "Double points" may apply, but this is secondary to CNY 20 off conditions.
-
-Current observations and environment feedback always override this skill.
+- Ensure conditions are evaluated in the exact order (d → e → f) unless overridden by priority rules.
+- Product brand status (e) only matters if subtotal condition (d) is met.
+- Verify that "Double points" priority (a, c, d) is applied before sequential evaluation.

@@ -3,23 +3,24 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the `output:shape_joint` directly from unprocessed stock when no prior operations have been performed.
+Generate the `output:shape_joint` directly using the shape_joint tool when no prerequisites are needed, based on the empty starting_stock.
 
 ## Possible Strategies
-Execute the `shape_joint` tool directly since starting_stock indicates no prior processing, then submit the completed output.
+1. Execute the `shape_joint` tool directly since no prerequisites are listed in starting_stock.
+2. Verify the tool's output appears in available_outputs after execution.
 
 ## Retrieved Lessons
-- **direct-tool-application**: Apply tools directly when inputs are available in starting_stock. If no prerequisites are required, execute the tool immediately.
-- **dependency-w10-r12**: While `shape_joint` may typically depend on `form_core` and `assemble_unit`, this skill assumes starting_stock is explicitly empty, making those prerequisites unavailable. Proceed with direct tool application if no inputs are required.
+- **execute-tool-directly**: Execute tools directly when prerequisites are met in starting_stock.
+- **dependency-w10-r12**: Confirms `shape_joint` requires `calibrate_bench` and `activate_joint`, but starting_stock is explicitly empty, so these prerequisites are not available.
+- **dependency-w10-r04**: Requires `output:activate_joint` in starting_stock, which is absent here.
 
 ## Execution Checklist
-1. **Inspect** to confirm no prior processing exists in `available_outputs` or `starting_stock`.  
-2. **Run `shape_joint`** to produce `output:shape_joint` (no prerequisites required based on starting_stock).  
-3. **Submit** via `finish_work_order` for local targets or `deliver` for product/delivery orders.  
+1. Confirm `starting_stock` has no listed operations (as per task instruction).
+2. Execute `shape_joint` tool directly.
+3. Inspect to verify `output:shape_joint` appears in `available_outputs`.
+4. Submit using `finish_work_order` once confirmed.
 
 ## Cautions
-- Assumes `shape_joint` does not require hidden prerequisites (e.g., `form_core`, `assemble_unit`) when starting_stock is explicitly empty.  
-- Verify tool requirements match starting_stock conditions before execution.  
-- If `shape_joint` fails, recheck for unobserved prerequisites or environmental constraints.  
-
+- Assumes no hidden prerequisites for `shape_joint`; if execution fails, verify if `activate_joint` or `calibrate_bench` are implicitly required despite starting_stock being empty.
+- Proceed only if `shape_joint` can be executed without intermediate steps.
 Current observations and environment feedback always override this skill.

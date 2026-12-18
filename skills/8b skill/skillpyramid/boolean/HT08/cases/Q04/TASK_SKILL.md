@@ -1,30 +1,30 @@
-# Hotel Selector by Conditions
+# Hotel Selection Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the correct hotel based on the company's travel policy conditions (a, b, c) and default fallback when all conditions are false.
+Select the correct hotel based on trip conditions and company policy using a structured evaluation of conditions a, b, c, and default logic involving e and d.
 
 ## Possible Strategies
-Evaluate conditions a (meeting before 09:00), b (train arrival), and c (three consecutive nights) in sequence. Use the first true condition to select a hotel. If all are false, use the default hotel (Hechuan Hotel).
+1. Evaluate conditions a (meeting before 09:00), b (train arrival), and c (three consecutive nights) in sequence
+2. If all false, apply default logic using e (first visit) and d (arrival time)
+3. Override default when e = true (first visit) per HT-ht08-h17
 
 ## Retrieved Lessons
-- **Condition-a-hotel-selector**: Ensures strict evaluation order and default fallback logic.
-- **HT-ht08-h10**: Default hotel (Hechuan) is used when all conditions are false.
-- **HT-ht08-h16**: Confirms Hechuan Hotel is the default when conditions a, b, c are false.
+- When e = true (first visit), select **Hechuan Hotel** regardless of other conditions (HT-ht08-h17)
+- Condition evaluation must follow strict order: a → b → c (framework)
+- Arrival time after 22:00 (d = true) influences default selection
 
 ## Execution Checklist
-1. **Check condition a**: Meeting starts before 09:00?  
-   - **Result**: False (meeting starts at 09:10).
-2. **Check condition b**: Intercity leg is train?  
-   - **Result**: False (arrived by car).
-3. **Check condition c**: Booking covers three consecutive nights?  
-   - **Result**: False (2 consecutive nights).
-4. **Default**: All conditions false → Use default hotel (Hechuan Hotel).
+- Confirm lead guest is visiting for first time (e = true)
+- Verify arrival time is 23:10 (after 22:00 cutoff, d = true)
+- Check conditions a, b, c are all false
+- Apply HT-ht08-h17 override for first-time visitors
 
 ## Cautions
-- Assumes conditions are evaluated in order (a → b → c).
-- Requires accurate timing data for arrival and meetings.
-- Default hotel (Hechuan) is used only when all conditions are false.
+- Do not select Songting Hotel when a = true (hotel-selection-a)
+- Ensure strict condition evaluation order (a → b → c)
+- Default logic depends on both e and d when a,b,c are false
+- Arrival by car (b = false) excludes train-specific logic (HT-ht08-h01)
 
 Current observations and environment feedback always override this skill.

@@ -1,45 +1,45 @@
 ---
 name: multi-select-mr09-r02
 description: |
-  Provisional Skill: Device Configuration for Remote Training Meetings with Reused Breakout Group Rule
+  Provisional Skill: Device Requirements for Small In-Person Meetings with Breakout Groups using foundational large meeting infrastructure
 ---
 
-### Provisional Skill: Device Configuration for Remote Training Meetings with Reused Breakout Group Rule  
-**Supported Rules:**  
-1. **Projector (device f)** must be **on** when `remote_attendees` is true and `training` is true.  
-   - *Evidence:* In this case, `remote_attendees` and `training` were both true. Setting `f` to on earned a reward (step 2), indicating it was required.  
-   - *Unresolved:* The policy does not explicitly state whether `f` is required for other combinations (e.g., large meetings without training).  
+### Provisional Skill: Device Requirements for Small In-Person Meetings with Breakout Groups
 
-**Excluded Possibility:**  
-- The initial state (`a`, `b`, `d`, `x`) did not require `a` to be on. Turning it off (step 1) was correct, as no rule links `a` to the booking attributes.  
+**Purpose**  
+Configure devices for small in-person meetings with breakout groups, leveraging foundational large meeting infrastructure.
 
-**Unresolved Alternatives:**  
-- The task failure may stem from an unconfigured device (e.g., `c` or `e`) not matching the policy. The final on-list (`b`, `d`, `f`) lacks devices that might be required for `large_meeting` or `breakout_groups`.  
-- The policy may require additional devices for `breakout_groups`, but the evidence does not specify which.  
+**When to Use**  
+- When `large_meeting = false`  
+- When `remote_attendees = false`  
+- When `training = false`  
+- When `presentation = false`  
+- When `breakout_groups = true`  
 
-**Applicability:**  
-This skill applies to bookings with `remote_attendees` and `training` true, but not to cases where `breakout_groups` requires additional devices beyond `f`.  
+**Inputs / Expected Context**  
+- `large_meeting = false`  
+- `remote_attendees = false`  
+- `training = false`  
+- `presentation = false`  
+- `breakout_groups = true`  
 
-**Citations:**  
-- Trajectory ID `R02`: Step 2 confirms `f` adjustment.  
-- Task success `false` indicates unmet requirements for other devices.
+**Workflow**  
+1. [reuse skill: large-meeting-foundational-devices | when: large_meeting = true | provides: a, b]  
+   - Enables `a` (Main lighting) and `b` (Door occupancy sign) through foundational large meeting setup.  
+2. For small meetings with breakout groups:  
+   - Ensure `a` and `b` are enabled via the foundational skill.  
+   - Do not enable `c` (Projector) or `e` (Lectern amplification) as they are explicitly excluded.  
+   - `f` (Shared whiteboard link) remains optional for breakout groups.  
 
-## Workflow
-1. Check if `remote_attendees` and `training` are both true.  
-2. If true, ensure projector (device f) is on.  
-3. [reuse skill: device-x-off-breakout-groups | when: breakout_groups is true | provides: device x off]  
-4. Verify final on-list matches policy requirements.
+**Verification**  
+- Confirm `a` and `b` are enabled through the foundational skill.  
+- Validate that `c` and `e` are excluded from the on-list.  
 
-## Verification
-- Confirm projector (device f) is on when `remote_attendees` and `training` are true.  
-- Confirm device x is off when breakout_groups is true via reused skill.  
-- No reward is earned for this action, as it corrects an initial incorrect state.  
+**Constraints / Guardrails**  
+- Only applies to small in-person meetings with breakout groups.  
+- Relies on `large-meeting-foundational-devices` for foundational lighting/sign requirements.  
+- Does not override attribute-specific rules for remote attendees or presentations.  
 
-## Constraints / Guardrails
-- Only applies when `remote_attendees` and `training` are true.  
-- Relies on `device-x-off-breakout-groups` for breakout group device x management.  
-- Assumes device f and x are part of the device catalog.  
-
-## Output
-- Projector (device f) is on for remote training.  
-- Device x is off when breakout_groups is true, via delegated skill.
+**Output**  
+- `a` (Main lighting) and `b` (Door occupancy sign) enabled via foundational infrastructure.  
+- `c`, `e` excluded; `f` optional for breakout groups.

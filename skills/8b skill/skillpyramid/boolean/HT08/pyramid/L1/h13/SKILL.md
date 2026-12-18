@@ -1,38 +1,34 @@
 ---
-name: HT-ht08-h13
+name: ht-ht08-h13
 description: |
-  Selects the appropriate hotel based on condition b (train arrival) with delegation to shared condition-a-hotel-selector for condition a prioritization
+  Selects Hechuan Hotel when condition b (train arrival) is true, leveraging the standardized condition evaluation workflow
 ---
 
-# Condition B Hotel Selector
+# Hotel Selection for Train Arrival
 
 ## Purpose
-Determines the correct hotel when condition `b` (train arrival) is true, prioritizing this condition over others in the evaluation sequence. Delegates condition `a` prioritization to the shared atomic skill.
+Selects Hechuan Hotel when the lead guest's intercity leg is a train (condition b), leveraging the standardized condition evaluation workflow.
 
 ## When to Use
-- When condition `b` is true (lead guest's intercity leg is a train)
-- When evaluating hotel selection in the order of conditions `a → b → c`
+- When the lead guest arrives by train (condition b = true)
+- When the condition evaluation process identifies condition b as the first true condition
 
 ## Inputs / Expected Context
-- Evaluation of conditions `a`, `b`, and `c` in sequence
-- Confirmation that `b` is the first true condition in the evaluation order
-- Access to shared condition-a-hotel-selector for condition `a` prioritization
+- Trip itinerary with check-in date/time
+- Intercity transportation type (condition b)
+- Condition evaluation results from the condition-evaluation-workflow
 
 ## Workflow
-1. Check if condition `b` is true (train arrival)
-2. If true, select **Hechuan Hotel** as the primary choice
-3. If condition `a` is true and evaluates before `b`, defer to [reuse skill: condition-a-hotel-selector | when: condition a true | provides: condition a prioritization]
-4. If all conditions are false, use the default hotel via [reuse skill: condition-a-hotel-selector | when: all conditions false | provides: default hotel]
+1. [reuse skill: condition-evaluation-workflow | when: conditions a→b→c are evaluated | provides: first true condition result]
+2. If condition b is the first true condition, select **Hechuan Hotel**
+3. If condition b is not the first true condition, defer to the shared process's default fallback
 
 ## Verification
-- Confirm the submitted label matches Hechuan Hotel when `b` is true
-- Validate that `b` is evaluated before other conditions in the sequence
-- Ensure condition-a-hotel-selector handles condition `a` prioritization and default fallback
+- Confirm condition b is evaluated as the first true condition
+- Validate Hechuan Hotel is selected when condition b is true
+- Ensure the condition-evaluation-workflow's evaluation order is respected
 
 ## Constraints / Guardrails
-- Cannot override condition `b` if it is explicitly the first true condition
-- Must respect the evaluation order (`a → b → c`) when determining the correct hotel
-- Delegates condition `a` logic to the shared atomic skill without reimplementing it
-
-## Output
-- Hotel selection based on the first true condition in the evaluation sequence, with delegation to shared condition-a-hotel-selector for condition `a` prioritization
+- Only applies when condition b is the first true condition
+- Relies on the condition-evaluation-workflow's condition evaluation order
+- Does not handle hotel selection for other conditions

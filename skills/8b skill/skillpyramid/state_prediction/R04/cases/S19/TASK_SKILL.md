@@ -1,32 +1,28 @@
-# Track State Prediction Before Toggle
+# Button Toggle Track with Relationship Classification
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determines the relationship between station pairs (direct, indirect, or disconnected) before a button press by analyzing current track states and connectivity.
+Toggle the track corresponding to a button's inspection pair (AB, CD, BE) and determine the pre-press relationship (direct, indirect, disconnected) based on track existence and connectivity.
 
 ## Possible Strategies
-1. Check if the track for the button's assigned pair exists in the current state
-2. If not present, determine if stations are connected through other tracks (indirect)
-3. If no indirect path exists, classify as disconnected
+1. Check if the inspection pair's track (CD for K2) exists in the current track map
+2. Classify the pre-press relationship based on track presence and connectivity
+3. Toggle the track's presence (add if absent, remove if present)
+4. Predict the resulting track map and post-press relationship
 
 ## Retrieved Lessons
-- From state-prediction-r04-h11: K2 (CD) is indirect when no direct track exists but stations are connected via other tracks
-- From button-toggle-with-classifier: Classification is based solely on the map state before the button press
-- From state-prediction-r04-h09: Indirect paths require at least one alternative route (e.g., A-D-E-B for A-B)
+- Use relationship classification to determine toggle operation and target track
+- Only toggles the inspection pair's track; does not affect other tracks
+- Relationship classification assumes the track map is static during classification
 
 ## Execution Checklist
-1. Verify current track configuration: AB, AC, AD, BC, BD, CE, DE
-2. Check if CD track exists: No
-3. Evaluate indirect connectivity: 
-   - C connected to A (AC)
-   - A connected to D (AD)
-   - Therefore, C-A-D path exists
-4. Classify relationship: Indirect (no direct track but connected via A)
+- Verify current track presence for inspection pair CD: Absent
+- Classify relationship: Indirect (connected through A/B)
+- Toggle operation: Add CD track
+- Update track map: Add CD to existing tracks [AB, AC, AD, BC, BD, CE, DE]
 
 ## Cautions
-- Assumes consistent button behavior (K2 toggles CD)
-- Requires accurate initial track state verification
-- Does not account for button effects (toggling) or future state changes
-
-Current observations and environment feedback always override this skill.
+- Ensure toggle operation respects existing network connections
+- Disconnected cases are theoretical; no observed examples in trajectories
+- Current observations and environment feedback always override this skill

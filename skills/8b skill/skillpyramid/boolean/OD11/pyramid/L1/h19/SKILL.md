@@ -1,38 +1,33 @@
 ---
-name: od-od11-h19
+name: od-11-h19
 description: |
-  Applies the condition-order-prioritization-schema to determine promotions based on a=1, b=1, c=1 conditions
+  Applies "Double points" promotion when condition a (first order) is met, leveraging shared condition evaluation logic
 ---
 
-# Promotion Evaluation for a=1, b=1, c=1
+# Double Points Promotion Logic
 
 ## Purpose
-Selects "Double points" promotion when first order (a=1), member (b=1), and app purchase (c=1) conditions are met.
+Applies the "Double points" promotion specifically when a customer's first order (condition a) is true, leveraging shared condition evaluation logic.
 
 ## When to Use
-- When evaluating promotions for customers with a=1, b=1, c=1
-- When conditions a, b, c must override other factors
+When a customer's first order (a) is true and the promotion selection follows the shared condition evaluation framework.
 
 ## Inputs / Expected Context
-- Observations: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend)
-- Condition order: a > b > c > d > e > f
-- Promotion mapping: a → "Double points", d → "CNY 20 off", f → "Free shipping"
+- Condition a (first order) must be true
+- Reuse of shared condition evaluation logic from condition-evaluation-logic
 
 ## Workflow
-1. [reuse skill: condition-order-prioritization-schema | when: a=1, b=1, c=1 | provides: promotion selection]
-2. Validate that "Double points" is selected when a, b, c are true
-3. Confirm "Free shipping" is ruled out when f=0
-4. Use "No promotion" default if all conditions fail
+1. [reuse skill: condition-evaluation-logic | when: conditions a-f are evaluated | provides: promotion selection]
+2. If condition a is true, apply "Double points" promotion
+3. If condition a is false, let shared logic handle other conditions
 
 ## Verification
-- Confirm "Double points" applies when a=1, b=1, c=1
-- Ensure other promotions are excluded when conditions are false
-- Validate condition order prioritization
+Confirm "Double points" is applied when condition a is true and other conditions are false. Validate shared logic handles fallbacks correctly.
 
 ## Constraints / Guardrails
-- Requires exact condition values (a=1, b=1, c=1)
-- Cannot override schema's default fallback
-- Only applies to specific condition combinations
+- Only applies when condition a is true
+- Relies on shared logic for condition ordering and default behavior
+- Does not handle promotions other than "Double points"
 
 ## Output
-Selected promotion label from: ["Double points", "CNY 20 off", "Free shipping", "No promotion"]
+"Double points" promotion when condition a is true, otherwise follows shared logic results

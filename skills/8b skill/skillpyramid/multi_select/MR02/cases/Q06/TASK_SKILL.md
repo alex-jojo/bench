@@ -1,36 +1,32 @@
-# Room Setup Policy Enforcer
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure meeting rooms based on attendee profiles and device policies when setup rules depend on meeting attributes. Ensures required devices are on, others are off, and confirms readiness.
+Configure meeting room devices for breakout groups and remote attendees using a fixed setup policy.
 
 ## Possible Strategies
-1. **Identify relevant policy rules** for `remote_attendees` and `breakout_groups` using retrieved skills.
-2. **Determine target device states** based on attribute combinations.
-3. **Compare with current device states** from the observation.
-4. **Adjust devices** to match the target configuration.
-5. **Call ready()** when all required devices are on and others are off.
+1. Enable main lighting for visibility when remote attendees are present
+2. Activate video conferencing terminal for remote connectivity
+3. Enable shared whiteboard link for breakout group collaboration
+4. Use door occupancy sign to indicate room status
 
 ## Retrieved Lessons
-- **Breakout Groups (true)**: Device `a` must be on (already on), `d` and `x` must be off (x is on, needs adjustment).
-- **Remote Attendees (true)**: No direct device rules in retrieved skills, but inferred from context.
-- **Large Meeting (false)**: No impact on device states in this scenario.
+- Main lighting (a) is required for remote meetings (from main-lighting-required)
+- Video conferencing terminal (d) is needed for remote attendees (from multi-select-mr02-r14)
+- Shared whiteboard link (f) supports breakout groups (from device-requirements-training-breakout)
+- Door occupancy sign (b) indicates room status (from multi-select-mr02-r19)
 
 ## Execution Checklist
-1. **Check `breakout_groups` and `remote_attendees` attributes**:
-   - `breakout_groups` is true → apply rules from `multi-select-mr02-r01`.
-   - `remote_attendees` is true → no explicit rules, but infer from context.
-2. **Verify current device states**:
-   - Devices `a` and `x` are on (from initial observation).
-   - Device `d` is off (not in initial on-list).
-3. **Adjust devices to target states**:
-   - Turn off device `x` (required by `breakout_groups` true).
-   - Ensure no other devices are on (e.g., `d` is already off).
-4. **Call `ready()`** when all required devices are on and others are off.
+- Enable device `a` (Main lighting) for visibility with remote attendees
+- Enable device `b` (Door occupancy sign) to show room status
+- Enable device `d` (Video conferencing terminal) for remote connectivity
+- Enable device `f` (Shared whiteboard link) for breakout collaboration
+- Call `ready()` to confirm configuration
 
 ## Cautions
-- Assumes policy rules from retrieved skills are consistent across scenarios.
-- No commands available for device manipulation (use `set_device` as per action space).
-- If `task_success` fails, verify if additional devices (e.g., `d`, `e`, `f`) need adjustment based on untested rules.
-- Current observations and environment feedback always override this skill.
+- Avoid enabling devices not required by the specific attributes
+- Verify all required devices are enabled before calling ready()
+- Do not include devices for training or large meetings when not needed
+
+Current observations and environment feedback always override this skill.

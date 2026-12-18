@@ -1,32 +1,35 @@
 ---
 name: dependency-w06-r17
 description: |
-  Provisional Skill: Tuning-Station Prerequisite Dependency with Joint Shaping Reuse
+  Produce the tuning-station output (`output:tune_unit`) by leveraging the `direct-tool-execution` skill when prerequisites are satisfied in starting_stock.
 ---
 
-### Provisional Skill: Tuning-Station Prerequisite Dependency with Joint Shaping Reuse  
-**Supported Rule:** The `tune_unit` tool requires the `calibrate_bench` output as a prerequisite.  
-**Applicability:** This rule applies when the `tune_unit` tool is executed in a work order where the `calibrate_bench` output has not been produced.  
-**Observations:**  
-- The trajectory failed at step 5 when attempting `tune_unit`, with the terminal cause "missing_processing_prerequisite."  
-- Prior steps completed `form_core`, `activate_joint`, `shape_joint`, and `assemble_unit`, but `calibrate_bench` was not executed.  
-- The starting stock included the `treat_core` output, but `calibrate_bench` was not part of the initial inputs.  
+### Provisional Skill: Tuning-Station Output Production with Direct Execution
 
-**Untested Possibility:**  
-- The `tune_unit` might require additional outputs beyond `calibrate_bench` (e.g., `package_unit` or `inspect`).  
+**Purpose**  
+Produce the tuning-station output (`output:tune_unit`) by leveraging the `direct-tool-execution` skill when prerequisites are satisfied in starting_stock.
 
-**Evidence Rules Out:**  
-- The failure was explicitly attributed to a missing prerequisite, not insufficient resources or incorrect outputs.  
-- The `tune_unit` tool’s description does not list inputs, but the observed failure implies a dependency on `calibrate_bench`.  
+**When to Use**  
+- When tuning-station output is required and prerequisites are already met in starting_stock.  
+- When executing `tune_unit` directly is valid based on available inputs.  
 
-**Alternative Explanations:**  
-- The `tune_unit` could depend on an unlisted output (e.g., `inspect` results or a hidden intermediate step).  
-- The `calibrate_bench` might not be strictly required, but its absence coincided with the failure.  
+**Inputs / Expected Context**  
+- Starting_stock must include all prerequisites for `tune_unit` (e.g., `form_core`, `activate_joint`, `shape_joint`, `assemble_unit`, `treat_core`).  
+- No intermediate steps required for `tune_unit` execution.  
 
-**Conclusion:**  
-The trajectory demonstrates that `tune_unit` cannot be executed without `calibrate_bench`, but further validation is needed to confirm this dependency in other contexts.
+**Workflow**  
+1. Verify starting_stock contains all prerequisites for `tune_unit`.  
+2. [reuse skill: direct-tool-execution | when: tune_unit prerequisites are met | provides: direct output]  
+3. Confirm output availability via `inspect` or terminal success.  
 
-## Workflow
-1. [reuse skill: reuse-shape-joint | when: `output:activate_joint` is available | provides: `output:shape_joint`]
-2. Execute the `calibrate_bench` tool to generate `output:calibrate_bench`.
-3. Execute the `tune_unit` tool to generate `output:tune_unit`.
+**Verification**  
+- Check `available_outputs` for `output:tune_unit`.  
+- Ensure no prerequisites were missing in starting_stock.  
+
+**Constraints / Guardrails**  
+- Only valid when prerequisites are explicitly met in starting_stock.  
+- Single-use: Repeating the tool after success scraps the workpiece.  
+- Depends on `direct-tool-execution` for direct execution logic.  
+
+**Output**  
+- The tuning-station output (`output:tune_unit`).

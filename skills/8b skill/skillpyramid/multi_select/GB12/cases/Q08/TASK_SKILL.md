@@ -1,41 +1,35 @@
-# Gift Box Packing by Attributes
+# Gift Box Attribute Checker
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Pack exactly one unit of each required shelf item based on order attributes (birthday, member, first_order, gift_wrap, courier) and seal the box.
+Determine which shelf items to include in a gift box based on order attributes like courier delivery, first-time purchase, and gift wrapping requirements.
 
 ## Possible Strategies
-1. **Identify required items** using attribute-based rules from retrieved skills.
-2. **Pack one unit** of each required item using `pack(item)`.
-3. **Seal the box** with `seal()` after confirming no extra items are included.
+1. Apply attribute-based inclusion rules from the gift-box-packing-rules skill
+2. Verify each item's inclusion conditions against the current order profile
+3. Ensure exactly one unit of each required item is packed
+4. Seal the box only when all required items are present and no extras exist
 
 ## Retrieved Lessons
-- **Conditional Item Inclusion**: 
-  - `gift_wrap` = true → include **a (Tea)**, **b (Cookies)**, **e (Decorative ribbon)**.
-  - `first_order` = true → include **d (Tasting sample)**.
-  - `courier` = true → include **f (Extra cushioning pad)**.
-- **Exclusion Rules**: 
-  - **c (Birthday card)** is excluded unless `birthday` = true (not applicable here).
-  - **x (Brand sticker)**, **y (Coaster)** are never required.
+- Always include 'f' (Extra cushioning pad) for courier deliveries
+- Include 'x' (Brand sticker) and 'y' (Coaster) for first-time orders
+- Add 'a' (Tea) and 'b' (Cookies) for first-time orders
+- Include 'd' (Tasting sample) and 'e' (Decorative ribbon) for gift wrapping
+- Exclude 'c' (Birthday card) when birthday is false
 
 ## Execution Checklist
-1. **Check order attributes**: 
-   - `gift_wrap` = true → pack **a**, **b**, **e**.
-   - `first_order` = true → pack **d**.
-   - `courier` = true → pack **f**.
-2. **Pack items** in any order:
-   - `pack("a")`
-   - `pack("b")`
-   - `pack("d")`
-   - `pack("e")`
-   - `pack("f")`
-3. **Seal the box**:
-   - `seal()` (ensure no extra items are present).
+- Check if courier is true → pack 'f'
+- Check if first_order is true → pack 'x', 'y', 'a', 'b'
+- Check if gift_wrap is true → pack 'd', 'e'
+- Verify birthday is false → skip 'c'
+- Confirm no other items are added to the box
+- Call seal() only when the box contains exactly: a, b, d, e, f, x, y
 
 ## Cautions
-- **Avoid overpacking**: Only include items explicitly required by attributes.
-- **No omissions**: Verify all required items are included (e.g., **a**, **b**, **d**, **e**, **f**).
-- **Seal only once**: Reserve one call to finish and ensure the box contains exactly the required items.
+- Do not assume items are required based on name alone
+- Verify attribute interactions (e.g., first_order affects multiple items)
+- Ensure no extra items are added beyond the required list
+- Account for fixed policy constraints (e.g., 'f' is always required for courier)
 
 Current observations and environment feedback always override this skill.

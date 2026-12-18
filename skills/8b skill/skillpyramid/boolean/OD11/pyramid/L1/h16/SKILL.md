@@ -1,38 +1,33 @@
 ---
 name: od-od11-h16
 description: |
-  Evaluates promotions using explicit condition combinations with default fallback, delegating condition evaluation to a shared schema.
+  Applies "No promotion" default when sequential condition evaluation fails, leveraging shared logic for consistency
 ---
 
-# Promotion Evaluation with Condition Combinations
+# Promotion Decision for Unmet Conditions
 
 ## Purpose
-Selects a promotion by evaluating specific condition combinations in order, applying the first true condition's mapped promotion, and using a default if none are met.
+Applies the "No promotion" default when sequential condition evaluation fails, leveraging shared logic for consistency.
 
 ## When to Use
-- Promotions depend on combinations of customer facts (e.g., membership, order channel, subtotal)
-- Conditions require explicit truth evaluation of fact combinations
-- Default fallback is required for unqualified cases
+When evaluating promotions and all conditions (a-f) are false, triggering the default fallback.
 
 ## Inputs / Expected Context
-- Observations: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend)
-- Condition order: (a AND c) > (b AND d) > (e AND f)
-- Promotion mapping: (a AND c) → "Double points", (b AND d) → "CNY 20 off", (e AND f) → "Free shipping"
+- Conditions a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (Saturday)
+- Promotion options: "Double points", "CNY 20 off", "Free shipping", "No promotion"
 
 ## Workflow
-1. [reuse skill: condition-order-prioritization-schema | when: (a AND c) OR (b AND d) OR (e AND f) | provides: promotion selection]
-2. If all conditions are false, apply default promotion "No promotion"
+1. [reuse skill: condition-evaluation-logic | when: conditions a-f are checked | provides: sequential condition evaluation]
+2. Verify default promotion "No promotion" when all conditions are false
 
 ## Verification
-- Confirm first true condition's promotion matches observed label
-- Ensure default applies when all conditions are false
-- Validate condition order consistency
+Confirm default behavior when all conditions (a-f) are false and no promotion is triggered.
 
 ## Constraints / Guardrails
-- Conditions must use all six facts exactly once in combinations
-- Promotion mapping must be explicitly defined for each condition
-- Default must be distinct from all condition mappings
-- Condition order determines outcome, not individual fact truth
+- Relies on condition-evaluation-logic for condition checking
+- Only applies when all six facts (a-f) are explicitly false
+- Maintains strict evaluation order from the shared logic
+- Output is strictly "No promotion" for unmet conditions
 
 ## Output
-Selected promotion label from: ["Double points", "CNY 20 off", "Free shipping", "No promotion"]
+"No promotion" when none of the conditions (a-f) are satisfied

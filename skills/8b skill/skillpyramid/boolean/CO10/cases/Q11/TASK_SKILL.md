@@ -1,32 +1,30 @@
-# Path Team Assignment
+# File Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assigns team ownership to files based on their path structure using a prioritized condition evaluation.
+Assign the correct team to a file path based on directory structure rules and filename patterns from the repository's CODEOWNERS policy.
 
 ## Possible Strategies
-1. Check if the path matches condition **a** (payments directory immediately after `sdk/src/` or `sdk/tests/`)
-2. If not, check if the path starts with `sdk/tests/` (condition **b**)
-3. If neither, check for presence of `generated`, `v2`, or `models` directories at any depth (conditions **c/d/e**)
-4. Default to `@example/core` if none of the above conditions are met
+1. Parse the file path into directory components
+2. Check conditions in order: 
+   - a: Path starts with `sdk/src/payments/` or `sdk/tests/payments/`
+   - b: Path starts with `sdk/tests/`
+   - c, d, e: Any directory component is `generated`, `v2`, or `models`
+3. Default to `@example/core` if no conditions match
 
 ## Retrieved Lessons
-- **CO-co10-h08**: Paths with `payments` directory directly map to `@example/payments`
-- **CO-co10-h04**: `v2` directories override lower-priority conditions when higher-priority conditions fail
-- **co-co10-h06**: `v2` directory presence triggers `@example/sdk-tooling` assignment
+- sdk-team-assignment: Apply directory structure rules and filename patterns to determine team ownership. Conditions are evaluated in order (a → b → c → d → e), with the first true condition determining the team. The presence of `v2` in any directory component triggers the `@example/sdk-tooling` team.
 
 ## Execution Checklist
-1. Split the path into components: `sdk/src/orders/v2/custom/codecs/dispatch_codec.ts` → [`sdk`, `src`, `orders`, `v2`, `custom`, `codecs`, `dispatch_codec.ts`]
-2. Check condition **a**: Directory after `sdk/src/` is `orders` ≠ `payments` → **false**
-3. Check condition **b**: Path does not start with `sdk/tests/` → **false**
-4. Check conditions **c/d/e**: Path contains `v2` directory → **true**
-5. Apply team assignment for `v2` directories → `@example/sdk-tooling`
+- Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` → if yes, select `@example/payments`
+- If not, check if path starts with `sdk/tests/` → if yes, select `@example/quality`
+- If not, check if any directory component is `generated`, `v2`, or `models` → if yes, select `@example/sdk-tooling`
+- If none of the above, select `@example/core`
 
 ## Cautions
-- Assumes path components are correctly split
-- Depends on CODEOWNERS policy hierarchy
-- Does not handle nested `payments` directories or ambiguous path structures
-- `v2` directories override lower-priority conditions when higher-priority conditions fail
+- Conditions must be evaluated in the specified order
+- The presence of `v2` in any directory component (e.g., `sdk/src/orders/v2/...`) triggers the `@example/sdk-tooling` team
+- Filename extensions like `.ts` do not affect team assignment
 
 Current observations and environment feedback always override this skill.

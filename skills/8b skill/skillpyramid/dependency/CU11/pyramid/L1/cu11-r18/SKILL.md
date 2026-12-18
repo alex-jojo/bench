@@ -1,40 +1,38 @@
 ---
 name: dependency-cu11-cu11-r18
 description: |
-  Ensures runtime readiness before screen installation via install-runtime
+  Skill: Prerequisite Dependency for Screen Installation with Runtime-Glyph-Font Foundation
 ---
 
-### Provisional Skill: Screen Installation Dependency with Runtime Prerequisite
+## Purpose
+Installs runtime, glyph, and font components as foundational prerequisites for screen installation workflows.
 
-**Supported Rules:**  
-- **Prerequisite Check:** Installing `screen_ready` requires `runtime_ready` via `[reuse skill: install-runtime | when: runtime prerequisite | provides: runtime readiness]`.  
-- **Order Sensitivity:** `screen_ready` must only be attempted after `runtime_ready` is confirmed.  
-- **Void Risk:** Installing `screen_ready` without `runtime_ready` voids the image.  
+## When to Use
+- When requiring runtime, glyph, and font as prerequisites for screen installation
+- When starting with minimal starting_stock or needing to reset component state
 
-**Applicability:**  
-This rule applies when `screen_ready` is the target output and `runtime_ready` is unmet. The failure confirms `runtime_ready` is a mandatory prerequisite.  
+## Inputs / Expected Context
+- Available work units (minimum 3 units required)
+- No pre-installed components in starting_stock
+- Legal installation order constraints must be respected
 
-**Unresolved Cases:**  
-- The exact dependencies for `screen_ready` (e.g., `text_ready`, `layout_ready`) remain undetermined but are handled by other skills.  
+## Workflow
+1. [reuse skill: install-runtime-glyph-font-sequence | when: runtime, glyph, font required | provides: runtime, glyph, font foundation]
+2. Inspect available_outputs to confirm `layout_ready` and other prerequisites for `install_screen`
+3. Proceed with `install_screen` only if all prerequisites are met
 
-**Observations:**  
-- `screen_ready` failed due to missing `runtime_ready` after installing `font_ready` and `glyph_ready`.  
-- Starting stock included `runtime_ready`, but installation failed due to incomplete dependencies.  
+## Verification
+- Confirm runtime_ready, glyph_ready, font_ready in available_outputs from sequence installation
+- Validate screen installation prerequisites (e.g., layout_ready) are present
+- Ensure no image voiding through sequential installation
+- Validate work unit consumption (3 units used for sequence, 1 unit for screen installation)
 
-**Action Guidance:**  
-1. [reuse skill: install-runtime | when: runtime prerequisite | provides: runtime readiness]  
-2. Inspect `available_outputs` to confirm `runtime_ready`.  
-3. Proceed to install `screen_ready` only after fulfilling all remaining dependencies.  
+## Constraints / Guardrails
+- Must install runtime → glyph → font sequence first (handled by reused skill)
+- Missing any component voids the image
+- Each installation consumes 1 work unit
+- Cannot install components out of sequence
+- Requires 4 work units minimum (3 for sequence + 1 for screen)
 
-### Workflow
-1. [reuse skill: install-runtime | when: runtime prerequisite | provides: runtime readiness]  
-2. Inspect `available_outputs` to verify `runtime_ready` is present.  
-3. Install `screen_ready` only after all prerequisites (e.g., `text_ready`, `layout_ready`) are fulfilled.  
-
-### Constraints / Guardrails
-- **Single-Use:** Installing `screen_ready` without `runtime_ready` voids the image.  
-- **Prerequisite Enforcement:** `runtime_ready` must be installed via `install-runtime` before `screen_ready`.  
-- **No Overlap:** This skill strictly handles `runtime_ready` dependency for `screen_ready` and does not manage other components.  
-
-### Output
-`runtime_ready` is confirmed, enabling downstream `screen_ready` installation when all prerequisites are met.
+## Output
+Available_outputs containing runtime_ready, glyph_ready, font_ready, and screen_ready (if prerequisites met)

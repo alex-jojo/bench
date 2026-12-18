@@ -3,27 +3,26 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K2 (color R) when both cards are in the left half (BOTH_LEFT) based on standardized rearrangement rules.
+Apply K2's rearrangement rule based on BOTH_LEFT position case for red cards to predict the new queue state.
 
 ## Possible Strategies
-1. Identify the positions of both R cards in the current queue.
-2. Apply the BOTH_LEFT rearrangement rule for color R, moving both cards to the right half (positions 4–6).
-3. Predict the resulting queue configuration by swapping the R cards into the right half while maintaining their relative order.
+1. Confirm K2's color (Red) and position case (BOTH_LEFT)
+2. Identify source positions of both Red cards in the left half
+3. Apply the fixed rearrangement rule for this key-color-case combination
 
 ## Retrieved Lessons
-- **color-position-rearrangement**: Standardized rules for BOTH_LEFT (move both cards to the right half).
-- **state-prediction-q05-h06**: For K2 (R), BOTH_LEFT triggers movement of R cards to the right half.
-- **state-prediction-q05-h18**: Delegates to standardized rules for consistent behavior.
+- For K2 with BOTH_LEFT case: Move the right Red card to position 4, shifting cards to the right as needed.
 
 ## Execution Checklist
-1. **Identify R card positions**: Current queue has R98 (position 1) and R89 (position 2).
-2. **Apply BOTH_LEFT rule**: Move both R cards to positions 4 and 5 (right half).
-3. **Reconstruct queue**:
-   - Left half (positions 1–3): B55 (position 3), G41 (position 4), B65 (position 5).
-   - Right half (positions 4–6): R98 (position 4), R89 (position 5), G27 (position 6).
-4. **Verify action cost**: One action is consumed regardless of queue change.
+- Confirm both Red cards (R98 and R89) are in positions 1-3
+- Identify the right Red card (R89 at position 2)
+- Move R89 to position 4
+- Shift cards from position 3 (B55) to 2, position 4 (G41) to 3, and position 5 (B65) to 4
+- Final queue: [R98, B55, G41, R89, B65, G27]
 
 ## Cautions
-- Assumes consistent rearrangement rules for K2/R in BOTH_LEFT cases.
-- No explicit rule for R card order in the right half; relative order is preserved.
-- Requires confirmation of position mapping if the environment behaves differently.
+- Assumes fixed rearrangement rule for K2's BOTH_LEFT case
+- Requires exact rule table for deterministic outcome
+- Actions cost one press regardless of queue change
+
+Current observations and environment feedback always override this skill.

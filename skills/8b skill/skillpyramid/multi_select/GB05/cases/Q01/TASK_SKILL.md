@@ -1,36 +1,39 @@
-# Attribute-Driven Gift Box Packing
+# Gift Box Packing Based on Order Flags
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Pack exactly one unit of each required shelf item based on order attributes and seal the box with no extraneous items.
+Determine which shelf items to pack based on order attributes and seal the box with exactly one unit of each required item.
 
 ## Possible Strategies
-1. Evaluate order attributes: `birthday=false`, `member=false`, `first_order=false`, `gift_wrap=false`, `courier=false`
-2. Apply core inclusion rules from gift-box-packing-rules and multi-select-gb05-r10:
-   - Always pack `a` (Tea) and `b` (Cookies) unconditionally
-   - Exclude `c` (Birthday card), `e` (Decorative ribbon), `f` (Extra cushioning pad), `x` (Brand sticker), and `y` (Coaster) when their conditional attributes are false
-3. Confirm no additional items are included beyond required ones
-4. Reserve one call to execute `seal()`
+1. Evaluate order attributes (birthday, member, first_order, gift_wrap, courier)
+2. Identify required items based on attribute combinations:
+   - Birthday card (c) requires birthday=true
+   - Decorative ribbon (e) requires courier=true
+   - Cookies (b) requires first_order=true
+   - Tasting sample (d) requires member=true
+   - Tea (a) requires courier=true or first_order=true
+3. Pack exactly one unit of each required item
+4. Seal when the box contains exactly the required items and no extras
 
 ## Retrieved Lessons
-- From gift-box-packing-rules: `a` and `b` are always required (confirmed by R10 rewards)
-- From multi-select-gb05-r10: `y` is excluded when `gift_wrap=false` (confirmed by R10 failure)
-- From gift-box-packing-profile-06: `x`, `e`, `c`, `f`, and `y` are excluded when their attributes are false
-- From gift-box-packing-conditional: Only items from attribute-to-item-mapping should be included
+- Items are tied to at most two attributes (conditional-item-packing-based-on-order-attributes)
+- Only pack items explicitly linked to attributes (multi-select-gb05-r02)
+- Verify no extras or omissions in the final box (multi-select-gb05-r20)
 
 ## Execution Checklist
-- Verify order attributes: `birthday=false`, `member=false`, `first_order=false`, `gift_wrap=false`, `courier=false`
-- Confirm `a` (Tea) and `b` (Cookies) are the only required items based on attribute values
-- Pack `a` once: `pack("a")`
-- Pack `b` once: `pack("b")`
-- Ensure no other items are added to the box
-- Reserve one call to execute `seal()`
+- Check order attributes: birthday=false, member=false, first_order=false, gift_wrap=false, courier=false
+- Determine required items:
+  - Birthday card (c) ❌ (birthday=false)
+  - Decorative ribbon (e) ❌ (courier=false)
+  - Cookies (b) ❌ (first_order=false)
+  - Tasting sample (d) ❌ (member=false)
+  - Tea (a) ❌ (courier=false and first_order=false)
+- Pack no items (since no attributes are true)
+- Seal the box when empty (no required items)
 
 ## Cautions
-- Do not include `c`, `e`, `f`, `x`, or `y` when their conditional attributes are false
-- Verify the box contains exactly `a` and `b` before sealing
-- Avoid packing items not specified in the attribute-to-item-mapping rules
-- The final box must contain no more than two items when all attributes are false
-
+- No items are required when all order flags are false
+- Avoid packing items not explicitly tied to attributes
+- Sealing requires precise verification of empty box
 Current observations and environment feedback always override this skill.

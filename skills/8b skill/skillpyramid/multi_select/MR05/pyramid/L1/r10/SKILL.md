@@ -1,43 +1,34 @@
 ---
-name: multi-select-mr05-r10
+name: device-requirements-small-in-person
 description: |
-  Skill: Device State Adjustment Based on Booking Attributes with Breakout Group Reuse
+  Skill: Device Requirements for Small In-Person Meetings Without Training or Presentation
 ---
 
-### Skill: Device State Adjustment Based on Booking Attributes with Breakout Group Reuse  
-**Supported Rules**:  
-- **Remote Attendees (remote_attendees = true)**: Device `x` should be **off**.  
-- **Large Meeting (large_meeting = true)**: Devices `a`, `c`, `e`, and `f` should be **on**.  
-- **Breakout Groups (breakout_groups = true)**: [reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: a/b on, d/x off]  
+### Skill: Device Requirements for Small In-Person Meetings Without Training or Presentation
 
-**Observations**:  
-- **Confirmed**: Turning off `x` (initially on) was rewarded, confirming `x` should be off for `remote_attendees = true`.  
-- **Final State**: The on-list matches the target state, including `a`, `b`, `c`, `d`, `e`, and `f` (with `b` and `d` managed by the shared breakout groups skill).  
-- **Task Failure**: Indicates at least one device discrepancy, but the final state aligns with historical records.  
+**Purpose**  
+Provides device setup for small in-person meetings without training or presentation, relying on foundational base devices.
 
-**Untested Possibilities**:  
-- Whether `c`, `e`, and `f` should be on/off based on `large_meeting` or other attributes.  
-- Whether `x` being off is sufficient for `remote_attendees = true` or if additional devices (e.g., `f`) are required.  
+**When to Use**  
+For small in-person meetings with no training, no presentation, and no remote attendees. Breakout groups are not applicable in this scenario.
 
-**Citations**:  
-- Step 5 reward confirms `x` should be off for `remote_attendees = true`.  
-- Task failure indicates at least one device discrepancy, but the final on-list matches the target state (per historical records).  
+**Inputs / Expected Context**  
+- A meeting booking with `small_meeting` and `no_training` attributes  
+- No remote attendees (`remote_attendees` is false)  
+- No presentation planned (`presentation` is false)  
 
 **Workflow**  
-1. [reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: a/b on, d/x off]  
-2. If `large_meeting = true`, activate devices `a`, `c`, `e`, and `f` (if initially off).  
-3. If `remote_attendees = true`, ensure device `x` is off (confirm with reward).  
-4. Call `ready()` only when all required devices match the target state.  
+1. [reuse skill: base-devices-setup | when: small in-person meeting | provides: base devices]  
+2. Confirm the on-list contains only **Main lighting (a)** and **Door occupancy sign (b)**. No additional devices are required for this configuration.  
 
 **Verification**  
-- Final `on` list must include **a**, **b**, **c**, **e**, **f** (if `large_meeting = true`) and exclude **d** and **x** (if `remote_attendees = true` or `breakout_groups = true`).  
-- Reward points are earned for toggling **a** (on), **b** (on), **d** (off), **x** (off), and **c**, **e**, **f** (on for large_meeting).  
+- Ensure the on-list shows exactly **a** and **b**.  
+- No rewards for enabling **c** (projector) or **e** (lectern amplification) indicate they are unnecessary.  
 
 **Constraints / Guardrails**  
-- **No dependency** on other attributes (`training`, `presentation`, etc.) beyond `breakout_groups`, `large_meeting`, and `remote_attendees`.  
-- **No override** for device states already correct in the initial setup.  
-- Must be used in conjunction with higher-level skills that handle attribute-specific rules (e.g., `training` or `presentation`).  
+- **Main lighting (a)** and **Door occupancy sign (b)** are always required.  
+- **Projector (c)** and **Lectern amplification (e)** are explicitly excluded based on zero rewards for their activation.  
+- This setup does not support breakout groups or additional devices like **f** (shared whiteboard link) or **y** (decorative lights).  
 
 **Output**  
-- Target device states: **a**, **b**, **c**, **e**, **f** are **on** (if applicable), **d** and **x** are **off**.  
-- Ready to proceed with additional configuration for other attributes.
+The room is equipped with **Main lighting (a)** and **Door occupancy sign (b)**, with no additional devices enabled for small in-person meetings without training or presentation.

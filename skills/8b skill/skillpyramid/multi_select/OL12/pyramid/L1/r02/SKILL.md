@@ -1,41 +1,40 @@
 ---
 name: multi-select-ol12-r02
 description: |
-  Section Inclusion Based on Employee Attributes with Shared Foundations
+  Determines required onboarding sections based on employee attributes while delegating mandatory sections to specialized skills
 ---
 
-# Section Inclusion Based on Employee Attributes with Shared Foundations
+# Onboarding Section Selection Based on Employee Attributes
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, delegating foundational sections to a shared skill.
+Evaluates employee attributes to determine required onboarding sections, delegating mandatory sections to specialized skills.
 
 ## When to Use
-When generating an onboarding letter for an employee with specific attributes that determine section inclusion.
+- When evaluating sections for employees with known attributes
+- When policy dependencies require conditional section inclusion
 
 ## Inputs / Expected Context
-- Employee's position and start date (from shared skill)
-- Employee's contact name and email address (from shared skill)
-- Employee's attributes: `cohort_training`, `cross_city_move`, `support_requested`, `normally_remote`
+- Employee attributes: `cross_city_move`, `support_requested`, `normally_remote`, `cohort_training`, `company_equipment`
+- No explicit exclusion criteria for sections 'b' or 'a' (untested policy dependencies)
 
 ## Workflow
-1. [reuse skill: always-required-sections | when: base structure required | provides: Position & Start Date, Contact Information]
-2. If `cohort_training` is true, include Section C (Training Session & Date)
-3. If `cross_city_move` and `support_requested` are both true, include Section E (Relocation Contact & Deadline)
-4. If `normally_remote` is true, include Section F (Access Slot)
+[reuse skill: always-appointment | when: onboarding workflow starts | provides: mandatory appointment inclusion]
+1. Validate inclusion through system checks  
+2. Evaluate conditional requirements:  
+   - If `cross_city_move = true` and `support_requested = true`, add **e (Relocation support)**  
+   - If `normally_remote = true`, add **f (Remote access)**  
+   - If `cohort_training = true`, add **c (Training schedule)**  
+3. Proceed to evaluate other conditionally required sections
 
 ## Verification
-Confirm:
-- Sections A and B are always present via shared skill
-- Conditional sections (C, E, F) appear only when their respective attributes are true
-- Section X is omitted entirely
+- Confirm section 'a' is added via the reused skill  
+- Ensure conditional sections match attribute values  
+- Validate no policy exceptions override mandatory requirements
 
 ## Constraints / Guardrails
-- Must strictly follow attribute-based conditions for conditional sections
-- Cannot include Section X under any circumstances
-- Shared sections (A/B) must be sourced from the always-required-sections skill
+- Cannot override mandatory section 'a' from reused skill  
+- Conditional dependencies may require additional context  
+- Must validate all policy links before final submission
 
 ## Output
-An onboarding letter containing:
-- Mandatory Position & Start Date (Section A)
-- Mandatory Contact Info (Section B)
-- Conditional sections C, E, or F based on employee attributes
+- Sections 'a' (Appointment) via reused skill, and conditionally required sections based on attributes

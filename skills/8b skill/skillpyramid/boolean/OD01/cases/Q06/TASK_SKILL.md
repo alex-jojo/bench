@@ -1,30 +1,35 @@
-# Promotion Selection Skill
+# Evaluate Promotion Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion label based on the first true condition among the ordered conditions or the default.
+Applies promotion rules based on order facts d (subtotal ≥200), e (store-brand), and f (weekend) in a specific evaluation sequence.
 
 ## Possible Strategies
-1. Check if the customer is a member (b) or the subtotal meets the CNY 200 threshold (d) first.
-2. If those conditions are false, evaluate store-brand item (e), subtotal ≥ CNY 200 (d), or weekend order (f) in sequence.
-3. If all conditions are false, default to "No promotion".
+1. Check if the merchandise subtotal before discounts and shipping is ≥ CNY 200 (fact d). If true, apply "CNY 20 off".
+2. If fact d is false, check if the order includes a store-brand item (fact e). If true, apply "Double points".
+3. If fact e is false, check if the order was placed on Saturday or Sunday (fact f). If true, apply "Free shipping".
+4. If all facts are false, apply default "No promotion".
 
 ## Retrieved Lessons
-- Use the "CNY 20 off" promotion when membership (b) or subtotal (d) is true and evaluated first.
-- If membership is false, check subtotal (d) next.
-- If both are false, evaluate store-brand item (e), subtotal (d), or weekend order (f) in sequence.
-- Default to "No promotion" if all conditions are false.
+- Prioritize condition evaluation order: d → e → f as defined in shared logic.
+- "CNY 20 off" applies to fact d (subtotal ≥200).
+- "Double points" applies to fact e (store-brand) if d is false.
+- "Free shipping" applies to fact f (weekend) if both d and e are false.
+- Default "No promotion" if all conditions are false.
 
 ## Execution Checklist
-- Check if `b` (membership) is true. If yes, apply "CNY 20 off".
-- If `b` is false, check if `d` (subtotal ≥ CNY 200) is true. If yes, apply "CNY 20 off".
-- If both `b` and `d` are false, check if `e` (store-brand item) is true. If yes, apply "CNY 20 off".
-- If `e` is false, check if `f` (weekend order) is true. If yes, apply "CNY 20 off".
-- If all conditions are false, default to "No promotion".
+- Check if merchandise subtotal before discounts and shipping is ≥ CNY 200:
+  - If true, select "CNY 20 off".
+- If subtotal condition is false, check if order includes store-brand item:
+  - If true, select "Double points".
+- If store-brand condition is false, check if order was placed on Saturday or Sunday:
+  - If true, select "Free shipping".
+- If all conditions are false, select "No promotion".
 
 ## Cautions
-- Conditions must be evaluated in the specified order (b → d → e → f).
-- "CNY 20 off" applies if any condition (b, d, e, f) is true and evaluated first.
-- "No promotion" is selected only if all conditions are false.
-- Ensure the order channel (c) and other facts are correctly interpreted.
+- Ensure conditions are evaluated in the exact order: d → e → f.
+- Do not override the evaluation sequence defined in shared logic.
+- Verify the subtotal is calculated before discounts and shipping.
+- Confirm the order day is correctly identified as weekend (Saturday/Sunday).
+Current observations and environment feedback always override this skill.

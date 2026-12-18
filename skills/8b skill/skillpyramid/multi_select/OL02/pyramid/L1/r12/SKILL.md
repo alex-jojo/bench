@@ -1,33 +1,36 @@
 ---
 name: multi-select-ol02-r12
 description: |
-  Delegates section inclusion logic to shared rules skill
+  Determines required sections based on employee attributes, delegating appointment and remote access requirements to a shared atomic skill.
 ---
 
-# Multi-Select OL02 R12
+# multi-select-ol02-r12
 
 ## Purpose
-Redirects section inclusion decisions to the canonical section-inclusion-rules skill.
+Determines required sections based on employee attributes, delegating appointment and remote access requirements to a shared atomic skill.
 
 ## When to Use
-Triggered when determining onboarding letter sections based on employee attributes.
+- When `cross_city_move = true` and `support_requested = true`
+- When `normally_remote = true` and `support_requested = true`
 
 ## Inputs / Expected Context
-- Employee attributes: cross_city_move, support_requested, normally_remote, cohort_training, company_equipment
+- `cross_city_move` (boolean)
+- `normally_remote` (boolean)
+- `support_requested` (boolean)
 
 ## Workflow
-[reuse skill: section-inclusion-rules | when: determining section inclusion | provides: atomic section inclusion rules]
+1. [reuse skill: appointment-remote-access | when: cross_city_move = true or normally_remote = true | provides: a/f]
+2. If `support_requested = true`, add "x" (Referral award) and "y" (Anniversary benefit)
 
 ## Verification
-- Confirm reference to shared skill is present
-- Validate no duplicate section logic exists
+Confirm "a" is present when cross_city_move is true
+Confirm "f" is present when normally_remote is true
+Ensure "x" and "y" are added when support_requested is true
 
 ## Constraints / Guardrails
-- Must reference exactly one shared skill
-- Cannot reimplement section inclusion conditions
-- Preserves all original attribute dependencies
+- Relies on appointment-remote-access for mandatory sections
+- Assumes support_requested triggers x and y
+- Does not handle conditional requirements for other sections
 
 ## Output
-- Delegation to canonical section inclusion rules
-- No standalone section logic
-- Maintains original attribute dependency relationships
+Set containing "a"/"f" (based on attributes) and "x"/"y" (when support_requested = true)

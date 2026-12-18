@@ -1,35 +1,29 @@
 ---
 name: dependency-w09-r19
 description: |
-  Provisional Skill: Core Formation and Joint Activation Sequence with Core Treatment
+  Provisional Skill: Core and Joint Preparation for Product-Vela
 ---
 
-### Provisional Skill: Core Formation and Joint Activation Sequence with Core Treatment  
-**Purpose**  
-Execute core treatment, formation, joint activation, and assembly steps to fulfill product-vela requirements.  
+### Provisional Skill: Core and Joint Preparation for Product-Vela
 
-**When to Use**  
-- When `output:treat_core` is required as a prerequisite for `form_core`.  
-- When `form_core`, `activate_joint`, and `assemble_unit` are needed for product-vela acceptance.  
+**Supported Rules:**  
+[reuse skill: direct-tool-execution | when: form_core prerequisites are met | provides: form_core output]  
+[reuse skill: direct-tool-execution | when: activate_joint prerequisites are met | provides: activate_joint output]  
+[reuse skill: direct-tool-execution | when: assemble_unit prerequisites are met | provides: assemble_unit output]  
+[reuse skill: direct-tool-execution | when: shape_joint prerequisites are met | provides: shape_joint output]  
+[reuse skill: direct-tool-execution | when: tune_unit prerequisites are met | provides: tune_unit output]  
 
-**Inputs / Expected Context**  
-- No `output:treat_core` in starting stock (this skill produces it).  
-- Available tools: `treat_core`, `form_core`, `activate_joint`, `assemble_unit`, `shape_joint`.  
+**Applicability:**  
+These steps are necessary if the `product-vela` acceptance rule requires all outputs from `form_core`, `activate_joint`, `assemble_unit`, `shape_joint`, and `tune_unit`. The starting stock already provides `treat_core`, but this is not explicitly tied to the `product-vela` rule here.  
 
-**Workflow**  
-1. [reuse skill: treat-core-operation | when: treat_core needed | provides: treat_core]  
-2. Run `form_core` to produce `output:form_core`.  
-3. Run `activate_joint` to produce `output:activate_joint`.  
-4. Run `assemble_unit` requiring `form_core` and `activate_joint`.  
-5. Run `shape_joint` requiring `activate_joint`.  
+**Observed Constraints:**  
+- The trajectory failed at submission (`publication_rejected`) after completing steps 1–4 (excluding `tune_unit`).  
+- The `available_outputs` after step 4 included `form_core`, `activate_joint`, `assemble_unit`, `shape_joint`, and `treat_core`, but **not** `tune_unit`.  
+- This suggests the `product-vela` rule may require `tune_unit` as a mandatory output, which was untested in this case.  
 
-**Verification**  
-- Confirm `output:treat_core`, `form_core`, `activate_joint`, `assemble_unit`, and `shape_joint` are in `available_outputs`.  
-- Ensure all operations are recorded in `episode_completed_operations`.  
+**Unresolved Cases:**  
+- **Alternative Explanation:** The `product-vela` rule might accept fewer steps if `treat_core` (already present) and `form_core` (produced) are sufficient. However, the rejection implies this is insufficient.  
+- **Untested Possibility:** Could `tune_unit` be optional in some configurations, or is it strictly required? The evidence here rules out the possibility that steps 1–4 alone suffice.  
 
-**Constraints / Guardrails**  
-- Single-use: Repeating any operation after success scraps the workpiece.  
-- `treat_core` must be explicitly produced; assume no starting stock for this skill.  
-
-**Output**  
-- `output:treat_core`, `form_core`, `activate_joint`, `assemble_unit`, and `shape_joint` for product-vela acceptance.
+**Recommendation:**  
+Ensure all outputs in the `product-vela` acceptance rule are completed before submission. If `tune_unit` is required, include it as a mandatory step.

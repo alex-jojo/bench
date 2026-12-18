@@ -1,42 +1,44 @@
 ---
 name: mx-mx09-h03
 description: |
-  Determines email priority based on executive sender or urgent request when other conditions are unmet
+  Assign priority based on urgency conditions, reusing executive/service failure checks
 ---
 
-# MX-mx09-h03 Email Priority Rule
+# Priority Assignment with Executive/Service Failure Check
 
 ## Purpose
-Assigns **P2** priority to emails from executives (e) or with explicit urgent requests (f) when no service failure (a), customer impact (b), deadline (d), or workaround (c) is present.
+Assign email priority using a reusable executive/service failure check before evaluating other urgency factors.
 
 ## When to Use
-- When evaluating emails from executives (e) or with urgent requests (f)
-- When other priority conditions (a, b, c, d) are not met
-- As a fallback rule when no higher-priority conditions apply
+- Emails requiring priority assignment
+- When executive sender (e) or service failure (a) may apply
 
 ## Inputs / Expected Context
-- Email content with facts a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request)
-- Organizational priority policy (P0 > P1 > P2 > P3)
+- Email content with sender role (e)
+- Email content indicating service failure (a)
+- Explicit urgent request (f)
+- Deadline (d)
 
 ## Workflow
-1. [reuse skill: priority-assignment-conditions | when: a, b, or c are present | provides: P0 priority]
-2. [reuse skill: priority-assignment-conditions | when: d or e are present but a/b/c are absent | provides: P1 priority]
-3. [reuse skill: priority-assignment-conditions | when: f is present but a/b/c/d/e are absent | provides: P2 priority]
-4. [reuse skill: priority-assignment-conditions | when: none of a-f apply | provides: P3 default]
+1. [reuse skill: check-executive-or-service-failure | when: e or a | provides: P0 trigger]
+2. If executive/service failure detected, assign **P0**
+3. Else, check for explicit urgent request (f). If true, assign **P2**
+4. Else, check for deadline (d). If true, assign **P1**
+5. Else, default to **P3**
 
 ## Verification
-- Confirm absence of a/b/c in emails with e/f for P2
-- Validate that d/e apply but a/b/c are absent for P1
-- Ensure f is true but other conditions are false for P2
-- Cross-check with historical feedback records
+- Confirm executive/service failure detection via shared skill
+- Validate P0 assignment for e/a cases
+- Ensure P2 for explicit urgent requests (f) when e/a not present
+- Default to P3 for non-urgent, non-deadlined emails
 
 ## Constraints / Guardrails
-- **Absolute Priority**: a/b/c always override d/e/f
-- **Non-Negotiable**: Even executives (e) or deadlines (d) cannot elevate priority beyond P0 if a/b/c apply
-- **Ordered Evaluation**: Conditions are strictly evaluated in sequence (1 > 2 > 3)
+- Executive/service failure (e/a) takes precedence over other factors
+- Explicit urgent request (f) overrides deadline (d) when both present
+- Maintains original priority hierarchy while adding reusable checks
 
 ## Output
-- **P2** when e/f present and a/b/c/d absent
-- **P1** when d/e present but a/b/c absent
-- **P0** when a/b/c present
-- **P3** as default when none of a-f apply
+- **P0** for executive (e) or service failure (a)
+- **P2** for explicit urgent request (f) without e/a
+- **P1** for deadlines (d) without e/a/f
+- **P3** for standard priority cases

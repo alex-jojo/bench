@@ -1,28 +1,25 @@
 ---
-name: activate-joint
+name: dependency-w06-r03
 description: |
-  Produce the activated joint output using the joint-activation station after shaping the joint.
+  Produce activated joint output by reusing the direct-tool-execution atomic capability for direct output production.
 ---
 
-### Purpose
-Generate the activated joint output by executing the `activate_joint` tool, which requires a pre-shaped joint from the `reuse-shape-joint` skill.
+### Provisional Skill: Activated Joint Production  
+**Supported Rules:**  
+1. [reuse skill: direct-tool-execution | when: prerequisites met | provides: direct output production] to generate `output:activate_joint`.  
+2. Perform initial inspection (`inspect`) to confirm workpiece state before processing.  
+3. Use `finish_work_order` for submission once `output:activate_joint` is available.  
 
-### When to Use
-When the target output is `output:activate_joint` and a shaped joint (`output:shape_joint`) is available in starting_stock.
+**Applicability:**  
+- Valid for work orders requiring `output:activate_joint` as the sole deliverable.  
+- Assumes no conflicting dependencies (e.g., calibration or core-forming steps) are mandated by the target rule.  
 
-### Inputs / Expected Context
-- `output:shape_joint` must be present in starting_stock from prior processing.
+**Unresolved Cases:**  
+- Does not test indirect production via other tools (e.g., `shape_joint`).  
+- Uses 2 calls (optimal path) by leveraging shared atomic capability.  
 
-### Workflow
-1. [reuse skill: reuse-shape-joint | when: `output:shape_joint` is needed | provides: `output:shape_joint`]
-2. Execute the `activate_joint` tool to generate `output:activate_joint`.
+**Evidence Rules Out:**  
+- Repeating `activate_joint` or using calibration tools is unnecessary for this task.  
 
-### Verification
-Check that `output:activate_joint` is available in `available_outputs` after step 2.
-
-### Constraints / Guardrails
-- This operation is single-use; repeating it after success will scrap the workpiece.
-- Requires `output:shape_joint` to be present in starting_stock.
-
-### Output
-- `output:activate_joint` produced by the joint-activation station.
+**Preserved Alternatives:**  
+- If the target required additional outputs (e.g., packaging or tuning), further steps would be needed. This skill assumes the target is strictly `output:activate_joint`.

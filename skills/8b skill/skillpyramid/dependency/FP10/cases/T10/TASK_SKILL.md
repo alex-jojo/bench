@@ -3,36 +3,37 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `door_positions` output by establishing a metrically aligned wall network and resolving scheduled openings in model coordinates.
+Resolve `door_positions` by assembling drawing fragments, calibrating, extracting wall axes, forming a wall network, and explicitly invoking the `resolve_door_positions` tool with required inputs.
 
 ## Possible Strategies
-1. Construct wall footprints and extrude walls to form structural base
-2. Split axes at intersections and weld endpoints to create wall network
-3. Calibrate fragments for metric alignment
-4. Resolve door positions using network and axes data
-5. Publish final output when all prerequisites are met
+1. Assemble source sheets into a coherent plan
+2. Calibrate the plan for metric alignment
+3. Extract and split wall axes
+4. Weld wall endpoints into network
+5. Resolve door positions using the integrated wall network
 
 ## Retrieved Lessons
-- **dependency-fp10-r07**: `resolve_door_positions` must be executed before `publish` to produce required output
-- **dependency-fp10-r01**: Requires prior completion of `split_intersections` and `weld_endpoints` for valid wall network
-- **floor-plan-construction-workflow**: Modular sequencing of wall network formation and door resolution
+- **dependency-fp10-r07**: Requires explicit tool invocation for door resolution after wall processing
+- **extrude-and-cut**: Establishes dependency chain for wall solids and openings
+- **dependency-fp10-r01**: Integrates wall network data for geometric consistency
 
 ## Execution Checklist
-- [ ] Confirm `source_sheets` available in starting_stock
-- [ ] Execute `build_wall_footprints` to generate `wall_footprints`
-- [ ] Run `extrude_walls` to produce `wall_solids`
-- [ ] Apply `split_intersections` for axis splitting → `split_axes`
-- [ ] Use `weld_endpoints` to form wall network → `wall_network`
-- [ ] Verify `wall_network` and `split_axes` in inventory
-- [ ] Execute `resolve_door_positions` to generate `door_positions`
-- [ ] Confirm `door_positions` in inventory before publishing
-- [ ] Use `publish` to deliver final output
+1. **Stitch Sheets**: Use `stitch_sheets` to assemble `source_sheets` into `assembled_plan`  
+2. **Calibrate Mosaic**: Apply `calibrate_mosaic` to `assembled_plan` for metric alignment  
+3. **Extract Wall Axes**: Execute `extract_wall_axes` to define wall structural lines  
+4. **Split Axes**: Run `split_intersections` to divide axes at junctions  
+5. **Weld Endpoints**: Join coincident endpoints with `weld_endpoints` to form wall network  
+6. **Resolve Door Positions**: Explicitly invoke `resolve_door_positions` with:  
+   - `assembled_plan` (from stitching)  
+   - `metric_mosaic` (from calibration)  
+   - `wall_axes` (from extraction)  
+7. **Verify Output**: Confirm `door_positions` appears in `available_outputs`  
+8. **Publish**: Use `publish` once all artifacts are validated  
 
 ## Cautions
-- Assumes `source_sheets` are properly calibrated (may require `stitch_sheets`/`calibrate_mosaic` if misaligned)
-- Requires sequential processing of dependencies; parallel operations may void candidate
-- Limited work_units (12 available) may restrict simultaneous operations
-- If `door_positions` already exists in inventory, skip preprocessing steps
-- Publication fails if `door_positions` is absent from inventory
+- **Mandatory Order**: Wall processing steps must precede door resolution  
+- **Dependency Chain**: `resolve_door_positions` requires `assembled_plan`, `metric_mosaic`, and `wall_axes`  
+- **No Redundancy**: Excludes non-essential steps like `build_wall_footprints` unless explicitly needed  
+- **Tool Enforcement**: `resolve_door_positions` must be called explicitly; no implicit derivation allowed  
 
 Current observations and environment feedback always override this skill.

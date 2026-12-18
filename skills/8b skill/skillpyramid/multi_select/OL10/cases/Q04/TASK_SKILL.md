@@ -1,43 +1,32 @@
-# Onboarding Letter Creation Skill
+# Onboarding Section Selection for OL10
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter by including required sections based on employee attributes and submitting the completed document.
+Select required onboarding sections based on employee attributes and policy rules.
 
 ## Possible Strategies
-1. Always include sections a (Position/Start Date) and b (Contact Info)
-2. Include section c (Training) if `cohort_training` is true
-3. Include section f (Benefit) if `company_equipment` is true
-4. Verify all fields match reference data exactly
-5. Submit only when all required sections are correctly included
+1. Always include "Appointment (a)" for onboarding processes.
+2. Include "Training schedule (c)" if cohort training is required.
+3. Include "Equipment handover (d)" when the company provides equipment.
+4. Exclude sections not directly tied to explicit facts or policies.
 
 ## Retrieved Lessons
-- From multi-select-ol10-r16: Sections a and b are always required. Section c (training) may be required when `cohort_training` is true. Section f (benefit) may be required when `company_equipment` is true.
-- From multi-select-ol10-r10: Section f (access slot/benefit name) is required when `company_equipment` is true.
-- From multi-select-ol10-r19: Missing required sections (like equipment/benefit) leads to task failure. Duplicates of section a are invalid.
+- **Appointment (a)**: Always required for onboarding (confirmed by policy and trajectory rewards).
+- **Training schedule (c)**: Required when `cohort_training = true` (explicitly stated in the profile).
+- **Equipment handover (d)**: Required when `company_equipment = true` (directly tied to the profile).
+- **Relocation support (e)**: Excluded due to `cross_city_move = false` and `support_requested = false`.
+- **Remote access (f)**: Excluded as `normally_remote = false`.
 
 ## Execution Checklist
-1. Check flags: `cohort_training` = true, `company_equipment` = true, `cross_city_move` = false, `support_requested` = false, `normally_remote` = false
-2. Write section a (Position/Start Date) using reference data:
-   - Position: "Project Analyst"
-   - Start Date: "2027-02-01"
-3. Write section b (Contact Info) using reference data:
-   - Contact Name: "Alex Reed"
-   - Contact Email: "alex.reed@example.org"
-4. Write section c (Training) using reference data:
-   - Training Session: "TR-7317"
-   - Training Date: "2027-02-04"
-5. Write section f (Benefit) using reference data:
-   - Access Slot: "2027-02-01 14:00 UTC"
-   - Benefit Name: "book voucher"
-6. Call submit() after all required sections are written
+1. **Add "a" (Appointment)** - Always required.
+2. **Add "c" (Training schedule)** - Required due to `cohort_training = true`.
+3. **Add "d" (Equipment handover)** - Required due to `company_equipment = true`.
+4. **Submit** - Confirm all required sections are included.
 
 ## Cautions
-- Ensure no duplicate sections are written
-- Verify all fields match reference data exactly
-- Reserve submit() for final validation only
-- Do not include sections based on untested conditions
-- Avoid writing sections not required by the current attribute combination
+- Avoid adding sections not explicitly tied to facts (e.g., "x" and "y").
+- Prioritize policy over intuitive assumptions.
+- Verify all five facts even if some appear irrelevant.
 
 Current observations and environment feedback always override this skill.

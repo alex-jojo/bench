@@ -1,43 +1,30 @@
-# Onboarding Letter Preparation Skill
+# Conditional Section Selection Based on Employee Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes and work order data, ensuring correct field values and proper section inclusion.
+Select required onboarding sections by evaluating employee attributes and company policies through conditional logic.
 
 ## Possible Strategies
-1. Identify required sections using attribute-based rules
-2. Extract field values from work order reference data
-3. Write each required section with correct field values
-4. Submit the completed letter when all required sections are included
+1. Always include section `a` (Appointment) as a mandatory baseline
+2. Add section `e` (Relocation support) due to `support_requested` being true
+3. Add section `f` (Remote access) because `normally_remote` is false
+4. Exclude sections `x` (Referral award) and `y` (Anniversary benefit) with no policy justification
 
 ## Retrieved Lessons
-- **Section "a" (Position & Start Date):** Always required (mandatory)
-- **Section "b" (Contact Info):** Always required (mandatory)
-- **Section "e" (Relocation Contact & Deadline):** Required when both `cross_city_move` and `support_requested` are true
-- **Section "f" (Access Slot):** Required when `cross_city_move` is true (per multi-select-ol05-r09)
-- **Section "c" (Training):** Required only if `cohort_training` is true
-- **Section "d" (Handover):** Required if `company_equipment` is true
-- **Section "x" (Referral Code):** Not required when both `cross_city_move` and `support_requested` are true
+- Prioritize relocation-related sections when cross-city move and support requested
+- Follow explicit policy dependencies rather than attribute names
+- Exclude sections without clear policy alignment
 
 ## Execution Checklist
-1. **Verify flags:** Confirm `cross_city_move` = true and `support_requested` = true
-2. **Mandatory sections:** 
-   - Write section "a" with position "Project Analyst" and start date "2027-03-08"
-   - Write section "b" with contact name "Alex Reed" and email "alex.reed@example.org"
-3. **Conditional sections:** 
-   - Write section "e" with relocation contact "Jo Vale" and deadline "2027-03-15"
-   - Write section "f" with access slot "2027-03-08 11:00 UTC"
-4. **Exclude unneeded sections:** 
-   - Skip section "c" (cohort_training = false)
-   - Skip section "d" (company_equipment = false)
-   - Skip section "x" (referral_code not required for this profile)
-5. **Final submission:** Call submit() after all required sections are written with correct fields
+- Check if `support_requested` is true → Add `e`
+- Verify `normally_remote` is false → Add `f`
+- Always include `a` (Appointment)
+- Exclude `x` and `y` without explicit justification
 
 ## Cautions
-- Ensure no duplicate sections are added
-- Verify all field values match the work order reference data exactly
-- Avoid including sections not required by the current attribute combination
-- If any section fails validation, do not add a duplicate copy
+- Do not assume section requirements based on attribute names
+- Strictly follow policy-defined dependencies
+- Ensure no conflicting rules are applied
 
 Current observations and environment feedback always override this skill.

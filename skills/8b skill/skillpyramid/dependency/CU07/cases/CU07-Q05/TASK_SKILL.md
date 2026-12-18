@@ -1,34 +1,32 @@
-# Preview and Print Installation Skill
+# Install Preview and Print Workstation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install Preview and Print components to meet the workstation delivery requirement, leveraging existing font/glyph/runtime components from starting_stock.
+Install Preview and Print components to satisfy the workstation's target output of `preview_ready` and `print_ready`, leveraging sequential prerequisite validation and shared installation workflows.
 
 ## Possible Strategies
-1. Use the shared runtime-glyph sequence as a foundation (already present in starting_stock).
-2. Install missing components in dependency order: text → layout → raster → print.
-3. Attempt Preview installation after ensuring all prerequisites are met.
-4. Submit when both preview_ready and print_ready are available.
+1. Validate sequential prerequisites using existing stock components
+2. Install required components in prerequisite order
+3. Submit installation when both target outputs are achieved
 
 ## Retrieved Lessons
-- **Runtime-Glyph Sequence**: Must be completed first (already in starting_stock).
-- **Print Dependency Chain**: Requires text, layout, raster before print (from dependency-cu07-cu07-r13).
-- **Preview Prerequisites**: Unknown dependencies exist (from dependency-cu07-cu07-r06), but installation must be attempted.
+- Use sequential-prerequisite-installation for prerequisite validation (dependency-cu07-cu07-r11, dependency-cu07-cu07-r14)
+- Ensure runtime_ready is confirmed before proceeding (dependency-cu07-cu07-r19)
+- Verify all prerequisites are met before installing final components (dependency-cu07-cu07-r12)
 
 ## Execution Checklist
-1. **Verify Starting Stock**: Confirm font_ready, glyph_ready, runtime_ready are present.
-2. **Install Text**: Use `install_text` after verifying font_ready is available.
-3. **Install Layout**: Use `install_layout` after text_ready is available.
-4. **Install Raster**: Use `install_raster` after layout_ready is available.
-5. **Install Print**: Use `install_print` after raster_ready is available.
-6. **Install Preview**: Use `install_preview` with caution due to unresolved prerequisites.
-7. **Submit Installation**: Use `submit_installation` when both preview_ready and print_ready are in available_outputs.
+1. **Inspect** available_outputs to confirm font_ready, glyph_ready, runtime_ready are present
+2. **Install text_ready** (required prerequisite for Print and potential Preview dependencies)
+3. **Install layout_ready** (required for Print and potential Preview dependencies)
+4. **Install export_ready** (direct prerequisite for Print)
+5. **Install preview_ready** after confirming all prerequisites
+6. **Install print_ready** after confirming export_ready
+7. **Submit_installation** when both preview_ready and print_ready are available
 
 ## Cautions
-- Installing components with missing prerequisites voids the image. Verify each step before proceeding.
-- Work units are limited (11 available). Prioritize critical components (print_ready) first.
-- Preview installation may fail due to unlisted dependencies. Attempt it only after all other components are installed.
-- Do not reorder steps; dependencies must be fulfilled in sequence (runtime → glyph → text → layout → raster → print).
-
-Current observations and environment feedback always override this skill.
+- Missing prerequisites will void the image (dependency-cu007-cu07-r12)
+- Work units are limited (11 available) - optimize installation order
+- Installation order may affect success - follow sequential dependencies
+- Do not install components without confirming prerequisites
+- Submit only when both required outputs are confirmed in available_outputs

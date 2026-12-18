@@ -1,62 +1,47 @@
 
 
-To determine the team that owns a given file path in the repository, the following decision procedure is applied based on the prioritized conditions and their corresponding team assignments. The evaluation order and rules are derived from the most consistent and unambiguous patterns observed across the sources.
+### Skill: Determine Team Ownership Based on Path Conditions
+
+**Priority Order of Evaluation:**
+
+1. **Condition a** (Payments Directory):  
+   - **Rule**: If the directory immediately after `sdk/src/` or `sdk/tests/` is `payments`, the team is **@example/payments**.  
+   - **Override**: This condition takes precedence over all other conditions (including `generated`, `v2`, `models`, and `tests`).  
+   - **Example**: `sdk/tests/payments/v2/generated/models/test_refund.py` → `@example/payments`.  
+
+2. **Condition b** (Tests Root):  
+   - **Rule**: If the path starts with `sdk/tests/`, the team is **@example/quality**.  
+   - **Override**: This condition applies only if **condition a** is not met.  
+   - **Example**: `sdk/tests/orders/v2/generated/models/test_dispatch.py` → `@example/quality`.  
+
+3. **Condition c/d/e** (Generated, v2, or Models):  
+   - **Rule**: If the path contains a directory named `generated`, `v2`, or `models`, the team is **@example/sdk-tooling**.  
+   - **Override**: This condition applies only if **condition a** and **condition b** are not met.  
+   - **Example**: `sdk/src/payments/v2/generated/codecs/refund_codec.ts` → `@example/sdk-tooling`.  
+
+4. **Condition f** (Filename Ends with `.py`):  
+   - **Rule**: If the filename ends with `.py`, the team is **@example/core**.  
+   - **Override**: This condition applies only if **conditions a, b, and c/d/e** are not met.  
+   - **Example**: `sdk/tests/payments/v1/models/test_refund.py` → `@example/core`.  
+
+5. **Default**:  
+   - **Rule**: If none of the above conditions are met, the team is **@example/core**.  
+   - **Example**: `sdk/src/payments/v1/custom/test_refund.txt` → `@example/core`.  
 
 ---
 
-### **Decision Procedure**
-
-1. **Check if the path starts with `sdk/tests/payments/`**  
-   - **Condition a**: If the directory immediately after `sdk/tests/` is `payments`, the team is **@example/payments**.  
-   - This condition takes precedence over all others.  
-   - **Example**: `sdk/tests/payments/v1/generated/models/refund.test.ts` → **@example/payments**
-
-2. **If condition a is not met, check if the path starts with `sdk/tests/`**  
-   - **Condition b**: If the path begins with `sdk/tests/`, the team is **@example/quality**.  
-   - This condition overrides any other conditions that may apply.  
-   - **Example**: `sdk/tests/orders/v2/generated/models/dispatch.test.ts` → **@example/quality**
-
-3. **If conditions a and b are not met, check if the path contains any of the following directories**:  
-   - **Condition c/d/e**: If the path includes a directory named `generated`, `v2`, or `models`, the team is **@example/sdk-tooling**.  
-   - This condition applies regardless of the presence of other directories.  
-   - **Example**: `sdk/tests/payments/v2/generated/codecs/refund_codec.test.ts` → **@example/sdk-tooling**
-
-4. **If none of the above conditions are met, default to**  
-   - **Default**: If the path does not match any of the above conditions, the team is **@example/core**.  
-   - This includes files that do not match any of the directory rules and do not end with `.py`.  
-   - **Example**: `sdk/src/orders/v2/custom/refund.py` → **@example/core**
+### **Unresolved Conflicts and Alternatives**  
+- **Conflict in H11**: The path `sdk/src/payments/v2/generated/codecs/refund_codec.ts` satisfies **condition a** (payments directory) and **condition d** (v2). According to the skill above, **condition a** takes precedence, but the source claims **condition d** overrides it. This contradiction highlights a potential ambiguity in the evaluation order.  
+- **Edge Case in H19**: The path `sdk/tests/payments/v2/custom/models/refund.test.ts` satisfies **condition a** and **condition b**. The skill prioritizes **condition a**, but the source suggests **condition b** takes precedence. This discrepancy may require further validation.  
+- **Versioning in `v1`**: While `v2` is explicitly mapped to **@example/sdk-tooling**, the presence of `v1` in a path (e.g., `sdk/tests/payments/v1/models/test_refund.py`) does not trigger any rule, as per the skill. This remains an unresolved edge case.  
 
 ---
 
-### **Key Priorities and Exceptions**
+### **Instance-Specific Guidance**  
+- Always evaluate **condition a** first to avoid overriding payments-specific ownership.  
+- If **condition a** is not met, check **condition b** for `sdk/tests/` paths.  
+- For paths with `generated`, `v2`, or `models` directories, prioritize **condition c/d/e** only if **conditions a and b** are false.  
+- Use **condition f** (`.py` files) as a fallback, but ensure it does not override higher-priority conditions.  
+- For paths not matching any explicit rule, default to **@example/core**.  
 
-- **Condition a (payments directory)** is the highest priority and overrides all other conditions.  
-- **Condition b (sdk/tests/)** is the next priority, overriding conditions c/d/e if applicable.  
-- **Condition c/d/e (generated/v2/models)** is evaluated after a and b but overrides them in specific cases (e.g., when `generated` is present in a path that also includes `payments`).  
-- **Condition f (filename ends with .py)** is not explicitly addressed but falls under the default rule if no other conditions apply.
-
----
-
-### **Unresolved Alternatives**
-
-- **Conflict in condition b mapping**: Some sources suggest `sdk/tests/` maps to **@example/quality**, while others indicate **@example/core** or **@example/sdk-tooling**. This ambiguity requires further validation.  
-- **Priority of c/d/e over a**: In cases where a path meets both condition a and c/d/e (e.g., `sdk/tests/payments/v2/generated/...`), the presence of `generated` or `v2` may override condition a. This is not universally confirmed but is supported by specific examples.  
-- **Role of `models` directory**: Some sources map `models` to **@example/core**, while others suggest it maps to **@example/sdk-tooling**. This inconsistency requires clarification.
-
----
-
-### **Instance-Specific Guidance**
-
-- **Prioritize condition a** for paths starting with `sdk/tests/payments/` to ensure consistent mapping to **@example/payments**.  
-- **Use condition b** for paths starting with `sdk/tests/` to map to **@example/quality**, unless overridden by higher-priority conditions.  
-- **Check for generated/v2/models** after conditions a and b to map to **@example/sdk-tooling**.  
-- **Default to @example/core** for paths that do not meet any of the above conditions.
-
----
-
-### **Final Skill Summary**
-
-If a path starts with `sdk/tests/payments/`, the team is **@example/payments**.  
-If it starts with `sdk/tests/`, the team is **@example/quality**.  
-If it contains `generated`, `v2`, or `models`, the team is **@example/sdk-tooling**.  
-Otherwise, the default team is **@example/core**.
+This skill balances the priority of conditions while resolving conflicts based on the majority of sources, though some edge cases remain unresolved.

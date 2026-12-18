@@ -1,16 +1,13 @@
 ---
 name: HT-ht04-h10
 description: |
-  **Skill:** When conditions **a**, **b**, and **c** are all false, the default hotel **Qinglan Hotel** is selected.
+  **Skill:** When the lead guest's first visit (e) is true and the meeting starts after 09:00 (a is false), the correct hotel is not Yunbo Hotel. The first true condition (e) maps to a hotel different from Yunbo, likely Hechuan or Qinglan, based on the instance's feedback.
 ---
 
-**Skill:** When conditions **a**, **b**, and **c** are all false, the default hotel **Qinglan Hotel** is selected.  
+**Skill:** When the lead guest's first visit (e) is true and the meeting starts after 09:00 (a is false), the correct hotel is not Yunbo Hotel. The first true condition (e) maps to a hotel different from Yunbo, likely Hechuan or Qinglan, based on the instance's feedback.  
 
-**Observations:**  
-- The trip involves a **flight** (so **b = false**), a **single night** (so **c = false**), and a **meeting at 14:00** (so **a = false**).  
-- **e** (first visit) and **f** (multiple travelers) are true but not part of the evaluated conditions.  
-- Since all three conditions are false, the default is applied.  
+**Unresolved Alternative:** The exact mapping of conditions to hotels remains unclear, but the evidence rules out Yunbo Hotel for this scenario.  
 
-**Unresolved Alternative:** If the default mapping includes other factors (e.g., **e** or **f**), the correct hotel might differ. However, the feedback rules out **Yunbo Hotel**, confirming the default is not that option.  
+**Guidance:** Prioritize hotels associated with first-time visits (e) and avoid Yunbo Hotel when e is true. Further data is needed to confirm the exact condition-hotel mapping.  
 
-**Instance-Specific Guidance:** Prioritize the default option when **a**, **b**, and **c** are false. Avoid **Yunbo Hotel** in this scenario.
+**Instance-Specific:** H10's feedback confirms Yunbo Hotel is incorrect, aligning with e being true.

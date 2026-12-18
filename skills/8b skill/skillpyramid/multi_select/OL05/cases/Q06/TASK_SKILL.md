@@ -1,45 +1,31 @@
-# Onboarding Letter Preparation Skill
+# Conditional Section Selection Based on Employee Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter by selecting required sections based on employee attributes, populate fields from work order data, and submit the completed letter.
+Select required onboarding sections by evaluating employee attributes and company policies through conditional logic.
 
 ## Possible Strategies
-1. Evaluate section inclusion rules based on employee attributes
-2. Extract field values from work order reference data
-3. Validate section requirements against policy constraints
-4. Execute write_section calls in correct order
-5. Submit the final letter when all required sections are included
+1. Always include section `a` (Appointment) as a mandatory baseline
+2. Check conditional requirements for other sections based on the employee's attributes
+3. Exclude sections without explicit policy alignment
 
 ## Retrieved Lessons
-- **Section a (Position & Start Date):** Always required (from onboarding-letter-section-inclusion-rules)
-- **Section b (Contact Info):** Always required (from onboarding-letter-section-inclusion-rules)
-- **Section f (Access Slot):** Required when normally_remote is true (from onboarding-letter-section-inclusion-pattern)
-- **Section d (Handover):** Required if company_equipment is true (from multi-select-ol05-r04)
-- **Section e (Relocation):** Required only if cross_city_move and support_requested are both true (from onboarding-letter-section-inclusion-rules)
+- The retrieved skill establishes that `a` (Appointment) is always required
+- Sections `c` (Training schedule), `d` (Equipment handover), and `e` (Relocation support) depend on specific flags
+- Section `f` (Remote access) is required only when `normally_remote` is false
+- Sections `x` (Referral award) and `y` (Anniversary benefit) are explicitly excluded
 
 ## Execution Checklist
-1. **Verify mandatory sections**  
-   - Write section "a" with position and start_date from reference data  
-   - Write section "b" with contact_name and contact_email from reference data  
-
-2. **Check conditional sections**  
-   - Since normally_remote is true, write section "f" with access_slot from reference data  
-   - Check if company_equipment is true (it's false in this case)  
-   - Check if cross_city_move and support_requested are both true (they're both false)  
-
-3. **Validate fields**  
-   - Ensure all fields match reference data exactly  
-   - Confirm no duplicate sections are written  
-
-4. **Submit the letter**  
-   - Call submit() after all required sections are written  
+- Check if `normally_remote` is true (current profile indicates it is)
+- Verify all flags: `cohort_training` (false), `company_equipment` (false), `support_requested` (false), `cross_city_move` (false)
+- Add section `a` (Appointment) as it's always required
+- Do not add any other sections as their conditional requirements are not met
+- Submit when all required sections are added
 
 ## Cautions
-- Avoid including section "e" since cross_city_move is false  
-- Do not include section "d" since company_equipment is false  
-- Reserve final submit() call until all sections are validated  
-- Ensure all fields match reference data exactly to avoid rejection  
+- Do not assume sections are required based on their names
+- Follow the explicit policy conditions for each section
+- Ensure no sections are added without clear policy alignment
 
 Current observations and environment feedback always override this skill.

@@ -1,55 +1,32 @@
-# Floor Slab Construction Skill
+# Floor Slab Construction Flow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate floor slabs (`floor_slabs`) for all enclosed rooms using calibrated plan data and spatial relationships.
+Generate floor slabs for every enclosed room using an assembled plan and calibrated fragments.
 
 ## Possible Strategies
-1. **Sequential Processing**: 
-   - Use `inspect` to verify starting stock includes `assembled_plan`, `east_metric`, `west_metric`, and `source_sheets`
-   - Extract wall axes (`extract_wall_axes`) from assembled plan
-   - Split axes at intersections (`split_intersections`)
-   - Weld endpoints into wall network (`weld_endpoints`)
-   - Trace rooms to identify boundaries (`trace_rooms`)
-   - Build floor slabs using room boundaries (`build_floor_slabs`)
-
-2. **Dependency Validation**:
-   - Confirm `wall_network` is created before room boundary detection
-   - Ensure `room_boundaries` exist before slab construction
-   - Verify all required outputs are in inventory before submission
+1. Trace room boundaries from the assembled plan to define room enclosures
+2. Construct floor slabs using the traced room boundaries as input
+3. Ensure all prerequisite wall processing (axes, intersections, network) is completed
 
 ## Retrieved Lessons
-- **Wall Network Dependency**: `weld_endpoints` must precede `trace_rooms` (from dependency-fp11-r13)
-- **Calibration Requirement**: `assembled_plan` and metric calibration (`east_metric`, `west_metric`) are prerequisites (from dependency-fp11-r07)
-- **Sequential Construction**: `trace_rooms → build_floor_slabs` is a critical path (from dependency-fp11-r14)
+- **Room Boundaries Requirement**: Floor slabs require room boundaries as input (dependency-fp11-r01, dependency-fp11-r20)
+- **Sequential Processing**: Weld endpoints → trace rooms → build floor slabs (dependency-fp11-r13)
+- **Precondition for Completion**: Floor slabs must be built before final publication (dependency-fp11-r02)
 
 ## Execution Checklist
-1. **Initial Inspection**: 
-   - Use `inspect` to confirm `assembled_plan`, `east_metric`, `west_metric`, and `source_sheets` are available
-   - Verify work units (12 remaining) and calls (14 remaining) are sufficient
-
-2. **Wall Network Construction**: 
-   - If `wall_axes` not present: `extract_wall_axes`
-   - If `split_axes` not present: `split_intersections`
-   - Execute `weld_endpoints` to create `wall_network`
-
-3. **Room Boundary Detection**: 
-   - Execute `trace_rooms` to produce `room_boundaries`
-   - Confirm `room_boundaries` is in inventory
-
-4. **Floor Slab Generation**: 
-   - Execute `build_floor_slabs` using `room_boundaries` as input
-   - Verify `floor_slabs` is produced
-
-5. **Final Submission**: 
-   - Use `publish` only when `floor_slabs` is confirmed in inventory
-   - Ensure all required outputs are present before submission
+1. **Check Inventory**: Use `inspect` to confirm `room_boundaries` is available
+2. **Trace Rooms**: If `room_boundaries` missing, execute `trace_rooms` using `assembled_plan`
+3. **Build Floor Slabs**: Execute `build_floor_slabs` with `room_boundaries` as input
+4. **Verify Output**: Use `inspect` to confirm `floor_slabs` is in available_outputs
+5. **Submit Deliverable**: Use `publish` when all required outputs are confirmed
 
 ## Cautions
-- **Missing Preprocessing**: Without `wall_network` or `room_boundaries`, `build_floor_slabs` will fail
-- **Resource Limits**: Monitor work units (12 available) and calls (14 available)
-- **Inventory Validation**: Always use `inspect` before critical operations to confirm prerequisites
-- **Submission Requirements**: `floor_slabs` must be the only required output; missing it will trigger rejection
+- Requires proper calibration of east/west fragments (east_metric, west_metric)
+- Must complete wall network processing (weld_endpoints, split_intersections) before tracing rooms
+- Cannot build floor slabs without valid room boundaries
+- Ensure all prior processing steps (axes extraction, door position resolution) are completed
+- Monitor remaining calls and work units to avoid exceeding limits
 
 Current observations and environment feedback always override this skill.

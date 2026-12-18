@@ -1,36 +1,39 @@
-# Valve V3 HIGH Comparison Adjustment
+# Valve Operation State Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts tank levels after opening valve V3 when the comparison between tanks C and D is HIGH (C > D) using standardized adjustment rules.
+Predict the water levels in all four tanks after opening a specified valve (V3) based on comparison cases and fixed delta rules.
 
 ## Possible Strategies
-1. **Identify connected tanks**: V3 connects tanks C and D.
-2. **Confirm comparison**: Verify C (8) > D (7) matches the HIGH condition.
-3. **Apply adjustment rules**: 
-   - **C increases by 1** (8 → 9)
-   - **D decreases by 1** (7 → 6)
-4. **Clamp values**: Ensure no tank level is below zero.
-5. **Return updated levels**: Output [A, B, C, D] after adjustments.
+1. Identify the specified valve (V3) and its connected tanks (C and D).
+2. Determine the comparison case between C and D (HIGH, EQUAL, or LOW).
+3. Retrieve the delta vector for V3 when the comparison case is HIGH.
+4. Apply the delta vector to all four tanks simultaneously, clamping values to zero if negative.
 
 ## Retrieved Lessons
-- **valve-adjustment-based-on-comparison**: 
-  - V3 HIGH (C > D) → D decreases by 1, C increases by 1.
-  - All changes apply simultaneously; zero-clamping is enforced.
+- **Valve Delta Rules (V3-HIGH):** The delta vector for V3 when C > D is [+1, -1, +1, 0]. This means:
+  - Tank A increases by 1.
+  - Tank B decreases by 1.
+  - Tank C increases by 1.
+  - Tank D remains unchanged.
+- **Zero Clamping:** If any tank's level drops below zero after applying the delta, it is set to zero.
 
 ## Execution Checklist
-- **Input Validation**: 
-  - Confirm tanks C (8) and D (7) have HIGH comparison (C > D).
-- **Adjustment Application**: 
-  - Increase C by 1: 8 + 1 = 9
-  - Decrease D by 1: 7 - 1 = 6
-- **Final Clamping**: 
-  - All values are non-negative; no clamping needed.
-- **Output**: 
-  - Resulting levels: [5, 0, 9, 6]
+1. **Identify Valve:** Confirm the specified valve is V3.
+2. **Determine Comparison Case:** Compare C (8) and D (7). Since 8 > 7, the comparison case is HIGH.
+3. **Retrieve Delta Vector:** Use the delta vector [+1, -1, +1, 0] for V3-HIGH.
+4. **Apply Delta Vector:**
+   - A: 5 + 1 = 6
+   - B: 0 - 1 = -1 → Clamped to 0
+   - C: 8 + 1 = 9
+   - D: 7 + 0 = 7
+5. **Verify Zero Clamping:** Ensure all values are non-negative.
 
 ## Cautions
-- **Assumption**: Adjustment rules for V3 HIGH are fixed and apply directly.
-- **Simultaneity**: Ensure all changes (C and D) occur at once.
-- **Unresolved Cases**: No untested comparisons for V3 HIGH in this scenario.
+- Assumes the delta vector for V3-HIGH is correctly [+1, -1, +1, 0].
+- Ensures the comparison is strictly between the connected tanks (C and D).
+- Applies the delta vector to all four tanks simultaneously, even if the valve connects only two.
+- Clamps negative values to zero as specified.
+
+Current observations and environment feedback always override this skill.

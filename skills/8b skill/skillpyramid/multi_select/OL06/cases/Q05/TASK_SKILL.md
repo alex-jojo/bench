@@ -1,41 +1,35 @@
-# Onboarding Letter Conditional Section Inclusion
+# Onboarding Section Selection Based on Facts
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Conditional Document Composition: Prepare an onboarding letter with sections included based on employee attributes and reference data.
+Selects required onboarding sections using fact-driven rules for new hires.
 
 ## Possible Strategies
-1. Always include sections a (Position & Start Date) and b (Contact Information) via core employee details reuse
-2. Include section c (Training) if `cohort_training` is true
-3. Include section f (Access Slot) if `normally_remote` is true
-4. Validate all sections against policy constraints
-5. Submit the completed draft with exactly one copy of every required section
+1. Always include sections a (Appointment) and b (Onboarding contact) as foundational requirements
+2. Add section c (Training schedule) when cohort_training is true
+3. Add section f (Remote access) when normally_remote is true
+4. Always include section x (Referral award) as a mandatory benefit
+5. Avoid adding sections d (Equipment handover), e (Relocation support), or y (Anniversary benefit) unless explicitly required by policy conditions
 
 ## Retrieved Lessons
-- Sections a and b are always required (from multi-select-ol06-r08 and multi-select-ol06-r09)
-- Section c (Training) is required when `cohort_training` is true (from multi-select-ol06-r09)
-- Section f (Access Slot) is required when `normally_remote` is true (from multi-select-ol06-r09)
-- Must not include sections without proper attribute triggers (from multi-select-ol06-r07)
+- **Always include a and b**: These are fundamental for all onboarding workflows
+- **Conditionally add c**: Directly tied to cohort_training status
+- **Mandate f for remote workers**: Explicitly required when normally_remote is true
+- **Always include x**: Referral award is a fixed requirement regardless of other factors
+- **Exclude d, e, y**: No policy conditions justify these sections with the current facts
 
 ## Execution Checklist
-1. [reuse skill: core-employee-details | when: letter preparation | provides: position, start_date, contact_name, contact_email]
-2. If `cohort_training` is true: 
-   - write_section("c", { "training_session": "TR-4803", "training_date": "2027-02-09" })
-3. If `normally_remote` is true: 
-   - write_section("f", { "access_slot": "2027-02-08 11:00 UTC" })
-4. Always include:
-   - write_section("a", { "position": "Design Assistant", "start_date": "2027-02-08" })
-   - write_section("b", { "contact_name": "Casey Moss", "contact_email": "casey.moss@example.org" })
-5. Verify draft contains exactly one copy of each required section with correct fields
-6. submit()
+1. Add section a (Appointment) - Required for all onboarding
+2. Add section b (Onboarding contact) - Mandatory initial communication
+3. Add section c (Training schedule) - Cohort training is true
+4. Add section f (Remote access) - Employee works remotely
+5. Add section x (Referral award) - Fixed requirement
 
 ## Cautions
-- Assumes attribute-policy mappings are correctly defined
-- Requires accurate reference data
-- May fail if section field values are mismatched
-- Cannot include sections without proper attribute triggers
-- Current observations and environment feedback always override this skill
+- Do not include sections d, e, or y without explicit policy justification
+- Verify all sections match the specified conditions in the employee's attributes
+- Follow the exact conditions from the merged policy rules
+- Avoid assumptions about unlisted conditions
 
-## Reuse Plan
-[reuse skill: core-employee-details | when: the workflow needs core-employee-details | provides: Provides mandatory position, start date, and contact information for all onboarding letters]
+Current observations and environment feedback always override this skill.

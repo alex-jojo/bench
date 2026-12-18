@@ -1,24 +1,25 @@
 ---
 name: dependency-fp01-r17
 description: |
-  Skill: **Necessary Processing Sequence for Wall Openings**
+  Provisional Skill:
 ---
 
-### Skill: **Necessary Processing Sequence for Wall Openings**  
-**Supported Rule**: To produce `walls_with_openings`, the steps `extrude_walls` and `resolve_door_positions` must precede `cut_openings`.  
-**Applicability**: This rule applies when the target deliverable requires scheduled openings in wall solids, and the inventory lacks `walls_with_openings` or `door_positions`.  
+### Provisional Skill:  
+**Rule**: To produce `walls_with_openings`, the steps `extrude_walls` (to generate `wall_solids`) and `cut_openings` (to create openings) must be executed in sequence.  
+
+**Applicability**: This rule applies when the target deliverable is `walls_with_openings`, and the inventory lacks this output. The trajectory demonstrates that omitting these steps leads to a failed publication.  
 
 **Observations**:  
-- Trajectory R17 failed to publish because `walls_with_openings` was never generated. The available outputs included `split_axes`, `wall_axes`, and `assembled_plan`, but critical prerequisites like `wall_solids` (from `extrude_walls`) and `door_positions` (from `resolve_door_positions`) were missing.  
-- The `cut_openings` tool, which produces `walls_with_openings`, was not executed in this trajectory.  
-
-**Ruled Out**:  
-- Skipping `extrude_walls` and `resolve_door_positions` prevents `cut_openings` from completing, as these steps provide the wall solids and door positions required for openings.  
+- The trajectory failed to produce `walls_with_openings` because the required steps (`extrude_walls` → `cut_openings`) were skipped.  
+- The available outputs at publication included `split_axes`, `wall_axes`, and calibrated sheets, but not `wall_solids` or `walls_with_openings`.  
+- The `cut_openings` tool requires `wall_solids` as input, which was never generated in this instance.  
 
 **Untested Possibility**:  
-- Could `resolve_door_positions` be executed before `extrude_walls`? The evidence does not confirm or deny this, as the trajectory did not attempt such an order.  
+- Could `walls_with_openings` be generated without `extrude_walls` (e.g., via an alternative tool not listed in the inventory)?  
+- **Ruled Out**: The provided tools only include `extrude_walls` as the source for `wall_solids`, which is a prerequisite for `cut_openings`.  
 
-**Preserved Alternative**:  
-- If `wall_solids` were already present from an external source, `resolve_door_positions` and `cut_openings` might proceed without `extrude_walls`. However, this scenario is not validated by the recorded trajectory.  
+**Alternative Explanations**:  
+- The failure might stem from missing steps (e.g., `trace_rooms` or `build_wall_footprints`) that indirectly affect wall modeling, but the evidence does not confirm this.  
+- The `stitch_sheets` and `split_intersections` steps, while necessary for plan alignment, do not contribute to the wall-opening process.  
 
-**Citation**: Trajectory R17 (FP01) demonstrates that omitting `extrude_walls` and `resolve_door_positions` leads to a failed publication, confirming their necessity in the sequence.
+**Note**: This single instance does not establish an "always" or "never" rule. Other trajectories might involve different dependencies or workflows.

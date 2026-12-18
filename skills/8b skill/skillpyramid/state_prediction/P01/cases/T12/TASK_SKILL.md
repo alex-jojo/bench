@@ -1,33 +1,32 @@
-# Predict Board State After g3 Click
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Predict Board State After G3 Click
 
 ## Purpose
-Predict the board state after clicking a g3 glyph cell with a known pre-click value of 1, applying glyph-specific transition rules while maintaining simultaneous updates and boundary constraints.
+Calculates the next board state after clicking a g3 glyph button using original values and glyph-specific rules. This skill handles the base toggle operation and g3's left neighbor rule when the clicked cell was originally 1.
 
 ## Possible Strategies
-1. Confirm clicked cell (C) has glyph g3 and pre-click value 1
-2. Apply g3 transition rule for 1-state: toggle self and adjacent cells
-3. Maintain original board state for unchanged cells
-4. Clip boundary interactions and prevent chained clicks
+1. **Identify the clicked cell** (button C, glyph g3)
+2. **Verify original value** (confirmed as 1)
+3. **Apply base toggle** to the clicked cell (C)
+4. **Toggle left neighbor** (B) due to g3 rule for original value 1
+5. **Preserve all other cells**
 
 ## Retrieved Lessons
-- **g3 Rule**: When clicked with value 1, toggle self and left neighbor (confirmed by state-prediction-p01-h03 and state-prediction-p01-h04)
-- **Boundary Handling**: Rightmost column cells (like C) have no cell to the right, but left neighbor (B) exists
-- **Simultaneous Updates**: All changes must use the original board state (from cell-toggle-rule)
+- **Base Toggle**: Use toggle-clicked-cell for fundamental value flip (0↔1)
+- **g3 Neighbor Rule**: When original value is 1, toggle left neighbor (B) in addition to self
+- **Boundary Handling**: Ensure left neighbor exists (column 3 has valid left neighbor B)
 
 ## Execution Checklist
-1. **Verify Glyph**: Confirm clicked cell (C) has glyph g3
-2. **Check Value**: Confirm pre-click value is 1 (as given in task instruction)
-3. **Apply Rule**: 
-   - Toggle cell C (value 1 → 0)
-   - Toggle left neighbor B (value 1 → 0)
-4. **Preserve Others**: All cells except C and B remain unchanged
-5. **Boundary Check**: No further neighbors to modify (C is column 3)
+- **Confirm glyph**: Button C has glyph g3
+- **Verify original value**: Board before click shows C=1
+- **Apply base toggle**: C (1) → 0
+- **Toggle left neighbor**: B (1) → 0
+- **Preserve others**: A, D-I remain unchanged
+- **Final state**: 000001111
 
 ## Cautions
-- **Boundary Limitation**: Rightmost column cells only affect existing neighbors
-- **State Independence**: Rule applies specifically to g3 with value 1
-- **No Chained Effects**: Only the specified cells change; no subsequent interactions occur
+- **Use original values**: All calculations must use pre-click state
+- **Simultaneous updates**: Changes to C and B happen at the same time
+- **Boundary check**: No left neighbor for column 1 cells
+- **No chaining**: Only direct effects from the click are applied
 
 Current observations and environment feedback always override this skill.

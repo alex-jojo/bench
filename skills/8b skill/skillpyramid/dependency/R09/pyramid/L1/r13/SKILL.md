@@ -1,25 +1,30 @@
 ---
 name: dependency-r09-r13
 description: |
-  Ensure dictionary is attached before expanding account group via reusable expand-group skill
+  Ensure dictionary attachment before account group expansion using shared expand-group operation
 ---
 
-### Skill: Dictionary-First Account Expansion  
-**Rule**: Attach the account dictionary (`load_dictionary`) before expanding the account group using the `expand-group` skill. This ensures prerequisites are met for successful account expansion.  
+# Dictionary Attachment as a Prerequisite for Account Expansion
 
-**Applicability**: Valid when the deliverable requires `account_expanded` and the worksheet lacks `dictionary_attached`. Requires confirmation via `inspect` that the dictionary is not already attached.  
+## Purpose
+Verify the account dictionary is attached before performing account group expansion via the shared expand-group operation.
 
-**Workflow**:  
-1. Inspect worksheet to confirm `dictionary_attached` is missing  
-2. Load dictionary (`load_dictionary`) to attach it  
-3. Reuse [reuse skill: expand-group | when: account expansion needed | provides: account_expanded] to expand the account group  
+## When to Use
+When expanding account groups (account_expanded) and the worksheet lacks the dictionary_attached output.
 
-**Verification**: Confirm `account_expanded` appears on the worksheet after execution  
+## Inputs / Expected Context
+The worksheet must contain the base supplier batch and any necessary prerequisites for account expansion. The dictionary_attached output must be present.
 
-**Constraints**:  
-- Must precede any account expansion operations  
-- Requires `load_dictionary` to be successfully applied before expansion  
-- Cannot be applied if `dictionary_attached` is already present  
-- Delegates to `expand-group` for atomic group expansion pattern  
+## Workflow
+1. Verify `dictionary_attached` is present in `available_outputs`. If missing, void the candidate.  
+2. [reuse skill: expand-group | when: account expansion | provides: expand_account]  
+3. Confirm `account_expanded` appears in `available_outputs` after expansion.  
 
-**Output**: `account_expanded` group expansion with dictionary prerequisite satisfied
+## Verification
+Check that `account_expanded` is available in `available_outputs` after expansion completes successfully.
+
+## Constraints / Guardrails
+- The dictionary must be attached before invoking group expansion.  
+- Only valid for account group expansions.  
+- This operation is single-use and voids the candidate if reapplied.  
+- The shared `expand-group` operation handles the actual expansion tool execution.

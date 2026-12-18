@@ -1,32 +1,26 @@
-# Setup Meeting Room
+# Device Setup for Meetings with Remote Attendees
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices according to booking attributes and initial device states, ensuring all required devices are on and others are off for remote meetings.
+Provision devices for meetings with remote attendees based on attribute-specific triggers and confirm room readiness.
 
 ## Possible Strategies
-1. Check `remote_attendees` status to determine device requirements
-2. Adjust device 'x' state based on remote attendance policy
-3. Verify no other devices are active that shouldn't be
-4. Confirm room readiness with `ready()` call
+1. Enable the Video conferencing terminal (d) when `remote_attendees = true`.
+2. Verify no other attributes (presentation, training, large_meeting, breakout_groups) are active that might require additional devices.
+3. Confirm room readiness after enabling required devices.
 
 ## Retrieved Lessons
-- Device 'x' must be off when remote attendees are present (per policy rule 7)
-- Device 'a' remains on as it's always required
-- No other devices need adjustment for this configuration
+- **device-requirements-based-on-attribute-specific-triggers**: Video conferencing terminal (d) is required for `remote_attendees = true`. Other devices are tied to different attributes (e.g., `presentation`, `training`, `large_meeting`), which are false in this case.
+- **multi-select-mr03-r08**: Confirms that `remote_attendees = true` necessitates device `d`, while other devices (a, b, c, e, f) are excluded due to false attributes.
 
 ## Execution Checklist
-- Verify `remote_attendees` is true (current profile confirms this)
-- Check device 'x' state: 
-  - If on → call `set_device("x", false)`
-  - If already off → skip
-- Confirm no other devices are active (initial observation shows only 'a' and 'x' are on)
-- Call `ready()` when all required devices are on and others are off
+1. **Check `remote_attendees` status**: Confirmed as `true` in the initial observation.
+2. **Enable Video conferencing terminal (d)**: Use `enable_device("d")`.
+3. **Verify no other devices are required**: All other attributes (presentation, training, large_meeting, breakout_groups) are `false`, so no additional devices are needed.
+4. **Confirm room readiness**: Call `ready()` after enabling required devices.
 
 ## Cautions
-- Initial device states may already be correct (e.g., 'a' is always on)
-- Policy prioritizes `large_meeting` over `remote_attendees` for conflicting devices
-- Ensure only one `ready()` call is made at the end
-
+- Assumes attribute values are accurate. Manual verification may be needed if edge cases arise.
+- No other devices are required for this configuration, as all other attributes are false.
 Current observations and environment feedback always override this skill.

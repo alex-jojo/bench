@@ -1,33 +1,32 @@
-# Path Team Assignment
+# File Team Assignment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assigns team ownership to files based on path patterns using prioritized condition evaluation. Maps paths to teams via CODEOWNERS policy rules.
+Assign the correct team to a file path based on directory structure and filename patterns as defined by the repository's CODEOWNERS policy.
 
 ## Possible Strategies
-1. Check if path matches condition a (payments directory in sdk/src or sdk/tests)
-2. If not, check condition b (path starts with sdk/tests/)
-3. If not, check for generated/v2/models directories (conditions c/d/e)
-4. If none apply, use default condition f (.py files) or fallback to @example/core
+1. Split the file path into directory components and identify the filename
+2. Check if the path matches condition a (payments directory immediately after sdk/src/ or sdk/tests/)
+3. If condition a is met, assign to @example/payments
+4. If not, check condition b (path starts with sdk/tests/)
+5. If neither a nor b apply, check for generated/v2/models directories at any depth (conditions c/d/e)
+6. If none apply, default to @example/core
 
 ## Retrieved Lessons
-- Paths starting with `sdk/src/payments/` or `sdk/tests/payments/` directly map to @example/payments (CO-co10-h08)
-- Condition a takes precedence over other conditions (CO-co10-h07)
-- Generated/v2/models directories only override if higher conditions fail (CO-co10-h04)
-- .py files default to @example/sdk-tooling if no higher conditions apply (co-co10-h14)
+- Condition a takes priority over all other conditions
+- The presence of "generated" directories does not override condition a
+- Filename extensions (.py/.ts) are only relevant if no directory conditions are met
 
 ## Execution Checklist
-- Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` → if yes, select @example/payments
-- If not, check if path starts with `sdk/tests/` → if yes, select @example/quality
-- If not, check for any directory named generated/v2/models at any depth → if found, select @example/sdk-tooling
-- If not, check if filename ends with .py → if yes, select @example/sdk-tooling
-- If none match, default to @example/core
+- Split path into components: ["sdk", "src", "payments", "v1", "generated", "codecs", "refund_codec.ts"]
+- Check if "payments" is immediately after "sdk/src/" or "sdk/tests/": YES
+- Apply condition a: Assign to @example/payments
+- Skip remaining conditions since condition a was satisfied
 
 ## Cautions
-- Condition a (payments directory) always overrides other conditions
-- Generated/v2/models directories only apply when higher conditions fail
-- .py files only apply when no directory conditions are met
-- Do not apply multiple conditions simultaneously - use strict priority order
+- Always evaluate conditions in the specified order
+- The presence of "generated" directories does not change team ownership if condition a is met
+- The filename extension (.ts in this case) is irrelevant here
 
 Current observations and environment feedback always override this skill.

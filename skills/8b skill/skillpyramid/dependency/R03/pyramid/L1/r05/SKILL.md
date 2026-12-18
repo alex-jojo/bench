@@ -1,29 +1,31 @@
 ---
 name: dependency-r03-r05
 description: |
-  Mapping Requires Indexing, Period Expansion, and Reused Account Expansion
+  Map lines using period expansion via reusable group expansion.
 ---
 
-### Provisional Skill: Mapping Requires Indexing, Period Expansion, and Reused Account Expansion
+### Map Lines with Period Expansion
+**Purpose**  
+Generate `mapped_rows` by applying period expansion and mapping lines to reporting structures using a reusable group expansion mechanism.
 
-**Supported Rules:**  
-To produce the required output `mapped_rows` for reporting-line detail, the following steps must be executed in sequence:  
-1. **[reuse skill: expand-account | when: account_expanded missing | provides: account_expanded]**  
-   Reuse the `expand-account` skill to ensure `account_expanded` is available for indexing.  
-2. **Index Accounts** (`index_accounts`) to create `account_index`, linking source accounts to supplier records.  
-3. **Expand Period** (`expand_period`) to generate `period_expanded`, ensuring period-level grouping is available.  
-4. **Map Lines** (`map_lines`) using the indexed accounts and expanded period to assign reporting lines to source postings.  
-5. **Publish** (`publish`) once `mapped_rows` is achieved.  
+**When to Use**  
+Use this skill when `mapped_rows` are required and `period_expanded` is not pre-existing. It assumes a period expansion is needed but does not handle store or account expansions.
 
-**Applicability:**  
-This sequence is valid when the target deliverable is `mapped_rows`, and the starting_stock lacks `account_index`, `period_expanded`, or `account_expanded`. The evidence confirms that skipping `index_accounts`, `expand_period`, or `expand_account` would void the candidate (as per the irreversible failure rule), making these steps necessary in this context.  
+**Inputs / Expected Context**  
+- Worksheet contains base data and `dictionary_attached` for account operations.  
+- No pre-existing `period_expanded`.  
 
-**Unresolved Cases:**  
-- **Alternative Prerequisites:** If `account_expanded` or `period_expanded` were already present in starting_stock, this sequence might be shortened. However, this instance explicitly requires their creation.  
-- **Order Flexibility:** While the trajectory orders `expand_account` before `index_accounts`, other valid sequences (e.g., expanding store first) might exist if the target required different grouping keys.  
+**Workflow**  
+1. [reuse skill: expand-group | when: period expansion | provides: period_expanded]  
+2. Apply `map_lines` to assign reporting lines using `period_expanded`.  
 
-**Cited Evidence:**  
-- Trajectory `R05` demonstrates that `expand_account`, `index_accounts`, and `expand_period` are prerequisites for `map_lines`, as their outputs (`account_expanded`, `account_index`, `period_expanded`) are listed as newly completed required outputs.  
-- The terminal outcome confirms that skipping these steps would result in an irreversible failure, as the required outputs would remain unmet.  
+**Verification**  
+Confirm `mapped_rows` appears in `available_outputs` after `map_lines` execution.  
 
-**Note:** This skill applies to this instance but does not establish a universal rule. Other workflows may vary based on starting_stock and target requirements.
+**Constraints / Guardrails**  
+- Relies on `expand-group` for period expansion; does not handle store/account expansions.  
+- Requires `dictionary_attached` for account operations.  
+- Cannot combine with other expansions or mapping variations.  
+
+**Output**  
+The `mapped_rows` output is available for publication or further processing.

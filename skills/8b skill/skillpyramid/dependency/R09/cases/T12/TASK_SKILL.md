@@ -1,34 +1,41 @@
-# Year-End Mapping Workflow
+# Year-End Reporting Mapping
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce `mapped_rows` by expanding the account group and mapping source postings to reporting lines, preserving year-end adjustment entries.
+Map original postings to reporting lines using expanded groups and the account dictionary, ensuring year-end adjustment batch entries remain separate with equal signed amounts.
 
 ## Possible Strategies
-1. Confirm `dictionary_attached` is available via `inspect` (already in starting_stock)
-2. Expand the account group using `expand_account` to produce `account_expanded`
-3. Execute `map_lines` to assign reporting lines to source postings
-4. Validate `mapped_rows` meets delivery requirements via `inspect`
-5. Submit worksheet using `publish` when ready
+1. Confirm `dictionary_attached` is available (already in starting_stock)
+2. Expand account group to unlock source_rows via `expand_account`
+3. Execute `map_lines` with expanded groups and dictionary for line assignment
+4. Validate `mapped_rows` contains all source postings without batch merging
+5. Publish final worksheet with preserved batch entries
 
 ## Retrieved Lessons
-- Use `expand_account` for account group expansion (avoids redundant expansions)
-- Ensure `account_expanded` is created before mapping operations
-- Leverage existing `dictionary_attached` from starting_stock
-- Preserve entries with equal signed amounts through direct mapping
+- **Group Expansion First**: Must expand account group before mapping (from dependency-r09-r10)
+- **Dictionary Dependency**: Requires `dictionary_attached` for accurate mapping (from dependency-r09-r17)
+- **Single-Use Mapping**: `map_lines` is irreversible - must succeed on first attempt (from dependency-r09-r06)
+- **Batch Preservation**: Must avoid aggregating year-end adjustments (from dependency-r09-r16)
 
 ## Execution Checklist
-- [ ] Inspect worksheet to confirm `dictionary_attached` is present (starting_stock)
-- [ ] Use `expand_account` to generate `account_expanded` (missing from initially_missing_outputs)
-- [ ] Execute `map_lines` to create `mapped_rows` (required_output)
-- [ ] Verify `mapped_rows` contains all year-end adjustment entries with proper sign preservation
-- [ ] Publish worksheet using `publish` tool when all requirements are met
+1. **Verify Prerequisites**: 
+   - Check `dictionary_attached` exists via `inspect` (already in starting_stock)
+   - Confirm `store_expanded` is available (from starting_stock)
+2. **Expand Account Group**: 
+   - Execute `expand_account` to produce `account_expanded` (missing in initially_missing_outputs)
+3. **Map Lines**: 
+   - Apply `map_lines` with expanded groups and dictionary for line assignment
+4. **Validate Output**: 
+   - Use `inspect` to confirm `mapped_rows` contains all source postings
+   - Ensure year-end adjustments remain separate with equal signed amounts
+5. **Publish**: 
+   - Execute `publish` when `mapped_rows` is complete and valid
 
 ## Cautions
-- Do not perform redundant expansions if `account_expanded` already exists
-- Ensure `account_expanded` is created before mapping operations
-- Monitor remaining calls (5 available) and work units (3 available) for critical operations
-- Preserve original postings' signed amounts during mapping
+- **No Redundant Expansions**: Account group must be expanded exactly once
+- **Dictionary Dependency**: Cannot skip `dictionary_attached` even if account_index is present
+- **Batch Separation**: Avoid using `aggregate` to prevent merging year-end adjustments
+- **Work Unit Limit**: 3 work units available - ensure mapping succeeds on first attempt
 
 Current observations and environment feedback always override this skill.

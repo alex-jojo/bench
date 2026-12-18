@@ -1,46 +1,30 @@
-# Export Installation Skill
+# Install Export for Workstation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the `export_ready` component on the workstation image, ensuring all prerequisites are met before submission.
+Install the Export component to achieve `export_ready` as the sole required output, leveraging existing starting_stock components as prerequisites.
 
 ## Possible Strategies
-1. Verify runtime readiness via inspection (already confirmed in starting_stock)
-2. Check for required dependencies (layout_ready and text_ready)
-3. Install missing dependencies (layout_ready if not present)
-4. Install Export component
-5. Submit completed installation
+1. **Direct Installation**: Since `export_ready` is the sole required output, install it directly using `install_export` after verifying it is not already available.
+2. **Prerequisite Validation**: Confirm that `font_ready`, `glyph_ready`, `runtime_ready`, and `text_ready` (from starting_stock) are present to satisfy any implicit dependencies for `export_ready`.
+3. **Minimal Calls**: Avoid unnecessary installations of unrelated components (e.g., `layout_ready`, `pdf_ready`) to conserve work units and calls.
 
 ## Retrieved Lessons
-- **Runtime Prerequisite**: Confirm `runtime_ready` is available from starting_stock (no additional installation needed)
-- **Dependency Chain**: Export requires `layout_ready` and `text_ready` (text_ready is already present)
-- **Single-use Installation**: Avoid reinstalling components to prevent image voidance
-- **Work Unit Management**: Consume 1 work unit per installation, with 11 available units
+- **dependency-cu01-cu01-r01**: While a sequential installation order was observed, the starting_stock already includes prerequisites (`font_ready`, `glyph_ready`, `runtime_ready`, `text_ready`), making direct installation of `export_ready` valid.
+- **dependency-cu01-cu01-r08**: Avoid redundant installations. Only install components explicitly required by the target output (`export_ready`).
 
 ## Execution Checklist
-1. **Inspect Initial State**: 
-   - Verify `runtime_ready` is in available_outputs (confirmed in starting_stock)
-   - Check if `layout_ready` is present via `inspect`
-   - Confirm `text_ready` is available (already present in starting_stock)
-
-2. **Install Missing Dependencies**:
-   - If `layout_ready` is not in available_outputs:
-     - Execute `install_layout` to produce `layout_ready`
-     - Verify `layout_ready` is in available_outputs via `inspect`
-
-3. **Install Export Component**:
-   - Execute `install_export` to produce `export_ready`
-   - Confirm `export_ready` is in available_outputs via `inspect`
-
-4. **Submit Installation**:
-   - Execute `submit_installation` when all required outputs (`export_ready`) are confirmed
+1. **Inspect Available Outputs**: Use `inspect` to confirm `export_ready` is not already in `available_outputs`.  
+   - If `export_ready` is present, submission can proceed immediately.  
+   - If not, proceed to install.  
+2. **Install Export Component**: Execute `install_export` to produce `export_ready`.  
+   - Ensure no prerequisites are missing (e.g., `font_ready`, `glyph_ready`, `runtime_ready`, `text_ready` are already present from starting_stock).  
+3. **Submit Installation**: Use `submit_installation` once `export_ready` is confirmed in `available_outputs`.  
 
 ## Cautions
-- **Missing Prerequisites**: Installing Export without `layout_ready` will void the image
-- **Work Unit Limits**: Ensure sufficient work units (11 available, 2 required for layout + export)
-- **Single-use Constraint**: Do not reinstall components already in available_outputs
-- **Order Dependency**: Layout installation must complete before Export installation
-- **Submission Requirement**: Only submit when all requested outputs (`export_ready`) are confirmed ready
+- **Prerequisite Assumption**: Assumes `font_ready`, `glyph_ready`, `runtime_ready`, and `text_ready` are sufficient prerequisites for `export_ready`. Verify with `inspect` if uncertainties exist.  
+- **Single-Use Constraint**: Installing `export_ready` when it is already present or with missing prerequisites voids the image. Always check `available_outputs` before installation.  
+- **Resource Management**: Use remaining work units efficiently. Installing unnecessary components risks exhausting resources before submission.  
 
 Current observations and environment feedback always override this skill.

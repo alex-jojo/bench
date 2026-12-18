@@ -1,29 +1,57 @@
 ---
 name: dependency-cu11-cu11-r17
 description: |
-  Sequential Component Installation for Screen Readiness with Runtime Reuse
+  Sequential Component Installation with Resource Management using shared foundation skill
 ---
 
-### Provisional Skill: Sequential Component Installation for Screen Readiness  
-**Supported Rule**: To achieve `screen_ready`, install components in the order `Runtime → Glyph → Font → Layout → PDF → Screen`, ensuring prerequisites are met before each step. Submit after all required outputs are available.  
-**Applicability**: Valid for work orders requiring `screen_ready` where no starting components are present.  
+### Provisional Skill: Sequential Component Installation with Resource Management  
+**Supported Rules:**  
+1. **Installation Order:** Components must be installed in a sequence that ensures prerequisites are met before subsequent steps. For example, `runtime_ready` was installed first, followed by `glyph_ready`, `font_ready`, `layout_ready`, `pdf_ready`, and finally `screen_ready`. This suggests dependencies where earlier components (e.g., `runtime`) enable later ones (e.g., `screen`).  
+2. **Resource Consumption:** Each installation step costs 1 work unit and 1 call. The trajectory used 6 work units (initial 11 → final 5) and 7 calls (initial 13 → final 6). Monitor remaining resources to avoid premature exhaustion.  
+3. **Submission Condition:** Submit only when all required outputs (e.g., `screen_ready`) are in `available_outputs`. The trajectory validated this by checking `screen_ready` was present before submission.  
 
-**Workflow**
-1. [reuse skill: install-runtime | when: runtime prerequisite | provides: runtime_ready]
-2. Install `Glyph` component using `install_glyph` tool.
-3. Install `Font` component using `install_font` tool.
-4. Install `Layout` component using `install_layout` tool.
-5. Install `PDF` component using `install_pdf` tool.
-6. Install `Screen` component using `install_screen` tool.
-7. Submit installation when all required outputs are available.
+**Unresolved Cases:**  
+- **Alternative Sequences:** The observed order may not be the only valid path. For instance, `layout_ready` or `pdf_ready` could potentially be installed later if dependencies allow.  
+- **Prerequisite Ambiguity:** The trajectory assumes `screen_ready` depends on prior components (e.g., `layout`, `font`), but no explicit rules define these dependencies. Future tasks may require inspecting `available_outputs` to infer implicit dependencies.  
 
-**Verification**
-Check that `runtime_ready`, `glyph_ready`, `font_ready`, `layout_ready`, `pdf_ready`, and `screen_ready` appear in `available_outputs` after installation. This confirms the prerequisite chain is complete.
+**Evidence Rules Out:**  
+- Installing components out of order (e.g., `screen_ready` before `runtime_ready`) would void the image, as seen in the context's "installation with missing prerequisite" failure.  
 
-**Constraints / Guardrails**
-- **Single-Use:** Installing any component when its prerequisite is missing voids the image.
-- **Order Dependency:** The sequence assumes `Screen` depends on prior components (e.g., `PDF`, `Layout`). Alternative paths may exist but are untested.
-- **Runtime Requirement:** `runtime_ready` must be installed first via the dedicated `install-runtime` skill.
+**Preserved Alternatives:**  
+- If starting_stock includes pre-installed components (e.g., `font_ready`), skip redundant installations.  
+- If work units are limited, prioritize critical components (e.g., `runtime`) early to avoid premature failure.  
 
-**Output**
-`screen_ready` is produced through sequential installation of prerequisite components, with `runtime_ready` reused from a dedicated skill.
+This skill applies to tasks requiring sequential installation of supplier-locked components, with emphasis on resource tracking and validation of final outputs.
+
+## Purpose
+Installs foundational components for higher-level workflows using a shared atomic sequence.
+
+## When to Use
+- When requiring foundational components for export, font, layout, preview, print, raster, screen, or text workflows
+- When starting with empty starting_stock or needing to reset component state
+
+## Inputs / Expected Context
+- Available work units (minimum 3 units required)
+- No pre-installed components in starting_stock
+- Legal installation order constraints must be respected
+
+## Workflow
+1. [reuse skill: install-runtime-glyph-font-sequence | when: foundation required | provides: runtime → glyph → font sequence]
+2. Install layout_ready
+3. Install pdf_ready
+4. Install screen_ready
+
+## Verification
+- Confirm runtime_ready, glyph_ready, and font_ready in available_outputs
+- Ensure no image voiding through sequential installation
+- Validate work unit consumption (3 units used for foundation, additional units for subsequent components)
+
+## Constraints / Guardrails
+- Must install foundation sequence in exact order (runtime → glyph → font)
+- Missing any component voids the image
+- Each installation consumes 1 work unit
+- Cannot install components out of sequence
+- Requires 3 work units minimum for foundation sequence
+
+## Output
+Available_outputs containing runtime_ready, glyph_ready, font_ready, layout_ready, pdf_ready, and screen_ready

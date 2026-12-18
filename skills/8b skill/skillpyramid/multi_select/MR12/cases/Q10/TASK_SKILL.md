@@ -1,50 +1,37 @@
-# Room Setup Configuration
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices according to booking attributes (presentation, remote_attendees, breakout_groups) and initial device states to ensure all required devices are on and others are off.
+Configure the room with the correct devices based on meeting attributes: training, remote attendees, breakout groups, and large meeting size.
 
 ## Possible Strategies
-1. Analyze booking attributes (presentation=true, remote_attendees=true, breakout_groups=true)
-2. Apply device rules based on attribute combinations
-3. Compare with initial on-list [a,b,c,d,f]
-4. Sequentially adjust switches to target state
-5. Confirm readiness with ready() call
+1. Enable video conferencing terminal (d) for remote attendees
+2. Enable lectern amplification (e) for training and large meetings
+3. Enable main lighting (a) for training sessions
+4. Enable door occupancy sign (b) for large meetings
+5. Enable shared whiteboard link (f) for breakout groups
+6. Confirm room readiness with ready()
 
 ## Retrieved Lessons
-- Use booking attributes to determine device requirements
-- Apply rules for presentation (turn on x/b, turn off f/x), remote_attendees (turn on a/d/f, turn off f/x), breakout_groups (turn on b/d, turn off f/y)
-- Resolve conflicts by prioritizing attribute-specific rules
+- **Video conferencing terminal (d)** is required when `remote_attendees` is true (device-requirements-for-training-with-remote-attendees-and-large-groups)
+- **Lectern amplification (e)** is required when both `training` and `large_meeting` are true (device-requirements-for-training-with-remote-attendees-and-large-groups)
+- **Main lighting (a)** is required for `training` sessions (device-requirements-for-training-with-remote-attendees-and-large-groups)
+- **Door occupancy sign (b)** is required for `large_meeting` scenarios (device-requirements-for-training-with-remote-attendees-and-large-groups)
+- **Shared whiteboard link (f)** is required when `breakout_groups` is true (device-requirements-large-meeting-remote-breakout)
 
 ## Execution Checklist
-- **Check presentation=true**: 
-  - Turn on x and b
-  - Turn off f and x
-- **Check remote_attendees=true**: 
-  - Turn on a, d, f
-  - Turn off f and x
-- **Check breakout_groups=true**: 
-  - Turn on b and d
-  - Turn off f and y
-- **Compare with initial on-list [a,b,c,d,f]**:
-  - a: already on ✅
-  - b: already on ✅
-  - c: not required ❌ (turn off)
-  - d: already on ✅
-  - f: conflicting rules (on/off) ❌ (turn off)
-  - x: conflicting rules (on/off) ❌ (turn off)
-  - y: not required ❌ (turn off)
-- **Adjust switches**:
-  1. set_device("c", false)
-  2. set_device("f", false)
-  3. set_device("x", false)
-  4. Call ready() when all required devices are on and others are off
+1. Enable "d" (Video conferencing terminal) for remote attendees
+2. Enable "e" (Lectern amplification) for training + large meeting
+3. Enable "a" (Main lighting) for training
+4. Enable "b" (Door occupancy sign) for large meeting
+5. Enable "f" (Shared whiteboard link) for breakout groups
+6. Call `ready()` to confirm device setup
 
 ## Cautions
-- Initial state may already match target state
-- Conflicting rules for f and x require prioritization based on attribute-specific rules
-- Must account for device state transitions and call limits
-- If all switches start correct, room can succeed with zero process points
+- Ensure all required devices are enabled before confirming readiness
+- Do not enable devices not specified by the fixed setup policy
+- Verify each device's necessity against the meeting attributes
+- The order of enabling devices does not affect the final configuration
 
 Current observations and environment feedback always override this skill.

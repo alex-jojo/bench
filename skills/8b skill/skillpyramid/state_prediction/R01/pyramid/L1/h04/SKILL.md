@@ -1,61 +1,48 @@
 ---
 name: state-prediction-r01-h04
 description: |
-  Skill: Button Press Effects Based on Inspection Pairs with Track Classification
+  Skill: Button Press Effects on Track Relationships with Reused Connectivity Checker
 ---
 
-### Skill: Button Press Effects Based on Inspection Pairs
+### Skill: Button Press Effects on Track Relationships
 
-**Purpose**  
-Determines the effect of button presses on track states and station relationships using classification logic.
+**Supported Rules:**  
+- **K1 (AB):** Toggles the AB track.  
+- **K2 (CD):** Toggles the CD track.  
+- **K3 (BE):** Toggles the BE track.  
 
-**When to Use**  
-- When assessing track toggles based on inspection pairs.  
-- For analyzing connectivity changes before and after button presses.  
-
-**Inputs / Expected Context**  
-- Current map state (track presence/absence).  
-- Inspection pair (e.g., "AB", "CD", "BE").  
-- Button action (toggle operation).  
+**Applicability:**  
+- Pressing a button adds/removes the track corresponding to its inspection pair.  
+- The relationship between the inspection pair stations is determined by the presence/absence of the track before the press.  
 
 **Workflow**  
-1. [reuse skill: track-toggle-classification | when: assessing track state | provides: relationship classification]  
-2. Apply the toggle action to the inspection pair's track.  
-3. Record the updated track state and relationship classification.  
+1. **Pre-Press Relationship Check:**  
+   - Use [reuse skill: track-presence-and-connectivity-checker | when: checking pre-press relationship | provides: direct/indirect/disconnected classification] to classify the inspection pair's state.  
+2. **Button Press Execution:**  
+   - Toggle the track corresponding to the inspection pair (e.g., K1 toggles AB).  
+3. **Post-Press Analysis:**  
+   - Verify the track toggle aligns with expected behavior (e.g., track presence matches the button's rule).  
 
 **Observations from Trajectory H04:**  
-1. **K2 (CD):**  
-   - **Step 1**: Before: `["AB", "BD", "DE"]` → After: `["AB", "BC", "BD", "DE"]`.  
-     - CD is not present in the after state, suggesting a discrepancy (expected CD addition).  
-   - **Step 3**: Before: `["AB", "BC", "BD"]` → After: `["AB", "AD", "BC", "BD"]`.  
-     - CD is not present in the after state, implying no change.  
-   - **Unresolved Case**: The rule predicts CD toggling, but the after states do not reflect this. This could indicate data inconsistency or untested behavior.  
-
-2. **K3 (BE):**  
-   - **Step 2**: Before: `["AB", "BC", "BD", "DE"]` → After: `["AB", "BC", "BD"]`.  
-     - BE is removed (expected if present).  
-   - **Step 5**: Before: `["AD", "BC", "BD"]` → After: `["AD", "BC", "BD", "BE"]`.  
-     - BE is added (consistent with the rule).  
-   - **Unresolved Case**: Step 2's BE removal contradicts the rule if BE was absent before.  
-
-3. **K1 (AB):**  
-   - **Step 4**: Before: `["AB", "AD", "BC", "BD"]` → After: `["AD", "BC", "BD"]`.  
-     - AB is removed (consistent with the rule).  
+1. **First Step (K2 pressed):**  
+   - **Pre-Press Classification:** Disconnected (CD track absent, no alternative paths).  
+   - **Post-Press State:** CD track remains absent (contradicts expected toggle).  
+2. **Second Step (K3 pressed):**  
+   - **Pre-Press Classification:** Disconnected (BE track absent, no alternative paths).  
+   - **Post-Press State:** BE track remains absent (inconsistent with toggle logic).  
 
 **Unresolved Cases:**  
-- **K2 (CD)** and **K3 (BE)** steps show discrepancies between expected and observed outcomes, suggesting potential errors in the trajectory data or untested edge cases (e.g., interactions with other tracks).  
-- **K1 (AB)** behavior aligns with the rule, confirming its validity.  
+- **Rule Inconsistencies:** Toggling may not reliably add/remove tracks (e.g., K2 may affect BC instead of CD).  
+- **Indirect Effects:** Added tracks (e.g., BC, BE) may alter connectivity, but their origin is unclear.  
 
 **Verification**  
-- Confirm the track's presence/absence matches the toggle action.  
-- Validate the classification aligns with the map state before the press.  
+- Confirm pre-press classification matches the checker's output.  
+- Validate post-press track states against expected toggles.  
 
 **Constraints / Guardrails**  
-- Only affects the track specified in the inspection pair.  
-- Assumes the same button and relationship always select the same edit.  
-- Does not account for indirect paths unless explicitly tracked.  
-- Relies on `track-toggle-classification` for accurate relationship classification.  
+- Relies on accurate track data for pre-press classification.  
+- Cannot resolve rule deviations or untested toggle behaviors.  
 
 **Output**  
-- The classification of the inspection pair (direct, indirect, disconnected) before the toggle.  
-- The updated track state after the toggle.
+- **Pre-Press Relationship:** Direct/Indirect/Disconnected (determined via checker).  
+- **Post-Press Track State:** Updated track configuration after button press.

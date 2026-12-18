@@ -1,39 +1,44 @@
 ---
-name: HT-ht08-h09
+name: ht-ht08-h09
 description: |
-  Delegates hotel selection for condition `a` to the canonical condition-specific selector
+  Selects Qinglan Hotel when condition `a` (meeting before 09:00 next day) is true, delegating condition evaluation to a standardized workflow.
 ---
 
-# HT-ht08-h09 Hotel Selector
+# HT-ht08-h09: Qinglan Hotel (Condition a)
 
 ## Purpose
-Delegates hotel selection when condition `a` (meeting before 09:00) is true, using the canonical condition-specific selector.
+Selects **Qinglan Hotel** when condition `a` (meeting starts strictly before 09:00 on the day after check-in) is true, using a standardized condition evaluation workflow.
 
 ## When to Use
-- When condition `a` is strictly true (meeting starts before 09:00 on the day after check-in)
-- As part of the prioritized condition evaluation sequence (`a → b → c`)
+- When condition `a` is explicitly met
+- When prioritizing early morning meetings over other conditions
+- As part of a broader hotel selection workflow
 
 ## Inputs / Expected Context
-- Evaluation of conditions `a`, `b`, and `c` in sequence
-- Confirmation that `a` is the first true condition in the evaluation order
+- Trip itinerary with check-in date/time
+- Meeting schedule (condition `a`)
+- Intercity transportation type (condition `b`)
+- Booking duration (condition `c`)
+- Arrival time relative to check-in date (condition `d`)
+- Lead guest's visit history (condition `e`)
+- Group size (condition `f`)
 
 ## Workflow
-1. Check if condition `a` is true (meeting before 09:00)
-2. If true, trigger the canonical condition-specific selector:
-   ```text
-   [reuse skill: condition-a-hotel-selector | when: a is true | provides: hotel selection for condition a]
-   ```
-3. If all conditions are false, use the default hotel selector (Hechuan)
+1. [reuse skill: condition-evaluation-workflow | when: condition a is true | provides: first true condition]
+2. If condition `a` is true, select **Qinglan Hotel**
+3. If condition `a` is false, defer to the broader condition evaluation workflow
 
 ## Verification
-- Confirm the submitted label matches the hotel selected by the canonical condition-specific selector
-- Validate that `a` is evaluated before other conditions in the sequence
+- Confirm Qinglan Hotel is selected when `a` is true
+- Validate fallback to condition-evaluation-workflow when `a` is false
+- Ensure no direct condition checks are performed locally
 
 ## Constraints / Guardrails
-- Cannot override condition `a` if it is explicitly the first true condition
-- Must respect the evaluation order (`a → b → c`) when determining the correct hotel
-- Default hotel (Hechuan) is only used when all conditions are false
-- Cannot include condition-specific overrides (e.g., train arrival exclusions) that would conflict with the shared skill's atomicity
+- Only applies when condition `a` is explicitly met
+- Does not handle other conditions (`b`, `c`, etc.)
+- Assumes condition-evaluation-workflow handles sequential checks
+- No overlap with other hotel-specific conditions
 
 ## Output
-- Hotel selection based on the first true condition in the evaluation sequence, determined by the canonical condition-specific selector
+- **Qinglan Hotel** when condition `a` is true
+- Delegates to condition-evaluation-workflow when `a` is false

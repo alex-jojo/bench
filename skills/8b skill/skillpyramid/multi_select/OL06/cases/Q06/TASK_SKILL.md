@@ -1,33 +1,33 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selection Based on Facts
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates an onboarding letter with required sections based on employee attributes, using reference data for field values.
+Selects required onboarding sections using fact-driven rules for new hires with a normally remote profile.
 
 ## Possible Strategies
-1. Always include sections a (Position & Start Date) and b (Contact Information) from core employee details
-2. Include section f (Access Slot) when normally_remote is true
-3. Verify all required fields match reference data exactly
-4. Submit the letter once all required sections are correctly written
+1. Always include **Appointment (a)** and **Onboarding contact (b)** as mandatory sections
+2. Add **Remote access (f)** when `normally_remote` is true
+3. Include **Referral award (x)** as a default section
+4. Exclude sections not tied to the employee's remote work profile
 
 ## Retrieved Lessons
-- Sections a and b are always required (from multi-select-ol06-r08 and onboarding-essential-sections)
-- Section f is required when normally_remote is true (from multi-select-ol06-r08)
-- Sections c, d, e, and g are conditionally included based on specific flags (from multi-select-ol06-r15)
-- Must avoid duplicates and ensure exact field value matches (from multi-select-ol06-r09)
+- **Appointment (a)** and **Onboarding contact (b)** are always required regardless of other conditions
+- **Remote access (f)** is required when `normally_remote` is true
+- **Referral award (x)** is included by default in all successful drafts
+- **Equipment handover (d)**, **Relocation support (e)**, **Training schedule (c)**, and **Anniversary benefit (y)** are excluded when their conditions are false
 
 ## Execution Checklist
-1. Write section "a" with position "Design Assistant" and start date "2027-02-15"
-2. Write section "b" with contact name "Sam Dale" and email "sam.dale@example.org"
-3. Write section "f" with access slot "2027-02-15 09:30 UTC" since normally_remote is true
-4. Verify no duplicate sections exist in the draft
-5. Call submit() when all required sections are correctly written
+- Add section a (Appointment) - Required for all onboarding workflows
+- Add section b (Onboarding contact) - Mandatory for initial communication
+- Add section f (Remote access) - Required for normally remote employees
+- Add section x (Referral award) - Default inclusion in successful drafts
+- Do not add sections d, e, c, or y - Their conditions are false for this profile
 
 ## Cautions
-- Do not include sections c, d, or e as their flags are false
-- Ensure all fields match reference data exactly
-- Avoid adding section g as benefit_name is present but no policy condition is met
-- Reserve one call for submit() after verifying all sections
+- Do not assume section requirements based on names alone
+- Verify each section's dependency on facts explicitly
+- Avoid adding sections for false attributes
+- The policy may include untested sections like x, but they should be included by default
 
 Current observations and environment feedback always override this skill.

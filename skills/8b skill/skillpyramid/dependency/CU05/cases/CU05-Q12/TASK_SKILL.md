@@ -1,27 +1,26 @@
-# Preview and Print Workstation Submission Skill
+# Preview and Print Submission Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Verify Preview and Print components are ready before final submission in a workstation installation task.
+Submit the work order when Preview and Print components are already pre-installed in the starting stock, avoiding unnecessary installations.
 
 ## Possible Strategies
-1. Inspect available_outputs to confirm required components are present
-2. Submit the installation when all required outputs are verified
+1. Verify `preview_ready` and `print_ready` are present in `starting_stock` 
+2. Execute submission immediately since no installation is required
 
 ## Retrieved Lessons
-- Use inspection to validate component readiness (from dependency-cu05-cu05-r12)
-- Avoid redundant installations of already available components (from dependency-cu05-cu05-r05)
-- Follow submission protocol when all required outputs are confirmed (from common_instructions)
+- **dependency-cu05-cu05-r15**: Base component status inference from starting_stock confirms `preview_ready` and `print_ready` are available
+- **core-component-installation**: Prerequisite validation confirms no missing components need installation
+- **dependency-cu05-cu05-r13**: Print readiness is already satisfied in starting_stock
 
 ## Execution Checklist
-1. **Inspect Available Outputs**: Use `inspect` to confirm `preview_ready` and `print_ready` are in `available_outputs`
-2. **Verify Resource State**: Ensure work_units (11 remaining) and calls (13 remaining) are sufficient for submission
-3. **Submit Installation**: Execute `submit_installation` when both required outputs are confirmed available
+- [ ] Inspect available_outputs to confirm `preview_ready` and `print_ready` are present (starting_stock includes these)
+- [ ] Submit installation using `submit_installation` tool
 
 ## Cautions
-- Assumes starting_stock components are already available (font_ready, glyph_ready, preview_ready, print_ready, etc.)
-- Avoid installing components that are already ready to prevent image voiding
-- Submission ends the work order, so ensure all required outputs are confirmed before final step
+- Starting_stock explicitly includes `preview_ready` and `print_ready` - no installation attempts needed
+- Submission must occur exactly once after validation to avoid image voidance
+- No work units are consumed by this submission
 
 Current observations and environment feedback always override this skill.

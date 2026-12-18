@@ -1,37 +1,35 @@
 ---
 name: OD-od12-h10
 description: |
-  Determines promotion for orders with store-brand items and weekend placements by evaluating condition priorities
+  Apply promotion rules based on sequential condition evaluation, prioritizing "Double points" when the customer has no prior orders (a = true).
 ---
 
-# Promotion Evaluation for Store-Brand Weekend Orders
+# Promotion Rule Application for First Orders
 
 ## Purpose
-Evaluate promotions for orders containing store-brand items (e) placed on weekends (f), prioritizing condition checks for "CNY 20 off" using standardized logic.
+Determine promotions by evaluating conditions in sequence, prioritizing "Double points" when the customer has no prior orders (a = true).
 
 ## When to Use
-When assessing promotions for orders that include store-brand merchandise (e) and were placed on weekends (f).
+When applying promotion logic for customers with no prior orders (a = true) and evaluating conditions in a predefined order.
 
 ## Inputs / Expected Context
-- Store-brand item presence (`e`)
-- Weekend placement (`f`)
-- Membership status (`b`)
-- App placement (`c`)
-- Subtotal amount (`d`)
+- A set of six facts (a-f) with boolean values.
+- Predefined condition order: [a, b, c, d, e, f].
+- Default promotion: "No promotion".
 
 ## Workflow
-1. [reuse skill: condition-evaluation-cny20off | when: b, c, d conditions | provides: CNY 20 off eligibility]
-2. If "CNY 20 off" is applicable, apply promotion.
-3. If not, evaluate store-brand item (e) and weekend placement (f) for alternative promotions like "Double points" or "Free shipping".
-4. If all conditions fail, default to "No promotion".
+1. [reuse skill: condition-evaluation-in-order | when: checking conditions in sequence | provides: first true condition identifier]
+2. If the first true condition identifier is **a**, return "Double points".
+3. If no conditions are met, return "No promotion".
 
 ## Verification
-Confirm "CNY 20 off" is applied when b, c, or d conditions are met. Validate weekend/store-brand logic overrides only when explicitly configured.
+Confirm "Double points" is returned when a = true and is the first true condition in the sequence. Verify "No promotion" is returned when no conditions are met.
 
 ## Constraints / Guardrails
-- Must use standardized condition-evaluation-cny20off for promotion eligibility.
-- Weekend/store-brand logic must only override when explicitly defined in task context.
-- Cannot apply "CNY 20 off" if b, c, or d conditions are false and other promotions are unavailable.
+- Relies on Condition-Evaluation-In-Order to identify the first true condition.
+- Only evaluates conditions in the predefined order.
+- Does not override "Double points" with other promotions when a = true.
+- Requires exact condition order matching the shared skill.
 
 ## Output
-Promotion label: "CNY 20 off" if conditions b/c/d are met; otherwise "Double points"/"Free shipping"/"No promotion" based on e/f evaluation.
+"Double points" if a = true and is the first true condition; otherwise, "No promotion".

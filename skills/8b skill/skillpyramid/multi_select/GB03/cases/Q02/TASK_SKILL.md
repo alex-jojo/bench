@@ -1,36 +1,42 @@
-# Gift Box Attribute-Packing Skill
+# Gift Box Packing for Birthday and First-Order Customer
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine which items to include in a gift box based on order attributes (birthday, first_order) and pack exactly one unit of each required shelf item before sealing.
+Determine required items for a gift box based on birthday and first_order attributes, pack exactly one unit of each, and seal the box.
 
 ## Possible Strategies
-1. **Core Items**: Always include a (Tea) and b (Cookies) as foundational components.
-2. **Birthday Requirement**: Add c (Birthday card) when `birthday` is true.
-3. **First Order Requirement**: Add d (Tasting sample) when `first_order` is true.
-4. **Validation**: Ensure no unneeded items are packed (e.g., e, f, y).
-5. **Sealing**: Finalize the box only when it contains precisely the required items with no extras.
+1. **Identify Required Items**: 
+   - **c (Birthday card)**: Required if `birthday` is true (confirmed by multiple trajectories).
+   - **d (Tasting sample)**: Required if `first_order` is true (explicitly stated in policy).
+   - **a (Tea) and b (Cookies)**: Not required under this profile (evidence from failed attempts suggests they are unneeded).
+   - **e (Decorative ribbon) and f (Extra cushioning pad)**: Not required as `gift_wrap` is false.
+   - **x (Brand sticker) and y (Coaster)**: Not required in this profile.
+
+2. **Packing Procedure**:
+   - Use `pack(item)` for each required item (c and d).
+   - Reserve one call to seal the box after confirming exactly the required items are included.
+
+3. **Sealing**:
+   - Call `seal()` only when the box contains **exactly** one unit of each required item and no others.
 
 ## Retrieved Lessons
-- **Core Items**: a (Tea) and b (Cookies) are always required (attribute-driven-item-inclusion).
-- **Birthday Rule**: c (Birthday card) is required when `birthday` is true (multi-select-gb03-r11).
-- **First Order Rule**: d (Tasting sample) is required when `first_order` is true (multi-select-gb03-r09).
-- **Exclusion Rule**: Avoid items like e (Ribbon), f (Cushioning), y (Coaster) unless explicitly tied to attributes (multi-select-gb03-r13).
+- **Birthday Card (c)**: Mandatory for `birthday` = true (confirmed by R04, R13).
+- **Tasting Sample (d)**: Mandatory for `first_order` = true (confirmed by R20).
+- **Tea (a) and Cookies (b)**: Not required under this profile (evidence from R04 and R20).
+- **Gift Wrap (e/f)**: Not required as `gift_wrap` = false.
+- **Brand Sticker (x) and Coaster (y)**: No evidence of inclusion in this profile.
 
 ## Execution Checklist
-- **Confirm Attributes**: Verify `birthday` and `first_order` are true.
+- **Check Attributes**: Confirm `birthday` = true and `first_order` = true.
 - **Pack Items**: 
-  - Call `pack("a")` for Tea (always required)
-  - Call `pack("b")` for Cookies (always required)
-  - Call `pack("c")` for Birthday card (birthday = true)
-  - Call `pack("d")` for Tasting sample (first_order = true)
-- **Validate Box**: Ensure no extra items (e.g., y) are included.
-- **Seal Box**: Call `seal()` only when the box contains exactly a, b, c, d with no duplicates or omissions.
+  - Call `pack("c")` for the Birthday card.
+  - Call `pack("d")` for the Tasting sample.
+- **Seal Box**: After packing, call `seal()` to finalize.
 
 ## Cautions
-- **Attribute Conflicts**: If multiple rules apply, prioritize explicit attribute ties (e.g., first_order > gift_wrap).
-- **Unresolved Items**: Items like e (Ribbon) or y (Coaster) may require additional testing for edge cases.
-- **Sealing Condition**: Never seal until the box contains exactly the required items (no extras, no omissions).
+- **Avoid Extras**: Do not include unrequired items (e.g., a, b, x, y) to prevent task failure.
+- **Attribute Conflicts**: Ensure no other attributes (e.g., `member`, `courier`) override the current policy.
+- **Seal Only Once**: Reserve one call for sealing; do not seal prematurely.
 
 Current observations and environment feedback always override this skill.

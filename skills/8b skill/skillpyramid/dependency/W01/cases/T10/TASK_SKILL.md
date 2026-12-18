@@ -1,42 +1,41 @@
-# Produce and Deliver Qualified Product
+# Product Delivery Sequence
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Complete a product delivery task by executing sequential processing steps to transform starting materials into a deliverable product, ensuring all required outputs are completed before submission.
+Produce and deliver a qualified product by sequentially executing core formation, joint shaping, unit assembly, tuning, packaging, and delivery operations using the pre-existing treated core.
 
 ## Possible Strategies
-1. Calibrate the bench to produce a calibrated fixture
-2. Form the core using the supplied treated core
-3. Activate the joint
-4. Shape the joint
-5. Assemble the unit using the treated core and activated joint
-6. Tune the unit with the calibrated fixture
-7. Package the unit
-8. Submit for delivery using the deliver tool
+1. Confirm the treated core is available from starting stock.
+2. Form the core using the treated core input.
+3. Shape the joint for assembly.
+4. Activate the joint to prepare it for assembly.
+5. Assemble the unit using the formed core and shaped joint.
+6. Calibrate the bench to ensure fixture readiness.
+7. Tune the assembled unit for final adjustments.
+8. Package the completed product.
+9. Submit the product for delivery acceptance.
 
 ## Retrieved Lessons
-- Use direct-single-output-processing for steps with no prerequisites
-- Follow sequential processing order from dependency-w01-r05 for core/joint operations
-- Include packaging as required by dependency-w01-r20 for delivery
-- Verify all outputs are available before submission
+- **Dependency-w01-r02**: Directly use `form_core` on the pre-existing `treat_core` to produce `form_core` output.
+- **Dependency-w01-r08**: Execute `shape_joint`, `assemble_unit`, `calibrate_bench`, `tune_unit`, and `package_unit` in sequence after core formation.
+- **Dependency-w01-r07**: Ensure `shape_joint` precedes `activate_joint`, which is required for `assemble_unit`.
 
 ## Execution Checklist
-- [ ] Use `calibrate_bench` to produce calibrated fixture (requires no prerequisites)
-- [ ] Use `form_core` to produce formed core (requires treated core from starting stock)
-- [ ] Use `activate_joint` to produce activated joint (no prerequisites)
-- [ ] Use `shape_joint` to produce shaped joint (no prerequisites)
-- [ ] Use `assemble_unit` to produce assembly-station output (requires treated core and activated joint)
-- [ ] Use `tune_unit` to produce tuning-station output (requires calibrated fixture)
-- [ ] Use `package_unit` to produce packaging-station output (no prerequisites)
-- [ ] Inspect to confirm all outputs are available in `available_outputs`
-- [ ] Use `deliver` to submit the completed product for delivery acceptance
+1. **Inspect** available outputs to confirm `treat_core` is present (starting stock).  
+2. **Form core** using `form_core` (input: `treat_core` → output: `form_core`).  
+3. **Shape joint** using `shape_joint` (input: `form_core` → output: `shape_joint`).  
+4. **Activate joint** using `activate_joint` (input: `shape_joint` → output: `activate_joint`).  
+5. **Assemble unit** using `assemble_unit` (inputs: `form_core`, `activate_joint` → output: `assemble_unit`).  
+6. **Calibrate bench** using `calibrate_bench` (output: `calibrate_bench`).  
+7. **Tune unit** using `tune_unit` (input: `assemble_unit` → output: `tune_unit`).  
+8. **Package unit** using `package_unit` (input: `tune_unit` → output: `package_unit`).  
+9. **Deliver** the product using `deliver` (requires all intermediate outputs).  
 
 ## Cautions
-- Work units are limited (24 available) - 7 steps will consume 7 units
-- Do not repeat completed operations
-- Verify prerequisites for each processing step
-- Monitor remaining calls (32 available)
-- Ensure all 8 required outputs (form_core, activate_joint, shape_joint, assemble_unit, tune_unit, calibrate_bench, package_unit, treat_core) are available before submission
-- The treated core from starting_stock eliminates the need for `treat_core` processing
+- **Resource Limits**: Monitor work units (24 available) and remaining calls (32). Each step consumes 1 work unit.  
+- **Prerequisite Checks**: Ensure all inputs for each tool are available before execution. Missing prerequisites (e.g., unprocessed joints) will fail the task.  
+- **Single-Use Constraint**: Repeating any completed operation (e.g., `form_core`) will scrap the workpiece.  
+- **Submission Tool**: Use `deliver` only after all required outputs (`assemble_unit`, `tune_unit`, `package_unit`) are available.  
+
 Current observations and environment feedback always override this skill.

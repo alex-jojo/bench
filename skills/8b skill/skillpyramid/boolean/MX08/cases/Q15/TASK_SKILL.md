@@ -3,33 +3,39 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluates email priority by checking conditions in order of urgency: service failure > customer impact > deadline > executive status > explicit urgency. Assign P0-P3 based on first true condition.
+Classify email priority (P0-P3) based on service failure, customer impact, deadlines, executive involvement, and urgent requests.
 
 ## Possible Strategies
-1. Check if service failure (a) is reported
-2. Verify if customer business is affected (b) and no workaround exists (c)
-3. Confirm deadline (d), executive sender (e), or urgent request (f) if previous conditions are false
-4. Default to P3 if all conditions are false
+1. Check if **Condition 1** ((a AND b) OR c) is true → Assign **P0** (service failure, customer impact, or no workaround)
+2. If not, check if **Condition 2** (d) is true → Assign **P1** (deadline)
+3. If not, check if **Condition 3** (e OR f) is true → Assign **P2** (executive sender or urgent request)
+4. Default to **P3** if all conditions are false
 
 ## Retrieved Lessons
-- Use the ordered condition checking from evaluate-priority-conditions: 
-  1. Service failure (a) → P0
-  2. Customer impact (b) AND no workaround (c) → P1
-  3. Deadline (d) OR executive (e) OR urgent request (f) → P2
-  4. Default P3 if all false
-- Maintain strict condition evaluation order from mx08-h08-priority-eval
-- Ensure executive (e) and urgent (f) flags only influence priority when earlier conditions are false
+- **Condition 1** ((a AND b) OR c) takes precedence over all other conditions. If true, assign **P0**.
+- **Condition 2** (d) triggers **P1** if no higher-priority conditions are met.
+- **Condition 3** (e OR f) triggers **P2** if lower-priority conditions are false.
+- **Default**: **P3** if no conditions are met.
 
 ## Execution Checklist
-- Check if **service failure (a)** is reported: False
-- Verify if **customer impact (b) AND no workaround (c)**: True (customer work blocked, no workaround)
-- Confirm **deadline (d)**, **executive (e)**, or **urgent request (f)**: True (deadline, executive, urgent request)
-- Default to **P3** if all conditions are false: Not applicable
+1. **Check Condition 1**: 
+   - Is there a service failure (a)? 
+   - Is the customer's business affected (b)? 
+   - Is there no workaround available (c)? 
+   - If (a AND b) is true OR c is true → **P0**
+2. **Check Condition 2**: 
+   - Is there a stated deadline (d)? 
+   - If true → **P1**
+3. **Check Condition 3**: 
+   - Is the sender an executive (e)? 
+   - Is there an explicit urgent request (f)? 
+   - If true → **P2**
+4. **Default**: If all conditions are false → **P3**
 
 ## Cautions
-- Conditions must be evaluated in exact order: a → b+c → d/e/f
-- Default to P3 only if all conditions are false
-- Ensure accurate parsing of email content for all six facts
-- Executive status (e) and urgent requests (f) only influence priority if earlier conditions are false
+- **Condition 1** overrides all other conditions. Even if a deadline (d) or urgent request (f) exists, **P0** takes precedence if (a AND b) OR c is true.
+- **Condition 2** (deadline) only applies if Condition 1 is false.
+- **Condition 3** (executive/urgent) only applies if Conditions 1 and 2 are false.
+- Ensure all facts are explicitly stated in the email. Do not infer missing information.
 
 Current observations and environment feedback always override this skill.

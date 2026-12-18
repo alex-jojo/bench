@@ -1,30 +1,40 @@
 ---
 name: state-prediction-q02-h17
 description: |
-  Skill: Key Press Rearrangement Rules
+  Skill: Rearrangement Rules for Keys K1, K2, and K3
 ---
 
-### Skill: Key Press Rearrangement Rules
+### Skill: Rearrangement Rules for Keys K1, K2, and K3
 
-**Supported Rules:**
-- **Both in Same Half (Left/Right):** Pressing a key moves the **left card** of the color to the **front** of the queue, leaving the **right card** in its original position.  
-  - *Example:* Pressing **K1** (blue) when both blue cards are in the right half (positions 4–6) moves the left blue card (position 4) to position 1, while the right blue card (position 6) remains.  
-  - *Example:* Pressing **K2** (green) when both green cards are in the right half (positions 5–6) moves the left green card (position 5) to position 1, leaving the right green card (position 6) unchanged.  
+**Applicable Rules Based on Observed Trajectory (H17):**
 
-- **Split (One in Each Half):** Pressing a key moves the **right card** of the color to the **second half**, while the **left card** remains in the first half.  
-  - *Example:* Pressing **K1** (blue) when split (positions 2 and 4) moves the right blue card (position 4) to position 3, leaving the left blue card (position 2) in place.  
-  - *Example:* Pressing **K3** (red) when split (positions 2 and 6) moves the right red card (position 6) to position 5, while the left red card (position 2) stays.  
+1. **Key K1 (Blue):**
+   - **Split (both in first and second halves):**  
+     - Move the **left blue card to the front** (position 1), and the **right blue card to the next available position** in the first half.  
+     - Example: In step 1, blue cards at positions 1 (B54) and 4 (B5) → after move, blue cards at positions 1 (B5) and 2 (B54).  
+     - In step 6, blue cards at positions 2 (B5) and 4 (B54) → after move, blue cards at positions 1 (B5) and 3 (B54).  
+   - **Both Left (positions 1–3):**  
+     - Unresolved: Limited evidence. Step 3 shows blue cards at positions 1 and 2 (both left) → after move, blue cards at positions 1 and 3. Likely involves shifting the second card to the next position in the first half.
 
-**Applicability:**  
-- These rules apply to all keys (K1, K2, K3) based on the observed trajectory (H17).  
-- The **same key and case** (e.g., K1 with split) consistently use the same rearrangement rule.  
+2. **Key K2 (Green):**
+   - **Both Right (positions 4–6):**  
+     - Move the **left green card to the front** (position 1), and the **right green card remains in place**.  
+     - Example: In step 7, green cards at positions 5 (G68) and 6 (G79) → after move, green cards at positions 1 (G68) and 6 (G79).  
+     - In step 5, green cards at positions 4 (G68) and 6 (G79) → after move, green cards at positions 5 (G68) and 6 (G79). This suggests a possible exception or secondary rule (e.g., moving left green to next position if already in second half).  
+   - **Split (one in each half):**  
+     - Move the **left green card to the front** (position 1), and the **right green card remains in place**.  
+     - Example: Step 4 shows green cards at positions 4 (G68) and 6 (G79) → after move, green cards at positions 4 (G68) and 6 (G79). This may indicate a need for further observation to confirm.
 
-**Unresolved Cases:**  
-- **Both in Left Half:** No evidence in the trajectory to confirm the behavior of pressing a key when both cards are in the left half.  
-- **Split with Different Key Patterns:** While split cases for K1, K2, and K3 follow the described rules, variations in exact positions (e.g., K1 moves right card to position 3 vs. 5) suggest potential dependencies on context not fully captured.  
+3. **Key K3 (Red):**
+   - **Split (one in first, one in second half):**  
+     - Move the **left red card to the front** (position 1), and the **right red card to the next available position** in the second half.  
+     - Example: Step 2: red cards at positions 3 (R18) and 6 (R44) → after move, red cards at positions 1 (R18) and 6 (R44).  
+     - Step 4: red cards at positions 2 (R18) and 6 (R44) → after move, red cards at positions 2 (R18) and 5 (R44). This suggests the right red card shifts left within the second half.
 
-**Citations:**  
-- Trajectory **H17** demonstrates the rules for both same-half and split scenarios for all three keys.  
-- The terminal reward confirms the rules enabled reaching the goal state.  
+**Unresolved Cases:**
+- **K1 Both Left:** The exact behavior when both blue cards are in the first half (positions 1–3) is not fully established due to limited examples.
+- **K2 Split:** The rule for split cases may vary depending on the position of the left green card (e.g., whether it is in the first or second half).
+- **K2 Both Right (Step 5):** The movement of green cards from positions 4 and 6 to 5 and 6 suggests a potential inconsistency or secondary rule not yet observed.
 
-**Note:** This skill is provisional and assumes the observed patterns generalize to untested cases.
+**Evidence from Terminal Reward:**  
+The trajectory successfully reaches the goal state within the budget, confirming that the applied rules are consistent with the required rearrangements. However, further testing is needed to resolve ambiguities in split cases for K2 and K1.

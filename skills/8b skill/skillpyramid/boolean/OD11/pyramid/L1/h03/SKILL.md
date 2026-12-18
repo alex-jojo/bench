@@ -1,41 +1,36 @@
 ---
 name: od-od11-h03
 description: |
-  Applies the default "No promotion" label when all prioritized conditions are false, using the standardized condition-evaluation workflow.
+  Determines promotion for regular customers using shared condition evaluation logic
 ---
 
-# Order Promotion Evaluation (No Promotion Case)
+# Promotion Decision for Regular Customer
 
 ## Purpose
-Applies the default promotion when none of the prioritized conditions are met, using the standardized condition-evaluation workflow.
+Applies the correct promotion to a regular customer order by leveraging shared condition evaluation logic.
 
 ## When to Use
-- All three conditions in the evaluation sequence are false
-- The order meets facts a (first order) and f (weekend) but these are not part of the first condition
-- No other conditions (d, e, b, c) are satisfied
+When handling orders from regular customers (b is false) with applicable conditions or default logic.
 
 ## Inputs / Expected Context
-- Observations: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend)
-- Condition order: [condition1, condition2, condition3] (specific sequence unknown)
-- Promotion mapping: condition1 → "Double points", condition2 → "CNY 20 off", condition3 → "Free shipping"
-- Default promotion: "No promotion"
+- Customer is a "Regular customer" (b is false)
+- Order placed via Website (c is false)
+- Merchandise subtotal is CNY 86 (d is false)
+- No store-brand items (e is false)
+- Order not placed on weekend (f is false)
 
 ## Workflow
-1. [reuse skill: condition-order-prioritization-schema | when: conditions evaluated | provides: promotion selection]
-2. Confirm all three conditions are false through feedback analysis
-3. Apply default promotion "No promotion" as fallback
-4. Verify conditions a and f were true but not part of the first condition
+1. [reuse skill: condition-evaluation-logic | when: conditions a-f | provides: promotion decision]
+2. Return the promotion label determined by the condition evaluation
 
 ## Verification
-- Confirm all three conditions are explicitly false
-- Ensure default promotion is selected when no conditions apply
-- Validate that facts a and f exist but were not part of the first condition
+Confirm the promotion decision matches the first true condition in the evaluation sequence or defaults to "No promotion".
 
 ## Constraints / Guardrails
-- Must use all six facts exactly once across conditions
-- Default must be distinct from condition mappings
-- Conditions must follow the specified order
-- Feedback must rule out all condition possibilities
+- Only applicable for regular customers (b is false)
+- Requires all six facts (a-f) to be explicitly evaluated
+- Cannot override shared logic without explicit condition truth
+- Must use the canonical condition-evaluation-logic skill
 
 ## Output
-" No promotion " (with space padding for label matching)
+Promotion label based on sequential condition evaluation or "No promotion" as default

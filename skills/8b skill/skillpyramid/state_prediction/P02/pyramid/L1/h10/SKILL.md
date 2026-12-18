@@ -1,43 +1,44 @@
 ---
 name: state-prediction-p02-h10
 description: |
-  Skill: Board Transition Rules for Glyphs g1, g2, g3 with cell toggling
+  Apply glyph-specific cell toggling rules using shared atomic operations
 ---
 
-# Skill: Board Transition Rules for Glyphs g1, g2, g3
+# Apply Glyph-Specific Cell Toggling Rules
 
 ## Purpose
-Apply glyph-specific transition rules to cells after toggling their value using a reusable operation.
+Execute cell toggling based on glyph type by reusing the core toggle-cell operation for consistent state updates.
 
 ## When to Use
-- When a cell with any glyph (g1/g2/g3) is clicked
-- When the task requires applying glyph-specific rules after state changes
+When resolving cell interactions in a 3x3 grid with glyph-specific toggling rules. This skill handles g1 and g2 glyphs, while g3 remains unresolved.
 
 ## Inputs / Expected Context
-- A 3x3 grid with cells labeled A-I (row-major order)
-- Each cell has a value (0 or 1) and a glyph (g1/g2/g3)
-- The original board state must be used for simultaneous updates
+- Current board state with cell values (0 or 1)
+- Glyph type of the clicked cell (g1, g2, or g3)
+- Clicked cell's position (row, column)
 
 ## Workflow
-1. [reuse skill: toggle-cell | when: clicking a cell | provides: toggling value]  
-2. **Glyph g1 (Buttons: B, H, I)**:  
-   - Clicking a g1 cell toggles its value. The value before the click (0 or 1) does not affect neighboring cells.  
-3. **Glyph g2 (Buttons: C, D, E)**:  
-   - Clicking a g2 cell toggles its value. The value before the click (0 or 1) does not affect neighboring cells.  
-4. **Glyph g3 (Buttons: A, G, I)**:  
-   - No evidence of transition rules for g3. Clicking g3 cells may toggle their value or interact with neighbors, but this is untested.  
+1. Identify the glyph type of the clicked cell
+2. For **g1**:
+   - [reuse skill: toggle-cell | when: g1 click | provides: self-toggle]
+   - Flip the clicked cell's value (0→1 or 1→0)
+3. For **g2**:
+   - [reuse skill: toggle-cell | when: g2 click | provides: self-toggle]
+   - Flip the clicked cell's value (0→1 or 1→0)
+4. For **g3**:
+   - No defined rule available - skip action
+5. Apply all changes simultaneously using original board values
 
 ## Verification
-- Confirm the clicked cell's value has flipped via toggle-cell  
-- Ensure neighboring cells remain unchanged as per toggle-cell constraints  
-- Validate that glyph-specific rules are applied to the updated state  
+- Confirm g1/g2 cells toggle correctly with [reuse skill: toggle-cell]
+- Ensure g3 cells remain unchanged
+- Validate no unintended neighbor modifications
 
 ## Constraints / Guardrails
-- No boundary-specific effects (edges behave like interior cells)  
-- No cascading or chained interactions  
-- Only the clicked cell is modified by toggle-cell  
+- Only g1 and g2 glyphs have defined rules
+- g3 glyphs require additional observations
+- No boundary-specific behavior
+- All changes apply simultaneously to the original board state
 
 ## Output
-- The clicked cell's value is inverted (0 ↔ 1) via toggle-cell  
-- Glyph-specific rules are applied to the updated state  
-- All other cells remain in their original state
+Updated board state with g1/g2 cells toggled according to their glyph rules, and g3 cells unchanged

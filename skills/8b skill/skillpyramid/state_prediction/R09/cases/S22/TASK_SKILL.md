@@ -1,31 +1,32 @@
-# Button Press Track Toggle and Connectivity Classification
+# Predict Track Map After Button Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the track map after pressing K3 and classify the connectivity of station pair BE based on the pre-press state.
+Predict the track map state after pressing a button by analyzing inspection pairs and applying consistent edit rules for the button.
 
 ## Possible Strategies
-1. **Identify the track for K3**: K3 is assigned to BE, so pressing it toggles the BE track.
-2. **Check current track state**: BE is already present in the initial tracks.
-3. **Classify connectivity pre-press**: Determine if BE is direct, indirect, or disconnected before the toggle.
+1. **Identify Inspection Pair**: Determine the stations assigned to the button (K3 → BE).  
+2. **Pre-Press Relationship Check**: Classify the relationship between BE before the press.  
+   - **Direct**: Track BE exists (present in current tracks).  
+   - **Indirect/Disconnected**: No direct track, but other routes may exist.  
+3. **Apply Button Rule**: Use the rule for K3 (BE) to toggle the track.  
+   - If BE is **present**, remove it.  
+   - If BE is **absent**, add it.  
+4. **Predict Post-Press Map**: Update the track list based on the edit.  
 
 ## Retrieved Lessons
-- Use track toggling to modify the map and analyze resulting connectivity.
-- Classification depends strictly on pre-press state, not post-press outcomes.
-- Indirect connections require alternative paths, not direct tracks.
+- **state-prediction-r09-h01**: Confirms BE is a direct track in the initial state (present in current tracks).  
+- **state-prediction-r09-h05**: K3's effect depends on the pre-press relationship.  
+- **state-prediction-r09-h17**: K3 toggles the BE track (adds if absent, removes if present).  
 
 ## Execution Checklist
-- **Verify current tracks**: Confirm BE exists in the initial state.
-- **Classify BE pre-press**: 
-  - Direct: BE track exists.
-  - Indirect: No direct track but connected via other paths (e.g., B-C-E or B-D-E).
-  - Disconnected: No path exists.
-- **Toggle BE track**: Remove BE since it is present.
+- **Pre-Press Check**: Confirm BE is **direct** (present in `AB, AE, BC, BD, BE, CE, DE`).  
+- **Edit Rule**: Pressing K3 removes BE (since it is present).  
+- **Post-Press Map**: Remove BE from the track list; retain all other tracks unchanged.  
 
 ## Cautions
-- The classification is strictly based on the pre-press state.
-- Ensure no alternative paths are overlooked when determining indirect connections.
-- Track removal may affect connectivity for other pairs, but this analysis focuses solely on BE.
-
+- Assumes K3's rule is to remove BE when present. If the rule differs, the result will vary.  
+- The pre-press relationship is critical for accurate prediction.  
+- No other tracks are modified, so focus only on the inspection pair's track.  
 Current observations and environment feedback always override this skill.

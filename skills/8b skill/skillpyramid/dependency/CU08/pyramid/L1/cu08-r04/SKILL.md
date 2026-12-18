@@ -1,27 +1,33 @@
 ---
 name: dependency-cu08-cu08-r04
 description: |
-  Skill: Dependency-Aware Component Installation
+  Manages font installation dependencies by reusing core component installation
 ---
 
-### Skill: Dependency-Aware Component Installation  
-**Supported Rules**  
-1. **Install Required Components First**: Prioritize installing the target component (`font_ready`) using [reuse skill: runtime-glyph-font-text-installation | when: runtime_ready | provides: text_ready] before non-essential ones (e.g., `pdf_ready`).  
-2. **Prerequisite Validation**: Ensure all prerequisites for a component are met before installation. For example, `pdf_ready` may depend on components not installed in this case (e.g., `layout_ready` or `raster_ready`).  
-3. **Avoid Redundant Installations**: Installing components not required for the task (e.g., `text_ready`, `preview_ready`) may consume work units or create dependencies that invalidate the image.  
+### Font Installation Dependency Management
 
-**Applicability**  
-- Valid for workflows where the target output is explicitly defined (e.g., `font_ready`).  
-- Applicable when starting stock includes pre-installed components (e.g., `runtime_ready`).  
+**Purpose**  
+Ensures font installation (`font_ready`) occurs only after all prerequisite components are installed, using a shared sequence of core components.
 
-**Unresolved Cases**  
-- **Untested Possibility**: The failure during `pdf_ready` installation might stem from a missing prerequisite (e.g., `layout_ready`), but the trajectory does not confirm this.  
-- **Ruled Out**: The `font_ready` installation was successful, so its prerequisites (e.g., `runtime_ready`) were already met through the shared sequence.  
+**When to Use**  
+Before installing font-specific components when the shared core components (`runtime_ready`, `glyph_ready`, etc.) must be pre-installed.
 
-**Preserved Alternatives**  
-- The `pdf_ready` failure could be due to a missing dependency or an invalid installation sequence.  
-- The `text_ready` installation may or may not be necessary for the task, as the required output (`font_ready`) was achieved independently via the shared sequence.  
+**Inputs / Expected Context**  
+- `available_outputs` containing prerequisites like `runtime_ready` and `glyph_ready`  
+- Work units available for installation steps  
+- No pre-installed `font_ready` or dependent components  
 
-**Observations**  
-- `font_ready` was installed successfully after `glyph_ready` and `runtime_ready`, indicating those components were prerequisites.  
-- The task failed due to a void caused by `pdf_ready` installation, highlighting the risk of adding non-essential components.
+**Workflow**  
+1. [reuse skill: sequential-component-installation | when: core components required | provides: runtime, glyph, font, text, layout, raster, pdf]  
+2. Verify `font_ready` is in `available_outputs` before proceeding to font-specific tasks  
+
+**Verification**  
+Confirm `font_ready` appears in `available_outputs` after the shared sequence completes. Proceed only if all prerequisites are satisfied.
+
+**Constraints / Guardrails**  
+- Strict dependency: Missing shared components voids the image  
+- Cannot install `font_ready` without completing the full core sequence  
+- Reuse reference must be used exactly as specified  
+
+**Output**  
+`font_ready` available for use in downstream tasks, with all prerequisite components installed via shared sequence

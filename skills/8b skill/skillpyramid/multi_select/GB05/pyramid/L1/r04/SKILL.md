@@ -1,30 +1,35 @@
 ---
 name: multi-select-gb05-r04
 description: |
-  Skill for gift box packing when birthday is true, reusing attribute-to-item-mapping logic
+  Gift Box Packing with Conditional Item Selection (delegated to shared logic)
 ---
 
-### Skill: Birthday-Driven Gift Box Packing
+## Purpose
+Packs gift items by delegating conditional logic to a shared skill, focusing on task-specific workflow.
 
-#### Applicability Rules
-- **Trigger**: Use this skill **only when** `birthday` is true.  
-  *Evidence*: In trajectory R04, `birthday` was true, and the sealed box included item `c` (Birthday card). No conflicting examples exist.  
+## When to Use
+- When preparing a gift box with conditional item inclusion
+- When order attributes like birthday, gift_wrap, and member status affect item selection
 
-#### Packing and Sealing Procedure
-1. **Check `birthday`**: If true, **reuse** the `attribute-to-item-mapping` skill to determine required items.  
-   ```text
-   [reuse skill: attribute-to-item-mapping | when: birthday is true | provides: attribute-driven item inclusion]
-   ```
-2. **Seal** the box only when it contains exactly the required items (no extra units or missing items).  
+## Inputs / Expected Context
+- Order attributes: birthday (bool), gift_wrap (bool), first_order (bool), courier (bool), member (bool)
+- Shelf item IDs (a-f, x-y) with their names and attributes
 
-#### Verification
-- Confirm items are packed exactly when their corresponding attributes are true.  
-- Ensure no unneeded items are included.  
+## Workflow
+1. [reuse skill: conditional-item-packing-based-on-order-attributes | when: order attributes are evaluated | provides: conditional item inclusion logic]
+2. Seal when the box contains exactly one unit of every required item and no others
 
-#### Constraints / Guardrails
-- This skill **only applies when `birthday` is true**. Other attributes (e.g., `gift_wrap`, `first_order`) are handled by the referenced skill.  
-- `y` is never required for `gift_wrap` = false (confirmed in R01).  
-- `f` is always required for `courier` = true (confirmed in R03).  
+## Verification
+- Confirm all packed items match the order attributes' truth values via shared logic
+- Ensure no extras or omissions in the final box
+- Validate that items tied to multiple attributes are included based on their conditions
 
-#### Output
-A list of items packed based on the evaluated attributes, with no extras or omissions, specifically triggered by `birthday` = true.
+## Constraints / Guardrails
+- Must follow the exact item-attribute mappings defined in the shared skill
+- No item is required unless explicitly linked to an attribute in the shared skill
+- Must preserve the specific item-attribute relationships from the original skill through reuse
+
+## Output
+- A box containing exactly one unit of every item required by the order attributes
+- No unneeded items included
+- Ready for sealing when all requirements are met

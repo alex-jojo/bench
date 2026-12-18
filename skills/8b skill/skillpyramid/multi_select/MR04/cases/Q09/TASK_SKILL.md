@@ -1,30 +1,35 @@
-# Room Setup for Large Meetings with Training
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices for large meetings with training sessions by applying attribute-based device state rules.
+Configure room devices for training sessions with large groups, ensuring compliance with the fixed setup policy and attribute-based requirements.
 
 ## Possible Strategies
-1. Identify required devices based on `large_meeting` and `training` attributes
-2. Adjust switches sequentially using `set_device` tool
-3. Confirm all required devices are on and others are off
+1. Enable main lighting (a) as a baseline requirement for any meeting.
+2. Activate the door occupancy sign (b) for large meetings.
+3. Enable video conferencing terminal (d) for training sessions.
+4. Activate lectern amplification (e) for training sessions.
+5. Skip projector (c) and shared whiteboard link (f) based on presentation and breakout group attributes.
 
 ## Retrieved Lessons
-- **room-setup-large-meeting-remote**: Use attribute-based rules for large meetings (e.g., turn off device `c`)
-- **room-setup-training-breakout-groups**: Turn off device `e` if initially on for training sessions
-- **set-device-states-by-attributes**: Apply rules linking device states to attributes (e.g., `training` → device `f` on)
+- **Device Requirements for Training with Breakout Groups and Large Attendees**: Enables b, d, e for large_meeting=true and training=true.
+- **Device Requirements for Large Meetings**: Activates b for large_meeting=true.
+- **Device Requirements for Training with Remote Attendees and Breakout Groups**: Confirms d and e are required for training.
+- **Device Requirements for Training Sessions with Large Groups and Remote Attendees**: Highlights b, d, e as critical for large training sessions.
+- **Multi-select MR04 R07**: Reinforces b, d, e for training and large_meeting.
 
 ## Execution Checklist
-1. **Check device `c`**: Turn off if `large_meeting` is true (current state: on → action: `set_device("c", false)`)
-2. **Check device `e`**: Turn off if `training` is true (current state: on → action: `set_device("e", false)`)
-3. **Check device `y`**: Turn off as per training-specific rules (current state: on → action: `set_device("y", false)`)
-4. **Check device `a`**: Turn on for large meetings (current state: off → action: `set_device("a", true)`)
-5. **Check device `b`**: Turn on for large meetings (current state: off → action: `set_device("b", true)`)
-6. **Call `ready()`** when all required devices match the target state
+1. **Enable Main Lighting (a)**: Required for all meetings, enabled via the reused skill.
+2. **Enable Door Occupancy Sign (b)**: Required for large_meeting=true.
+3. **Enable Video Conferencing Terminal (d)**: Required for training=true.
+4. **Enable Lectern Amplification (e)**: Required for training=true.
+5. **Call ready()**: Confirm room readiness with the exact device set.
 
 ## Cautions
-- Reserve final `ready()` call for confirmation
-- Verify all device states even if initial observation shows some as on
-- Follow attribute-specific rules for device configuration
-- Avoid modifying devices not covered by the attribute rules
+- Avoid enabling unnecessary devices like f (Shared whiteboard link) or c (Projector) when presentation=false.
+- Ensure main lighting (a) is enabled first as a baseline.
+- Do not assume device requirements based on attribute names; strictly follow policy constraints.
+- Use only the enable_device and ready tools as specified in the action space.
+
+Current observations and environment feedback always override this skill.

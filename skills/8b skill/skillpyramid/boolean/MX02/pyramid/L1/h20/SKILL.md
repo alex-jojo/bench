@@ -1,39 +1,31 @@
 ---
-name: mx-mx02-h20
+name: mx-priority-determination
 description: |
-  Handles priority determination with explicit urgency and workaround conditions
+  Determines email priority by delegating condition evaluation to a standardized skill
 ---
 
-# Priority Determination (Urgency/Workaround)
+### Email Priority Determination
 
-## Purpose
-Evaluates email priority when both no workaround (c) and urgent request (f) conditions are explicitly met, overriding standard priority logic through delegated e/d evaluation.
+**Purpose**  
+Evaluates email urgency using a standardized condition-checking process to assign priority levels P0-P3.
 
-## When to Use
-- Emails stating "no workaround" (c) and "urgent. Please act immediately" (f)
-- When standard priority determinants (e, d, a, b) require delegation to a shared evaluation component
+**When to Use**  
+- When determining the priority of an email based on service failure, business impact, workaround availability, deadlines, executive involvement, or urgent requests.
 
-## Inputs / Expected Context
-- Explicit statement of "no workaround" (c)
-- Explicit request for urgent action (f)
-- Standard priority determinants (e, d, a, b) as needed
+**Inputs / Expected Context**  
+- Facts a (service failure), b (business impact), c (no workaround), d (deadline), e (executive sender), f (urgent request)
 
-## Workflow
-[reuse skill: priority-determinant-e-d | when: standard determinants | provides: base priority]
+**Workflow**  
+1. [reuse skill: condition-priority-evaluation | when: conditions are evaluated | provides: priority determination]  
+2. Return the priority level assigned by the referenced skill
 
-1. **Check standard determinants**: Use priority-determinant-e-d to evaluate e/d/a/b
-2. **Check for c + f**: If both "no workaround" and "urgent. Please act immediately" are explicitly stated → **P0**
-3. **Default**: If none of the above → **P3**
+**Verification**  
+- Confirm the referenced skill processes the six facts in order and applies the first true condition's priority.  
+- Ensure no conditions are evaluated after the first true one.
 
-## Verification
-- Confirm P0 when both c and f are explicitly stated
-- Validate standard determinants override when applicable
-- Ensure P3 is only used when all conditions are unmet
+**Constraints / Guardrails**  
+- Must pass all six facts (a, b, c, d, e, f) to the delegated skill.  
+- Conditions must be evaluated in the exact order defined by the referenced skill.
 
-## Constraints / Guardrails
-- Prioritizes explicit c + f over standard determinants
-- Requires exact phrasing of "no workaround" and "urgent. Please act immediately"
-- Delegates e/d/a/b evaluation to priority-determinant-e-d
-
-## Output
-- Priority level (P0, P1, P2, or P3) based on explicit urgency and workaround conditions
+**Output**  
+- Priority level P0, P1, P2, or P3 based on the first true condition.

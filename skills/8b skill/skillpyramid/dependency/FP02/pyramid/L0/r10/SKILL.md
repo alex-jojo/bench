@@ -1,17 +1,27 @@
 ---
 name: dependency-fp02-r10
 description: |
-  Provisional Skill:
+  Provisional Skill: **\"walls_with_openings\" requires resolving door positions and cutting openings after axis splitting**
 ---
 
-### Provisional Skill:  
-**Sequence Requirement for Walls with Openings**  
-To produce `walls_with_openings`, the tools `extrude_walls` (to generate `wall_solids`) and `cut_openings` (to create openings) must be executed in sequence. This is inferred from the failure of trajectory R10, which omitted these steps, resulting in the absence of `walls_with_openings` at submission.  
+### Provisional Skill: **"walls_with_openings" requires resolving door positions and cutting openings after axis splitting**
 
-### Observations:  
-- **Ruled Out**: The trajectory R10 failed to produce `walls_with_openings` because it skipped `extrude_walls` and `cut_openings`. The available outputs after step 4 included `split_axes`, `wall_axes`, `metric_mosaic`, and `assembled_plan`, but not `wall_solids` or `walls_with_openings`.  
-- **Supported Rule**: `cut_openings` requires `wall_solids` as input (implied by tool dependencies). Since `wall_solids` was not generated in R10, `walls_with_openings` could not be produced.  
-- **Unresolved Case**: The absence of `wall_solids` in the starting stock (only `source_sheets` was listed) confirms that `extrude_walls` is mandatory. However, alternative workflows (e.g., using pre-existing `wall_solids` from another process) are not tested here.  
+#### **Supported Rules**  
+1. **Axis Splitting Precedes Openings**: Splitting wall axes (`split_intersections`) is a prerequisite for locating openings. The trajectory confirms that `split_axes` is generated, but the subsequent step to resolve door positions (`resolve_door_positions`) is missing.  
+2. **Door Position Resolution**: The `resolve_door_positions` tool is necessary to determine opening coordinates, which is a prerequisite for `cut_openings`.  
+3. **Missing Critical Steps**: The trajectory fails to produce `walls_with_openings` because it skips `resolve_door_positions` and `cut_openings`, which are required to cut openings into wall solids.  
 
-### Citation:  
-Trajectory R10 (FP02) demonstrates that omitting `extrude_walls` and `cut_openings` leads to a failed submission, establishing the necessity of these steps for the deliverable.
+#### **Observations**  
+- **Trajectory R10** (ID: FP02) completes steps up to `split_intersections` but does not execute `resolve_door_positions` or `cut_openings`.  
+- **Publication Rejection**: The final `publish` step fails because `walls_with_openings` is absent from the inventory, confirming the necessity of the missing steps.  
+
+#### **Unresolved Cases**  
+- **Alternative Path**: Could `cut_openings` be applied directly to unsplit axes (e.g., `wall_axes`)? The trajectory does not test this, so it remains unverified.  
+- **Tool Dependencies**: The order of `resolve_door_positions` relative to `split_intersections` is untested; the current workflow assumes splitting must precede door resolution.  
+
+#### **Applicability**  
+This skill applies to workflows requiring `walls_with_openings` as a deliverable. It is invalid if the target is to produce `assembled_plan` or `metric_mosaic` alone.  
+
+#### **Citation**  
+- **Trajectory R10** (FP02) demonstrates that omitting `resolve_door_positions` and `cut_openings` leads to publication rejection.  
+- **Tool Dependencies**: `cut_openings` depends on `door_positions`, which depends on `split_axes`.

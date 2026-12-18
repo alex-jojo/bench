@@ -1,38 +1,40 @@
 ---
 name: multi-select-ol12-r18
 description: |
-  Onboarding letter rules with reused mandatory sections
+  Selects onboarding sections based on employee attributes with mandatory appointment inclusion
 ---
 
-# Onboarding Letter Section Inclusion Rules
+# Skill: Onboarding Section Selection Based on Employee Conditions
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, reusing mandatory sections from a shared skill.
+Selects onboarding sections based on employee attributes using defined rules and policy dependencies, ensuring mandatory appointment inclusion.
 
 ## When to Use
-When generating an onboarding letter for an employee with specific attributes affecting section inclusion.
+- When processing an onboarding work order with employee attributes
+- When determining required sections for new hires
 
 ## Inputs / Expected Context
-- Employee's position and start date
-- Employee's contact name and email address
-- Flags indicating relocation, remote work, and training status
+- Employee attributes: cross_city_move, support_requested, company_equipment, normally_remote, cohort_training
+- Onboarding workflow context
 
 ## Workflow
-1. [reuse skill: always-required-sections | when: base structure required | provides: Position & Start Date, Contact Information]
-2. Include Section "f" (Access Slot) if cross_city_move is true and normally_remote is false
-3. Include Section "d" (Relocation Support) if cross_city_move is true and support_requested is true
-4. Include Section "c" (Training Session) if cohort_training is true and normally_remote is false
+[reuse skill: always-appointment | when: onboarding workflow starts | provides: mandatory appointment inclusion]
+
+1. Add **Relocation Support (e)** if `cross_city_move = true` (evidence: employee is relocating)
+2. Add **Equipment Handover (d)** if `cross_city_move = true` (evidence: relocation requires equipment handover)
+3. Add **Remote Access (f)** if `normally_remote = false` and `cross_city_move = true` (evidence: on-site employee relocating)
+4. Add **Anniversary Benefit (y)** as default inclusion (evidence: consistently added without conditions)
+5. Exclude **Training Schedule (c)** when `cohort_training = true` but `cross_city_move = true` (evidence: prioritizes relocation sections)
 
 ## Verification
-Confirm:
-- Sections a/b are included via reuse with correct fields
-- Conditional sections (f/d/c) appear only when their respective flags are met
-- No duplicate sections are present
+- Confirm mandatory 'a' section is present via reuse reference
+- Validate conditional sections against attribute values
+- Ensure excluded sections are not included
 
 ## Constraints / Guardrails
-- Must preserve original conditional logic for non-mandatory sections
-- Reused sections cannot be modified
-- Attribute values must match reference data exactly
+- Cannot override mandatory 'a' section
+- Conditional rules must align with policy evidence
+- Default inclusions (like 'y') must be justified by policy
 
 ## Output
-An onboarding letter containing mandatory sections and conditionally included sections based on employee attributes
+- Onboarding sections selected based on employee attributes and policy rules

@@ -1,40 +1,31 @@
 ---
 name: dependency-cu07-cu07-r10
 description: |
-  Manages PDF installation dependencies after runtime-glyph sequence
+  Installs PDF prerequisites by reusing a shared sequence of component installations
 ---
 
-# Dependency Management for PDF Installation with Runtime-Glyph Sequence  
-**Supported Rules:**  
-- **Prerequisite Check:** Install PDF (`install_pdf`) only after ensuring all required components (e.g., `layout_ready`, `text_ready`, or others) are installed.  
-- **Order Sensitivity:** Installation order matters; missing prerequisites (e.g., `layout_ready`) invalidate the image and terminate the task.  
-- **Reuse Supplies:** Leverage existing components like `runtime_ready` from `starting_stock` but verify if they suffice for downstream dependencies.  
+### Provisional Skill: PDF Installation Prerequisites  
+**Purpose**  
+Installs PDF prerequisites by reusing a shared sequence of component installations to ensure all dependencies are met before attempting PDF installation.
 
-**Applicability:**  
-- Valid for tasks requiring `pdf_ready` as the final output.  
-- Applicable when `install_pdf` fails due to unmet prerequisites, as observed in the trajectory.  
+**When to Use**  
+Use this skill when installing PDF components that require prerequisite components in the sequence: glyph → font → text → layout → raster → pdf → export.
 
-**Unresolved Cases:**  
-- **Untested Possibility:** The exact missing prerequisite for `install_pdf` (e.g., `layout_ready`, `text_ready`, or another component) remains undetermined.  
-- **Evidence Rules Out:** The failure was not due to `runtime_ready` (already present) or `font_ready/glyph_ready` (installed prior to the failed attempt).  
+**Inputs / Expected Context**  
+- `runtime_ready` must be present in the starting stock.  
+- No other components are pre-installed.  
 
-**Preserved Alternatives:**  
-- The task might succeed if `layout_ready` or `text_ready` is installed before `install_pdf`.  
-- The failure could also stem from an unlisted dependency or a prerequisite not explicitly tied to the listed tools.  
+**Workflow**  
+1. [reuse skill: sequential-prerequisite-installation | when: installing pdf prerequisites | provides: sequential component installation]  
+   - Delegates to the shared sequence to install all required components in order.  
 
-**Observations:**  
-- `install_pdf` failed at Step 4 with `missing_processing_prerequisite`, despite `runtime_ready`, `font_ready`, and `glyph_ready` being available.  
-- The trajectory demonstrates that incomplete dependency chains invalidate the image, necessitating reordering or additional installations.
+**Verification**  
+- Confirm that `export_ready` is the final output after the sequence completes.  
+- Ensure no missing prerequisites were present during the sequence.  
 
-## Workflow  
-1. [reuse skill: runtime-glyph-installation | when: runtime_ready prerequisite | provides: runtime_ready/glyph_ready]  
-2. Verify `runtime_ready` and `glyph_ready` are available in `available_outputs`.  
-3. Check if `layout_ready` or `text_ready` (or other required components) are installed.  
-4. If all prerequisites are met, proceed with `install_pdf`.  
-5. If any prerequisite is missing, re-evaluate dependency chain and retry.  
+**Constraints / Guardrails**  
+- The sequence must be executed in full; skipping steps voids the image.  
+- This skill does not handle PDF installation itself—only prerequisite setup.  
 
-## Constraints / Guardrails  
-- This sequence is critical for tasks requiring `glyph_ready` or `text_ready` dependencies.  
-- Installing `glyph_ready` without `runtime_ready` voids the image (per observed failures).  
-- Do not reorder steps; `runtime` must precede `glyph`.  
-- The reuse of `runtime-glyph-installation` ensures atomic sequence integrity for downstream dependencies.
+**Output**  
+- `export_ready` as the final output after completing the prerequisite sequence.

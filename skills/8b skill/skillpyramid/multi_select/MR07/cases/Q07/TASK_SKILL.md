@@ -1,32 +1,29 @@
-# Configure Room for Training Meeting
+# Device Requirements for Training Sessions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the room for a training session by adjusting device states according to the booking attributes and policy rules.
+Configure devices for training sessions by applying attribute-to-device mappings to determine required equipment based on meeting attributes.
 
 ## Possible Strategies
-1. Identify required devices for training sessions based on policy rules.
-2. Compare current device states with target states.
-3. Adjust switches for mismatched devices.
-4. Confirm all required devices are on and others are off.
+1. Enable devices `c` (Projector) and `e` (Lectern amplification) for training sessions, as mandated by the attribute-to-device-mappings policy
+2. Verify no other devices are required based on the current profile (training=true, presentation=false, remote_attendees=false, large_meeting=false, breakout_groups=false)
+3. Confirm room readiness with the final `ready()` call
 
 ## Retrieved Lessons
-- **multi-select-mr07-r19**: For training sessions, ensure device `e` is on and devices `d` and `y` are off. Device `f` must also be off.
-- **multi-select-mr07-r11**: Training sessions require devices `b`, `d`, and `e` to be on. However, this rule is less applicable when breakout_groups is false.
-- **enable-devices-a-b-for-breakout-groups**: Not applicable here as breakout_groups is false.
+- Training sessions require `e` (Lectern amplification) and `c` (Projector) for audio/visual support regardless of presentation status
+- Other devices like `d` (Video conferencing terminal) and `f` (Shared whiteboard link) are excluded when their corresponding attributes (remote_attendees, breakout_groups) are false
+- The policy explicitly states training requires audio/visual support even without explicit presentation
 
 ## Execution Checklist
-1. **Check current device states**: Devices `c`, `e`, `f`, and `y` are on.
-2. **Turn off device `f`**: Required by training policy to ensure it is off.
-3. **Turn off device `y`**: Required by training policy to ensure it is off.
-4. **Turn off device `c`**: Not required for training, so it should be off.
-5. **Verify device `e` is on**: Already on, no action needed.
-6. **Call ready()**: Confirm all required devices are on and others are off.
+- Enable device `c` (Projector) first - this is rewarded in historical trajectories (R08, R11)
+- Enable device `e` (Lectern amplification) next - confirmed as required for training sessions
+- Call `ready()` after both devices are enabled
+- Verify the on-list contains exactly `c` and `e` before confirming readiness
 
 ## Cautions
-- Assumes the policy rules are consistent across episodes.
-- May need to override initial states for training-specific requirements.
-- If any device conflicts arise, prioritize the most specific policy rule applicable to the current booking attributes.
+- Do not enable devices not explicitly mapped to training attributes (e.g., `a`, `b`, `d`, `f`, `x`, `y`)
+- Training sessions may have different requirements than regular meetings
+- Ensure all required devices are enabled before confirming readiness
 
 Current observations and environment feedback always override this skill.

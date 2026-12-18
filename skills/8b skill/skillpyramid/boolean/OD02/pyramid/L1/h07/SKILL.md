@@ -1,44 +1,39 @@
 ---
-name: od-od02-h07
+name: OD-od02-h07
 description: |
-  Applies promotion based on condition evaluation order results
+  Determines promotion using shared condition-evaluation logic with prioritized facts.
 ---
 
-# Promotion Decision for Order 7
+# OD-od02-h07 Promotion Evaluation
 
 ## Purpose
-Applies the correct promotion by evaluating conditions in the specified order and applying instance-specific rules.
+Selects the correct promotion by evaluating ordered conditions using the shared Condition-Evaluation-Logic skill, prioritizing app usage and subtotal thresholds.
 
 ## When to Use
-When resolving promotions for orders with known condition truth values and evaluation priority.
+When determining promotions for orders meeting specific fact combinations, with priority given to app orders and subtotals ≥ CNY 200.
 
 ## Inputs / Expected Context
-- a: First order status
-- b: Membership status
-- c: App channel usage
-- d: Subtotal ≥ CNY 200
-- e: Store-brand item inclusion
-- f: Weekend order placement
+- Six boolean facts: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend).
+- Three ordered conditions structured to use each fact exactly once, with prioritization of c (app) and d (subtotal ≥200).
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: checking condition priority | provides: condition order result]
-2. Use the evaluation result to determine promotion:
-   - If d is true → "CNY 20 off"
-   - If e is true → "Free shipping"
-   - If f is true → "Double points"
-   - If a is true → "Double points"
-   - If b is true → "Double points"
-   - If c is true → "Free shipping" (but feedback rules this out)
-   - Default → "No promotion"
+1. Define conditions:  
+   - First condition: c (app) AND d (subtotal ≥200) → "CNY 20 off"  
+   - Second condition: a (first order) AND b (member) → "Double points"  
+   - Third condition: e (store-brand) OR f (weekend) → "Free shipping"  
+2. [reuse skill: Condition-Evaluation-Logic | when: evaluating promotion conditions | provides: sequential condition-checking workflow]  
+3. Apply promotion based on first true condition; default to "No promotion" if all conditions fail.
 
 ## Verification
-Confirm conditions are evaluated in d > e > f > a > b > c order. Validate promotion matches first true condition.
+Confirm promotion selection by validating:  
+- Conditions use all six facts exactly once.  
+- "CNY 20 off" is prioritized over other options when c and d are true.  
+- "Double points" is only triggered if app/member conditions override earlier checks.  
 
 ## Constraints / Guardrails
-- Must use shared condition evaluation order
-- Cannot override promotion logic from condition-evaluation-order
-- Requires all six facts for complete evaluation
-- "Free shipping" is explicitly ruled out by feedback
+- Conditions must strictly follow the defined order.  
+- Cannot apply "Free shipping" unless all prior conditions fail.  
+- Ensure facts are used exactly once across conditions.  
 
 ## Output
-Promotion label: "CNY 20 off" (if d is first), "Free shipping" (if e/f is first), "Double points" (if a/b is first), or "No promotion"
+Promotion label: "Double points", "CNY 20 off", "Free shipping", or "No promotion" based on the first true condition.

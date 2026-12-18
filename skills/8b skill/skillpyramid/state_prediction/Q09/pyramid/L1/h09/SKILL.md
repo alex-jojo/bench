@@ -1,42 +1,37 @@
 ---
 name: state-prediction-q09-h09
 description: |
-  Color-Specific Position Rearrangement with Reuse
+  Skill: Apply color-specific card movement rules for keys K2 (Blue) and K3 (Green) using position-based rearrangement framework
 ---
 
-### Skill: Color-Specific Position Rearrangement with Reuse
+## Purpose
+Apply color-specific card movement rules for keys K2 (Blue) and K3 (Green) using a shared position-based rearrangement framework.
 
-**Supported Rules:**  
-- **K1 (R):** When both R cards are in the right half (BOTH_RIGHT), pressing K1 moves them to split positions (SPLIT).  
-- **K2 (B):** When both B cards are in the left half (BOTH_LEFT), pressing K2 moves them to the right half (BOTH_RIGHT).  
-- **K3 (G):** When G cards are split (SPLIT), pressing K3 moves them to the left half (BOTH_LEFT).  
+## When to Use
+When determining the rearrangement of cards for keys K2 and K3 based on their relative positions in the queue.
 
-**Applicability:**  
-- These rules apply when the two cards of the color are in the specified configuration (BOTH_LEFT, BOTH_RIGHT, or SPLIT).  
-- The effect of pressing a key depends on the initial arrangement of the color's cards in the queue.  
+## Inputs / Expected Context
+- Queue of six distinct cards with positions 1 through 6
+- Color identifier (B for Blue, G for Green)
+- Case type (split, both-left, both-right)
 
-**Unresolved Cases:**  
-- **K1 (R) when split (SPLIT):** The trajectory does not provide evidence of how K1 affects split G cards.  
-- **K3 (G) when in the right half (BOTH_RIGHT):** The effect of pressing K3 on both G cards in the right half is untested.  
+## Workflow
+[reuse skill: position-based-rearrangement | when: identifying position cases | provides: general movement framework]
+1. **Color-specific execution:**
+   - For **Blue (K2)**:
+     - BOTH_LEFT: Move both cards to positions 1 and 6
+     - SPLIT: Move left card to position 5, keep right card in place
+   - For **Green (K3)**:
+     - BOTH_LEFT: Shift both cards right by 1 position
+     - SPLIT: Move right card left by 1 position
 
-**Observations:**  
-- In **H09**, pressing K1 (R) when both R cards are in the right half (BOTH_RIGHT) resulted in a split (SPLIT).  
-- Pressing K2 (B) when both B cards are in the left half (BOTH_LEFT) moved them to the right half (BOTH_RIGHT).  
-- Pressing K3 (G) when G cards are split (SPLIT) moved them to the left half (BOTH_LEFT).  
+## Verification
+Confirm card positions match expected rearrangement patterns for the identified case and color.
 
-**Note:** The skill delegates position state detection and movement logic to a reusable atomic skill.  
+## Constraints / Guardrails
+- Movement rules are color-specific and must be implemented via this skill
+- Always apply the same rule for a given key and case
+- Actions that leave the queue unchanged still cost an action
 
-### Workflow  
-1. **Determine Position State and Apply Movement**:  
-   - Use [reuse skill: card-position-state-and-movement | when: key press requires position-based rearrangement | provides: card position state and movement rules].  
-   - Pass key (K1/K2/K3), color (R/B/G), and current card positions as inputs.  
-
-**Verification**  
-- Confirm the queue state after movement matches the expected rearrangement based on the key and state.  
-
-**Constraints / Guardrails**  
-- Assumes the same key and case use consistent rules.  
-- No effect if cards are already in target positions (e.g., K3 in step 4).  
-
-**Output**  
-- Updated queue state after applying the movement rule for the key and state.
+## Output
+Rearranged queue with cards moved according to color-specific position-based rules for the identified case.

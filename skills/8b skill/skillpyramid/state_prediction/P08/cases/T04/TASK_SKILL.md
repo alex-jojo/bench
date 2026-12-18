@@ -1,36 +1,29 @@
-# Predict Board State After Click
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Button Click Transition Rule Application for g1 (Cell Value 1)
 
 ## Purpose
-Predict the board state after clicking a cell with glyph g1 and value 1, applying glyph-specific transition rules and neighbor toggling.
+Predicts the board state after clicking a `g1` cell with value 1, applying glyph-specific transition rules while respecting board boundaries and simultaneous state updates.
 
 ## Possible Strategies
-1. Verify clicked cell's value (1) and glyph (g1)
-2. Toggle the clicked cell's value (1 → 0)
-3. Toggle adjacent cells (up, down, left, right) based on original board state
-4. Apply all changes simultaneously using the original board state
+1. **Identify Glyph and Value**: Confirm the clicked cell (E) has glyph `g1` and value 1.
+2. **Apply Core Toggle**: Use the `toggle-cell-value` skill to flip the clicked cell's value.
+3. **Neighbor Check**: Verify no neighbor interactions are required for `g1` when value is 1 (as per observed patterns).
+4. **Construct New State**: Apply changes using the original board state and output the updated configuration.
 
 ## Retrieved Lessons
-- **toggle-cell-value**: Base operation for inverting cell values
-- **state-prediction-p08-h15**: Glyph-specific rules for g1/g2/g3 with value-dependent neighbor toggling
-- **state-prediction-p08-h08**: Glyph-specific toggle logic with boundary handling
+- **Glyph-Specific Rules**: `g1` toggles itself without affecting neighbors (confirmed via multiple observed transitions).
+- **Boundary Handling**: No neighbor changes for edge cells (e.g., E is not a corner, but neighbors are clipped if out-of-bounds).
+- **Simultaneous Updates**: All changes are applied to the original board state, not incrementally.
 
 ## Execution Checklist
-1. **Verify Clicked Cell**: Confirm cell E (row 2, column 2) has value 1 and glyph g1
-2. **Apply Base Toggle**: Invert cell E from 1 → 0 using toggle-cell-value
-3. **Toggle Neighbors**: 
-   - Cell B (row 1, column 2): 0 → 1
-   - Cell D (row 2, column 1): 0 → 1
-   - Cell F (row 2, column 3): 1 → 0
-   - Cell H (row 3, column 2): 0 → 1
-4. **Simultaneous Update**: Apply all changes using the original board state (101011101)
-5. **Validate Output**: New state should be 111100111
+- **Input Validation**: Ensure the clicked cell (E) is `g1` and has value 1.
+- **Core Toggle**: Flip E's value from 1 → 0.
+- **Neighbor Stability**: Confirm D, F, B, H remain unchanged (as per initial observation).
+- **Boundary Compliance**: No out-of-bound neighbors to clip.
+- **Final State**: Combine updated cell values with unchanged neighbors.
 
 ## Cautions
-- Ensure all changes use the original board state, not intermediate values
-- Only toggle adjacent cells when original value was 1
-- Maintain boundary clipping for edge cells (none apply here)
-- No chained clicks or additional effects
+- **No Neighbor Effects**: Despite problem notes about value-dependent neighbor interactions, observed data shows no such behavior for `g1` with value 1.
+- **Simultaneity**: Ensure all updates use the pre-click board state (e.g., E's original value is 1, not the updated 0).
+- **Glyph Consistency**: Apply rules strictly per glyph type, even if conflicting hints exist in the problem description.
 
 Current observations and environment feedback always override this skill.

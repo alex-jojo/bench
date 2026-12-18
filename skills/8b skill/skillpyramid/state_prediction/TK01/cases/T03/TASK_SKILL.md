@@ -1,30 +1,41 @@
-# Predict Valve Effect on Tanks
+# Valve Delta Prediction Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict tank level changes when a valve (V1, V2, or V3) is opened by applying comparison-based adjustments to its connected tanks.
+Predict the water levels of four tanks after opening a specified valve (V1, V2, or V3) based on the comparison case (HIGH, EQUAL, LOW) between its connected tanks. This skill applies fixed delta vectors derived from observed patterns.
 
 ## Possible Strategies
-1. Identify the valve and its connected tanks (V3 connects C and D).
-2. Compare the current levels of the connected tanks (C=6 vs D=2) to determine the comparison type (HIGH).
-3. Apply the valve-specific adjustment rule for HIGH comparisons: increase the left tank (C) by 1.
-4. Clamp values to ensure no tank level drops below zero.
+1. **Identify the valve** (V1, V2, or V3) and its connected tanks.
+2. **Determine the comparison case**:
+   - For V1 (A-B): Compare A and B
+   - For V2 (B-C): Compare B and C
+   - For V3 (C-D): Compare C and D
+   - Use HIGH if left > right, EQUAL if equal, LOW if left < right
+3. **Retrieve the delta vector** for the valve and comparison case:
+   - V1 HIGH: `[+1, 0, +1, 0]`
+   - V1 LOW: `[-1, 0, -1, 0]`
+   - V2 HIGH: `[0, +1, 0, +1]`
+   - V2 LOW: `[0, -1, 0, +1]`
+   - V3 HIGH: `[0, 0, +1, -1]`
+   - V3 LOW: `[0, 0, -1, +1]`
+4. **Apply the delta vector** to all four tanks simultaneously:
+   - `[A', B', C', D'] = [max(0, A + delta[0]), max(0, B + delta[1]), max(0, C + delta[2]), max(0, D + delta[3])]`
 
 ## Retrieved Lessons
-- **Valve Comparison Adjustment**: For HIGH comparisons (left > right), increase the left tank by 1 (from valve-comparison-adjustment).
-- **Valve-Specific Rules**: V3 affects tanks C and D, with adjustments based on their comparison (from state-prediction-tk01-h16).
-- **Clamping Values**: Ensure no tank level falls below zero after adjustments (from valve-comparison-adjustment).
+- **Valve V3 HIGH (C > D)**: Delta vector `[0, 0, +1, -1]` (from `state-prediction-tk01-h13`)
+- **Clamping to zero**: Ensure all tank levels are non-negative after applying deltas
+- **Comparison case determination**: Always use the original `before` state for comparison
 
 ## Execution Checklist
-- **Identify Valve Connections**: V3 connects tanks C and D.
-- **Compare Tank Levels**: C=6, D=2 → HIGH (left > right).
-- **Apply Adjustment**: Increase C by 1 (6 → 7), D remains unchanged (2).
-- **Clamp Values**: All levels are non-negative, no changes needed.
+1. Confirm the specified valve is V3
+2. Verify the comparison case is HIGH (C > D)
+3. Apply delta vector `[0, 0, +1, -1]` to the initial levels [5, 7, 6, 2]
+4. Clamp any negative values to zero
 
 ## Cautions
-- Only V3 is active; other valves (V1, V2) remain inactive.
-- Adjustments apply simultaneously to connected tanks (C and D).
-- Ensure the comparison type matches the adjustment rule (HIGH → increase left tank).
+- **Delta vector assumptions**: Rules for HIGH cases may have untested edge cases
+- **Clamping behavior**: Always ensure final levels are non-negative
+- **Comparison case**: Use the original `before` state, not updated values
 
 Current observations and environment feedback always override this skill.

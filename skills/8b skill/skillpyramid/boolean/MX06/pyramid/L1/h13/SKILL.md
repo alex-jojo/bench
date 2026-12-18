@@ -1,38 +1,41 @@
 ---
 name: mx-mx06-h13
 description: |
-  Prioritizes emails based on urgency and impact using shared condition evaluation logic
+  Assign priority based on service failure, customer impact with no workaround, or executive urgency.
 ---
 
-# Email Priority Evaluation
+# MX-mx06-h13 Priority Assignment
 
 ## Purpose
-Determines email priority (P0-P3) by reusing shared condition evaluation logic to assess urgency and impact
+Determine email priority using specific conditions: service failure, customer impact with no workaround, or executive urgency.
 
 ## When to Use
-- When evaluating email priority according to organizational policy
-- When conditions a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request) are present
+- Emails with explicit service failure (a)
+- Emails where customer business is blocked (b) and no workaround exists (c)
+- Emails from executives (e) requesting urgent action (f)
 
 ## Inputs / Expected Context
-- a: Service failure reported
-- b: Customer business affected
-- c: No workaround available
-- d: Stated deadline
-- e: Executive sender
-- f: Explicit urgent request
+- Email content indicating service failure (a)
+- Email content showing customer business impact (b) and no workaround (c)
+- Email sender as executive (e) with urgent request (f)
 
 ## Workflow
-[reuse skill: condition-evaluation-logic | when: email priority evaluation | provides: sequential condition checking]
+1. [reuse skill: priority-assignment-service-failure | when: (a OR (b AND c)) | provides: P0 assignment]  
+   If service failure (a) or (b AND c), assign **P0** via shared logic.  
+2. If (f) is true: Sender explicitly requests urgent action, assign **P0**.  
+3. If (d AND e) is true: Deadline exists (d) and sender is executive (e), assign **P0**.  
+4. Default: If none of the above, assign **P3**.
 
 ## Verification
-- Confirm priority level matches first true condition from shared logic
-- Validate that conditions are evaluated in sequence
-- Ensure default P3 is used when all conditions are false
+Confirm:  
+- (a OR (b AND c)) triggers P0 via shared logic  
+- (f) or (d AND e) overrides lower-priority conditions  
+- No conflicting conditions exist
 
 ## Constraints / Guardrails
-- Conditions must be evaluated in strict order as defined in shared skill
-- Priority mapping: P0 > P1 > P2 > P3
-- No additional logic beyond shared condition evaluation
+- (b AND c) always takes precedence over (f) or (d AND e)  
+- (a) is handled by the shared skill  
+- Do not assign P0 for implied service failures without explicit mention  
 
 ## Output
-- Priority level (P0-P3) based on first true condition
+Priority **P0** for (a OR (b AND c)), (f), or (d AND e); **P3** otherwise.

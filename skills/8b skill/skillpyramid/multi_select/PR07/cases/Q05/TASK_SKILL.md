@@ -3,34 +3,50 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review a supplier application by identifying applicable checks based on attributes, inspecting required checks, and submitting a compliant report with findings and decision.
+Evaluate supplier applications by applying conditional checks based on attributes while reusing mandatory entity verification operations.
 
 ## Possible Strategies
-1. Use attribute-based rules to determine applicable checks (A, B, C, F)
-2. Inspect each applicable check using `inspect(application_id, check_id)`
-3. Collect findings and evidence IDs from inspections
-4. Submit a report with findings and decision (approve/request_changes)
+1. Execute mandatory checks A (Entity Identity) and B (Account Ownership) first
+2. Inspect conditional checks based on application attributes:
+   - Check C (Direct Settlement Documents) if settlement_channel is "direct"
+   - Check F (Onsite Staff Credentials) if onsite_service is "true"
+3. Aggregate findings from all applicable checks
+4. Submit report with findings and evidence IDs
 
 ## Retrieved Lessons
-- **supplier-application-check-applicability-rules**: 
-  - Check A (Entity Identity) is always required
-  - Check B (Account Ownership) required for premium tier
-  - Check C (Direct Settlement Documents) required for direct channel
-  - Check F (Onsite Staff Credentials) required for onsite service
+- Mandatory checks A and B must always be executed first
+- Conditional checks depend on specific attribute values:
+  - C: settlement_channel == "direct"
+  - F: onsite_service == "true"
+- Premium tier applications require additional verification
+- Overseas settlements require direct channel verification
+- Data access level affects check requirements
 
 ## Execution Checklist
-1. **Check A**: `inspect("P1", "A")` - Verify entity identity consistency
-2. **Check B**: `inspect("P1", "B")` - Compare account owner entity ID
-3. **Check C**: `inspect("P1", "C")` - Validate direct settlement documents
-4. **Check F**: `inspect("P1", "F")` - Confirm onsite staff credentials
-5. **Submit Report**: 
-   - Compile findings from inspections
-   - Use `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
+1. **Inspect Check A (Entity Identity)**  
+   - Verify applicant name matches credential  
+   - Use `inspect("P1", "A")`  
+
+2. **Inspect Check B (Account Ownership)**  
+   - Compare entity ID with account owner  
+   - Use `inspect("P1", "B")`  
+
+3. **Conditional Check C (Direct Settlement Documents)**  
+   - Since settlement_channel is "direct", inspect documents  
+   - Use `inspect("P1", "C")`  
+
+4. **Conditional Check F (Onsite Staff Credentials)**  
+   - Since onsite_service is "true", verify credentials  
+   - Use `inspect("P1", "F")`  
+
+5. **Submit Report**  
+   - Include all applicable checks with findings and evidence IDs  
+   - Use `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`  
 
 ## Cautions
-- Complete all applicable checks even if defects are found
-- Use exact check_id values from the application
-- Reserve one call for submission (12th call may submit)
-- Handle defective findings with `request_changes` but continue inspections
+- Always execute mandatory checks (A/B) before conditional checks
+- Verify attribute conditions exactly match check requirements
+- Use "request_changes" if any check has defective findings
+- Reserve one call for submission
 
 Current observations and environment feedback always override this skill.

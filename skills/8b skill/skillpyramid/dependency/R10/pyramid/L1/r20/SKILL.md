@@ -1,36 +1,45 @@
 ---
-name: dependency-r10-r20
+name: map-lines-and-aggregate
 description: |
-  Expand account and period groups using the shared `expand-group` skill to generate `source_rows`, then publish directly.
+  Map original postings to reporting lines and compute aggregated totals for delivery, leveraging reusable group expansion capabilities
 ---
 
-### Expand Account and Period Groups to Generate source_rows
+### Map Lines and Aggregate
+**Purpose**  
+Map source data to reporting lines and compute aggregated totals for delivery, leveraging reusable group expansion capabilities.
 
-#### **Purpose**  
-Expand account and period groups using the shared `expand-group` skill to generate `source_rows`, then publish directly without unnecessary processing steps.
+**When to Use**  
+When the deliverable requires mapping original postings to reporting lines (`mapped_rows`) and aggregating totals (`store_totals`) after ensuring group expansions are complete.
 
-#### **When to Use**  
-- When the deliverable requires row-level source data (`source_rows`) and the worksheet contains `dictionary_attached`.  
-- When no aggregation, mapping, or additional grouping is needed.  
+**Inputs / Expected Context**  
+- A preloaded `base_worksheet` from `starting_stock`  
+- Preexisting `account_index` from `index_accounts`  
+- Expanded group outputs (`store_expanded`, `period_expanded`, or `account_expanded`) via [reuse skill: expand-group-and-publish | when: expand period | provides: period_expanded], [reuse skill: expand-group-and-publish | when: expand account | provides: account_expanded]  
 
-#### **Inputs / Expected Context**  
-- The worksheet must contain `dictionary_attached` for account expansion.  
-- The target output must be `source_rows` (implying no aggregation or mapping).  
+**Workflow**  
+1. **Index Accounts First**  
+   - Use `index_accounts` to create `account_index` (prerequisite for mapping).  
 
-#### **Workflow**  
-1. [reuse skill: expand-group | when: expand account group | provides: account_expanded]  
-2. [reuse skill: expand-group | when: expand period group | provides: period_expanded]  
-3. Verify `source_rows` is available in `available_outputs` (generated after step 2).  
-4. Publish the worksheet once `source_rows` meets the deliverable criteria.  
+2. **Expand Required Groups**  
+   - [reuse skill: expand-group-and-publish | when: expand period | provides: period_expanded]  
+   - [reuse skill: expand-group-and-publish | when: expand account | provides: account_expanded]  
 
-#### **Verification**  
-- Confirm `account_expanded` and `period_expanded` are present in `available_outputs`.  
-- Ensure publication succeeds after `source_rows` is available.  
+3. **Map Lines**  
+   - Use `map_lines` to assign reporting lines to original postings, producing `mapped_rows`.  
 
-#### **Constraints / Guardrails**  
-- This operation is irreversible and voids the candidate if applied after the required output is already present.  
-- Requires both `account_expanded` and `period_expanded` to be the outermost remaining groups.  
-- Cannot be used for aggregated outputs (`store_totals`) or mapped rows (`mapped_rows`).  
+4. **Aggregate Totals**  
+   - Apply `aggregate` to compute totals (`store_totals`) for the requested grouping keys.  
 
-#### **Output**  
-- `source_rows` directly satisfies the deliverable by leveraging the shared `expand-group` skill for group expansion.
+5. **Publish Final Output**  
+   - Confirm `mapped_rows` and `store_totals` are available via `inspect` before calling `publish`.  
+
+**Verification**  
+Validate that `mapped_rows` and `store_totals` exist in `available_outputs` before finalizing with `publish`.  
+
+**Constraints / Guardrails**  
+- **Single Expansion per Step**: Group expansions must use [reuse skill: expand-group-and-publish] as atomic steps.  
+- **No Intermediate Reuse**: Cannot combine multiple expansions in a single workflow.  
+- **Irreversible**: `publish` ends the order; no further processing is allowed after this step.  
+
+**Output**  
+Mapped reporting lines (`mapped_rows`) and aggregated totals (`store_totals`) ready for submission.

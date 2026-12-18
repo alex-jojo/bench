@@ -1,36 +1,38 @@
 ---
-name: hotel-selection-with-condition-a-exclusion
+name: HT-ht11-h17
 description: |
-  Selects the correct hotel when condition a is true, ensuring "Yunbo Hotel" is excluded based on specific rules.
+  Skill Induction with condition evaluation order delegation
 ---
 
-# Hotel Selection with Condition a Exclusion
+# Skill Induction: Hotel Selection with Condition Evaluation
 
 ## Purpose
-Selects the correct hotel when condition a is true, ensuring "Yunbo Hotel" is excluded based on specific rules.
+Determine the correct hotel based on trip conditions using a standardized evaluation sequence.
 
 ## When to Use
-- When evaluating hotel options with condition a (meeting before 09:00 on check-in day)
-- When "Yunbo Hotel" must be excluded if condition a is true
+When selecting a hotel for a business trip with conditions a, b, c, d, e, f, and the first true condition dictates the selection.
 
 ## Inputs / Expected Context
-- Observations about meeting times (a), intercity transport (b), stay duration (c), arrival times (d), first visit status (e), and group size (f)
-- Task-specific hotel options (Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel)
+- Trip itinerary with conditions a, b, c, d, e, f
+- Hotel selection criteria based on condition evaluation
+- Lead guest's travel details and trip configuration
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: conditions a-f are evaluated | provides: hotel selection based on first true condition]
-2. If the selected hotel is "Yunbo Hotel" and condition a is true:
-   - Exclude "Yunbo Hotel" and recheck other conditions or use the default
-3. Return the final hotel selection
+1. [reuse skill: condition-evaluation-order | when: evaluating conditions | provides: strict a→b→c sequence]
+2. Check if condition `a` (meeting before 09:00) is true
+3. If `a` is false, check condition `b` (train intercity arrival)
+4. If `b` is false, check condition `c` (three consecutive nights)
+5. If all three are false, use the default hotel selection
+6. Apply specific hotel selection logic based on the first true condition
 
 ## Verification
-- Confirm the first true condition in the evaluation sequence
-- Validate hotel selection excludes "Yunbo Hotel" when condition a is true
+Confirm the hotel selection aligns with the first true condition in the evaluation sequence, as enforced by the shared condition-evaluation-order skill.
 
 ## Constraints / Guardrails
-- Relies on condition-evaluation-logic for core condition prioritization
-- "Yunbo Hotel" exclusion is a task-specific rule applied after shared logic
-- Must ensure conditions are evaluated in strict order (a > b > c > d > e > f)
+- Conditions must be evaluated in strict order (a → b → c) as defined by the shared skill
+- No condition can override the evaluation sequence
+- Default selection only applies when all three conditions are false
+- Must follow the standardized evaluation order from condition-evaluation-order
 
 ## Output
-Hotel name corresponding to the first true condition, excluding "Yunbo Hotel" when condition a is true
+The hotel selected based on the first true condition in the evaluation sequence, excluding invalid options when conditions are met

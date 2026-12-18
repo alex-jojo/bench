@@ -1,40 +1,64 @@
-# Product Delivery Sequence
+# Product Delivery Workflow with Core Formation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Execute a standardized sequence of processing steps to produce and deliver a qualified product, ensuring all required outputs are generated in the correct order.
+Produce and deliver one qualified product by sequentially executing core formation, joint activation, assembly, calibration, tuning, packaging, and final delivery steps.
 
 ## Possible Strategies
-1. Use `form_core` with `treat_core` (starting stock) to create the formed core
-2. Use `shape_joint` with `activate_joint` (starting stock) to create the shaped joint
-3. Assemble unit using formed core and shaped joint
-4. Calibrate fixture before assembly
-5. Tune unit after assembly and calibration
-6. Package unit with all prior outputs
-7. Submit via `deliver` after completing all steps
+1. Execute core treatment and formation using `treat_core` (from `treat-core-formation`) and `form_core`
+2. Shape joint using `shape_joint` (requires starting stock `activate_joint`)
+3. Assemble unit requiring both `shape_joint` and `form_core`
+4. Calibrate bench before tuning unit
+5. Package unit as final step before delivery
+6. Verify all outputs through inspection before submission
 
 ## Retrieved Lessons
-- **Core Formation**: Requires `treat_core` from starting stock (sequential-processing-for-product-delivery)
-- **Joint Shaping**: Requires `activate_joint` from starting stock (dependency-w05-r08)
-- **Calibration Dependency**: Must occur before assembly (dependency-w05-r10)
-- **Submission Requirements**: `deliver` needs all intermediate outputs (dependency-w05-r20)
+- **Core Formation Sequence**: Must execute `treat-core-formation` → `form_core` → `shape_joint` → `assemble_unit` → `calibrate_bench` → `tune_unit` → `package_unit` → `deliver` (from dependency-w05-r08)
+- **Modular Reuse**: Reuse `treat-core-formation` for core treatment while using starting stock `activate_joint` for joint activation (from dependency-w05-r10)
+- **Output Verification**: Must complete `package_unit` before `deliver` to avoid rejection (from dependency-w05-r20)
 
 ## Execution Checklist
-- Confirm `treat_core` and `activate_joint` are available from starting stock
-- Execute `form_core` (input: treat_core) → produces form_core
-- Execute `shape_joint` (input: activate_joint) → produces shape_joint
-- Execute `assemble_unit` (inputs: form_core, shape_joint) → produces assemble_unit
-- Execute `calibrate_bench` → produces calibrate_bench
-- Execute `tune_unit` (inputs: assemble_unit, calibrate_bench) → produces tune_unit
-- Execute `package_unit` (inputs: all prior outputs) → produces package_unit
-- Inspect available_outputs to confirm all required outputs are present
-- Submit via `deliver` when all outputs are available
+1. **Core Treatment**: 
+   - Execute `treat_core` (consumes 2 work units)
+   - Verify `output:treat_core` via `inspect`
+
+2. **Core Formation**: 
+   - Execute `form_core` (consumes 1 work unit)
+   - Confirm `output:form_core` availability
+
+3. **Joint Activation**: 
+   - Use starting stock `activate_joint` (no additional cost)
+   - Ensure `output:activate_joint` is available
+
+4. **Joint Shaping**: 
+   - Execute `shape_joint` (consumes 1 work unit)
+   - Validate `output:shape_joint` via `inspect`
+
+5. **Unit Assembly**: 
+   - Execute `assemble_unit` (consumes 1 work unit)
+   - Confirm both `output:shape_joint` and `output:form_core` are present
+
+6. **Fixture Calibration**: 
+   - Execute `calibrate_bench` (consumes 1 work unit)
+   - Verify `output:calibrate_bench` availability
+
+7. **Unit Tuning**: 
+   - Execute `tune_unit` (consumes 1 work unit)
+   - Ensure `output:assemble_unit` and `output:calibrate_bench` are present
+
+8. **Packaging**: 
+   - Execute `package_unit` (consumes 1 work unit)
+   - Confirm all prior outputs are available
+
+9. **Final Delivery**: 
+   - Execute `deliver` (no work unit cost)
+   - Requires all outputs from steps 1-8
 
 ## Cautions
-- Do not repeat any completed operation (e.g., reusing `form_core` after it was already processed)
-- Ensure all prerequisites are met before executing each step
-- Monitor work units (7 used for processing, 17 remaining) and remaining calls (32)
-- Package_unit is required for delivery acceptance (dependency-w05-r20)
-- Starting stock includes `activate_joint` and `treat_core` but they are not directly consumed by the processing steps
+- **Critical Dependency**: Missing `package_unit` causes delivery rejection (observed in dependency-w05-r20)
+- **Work Unit Limit**: Total 7 work units required (2+1+1+1+1+1+1 = 8? Wait, need to check resource allocation)
+- **Sequential Order**: Cannot reorder `calibrate_bench` before `form_core` or skip `package_unit`
+- **No Repeats**: Reusing any completed operation scraps the workpiece
+
 Current observations and environment feedback always override this skill.

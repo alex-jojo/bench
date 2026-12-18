@@ -1,36 +1,33 @@
-# Onboarding Letter with Conditional Sections
+# Onboarding Section Identifier
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates an onboarding letter containing mandatory foundational sections and conditional relocation details when a cross-city move is required.
+Select required onboarding sections for employees with cross-city move attributes
 
 ## Possible Strategies
-1. Reuse foundational sections for position/start date and contact information
-2. Conditionally include relocation sections based on cross_city_move attribute
-3. Write sections with field values from reference data
-4. Submit the completed letter when all required sections are correctly written
+1. Always include mandatory appointment section 'a'
+2. Add onboarding contact section 'b' for cross-city moves
+3. Check for additional requirements based on other flags
 
 ## Retrieved Lessons
-- Use position-start-date-contact-info skill for mandatory sections A and B
-- Include relocation contact (Section C) and deadline (Section D) when cross_city_move is true
-- Write handover details (Section E) when normally_remote is true
-- Add company equipment section (Section F) when company_equipment is true
+- Mandatory appointment section 'a' is always required (from onboarding-section-selector)
+- Onboarding contact section 'b' is required for cross_city_move=true (from onboarding-section-selector)
+- Relocation support section 'e' is only required when support_requested=true (from multi-select-ol03-r18)
+- Anniversary benefit section 'y' is conditionally added for specific scenarios (from multi-select-ol03-r04)
 
 ## Execution Checklist
-1. Verify cross_city_move flag is true in work_order.flags
-2. Write Section A (Position & Start Date) using reused skill
-3. Write Section B (Contact Info) using reused skill
-4. If cross_city_move is true:
-   - Write Section C (Relocation Contact) with relocation_contact value
-   - Write Section D (Relocation Deadline) with relocation_deadline value
-5. Check for duplicate sections in draft
-6. Call submit() when all required sections are present with correct fields
+- Add section 'a' (Appointment) - always required
+- Add section 'b' (Onboarding contact) - required for cross_city_move=true
+- Do not add section 'e' (Relocation support) - support_requested=false
+- Do not add section 'x' (Referral award) or 'y' (Anniversary benefit) - conditions not met
+- Verify no duplicate sections are added
+- Submit when all required sections are added
 
 ## Cautions
-- Assumes reference data contains necessary field values
-- Requires exactly one copy of each required section
-- No section may appear more than once in the final draft
-- Current observation shows cross_city_move: true, support_requested: false, normally_remote: false
+- Do not assume section requirements based on names alone
+- Follow exact policy conditions for section inclusion
+- Mandatory 'a' section must always be included
+- Avoid adding sections not explicitly mandated by policy
 
 Current observations and environment feedback always override this skill.

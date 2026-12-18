@@ -1,51 +1,30 @@
 ---
 name: state-prediction-tk07-h09
 description: |
-  Applies tank level adjustments based on pairwise comparisons between connected valves (V1-V3), reusing shared atomic capabilities for all comparison states.
+  Skill: Valve Delta Rules from Trajectory H09 (reusing valve-delta-application)
 ---
 
-# Valve Adjustment Based on Tank Comparisons (H09 Specific)
+### Skill: Valve Delta Rules from Trajectory H09
 
-## Purpose
-Applies tank level adjustments based on pairwise comparisons between connected valves (V1-V3), reusing the shared atomic skill for all comparison states while maintaining unique context for specific valve behaviors.
+**Supported Rules:**
+- **Valve V2**:
+  - **EQUAL** (B = C): Use delta `[-1, 0, 0, +1]` (A-1, B-0, C-0, D+1).
+  - **LOW** (B < C): Use delta `[-1, +1, -1, 0]` (A-1, B+1, C-1, D-0).
+- **Valve V1**:
+  - **HIGH** (A > B): Use delta `[0, -1, +1, 0]` (A-0, B-1, C+1, D-0).
+- **Valve V3**:
+  - **LOW** (C < D): Use delta `[0, -1, 0, 0]` (A-0, B-1, C-0, D-0).
 
-## When to Use
-- When a valve (V1, V2, or V3) is opened and its connected tanks' comparison state is known.
-- For all comparison types (HIGH, EQUAL, LOW) across all valves.
+**Applicability:**
+- These rules are derived from observed transitions in trajectory H09. For example:
+  - V2's EQUAL case (steps 1-2) and LOW case (steps 5, 8) show consistent deltas.
+  - V1's HIGH case (step 3) and V3's LOW case (steps 4, 6, 7) match expected outcomes.
 
-## Inputs / Expected Context
-- Current tank levels [A, B, C, D]
-- Valve to open (V1, V2, or V3)
-- Comparison result (HIGH, EQUAL, LOW) between the valve's connected tanks
+**Unresolved Cases:**
+- **Valve V2's HIGH** (B > C) and **V1's LOW** (A < B) cases are untested in the provided data. Similarly, **V3's HIGH** (C > D) is not observed.
+- Other comparison scenarios (e.g., V1's EQUAL or V3's EQUAL) are not addressed by the trajectory and require further validation.
 
-## Workflow
-1. **Compare connected tanks**: Determine the comparison result (HIGH, EQUAL, LOW) between the two tanks connected to the opened valve.
-2. **Apply changes**:
-   - **V1 (A & B)**:
-     - [reuse skill: valve-adjustment-based-on-comparison | when: HIGH (A > B) | provides: B decreases by 1, C increases by 1]
-     - [reuse skill: valve-adjustment-based-on-comparison | when: EQUAL (A = B) | provides: A and B increase by 1, C and D decrease by 1]
-     - [reuse skill: valve-adjustment-based-on-comparison | when: LOW (A < B) | provides: A increases by 1, B decreases by 1]
-   - **V2 (B & C)**:
-     - [reuse skill: valve-adjustment-based-on-comparison | when: HIGH (B > C) | provides: C decreases by 1, B increases by 1]
-     - [reuse skill: valve-adjustment-based-on-comparison | when: EQUAL (B = C) | provides: A decreases by 1, D increases by 1]
-     - [reuse skill: valve-adjustment-based-on-comparison | when: LOW (B < C) | provides: B increases by 1, C decreases by 1]
-   - **V3 (C & D)**:
-     - [reuse skill: valve-adjustment-based-on-comparison | when: HIGH (C > D) | provides: D decreases by 1, C increases by 1]
-     - [reuse skill: valve-adjustment-based-on-comparison | when: EQUAL (C = D) | provides: C increases by 1, D decreases by 1]
-     - [reuse skill: valve-adjustment-based-on-comparison | when: LOW (C < D) | provides: C increases by 1, D decreases by 1]
-3. **Clamp levels**: Set any negative tank level to zero.
-4. **Return new levels**: Output the adjusted [A, B, C, D] after all changes.
+**Evidence:**
+- Trajectory H09's final state `[5,4,5,9]` aligns with the cumulative application of these rules, confirming their validity for the observed cases.
 
-## Verification
-- Confirm the comparison result matches the valve's connected tanks.
-- Ensure all changes are applied simultaneously.
-- Validate that no tank level is below zero.
-
-## Constraints / Guardrails
-- Only the specified valve is active; others remain unchanged.
-- Changes apply to all four tanks, even if not directly connected to the valve.
-- Zero-clamping is mandatory for all tanks.
-- Comparison results must be HIGH, EQUAL, or LOW.
-
-## Output
-Adjusted tank levels [A, B, C, D] after applying the valve's comparison-based changes.
+[reuse skill: valve-delta-application | when: valve-comparison-case-determined | provides: delta-vector-application]

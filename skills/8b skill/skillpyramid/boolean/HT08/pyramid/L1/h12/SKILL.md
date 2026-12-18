@@ -1,38 +1,42 @@
 ---
 name: HT-ht08-h12
 description: |
-  Selects hotel when condition `c` (three consecutive nights) is true, leveraging shared logic from condition `a` for consistent evaluation
+  Selects hotel based on condition c (three consecutive nights) using shared evaluation logic
 ---
 
-# HT-ht08-h12 Hotel Selector
+# Hotel Selection for Three-Night Stays
 
 ## Purpose
-Selects the appropriate hotel when condition `c` (three consecutive nights) is true, leveraging shared logic from condition `a` for consistent evaluation.
+Selects the appropriate hotel when the booking covers at least three consecutive nights (condition `c = true`), using the standardized condition evaluation process.
 
 ## When to Use
-- When condition `c` is true (trip spans at least three consecutive nights)
-- As part of a sequential condition evaluation (`a → b → c`)
+- When the trip includes three consecutive nights
+- When condition `c` is the first true condition in the evaluation sequence
+- When the lead guest's trip satisfies `c = true`
 
 ## Inputs / Expected Context
-- Evaluation of conditions `a`, `b`, and `c` in sequence
-- Confirmation that `c` is the first true condition in the evaluation order
-- Access to condition-a hotel selection logic
+- Trip itinerary with check-in date/time
+- Booking duration (confirmed to be three consecutive nights)
+- Lead guest's visit history (condition e)
+- Intercity transportation type (condition b)
+- Meeting schedule (condition a)
 
 ## Workflow
-1. [reuse skill: condition-a-hotel-selector | when: condition `a` is true | provides: hotel selection for condition `a`]
-2. If `a` is false, check condition `b` (train arrival) using condition-b logic
-3. If `b` is false, confirm `c` is true (three consecutive nights)
-4. Exclude Qinglan Hotel as confirmed by historical feedback
-5. Select from remaining options: Songting, Hechuan, or Yunbo based on additional criteria
-6. If all conditions are false, use default hotel (Hechuan)
+1. Verify that the booking covers at least three consecutive nights (`c = true`)
+2. [reuse skill: condition-evaluation-workflow | when: `c = true` | provides: condition-based hotel selection]
+3. Apply the hotel selected by the condition-evaluation-workflow for `c = true`
+4. If `c` is the first true condition, use its associated hotel (not Qinglan Hotel)
 
 ## Verification
-- Confirm the hotel selection excludes Qinglan when `c` is true
-- Validate that condition-a logic is properly reused for consistent evaluation
-- Ensure default hotel is only used when all conditions are false
+- Confirm `c = true` is the first true condition
+- Validate the hotel selection matches the result from condition-evaluation-workflow
+- Ensure Qinglan Hotel is excluded for this condition
 
 ## Constraints / Guardrails
-- Cannot override condition `a` if it is explicitly true
-- Must respect evaluation order (`a → b → c`) when determining the correct hotel
-- Default hotel (Hechuan) is only used when all conditions are false
-- Excludes Qinglan Hotel when condition `c` is true based on historical feedback
+- Only applicable when `c = true` is the first true condition
+- Relies on condition-evaluation-workflow for condition ordering and fallback
+- Does not handle hotel-specific mappings directly
+- Assumes `c = true` is mutually exclusive with earlier conditions (a/b)
+
+## Output
+- Hotel selected based on `c = true` condition (not Qinglan Hotel)

@@ -1,26 +1,33 @@
-# Install Print and Submit
+# Install Print with Foundation Components
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Print component to achieve `print_ready` and submit the work order when all required outputs are ready.
+Install the Print component (`print_ready`) after ensuring all foundational dependencies are met, specifically focusing on the missing `font_ready` component when starting stock includes `glyph_ready` and `runtime_ready`.
 
 ## Possible Strategies
-Install the `print_ready` component directly since `runtime_ready` is already available from the starting stock, then submit the installation.
+1. Verify `font_ready` is available via inspection
+2. Install `font_ready` if missing
+3. Install `print_ready` after foundational components are complete
+4. Submit the installation when all required outputs are ready
 
 ## Retrieved Lessons
-- **Prerequisite Verification**: `runtime_ready` is already present in starting_stock, eliminating the need to reinstall it (from `install-runtime`).
-- **Direct Installation**: `print_ready` can be installed directly without additional dependencies (from `dependency-cu11-cu11-r13`).
-- **Submission Rule**: Submit only when `print_ready` is confirmed in `available_outputs` (from `dependency-cu11-cu11-r13`).
+- **install-runtime-glyph-font-sequence**: Requires sequential installation of runtime → glyph → font for foundational readiness
+- **dependency-cu11-cu11-r14**: Print installation requires foundational components (runtime, glyph, font) and additional prerequisites (layout, text)
+- **dependency-cu11-cu11-r08**: Layout installation must follow the foundational sequence
 
 ## Execution Checklist
-1. **Confirm Prerequisites**: Verify `runtime_ready` is in `available_outputs` (already satisfied by starting_stock).  
-2. **Install Print**: Use `install_print` to install the Print component, producing `print_ready`.  
-3. **Submit Installation**: Use `submit_installation` to finalize the work order once `print_ready` is confirmed.
+1. **Inspect available_outputs** to confirm `font_ready` is present
+   - If `font_ready` is missing:
+     - Use `install_font` to install font (consumes 1 work unit)
+2. **Install `print_ready`** using `install_print` (consumes 1 work unit)
+3. **Submit installation** via `submit_installation` when all required outputs are available
 
 ## Cautions
-- **No Redundant Steps**: Avoid reinstalling `runtime_ready` or other components not required for `print_ready`.  
-- **Single-Use Constraint**: Installing `print_ready` when it is already present or with missing prerequisites voids the image.  
-- **Resource Management**: Ensure work units (11 available) and remaining calls (13) are sufficient for installation and submission.  
+- Assumes `font_ready` is the only missing component; requires 2 work units (1 for font, 1 for print)
+- Installing `print_ready` without `font_ready` will void the image
+- Verify all prerequisites are met before submission
+- Work units remaining after installation: 11 - 2 = 9
+- Remaining calls after installation: 13 - 2 = 11
 
 Current observations and environment feedback always override this skill.

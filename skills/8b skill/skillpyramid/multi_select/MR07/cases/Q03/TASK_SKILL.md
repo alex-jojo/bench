@@ -1,33 +1,33 @@
-# Room Setup for Breakout Groups and Presentation
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the room for a meeting with breakout groups and presentation requirements by ensuring required devices are on and others are off according to the policy.
+Configure meeting room devices based on presentation and breakout groups attributes, then confirm room readiness
 
 ## Possible Strategies
-1. Ensure devices a and b are on for breakout groups
-2. Verify presentation requirements (device e)
-3. Turn off non-essential devices like d
-4. Confirm all required devices are on and others are off
+1. Analyze the current profile attributes (presentation, breakout_groups)
+2. Enable devices required by the attributes using the fixed setup policy
+3. Confirm room readiness with a final ready() call
 
 ## Retrieved Lessons
-- **enable-devices-a-b-for-breakout-groups**: Guarantees devices a and b are on when breakout_groups is true
-- **multi-select-mr07-r16**: Handles presentation requirements with breakout groups
-- **multi-select-mr07-r17**: Provides guidance on device d for large meetings
+- Breakout groups require shared whiteboard link (f)
+- Presentations require projector (c) and lectern amplification (e)
+- Door occupancy sign (b) is required for occupied rooms
+- Main lighting (a) is always required
+- Training sessions require additional devices, but this is not a training session
 
 ## Execution Checklist
-- [ ] Verify breakout_groups is true (already confirmed)
-- [ ] Confirm devices a and b are on (already on)
-- [ ] Check if device d should be on: 
-  - Since large_meeting is false, device d should be off
-- [ ] Ensure device e (presentation) is on (already on)
-- [ ] Turn off device d if it's currently on
-- [ ] Call ready() when all required devices are on and others are off
+- Check if presentation is true → enable projector (c)
+- Check if breakout_groups is true → enable shared whiteboard link (f)
+- Enable door occupancy sign (b) to indicate room is occupied
+- Enable main lighting (a) for basic room function
+- Confirm room readiness with ready()
 
 ## Cautions
-- Device d may require special handling if large_meeting is true (not applicable here)
-- Presentation requirements might involve additional devices not covered by this skill
-- Always verify the final on-list matches the policy requirements before calling ready()
+- Do not enable devices not explicitly required by attributes
+- Verify against the fixed setup policy
+- The room is considered occupied when breakout groups are present
+- Always confirm with ready() after enabling all required devices
 
 Current observations and environment feedback always override this skill.

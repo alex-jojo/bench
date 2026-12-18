@@ -1,51 +1,45 @@
-# Supplier Application Review Skill  
+# Supplier Application Review Framework
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Review the supplier application by determining applicable checks (A-F) based on public attributes, inspecting required materials, and submitting a report with findings and decision.  
+## Purpose
+Review supplier applications by determining applicable checks based on public attributes, inspecting required checks, and submitting findings with a decision.
 
-## Possible Strategies  
-1. Use attribute-based rules to identify applicable checks (A, B, C for this application).  
-2. Inspect all applicable checks in any order, prioritizing always-required checks (A, B).  
-3. Collect findings and evidence IDs from successful inspections.  
-4. Submit a report with findings and decision (approve/request_changes).  
+## Possible Strategies
+1. Use attribute combinations to identify applicable checks (A-F)
+2. Inspect each applicable check using the inspect tool
+3. Compile findings and submit report with decision
 
-## Retrieved Lessons  
-- **supplier-application-check-applicability-rules**:  
-  - Always inspect checks **A** (Entity Identity) and **B** (Account Ownership).  
-  - Inspect **C** (Direct Settlement Documents) when `settlement_channel == "direct"`.  
-  - Skip **D** (Platform Payment Authorization) since `settlement_channel != "platform"`.  
-  - Skip **E** (Data Processing Terms) since `data_access != "personal"`.  
-  - Skip **F** (Onsite Staff Credentials) since `onsite_service == false`.  
+## Retrieved Lessons
+- Check A (Entity Identity) is always required
+- Check B (Account Ownership) applies when data_access is anonymous or supplier_tier is standard
+- Check C (Direct Settlement Documents) applies when settlement_channel is direct
+- Check D (Platform Payment Authorization) applies when settlement_channel is platform
+- Check E (Data Processing Terms) applies when data_access is personal
+- Check F (Onsite Staff Credentials) applies when onsite_service is true
 
-## Execution Checklist  
-1. **Inspect Check A** (`application_id="P1"`, `check_id="A"`):  
-   - Verify applicant's name matches credential.  
-   - Record finding (e.g., `consistent` or `subject_identity_mismatch`).  
-   - Collect evidence ID from inspection result.  
+## Execution Checklist
+1. **Identify applicable checks** based on current profile:
+   - Check A (Always required)
+   - Check B (Data access is anonymous)
+   - Check C (Settlement channel is direct)
+2. **Inspect checks A, B, and C** using the inspect tool:
+   - Call `inspect("P1", "A")` to verify entity identity (material handle M1)
+   - Call `inspect("P1", "B")` to verify account ownership (material handle M2)
+   - Call `inspect("P1", "C")` to verify direct settlement documents (material handle M3)
+3. **Collect findings** from successful inspections:
+   - For Check A: Verify applicant's name matches credential (finding: consistent/subject_identity_mismatch)
+   - For Check B: Compare account owner's entity ID with applicant's (finding: consistent/account_owner_mismatch)
+   - For Check D: Check document validity (finding: consistent/direct_settlement_material_invalid)
+4. **Submit report** with all applicable checks and findings:
+   - Include check_id, finding, and evidence_id from inspections
+   - Use `approve` if all findings are consistent
+   - Use `request_changes` if any findings are defective
 
-2. **Inspect Check B** (`application_id="P1"`, `check_id="B"`):  
-   - Compare account owner's entity ID with applicant's.  
-   - Record finding (e.g., `consistent` or `account_owner_mismatch`).  
-   - Collect evidence ID from inspection result.  
-
-3. **Inspect Check C** (`application_id="P1"`, `check_id="C"`):  
-   - Validate direct settlement documents (number, issuer, validity).  
-   - Record finding (e.g., `consistent` or `direct_settlement_material_invalid`).  
-   - Collect evidence ID from inspection result.  
-
-4. **Submit Report**:  
-   - Include all applicable checks (A, B, C) with findings and evidence IDs.  
-   - Decision:  
-     - `approve` if all findings are `consistent`.  
-     - `request_changes` if any finding is defective (e.g., mismatches, invalid materials).  
-
-## Cautions  
-- Ensure **checks C and D are mutually exclusive** (only inspect C here).  
-- Complete all applicable checks even after defects (per policy).  
-- Use `submit_report` only after inspecting all required checks.  
-- Do not inspect checks not specified by attribute rules (e.g., skip E/F).  
-- Monitor tool_call_budget (max 12 calls).  
+## Cautions
+- Some checks may require missing attribute information
+- Policy rules may override intuitive expectations
+- Must complete all applicable checks regardless of findings
+- Defective findings (e.g., account_owner_mismatch) require request_changes but do not invalidate applicability
 
 Current observations and environment feedback always override this skill.

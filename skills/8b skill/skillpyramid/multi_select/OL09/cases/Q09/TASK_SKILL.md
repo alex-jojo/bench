@@ -1,39 +1,31 @@
-# Onboarding Letter Section Inclusion Rules
+# Onboarding Section Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes and reference data, ensuring correct field values and section inclusion rules.
+Select required onboarding sections for employees with cross-city moves and relocation support requests.
 
 ## Possible Strategies
-1. Reuse foundational sections a and b for position/start date and contact info
-2. Include conditional sections based on attribute combinations
-3. Verify field values match reference data
-4. Submit when all required sections are correctly included
+1. Use cross_city_move and support_requested flags to determine required sections
+2. Add mandatory appointment section "a" via onboarding protocol
+3. Include "e" (Relocation support) when support_requested is true
+4. Add "x" (Referral award) and "y" (Anniversary benefit) for relocation support
 
 ## Retrieved Lessons
-- Use always-required-sections-a-b for mandatory sections
-- Include section D (Relocation Support) when both cross_city_move and support_requested are true
-- Avoid duplicate sections and ensure field value accuracy
-- Follow exact attribute trigger conditions for conditional sections
+- From multi-select-ol09-r13: Add "x" and "y" when relocation support is requested
+- From relocation-support-requirement: Add "e" when support_requested is true
+- From multi-select-ol09-r18: Include "a" via onboarding protocol
 
 ## Execution Checklist
-1. Write section "a" (Position & Start Date) with:
-   - position: "Project Analyst"
-   - start_date: "2027-03-08"
+- Check if cross_city_move = true and support_requested = true
+- Add section "a" (Appointment) through onboarding protocol
+- Add section "e" (Relocation support) due to support_requested = true
+- Add section "x" (Referral award) for relocation support
+- Add section "y" (Anniversary benefit) for relocation support
 
-2. Write section "b" (Contact Information) with:
-   - contact_name: "Alex Reed"
-   - contact_email: "alex.reed@example.org"
-
-3. Write section "d" (Relocation Support) with:
-   - relocation_contact: "Jo Vale"
-   - relocation_deadline: "2027-03-15"
-   - support_requested: "true"
-
-4. Submit the draft after verifying:
-   - All sections are present exactly once
-   - Field values match reference data
-   - No duplicate sections
+## Cautions
+- Ensure no duplicate sections are added
+- Verify all sections are required based on policy
+- Do not add sections not explicitly required by the policy
 
 Current observations and environment feedback always override this skill.

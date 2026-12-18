@@ -1,32 +1,34 @@
 ---
 name: od-od12-h09
 description: |
-  Determines promotion eligibility by reusing the "CNY 20 off" condition evaluation logic.
+  Determines promotion for Saturday orders using sequential condition evaluation.
 ---
 
-# Promotion Evaluation for OD-od12-h09
+# Promotion Decision for Saturday Orders
 
 ## Purpose
-Evaluate promotion eligibility using the standardized "CNY 20 off" condition prioritization logic.
+Identify the applicable promotion for orders placed on Saturday when other conditions are false, using a standardized condition-evaluation process.
 
 ## When to Use
-When determining promotion eligibility for an order, delegate to the shared condition evaluation skill.
+When evaluating promotions for orders where condition f (Saturday) is true and all other conditions (a-e) are false, and the default "No promotion" was invalidated.
 
 ## Inputs / Expected Context
-- Membership status (`b`)
-- Order placement method (`c`)
-- Merchandise subtotal (`d`)
+- A set of six facts (a-f) with boolean values.
+- A predefined order of conditions to evaluate (a → b → c → d → e → f).
+- Feedback indicating "No promotion" was incorrect.
 
 ## Workflow
-[reuse skill: condition-evaluation-cny20off | when: b, c, d evaluation | provides: promotion label]
+1. [reuse skill: condition-evaluation-in-order | when: conditions a-f are checked in order | provides: first true condition result]
+2. If the first true condition is f (Saturday), map it to **Free shipping** based on typical promotion logic.
+3. If no conditions are true, default to "No promotion" (though this case is already ruled out by feedback).
 
 ## Verification
-Confirm promotion label matches the shared skill's output for the same input conditions.
+Confirm the promotion is "Free shipping" when condition f is true and all others are false, using the standardized condition-evaluation skill.
 
 ## Constraints / Guardrails
-- Only evaluates conditions `b`, `c`, and `d` as defined in the shared skill.
-- Does not consider `e` (store-brand item) or `f` (weekend) for promotion logic.
-- This skill strictly delegates to the shared condition evaluation logic and does not reimplement any condition checks.
+- Relies on the condition-evaluation-in-order skill for sequential condition checking.
+- Assumes f maps to "Free shipping" when no other conditions are met.
+- Feedback invalidates "No promotion" but does not confirm other mappings definitively.
 
 ## Output
-Promotion label: "CNY 20 off" if any of the first three conditions are true; otherwise "No promotion".
+The promotion result, either "Free shipping" (when f is true) or "No promotion" (if all conditions fail, though this is excluded by feedback).

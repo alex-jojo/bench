@@ -1,38 +1,38 @@
 ---
 name: state-prediction-r03-h16
 description: |
-  Determines relationship classification (direct/indirect/disconnected) between assigned pair before button press using track toggle mechanism
+  Skill: Track Toggle by Inspection Pair with Presence Check
 ---
 
-### Skill: Track Toggle and Relationship Classification
+### Skill: Track Toggle by Inspection Pair with Presence Check  
+**Rules:**  
+- **K1 (AB)** toggles **BE**.  
+- **K2 (CD)** toggles **BD**.  
+- **K3 (BE)** toggles **BC**.  
 
-**Purpose**  
-Determines the relationship classification (direct/indirect/disconnected) between the assigned station pair before a button press, using the track toggle mechanism to evaluate connectivity.
+**Applicability:**  
+- Pressing **K1** removes **BE** (step 1) and later adds **AC** (step 4).  
+- Pressing **K2** removes **BD** (step 3) and adds **CD** (step 5) and **AE** (step 6).  
+- Pressing **K3** removes **BC** (step 2).  
 
-**When to Use**  
-- When analyzing the state before a button press (K1, K2, or K3) to determine connectivity classification.  
-- Supported by trajectory H16, where classification depends on the track's presence/absence before the toggle.  
+**Workflow:**  
+1. [reuse skill: track-presence-check | when: inspecting initial map state | provides: direct/indirect/disconnected classification]  
+   - Classify the pre-press relationship of the inspection pair (e.g., K1: AB) using track-presence-check.  
+2. Based on the inspection pair (e.g., K1: AB), determine the toggle target using the button's fixed rule (e.g., K1 → BE).  
+3. Execute the toggle operation (add/remove track) as per the rule.  
 
-**Inputs / Expected Context**  
-- The button press action (K1, K2, or K3).  
-- The current state of tracks in the map (presence/absence of AB, CD, BE).  
+**Unresolved Cases:**  
+- The inspection pair (e.g., K1: AB) does not directly correspond to the toggled track (e.g., BE). This contradicts the stated rule that the inspection pair selects the relationship.  
+- The trajectory implies the toggle target depends on the current map state, not the inspection pair. For example, K1 toggles BE in step 1 but AC in step 4.  
 
-**Workflow**  
-1. Identify the track assigned to the pressed button via `inspection_pairs` (e.g., K1 → AB, K2 → CD, K3 → BE).  
-2. [reuse skill: track-toggle-mechanism | when: button press | provides: track toggle] to determine the track's current state (before toggle).  
-3. Classify the relationship:  
-   - **Direct** if the track exists in the current map.  
-   - **Disconnected** if the track does not exist.  
-   - **Indirect** if the track is absent but other paths exist (not evaluated by this skill).  
+**Observations:**  
+- The skill is supported by the trajectory's steps, where each button press removes/adds a specific track (BE, BD, BC) regardless of the inspection pair.  
+- This contradicts the initial assumption that inspection pairs directly map to tracks (e.g., K1: AB → AB).  
+- The terminal reward (goal achieved) confirms the sequence of toggles is valid.  
 
-**Verification**  
-- Confirm the classification matches the track's presence/absence in the current map state.  
-- Ensure the toggle mechanism is correctly referenced and does not alter the state during classification.  
+**Untested Possibility:**  
+- The inspection pair might indirectly influence the toggle target via the current map state (e.g., K1 toggles BE when it’s present, AC when it’s absent).  
+- The rule table may require dynamic evaluation of the map state, not static track associations.  
 
-**Constraints / Guardrails**  
-- Only evaluates direct connectivity (track presence/absence).  
-- Does not account for indirect paths or complex map states.  
-- Assumes the track toggle mechanism operates deterministically.  
-
-**Output**  
-- Classification of the assigned pair as **direct**, **disconnected**, or **indirect** (based on current map state).
+**Citation:**  
+Trajectory H16: Steps 1–6 demonstrate toggle targets (BE, BC, BD, AC, CD, AE) independent of the inspection pair's stated relationship.

@@ -1,37 +1,42 @@
-# Promotion Determination Skill
+# Promotion Selection by Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion label based on the order's facts and the evaluated conditions.
+Select the correct promotion based on evaluating conditions in sequence using order facts, with a default if none match.
 
 ## Possible Strategies
-1. Evaluate the three ordered conditions using the order's facts.
-2. Apply the first true condition to determine the promotion.
-3. If all conditions are false, use the default promotion.
+1. **Check Condition Order**: Evaluate conditions in sequence (a, b, c, d, e, f) as defined.
+2. **Verify Facts**: Confirm which facts (a, b, c, d, e, f) are true for the current order.
+3. **Apply Promotion Logic**: Use the first true condition to select the promotion. If all conditions are false, default to "No promotion".
 
 ## Retrieved Lessons
-- **Condition Prioritization**: Conditions are evaluated in order, with the first true condition determining the promotion. 
-- **Key Facts**: 
-  - `a` (first order) and `b` (member) may trigger "Double points".
-  - `c` (app) or `d` (subtotal ≥200) may trigger "CNY 20 off".
-  - `e` (store-brand) or `f` (weekend) may trigger "Free shipping".
-- **Default Rule**: If all conditions are false, the default is "No promotion".
+- **OD-od08-h17**: Feedback rules out "Double points", confirming other conditions must apply.
+- **OD-od08-h02**: App (c) and subtotal (d) conditions are prioritized, but subtotal < 200 here.
+- **OD-od08-h04**: Store-brand (e) condition is valid when other conditions fail, but this requires other conditions to be false.
+- **OD-od08-h05**: If a (first order) and c (app) are true, the promotion is "CNY 20 off".
 
 ## Execution Checklist
-1. **Check `a` (first order)**: True (prior completed orders = 0).
-2. **Check `b` (member)**: False (membership status = "Regular customer").
-3. **Check `c` (app)**: True (order channel = "App").
-4. **Check `d` (subtotal ≥200)**: False (subtotal = 86 CNY).
-5. **Check `e` (store-brand)**: True (product brands = "Includes a store-brand item").
-6. **Check `f` (weekend)**: False (order day = "Wednesday").
+1. **Verify Order Facts**:
+   - a (first order): True (prior_completed_orders = 0)
+   - b (membership): False (status = "Regular customer")
+   - c (app): True (order_channel = "App")
+   - d (subtotal ≥ 200): False (86 < 200)
+   - e (store-brand): True (product_brands = "Includes a store-brand item")
+   - f (Saturday/Sunday): False (order_day = "Wednesday")
 
-- **Condition 1**: `a AND b` → False (b is false).
-- **Condition 2**: `c OR d` → True (c is true). Apply "CNY 20 off".
-- **Condition 3**: `e OR f` → True (e is true), but Condition 2 already triggered.
+2. **Condition Evaluation**:
+   - **Condition 1**: (a and b and c) → False (b is false)
+   - **Condition 2**: (d and e) → False (d is false)
+   - **Condition 3**: f → False (f is false)
+
+3. **Determine Promotion**:
+   - All three conditions are false → Use default: **"No promotion"**
 
 ## Cautions
-- Conditions must be evaluated in the specified order.
-- Ensure all six facts are used across the three conditions.
-- The default applies only if all conditions are false.
-- Feedback confirms the correct label is determined by the first true condition.
+- **Condition Order Matters**: Ensure conditions are evaluated in the correct sequence.
+- **Default Applicability**: Only use "No promotion" if all conditions are false.
+- **Feedback Validity**: Incorrect feedback (e.g., "Double points" being wrong) rules out specific promotions but does not confirm others.
+- **Fact Usage**: All six facts must be used exactly once across the three conditions.
+
+Current observations and environment feedback always override this skill.

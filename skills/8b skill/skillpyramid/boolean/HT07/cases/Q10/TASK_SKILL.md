@@ -1,35 +1,34 @@
-# Hotel Selection Based on Condition Evaluation
+# Hotel Selection Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate hotel by evaluating conditions in a strict priority order (a > b > c > d > e > f) and applying the company's travel policy.
+Select the correct hotel for a business trip based on the lead guest's travel details, meeting times, and stay duration.
 
 ## Possible Strategies
-1. Evaluate condition a (meeting starts before 09:00 on the day after check-in)
-2. If a is false, evaluate condition b (train intercity leg)
-3. If b is false, evaluate condition c (3 consecutive nights)
-4. If c is false, evaluate condition d (arrival after 22:00)
-5. If d is false, evaluate condition e (first visit)
-6. If e is false, evaluate condition f (at least two people)
-7. If all conditions are false, default to Qinglan Hotel
+1. **Evaluate conditions in order**: Check if the meeting starts before 09:00 (condition a), then verify intercity transport type (condition b), then confirm 3-night stay (condition c).
+2. **Use feedback to eliminate options**: If a condition is true, use the first true condition to select the hotel. Incorrect feedback rules out specific hotels for certain conditions.
+3. **Prioritize conditions**: Condition a (early meeting) takes precedence over b (transport type) and c (stay duration).
 
 ## Retrieved Lessons
-- **Condition-evaluation-process**: Conditions must be evaluated in strict order (a > b > c > d > e > f).
-- **HT-ht07-h06**: If condition b is true, select Songting Hotel.
-- **HT-ht07-h14**: If condition b is true and is the first true condition, select Hechuan Hotel.
-- **HT-ht07-h16**: If condition c is true, select Yunbo Hotel; if condition d is true, select Qinglan Hotel.
+- **Condition a (meeting before 09:00)**: Rules out Qinglan Hotel (HT-ht07-h18). 
+- **Condition c (3-night stay) + e (first visit = false)**: Rules out Yunbo Hotel (HT-ht07-h10). 
+- **Condition b (train travel)**: Selects Songting Hotel (HT-ht07-h06), but this does not apply here since the lead guest arrived by coach.
 
 ## Execution Checklist
-1. **Check condition a**: Meeting starts at 08:59 (true) → Select hotel mapped to condition a.
-2. **If condition a is false**: Check condition b (train arrival) → False (coach, not train).
-3. **If condition b is false**: Check condition c (3 consecutive nights) → True.
-4. **If condition c is true**: Select Yunbo Hotel (based on HT-ht07-h16).
-5. **If all conditions are false**: Default to Qinglan Hotel.
+1. **Check meeting time**: Confirm the first meeting starts at 08:59 (condition a = true).
+2. **Verify transport type**: The lead guest arrived by intercity coach (condition b = false).
+3. **Confirm stay duration**: The booking is for 3 consecutive nights (condition c = true).
+4. **Apply condition priority**: Since condition a is true, use it to select the hotel.
+5. **Eliminate invalid options**: 
+   - Qinglan Hotel is ruled out for condition a (HT-ht07-h18).
+   - Yunbo Hotel is ruled out for condition c + e (HT-ht07-h10).
+   - Hechuan Hotel is invalid due to condition a (HT-ht07-h03).
+6. **Select remaining option**: Songting Hotel is the only valid choice.
 
 ## Cautions
-- **Condition a mapping**: No explicit hotel is defined for condition a in retrieved skills, but it is the first true condition here.
-- **Train arrival ambiguity**: HT-ht07-h06 and HT-ht07-h14 conflict on condition b mapping, but the scenario specifies a coach, so condition b is false.
-- **Default policy**: Qinglan Hotel is the default, but condition a being true overrides it.
+- Feedback may invalidate assumptions about condition-hotel mappings. Always verify against current observation.
+- If multiple conditions apply, the order of evaluation (a → b → c) must be strictly followed.
+- Ensure the selected hotel aligns with all valid conditions and feedback.
 
 Current observations and environment feedback always override this skill.

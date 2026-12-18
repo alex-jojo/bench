@@ -1,31 +1,29 @@
-# Valve Effect Prediction
+# Valve Delta Rules and Observations
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the water levels in four tanks after opening a specified valve, applying predefined comparison-based adjustment rules for V1, V2, or V3.
+Predicts tank levels after opening valve V3 by applying predefined delta vectors to all four tanks in parallel, using the delta-vector-application skill for consistent delta application.
 
 ## Possible Strategies
-1. Identify the valve connections (V1: A-B, V2: B-C, V3: C-D)
-2. Compare the levels of connected tanks before valve activation
-3. Apply valve-specific adjustments based on comparison result (HIGH/EQUAL/LOW)
-4. Enforce minimum zero constraint for all tanks
+1. Identify the specified valve (V3) and its connected tanks (C and D).
+2. Compare the levels of tanks C and D to determine the comparison case (EQUAL).
+3. Retrieve the delta vector for V3's EQUAL case from the rule table: [0, 0, 0, 0].
+4. Apply the delta vector to all four tanks simultaneously with clamping: next_state[i] = max(0, before[i] + delta[i]).
 
 ## Retrieved Lessons
-- Tank-comparison-adjustment skill defines fixed adjustments for each valve type and comparison state
-- V3 (C-D) has no level change when comparison is EQUAL
-- All adjustments occur simultaneously with clamping to zero if necessary
+- **Valve V3 (C & D):** For EQUAL comparison, the delta vector is [0, 0, 0, 0] (no change to any tank).
+- **Delta Vector Application:** Ensure all four tanks are updated in parallel, and levels are clamped to zero if negative.
 
 ## Execution Checklist
-- Verify valve type (V3) and tank connections (C-D)
-- Confirm comparison result is EQUAL (C=2, D=2)
-- Apply no change to tanks C and D
-- Maintain unchanged levels for tanks A (9) and B (1)
-- Ensure all values remain non-negative
+- **Valve Identification:** Confirm the action is V3.
+- **Comparison Case:** Verify C and D levels are equal (2 and 2).
+- **Delta Vector:** Apply [0, 0, 0, 0] to all tanks.
+- **Clamping:** Ensure all levels remain non-negative (no changes needed).
 
 ## Cautions
-- Assumes predefined rules for all comparison states
-- Requires correct mapping of valve connections
-- No changes occur for EQUAL comparisons with V3
+- Ensure correct valve identification and comparison case determination.
+- Apply delta vectors to all tanks simultaneously, even if non-connected tanks are unaffected.
+- No partial updates; all deltas are applied at once.
 
 Current observations and environment feedback always override this skill.

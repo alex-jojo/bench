@@ -1,36 +1,32 @@
-# Room Setup for Training and Large Meetings
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices for training and large meetings using attribute-driven rules, then explicitly disable non-essential devices.
+Configure room devices for a training session with large meeting attributes, ensuring compliance with policy constraints and attribute-based requirements.
 
 ## Possible Strategies
-1. Activate devices required by training (a, b) and large_meeting (e) attributes
-2. Deactivate devices not required by the policy (f, y)
-3. Verify all required devices are on and others are off
+1. Enable main lighting (a) for foundational illumination
+2. Activate door occupancy sign (b) for large group management
+3. Activate lectern amplification (e) for training audio support
+4. Confirm room readiness with final check
 
 ## Retrieved Lessons
-- **Training (true):** Devices `a` and `b` must be **on** (from multi-select-mr01-r04)
-- **Large Meeting (true):** Device `e` must be **on** (from multi-select-mr01-r04)
-- **Device `f` and `y`:** Explicitly turn them **off** despite initial states (from multi-select-mr01-r04)
-- **Policy priority:** Training and large_meeting requirements override initial device states (from attribute-driven-device-configuration)
+- Training sessions (training = true) require lectern amplification (e) for audio support
+- Large meetings (large_meeting = true) necessitate door occupancy sign (b) for access management
+- Main lighting (a) is required for both training and large meetings
+- Video conferencing terminal (d) and shared whiteboard link (f) are not required here due to false remote_attendees and breakout_groups attributes
 
 ## Execution Checklist
-- **Check current states:** Devices `c`, `e`, `f`, `y` are on
-- **Activate device `a`:** Call `set_device("a", true)` if off
-- **Activate device `b`:** Call `set_device("b", true)` if off
-- **Deactivate device `f`:** Call `set_device("f", false)` if on
-- **Deactivate device `y`:** Call `set_device("y", false)` if on
-- **Verify final state:** 
-  - Required devices `a`, `b`, `e` must be **on**
-  - Non-essential devices `c`, `f`, `y` must be **off**
-- **Call ready():** When all device states match policy requirements
+1. Enable device 'a' (Main lighting) for foundational illumination
+2. Enable device 'b' (Door occupancy sign) to manage large group access
+3. Enable device 'e' (Lectern amplification) for training audio support
+4. Call ready() to confirm room readiness
 
 ## Cautions
-- Policy rules may combine attributes in complex ways (e.g., training and large_meeting overlap)
-- Starting device states may already match policy requirements
-- Must verify all devices, not just those mentioned in the initial observation
-- Explicitly disable `f` and `y` regardless of other attributes
+- Do not assume device requirements based solely on attribute names
+- Verify each device's necessity against policy constraints
+- Avoid enabling unnecessary devices like video conferencing terminal (d) or shared whiteboard link (f) when their attributes are false
+- Ensure main lighting (a) is enabled before activating other devices
 
 Current observations and environment feedback always override this skill.

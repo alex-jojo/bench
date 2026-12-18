@@ -1,20 +1,33 @@
 ---
 name: dependency-r09-r03
 description: |
-  Expand Account for Required Output using shared expand-group
+  Generate account expansion output by delegating to the atomic group expansion skill.
 ---
 
-### Skill: Expand Account for Required Output  
-**Rule**: [reuse skill: expand-group | when: required output is account_expanded | provides: account_expanded]  
-**Applicability**: Valid when the worksheet lacks `account_expanded` and the task necessitates materializing source account codes. Requires confirmation via `inspect` that the group is not already expanded.  
+# Account Expansion
 
-**Observations**:  
-- Trajectory R03 confirms `expand_account` produces `account_expanded` (step 3), which was critical for meeting the deliverable.  
-- The tool’s output (`account_expanded`) aligns with the work order’s explicit requirement.  
-- No other tool in the interface generates `account_expanded`, ruling out alternative paths.  
+## Purpose
+Produce the `account_expanded` output by delegating to the atomic group expansion operation.
 
-**Unresolved Cases**:  
-- If `account_expanded` were not required, other expansions (e.g., `store_expanded`) might suffice, but this case is irrelevant here.  
-- A failed `expand_account` (e.g., due to missing prerequisites) would void the candidate, but this was not observed.  
+## When to Use
+When the deliverable explicitly requires `account_expanded` and no other tool in the workflow can generate it.
 
-**Caveat**: This rule applies specifically to the "Account handoff" task. Other workflows may require different steps.
+## Inputs / Expected Context
+The worksheet must contain the base supplier batch and any necessary prerequisites for the account group expansion.
+
+## Workflow
+[reuse skill: expand-group | when: account expansion needed | provides: store_expanded/period_expanded/account_expanded]
+1. Trigger the `expand-group` skill with the "account" group parameter.
+2. The skill applies `expand_account` to generate `account_expanded`.
+3. Verify `account_expanded` appears in `available_outputs`.
+
+## Verification
+Confirm `account_expanded` is available in `available_outputs` after the expansion operation.
+
+## Constraints / Guardrails
+- Only valid for explicitly requested `account_expanded` output.
+- The account group must be the outermost remaining group.
+- This operation is single-use and voids the candidate if reapplied.
+
+## Output
+The `account_expanded` group expansion output as required by the deliverable.

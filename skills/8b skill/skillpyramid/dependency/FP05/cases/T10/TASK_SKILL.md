@@ -1,37 +1,36 @@
-# Door Position Resolution Workflow
+# Door Position Resolution Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate the `door_positions` output by sequentially processing wall footprints, extruding walls, cutting openings, and resolving door positions using required intermediate outputs.
+Generate door positions in model coordinates by sequentially processing drawing fragments, forming wall networks, and explicitly resolving door placements.
 
 ## Possible Strategies
-1. **Sheet Assembly**: Stitch fragmented drawings into an assembled plan
-2. **Wall Network Formation**: Extract and split wall axes to create a coherent network
-3. **Wall Construction**: Build footprints and extrude walls to create solids
-4. **Opening Processing**: Cut scheduled openings in wall solids
-5. **Door Position Resolution**: Locate openings in model coordinates
+1. Assemble fragmented drawings into a unified plan
+2. Calibrate fragments for metric alignment
+3. Extract and refine wall axes
+4. Form a cohesive wall network
+5. Resolve door positions using network geometry
 
 ## Retrieved Lessons
-- **Wall Network Dependency**: `resolve_door_positions` requires a complete wall network (dependency-fp05-r01)
-- **Sequential Processing**: Wall extrusion and opening cuts must precede door position resolution (dependency-fp05-r05)
-- **Complete Model Requirements**: Floor slabs and wall extrusion are mandatory even for door position deliverables (dependency-fp05-r19)
+- **Wall network formation** (`wall_network`) is prerequisite for door position resolution (dependency-fp05-r01)
+- **Explicit tool use** is required for door positions (`resolve_door_positions` produces the only valid output) (dependency-fp05-r05)
+- **Sequential processing** ensures all dependencies are met before resolving door positions (dependency-fp05-r09)
 
 ## Execution Checklist
-- [ ] Confirm `assembled_plan` exists (from `stitch_sheets`)
-- [ ] Extract wall axes using `extract_wall_axes`
-- [ ] Split intersections with `split_intersections`
-- [ ] Weld endpoints to form `wall_network`
-- [ ] Build wall footprints via `build_wall_footprints`
-- [ ] Extrude walls to create `wall_solids`
-- [ ] Cut openings in walls using `cut_openings`
-- [ ] Resolve door positions with `resolve_door_positions`
-- [ ] Verify all required outputs (`door_positions`, `walls_with_openings`, `wall_network`) are present
-- [ ] Use `publish` to export deliverable when all dependencies are satisfied
+- Confirm `assembled_plan` exists through `stitch_sheets`  
+- Verify `east_metric` and `west_metric` via `calibrate_east_sheet`/`calibrate_west_sheet`  
+- Extract wall axes using `extract_wall_axes`  
+- Split axes at intersections with `split_intersections`  
+- Weld endpoints into network with `weld_endpoints`  
+- Resolve door positions using `resolve_door_positions`  
+- Inspect inventory to confirm `door_positions` is present  
+- Publish deliverable using `publish` when all requirements are met  
 
 ## Cautions
-- Missing any prior step (e.g., no `wall_network`) will prevent `resolve_door_positions` from executing
-- Starting_stock contains `source_sheets` but not intermediate outputs - all processing must be explicitly called
-- Publication requires all artifacts (`floor_slabs`, `walls_with_openings`, `room_boundaries`) even if not directly requested
+- Missing any prerequisite output (e.g., `wall_network`) blocks door resolution  
+- Repeating steps or using unsupported inputs voids the candidate  
+- `resolve_door_positions` must be called explicitly - it cannot be inferred  
+- Starting stock contains `source_sheets` but requires stitching before calibration  
 
 Current observations and environment feedback always override this skill.

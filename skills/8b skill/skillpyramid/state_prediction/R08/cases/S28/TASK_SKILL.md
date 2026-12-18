@@ -1,30 +1,38 @@
-# Track Toggle Classification
+# Button Track Toggle and Relationship Classification
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify the relationship between stations in an inspection pair (direct, indirect, disconnected) before a button press, based on the current track map and toggle rules.
+Classifies the pre-press relationship between inspection pair stations and toggles the corresponding track based on its presence.
 
 ## Possible Strategies
-1. Verify existence of direct track between inspection pair (CD in this case)
-2. Check for indirect connections through other stations when direct track is absent
-3. Apply K2's track toggle effect to predict post-press state
+1. **Identify Inspection Pair**: Confirm K2 is assigned to station pair CD.
+2. **Check Track Presence**: Verify CD is absent from current tracks [AB, AD, AE, BC, BD, BE, CE, DE].
+3. **Determine Pre-Press Relationship**: 
+   - CD track is absent
+   - Check alternative routes: C-B-D (BC and BD exist)
+   - Classification: **Indirect** (no direct track, but connected via B)
+4. **Apply Toggle Operation**: Add CD track (since it was absent)
+5. **Predict Post-Press State**: 
+   - CD is added
+   - New direct connection between C and D
 
 ## Retrieved Lessons
-- The inspection pair CD is assigned to K2, which toggles the CD track.
-- The current track map includes BC, BD, and other connections that create indirect paths between C and D.
+- Always verify inspection pair assignment (K2 → CD)
+- Prioritize track presence checks before classification
+- Use existing connectivity paths for indirect relationship determination
+- Toggle only the inspection pair's track (no cascading edits)
 
 ## Execution Checklist
-- Confirm CD track is absent from current tracks (verified: not in [AB, AD, AE, BC, BD, BE, CE, DE])
-- Check for indirect connections: 
-  - C connected to B (BC)
-  - B connected to D (BD)
-  - This creates an indirect path between C and D through B
-- Classify as "indirect" since no direct track exists but indirect path is present
+- Confirm K2's assigned pair is CD
+- Verify CD is not in current tracks
+- Check alternative routes between C and D
+- Add CD track (toggle operation)
+- Update track map with CD
+- Classify pre-press relationship as indirect
 
 ## Cautions
-- Assumes K2 consistently toggles CD track
-- Requires accurate initial track state observation
-- Does not account for potential changes in other tracks during the toggle operation
-
+- Ensure no other tracks are modified (only CD is toggled)
+- Revalidate connectivity if multiple buttons are pressed sequentially
+- Handle edge cases where alternative routes might change after edits
 Current observations and environment feedback always override this skill.

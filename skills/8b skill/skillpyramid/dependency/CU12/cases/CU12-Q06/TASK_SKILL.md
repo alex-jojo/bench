@@ -3,59 +3,27 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install Export, Preview, and Print components to meet the target workstation configuration with export_ready, preview_ready, and print_ready outputs.
+Install Export, Preview, and Print components to meet the target requirements while respecting dependencies and resource limits.
 
 ## Possible Strategies
-1. Install prerequisite components for Preview (layout_ready, raster_ready) before installing Preview
-2. Install Export and Print components directly as they have no explicit dependencies
-3. Validate each installation step to avoid irreversible failures
-4. Submit only when all required outputs are explicitly available
+Install required components in prerequisite order using available resources, verify all required outputs are ready before submission.
 
 ## Retrieved Lessons
-- **Prerequisite Validation**: Always check available_outputs before installing components (from component-installation-dependency-verification)
-- **Dependency Chain**: Preview requires layout_ready and raster_ready (from dependency-cu12-cu12-r12)
-- **Single-Use Constraint**: Installing components with missing prerequisites voids the image (from dependency-cu12-cu12-r13)
-- **Work Unit Management**: Limited work_units (11 available) require efficient installation sequencing (from install-component-with-dependency-verification)
+- **Prerequisite Dependency Check**: Install components only after their prerequisites are met (e.g., `preview_ready` requires `runtime_ready`, `glyph_ready`, and `font_ready`).
+- **Target-Focused Installation**: Install only components necessary for the required output (`export_ready`, `preview_ready`, `print_ready`).
+- **Single-Use Constraint**: Installing a component with missing prerequisites permanently voids the image. Avoid such actions unless explicitly required.
 
 ## Execution Checklist
-1. **Inspect Initial State**: 
-   - Confirm starting_stock contains font_ready, glyph_ready, runtime_ready
-   - Verify available_outputs is empty
-   - Check work_units = 11
-
-2. **Install Layout**:
-   - Execute: install_layout
-   - Validate: layout_ready in available_outputs
-   - Work units remaining: 10
-
-3. **Install Raster**:
-   - Execute: install_raster
-   - Validate: raster_ready in available_outputs
-   - Work units remaining: 9
-
-4. **Install Preview**:
-   - Execute: install_preview
-   - Validate: preview_ready in available_outputs
-   - Work units remaining: 8
-
-5. **Install Export**:
-   - Execute: install_export
-   - Validate: export_ready in available_outputs
-   - Work units remaining: 7
-
-6. **Install Print**:
-   - Execute: install_print
-   - Validate: print_ready in available_outputs
-   - Work units remaining: 6
-
-7. **Submit Installation**:
-   - Execute: submit_installation
-   - Confirm: export_ready, preview_ready, print_ready all in available_outputs
-   - Final work units remaining: 6
+1. **Inspect Initial State**: Confirm `font_ready`, `glyph_ready`, and `runtime_ready` are available in `available_outputs`.
+2. **Install Export**: Execute `install_export` to produce `export_ready` (requires no additional prerequisites).
+3. **Install Preview**: Execute `install_preview` to produce `preview_ready` (requires `font_ready`, `glyph_ready`, and `runtime_ready`).
+4. **Install Print**: Execute `install_print` to produce `print_ready` (requires `preview_ready`).
+5. **Submit Installation**: Use `submit_installation` when all required outputs (`export_ready`, `preview_ready`, `print_ready`) are in `available_outputs`.
 
 ## Cautions
-- Installing layout/raster after preview may cause irreversible failure if dependencies are not met
-- Work units are limited - optimize installation order to avoid exceeding 11 units
-- Always inspect available_outputs before installing new components
-- Submit only when all required outputs (export_ready, preview_ready, print_ready) are explicitly listed
+- Installing duplicate components voids the image.
+- Resource limits (11 work units) must be respected.
+- Prerequisite components must be available before installation.
+- Installing components with missing prerequisites (e.g., `print_ready` without `preview_ready`) voids the image.
+
 Current observations and environment feedback always override this skill.

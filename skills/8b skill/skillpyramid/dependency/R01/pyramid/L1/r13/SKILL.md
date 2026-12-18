@@ -1,36 +1,40 @@
 ---
 name: dependency-r01-r13
 description: |
-  Provisional Skill: **Account Expansion Requires Dictionary Attachment with Group Publish**
+  Provisional Skill: Account Expansion Dependency and Failure Conditions
 ---
 
-### Provisional Skill: **Account Expansion Requires Dictionary Attachment with Group Publish**
+### Provisional Skill: Account Expansion Dependency and Failure Conditions
 
-**Purpose**  
-Expand account groups using the `expand-group-publish` skill, which handles group expansion and publication, while ensuring prerequisite dictionary attachment and account indexing.
+**Supported Rules:**  
+1. **Necessity of Account Expansion:** The `expand-group` skill (for account type) is critical for producing the required output `account_expanded`, which is explicitly mandated by the work order.  
+2. **Prerequisite Sensitivity:** Attempting account expansion without prior steps (e.g., `load_dictionary`) may result in failure, as the `expand-group` tool's execution depends on unmet prerequisites.  
+3. **Irreversible Failure Consequences:** If `expand-group` is applied after being previously executed (by the supplier or during the order), it triggers a `candidate_void` error, terminating the order.  
 
-**When to Use**  
-Use this skill when the deliverable requires `account_expanded` as a deliverable, with the guarantee that the account dictionary is attached and accounts are indexed before expansion.
+**Applicability:**  
+- This rule applies when the work order requires `account_expanded` and the `expand-group` skill is used for account expansion.  
+- It is relevant in scenarios where the `account_index` (starting_stock) is present but `account_expanded` is not yet generated.  
 
-**Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch (`base_worksheet`).  
-- The account dictionary must be attached (`dictionary_attached`).  
-- The account index must be built (`account_index`).  
+**Unresolved Cases:**  
+- **Untested Possibility:** The failure in trajectory R13 may stem from missing the `load_dictionary` step, which is a prerequisite for `expand-group` (as implied by the tool's dependency on the dictionary). However, this is not explicitly confirmed in the trajectory.  
+- **Ruled Out:** The failure is not due to `expand-group` being redundantly applied (since `account_expanded` was not in the starting_stock).  
 
-**Workflow**  
-1. **Load Dictionary**: Attach the account dictionary using `load_dictionary` to establish supplier record linkage.  
-2. **Index Accounts**: Build the account index with `index_accounts` to map source accounts to supplier keys.  
-3. **Expand and Publish**: Reuse `[reuse skill: expand-group-publish | when: account expansion | provides: account_expanded]` to expand the account group and publish the worksheet.  
+**Alternative Explanations:**  
+- The failure could result from an unmet prerequisite (e.g., missing dictionary attachment) or an irreversible conflict (e.g., prior execution of `expand-group`). The trajectory does not resolve this ambiguity.  
 
-**Verification**  
-- Confirm `account_expanded` is available in `available_outputs`.  
-- Validate `task_success`: `true` and `publication_accepted`: `true` after publication.  
+**Caveat:**  
+A single instance (R13) cannot establish universal rules. The failure may depend on context-specific prerequisites or ordering constraints not captured in this example.
 
-**Constraints / Guardrails**  
-- **Prerequisite Enforcement**: This skill assumes `dictionary_attached` and `account_index` are already available. Missing prerequisites will cause irreversible failure.  
-- **Single Use**: `expand-group-publish` must be used only for account expansion; other group types are invalid.  
-- **No Redundancy**: This skill must be used only when `account_expanded` is the sole required output.  
+## Workflow
+1. **Trigger Account Expansion**: Use [reuse skill: expand-group | when: account expansion | provides: account group expansion] to generate `account_expanded`.  
+2. **Verify Prerequisites**: Ensure `load_dictionary` is applied before invoking `expand-group` (as implied by tool dependencies).  
+3. **Check Availability**: Confirm `account_expanded` appears in `available_outputs` via `inspect` before proceeding.  
+4. **Publish**: If the deliverable requires only `account_expanded`, publish immediately after expansion.  
 
-**Output**  
-- The `account_expanded` group key is available in `available_outputs`.  
-- The worksheet is published, fulfilling the deliverable.
+## Constraints / Guardrails
+- **Prerequisite Check**: Ensure `load_dictionary` is applied before invoking `expand-group` for account expansion.  
+- **No Redundancy**: Reapplying `expand-group` on an already expanded account group voids the candidate.  
+- **Single Group Expansion**: Only account group expansion is supported via this skill; other group types require separate workflows.  
+
+## Output
+The `account_expanded` output as a standalone output, contingent on successful prerequisite fulfillment and absence of prior expansion.

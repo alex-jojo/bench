@@ -1,37 +1,31 @@
 ---
 name: state-prediction-r03-h02
 description: |
-  Skill to toggle specified tracks (AB, CD, BE) via button presses and evaluate route connectivity classification (direct/indirect/disconnected) based on updated map state
+  Skill: Button Toggle Rules with Track Presence Check Reuse
 ---
 
-### Skill: Button Press Effects and Route Connectivity
+### Skill: Button Toggle Rules with Track Presence Check Reuse  
 
-**Purpose**  
-Toggles tracks assigned to button presses (K1/AB, K2/CD, K3/BE) and evaluates connectivity classification based on the resulting map state.
+**Supported Rules:**  
+- **K1 (AB):** Toggles the track between A and B.  
+- **K2 (CD):** Toggles the track between C and D.  
+- **K3 (BE):** Toggles the track between B and E.  
 
-**When to Use**  
-- When simulating button press effects on track connectivity.  
-- Before determining route classification (direct/indirect/disconnected) for station pairs.  
+**Applicability:**  
+Each button press toggles the track between its assigned pair (direct relationship). For example, pressing **K1** adds/removes the AB track.  
 
-**Inputs / Expected Context**  
-- Button press action (K1, K2, or K3).  
-- Current track state (presence/absence of AB, CD, BE).  
+**Observed Evidence:**  
+- In **trajectory H02**, pressing **K3 (BE)** removes BE (step 1).  
+- Pressing **K1 (AB)** removes AB (step 2), but the after list includes AB, suggesting a contradiction.  
+- Pressing **K3 (BE)** again removes BE (step 3).  
+- Pressing **K2 (CD)** removes CD (step 4).  
 
-**Workflow**  
-1. [reuse skill: track-toggle-mechanism | when: button press | provides: deterministic track toggle]  
-2. After toggling the assigned track:  
-   - If the pair has a direct track (AB, CD, BE), classify as **direct**.  
-   - If connected via other tracks (e.g., A→B→C→D), classify as **indirect**.  
-   - If no path exists, classify as **disconnected**.  
+**Unresolved Cases:**  
+- The step where **K1 (AB)** is pressed in step 2 appears to leave AB present, contradicting the expected toggle behavior. This could indicate:  
+  1. A data entry error in the trajectory.  
+  2. An untested possibility that the button affects other tracks (e.g., indirect relationships).  
 
-**Verification**  
-- Confirm the toggle operation matches the inspection_pairs mapping.  
-- Validate connectivity classification aligns with updated track state.  
+**Conclusion:**  
+The rules are consistent with most steps, but the discrepancy in step 2 highlights an unresolved ambiguity. Future tasks should verify the toggle behavior for K1 under varying states.
 
-**Constraints / Guardrails**  
-- Only the track assigned to the pressed button is modified.  
-- Classification logic assumes full knowledge of the map state.  
-
-**Output**  
-- Updated track state after toggle.  
-- Connectivity classification (direct/indirect/disconnected) for the pair.
+[reuse skill: track-presence-check | when: check track presence | provides: track existence status]

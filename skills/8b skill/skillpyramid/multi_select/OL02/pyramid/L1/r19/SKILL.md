@@ -1,41 +1,43 @@
 ---
 name: multi-select-ol02-r19
 description: |
-  Delegates section inclusion logic to the canonical `section-inclusion-rules` skill for consistent attribute-based section requirements
+  Onboarding Section Selection Based on Employee Attributes with Atomic Reuse
 ---
 
-# Section Inclusion Delegate  
+# Onboarding Section Selection Based on Employee Attributes
 
-## Purpose  
-Delegates section inclusion logic to the canonical `section-inclusion-rules` skill, ensuring consistent application of attribute-based section requirements.  
+## Purpose
+Selects required onboarding sections using atomic capabilities for appointments and remote access.
 
-## When to Use  
-Triggered when determining onboarding letter sections based on employee attributes. This skill delegates to the shared rules skill for policy enforcement.  
+## When to Use
+- When selecting sections based on employee attributes
+- When using atomic skills for mandatory sections
 
-## Inputs / Expected Context  
-- `cross_city_move`: Boolean indicating cross-city relocation  
-- `support_requested`: Boolean indicating relocation support request  
-- `normally_remote`: Boolean indicating remote work status  
-- `cohort_training`: Boolean indicating training participation  
-- `company_equipment`: Boolean indicating equipment provision  
-- `benefit_name`: String value for benefit sections  
+## Inputs / Expected Context
+- `cross_city_move` (boolean)
+- `normally_remote` (boolean)
+- `support_requested` (boolean)
+- `company_equipment` (boolean)
+- `cohort_training` (boolean)
 
-## Workflow  
-[reuse skill: section-inclusion-rules | when: attribute-based section inclusion | provides: standardized section requirements]  
-1. Execute the shared section inclusion rules from `section-inclusion-rules`  
-2. Return the resulting section list with verified attribute conditions  
+## Workflow
+1. [reuse skill: appointment-remote-access | when: cross_city_move or normally_remote | provides: a and/or f]
+2. If `support_requested = true`, add "e" (Relocation support)
+3. If `company_equipment = true`, add "d" (Equipment handover)
+4. If `cohort_training = true`, add "c" (Training schedule)
+5. Exclude "y" (Anniversary benefit) as unsupported
 
-## Verification  
-- Confirm delegation to `section-inclusion-rules` is properly formatted  
-- Validate output matches the shared skill's documented requirements  
-- Ensure no duplicate sections are included  
+## Verification
+Confirm "a" is present when cross_city_move is true
+Confirm "f" is present when normally_remote is true
+Ensure "e", "d", and "c" are added based on attribute values
+Verify "y" is excluded
 
-## Constraints / Guardrails  
-- Must use the exact reuse reference format  
-- Cannot modify the shared skill's logic  
-- Only applicable when attribute conditions are evaluated  
+## Constraints / Guardrails
+- Requires atomic skill for mandatory sections
+- Only handles "a" and "f" through reuse
+- Other sections follow explicit policy rules
+- Does not manage conditional requirements for "e", "d", or "c"
 
-## Output  
-- List of required sections with correct field values  
-- No duplicate sections  
-- All included sections meet policy conditions
+## Output
+Set containing "a"/"f" from atomic skill and "e"/"d"/"c" based on attribute values

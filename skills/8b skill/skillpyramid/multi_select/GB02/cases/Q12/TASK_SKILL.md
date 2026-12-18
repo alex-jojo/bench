@@ -1,36 +1,35 @@
-# Gift Box Packing with Gift Wrap
+# Gift Box Packing Policy for Gift Wrap Orders
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Pack exactly one unit of each required shelf item for gift wrapping orders, following store policies for required items.
+Apply conditional item inclusion rules for gift boxes when gift_wrap is true, leveraging shared logic for core item selection.
 
 ## Possible Strategies
-1. Confirm `gift_wrap: true` in order attributes
-2. Pack mandatory items: Tea (a) and Cookies (b) using shared operation
-3. Add conditional items: Decorative ribbon (e) and Extra cushioning pad (f) due to `gift_wrap: true`
-4. Seal box after confirming exactly these items
+1. Verify order attributes: gift_wrap=true, birthday=false, first_order=false, member=false
+2. Identify required items based on:
+   - gift_wrap=true requires e (Decorative ribbon)
+   - gift_wrap=true requires a (Tea) and b (Cookies) per profile-specific rules
+3. Pack exactly one unit of each required item
+4. Reserve final call to seal the box
 
 ## Retrieved Lessons
-- Always include Tea (a) and Cookies (b) for gift wrapping (from multi-select-gb02-r20, r09, r17)
-- Add Decorative ribbon (e) and Extra cushioning pad (f) when `gift_wrap` is true (from multi-select-gb02-r20, r09, r16)
-- Avoid adding extra items not specified in policies
-- Must execute within 12-call limit
+- From conditional-item-inclusion: gift_wrap=true requires e (Decorative ribbon)
+- From multi-select-gb02-r01: gift_wrap=true requires a (Tea) and b (Cookies)
+- From multi-select-gb02-r04: first_order and gift_wrap both true would require d (Tasting sample), but first_order is false here
 
 ## Execution Checklist
-- Verify `gift_wrap` is true in order attributes
-- Pack `a` (Tea) - 1 unit
-- Pack `b` (Cookies) - 1 unit
-- Pack `e` (Decorative ribbon) - 1 unit
-- Pack `f` (Extra cushioning pad) - 1 unit
-- Confirm box contains exactly: [a, b, e, f]
-- Call seal() when box contains exactly these items (no extras, no omissions)
+- Confirm gift_wrap is true (current observation: gift_wrap=true)
+- Pack item e (Decorative ribbon) for gift wrapping
+- Pack item a (Tea) as required by gift_wrap=true
+- Pack item b (Cookies) as required by gift_wrap=true
+- Verify no other items (c, d, f, x, y) are included
+- Reserve one call to seal the box with exactly a, b, e
 
 ## Cautions
-- Do not add items beyond a, b, e, f
-- Ensure no duplicate packs of these items
-- Reserve one call for sealing
-- Verify all required items are included before sealing
-- This policy assumes no other active attributes (birthday, member, etc.) are modifying requirements
+- Do not include items not explicitly required by the active attributes
+- Verify against fixed policy, not just attribute names
+- Reserve final call for sealing to ensure correct item count
+- Avoid adding extra copies or unneeded items like c (Birthday card) or f (Extra cushioning pad)
 
 Current observations and environment feedback always override this skill.

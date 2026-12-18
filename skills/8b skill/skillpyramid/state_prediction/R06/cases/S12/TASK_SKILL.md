@@ -1,30 +1,36 @@
-# Track State Prediction After Button Toggle
+# Track Relationship Prediction for K2 (CD)
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the track map and station pair classification after pressing a button, considering track toggling and connectivity rules.
+Predict the pre-press relationship classification (direct/indirect/disconnected) for inspection pair CD before pressing K2, and determine the resulting track configuration after the button press.
 
 ## Possible Strategies
-1. Confirm the current track state for the inspection pair (CD for K2)
-2. Apply the toggle rule to determine the post-press track state
-3. Classify the pair's relationship based on pre-press track presence and connectivity
+1. Confirm current track presence using the provided track list
+2. Apply the track-presence-connectivity-check to classify the relationship
+3. Apply the K2 button press effect (toggle CD track)
+4. Predict the resulting track configuration and connectivity
 
 ## Retrieved Lessons
-- **Track Toggle Rule**: Pressing K2 toggles the CD track (removes it if present). 
-- **Direct Connection Check**: A direct track between stations overrides indirect paths in classification.
-- **Connectivity Evaluation**: Before toggling, check if the inspection pair has a direct track or requires indirect routes.
+- **state-prediction-r06-h04**: Confirms that CD's pre-press relationship is determined by track presence and connectivity
+- **state-prediction-r06-h13**: Establishes that K2 toggles CD track presence
+- **state-prediction-r06-h20**: Emphasizes that relationship classification depends on track presence
 
 ## Execution Checklist
-- **Current Tracks**: AB, AC, AD, BD, BE, CD, CE, DE (CD is present)
-- **Button Action**: K2 (CD pair) → removes CD track
-- **Pre-Press Classification**: 
-  - Direct track exists between C and D → **direct**
-  - No need to evaluate indirect paths due to direct track presence
+- **Current Tracks**: AB, AC, AD, BD, BE, CD, CE, DE
+- **Inspection Pair**: CD
+- **Pre-Press Check**: 
+  - CD track is present (direct connection)
+  - AC/AD tracks are present but do not affect CD's direct relationship
+- **Button Press Effect**: 
+  - K2 toggles CD track (remove since it's present)
+- **Post-Press Tracks**: 
+  - All current tracks except CD
+  - Remaining tracks: AB, AC, AD, BD, BE, CE, DE
 
 ## Cautions
-- Assumes inspection pair mappings remain consistent across states
-- Direct track presence always overrides indirect connectivity in classification
-- Verify initial track observation matches the provided current state
+- Assumes K2 always toggles CD track as per inspection pair definition
+- Confirms CD's direct relationship before press due to existing track
+- Verifies that removal of CD will create an indirect path via AC/AD
 
 Current observations and environment feedback always override this skill.

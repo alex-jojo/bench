@@ -1,36 +1,31 @@
 ---
-name: room-setup-large-meeting-breakout-groups
+name: multi-select-mr05-r09
 description: |
-  Skill for configuring large meetings with breakout groups, reusing breakout group device setup
+  Device Requirements for Remote-Enabled Presentations in Small Groups
 ---
 
-### Skill: Room Setup for Large Meetings with Breakout Groups
+**Skill: Device Requirements for Remote-Enabled Presentations in Small Groups**
 
-**Purpose**  
-Configures devices for large meetings with breakout groups by reusing standard breakout group setup and activating additional devices specific to large meetings.
+## Purpose  
+Provides device configuration for remote-enabled presentations in small group settings, building on foundational base devices.
 
-**When to Use**  
-- When `large_meeting` is true and `breakout_groups` is true.  
-- As a specialized extension of breakout group configuration for large meetings.
+## When to Use  
+When `remote_attendees` is true, `presentation` is true, `large_meeting` is false, and `breakout_groups` is false.
 
-**Inputs / Expected Context**  
-- Booking attributes: `large_meeting: true`, `breakout_groups: true`.  
-- Initial device states for **a**, **b**, **c**, **d**, and **x** (may vary but must be corrected to target states).  
+## Inputs / Expected Context  
+- `remote_attendees` = true  
+- `presentation` = true  
+- `large_meeting` = false  
+- `breakout_groups` = false  
 
-**Workflow**  
-1. [reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: a, b on; d, x off]  
-2. **Activate device `c`** (if initially off).  
-3. Confirm final states match the target configuration before calling `ready()`.  
+## Workflow  
+1. [reuse skill: base-devices-setup | when: any meeting | provides: main lighting (a) and door occupancy sign (b)]  
+2. Enable **Video Conferencing Terminal (d)** to support remote attendees.  
+3. Enable **Projector (c)** for presentation needs.  
 
-**Verification**  
-- Final `on` list must include **a**, **b**, and **c**, and exclude **d** and **x**.  
-- Reward points are earned for toggling **a** (on), **b** (on), **c** (on), **d** (off), and **x** (off).  
+## Verification  
+Confirm **Video Conferencing Terminal (d)** and **Projector (c)** are enabled, and the base devices setup skill’s requirements are satisfied.  
 
-**Constraints / Guardrails**  
-- **Depends on** `breakout_groups` being true to trigger the shared configuration.  
-- **No override** for device states already correct in the initial setup.  
-- Must be used in conjunction with higher-level skills that handle attribute-specific rules (e.g., `training` or `presentation`).  
-
-**Output**  
-- Target device states: **a**, **b**, and **c** are **on**, **d** and **x** are **off**.  
-- Ready to proceed with additional configuration for other attributes.
+## Constraints / Guardrails  
+- **Main lighting (a)** and **Door Occupancy Sign (b)** are always required and cannot be excluded.  
+- **Video Conferencing Terminal (d)** and **Projector (c)** are conditionally required based on `remote_attendees` and `presentation`.

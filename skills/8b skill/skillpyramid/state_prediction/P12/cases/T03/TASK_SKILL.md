@@ -1,29 +1,44 @@
-# Glyph Transition Prediction for g1 Click (P12)  
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+# Unified Glyph Transition Rules for g1, g2, g3  
 
 ## Purpose  
-Predict the board state after clicking a g1 cell with pre-click value 0, applying simultaneous toggles and boundary clipping rules.  
+Define cell state transitions for glyphs g1, g2, g3 based on clicked cell value (0/1) and neighbor relationships. Applies to 3x3 boards with boundary clipping.  
 
-## Possible Strategies  
-1. Confirm clicked cell (B) has glyph g1 and pre-click value 0  
-2. Apply g1 transition rules for value 0: toggle itself and the cell below (E)  
-3. Calculate new state using original board values (A=1, B=0, C=0, D=1, E=1, F=0, G=1, H=0, I=0)  
-4. Clip boundary interactions (no cell below B in original board)  
+## When to Use  
+- Clicking any cell with glyph g1, g2, or g3  
+- When applying simultaneous state updates using original board values  
 
-## Retrieved Lessons  
-- **state-prediction-p12-glyph-rules**: g1 value 0 toggles itself and the cell below. Boundary cells ignore non-existent neighbors. All changes must use original board state.  
+## Inputs / Expected Context  
+- Board state as a 3x3 grid (ABCDEFGHI)  
+- Clicked cell identifier (A-I)  
+- Original cell value (0 or 1) before the click  
 
-## Execution Checklist  
-- Verify clicked cell B has glyph g1 and pre-click value 0  
-- Identify affected cells: B (itself) and E (cell below)  
-- Toggle original values: B=0→1, E=1→0  
-- Maintain other cells unchanged (A=1, C=0, D=1, F=0, G=1, H=0, I=0)  
-- Confirm no diagonal or chained interactions  
+## Workflow  
+1. **Identify Glyph**: Determine the glyph of the clicked cell (g1, g2, or g3)  
+2. **Check Value**: Confirm the clicked cell's original value (0 or 1)  
+3. **Apply Glyph Rules**:  
+   - **g1**:  
+     - If value is 0: Flip itself and down-right neighbor (if exists)  
+     - If value is 1: Flip itself and right neighbor (if exists)  
+   - **g2**:  
+     - If value is 0: Flip itself and left neighbor (if exists)  
+     - If value is 1: Flip itself and up neighbor (if exists)  
+   - **g3**:  
+     - Always flip itself (no neighbor effects)  
+4. **Boundary Handling**: Ignore out-of-bounds neighbors  
+5. **Simultaneous Updates**: Apply all changes based on original board state  
 
-## Cautions  
-- Boundary cells (like B) have limited neighbors - only E exists below  
-- Use original board state for all calculations  
-- No intermediate rewards - focus on final state matching  
+## Verification  
+- Check that clicked cell flips (0↔1)  
+- Confirm neighbor flips only when specified by glyph rules  
+- Ensure boundary cells ignore non-existent neighbors  
+
+## Constraints / Guardrails  
+- Rules apply only to the clicked cell and its defined neighbors  
+- Neighbor interactions depend on clicked cell's original value  
+- No chaining or sequential updates - all changes are simultaneous  
+
+## Output  
+- Updated board state with flipped cells per glyph-specific rules  
+- No changes to unmentioned cells  
 
 Current observations and environment feedback always override this skill.

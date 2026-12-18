@@ -1,35 +1,39 @@
 ---
 name: state-prediction-p08-h02
 description: |
-  Toggles self on click using canonical cell value inversion
+  Skill for Transition Rules in Instance P08 with reused toggle operation
 ---
 
-# Toggle Self on Click
+# Skill for Transition Rules in Instance P08
 
 ## Purpose
-Invert the value of a clicked cell (0 ↔ 1) using the canonical toggle operation.
+Applies glyph-specific transition rules to the P08 instance using a reusable toggle operation.
 
 ## When to Use
-- When a cell is clicked and its value needs to be inverted
-- As a glyph-agnostic implementation of the base toggle rule
+- When handling transition rules for the P08 instance
+- As a specialized skill for glyph-based interactions
 
 ## Inputs / Expected Context
-- The cell's current value (0 or 1) before the click
-- The cell's position on the 3x3 grid
+- The clicked cell's current value (0 or 1)
+- The cell's glyph (g1, g2, or g3)
+- The board state before the click
+- The `toggle-cell-value` skill for base cell toggling
 
 ## Workflow
-1. [reuse skill: toggle-cell-value | when: clicking a cell | provides: toggle value]
-2. Confirm the clicked cell's value has flipped
-3. Ensure no other cells were modified
+1. [reuse skill: toggle-cell-value | when: clicking a g1/g2 cell | provides: toggles clicked cell]
+2. For a g3 cell, apply `toggle-cell-value` to the clicked cell and its down neighbor (if within bounds)
+3. Clip at board boundaries and apply changes simultaneously using the original board state
 
 ## Verification
-- Confirm the clicked cell's value has flipped
-- Ensure no other cells were modified
+- Confirm the clicked cell's value has changed
+- Ensure neighboring cells remain unaffected
+- Validate down neighbor toggling for g3 cells
 
 ## Constraints / Guardrails
-- Does not affect neighboring cells (per observed trajectory data)
-- Clips at board boundaries (no action taken for out-of-bounds cells)
-- Does not trigger chained clicks
+- Only affects the clicked cell and its down neighbor (for g3)
+- Applies regardless of glyph type
+- Respects board boundaries (no changes for out-of-bounds neighbors)
+- Requires `toggle-cell-value` skill for base operation
 
 ## Output
-The clicked cell's value is inverted (0 ↔ 1)
+- The updated board state with the clicked cell's value flipped and any applicable neighbor changes

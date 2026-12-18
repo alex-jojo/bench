@@ -1,33 +1,28 @@
 ---
 name: dependency-fp12-r02
 description: |
-  Skill: Cut openings after wall extrusion and door position resolution using shared capabilities
+  Cut openings after resolving door positions and extruding walls using reusable door position resolution
 ---
 
-# Skill: Cut Openings After Wall Extrusion and Door Positioning  
-## Purpose  
-Produce `walls_with_openings` by applying `cut_openings` after ensuring wall solids exist and door positions are resolved.  
+### Provisional Skill: **Cut Openings After Resolving Door Positions and Extruding Walls**
 
-## When to Use  
-When `wall_solids` and `door_positions` are available in the inventory. Requires wall geometry to be fully resolved (via `extrude_walls` or `weld_endpoints`).  
+**Supported Rules:**  
+1. **Cut Openings Dependency:** To produce `walls_with_openings`, the tool `cut_openings` must be applied **after** obtaining `wall_solids` (from `extrude_walls`) and `door_positions` (from `[reuse skill: resolve-door-positions | when: wall_network is available | provides: door_positions]`).  
+   - **Applicability:** This is inferred from the trajectory’s failure to include `cut_openings` before publication, despite `wall_solids` and `door_positions` being available by Step 7.  
+   - **Observations:** The trajectory’s Step 8 (`publish`) failed because `walls_with_openings` was missing, confirming the necessity of `cut_openings` for the deliverable.  
 
-## Inputs / Expected Context  
-- `wall_solids` (from `extrude_walls`) or `wall_network` (from `weld_endpoints`)  
-- Validated wall geometry ensuring no missing intersections or endpoints  
-- [reuse skill: resolve-door-positions | when: wall geometry resolved | provides: door positions]  
+2. **Order of Operations:**  
+   - `extrude_walls` → `[reuse skill: resolve-door-positions | when: wall_network is available | provides: door_positions]` → `cut_openings` → `publish`  
+   - **Rationale:** The sequence ensures wall solids exist, door positions are resolved, and openings are cut before finalizing the deliverable.  
 
-## Workflow  
-1. Confirm `wall_solids` or `wall_network` exists from prior processing  
-2. [reuse skill: resolve-door-positions | when: wall geometry resolved | provides: door positions]  
-3. Apply `cut_openings` tool with resolved door positions to generate `walls_with_openings`  
+**Unresolved Cases:**  
+- **Alternative Path:** Could `resolve_door_positions` implicitly modify `wall_solids` without `cut_openings`?  
+  - **Evidence Rules Out:** The trajectory’s Step 7 includes `door_positions` but not `walls_with_openings`, and the `cut_openings` tool explicitly requires both `wall_solids` and `door_positions` as inputs.  
+- **Tool Reusability:** Could `cut_openings` be applied earlier (e.g., after `split_intersections`)?  
+  - **Evidence Supports:** The trajectory’s Step 6 produces `wall_solids`, and Step 7 produces `door_positions`, making them available for `cut_openings` at Step 8.  
 
-## Verification  
-Confirm `walls_with_openings` appears in `available_outputs` after execution.  
+**Citation:**  
+- Trajectory `R02` (FP12) failed due to missing `walls_with_openings` at publication.  
+- Step 7’s `available_outputs` confirms `wall_solids` and `door_positions` were present but unutilized.  
 
-## Constraints / Guardrails  
-- Requires explicit wall geometry input (network or solids)  
-- Cannot operate on 2D footprints or unconnected axes  
-- Must precede `cut_openings` in workflows requiring physical openings  
-
-## Output  
-`walls_with_openings` - Wall solids with scheduled door openings removed
+**Note:** This skill applies to instances where `walls_with_openings` is required, but does not generalize to cases where door positions are absent or wall solids are not extruded.

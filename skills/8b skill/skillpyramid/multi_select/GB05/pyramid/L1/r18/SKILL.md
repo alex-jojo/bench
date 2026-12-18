@@ -1,26 +1,38 @@
 ---
-name: gift-packing-rules-profile-24
+name: multi-select-gb05-r18
 description: |
-  Skill for packing gifts based on attribute-driven item inclusion using a shared mapping
+  Skill for packing gift wrap orders using conditional item selection based on order attributes
 ---
 
-### Skill: Gift Packing Rules for Profile-24
+# Gift Box Packing for Gift Wrap Orders  
+## Purpose  
+Handles gift box packing when `gift_wrap` is true by leveraging conditional item selection based on order attributes  
 
-**Applicability Rules:**  
-- **Item inclusion:** Determined via [reuse skill: attribute-to-item-mapping | when: attribute evaluation | provides: conditional item selection]  
-- **Sealing:** Only occurs after full attribute evaluation and item inclusion.
+## When to Use  
+- **Trigger**: When `gift_wrap` is true  
+- **Required**: Access to order attributes (birthday, first_order, courier, member) and shelf item mappings  
 
-**Procedure:**  
-1. Evaluate order attributes: `gift_wrap`, `first_order`, `birthday`, `member`, `courier`.  
-2. [reuse skill: attribute-to-item-mapping | when: attribute evaluation | provides: conditional item selection]  
-3. Seal the box only after confirming all required items are included (no extra items).  
+## Inputs / Expected Context  
+- Order attributes: birthday (bool), gift_wrap (bool), first_order (bool), courier (bool), member (bool)  
+- Shelf item IDs (a-f, x-y) with their names and attribute dependencies  
 
-**Verification:**  
-- Confirm items are packed exactly when their corresponding attributes are true.  
-- Ensure no unneeded items are included.  
+## Workflow  
+1. [reuse skill: conditional-item-packing-based-on-order-attributes | when: gift_wrap is true | provides: attribute-driven item inclusion]  
+2. Verify the box contains exactly one unit of every item required by `gift_wrap` = true  
+3. Ensure no additional items are included beyond those specified by the condition  
+4. Seal the box only when all requirements are fully met  
 
-**Constraints / Guardrails:**  
-- Items are required based on at most two attributes.  
+## Verification  
+- Confirm items packed match `gift_wrap` = true conditions  
+- Validate no unneeded items are included  
+- Ensure sealing occurs only when requirements are precisely met  
 
-**Output:**  
-A list of items packed based on the evaluated attributes, with no extras or omissions.
+## Constraints / Guardrails  
+- Relies on `conditional-item-packing-based-on-order-attributes` for item-attribute mappings  
+- No direct item specification; depends entirely on shared logic  
+- Must follow exact mappings defined in the shared skill  
+
+## Output  
+- A box containing exactly one unit of every item required by `gift_wrap` = true  
+- No unneeded items included  
+- Ready for sealing when all requirements are met

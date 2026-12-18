@@ -1,33 +1,56 @@
 ---
 name: dependency-w12-r02
 description: |
-  Form core directly from treated stock using a reusable direct tool execution pattern
+  Formed Core Production Workflow using direct tool application
 ---
 
-### Skill: Form Core Directly from Treated Stock  
-**Purpose**  
-Produce `output:form_core` by reusing the `direct-tool-execution` skill to execute the `form_core` tool directly from pre-existing treated stock.  
+### Provisional Skill: Formed Core Production Workflow  
+**Supported Rules:**  
+1. **Prerequisite Dependency:** The `form_core` tool requires the `treated_core` output as an input (already present in starting_stock).  
+2. **Inspection Validation:** After executing `form_core`, an inspection confirms the availability of `output:form_core` and `output:treat_core` (no additional steps needed for `treat_core`).  
+3. **Submission Rule:** For a local order targeting `output:form_core`, use `finish_work_order` upon successful production, as `deliver` is reserved for product/delivery orders requiring multiple outputs.  
 
-**When to Use**  
-- When `output:treat_core` is already present in starting stock.  
-- For local targets requiring only core formation without additional processing.  
+**Applicability:**  
+- Valid for work orders with a target of `output:form_core` and starting_stock containing `output:treat_core`.  
+- Requires exactly one call to `form_core` and one call to `finish_work_order` (no intermediate steps needed).  
 
-**Inputs / Expected Context**  
-- Starting stock must include `output:treat_core`.  
-- No intermediate calibration or assembly steps required.  
+**Unresolved Cases:**  
+- **Alternative Tool Order:** If `calibrate_bench` or other tools were required, the evidence does not confirm their necessity here.  
+- **Resource Constraints:** The trajectory does not test scenarios with insufficient work units (e.g., `work_units` dropped below 1 during processing).  
 
-**Workflow**  
-1. [reuse skill: direct-tool-execution | when: tool execution | provides: direct output]  
-2. Inspect to confirm `output:form_core` is available.  
-3. Submit using `finish_work_order` for local targets.  
+**Cited Observations:**  
+- `form_core` succeeded with `output:form_core` and `output:treat_core` available post-processing.  
+- `finish_work_order` accepted the target without requiring additional outputs, confirming it is the correct submission tool for this scope.  
 
-**Verification**  
-- Confirm `output:form_core` is present via inspection.  
-- Ensure no prerequisites (e.g., calibration) were executed.  
+**Note:** This skill is specific to the observed case and does not generalize to orders requiring multiple outputs (e.g., packaging or assembly).
 
-**Constraints / Guardrails**  
-- Only applicable when `output:treat_core` is pre-existing.  
-- Cannot be used if intermediate steps (e.g., assembly) are required.  
+## Purpose
+Produce a formed core by directly applying the form_core tool when inputs are available.
 
-**Output**  
-- `output:form_core` produced directly from starting stock.
+## When to Use
+- Target deliverable requires `output:form_core`
+- Starting stock contains `output:treat_core`
+- No prerequisite processing steps are needed
+
+## Inputs / Expected Context
+- `output:treat_core` from starting_stock
+- No prior processing operations listed in starting_stock
+
+## Workflow
+1. [reuse skill: direct-tool-application | when: `output:treat_core` available | provides: `output:form_core`]
+2. Confirm `output:form_core` is available in available_outputs
+3. Submit the completed output via `finish_work_order`
+
+## Verification
+- Confirm `output:form_core` is present in available_outputs
+- Validate submission success via inspection
+- Ensure no unnecessary processing steps were executed
+
+## Constraints / Guardrails
+- Only applicable when `output:treat_core` is present in starting_stock
+- Cannot handle workflows requiring intermediate steps (e.g., calibration)
+- Does not account for hidden dependencies not detected in starting_stock
+
+## Output
+- `output:form_core`
+- Submission confirmation via `finish_work_order`

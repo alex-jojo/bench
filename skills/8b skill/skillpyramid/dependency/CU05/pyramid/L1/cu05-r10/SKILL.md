@@ -1,39 +1,31 @@
 ---
 name: dependency-cu05-cu05-r10
 description: |
-  PDF Installation Prerequisites with Runtime Dependency
+  Installs PDF prerequisites by leveraging core component sequence
 ---
 
-### Provisional Skill: PDF Installation Prerequisites with Runtime Dependency  
-**Supported Rules:**  
-- **Install PDF only after all required dependencies are met.**  
-- **Missing prerequisites void the installation attempt.**  
-- **Independent installations may be reordered, but dependencies must be resolved first.**  
+### Provisional Skill: PDF Installation Prerequisites  
+**Purpose**  
+Installs foundational components required for PDF processing by reusing a validated sequential installation pattern.
 
-**Observations:**  
-- The trajectory shows `install_pdf` failed due to a `missing_processing_prerequisite` after installing `font_ready` and `glyph_ready`.  
-- The starting stock included `runtime_ready`, but this was insufficient for PDF installation.  
-- The failure indicates a dependency not satisfied by the installed components (`font`, `glyph`, `runtime`).  
+**When to Use**  
+When preparing the work image for PDF installation, ensuring all core dependencies are satisfied before attempting `install_pdf`.
 
-**Unresolved Cases:**  
-- **Untested possibility:** PDF may require additional components (e.g., `layout`, `text`, or `preview`) not installed in this case.  
-- **Evidence rules out:** The presence of `font_ready`, `glyph_ready`, and `runtime_ready` alone was insufficient for PDF installation.  
+**Inputs / Expected Context**  
+- `runtime_ready` must be available from starting stock  
+- No prior installations of glyph, font, or text  
 
-**Alternative Explanations:**  
-- The prerequisite could be a missing component (e.g., `layout_ready` or `text_ready`).  
-- The order of installation might matter, even if dependencies are met.  
-- The `runtime_ready` from starting stock might not fulfill the PDF-specific prerequisite.  
+**Workflow**  
+1. [reuse skill: core-component-installation | when: installing core dependencies | provides: runtime, glyph, font, text sequence]  
+2. Attempt `install_pdf` after verifying all prerequisites from the sequence above  
 
-**Applicability:**  
-This skill applies to cases where PDF installation fails due to unmet dependencies. It emphasizes verifying prerequisites before attempting installation, while preserving the possibility of other unresolved dependencies.
+**Verification**  
+Check that `runtime_ready`, `glyph_ready`, `font_ready`, and `text_ready` appear in `available_outputs` sequentially, confirming successful dependency satisfaction.
 
-### Workflow
-1. [reuse skill: runtime-installation | when: "runtime prerequisite" | provides: "runtime_ready"]]
-2. Install `install_pdf` if all dependencies (font, glyph, runtime) are satisfied
-3. Check for `missing_processing_prerequisite` after installation attempt
+**Constraints / Guardrails**  
+- Must follow the exact installation sequence enforced by `core-component-installation`  
+- Installing any component out of sequence voids the image  
+- Each installation consumes 1 work unit  
 
-### Constraints / Guardrails
-- Single-use installation: Installing runtime when already present voids the image
-- Required before: `pdf_ready` installation
-- No work unit cost for inspection, only for installation
-- Must explicitly reference runtime-installation for prerequisite fulfillment
+**Output**  
+Provides prerequisite readiness for `pdf_ready`, satisfying dependencies for PDF processing workflows

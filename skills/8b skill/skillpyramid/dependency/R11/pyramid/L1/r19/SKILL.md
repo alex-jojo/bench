@@ -1,44 +1,40 @@
 ---
 name: dependency-r11-r19
 description: |
-  Provisional Skill: **Account Index Generation Requires Explicit Tool Invocation and Group Expansion**
+  Generate account index by first expanding account group via direct-group-expansion, then executing index_accounts.
 ---
 
-### Provisional Skill: **Account Index Generation Requires Explicit Tool Invocation and Group Expansion**
+# Dependency-r11-r19: Account Index Generation with Group Expansion
 
-**Purpose**  
-Produce the `account_index` output by first expanding the account group via the shared `expand-group-output` skill and then invoking the `index_accounts` tool, ensuring all prerequisites are met before publication.
+## Purpose
+Generate an account index by first expanding the account group using the direct-group-expansion skill, then executing the index_accounts tool to create the required output.
 
-**When to Use**  
-Use this skill when the deliverable requires the `account_index` output, which depends on the `account_expanded` intermediate state. It is applicable when the workflow explicitly demands the batch index linking source accounts to supplier record keys.
+## When to Use
+When the deliverable requires an account index (`account_index`) and the worksheet lacks the `account_expanded` prerequisite. This skill ensures the necessary group expansion before index generation.
 
-**Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch and any prerequisite outputs (e.g., `dictionary_attached`).  
-- The deliverable explicitly requires the `account_index` output.  
-- No intermediate steps (e.g., mapping, aggregation) are required for the deliverable.  
+## Inputs / Expected Context
+- A worksheet containing the supplier's batch and available outputs.
+- A deliverable requiring `account_index` as the final output.
+- No existing `account_expanded` output (requires group expansion).
 
-**Workflow**  
-1. **Expand Account Group**:  
-   [reuse skill: expand-group-output | when: need to expand account group | provides: account_expanded]  
-   - Materialize `account_expanded` through the shared group expansion capability.  
-2. **Validate Prerequisites**:  
-   - Confirm `dictionary_attached` is present (if required) to ensure data readiness.  
-3. **Generate Index**:  
-   - Explicitly invoke `index_accounts` to produce `account_index`.  
-4. **Verify Output**:  
-   - Confirm `account_expanded` and `account_index` appear in `available_outputs`.  
-5. **Publish Worksheet**:  
-   - Immediately publish the worksheet to fulfill the deliverable.  
+## Workflow
+1. **Reuse Direct Group Expansion**: [reuse skill: direct-group-expansion | when: account_expanded missing | provides: account_expanded]  
+   Expand the account group to produce `account_expanded` if it is not already available in `starting_stock`.
 
-**Verification**  
-- Check that `account_expanded` and `account_index` appear in `available_outputs`.  
-- Confirm publication succeeds with no missing prerequisites or errors.  
+2. **Execute Index Accounts**: Run the `index_accounts` tool to generate the `account_index` output, which is required for publication.
 
-**Constraints / Guardrails**  
-- Requires explicit invocation of `index_accounts` to generate `account_index`.  
-- Depends on `expand-group-output` to materialize `account_expanded` before indexing.  
-- Does not handle workflows requiring multiple expansions or intermediate steps (e.g., mapping, aggregation).  
+3. **Verify Output**: Confirm the worksheet contains `account_index` and no missing prerequisites.
 
-**Output**  
-- The `account_index` materialized on the worksheet.  
-- The worksheet published with the deliverable fulfilled.
+4. **Publish**: Submit the worksheet for the deliverable once `account_index` is successfully generated.
+
+## Verification
+- Check that `account_expanded` was created via direct-group-expansion if missing.
+- Ensure `account_index` exists and is the only required output before publishing.
+
+## Constraints / Guardrails
+- **Depends on Direct Expansion**: Requires the `direct-group-expansion` skill to handle account group expansion.
+- **Single-Step Indexing**: Assumes no additional mapping or dictionary attachment is needed beyond group expansion.
+- **No Parallel Paths**: This workflow is designed for scenarios where `account_expanded` is absent and must be generated explicitly.
+
+## Output
+The `account_index` output, generated after expanding the account group and executing the index_accounts tool, ready for publication.

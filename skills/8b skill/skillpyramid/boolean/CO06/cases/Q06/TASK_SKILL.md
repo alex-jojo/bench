@@ -1,31 +1,36 @@
-# Team Ownership Determination
+# File Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign the correct team ownership label to a file path based on structured conditions and default fallbacks.
+Classify file ownership by evaluating path conditions in priority order to assign the correct team.
 
 ## Possible Strategies
-1. Parse the file path into directory components
-2. Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` → assign to @example/payments
-3. If not, check if the path starts with `sdk/tests/` → assign to @example/quality
-4. If not, check if any directory component is `models` at any depth → assign to @example/sdk-tooling
-5. If none of the above, assign to @example/core
+1. Check if the path matches condition **a** (payments directory directly after `sdk/src/` or `sdk/tests/`). If yes, assign to `@example/payments`.
+2. If not, check if the path starts with `sdk/tests/` (condition **b**). If yes, assign to `@example/quality`.
+3. If neither **a** nor **b** apply, check for presence of `generated`, `v2`, or `models` directories (conditions **c**, **d**, or **e**). If found, assign to `@example/sdk-tooling`.
+4. If all previous conditions fail, check if the filename ends with `.py` (condition **f**). If yes, assign to `@example/core`.
 
 ## Retrieved Lessons
-- Use priority conditions (a > b > e) with default fallback as described in team-ownership-rules
-- The presence of `models` directory (condition e) takes precedence over `sdk/tests` (condition b) only when condition b is false
+- **file-ownership-rules**: Prioritize checking for `payments` directories first, then `tests` directories, followed by `generated/v2/models` directories, and finally filename suffixes. Conditions are evaluated in this strict order, with no exceptions.
 
 ## Execution Checklist
-- Verify the path starts with `sdk/src/payments/` or `sdk/tests/payments/` → select @example/payments
-- If not, check if the path starts with `sdk/tests/` → select @example/quality
-- If not, check if any directory component is `models` at any depth → select @example/sdk-tooling
-- If none of the above, select @example/core
+- **Check condition a**: Is the path `sdk/src/payments/` or `sdk/tests/payments/`?  
+  - If yes → Label: `@example/payments`  
+  - If no → Proceed to condition b  
+- **Check condition b**: Does the path start with `sdk/tests/`?  
+  - If yes → Label: `@example/quality`  
+  - If no → Proceed to condition c/d/e  
+- **Check condition c/d/e**: Are any directory components `generated`, `v2`, or `models`?  
+  - If yes → Label: `@example/sdk-tooling`  
+  - If no → Proceed to condition f  
+- **Check condition f**: Does the filename end with `.py`?  
+  - If yes → Label: `@example/core`  
+  - If no → Label: `@example/core` (fallback)  
 
 ## Cautions
-- Conditions are evaluated in strict priority order (a > b > e)
-- Default applies only if all conditions are false
-- Filename extensions (e.g., .ts) are not part of the conditions
-- Ensure the path is split correctly into directory components before evaluation
+- Conditions are evaluated in strict priority order. A `models` directory in a subpath (e.g., `sdk/src/payments/models/`) does not override higher-priority conditions like `sdk/tests/`.
+- The `.ts` filename suffix in this case does not trigger the default (`@example/core`) because higher-priority conditions are met first.
+- Ensure the path is split into components correctly (e.g., `sdk/tests/orders/v1/custom/models/dispatch.test.ts` → `["sdk", "tests", "orders", "v1", "custom", "models", "dispatch.test.ts"]`).
 
 Current observations and environment feedback always override this skill.

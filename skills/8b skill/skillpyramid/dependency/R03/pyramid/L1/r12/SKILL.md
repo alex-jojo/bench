@@ -1,35 +1,34 @@
 ---
 name: dependency-r03-r12
 description: |
-  Avoid redundant operations by checking supplier batch presence and prerequisite dependencies before applying index_accounts
+  Ensure account expansion and dictionary attachment before indexing
 ---
 
-# Avoiding Redundant Operations with Supplier Batches and Account Expansion
+### Provisional Skill: **Prerequisite Dependency for Account Indexing**
 
-## Purpose
-Prevent redundant operations by verifying supplier batch presence and prerequisite dependencies before applying index_accounts, ensuring workflow integrity.
+**Purpose**  
+Ensure the account group is expanded and the dictionary is attached before generating the `account_index`.
 
-## When to Use
-Use this operation when processing supplier batches that may already contain required outputs like account_index or mapped_rows, and when index_accounts is needed but requires proper prerequisites.
+**When to Use**  
+Use this skill when you need to establish prerequisites for account indexing, including group expansion and dictionary attachment.
 
-## Inputs / Expected Context
-- The worksheet must contain the supplier's batch as the base input.
-- The `account_expanded` output must be generated via [reuse skill: expand-account | when: account group needs expansion | provides: account_expanded] before proceeding.
-- The `mapped_rows` output must be available for index_accounts to function correctly.
+**Inputs / Expected Context**  
+- The worksheet must contain the base worksheet.  
+- The group to expand must be specified as "account" (via `expand-group`).  
+- The `load_dictionary` tool must be executed to attach the dictionary.  
 
-## Workflow
-1. [reuse skill: expand-account | when: account group needs expansion | provides: account_expanded]
-2. Inspect `available_outputs` to confirm absence of `account_index` and presence of `mapped_rows`.
-3. Apply the `index_accounts` tool to the worksheet.
-4. Verify that `account_index` is now available in `available_outputs`.
+**Workflow**  
+1. [reuse skill: expand-group | when: account expansion needed | provides: account_expanded]  
+2. Execute `load_dictionary` to attach the account dictionary.  
+3. Execute `index_accounts` to generate the `account_index` from `source_rows`.  
 
-## Verification
-Check that `account_expanded` was generated from the reuse of `expand-account` and that `account_index` appears in `available_outputs` after `index_accounts` execution.
+**Verification**  
+Check that `account_expanded`, `dictionary_attached`, and `account_index` are present in `available_outputs` after completing the steps.  
 
-## Constraints / Guardrails
-- This operation is single-use. Applying `index_accounts` after supplier batch redundancy or missing prerequisites will void the candidate.
-- Ensure `account_expanded` is generated before this step, as it is a prerequisite for downstream processing.
-- Do not skip `map_lines` to ensure `mapped_rows` is available for `index_accounts`.
+**Constraints / Guardrails**  
+- This skill assumes `expand-group` is correctly configured for account expansion.  
+- Fails if `load_dictionary` or `index_accounts` are missing or misapplied.  
+- Does not handle multiple group expansions or workflows requiring additional steps.  
 
-## Output
-The `account_index` output, generated via valid execution of `index_accounts` after confirming supplier batch absence and prerequisite availability.
+**Output**  
+The `account_index` is available for subsequent processing.

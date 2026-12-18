@@ -1,34 +1,38 @@
 ---
 name: state-prediction-q10-h08
 description: |
-  Skill: Delegates position-based card rearrangement to atomic skill for color-specific key presses
+  Skill: Trigger position-case-detection-and-rearrangement for key-specific transformations based on observed trajectory
 ---
 
-### Skill: Color-Based Rearrangement Rules for Card Queue Manipulation
+### Skill: Rearrangement Rules Based on Observed Trajectory  
 
-**Supported Rules:**  
-1. **K3 (Red - R):**  
-   - **BOTH_RIGHT** → [reuse skill: position-based-card-rearrangement | when: BOTH_RIGHT | provides: position-based rearrangement]  
-   - *Example:* Initial positions [4, 6] → After K3, positions [2, 4].  
+**Purpose**  
+Trigger the position-case-detection-and-rearrangement skill to apply key-specific transformations for K1 (G), K2 (B), or K3 (R) based on observed patterns in trajectory H08.  
 
-2. **K2 (Blue - B):**  
-   - **SPLIT** → [reuse skill: position-based-card-rearrangement | when: SPLIT | provides: position-based rearrangement]  
-   - *Example:* Before [3, 6] → After K2, positions [2, 5].  
+**When to Use**  
+- When executing actions for K1, K2, or K3 in the observed trajectory  
+- When the color's cards are in positions 1-3 (left half), 4-6 (right half), or split between halves  
 
-3. **K1 (Green - G):**  
-   - **BOTH_LEFT** → [reuse skill: position-based-card-rearrangement | when: BOTH_LEFT | provides: position-based rearrangement]  
-   - *Example:* Before [1, 3] → After K1, positions [2, 4].  
+**Inputs / Expected Context**  
+- Current queue of six cards with distinct IDs  
+- Target key (K1, K2, or K3) and its associated color (G, B, or R)  
+- Predefined rules for key-color combinations (see position-case-detection-and-rearrangement)  
 
-**Applicability:**  
-These rules apply to the observed cases in trajectory H08. Each key press delegates to the atomic position-based rearrangement skill for consistent behavior.  
+**Workflow**  
+1. **Identify Key and Color**: Determine the key (K1, K2, or K3) and its associated color (G, B, or R).  
+2. **Trigger Shared Skill**: Delegate to the position-case-detection-and-rearrangement skill to classify the cards as BOTH_LEFT, SPLIT, or BOTH_RIGHT.  
+3. **Apply Transformations**: Use the output from the shared skill to update the queue according to the observed trajectory's expected pattern.  
 
-**Unresolved Cases:**  
-- **K2 (B) in BOTH_LEFT or BOTH_RIGHT:** The trajectory does not test these scenarios.  
-- **K1 (G) in SPLIT:** The effect of pressing K1 when G cards are split is untested.  
-- **K3 (R) in SPLIT:** The effect of pressing K3 when R cards are split is untested.  
+**Verification**  
+- Confirm the queue updates align with trajectory H08's expected transformations  
+- Ensure the shared skill's output is correctly applied to the queue  
 
-**Evidence:**  
-The trajectory demonstrates that delegating to the atomic skill enables the goal state to be achieved within the budget. The terminal reward confirms success, validating the rules for the observed cases.  
+**Constraints / Guardrails**  
+- Relies on the position-case-detection-and-rearrangement skill for consistent case classification  
+- Unresolved cases (e.g., K2 SPLIT) require additional observations  
+- The same key and case always use the same rule within an instance  
 
-**Citation:**  
-Trajectory H08 (steps 1–7) shows consistent application of the shared position-based logic. The terminal reward confirms success, validating the rules for the observed cases.
+**Output**  
+- Updated queue after applying key-specific transformations for the detected case  
+
+[reuse skill: position-case-detection-and-rearrangement | when: determining position cases and applying key-specific rules | provides: detects BOTH_LEFT/SPLIT/BOTH_RIGHT and applies transformations]

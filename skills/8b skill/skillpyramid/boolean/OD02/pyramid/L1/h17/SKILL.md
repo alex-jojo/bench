@@ -1,32 +1,35 @@
 ---
-name: od-od02-h17
+name: OD-od02-h17
 description: |
-  Determines promotion when store-brand item (e) is true by reusing condition evaluation logic
+  Determines promotion when store-brand item (e) is present by delegating condition evaluation to a shared logic skill.
 ---
 
-# Store-Brand Item Promotion Check
+# OD-od02-h17: Store-Brand Promotion Check
 
 ## Purpose
 Identifies promotions when an order includes a store-brand item (e) by leveraging shared condition evaluation logic.
 
 ## When to Use
-When evaluating promotions for orders containing store-brand items, prioritizing e over default options.
+When an order contains a store-brand item (fact e) and promotion selection requires condition-based prioritization.
 
 ## Inputs / Expected Context
-- e: Store-brand item inclusion
-- All six facts (a, b, c, d, e, f) for complete evaluation
+- Boolean fact e (store-brand item present)
+- Three ordered conditions using facts a, b, c, d, e, f exactly once
+- Promotion options: "Double points", "CNY 20 off", "Free shipping"
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: (any) | provides: ordered condition check]
-2. Retrieve the first true condition from the evaluation result
-3. If the first true condition is e, apply promotion associated with e (e.g., "Double points")
-4. If the first true condition is not e, defer to default "No promotion"
+1. Confirm store-brand item presence (fact e is true).
+2. [reuse skill: Condition-Evaluation-Logic | when: e is true | provides: ordered condition check]
+3. Use the first true condition from the evaluation to select the promotion.
+4. Exclude "No promotion" as e rules it out; final selection is among remaining options.
 
 ## Verification
-Ensure the shared condition evaluation correctly identifies e as the first true condition and promotion logic aligns with condition mapping.
+Confirm promotion is not "No promotion" and matches the first true condition from the shared evaluator.
 
 ## Constraints / Guardrails
-- Relies on condition-evaluation-order for priority enforcement
-- Requires all facts for accurate evaluation
-- Only applies promotion when e is the first true condition
-- Does not handle promotion logic for other conditions
+- Must use Condition-Evaluation-Logic for condition prioritization
+- Cannot override promotion selection from the shared logic
+- Requires fact e to be true for this skill to apply
+
+## Output
+Promotion label: "Double points", "CNY 20 off", or "Free shipping" (never "No promotion")

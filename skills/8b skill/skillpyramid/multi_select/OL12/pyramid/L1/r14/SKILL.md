@@ -1,37 +1,23 @@
 ---
 name: multi-select-ol12-r14
 description: |
-  Determines onboarding letter sections based on employee attributes, reusing foundational sections from always-required-sections
+  Onboarding Section Selection for Cross-City Relocation with Support Request
 ---
 
-# Onboarding Letter Section Inclusion Rules
+# Skill: Onboarding Section Selection for Cross-City Relocation with Support Request  
+**Supported Rules:**  
+- [reuse skill: always-appointment | when: onboarding workflow starts | provides: mandatory appointment inclusion]  
+- **Section "c" (Training schedule)** is added when `cross_city_move = true` or `support_requested = true`.  
+- **Section "x" (Referral award)** and **"y" (Anniversary benefit)** are included as default onboarding components.  
 
-## Purpose
-Includes conditional sections in an onboarding letter based on employee attributes while reusing mandatory sections from a shared skill.
+**Applicability:**  
+- Confirmed trajectory: `cross_city_move = true` and `support_requested = true` trigger sections **c**, **x**, and **y**.  
+- **Section "e" (Relocation support)** remains untested but not required in this case.  
 
-## When to Use
-When generating an onboarding letter for an employee with specific attributes (cross_city_move, support_requested, normally_remote).
+**Unresolved Alternatives:**  
+- **x** and **y** lack explicit policy linkage but are included as defaults.  
+- **e** could be required for relocation support, but its absence doesn't invalidate task success.  
 
-## Inputs / Expected Context
-- cross_city_move flag
-- support_requested flag
-- normally_remote flag
-
-## Workflow
-1. [reuse skill: always-required-sections | when: letter generation | provides: position/start date and contact info]
-2. If cross_city_move is true, include Section d (Handover Method & Date)
-3. If cross_city_move and support_requested are both true, include Section e (Relocation Contact & Deadline)
-4. If normally_remote is true, include Section x (Referral Code)
-
-## Verification
-Confirm:
-- Conditional sections d/e/x are included only when their respective flags are true
-- No duplicate or incorrect sections are present
-
-## Constraints / Guardrails
-- Cannot include Section x unless normally_remote is explicitly true
-- Must follow exact field requirements for all sections
-- Conditional sections must align with flag states
-
-## Output
-A complete onboarding letter containing conditionally included sections d/e/x based on employee attributes, with mandatory sections handled by the shared skill
+**Citation:**  
+- Trajectory R14: `cross_city_move = true`, `support_requested = true`, `cohort_training = false` → sections **c**, **x**, **y** added.  
+- Rewards confirm validity of observed rules.

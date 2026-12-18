@@ -1,52 +1,48 @@
-# Reporting-Line Assignment for Financial Detail
+# Map Lines with Group Expansion
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `mapped_rows` by expanding the account group, attaching the account dictionary, indexing accounts, and mapping original postings to reporting lines for financial reporting.
+Generate `mapped_rows` for reporting-line detail by expanding the account group, loading the account dictionary, indexing source accounts, and mapping original postings to reporting lines.
 
 ## Possible Strategies
-1. Expand the account group to produce `account_expanded` using `expand_account`.
-2. Load the account dictionary to produce `dictionary_attached` using `load_dictionary`.
-3. Index accounts to create `account_index` using `index_accounts`.
-4. Map original postings to reporting lines using `map_lines` to produce `mapped_rows`.
-5. Publish the worksheet once `mapped_rows` is available.
+1. Expand the missing `account_expanded` group using `expand_account`.
+2. Load the account dictionary with `load_dictionary` to attach the dictionary.
+3. Index source accounts using `index_accounts` to link accounts to supplier keys.
+4. Map original postings to reporting lines using `map_lines` with the indexed accounts.
+5. Publish the worksheet once `mapped_rows` is complete.
 
 ## Retrieved Lessons
-- **Expand account group first**: `account_expanded` is required for `index_accounts` and `map_lines` (from `dependency-r10-r05` and `expand-group`).
-- **Dictionary attachment prerequisite**: `load_dictionary` must precede `index_accounts` to ensure account mapping accuracy (from `dependency-r10-r05`).
-- **Single-group expansion**: Use `expand_account` directly since `period_expanded` and `store_expanded` are already in starting stock (from `expand-group`).
+- **Expand Group First**: Use `expand_account` to ensure `account_expanded` is available before indexing (replaces `expand-group-and-publish` to avoid premature publication).
+- **Dictionary Attachment**: Load the dictionary (`load_dictionary`) as a prerequisite for mapping.
+- **Index Before Mapping**: `index_accounts` is required to create the linkage between source accounts and supplier records.
+- **Single-Use Processing**: Ensure no duplicate operations are performed, as they void the candidate.
 
 ## Execution Checklist
-1. **Expand Account Group**  
-   - Action: `expand_account`  
-   - Check: Confirm `account_expanded` appears in `available_outputs` via `inspect`.  
-   - Cost: 1 call, 1 work unit.  
+1. **Check for `account_expanded`**:
+   - If missing, execute `expand_account` to generate it.
+   - Verify `account_expanded` appears in `available_outputs` via `inspect`.
 
-2. **Load Account Dictionary**  
-   - Action: `load_dictionary`  
-   - Check: Confirm `dictionary_attached` appears in `available_outputs` via `inspect`.  
-   - Cost: 1 call, 1 work unit.  
+2. **Load Dictionary**:
+   - Execute `load_dictionary` to attach the account dictionary.
+   - Confirm `dictionary_attached` is in `available_outputs` via `inspect`.
 
-3. **Index Accounts**  
-   - Action: `index_accounts`  
-   - Check: Confirm `account_index` appears in `available_outputs` via `inspect`.  
-   - Cost: 1 call, 1 work unit.  
+3. **Index Accounts**:
+   - Run `index_accounts` to create `account_index`.
+   - Validate `account_index` exists in `available_outputs` via `inspect`.
 
-4. **Map Lines to Reporting**  
-   - Action: `map_lines`  
-   - Check: Confirm `mapped_rows` appears in `available_outputs` via `inspect`.  
-   - Cost: 1 call, 1 work unit.  
+4. **Map Lines**:
+   - Apply `map_lines` to assign reporting lines to original postings.
+   - Ensure `mapped_rows` is generated and appears in `available_outputs` via `inspect`.
 
-5. **Publish Deliverable**  
-   - Action: `publish`  
-   - Check: Confirm `mapped_rows` is the only required output and publication succeeds.  
-   - Cost: 0 calls, 0 work units.  
+5. **Publish**:
+   - Confirm `mapped_rows` is complete and all prerequisites are met.
+   - Use `publish` to submit the worksheet for delivery.
 
 ## Cautions
-- **Irreversible operations**: Reusing `expand_account` or `load_dictionary` after they are applied voids the candidate.  
-- **Prerequisite order**: `dictionary_attached` must exist before `index_accounts`; skip `expand_account` if `account_expanded` is already present.  
-- **Work unit limits**: With 4 work units, ensure no more than 4 processing steps are used (e.g., skip redundant expansions).  
-- **No partial publication**: Only publish when `mapped_rows` is the sole required output.  
+- **No Premature Publication**: Avoid using `expand-group-and-publish` for account expansion, as it ends the order immediately.
+- **Prerequisite Checks**: Always verify outputs like `account_expanded`, `dictionary_attached`, and `account_index` via `inspect` before proceeding.
+- **Single-Use Constraints**: Reusing operations (e.g., `expand_account`) after they’ve been performed voids the candidate.
+- **Work Unit Limits**: Ensure remaining work units (`work_units`: 4) are sufficient for all steps before execution.
 
 Current observations and environment feedback always override this skill.

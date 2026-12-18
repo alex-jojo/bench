@@ -1,37 +1,28 @@
-# Install Export and Submit Workstation
+# Install Export with Prerequisite Check
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Export component to produce `export_ready` and submit the workstation when all required outputs are available.
+Install the Export component to produce `export_ready` while validating that no prerequisites are missing based on starting_stock and component dependencies.
 
 ## Possible Strategies
-1. Verify `export_ready` is not already present in `available_outputs`
-2. Install `export_ready` using `install_export` tool
-3. Submit the workstation using `submit_installation` after confirming `export_ready` is available
+1. **Inspect Available Outputs**: Confirm that all required prerequisites for `export_ready` are present in `available_outputs`.
+2. **Install Export**: Execute the `install_export` tool to produce `export_ready`.
+3. **Submit Installation**: Finalize the work order once `export_ready` is confirmed in `available_outputs`.
 
 ## Retrieved Lessons
-- Use the `inspect` tool to verify component availability and resource status before installation (from `dependency-cu03-cu03-r12`)
-- Ensure no missing prerequisites for installation (from `install-runtime-and-glyph` foundation pattern)
-- Submit only when all required outputs are ready (from `dependency-cu03-cu03-r13` submission guidance)
+- **Prerequisite Validation**: Use `inspect` to verify that no dependencies for `export_ready` are missing (e.g., ensure `font_ready`, `glyph_ready`, `runtime_ready`, and `text_ready` are present).
+- **Single-Use Rule**: Installing `export_ready` with missing prerequisites voids the image and ends the order.
+- **Direct Installation**: Since `export_ready` is the explicit target output, no intermediate components are required beyond those already in `starting_stock`.
 
 ## Execution Checklist
-1. **Verify Export Readiness**:  
-   - Check `available_outputs` contains `export_ready`  
-   - Confirm `remaining_work_units` ≥ 1 for installation  
-
-2. **Install Export Component**:  
-   - Execute `install_export` to produce `export_ready`  
-   - Verify `export_ready` appears in `available_outputs` after installation  
-
-3. **Submit Workstation**:  
-   - Confirm `export_ready` is in `available_outputs`  
-   - Execute `submit_installation` to finalize the work order  
+- **Check Prerequisites**: Use `inspect` to confirm `font_ready`, `glyph_ready`, `runtime_ready`, and `text_ready` are in `available_outputs`.
+- **Install Export**: Execute `install_export` to produce `export_ready`.
+- **Submit Installation**: Use `submit_installation` when `export_ready` is confirmed in `available_outputs`.
 
 ## Cautions
-- Do not install `export_ready` if prerequisites are missing (even though none are specified for this component)  
-- Ensure sufficient work units remain for installation (11 available initially)  
-- Submit only when `export_ready` is confirmed in `available_outputs`  
-- Avoid installing unnecessary components that could void the image  
+- **Missing Prerequisites**: If any dependencies (e.g., `font_ready`) are missing, installation will fail and the image will be void.
+- **No Redundant Steps**: Only install `export_ready` as it is the explicitly required output.
+- **Work Unit Limit**: Ensure sufficient work units (11 available) to complete installation and submission.
 
 Current observations and environment feedback always override this skill.

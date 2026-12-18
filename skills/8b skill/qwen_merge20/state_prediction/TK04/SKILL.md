@@ -4,72 +4,81 @@
 
 ## Application Procedure
 
-1. **Identify the specified valve** (V1, V2, or V3).  
-2. **Compare the assigned tanks** to determine the comparison case:  
+1. **Identify the specified valve** (V1, V2, V3) and its assigned tanks.  
+   - V1: A and B  
+   - V2: B and C  
+   - V3: C and D  
+
+2. **Determine the comparison case** between the valve's assigned tanks:  
    - **HIGH**: Left tank level > Right tank level  
    - **EQUAL**: Left tank level = Right tank level  
    - **LOW**: Left tank level < Right tank level  
-3. **Retrieve the delta vector** for the valve and comparison case.  
-4. **Apply the delta vector** to all four tanks simultaneously:  
-   - `next_state[i] = max(0, before[i] + delta[i])`  
-5. **Clamp all levels** to zero if negative.  
+
+3. **Apply the corresponding delta vector** from the rules below. All four tanks (A, B, C, D) are updated simultaneously.  
+
+4. **Clamp all levels to zero** if negative after applying deltas.  
 
 ---
 
-## Valve Delta Rules
+## Supported Rules
 
-### **Valve V1 (A and B)**
-- **HIGH (A > B)**: `[+1, 0, -1, +1]`  
-  *Example*: A increases by 1, B unchanged, C decreases by 1, D increases by 1.  
-- **EQUAL (A = B)**: `[-1, 0, +1, 0]`  
-  *Example*: A decreases by 1, C increases by 1.  
-- **LOW (A < B)**: `[0, +1, 0, 0]`  
-  *Example*: B increases by 1.  
+### **Valve V1 (A & B)**  
+- **HIGH (A > B):** `[+1, 0, -1, +1]`  
+  - *Example:* A=10, B=6 → A↑1, C↓1, D↑1 (A=11, B=6, C=5, D=7).  
+- **EQUAL (A = B):** `[-1, 0, +1, 0]`  
+  - *Example:* A=4, B=4 → A↓1, C↑1 (A=3, B=4, C=6).  
+- **LOW (A < B):** `[0, +1, 0, 0]`  
+  - *Example:* A=5, B=6 → B↑1 (A=5, B=7).  
 
-### **Valve V2 (B and C)**
-- **HIGH (B > C)**: `[+1, -1, +1, 0]`  
-  *Example*: A increases by 1, B decreases by 1, C increases by 1.  
-- **EQUAL (B = C)**: `[0, +1, +1, 0]`  
-  *Example*: B and C increase by 1.  
-- **LOW (B < C)**: `[0, 0, 0, +1]`  
-  *Example*: D increases by 1.  
+### **Valve V2 (B & C)**  
+- **HIGH (B > C):** `[+1, -1, +1, 0]`  
+  - *Example:* B=7, C=2 → A↑1, B↓1, C↑1 (A=10, B=6, C=3).  
+- **EQUAL (B = C):** `[0, +1, +1, 0]`  
+  - *Example:* B=5, C=5 → B↑1, C↑1 (B=6, C=6).  
+- **LOW (B < C):** `[0, 0, 0, +1]`  
+  - *Example:* B=2, C=3 → D↑1 (D=4).  
 
-### **Valve V3 (C and D)**
-- **HIGH (C > D)**: `[0, -1, 0, +1]`  
-  *Example*: B decreases by 1, D increases by 1.  
-- **EQUAL (C = D)**: `[0, 0, 0, +1]`  
-  *Example*: D increases by 1.  
-- **LOW (C < D)**: `[+1, 0, +1, -1]`  
-  *Example*: A and C increase by 1, D decreases by 1.  
-
----
-
-## Key Observations
-- **Consistency**: All delta vectors are validated across multiple sources (H01–H20).  
-- **Non-local Effects**: Deltas may affect non-connected tanks (e.g., V2's HIGH case impacts A).  
-- **Clamping**: All levels are clamped to zero if negative.  
+### **Valve V3 (C & D)**  
+- **HIGH (C > D):** `[0, -1, 0, +1]`  
+  - *Example:* C=8, D=5 → B↓1, D↑1 (B=4, D=6).  
+- **EQUAL (C = D):** `[0, 0, 0, +1]`  
+  - *Example:* C=5, D=5 → D↑1 (D=6).  
+- **LOW (C < D):** `[+1, 0, +1, -1]`  
+  - *Example:* C=2, D=3 → A↑1, C↑1, D↓1 (A=8, C=3, D=2).  
 
 ---
 
-## Unresolved Cases (if any)
-- **None**: All comparison cases for all valves are explicitly tested and supported by the trajectory data.  
+## Unresolved Cases
 
----
-
-## Example
-**Before**: `[10, 2, 3, 4]`  
-**Action**: Open V1 (A and B)  
-**Comparison Case**: A > B (HIGH)  
-**Delta**: `[+1, 0, -1, +1]`  
-**After**:  
-- A: `10 + 1 = 11`  
-- B: `2 + 0 = 2`  
-- C: `3 - 1 = 2`  
-- D: `4 + 1 = 5`  
-**Result**: `[11, 2, 2, 5]`  
+- **V1 EQUAL/LOW**: No data to confirm deltas for these cases.  
+- **V2 HIGH/EQUAL**: V2 EQUAL is confirmed; V2 HIGH is supported by multiple sources.  
+- **V3 HIGH/EQUAL**: V3 HIGH and EQUAL are supported; V3 LOW is confirmed.  
+- **General Ambiguity**: Some deltas affect non-connected tanks (e.g., V2 HIGH impacts A). This behavior is consistent across sources but not explicitly explained.  
 
 ---
 
 ## Notes
-- This skill assumes all comparison cases are explicitly tested. For untested scenarios, further validation is required.  
-- Rules are deterministic and apply simultaneously to all four tanks.
+
+- **Delta Vectors**: All changes are applied simultaneously to all four tanks, even if the valve connects only two.  
+- **Clamping**: Levels are set to zero if negative after applying deltas.  
+- **Validation**: Rules are derived from observed examples in the trajectory. Unresolved cases may behave differently.  
+- **Limitations**: This skill applies only to the tested cases. New scenarios (e.g., V1 HIGH) require further validation.  
+
+--- 
+
+## Example Workflow
+
+**Before State**: [A=10, B=6, C=5, D=4]  
+**Valve**: V1 (A & B)  
+**Comparison**: A=10 > B=6 → **HIGH**  
+**Delta**: `[+1, 0, -1, +1]`  
+**After State**:  
+- A = max(0, 10 + 1) = **11**  
+- B = max(0, 6 + 0) = **6**  
+- C = max(0, 5 - 1) = **4**  
+- D = max(0, 4 + 1) = **5**  
+**Result**: [11, 6, 4, 5]  
+
+--- 
+
+This skill synthesizes tested rules while explicitly noting unresolved cases, ensuring consistency with observed data and providing actionable guidance for new tasks.

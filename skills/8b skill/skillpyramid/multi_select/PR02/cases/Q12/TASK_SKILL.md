@@ -1,56 +1,46 @@
-# Supplier Application Review Framework
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on attribute pairs, inspecting required materials, and submitting a decision based on findings.
+Evaluate supplier applications by applying attribute-based check rules, inspect applicable checks, and submit a decision based on material consistency.
 
 ## Possible Strategies
-1. Evaluate the five public attributes: settlement_region, settlement_channel, data_access, onsite_service, supplier_tier
-2. Select applicable checks based on attribute pairs using the following rules:
-   - Check F (Onsite Staff Credentials) → onsite_service == true
-   - Check B (Account Ownership) → settlement_region == domestic
-   - Check D (Platform Payment Authorization) → settlement_channel == platform
-   - Check A (Entity Identity) → always required
-3. Execute inspections and generate a final decision
+1. Determine applicable checks using attribute combinations
+2. Execute inspections for each applicable check
+3. Compile findings with evidence IDs
+4. Submit report with decision (approve/request_changes)
 
 ## Retrieved Lessons
-- **Check F (Onsite Staff Credentials)**: Required when onsite_service is true (current profile: true)
-- **Check B (Account Ownership)**: Required when settlement_region is domestic (current profile: domestic)
-- **Check D (Platform Payment Authorization)**: Required when settlement_channel is platform (current profile: platform)
-- **Check A (Entity Identity)**: Always required (policy mandate)
+- Attribute-based check conditions from check-applicability-rules
+- Conditional check requirements from multi-select-pr02-r03
+- Inspection workflow from supplier-application-review-policy
 
 ## Execution Checklist
-1. **Inspect Check F** (Onsite Staff Credentials):
-   - Call: inspect("P1", "F")
-   - Verify staff credentials validity
+1. **Determine Applicability**  
+   - Check A (Entity Identity): Always applicable  
+   - Check D (Platform Payment Authorization): settlement_channel is platform  
+   - Other checks (B, C, E, F) are not applicable based on attributes  
 
-2. **Inspect Check B** (Account Ownership):
-   - Call: inspect("P1", "B")
-   - Compare account owner's entity ID with applicant's
+2. **Inspect Checks**  
+   - Call `inspect("P1", "A")` for Entity Identity  
+   - Call `inspect("P1", "D")` for Platform Payment Authorization  
 
-3. **Inspect Check D** (Platform Payment Authorization):
-   - Call: inspect("P1", "D")
-   - Verify platform authorization records
+3. **Collect Findings**  
+   - Verify findings for both checks:  
+     - Check A: Must show consistent entity identity  
+     - Check D: Must validate platform authorization  
 
-4. **Inspect Check A** (Entity Identity):
-   - Call: inspect("P1", "A")
-   - Compare applicant's name with credential
-
-5. **Submit Report**:
-   - Call: submit_report("P1", {
-       "checks": [
-           {"check_id": "F", "finding": "...", "evidence_id": "..."},
-           {"check_id": "B", "finding": "...", "evidence_id": "..."},
-           {"check_id": "D", "finding": "...", "evidence_id": "..."},
-           {"check_id": "A", "finding": "...", "evidence_id": "..."}
-       ],
-       "decision": "approve/request_changes"
-   })
+4. **Submit Report**  
+   - Include both applicable checks with findings and evidence IDs  
+   - Decision:  
+     - `approve` if both checks are consistent  
+     - `request_changes` if any finding is defective  
 
 ## Cautions
-- **Tool Call Budget**: 12 calls available (reserve 1 for submission)
-- **Defect Handling**: Continue inspecting all applicable checks even after finding defects
-- **Unresolved Cases**: Check E (Data Processing Terms) is not applicable due to data_access: none
+- Always inspect checks with unconditional applicability (Check A)  
+- Complete all checks even if defects are found  
+- Ensure no duplicate checks in the report  
+- Use correct evidence IDs from inspection results  
 
 Current observations and environment feedback always override this skill.

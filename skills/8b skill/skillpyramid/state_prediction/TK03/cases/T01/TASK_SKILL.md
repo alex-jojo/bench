@@ -1,34 +1,35 @@
-# Valve Effect Prediction
+# Valve Delta Prediction (TK03)
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the resulting levels of all four tanks after opening a specified valve (V1, V2, or V3) based on pre-opening comparisons between connected tanks.
+Predict the resulting levels of all four tanks after opening a specified valve, using comparison-based delta vectors.
 
 ## Possible Strategies
-1. Confirm the comparison state (HIGH/EQUAL/LOW) between the tanks connected to the specified valve.
-2. Apply the valve-specific adjustment rules for the comparison state.
-3. Calculate new levels for all four tanks, ensuring simultaneous updates.
-4. Clamp negative values to zero.
+1. Confirm the valve (V2) is activated
+2. Verify B and C tanks are EQUAL (6 vs 6)
+3. Retrieve delta vector for V2-EQUAL case: [-1, 0, -1, 0]
+4. Apply delta to all four tanks simultaneously
+5. Clamp negative values to zero
 
 ## Retrieved Lessons
-- **Valve V2 (B-C) EQUAL Case:** When B equals C, B decreases by 1, C decreases by 1. This is derived from the `valve-comparison-adjustment` skill and validated in trajectory H10 where B and C both decreased by 1 during an EQUAL comparison.
-- **Simultaneous Updates:** All four tanks are affected simultaneously, even if only two are directly connected to the valve. This is inferred from trajectory H10, where opening V2 with an EQUAL comparison also affected tank A.
-- **Clamping Rule:** If a resulting level is below zero, set it to zero. This is explicitly stated in the problem description.
+- Use delta vector [-1, 0, -1, 0] for V2-EQUAL cases (validated in state-prediction-tk03-h10)
+- Apply delta to all four tanks regardless of direct connection
+- Clamp values to zero after all updates
 
 ## Execution Checklist
-1. **Confirm Comparison:** For valve V2, check if B equals C. In this case, B=6 and C=6, so the comparison is EQUAL.
-2. **Apply V2 EQUAL Rule:** 
-   - Tank B: 6 - 1 = 5
-   - Tank C: 6 - 1 = 5
-   - Tank A: 1 (unchanged, as per trajectory H10)
-   - Tank D: 8 (unchanged, as per trajectory H10)
-3. **Clamp Values:** All resulting values are non-negative, so no clamping is needed.
-4. **Output Result:** Final levels [1, 5, 5, 8].
+1. **Confirm Valve**: Ensure action is V2
+2. **Check Comparison**: Verify B (6) == C (6) for EQUAL case
+3. **Apply Delta**:
+   - A: 1 + (-1) = 0
+   - B: 6 + 0 = 6
+   - C: 6 + (-1) = 5
+   - D: 8 + 0 = 8
+4. **Clamp Values**: All values ≥ 0
+5. **Output Result**: [0, 6, 5, 8]
 
 ## Cautions
-- **Unresolved Cases:** The skill assumes the EQUAL comparison for V2 is correctly applied. If other comparisons (HIGH/LOW) are encountered, additional rules may be required.
-- **Simultaneous Updates:** Ensure all tank levels are updated at once, even if only two are directly connected to the valve.
-- **Clamping:** Always check for negative values after applying adjustments.
-
+- Ensure delta vector applies to all four tanks, not just connected ones
+- Verify clamping after all updates
+- This solution assumes the delta vector [-1, 0, -1, 0] for V2-EQUAL cases
 Current observations and environment feedback always override this skill.

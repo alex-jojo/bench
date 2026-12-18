@@ -1,37 +1,32 @@
 ---
-name: od-od02-h04
+name: OD-od02-h04
 description: |
-  Applies the "No promotion" default when all conditions fail validation
+  Applies the default "No promotion" when all condition facts (a–f) are false, delegating condition evaluation to the shared Condition-Evaluation-Logic skill.
 ---
 
-# Promotion Default Application
+# OD-od02-h04
 
 ## Purpose
-Applies the "No promotion" default when no qualifying conditions are met.
+Applies the default "No promotion" when all six facts (a–f) are false, as determined by the shared condition-evaluation logic.
 
 ## When to Use
-When all order conditions (a, b, c, d, e, f) are false, triggering the default promotion.
+When evaluating promotions and all six facts (a, b, c, d, e, f) are false, resulting in no applicable promotion.
 
 ## Inputs / Expected Context
-- a: First order status
-- b: Membership status
-- c: App channel usage
-- d: Subtotal ≥ CNY 200
-- e: Store-brand item inclusion
-- f: Weekend order placement
+- Six boolean facts: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend).
+- A condition-evaluation workflow from the shared skill.
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: conditions are checked | provides: ordered condition verification]
-2. If condition-evaluation-order returns no conditions met, apply "No promotion" default
+1. [reuse skill: Condition-Evaluation-Logic | when: conditions are evaluated | provides: promotion label]
+2. If the evaluation returns "No promotion" (all conditions false), apply the default label.
+3. If any condition is true, the shared logic determines the promotion, and this skill does not override it.
 
 ## Verification
-Confirm "No promotion" is applied only when all conditions are false. Validate that condition evaluation order is enforced through the reused skill.
+Confirm "No promotion" is selected when all facts are false. Validate that the shared logic correctly identifies this case.
 
 ## Constraints / Guardrails
-- Must rely on condition-evaluation-order for condition checking
-- Cannot override promotion logic
-- Requires all six facts for complete evaluation
-- Default is only applicable when no conditions are satisfied
+- Only applies when all six facts are false.
+- Does not override promotions determined by true conditions via the shared logic.
 
 ## Output
-[reuse skill: condition-evaluation-order | when: condition evaluation needed | provides: ordered condition checks]
+Promotion label: "No promotion" when all conditions (a–f) are false.

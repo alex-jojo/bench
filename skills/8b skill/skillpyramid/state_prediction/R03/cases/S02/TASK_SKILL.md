@@ -1,35 +1,33 @@
-# Predict Track Relationship After Button Press
+# Track State Prediction for K2 Button Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts the connectivity classification (direct/indirect/disconnected) between station pairs after applying a track toggle to the inspection pair assigned to the pressed button.
+Predict the track map after pressing K2 and classify the pre-press relationship of the inspection pair CD.
 
 ## Possible Strategies
-1. Identify the track assigned to the pressed button using `inspection_pairs` (K2 → CD)
-2. Toggle the presence/absence of the CD track (current state: present → will be removed)
-3. Analyze remaining tracks to determine connectivity between C and D:
-   - Check for direct track (CD) 
-   - Evaluate indirect paths through other stations (A, B, E)
-   - Confirm no disconnected state
+1. Verify CD track presence in current state
+2. Determine K2's edit direction (add/remove)
+3. Calculate post-press track configuration
+4. Classify pre-press relationship type
 
 ## Retrieved Lessons
-- **state-prediction-r03-h02**: Confirms K2 toggles CD track
-- **state-prediction-r03-h15**: Classifies based on direct/indirect paths
-- **state-prediction-r03-h14**: Emphasizes no unintended track modifications
+- **K2 (CD)** toggles the presence of the **CD** track based on current state (state-prediction-r03-h06)
+- Pre-press relationship classification uses track presence analysis (state-prediction-r03-h05)
+- Button press effects depend on current map state (state-prediction-r03-h11)
 
 ## Execution Checklist
-- **Input Validation**: Confirm current tracks include CD (yes)
-- **Track Toggle**: Remove CD track (was present)
-- **Connectivity Check**:
-  - Direct: CD track is absent ❌
-  - Indirect: 
-    - C-A-D (AC + AD) ✅
-    - C-E-B-D (CE + BE + BD) ✅
-  - Disconnected: No ❌
-- **Final Classification**: Indirect
+1. **Verify CD Track Presence**: Confirm CD is present in current tracks [AB, AC, AD, BD, BE, CD, CE]
+2. **Determine Edit Direction**: Since CD is present, pressing K2 will **remove** CD
+3. **Calculate Post-Press Tracks**: Remove CD from current tracks
+   - New tracks: [AB, AC, AD, BD, BE, CE]
+4. **Classify Pre-Press Relationship**: 
+   - CD has a direct track (CD exists)
+   - Classification: **direct**
 
 ## Cautions
-- Assumes no other track modifications beyond CD
-- Verifies multiple indirect paths exist
-- No need for additional actions - classification is deterministic
+- Assumes consistent button behavior based on current state
+- Requires accurate initial track state verification
+- No indirect track modifications beyond defined button rules
+
+Current observations and environment feedback always override this skill.

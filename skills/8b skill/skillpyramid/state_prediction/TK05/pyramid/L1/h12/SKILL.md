@@ -1,39 +1,56 @@
 ---
 name: state-prediction-tk05-h12
 description: |
-  Applies specific valve effects (V1, V2, V3) based on tank comparisons using the shared tank-comparison-adjustment logic. Handles observed cases and notes unresolved scenarios.
+  Applies standardized valve delta rules from shared skill for trajectory H12
 ---
 
-# Skill: Tank Valve Effect - H12
+### Skill: Valve Rule Inference from Trajectory H12
+
+**Supported Rules:**  
+- **V1 (A & B):**  
+  - **EQUAL or LOW comparison:** Triggered via shared delta rules.  
+  - *Unresolved:* HIGH case remains untested.  
+- **V2 (B & C):**  
+  - **HIGH comparison:** Triggered via shared delta rules.  
+  - *Unresolved:* EQUAL/LOW cases lack evidence.  
+- **V3 (C & D):**  
+  - **LOW comparison:** Triggered via shared delta rules.  
+  - *Unresolved:* EQUAL/HIGH cases lack evidence.  
+
+**Observations from H12:**  
+- Confirmed **V1's EQUAL/LOW** and **V2's HIGH** rules via direct observation.  
+- **V3's LOW** rule validated by fourth step (C=6 → 7, D=8 → 9).  
+- All changes apply simultaneously with clamping to 0.  
+
+**Unresolved Cases:**  
+- **V1's HIGH**, **V2's EQUAL/LOW**, and **V3's EQUAL/HIGH** cases require further validation.  
+
+[reuse skill: valve-delta-rule-comparison-cases | when: comparison case determined | provides: standardized delta vectors]
 
 ## Purpose
-Applies specific valve effects (V1, V2, V3) based on tank comparisons using the shared tank-comparison-adjustment logic. Handles observed cases and notes unresolved scenarios.
+Applies pre-defined delta rules from shared skill to infer valve effects in trajectory H12.
 
 ## When to Use
-- When analyzing trajectory H12's valve effects.
-- When the comparison between connected tanks is determined and valve-specific rules apply.
+When analyzing tank level changes from valve actions in trajectory H12, using standardized delta rules from the shared skill.
 
 ## Inputs / Expected Context
-- Current levels of tanks A, B, C, D.
-- Valve action (V1, V2, or V3) to be opened.
-- Comparison result (HIGH, EQUAL, LOW) between connected tanks.
+- Current water levels in [A, B, C, D] order  
+- Valve action (V1, V2, or V3)  
+- Comparison result (HIGH, EQUAL, or LOW) between connected tanks  
 
 ## Workflow
-1. **Determine Valve and Connection**: Identify the valve (V1, V2, or V3) and its connected tanks (A-B, B-C, or C-D).
-2. **Check Comparison**: Compare the left tank's level to the right tank's level (e.g., A vs. B for V1).
-3. **[reuse skill: tank-comparison-adjustment | when: comparison result | provides: level adjustments]**
-4. **Simultaneous Changes**: Update all affected tanks' levels at once.
-5. **Clamp to Zero**: Set any negative levels to zero.
+1. **Determine Comparison Case**: Compare left and right tanks for the valve (A-B for V1, B-C for V2, C-D for V3).  
+2. **Trigger Shared Rule**: Use [reuse skill: valve-delta-rule-comparison-cases] to get delta vector based on comparison case.  
+3. **Apply Delta**: Update all tanks simultaneously using `max(0, before[i] + delta[i])`.  
 
 ## Verification
-- Confirm that only the specified valve's rules are applied.
-- Ensure adjustments match the comparison result and valve-specific logic.
-- Validate that all changes occur simultaneously and levels are clamped to zero.
+- Confirm deltas match observed examples (e.g., V1 LOW reduces A by 1 and increases C by 1).  
+- Ensure levels are clamped to ≥0 after updates.  
 
 ## Constraints / Guardrails
-- Only the specified valve's adjustment rules are applied.
-- Other valves remain inactive.
-- Unresolved comparison cases (e.g., V1's HIGH) are not inferred.
+- **Unresolved Cases**: Relies on shared skill's unresolved cases (V1 HIGH, V2 EQUAL/LOW, V3 EQUAL/HIGH).  
+- **Consistency**: Uses shared skill's full delta definitions for all comparison cases.  
+- **Clamping**: Negative results are set to 0.  
 
 ## Output
-- Updated levels of all tanks after the valve operation, with levels clamped to zero if necessary.
+Updated water levels in [A, B, C, D] order after applying valve delta vectors from shared skill.

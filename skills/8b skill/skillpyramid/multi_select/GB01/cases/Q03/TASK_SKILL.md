@@ -1,43 +1,44 @@
-# Gift Box Packing Based on Order Attributes
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Gift Packing Skill for Profile: birthday=true, member=true, first_order=true, gift_wrap=false, courier=false
 
 ## Purpose
-Determine which items to include in a gift box using conditional rules tied to order attributes like birthday, gift wrapping, and customer status.
+Select and pack exactly one unit of each required shelf item based on order attributes, then seal the box.
 
 ## Possible Strategies
-1. **Evaluate attributes**: Check `birthday`, `gift_wrap`, `first_order`, `member`, and `courier` values.
-2. **Conditional inclusion**:
-   - Pack `c` (Birthday card) if `birthday`=true
-   - Pack `d` (Tasting sample) always
-   - Pack `a` (Tea) if `first_order`=true
-   - Pack `b` (Cookies) if `member`=true
-   - Pack `f` (Padding) if `courier`=true
-3. **Avoid extras**: Ensure no unneeded items are added
-4. **Seal** the box only after confirming exact item counts match required rules
+1. Use conditional rules from retrieved skills to identify required items
+2. Pack items based on these rules in any order
+3. Seal the box only when all required items are included and no extras are present
 
 ## Retrieved Lessons
-- **Birthday card (c)**: Required when `birthday`=true (confirmed by multiple trajectories)
-- **Tasting sample (d)**: Always included in successful boxes (historical patterns)
-- **Tea (a)**: Required for `first_order`=true (trajectory R11)
-- **Cookies (b)**: Required for `member`=true (trajectory R11)
-- **Padding (f)**: Required for `courier`=true (trajectory R08)
-- **Ribbon (e)**: Never included when `gift_wrap`=false (trajectory R06)
+- **conditional-item-inclusion**: Include item c (Birthday card) when birthday=true
+- **multi-select-gb01-r11**: 
+  - Include a (Tea) when member=true and first_order=true
+  - Include b (Cookies) when member=true and first_order=true
+  - Include d (Tasting sample) when first_order=true
+- **multi-select-gb01-r02**: 
+  - Include b (Cookies) when gift_wrap=false (which applies here)
+  - Include a (Tea) when member=false or first_order=true (first_order=true applies)
 
 ## Execution Checklist
-1. **Check attributes**: Confirm `birthday`=true, `first_order`=true, `member`=true, `gift_wrap`=false, `courier`=false
+1. **Verify attributes**: birthday=true, member=true, first_order=true, gift_wrap=false, courier=false
 2. **Pack required items**:
-   - `pack("c")` for birthday
-   - `pack("d")` always
-   - `pack("a")` for first_order
-   - `pack("b")` for member
-3. **Verify counts**: Ensure exactly one unit of each required item (a, b, c, d)
-4. **Seal** when box contains only required items
+   - Pack `a` (Tea) - required by member=true and first_order=true
+   - Pack `b` (Cookies) - required by member=true and first_order=true
+   - Pack `d` (Tasting sample) - required by first_order=true
+   - Pack `c` (Birthday card) - required by birthday=true
+3. **Do not pack**:
+   - `e` (Decorative ribbon) - gift_wrap=false
+   - `f` (Extra cushioning pad) - courier=false
+   - `x` (Brand sticker) - never required in this profile
+   - `y` (Coaster) - never required in this profile
+4. **Seal the box** only after confirming:
+   - Exactly four items (a, b, d, c) are present
+   - No other items are included
+   - All required items are accounted for
 
 ## Cautions
-- Avoid adding extra items like `e` (ribbon) when `gift_wrap`=false
-- Do not include `f` (padding) when `courier`=false
-- Confirm all required items are included before sealing
-- Historical patterns show `d` (tasting sample) is always required
+- Do not include items outside the specified list (a, b, d, c)
+- Verify that no extra items are added during packing
+- Seal only when the box contains exactly the required items
+- This profile does not require items handled by other skills (e.g., conditional-item-inclusion for courier or gift_wrap)
 
 Current observations and environment feedback always override this skill.

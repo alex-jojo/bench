@@ -1,36 +1,37 @@
 ---
-name: dependency-r02-r03
+name: sequential-account-expansion
 description: |
-  Expand account group to produce account_expanded output using shared expansion pattern.
+  Expand period, store, and account groups sequentially after loading dictionary and indexing accounts.
 ---
 
-# Expand Account Group to Account Expanded Output
+### Sequential Account Expansion
 
-## Purpose
-Delegate account expansion via the shared group expansion pattern to produce account_expanded output and enable immediate publication.
+**Purpose**  
+Expand `period`, `store`, and `account` groups in sequence to achieve `account_expanded`, relying on a preloaded dictionary and account index.
 
-## When to Use
-- The deliverable explicitly requires account_expanded output
-- The worksheet already contains the base batch (starting_stock)
-- No additional preprocessing (e.g., dictionary loading) is required
+**When to Use**  
+When the worksheet requires `account_expanded` as the final output, with no downstream mapping or aggregation. Requires the initial worksheet to contain unprocessed groups and the supplier's batch.
 
-## Inputs / Expected Context
-- A worksheet containing the supplier's base batch (starting_stock)
-- Sufficient work units to execute the expand_account tool and publish
+**Inputs / Expected Context**  
+- `starting_stock` must include the supplier's batch and unprocessed data.  
+- No prior `dictionary_attached` or `account_index` outputs.  
 
-## Workflow
-1. [reuse skill: expand-group-to-expanded-output | when: account group expansion | provides: account_expanded output]
-2. Confirm account_expanded is available in the worksheet
-3. Call publish to submit the deliverable
+**Workflow**  
+1. **Load Dictionary & Index Accounts**:  
+   [reuse skill: load-dictionary-and-index-accounts | when: dictionary and index needed | provides: dictionary and index]  
+2. **Expand Groups**:  
+   - Apply `expand_period` to open the outermost period group.  
+   - Apply `expand_store` to open the next store group.  
+   - Apply `expand_account` to unlock account_expanded.  
+3. **Publish**: Once `account_expanded` is generated, publish the worksheet directly.  
 
-## Verification
-- Confirm account_expanded output is present after expansion
-- Ensure publish is called successfully without voiding the candidate
+**Verification**  
+Confirm `dictionary_attached`, `account_index`, and `account_expanded` are present in `available_outputs` after execution.  
 
-## Constraints / Guardrails
-- Only applicable for account group expansion
-- Assumes base worksheet is preloaded
-- Irreversible failure if group expansion fails
+**Constraints / Guardrails**  
+- Requires `starting_stock` to contain the supplier's batch.  
+- Fails if `load_dictionary` or `index_accounts` are already applied (redundant operations void the candidate).  
+- Expansion order must follow period → store → account to comply with the "outermost remaining group" constraint.  
 
-## Output
-The worksheet containing account_expanded output, published as the deliverable
+**Output**  
+Provides `account_expanded`, enabling direct publication without downstream steps like `map_lines` or `aggregate`.

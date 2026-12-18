@@ -1,50 +1,29 @@
-# Onboarding Letter Creation
+# Onboarding Section Selection Based on Facts
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates complete onboarding letters by selecting required sections based on employee attributes and populating them with reference data from the work order
+Selects required onboarding sections using fact-driven rules for new hires with no active flags.
 
 ## Possible Strategies
-1. Identify required sections using flag-based conditions from the work order flags
-2. Extract field values from the reference data section
-3. Write sections using the write_section tool with exact field names and values
-4. Submit the completed letter when all required sections are correctly included
+1. Always include sections a (Appointment) and b (Onboarding contact) as defaults
+2. Add section x (Referral award) as a mandatory inclusion per policy
+3. Exclude all other sections since all flags (cohort_training, company_equipment, cross_city_move, support_requested, normally_remote) are explicitly false
 
 ## Retrieved Lessons
-- **core-employee-details**: Always include sections a (Position & Start Date) and b (Contact Information) with exact fields
-- **multi-select-ol06-r09**: Conditional sections are included based on flag values (cohort_training, cross_city_move, etc.)
-- **onboarding-essential-sections**: Mandatory sections must be included exactly once with correct fields
-- **multi-select-ol06-r15**: Section e (Relocation Contact & Deadline) requires cross_city_move or support_requested to be true
-- **multi-select-ol06-r08**: Section f (Access Slot) requires normally_remote to be true
+- The policy requires sections a and b for all onboarding workflows
+- Section x (Referral award) is always included regardless of attributes
+- Other sections (c, d, e, f) have conditional requirements that are not met in this scenario
 
 ## Execution Checklist
-1. **Verify flags**: Check work_order.flags for cohort_training, cross_city_move, support_requested, normally_remote, company_equipment
-2. **Always include**:
-   - Section a (Position & Start Date) with position and start_date fields
-   - Section b (Contact Information) with contact_name and contact_email fields
-3. **Conditionally include**:
-   - Section e (Relocation Contact & Deadline) if cross_city_move or support_requested is true
-   - Section f (Access Slot) if normally_remote is true
-   - Section d (Handover Method & Date) if handover_method or handover_date are present
-   - Section c (Training Session) if cohort_training is true
-   - Section g (Benefit Name) if benefit_name is explicitly requested
-4. **Exclude**:
-   - Section c if cohort_training is false
-   - Section g if benefit_name is not requested
-5. **Validate**:
-   - Ensure no duplicate sections in draft
-   - Confirm all fields in required sections match reference data
-   - Check flag conditions for conditional sections
-6. **Submit**:
-   - Call submit() only when all required sections are correctly included with proper fields
-   - Ensure exactly one copy of each required section in draft
+- add_section("a") - Appointment (always required)
+- add_section("b") - Onboarding contact (always required)
+- add_section("x") - Referral award (always required)
+- submit() - Finalize selection when all required sections are added
 
 ## Cautions
-- All flags are currently false, so only mandatory sections a and b will be included
-- No conditional sections (e, f, d, c, g) will be added due to false flags
-- Must verify reference data contains required fields for sections a and b
-- Ensure no duplicate sections are added to draft
-- Submit only after confirming all required sections are correctly included
+- Do not include sections c, d, e, or f as their conditions are not met
+- Verify all flags are explicitly false before excluding sections
+- The policy may have untested rules for sections x and y, but x is explicitly required
 
 Current observations and environment feedback always override this skill.

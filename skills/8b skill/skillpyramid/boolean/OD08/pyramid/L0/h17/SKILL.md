@@ -1,13 +1,9 @@
 ---
 name: OD-od08-h17
 description: |
-  The observations establish that when a customer is a member (b) and placed the order via the app (c), the promotion is **\"CNY 20 off\"**. This is supported by the example where these conditions were met, leading to the correct label being \"CNY 20 off\" (the user's submission of \"Double points\" was incorrect).
+  The observation indicates that the submitted label \"Double points\" was incorrect. This implies the correct promotion is not triggered by the conditions associated with \"Double points.\" Given the facts in the instance (a, b, c, d, e, f), the three conditions must collectively use all six facts exactly once. The feedback rules out \"Double points,\" so the correct label must be one of the remaining options. The structure of the conditions likely prioritizes other promotions, such as \"CNY 20 off\" or \"No promotion,\" depending on which conditions are met. Since the merchandise subtotal (d) is below 200 and no store-brand items (e) are present, \"CNY 20 off\" may not apply. If all conditions fail, the default \"No promotion\" would be the correct label. This example highlights that the correct promotion depends on the specific condition order and fact usage, and \"Double points\" is not valid here.
 ---
 
-The observations establish that when a customer is a member (b) and placed the order via the app (c), the promotion is **"CNY 20 off"**. This is supported by the example where these conditions were met, leading to the correct label being "CNY 20 off" (the user's submission of "Double points" was incorrect). 
+The observation indicates that the submitted label "Double points" was incorrect. This implies the correct promotion is not triggered by the conditions associated with "Double points." Given the facts in the instance (a, b, c, d, e, f), the three conditions must collectively use all six facts exactly once. The feedback rules out "Double points," so the correct label must be one of the remaining options. The structure of the conditions likely prioritizes other promotions, such as "CNY 20 off" or "No promotion," depending on which conditions are met. Since the merchandise subtotal (d) is below 200 and no store-brand items (e) are present, "CNY 20 off" may not apply. If all conditions fail, the default "No promotion" would be the correct label. This example highlights that the correct promotion depends on the specific condition order and fact usage, and "Double points" is not valid here.
 
-**Skill:**  
-If the customer is a member (b) and placed the order via the app (c), the promotion is **"CNY 20 off"**.  
-
-**Unresolved Alternative:**  
-The structure of the three conditions could vary, but this instance confirms that the combination of membership and app usage triggers "CNY 20 off." Other configurations (e.g., using different facts in conditions) remain possible but are not ruled out by this single observation.
+**Skill:** In this instance, the promotion is determined by evaluating conditions in order, and since "Double points" was incorrect, the correct label is either "CNY 20 off" (if conditions involving d or e are met) or "No promotion" (if all conditions fail). The evidence rules out "Double points" but does not confirm the exact alternative, leaving "CNY 20 off" or "No promotion" as possibilities.

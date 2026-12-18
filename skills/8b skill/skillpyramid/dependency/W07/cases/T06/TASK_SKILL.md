@@ -1,29 +1,36 @@
-# Produce Assembly-Station Output Directly
+# Produce Assembly-Station Output
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the `output:assemble_unit` directly using the pre-existing `output:treat_core` from starting stock, bypassing unnecessary intermediate steps.
+Produce the `output:assemble_unit` by fulfilling its prerequisites using available resources and sequential processing.
 
 ## Possible Strategies
-1. Confirm `output:treat_core` is available via inspection (from starting_stock)
-2. Execute `assemble_unit` using its designated operation
-3. Submit the completed product using `finish_work_order`
+1. Verify shaped joint availability (required for assembly)
+2. Shape joint if missing
+3. Form core using existing treated core stock
+4. Assemble unit with formed core and shaped joint
 
 ## Retrieved Lessons
-- **dependency-w07-r05**: Assemble_unit requires `form_core`, `treat_core`, `activate_joint`, and `shape_joint` as inputs. However, since `treat_core` is already present in starting_stock, we bypass intermediate steps.
-- **dependency-w07-r02**: Directly use pre-treated core in starting_stock to avoid redundant processing
-- **dependency-w07-r01**: Recognize `treat_core` as a valid starting material for assembly
+- **dependency-w07-r14**: `assemble_unit` requires `shape_joint` as a prerequisite
+- **dependency-w07-r02**: Direct `form_core` execution is possible when `treat_core` is present in starting stock
+- **product-delivery-workflow**: Sequential processing dependencies must be respected for successful output production
 
 ## Execution Checklist
-- [ ] **Inspect** available_outputs to confirm `output:treat_core` is present (from starting_stock)
-- [ ] **Execute** `assemble_unit` tool to produce `output:assemble_unit` (costs 1 work unit)
-- [ ] **Submit** using `finish_work_order` when `output:assemble_unit` appears in available_outputs
+1. **Check shaped joint availability**: 
+   - If `output:shape_joint` is not in `available_outputs`, execute `shape_joint`
+2. **Form core**: 
+   - Execute `form_core` using the existing `output:treat_core` from starting stock
+3. **Assemble unit**: 
+   - Run `assemble_unit` with `output:form_core` and `output:shape_joint` as inputs
+4. **Verify completion**: 
+   - Use `inspect` to confirm `output:assemble_unit` is in `available_outputs`
+5. **Submit**: 
+   - Use `finish_work_order` to submit the completed assembly-station output
 
 ## Cautions
-- Assumes `output:treat_core` is the only required input; missing prerequisites will cause failure
-- Requires explicit confirmation of `output:treat_core` availability via inspection
-- Processing is single-use; repeating this operation scraps the workpiece
-- Ensure sufficient work_units (minimum 1 required for `assemble_unit`)
-
+- Ensure all prerequisites are met before processing to avoid `missing_processing_prerequisite` errors
+- Do not repeat completed operations or attempt processing with missing prerequisites
+- Verify resource availability (work units) before executing each step
+- The sequence `shape_joint → form_core → assemble_unit` is critical for success
 Current observations and environment feedback always override this skill.

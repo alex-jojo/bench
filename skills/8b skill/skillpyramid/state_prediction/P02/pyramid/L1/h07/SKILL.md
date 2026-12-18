@@ -1,42 +1,40 @@
 ---
 name: state-prediction-p02-h07
 description: |
-  Skill for Glyph-Specific Toggle Operations using shared toggle-cell
+  Define transition rules for glyphs g1, g2, and g3 using a reusable toggle-cell operation
 ---
 
-# Skill for Glyph-Specific Toggle Operations
+# Skill: Transition Rules for Glyphs g1, g2, and g3
 
 ## Purpose
-Apply glyph-specific toggle operations by delegating the core cell toggle to the shared `toggle-cell` skill, while maintaining glyph identity for downstream rules.
+Define transition rules for glyphs g1, g2, and g3 by leveraging a reusable core toggle operation for cell inversion.
 
 ## When to Use
-- When handling glyph transitions (g1/g2/g3) that require value inversion
-- When the task requires distinguishing glyph types while applying standard toggles
+When applying glyph-specific transition rules to a clicked cell on a 3x3 board with a reusable toggle operation.
 
 ## Inputs / Expected Context
-- A 3x3 grid with cells labeled A-I (row-major order)
-- Each cell has a value (0 or 1) and a glyph (g1/g2/g3)
-- The original board state must be used for simultaneous updates
+- The clicked cell's glyph (g1, g2, or g3)
+- The clicked cell's current value (0 or 1)
+- The cell's position on the board (row, column)
 
 ## Workflow
-1. **Identify Glyph**: Determine the glyph (g1, g2, or g3) of the clicked cell
-2. **Check State**: Note the cell's value (0 or 1) before the click
-3. [reuse skill: toggle-cell | when: cell toggle needed | provides: value inversion]
-4. **Boundary Handling**: No neighbor toggles observed in the trajectory; assume no boundary-specific effects
+1. **Identify Glyph**: Determine the glyph of the clicked cell.
+2. **Core Toggle**: [reuse skill: toggle-cell | when: clicking any cell | provides: cell value inversion] to flip the clicked cell's value.
+3. **Glyph-Specific Actions**:
+   - **g1/g3**: No additional effects.
+   - **g2**: Toggle the cell to the left and the cell below.
+4. **Boundary Handling**: Ignore neighbors outside the board.
 
 ## Verification
-- Confirm the clicked cell's value has flipped
-- Ensure neighboring cells remain unchanged
-- Validate that all updates occur simultaneously
-- Verify glyph identity is preserved for downstream rules
+- Confirm the clicked cell's value is inverted via toggle-cell.
+- Validate glyph-specific neighbor toggles for g2.
+- Ensure no unintended changes to other cells.
 
 ## Constraints / Guardrails
-- No boundary-specific effects (edges behave like interior cells)
-- No cascading or chained interactions
-- Only the clicked cell is modified
-- Glyph type must be preserved for subsequent rules
+- No boundary-specific behavior beyond neighbor clipping.
+- Neighbor toggles for g2 are glyph-specific and not part of the core operation.
+- Applies simultaneously to all cells in the board state.
 
 ## Output
-- The clicked cell's value is inverted (0 ↔ 1)
-- All other cells remain in their original state
-- Glyph type remains unchanged for downstream processing
+- Clicked cell value inverted (0↔1) via toggle-cell.
+- Additional neighbor toggles for g2 as specified.

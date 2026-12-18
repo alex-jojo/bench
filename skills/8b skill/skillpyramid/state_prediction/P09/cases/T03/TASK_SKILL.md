@@ -1,33 +1,33 @@
-# Glyph-Specific Toggle Prediction Skill  
+# Predict Board State for P09
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Predict the post-click board state for a g2 glyph click on a 3x3 grid, applying state-dependent toggle rules to the clicked cell and its neighbors.  
+## Purpose
+Predict the board state after clicking a glyph in the P09 benchmark using transition rules and neighbor interactions.
 
-## Possible Strategies  
-1. Verify the clicked cell (F) has glyph g2 and pre-click value 0  
-2. Apply g2 toggle rule for 0: toggle itself and left neighbor (E)  
-3. Maintain other cells unchanged using original board state  
-4. Validate boundary handling for column-edge cells  
+## Possible Strategies
+1. Identify the clicked button's glyph and value from the board state
+2. Apply the specific transition rules for the glyph based on its value
+3. Calculate new values for affected cells using the original board state
+4. Construct the new board state by updating only the affected cells
 
-## Retrieved Lessons  
-- **state-prediction-p09-glyph-toggle**:  
-  - g2 toggles itself and left neighbor when value is 0  
-  - All changes are applied simultaneously using the original board state  
-  - Boundary cells (e.g., column 1) have reduced adjacency  
+## Retrieved Lessons
+- **g2 Transition Rule**: When clicked as 0, flip the cell itself and the left neighbor (if exists)
+- **Boundary Handling**: Left neighbor for column 3 (button F) does not exist, so only flip the cell itself
+- **Simultaneous Updates**: All changes must use the original board values from before the click
 
-## Execution Checklist  
-- Confirm clicked cell F has glyph g2 and pre-click value 0  
-- Identify left neighbor E (row 2, column 2)  
-- Toggle cell F (0 → 1) and neighbor E (1 → 0) using original values  
-- Keep all other cells (A, B, C, D, G, H, I) unchanged  
-- Verify no cascading effects or chained clicks occur  
+## Execution Checklist
+1. Confirm the clicked button is F (row 2, column 3) with glyph g2
+2. Verify the original value of F is 0 (from board state 011110100)
+3. Apply g2 rule for 0: Flip F (0→1) and check left neighbor E (column 2)
+4. Since E is 1, flip it to 0 using original values
+5. Keep all other cells unchanged
+6. Construct new state: 0 1 1 1 0 1 1 0 0 → 011101100
 
-## Cautions  
-- Ensure initial state verification matches the observed "011110100" pattern  
-- Left neighbor E is valid (column 2) for cell F (column 3)  
-- No additional neighbors are toggled for g2 when value is 0  
-- Boundary handling ensures no out-of-range cells are affected  
+## Cautions
+- Ensure using original board values for all calculations
+- Verify neighbor_table_00_01_10_11 order for correct value mapping
+- Handle boundary clipping correctly (no left neighbor for column 3)
+- No chained clicks or delayed effects - apply all changes simultaneously
 
 Current observations and environment feedback always override this skill.

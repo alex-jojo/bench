@@ -1,33 +1,29 @@
-# Room Setup Policy Enforcement
+# Meeting Room Setup for Standard In-Person Meetings
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill provides a reference for planning standard in-person meetings without presentations, remote attendees, training, large groups, or breakout sessions. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices according to booking attributes using a fixed policy that maps attributes to device states, ensuring all required devices are on and others are off.
+Configure the room for a basic in-person meeting by enabling only essential devices when no special attributes are active.
 
 ## Possible Strategies
-1. Evaluate booking attributes to determine device requirements
-2. Compare current device states with target states from policy
-3. Adjust switches for devices in incorrect states
-4. Confirm room readiness when all requirements are met
+1. Confirm all flags (presentation, remote_attendees, training, large_meeting, breakout_groups) are false
+2. Enable main lighting for visibility
+3. Avoid enabling non-essential devices like projectors or video conferencing terminals
+4. Use the `ready()` function to confirm the room is properly set up
 
 ## Retrieved Lessons
-- **device-configuration-policy**: No attributes are true, so no devices should be required. All devices must be off.
-- **multi-select-mr02-r09**: Large meetings require specific devices, but this booking has `large_meeting=false`.
-- **multi-select-mr02-r20**: Training and presentation attributes influence device states, but they are false here.
+- When all flags are inactive, main lighting is always required for visibility
+- Door occupancy signs are not needed for standard meetings without remote attendees
+- Projectors, video conferencing terminals, and other specialized equipment are unnecessary when no presentations or remote participation are planned
 
 ## Execution Checklist
-- **Initial State**: Devices `a`, `b`, `d`, `e` are on; others are off.
-- **Target State**: All devices must be off since no attributes are true.
-- **Actions**:
-  - Call `set_device("a", false)`
-  - Call `set_device("b", false)`
-  - Call `set_device("d", false)`
-  - Call `set_device("e", false)`
-- **Final Check**: Call `ready()` when all devices are off.
+1. Verify `presentation`, `remote_attendees`, `training`, `large_meeting`, and `breakout_groups` are all false
+2. Enable device `a` (Main lighting) to ensure proper illumination
+3. Call `ready()` to confirm the room setup
 
 ## Cautions
-- Assumes no default device states; all devices must be explicitly turned off.
-- No attributes are true, so no devices should be required.
-- Verify all devices are off before calling `ready()`.
+- Avoid enabling devices not explicitly required by the policy
+- Do not assume additional requirements based on device names
+- Always verify the final on-list contains exactly the required devices before confirming readiness
+
 Current observations and environment feedback always override this skill.

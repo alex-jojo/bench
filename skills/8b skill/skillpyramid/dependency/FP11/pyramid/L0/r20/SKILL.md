@@ -1,22 +1,18 @@
 ---
 name: dependency-fp11-r20
 description: |
-  Provisional Skill: **Floor Slabs Require Room Boundaries**
+  Skill: Room Boundary Tracing and Floor Slab Construction
 ---
 
-### Provisional Skill: **Floor Slabs Require Room Boundaries**
+### Skill: Room Boundary Tracing and Floor Slab Construction  
+**Supported Rule**: To generate `floor_slabs`, the intermediate output `room_boundaries` must be produced via `trace_rooms` when not already present in the starting stock. This is inferred from the trajectory where `trace_rooms` (step 3) directly precedes `build_floor_slabs` (step 4), and `room_boundaries` appears in `available_outputs` only after `trace_rooms` completes.  
 
-**Supported Rules:**  
-To produce `floor_slabs`, the intermediate output `room_boundaries` must first be generated via `trace_rooms`. This step is necessary in this instance because the starting stock lacked `room_boundaries`, and the trajectory explicitly uses `trace_rooms` before `build_floor_slabs`.  
+**Applicability**: This sequence applies when the starting inventory lacks `room_boundaries` and the target requires `floor_slabs`. The tools `trace_rooms` and `build_floor_slabs` must be used in this order under these conditions.  
 
-**Applicability:**  
-This rule applies when the starting inventory does not include `room_boundaries` and the target output `floor_slabs` depends on room enclosures. The sequence `split_intersections → weld_endpoints → trace_rooms → build_floor_slabs` is validated here.  
+**Unresolved Case**: If `room_boundaries` were already present in the starting stock (e.g., from a prior operation), `trace_rooms` might be unnecessary. However, this trajectory does not test such a scenario.  
 
-**Unresolved Cases:**  
-- **Alternative Path:** If `room_boundaries` were already present in the starting stock (e.g., from prior operations like `extract_wall_axes`), `trace_rooms` might be unnecessary. This scenario is untested in the provided trajectory.  
-- **Excluded Possibility:** The evidence rules out using `wall_network` or `wall_solids` alone to derive `room_boundaries` for `floor_slabs` in this case.  
+**Cited Evidence**:  
+- Trajectory R20: `trace_rooms` (step 3) produces `room_boundaries`, which is then consumed by `build_floor_slabs` (step 4).  
+- `room_boundaries` is not listed in the starting_stock, confirming its necessity to trace.  
 
-**Citation:**  
-Trajectory `R20` (FP11) demonstrates that `trace_rooms` is critical here, as `room_boundaries` were not in the starting stock. The successful delivery of `floor_slabs` depends on this step.  
-
-**Note:** This skill is context-specific and does not establish a universal rule. Other workflows might bypass `trace_rooms` if `room_boundaries` are pre-existing.
+**Alternative Explanation**: While `trace_rooms` is the method used here, other tools (e.g., `split_intersections` or `weld_endpoints`) could hypothetically contribute to defining room boundaries in different contexts. However, this instance does not explore such alternatives.

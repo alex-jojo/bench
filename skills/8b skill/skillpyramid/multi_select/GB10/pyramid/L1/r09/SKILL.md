@@ -1,36 +1,34 @@
 ---
 name: multi-select-gb10-r09
 description: |
-  Skill: Gift Box Packing Rules with Conditional Item Inclusion
+  Skill: Gift Box Packing Rules Based on Order Attributes with Gift Wrap Reuse
 ---
 
-# Gift Box Packing Rules with Conditional Item Inclusion
+### Skill: Gift Box Packing Rules Based on Order Attributes with Gift Wrap Reuse
 
-## Purpose
-Applies conditional item inclusion rules to pack a gift box based on order attributes, using the core conditional-item-inclusion logic for evaluation.
+**Applicability Rules:**
+- **Item c (Birthday card):** Required **if** `birthday` is true.  
+  *Evidence:* In trajectory R09, `birthday` was true, and item `c` was included in the final box.  
+- **Item y (Coaster):** **Unconfirmed**. May be required under unspecified conditions.  
+  *Uncertainty:* Included in R09 despite `gift_wrap` being false.  
+- **Item e (Decorative ribbon):** **Unconfirmed**. May be required under unspecified conditions.  
+  *Uncertainty:* Included in R09 despite `gift_wrap` being false.  
+- **Items a, b, d, f, x:** **Unconfirmed**. No clear attribute linkage in this example.  
 
-## When to Use
-- When packing a gift box with specific conditional requirements for items like Tea, Cookies, and Birthday card.
-- When the packing policy depends on attributes like `birthday` and `gift_wrap`.
+**Procedure:**  
+1. **Check** if `gift_wrap` is true.  
+   - [reuse skill: pack-a-b-f-for-gift-wrap | when: `gift_wrap` is true | provides: Tea, Cookies, and cushioning pad]  
+2. **Pack item c** if `birthday` is true.  
+3. **Pack other items** based on unresolved rules (e.g., `member`, `first_order`, `courier`).  
+4. **Seal** only when the box contains exactly the required items (confirmed by `task_success`).  
 
-## Inputs / Expected Context
-- `birthday` (boolean): Indicates if the order is for a birthday.
-- `gift_wrap` (boolean): Indicates if gift wrapping is requested.
-- Shelf item IDs and their corresponding condition rules (e.g., `a` always required, `b` when `birthday` is true).
+**Unresolved Cases:**  
+- **Item y (Coaster):** Could be required for `gift_wrap` (but `gift_wrap` was false in R09).  
+- **Item e (Ribbon):** Could be required for `gift_wrap` (but `gift_wrap` was false in R09).  
+- **Items d, x:** No evidence links them to attributes in this case.  
 
-## Workflow
-1. [reuse skill: conditional-item-inclusion | when: order attributes are evaluated | provides: conditional item inclusion]
-2. For each item in the output list from step 1, call `pack(item)` to add it to the box.
-3. Call `seal()` only when the box contains exactly the items required by the current order attributes.
+**Citations:**  
+- Trajectory R09: `birthday` = true, `gift_wrap` = false, and the final box included `c` (correct) but also `y` and `e` (unconfirmed).  
+- Task failure suggests the box may have included unnecessary items (e.g., `y`, `e`).  
 
-## Verification
-- Confirm the box contains exactly the items required by the current order attributes.
-- Ensure no unneeded items are included and all required items are present.
-
-## Constraints / Guardrails
-- Only valid shelf items (a, b, c, d, e, f, x, y) can be packed.
-- Items cannot be removed once packed.
-- Sealing is only allowed when the box contains the correct items.
-
-## Output
-- A sealed box with exactly the items required by the order attributes.
+**Note:** This skill is provisional. Further examples are needed to resolve uncertainties about items `y`, `e`, and others.

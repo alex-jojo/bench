@@ -1,33 +1,32 @@
-# Gift Box Attribute-Packing Skill
+# Gift Box Packing Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine which items to include in a gift box based on order attributes, ensuring exactly one unit of each required item is packed and sealed.
+Determine required shelf items for gift box packing based on order attributes and profile flags, then pack and seal the box correctly.
 
 ## Possible Strategies
-1. **Core Items**: Always include Tea (a) and Cookies (b) as foundational components for first-time orders.
-2. **Conditional Items**: Add Tasting sample (d) when `first_order` is true.
-3. **Avoid Unneeded Items**: Exclude items like Decorative ribbon (e) when `gift_wrap` is false.
-4. **Sealing**: Finalize the box only when it contains precisely the required items with no extras.
+1. Analyze order attributes (birthday, member, first_order, gift_wrap, courier)
+2. Determine required shelf items based on profile flags
+3. Pack exactly one unit of each required item
+4. Seal the box with no extra items
 
 ## Retrieved Lessons
-- **Core Items**: Tea (a) and Cookies (b) are always required for first-time orders (first_order: true).
-- **Conditional Items**: Tasting sample (d) is required for first-time orders (first_order: true).
-- **Exclusions**: Decorative ribbon (e) and Coaster (y) are excluded when `gift_wrap` is false.
-- **Sealing Rule**: Seal only when the box contains exactly the required items (no extras, no omissions).
+- For first_order=true, pack items a (Tea), b (Cookies), and d (Tasting sample) as they are explicitly required for first-time purchases.
+- Items c (Birthday card) and e (Decorative ribbon) are conditional on gift_wrap=true and birthday=true, which are both false in this profile.
+- Items f (Extra cushioning pad), x (Brand sticker), and y (Coaster) are not required under this profile based on historical records.
+- Always verify that the final box contains exactly one unit of each required item and no others.
 
 ## Execution Checklist
-- **Check Order Attributes**: Confirm `first_order` is true, `gift_wrap` is false, and other attributes are false.
-- **Pack Core Items**: 
-  - Use `pack("a")` for Tea (required for first_order: true).
-  - Use `pack("b")` for Cookies (required for first_order: true).
-- **Pack Conditional Items**: 
-  - Use `pack("d")` for Tasting sample (required for first_order: true).
-- **Avoid Unneeded Items**: Do not pack e (Decorative ribbon) or y (Coaster) as `gift_wrap` is false.
-- **Seal the Box**: Call `seal()` after confirming the box contains exactly a, b, and d.
+1. Check order attributes: birthday=false, member=false, first_order=true, gift_wrap=false, courier=false
+2. Pack item a (Tea) - required for first_order=true
+3. Pack item b (Cookies) - required for first_order=true
+4. Pack item d (Tasting sample) - required for first_order=true
+5. Confirm box contains only a, b, d (no extras, no omissions)
+6. Call seal() when box is correctly packed
 
 ## Cautions
-- **Attribute Conflicts**: Ensure no item is packed based on incorrect attribute conditions (e.g., `member` or `courier`).
-- **Extra Items**: Avoid adding items not explicitly required by the current profile.
-- **Sealing Timing**: Only call `seal()` when the box contains exactly the required items with no extras.
+- Do not include items c, e, f, x, or y as they are not required for this profile
+- Verify that exactly one unit of each required item is present before sealing
+- Reserve one call to finish (seal())
+Current observations and environment feedback always override this skill.

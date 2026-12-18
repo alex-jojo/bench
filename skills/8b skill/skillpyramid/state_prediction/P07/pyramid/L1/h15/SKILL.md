@@ -1,49 +1,52 @@
 ---
 name: state-prediction-p07-h15
 description: |
-  Applies glyph-specific state transitions using a shared toggle operation for consistent cell state inversion
+  Skill for P07: Transition Rules for Glyphs g1, g2, g3 with basic-flip reuse
 ---
 
-# Skill for P07 Instance with Reusable Toggle
+# Skill for P07: Transition Rules for Glyphs g1, g2, g3
 
 ## Purpose
-Applies glyph-specific state transitions using a shared toggle operation for consistent cell state inversion.
+Apply transition rules for glyphs g1, g2, g3, reusing the basic-flip operation for self-flips.
 
 ## When to Use
-- When applying transition rules to P07 instance cells
-- As a composite skill combining base toggle with glyph-specific logic
+- Clicking a button with glyph g1, g2, or g3
+- Requires neighbor interaction rules for g3
+- Basic-flip operation needed for self-flips
 
 ## Inputs / Expected Context
-- Cell identifier (A-I)
-- Current board state (0/1 values)
-- Glyph type (g1/g2/g3) of the clicked cell
+- Button glyph (g1, g2, or g3)
+- Current cell value (0 or 1)
+- Board state (for neighbor verification)
 
 ## Workflow
-1. **For g2:**  
-   [reuse skill: toggle-cell-state | when: clicking g2 cell | provides: toggle cell]  
-   - Always toggle the clicked g2 cell
+1. **For g3:**  
+   - [reuse skill: state-prediction-p07-basic-flip | when: clicked cell is g3 and value 1 | provides: self-flip]  
+   - If the clicked cell (original value) is 1:  
+     - Flip itself using basic-flip  
+     - Flip left neighbor if it exists  
+   - If the clicked cell is 0: no change  
 
-2. **For g3:**  
-   [reuse skill: toggle-cell-state | when: clicking g3 cell | provides: toggle cell]  
-   - If not leftmost column, toggle the cell to the left  
-   - If leftmost column, only toggle the clicked cell
+2. **For g2:**  
+   - [reuse skill: state-prediction-p07-basic-flip | when: clicked cell is g2 and value 1 | provides: self-flip]  
+   - If the clicked cell (original value) is 1:  
+     - Flip itself using basic-flip  
+   - If the clicked cell is 0: no change  
 
 3. **For g1:**  
-   - No applicable rule derived from this instance  
-
-**Unresolved:** The g1 rule remains undetermined due to lack of observed clicks in the trajectory.
+   - No observable data. Rules remain undetermined.  
 
 ## Verification
-- Confirm clicked cell's state has changed (0 ↔ 1)  
-- Ensure only specified cells (self or left neighbor) are toggled  
-- Validate no unintended neighbor modifications  
+- Confirm self-flips for g2 and g3 use basic-flip  
+- Ensure left neighbor flips for g3 are applied  
+- Validate operations use original board state  
 
 ## Constraints / Guardrails
-- Only affects explicitly targeted cells  
-- Preserves original board state for simultaneous updates  
-- Requires valid cell identifier (A-I)  
-- Does not handle g1 glyph transitions  
+- Only applies to g1, g2, g3 glyphs  
+- g1 rules require further experimentation  
+- Neighbor interactions are handled explicitly for g3  
 
 ## Output
-- Updated board state with specified cell(s) toggled  
-- Maintains original state for all other cells
+- Updated board state with self-flips (g2/g3) via basic-flip  
+- Left neighbor flips for g3 applied as per rules  
+- g1 behavior remains undefined

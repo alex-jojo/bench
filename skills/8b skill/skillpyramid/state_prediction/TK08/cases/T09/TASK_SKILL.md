@@ -1,28 +1,36 @@
-# Valve Comparison Effects
+# Valve Operation Tank Level Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict tank levels after opening a valve based on comparison rules between connected tanks. 
+Predict water levels in four tanks after opening a specified valve with a known comparison case between its connected tanks.
 
 ## Possible Strategies
-1. Verify comparison status between assigned tanks (EQUAL/LOW/HIGH)
-2. Apply V1's fixed four-tank change pattern for EQUAL comparison
-3. Enforce non-negative level constraints
+1. Identify the valve (V1/V2/V3) and comparison case (LOW/EQUAL/HIGH)
+2. Retrieve the corresponding delta vector from the valve rules
+3. Apply the delta vector to all four tanks simultaneously
+4. Clamp all values to ensure non-negative results
 
 ## Retrieved Lessons
-- For V1 (A & B) with EQUAL comparison: A increases by 1, B decreases by 1. Other tanks remain unchanged.
+- **Valve Delta Vectors**: Use standardized delta vectors from the valve-delta-vectors-for-comparison-cases skill
+- **Comparison Logic**: Determine comparison case by comparing connected tanks before valve operation
+- **Delta Application**: Apply delta vectors to all four tanks even if not directly connected to the valve
+- **Clamping**: Set any negative result to zero
 
 ## Execution Checklist
-- Confirm current levels: [9, 9, 7, 9]
-- Identify valve action: V1
-- Apply EQUAL rule for V1: A+1, B-1
-- Calculate new levels: [10, 8, 7, 9]
-- Verify all values are non-negative
+1. **Identify Valve**: Confirm action is V1 (A & B tanks)
+2. **Determine Comparison**: Compare A and B tanks (9 vs 9) → EQUAL
+3. **Retrieve Delta**: Use V1 EQUAL delta vector [+1, -1, -1, 0]
+4. **Apply Delta**:
+   - A: 9 + 1 = 10
+   - B: 9 - 1 = 8
+   - C: 7 - 1 = 6
+   - D: 9 + 0 = 9
+5. **Clamp Values**: All values are non-negative
 
 ## Cautions
-- Ensure simultaneous adjustments for all tanks
-- Maintain non-negative constraints
-- Only apply V1's rules - other valves remain inactive
+- Only applies to V1 EQUAL cases (other cases not supported)
+- Delta vectors affect all four tanks regardless of connection
+- No negative values in this case, but clamping is required for potential negative results
 
 Current observations and environment feedback always override this skill.

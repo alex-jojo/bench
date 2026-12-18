@@ -1,44 +1,40 @@
 ---
-name: section-inclusion-based-on-flags
+name: multi-select-ol12-r13
 description: |
-  Manages conditional section inclusion using attribute-based rules while delegating mandatory sections to a shared skill
+  Onboarding Section Selection with Mandatory Appointment
 ---
 
-# Section Inclusion Based on Flags
+# Onboarding Section Selection with Mandatory Appointment
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, delegating mandatory sections to a shared skill.
+Selects onboarding sections based on employee attributes, ensuring the Appointment (a) section is always included through a reusable component.
 
 ## When to Use
-When generating an onboarding letter with conditional sections that depend on employee attributes like training status, equipment needs, or relocation requirements.
+- When initiating onboarding for an employee with `cross_city_move = true`, `support_requested = true`, `normally_remote = true`, and `company_equipment = true`
 
 ## Inputs / Expected Context
-- `cohort_training` (boolean): Indicates if the employee requires cohort training
-- `company_equipment` (boolean): Indicates if the company provides equipment
-- `cross_city_move` (boolean): Indicates if the employee is moving between cities
-- `support_requested` (boolean): Indicates if relocation support was requested
-- `normally_remote` (boolean): Indicates if the employee typically works remotely
+- Employee attributes: `cross_city_move`, `support_requested`, `normally_remote`, `company_equipment`
+- No explicit exclusion criteria for section 'a' (none defined in policy)
 
 ## Workflow
-1. [reuse skill: always-required-sections | when: base structure required | provides: Position & Start Date, Contact Information]
-2. If `cohort_training` is true, include Section C (Training Details)
-3. If `cross_city_move` is true and `support_requested` is true, include Section E (Relocation Support)
-4. If `company_equipment` is true, include Section F (Company Equipment)
-5. If `normally_remote` is true, include Section D (Remote Work Details)
+[reuse skill: always-appointment | when: onboarding workflow starts | provides: mandatory appointment inclusion]
+1. Automatically adds section 'a' (Appointment) to the onboarding draft
+2. Add section **b (Onboarding contact)** to the draft
+3. Add section **c (Training schedule)** if `cohort_training = true`
+4. Add section **x (Referral award)** if `referral_context = true`
+5. Add section **y (Anniversary benefit)** if `anniversary_eligibility = true`
+6. Validate inclusion through system checks
+7. Proceed to evaluate other conditionally required sections
 
 ## Verification
-Confirm:
-- Sections A and B are always present via the shared skill
-- Conditional sections (C, D, E, F) appear only when their respective attributes are true
-- No extra sections are included beyond required ones
+- Confirm section **a (Appointment)** is present via the reusable component
+- Ensure sections **b, c, x, y** align with policy triggers
+- Validate no policy exceptions override mandatory sections
 
 ## Constraints / Guardrails
-- Must use the shared skill for mandatory sections
-- Conditional sections require exactly the attributes specified in the policy
-- Cannot include sections without proper attribute triggers
-- Preserves original logic for attribute-based section inclusion
+- Cannot exclude section **a (Appointment)** under any documented policy
+- Other sections depend on explicit attribute triggers
+- Must use the reusable component for **a** before evaluating conditional sections
 
 ## Output
-An onboarding letter containing:
-- Always required sections A (Position & Start Date) and B (Contact Info) via shared skill
-- Conditional sections C, D, E, or F based on employee attributes
+- Sections **a (Appointment)**, **b (Onboarding contact)**, **c (Training schedule)**, **x (Referral award)**, and **y (Anniversary benefit)** added to the onboarding draft

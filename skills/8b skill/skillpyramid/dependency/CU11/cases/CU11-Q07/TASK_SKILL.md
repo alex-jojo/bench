@@ -1,49 +1,31 @@
-# Install Export and Print Components
+# Install Export and Print Workstation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install Export and Print components with dependency management to meet the workstation task requirements.
+Install the Export and Print components to meet the target requirement of having both `export_ready` and `print_ready` outputs available.
 
 ## Possible Strategies
-1. Install Runtime as a prerequisite for both Export and Print
-2. Follow the verified sequence for Export readiness (Glyph → Font → Layout → PDF → Export)
-3. Install Print after ensuring all prerequisites are met
-4. Submit when both export_ready and print_ready are confirmed
+Install the required components in sequence while monitoring resource usage, then submit when both target outputs are ready.
 
 ## Retrieved Lessons
-- **Runtime Prerequisite**: Both Export and Print require Runtime (from dependency-cu11-cu11-r01 and dependency-cu11-cu11-r13)
-- **Sequential Installation**: Export requires Glyph → Font → Layout → PDF → Export sequence (from dependency-cu11-cu11-r01)
-- **Dependency Verification**: Always check available_outputs before installation (from dependency-cu11-cu11-r06)
-- **Resource Management**: Track work units (11 available) and remaining calls (13) to avoid premature exhaustion
+- **Prerequisite Verification**: Always inspect available outputs before installing components to avoid missing prerequisites (as seen in `dependency-cu11-cu11-r02`).
+- **Resource Management**: Track work units and calls to ensure sufficient resources for installation steps (as in `dependency-cu11-cu11-r17`).
+- **Target-Focused Installation**: Prioritize installing only the required components (`export` and `print`) without unnecessary steps (as in `dependency-cu11-cu11-r13`).
 
 ## Execution Checklist
-1. **Install Runtime**:
-   - Use `install_runtime` tool
-   - Verify `runtime_ready` appears in available_outputs via `inspect`
-
-2. **Install Export Components**:
-   - Install `glyph_ready` using `install_glyph`
-   - Install `font_ready` using `install_font`
-   - Install `layout_ready` using `install_layout`
-   - Install `pdf_ready` using `install_pdf`
-   - Install `export_ready` using `install_export`
-   - After each step, use `inspect` to confirm availability
-
-3. **Install Print Component**:
-   - Use `install_print` tool
-   - Confirm `print_ready` appears in available_outputs via `inspect`
-   - Ensure no missing prerequisites (e.g., `layout_ready` or `text_ready`)
-
-4. **Submit Installation**:
-   - Use `submit_installation` tool
-   - Confirm both `export_ready` and `print_ready` are in available_outputs
+1. **Inspect Initial State**: Confirm no components are pre-installed using `inspect`.  
+   - Ensure `available_outputs` is empty and `starting_stock` has no ready components.  
+2. **Install Export**: Execute `install_export` to produce `export_ready`.  
+   - Consumes 1 work unit and 1 call.  
+3. **Install Print**: Execute `install_print` to produce `print_ready`.  
+   - Consumes 1 work unit and 1 call.  
+4. **Submit Installation**: Use `submit_installation` only when both `export_ready` and `print_ready` are in `available_outputs`.  
+   - No work units or calls are consumed during submission.  
 
 ## Cautions
-- Installing components with missing prerequisites voids the image
-- Limited work units (11) and calls (13) require efficient use
-- Verify available_outputs before each installation
-- If any installation fails, restart from the last confirmed state
-- Do not install components that are already ready
+- **Avoid Redundant Installations**: Do not install components already in `available_outputs` to prevent voiding the image.  
+- **Monitor Resources**: Ensure sufficient work units (minimum 2 required) and calls (minimum 2 required) before starting.  
+- **Prerequisite Awareness**: While no explicit dependencies are required for `export` or `print` in this scenario, always verify `available_outputs` before installation to avoid missing hidden prerequisites.  
 
 Current observations and environment feedback always override this skill.

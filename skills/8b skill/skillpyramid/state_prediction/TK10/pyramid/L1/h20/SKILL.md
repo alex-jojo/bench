@@ -1,31 +1,45 @@
 ---
 name: state-prediction-tk10-h20
 description: |
-  Skill: Valve Impact Rules from Trajectory H20 with Tank Comparison Adjustment
+  Predicts tank levels after valve operations using delta-vector-application for parallel delta application
 ---
 
-# Skill: Valve Impact Rules from Trajectory H20
+# Valve Delta Rules and Observations
 
-## Supported Rules
-- **V2 (B & C comparison):**  
-  [reuse skill: tank-comparison-adjustment | when: B == C | provides: comparison adjustment]  
-  [reuse skill: tank-comparison-adjustment | when: B > C | provides: comparison adjustment]  
-  [reuse skill: tank-comparison-adjustment | when: B < C | provides: comparison adjustment]  
+## Purpose
+Predicts tank levels after valve operations by applying predefined delta vectors to all four tanks in parallel, using the delta-vector-application skill for consistent delta application.
 
-- **V1 (A & B comparison):**  
-  [reuse skill: tank-comparison-adjustment | when: A > B | provides: comparison adjustment]  
-  [reuse skill: tank-comparison-adjustment | when: A <= B | provides: comparison adjustment]  
+## When to Use
+- When predicting tank levels after opening a valve (V1, V2, or V3)
+- When applying valve-specific delta vectors based on tank comparisons
 
-- **V3 (C & D comparison):**  
-  [reuse skill: tank-comparison-adjustment | when: C < D | provides: comparison adjustment]  
-  [reuse skill: tank-comparison-adjustment | when: C >= D | provides: comparison adjustment]  
+## Inputs / Expected Context
+- Valve identifier (V1, V2, V3)
+- Current tank levels [A, B, C, D]
+- Comparison case (HIGH, EQUAL, LOW) derived from connected tanks
+- Delta vector [ΔA, ΔB, ΔC, ΔD] for the valve-comparison pair
 
-## Applicability
-- Rules apply only to the observed comparison cases in **trajectory H20**.  
-- **Unresolved cases** (e.g., V2 when B < C, V1 when A ≤ B, V3 when C ≥ D) remain untested and could vary.  
-- Changes are applied **simultaneously** to all four tanks, with levels clamped to zero if negative.
+## Workflow
+1. Identify the specified valve and its connected tanks (A-B for V1, B-C for V2, C-D for V3).
+2. Compare the connected tanks to determine the comparison case (HIGH/EQUAL/LOW).
+3. Retrieve the delta vector for the valve-comparison pair from the rule table:
+   - V3 always uses `[0, 0, 0, -1]`
+   - V2 uses `[0, -1, 0, +1]` (EQUAL), `[0, -1, 0, -1]` (HIGH), or unresolved (LOW)
+   - V1 uses inconsistent deltas with HIGH comparison
+4. [reuse skill: delta-vector-application | when: valve-comparison-case | provides: parallel-delta-application]
+5. Apply the delta vector to all four tanks simultaneously with clamping:
+   - next_state[i] = max(0, before[i] + delta[i])
 
-## Evidence
-- **Trajectory H20** provides consistent patterns for HIGH/EQUAL cases but lacks data for LOW cases for all valves.  
-- The terminal reward of 0 indicates the goal [13,0,0,2] was not achieved, but this does not invalidate the derived rules.  
-- Individual steps may contain correct changes (e.g., V1's HIGH case) even if the overall sequence fails.
+## Verification
+- Confirm delta-vector-application is triggered with correct valve and comparison case
+- Verify all four tanks are updated with the delta vector
+- Ensure levels are clamped to zero if negative
+
+## Constraints / Guardrails
+- Delta vectors must be explicitly defined for each valve-comparison pair
+- Applies to all four tanks regardless of valve connections
+- No partial updates; all deltas are applied at once
+- Tank levels cannot go below zero
+
+## Output
+- New state [A', B', C', D'] with updated levels after delta application

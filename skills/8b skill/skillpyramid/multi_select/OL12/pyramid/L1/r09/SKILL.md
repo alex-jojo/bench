@@ -1,39 +1,38 @@
 ---
 name: multi-select-ol12-r09
 description: |
-  Onboarding Section Rules with Reused Foundational Sections
+  Ensures proper inclusion of required sections based on employee attributes with reuse of foundational components
 ---
 
-# Onboarding Letter Section Inclusion Rules
+# Section Selection with Reuse
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, delegating mandatory sections to a reusable skill.
+Selects onboarding sections based on employee attributes while reusing foundational components to ensure consistency.
 
 ## When to Use
-When generating an onboarding letter for an employee with attributes that determine conditional section inclusion.
+- When determining required sections for an onboarding workflow
+- When verifying section inclusion against policy rules
 
 ## Inputs / Expected Context
-- Employee's position and start date (handled by reused skill)
-- Employee's contact name and email address (handled by reused skill)
-- `cohort_training`, `support_requested`, `normally_remote`, `company_equipment`, `cross_city_move` attributes
+- Employee attributes: `support_requested`, `company_equipment`, `normally_remote`, `cohort_training`
+- Onboarding workflow context
 
 ## Workflow
-1. [reuse skill: always-required-sections | when: position/start date/contact info needed | provides: Position & Start Date (Section A), Contact Info (Section B)]
-2. If `cohort_training` is true, include Section C (Training Details)
-3. If `support_requested` is true, include Section E (Relocation Support)
-4. If `normally_remote` is true, include Section F (Access Slot)
+[reuse skill: always-appointment | when: onboarding workflow starts | provides: mandatory appointment inclusion]
+1. Evaluate `support_requested` = true → include section e (Relocation support)
+2. Check `company_equipment` = false → exclude section d (Equipment handover)
+3. Verify `normally_remote` = true → assess need for section f (Remote access)
+4. Confirm all decisions align with policy constraints
 
 ## Verification
-Confirm:
-- Sections A and B are present via reuse
-- Conditional sections (C/E/F) appear exactly when their attributes are true
-- No duplicate sections
-- All fields match reference data
+- Confirm section a (Appointment) is present via reuse
+- Validate inclusion/exclusion of other sections against attribute values
+- Ensure no policy violations in section selection
 
 ## Constraints / Guardrails
-- Only includes sections explicitly defined in this skill's rules
-- Delegates foundational sections to a dedicated skill
-- Does not handle sections D or G due to insufficient evidence for their inclusion criteria
+- Cannot override inclusion of section a (Appointment)
+- Must follow explicit rules for section e, d, and f
+- Reuse of foundational components is mandatory for consistency
 
 ## Output
-An onboarding letter containing mandatory sections A/B and conditionally included sections C/E/F based on employee attributes
+- Onboarding sections selected and validated according to policy rules

@@ -1,26 +1,35 @@
-# Valve Comparison Effect Rules
+# Predict Water Levels After Valve Opening
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict tank levels after opening a valve based on comparison states between connected tanks and fixed effect rules.
+Predict the water levels of four tanks after opening a specified valve, using comparison cases and fixed delta rules.
 
 ## Possible Strategies
-1. Identify the valve's connected tanks (V1: A & B)
-2. Confirm the comparison state (EQUAL) between connected tanks
-3. Apply V1's EQUAL case rules: no changes to any tanks
-4. Verify all levels remain non-negative (already satisfied)
+1. Identify the valve (V1, V2, or V3) and its connected tanks.
+2. Compare the levels of the connected tanks to determine the comparison case (HIGH, EQUAL, LOW).
+3. Retrieve the delta vector for the specified valve and comparison case from predefined rules.
+4. Apply the delta vector to all four tanks simultaneously, clamping negative values to zero.
+5. Return the updated levels in [A, B, C, D] order.
 
 ## Retrieved Lessons
-- Valve V1's EQUAL case results in no changes to any tanks according to the trajectory data.
+- **Valve Delta Rules**: For V1 (A-B), EQUAL comparison uses delta [0, 0, 0, 0] (from state-prediction-tk09-h09). 
+- **Clamping Rule**: Ensure all tank levels are ≥0 after applying deltas.
+- **Simultaneous Updates**: Apply deltas to all tanks at once, even if the valve connects only two.
 
 ## Execution Checklist
-- Verify the comparison is EQUAL between A and B (7 == 7)
-- Apply V1's EQUAL case rule: no changes to tanks A, B, C, or D
-- Confirm all levels remain non-negative (no adjustments needed)
+1. **Confirm Valve**: Identify the specified valve (V1 in this case).
+2. **Determine Comparison Case**: Compare A and B. Since both are 7, the case is EQUAL.
+3. **Fetch Delta Vector**: Use [0, 0, 0, 0] for V1/EQUAL (from state-prediction-tk09-h09).
+4. **Apply Deltas**: 
+   - A: 7 + 0 = 7
+   - B: 7 + 0 = 7
+   - C: 4 + 0 = 4
+   - D: 8 + 0 = 8
+5. **Clamp Values**: All values are already ≥0.
 
 ## Cautions
-- The EQUAL case for V1 always results in no changes regardless of tank levels
-- Ensure no other valves are activated (only V1 is opened)
-
+- Ensure the delta vector matches the valve-comparison pair.
+- Apply deltas simultaneously to all tanks.
+- Clamp negative values to zero even if not explicitly mentioned.
 Current observations and environment feedback always override this skill.

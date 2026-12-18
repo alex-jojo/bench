@@ -1,56 +1,33 @@
-# Assemble Walls with Openings
+# Create Walls with Openings
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate walls_with_openings by sequentially extruding wall network geometry, resolving door positions, and cutting openings in wall solids.
+Produce `walls_with_openings` through a validated sequence of wall construction and opening integration.
 
 ## Possible Strategies
-1. Extrude wall_network to create full-height wall solids (wall_solids)
-2. Resolve door positions using the wall_network geometry
-3. Cut openings in wall_solids using resolved door positions
-4. Verify all required outputs are available before submission
+1. **Build wall footprints** (`build_wall_footprints`) to generate `wall_footprints`.  
+2. **Extrude walls** (`extrude_walls`) using `wall_footprints` to create `wall_solids`.  
+3. **Resolve door positions** (`resolve_door_positions`) using `split_axes` and `wall_network` from starting stock to determine `door_positions`.  
+4. **Cut openings** (`cut_openings`) using `wall_solids` and `door_positions` to produce `walls_with_openings`.  
 
 ## Retrieved Lessons
-- **Extrusion Dependency**: wall_solids must be created before openings can be cut (dependency-fp02-r06)
-- **Network Prerequisite**: wall_network is a required input for door position resolution (dependency-fp02-r12)
-- **Sequential Processing**: Extrusion → door resolution → opening cuts must execute in order (sequential-floor-plan-assembly)
+- **Dependency on axis splitting**: `split_axes` (from starting stock) is critical for resolving door positions.  
+- **Wall network requirement**: `wall_network` (from starting stock) is mandatory for door position calculations.  
+- **Sequential execution**: Steps must follow order to avoid irreversible failures (e.g., missing `wall_solids` voids `cut_openings`).  
 
 ## Execution Checklist
-1. **Extrude Wall Network**  
-   - Input: wall_network (available in starting stock)  
-   - Tool: extrude_walls  
-   - Output: wall_solids  
-   - Verify: Confirm wall_solids appears in available_outputs  
-
-2. **Resolve Door Positions**  
-   - Input: wall_network (starting stock)  
-   - Tool: resolve_door_positions  
-   - Output: door_positions  
-   - Verify: Confirm door_positions appears in available_outputs  
-
-3. **Cut Openings**  
-   - Input: wall_solids (from step 1) + door_positions (from step 2)  
-   - Tool: cut_openings  
-   - Output: walls_with_openings  
-   - Verify: Confirm walls_with_openings appears in available_outputs  
-
-4. **Final Inspection**  
-   - Tool: inspect  
-   - Verify:  
-     - walls_with_openings is in available_outputs  
-     - Remaining work_units ≥ 9 (12 - 3 used)  
-     - Remaining calls ≥ 10 (14 - 4 used)  
-
-5. **Submission**  
-   - Tool: publish  
-   - Condition: All required outputs confirmed in inventory  
+- **Confirm inputs**: Ensure `split_axes`, `wall_network`, and `wall_footprints` (generated via `build_wall_footprints`) are available.  
+- **Execute `build_wall_footprints`**: Generate `wall_footprints` if not present.  
+- **Run `extrude_walls`**: Use `wall_footprints` to create `wall_solids`.  
+- **Validate `resolve_door_positions`**: Confirm `split_axes` and `wall_network` are in inventory.  
+- **Perform `cut_openings`**: Use `wall_solids` and `door_positions` to produce `walls_with_openings`.  
+- **Submit via `publish`**: Only when `walls_with_openings` is confirmed in inventory.  
 
 ## Cautions
-- Missing wall_solids will block opening cuts (requires extrude_walls)  
-- Door positions must be resolved before cutting openings  
-- Inspect after each step to verify output availability  
-- Work units and calls are limited - optimize step order to avoid resource exhaustion  
-- Wall_network must be properly formed from starting stock (split_axes/weld_endpoints)  
+- **Irreversible failure**: Missing `wall_solids` or `door_positions` invalidates the sequence.  
+- **No shortcuts**: Skipping `build_wall_footprints` or `extrude_walls` prevents `cut_openings`.  
+- **Input dependency**: `split_axes` and `wall_network` from starting stock are non-negotiable.  
+- **No parallel steps**: Reordering (e.g., cutting before extrusion) causes voids.  
 
 Current observations and environment feedback always override this skill.

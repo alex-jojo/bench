@@ -1,27 +1,26 @@
 ---
 name: dependency-fp12-r10
 description: |
-  Sequential Processing for Complete Model Assembly
+  Provisional Skill: Floor-Plan Assembly Sequence with Door Position Reuse
 ---
 
-### Skill: Sequential Processing for Complete Model Assembly  
-**Supported Rules:**  
-1. **Wall Network Foundation:** `weld_endpoints` must precede `trace_rooms` to establish a coherent wall network for room boundary identification.  
-2. **Floor and Wall Construction Order:** `build_floor_slabs` and `build_wall_footprints` must occur after `trace_rooms` to align structural elements with room boundaries.  
-3. **Extrusion Dependency:** `extrude_walls` requires `wall_footprints` to generate full-height wall solids.  
-4. **Door Integration:** [reuse skill: resolve-door-positions | when: wall_solids available | provides: door_positions] and `cut_openings` depend on `wall_solids` to accurately place and cut openings.  
-5. **Final Publication:** `publish` is valid only when `walls_with_openings`, `floor_slabs`, and `room_boundaries` are in the inventory.  
+### Provisional Skill: Floor-Plan Assembly Sequence  
+**Supported Rules**:  
+1. **Wall Network Foundation**: `weld_endpoints` must precede `extrude_walls` and `trace_rooms` to establish a coherent wall network (`wall_network`).  
+2. **Room Boundaries**: `trace_rooms` requires `wall_network` and `split_axes` to define room boundaries (`room_boundaries`).  
+3. **Structural Layers**: `build_floor_slabs` and `build_wall_footprints` must occur before `extrude_walls` to generate foundational geometry (`floor_slabs`, `wall_footprints`, `wall_solids`).  
+4. **Door Integration**: [reuse skill: resolve-door-positions | when: wall_network and room_boundaries are established | provides: door_positions for openings]  
+   - `resolve_door_positions` (using `door_positions`) and `cut_openings` depend on `wall_solids` to modify walls with openings (`walls_with_openings`).  
+5. **Final Publication**: `publish` requires all artifacts (`assembled_plan`, `floor_slabs`, `walls_with_openings`, `room_boundaries`, `metric_mosaic`) to be present in the inventory.  
 
-**Applicability:**  
-This sequence is valid when the starting stock includes `assembled_plan`, `metric_mosaic`, `source_sheets`, `split_axes`, and `wall_axes`. The trajectory demonstrates that these steps, in order, produce the required `complete_model` without conflicts.  
+**Applicability**: Valid when starting stock includes `assembled_plan`, `metric_mosaic`, `source_sheets`, `split_axes`, and `wall_axes`.  
 
-**Unresolved Cases:**  
-- Alternative sequences (e.g., `extrude_walls` before `build_wall_footprints`) may exist but are not tested here.  
-- The role of `split_axes` and `wall_axes` in wall network accuracy remains unspecified.  
-- The necessity of `metric_mosaic` for calibration is implied but not explicitly validated.  
+**Unresolved Cases**:  
+- **Alternative Order**: Could `split_intersections` or `calibrate_east_sheet` be interleaved without disrupting the sequence? The trajectory does not test this.  
+- **Redundancy**: Is `metric_mosaic` strictly necessary for `assembled_plan` calibration, or could it be omitted? The evidence does not address this.  
 
-**Evidence:**  
-Trajectory `R10` (successful outcome) confirms the sequence works under the given starting conditions. No irreversible failures occurred, and all outputs were available for publication.  
+**Observations**:  
+- Trajectory R10 successfully completes the task by following the above steps, confirming the sequence’s validity under the given conditions.  
+- No irreversible failures occurred, but the example does not rule out other valid sequences (e.g., parallel processing of calibration steps).  
 
-**Limitation:**  
-This example does not establish universal rules; other configurations or tool orders might yield valid results.
+**Caveat**: This skill is provisional and applies only to the observed instance. Other configurations or constraints may alter the required order.

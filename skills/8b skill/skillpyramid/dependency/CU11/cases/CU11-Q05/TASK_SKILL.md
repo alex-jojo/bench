@@ -1,40 +1,46 @@
-# Install Preview and Print Components
+# Preview and Print Installation Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install `preview_ready` and `print_ready` components after confirming `runtime_ready` is available, then submit the workstation for final validation.
+Install Preview and Print components to meet the target requirement of having both `preview_ready` and `print_ready` outputs available.
 
 ## Possible Strategies
-1. Verify `runtime_ready` is already present from starting_stock.
-2. Install `preview_ready` using `install_preview` tool.
-3. Install `print_ready` using `install_print` tool.
-4. Submit the work image when both required outputs are confirmed.
+1. Verify current available outputs and resource status using `inspect`
+2. Install missing components in the required order
+3. Submit the completed installation when all prerequisites are met
 
 ## Retrieved Lessons
-- **Prerequisite Enforcement**: `runtime_ready` must be available before installing dependent components (as confirmed by starting_stock).
-- **Single-Use Constraint**: Avoid reinstalling components already in `starting_stock` (e.g., `font_ready`, `glyph_ready`, `runtime_ready`).
-- **Resource Management**: Track work units (11 available) and remaining calls (13) to avoid premature exhaustion.
+- **Foundation Dependency Pattern**: The `install-runtime-glyph-font-sequence` skill shows that foundational components (runtime, glyph, font) must be installed first for higher-level components. However, these are already present in starting_stock, so no reinstallation is needed.
+- **Preview Readiness Sequence**: The `dependency-cu11-cu11-r11` skill demonstrates that preview readiness typically requires a full sequence including layout, PDF, and screen. However, this task only requires `preview_ready` and `print_ready`, so we will focus on directly installing these two components.
+- **Resource Management**: From `dependency-cu11-cu11-r17`, we know each installation consumes 1 work unit and 1 call. With 11 work units and 13 calls available, installing two components is feasible.
 
 ## Execution Checklist
-1. **Confirm Prerequisites**:  
-   - Check `available_outputs` contains `runtime_ready` (already in starting_stock).  
-   - Ensure no duplicate installations of existing components (`font_ready`, `glyph_ready`, `runtime_ready`).  
+1. **Initial Inspection**  
+   - Use `inspect` to confirm `font_ready`, `glyph_ready`, and `runtime_ready` are present (already in starting_stock)  
+   - Verify work units (11 remaining) and calls (13 remaining)  
 
-2. **Install Missing Components**:  
-   - Use `install_preview` to install `preview_ready`.  
-   - Use `install_print` to install `print_ready`.  
+2. **Install Preview Component**  
+   - Execute `install_preview` to produce `preview_ready`  
+   - Confirm `preview_ready` appears in `available_outputs`  
+   - Work units: 10 remaining | Calls: 12 remaining  
 
-3. **Verify Installation**:  
-   - Inspect `available_outputs` to confirm `preview_ready` and `print_ready` are added.  
+3. **Install Print Component**  
+   - Execute `install_print` to produce `print_ready`  
+   - Confirm `print_ready` appears in `available_outputs`  
+   - Work units: 9 remaining | Calls: 11 remaining  
 
-4. **Submit Work Order**:  
-   - Use `submit_installation` when both `preview_ready` and `print_ready` are in `available_outputs`.  
+4. **Final Verification**  
+   - Re-inspect to ensure both `preview_ready` and `print_ready` are in `available_outputs`  
+   - Confirm no missing prerequisites or image voiding  
+
+5. **Submit Installation**  
+   - Execute `submit_installation` to finalize the work order  
 
 ## Cautions
-- **No Redundant Installs**: Skip `install_runtime` as `runtime_ready` is already present.  
-- **Work Unit Limits**: Each installation consumes 1 work unit; ensure remaining_work_units ≥ 2 for this workflow.  
-- **Submission Only When Ready**: Submit only after both required outputs are confirmed in `available_outputs`.  
-- **No Intermediate Dependencies**: This workflow assumes no additional prerequisites for `preview_ready` or `print_ready` beyond `runtime_ready`.  
+- **Prerequisite Awareness**: While foundation components are already present, ensure no hidden dependencies exist for `preview_ready` or `print_ready`  
+- **Resource Monitoring**: Track work units and calls to avoid exceeding limits before submission  
+- **Order Sensitivity**: Installing components out of sequence (e.g., submitting before both are ready) will void the image  
+- **Submission Timing**: Only submit when both `preview_ready` and `print_ready` are confirmed in `available_outputs`  
 
 Current observations and environment feedback always override this skill.

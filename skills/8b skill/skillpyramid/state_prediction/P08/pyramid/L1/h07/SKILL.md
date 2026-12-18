@@ -1,39 +1,45 @@
 ---
 name: state-prediction-p08-h07
 description: |
-  Skill: Transition Rules for Glyphs g1, g2, and g3 with Reused Toggle Operation
+  Skill for P08: Glyph Transition Rules with Reuse
 ---
 
-# Skill: Transition Rules for Glyphs g1, g2, and g3
+# Skill for P08: Glyph Transition Rules with Reuse
 
 ## Purpose
-Apply glyph-specific transition rules using a reusable toggle operation for all cells.
+Applies glyph-specific transition rules for P08, reusing a foundational toggle operation for cell value flipping.
 
 ## When to Use
-- When handling transitions for glyphs g1, g2, or g3 in the 3x3 grid
-- As a specialized skill that builds on the base toggle operation
+- When handling glyph-specific transition rules for P08
+- After delegating the core cell toggle operation to a reusable skill
 
 ## Inputs / Expected Context
-- The cell's current value (0 or 1) before the click
-- The cell's position on the 3x3 grid
-- The glyph type (g1, g2, or g3) of the clicked cell
+- The clicked cell's current value (0 or 1)
+- The cell's glyph (g1, g2, or g3)
+- The board state before the click
+- The `toggle-cell-value` skill for foundational operations
 
 ## Workflow
-1. [reuse skill: toggle-cell-value | when: cell is clicked | provides: toggle value]
-2. If the glyph is g3 and the original value was 1:
-   a. Toggle adjacent cells (B and D for A, etc.) as defined in the boundary behavior
-   b. Clip at board boundaries for out-of-bounds cells
+1. **g1:** [reuse skill: toggle-cell-value | when: clicking g1 cell | provides: cell toggle]  
+   Flip the clicked cell's value (0↔1) without affecting neighbors.  
+2. **g2:** [reuse skill: toggle-cell-value | when: clicking g2 cell | provides: cell toggle]  
+   Flip the clicked cell's value (0↔1) without affecting neighbors.  
+3. **g3:**  
+   - [reuse skill: toggle-cell-value | when: clicking g3 cell | provides: cell toggle]  
+     Flip the clicked cell's value (0↔1).  
+   - Flip the cell to the right (if exists) using neighbor-specific rules.  
+   - If at the rightmost column, ignore the right neighbor.  
 
 ## Verification
-- Confirm the clicked cell's value has flipped using toggle-cell-value
-- Ensure adjacent cells are toggled for g3 when the original value was 1
-- Validate no other cells were modified
+- Confirm the clicked cell's value has changed for g1/g2/g3  
+- Ensure neighboring cells are unaffected for g1/g2  
+- Validate right neighbor flips for g3 as per original rules  
 
 ## Constraints / Guardrails
-- Does not affect neighboring cells for g1/g2
-- Clips at board boundaries for g3's adjacent toggles
-- Does not trigger chained clicks
-- Preserves the untested g3 when 0 case as per original skill
+- Only affects the clicked cell and its right neighbor (for g3)  
+- Respects board boundaries (no changes for out-of-bounds neighbors)  
+- Applies regardless of glyph type  
+- Does not modify neighboring cells unless specified for g3  
 
 ## Output
-The clicked cell's value is toggled (0 ↔ 1), with additional adjacent toggles for g3 when the original value was 1
+- The updated board state with glyph-specific changes applied

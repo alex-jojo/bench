@@ -1,39 +1,45 @@
-# Reporting-Line Mapping Workflow  
+# Reporting-Line Assignment Workflow
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Deliver original postings with reporting lines assigned to source accounts by leveraging pre-supplied expanded groups and required tools.  
+## Purpose
+Generate `mapped_rows` for reporting-line detail by loading the account dictionary, expanding required groups, and mapping original postings to reporting lines.
 
-## Possible Strategies  
-1. **Load Dictionary**: Attach the account dictionary to unlock mapping capabilities.  
-2. **Index Accounts**: Build the batch index to link source accounts to supplier records.  
-3. **Map Lines**: Assign reporting lines to original postings using the dictionary and index.  
-4. **Publish**: Submit the worksheet once `mapped_rows` is achieved.  
+## Possible Strategies
+1. Load the account dictionary to enable mapping (`load_dictionary`)
+2. Expand store and period groups to unlock source data (`expand_store`, `expand_period`)
+3. Map original postings to reporting lines using the dictionary context (`map_lines`)
+4. Publish the completed worksheet when `mapped_rows` is confirmed
 
-## Retrieved Lessons  
-- **Load Dictionary First**: `load_dictionary` is a prerequisite for `map_lines` (dependency-r12-r17).  
-- **Skip Unnecessary Expansions**: Starting stock includes `account_expanded`, so `expand_account` is unnecessary (dependency-r12-r06).  
-- **Direct Mapping**: `map_lines` requires `account_index` and `dictionary_attached` (dependency-r12-r05).  
+## Retrieved Lessons
+- **dependency-r12-r10**: Prioritize dictionary attachment before group expansions and mapping
+- **dependency-r12-r17**: Explicitly exclude aggregation tools that produce unrelated outputs
+- **dependency-r12-r05**: Validate dictionary attachment via inspection before mapping
+- **dependency-r12-r01**: Confirm account expansion is available in starting stock
 
-## Execution Checklist  
-1. **Check Initial State**: Confirm `base_worksheet` and `account_expanded` are available (starting_stock).  
-2. **Load Dictionary**:  
-   - Use `load_dictionary` to attach the account dictionary.  
-   - Verify `dictionary_attached` appears in available_outputs.  
-3. **Index Accounts**:  
-   - Apply `index_accounts` to generate `account_index`.  
-   - Confirm `account_index` is in available_outputs.  
-4. **Map Lines**:  
-   - Execute `map_lines` to produce `mapped_rows`.  
-   - Ensure `mapped_rows` is present in available_outputs.  
-5. **Publish**:  
-   - Call `publish` to submit the worksheet.  
-   - Validate `mapped_rows` is the sole deliverable.  
+## Execution Checklist
+1. **Check dictionary status**:  
+   - If `dictionary_attached` not in `available_outputs`, call `load_dictionary`  
+   - Verify `dictionary_attached` appears in `available_outputs` via `inspect`
 
-## Cautions  
-- **Prerequisite Failures**: Missing `dictionary_attached` or `account_index` voids the order (dependency-r12-r17).  
-- **Work Unit Limits**: Use 3 work units (load_dictionary, index_accounts, map_lines) to leave 2 units for contingencies.  
-- **No Redundant Steps**: Avoid expanding groups (e.g., `expand_period`) unless required by missing prerequisites.  
+2. **Expand required groups**:  
+   - Call `expand_store` to open store group  
+   - Call `expand_period` to open period group  
+   - Confirm `store_expanded` and `period_expanded` appear in `available_outputs`
+
+3. **Map postings to lines**:  
+   - Call `map_lines` to assign reporting lines to source accounts  
+   - Validate `mapped_rows` appears in `available_outputs` via `inspect`
+
+4. **Final verification**:  
+   - Confirm `mapped_rows` meets deliverable requirements  
+   - Call `publish` to submit worksheet for delivery
+
+## Cautions
+- Do not proceed without successful dictionary attachment  
+- Ensure all group expansions are completed before mapping  
+- Monitor work unit consumption (5 units available)  
+- Avoid redundant operations - each tool is single-use  
+- Publication fails if `mapped_rows` is not fully validated  
 
 Current observations and environment feedback always override this skill.

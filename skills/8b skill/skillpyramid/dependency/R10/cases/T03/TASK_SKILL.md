@@ -1,42 +1,47 @@
-# Reporting-Line Assignment for Financial Deliverables
+# Map Reporting Lines from Base Worksheet
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce `mapped_rows` by expanding required groups, loading a dictionary, indexing accounts, and mapping original postings to reporting lines.
+Process base worksheet through dictionary loading, account expansion, indexing, and mapping to produce required mapped_rows output
 
 ## Possible Strategies
-1. Expand store, period, and account groups sequentially to unlock nested data
-2. Load account dictionary for mapping accuracy
-3. Build account index to link source accounts to supplier keys
-4. Map original postings to reporting lines using `map_lines`
-5. Publish final `mapped_rows` output
+1. Load account dictionary (dictionary_attached) 
+2. Expand account group (account_expanded) 
+3. Build account index (account_index) 
+4. Map original postings to reporting lines (mapped_rows) 
+5. Publish final worksheet
 
 ## Retrieved Lessons
-- **Group Expansion Sequence**: Expand store → period → account (dependency-r10-r08) to ensure outermost-first group unlocking
-- **Dictionary Requirement**: `load_dictionary` is mandatory for account expansion (dependency-r10-r03)
-- **Indexing Prerequisite**: `index_accounts` must precede `map_lines` (dependency-r10-r05)
-- **Irreversible Operations**: Once applied, group expansions cannot be reapplied (dependency-r10-r01)
+- Use `load_dictionary` first to attach account dictionary (required for mapping)
+- Reuse `expand-group-and-publish` for atomic account expansion
+- Ensure `account_index` is available before invoking `map_lines`
+- Verify all prerequisites exist via `inspect` before critical operations
 
 ## Execution Checklist
-1. **Check Initial State**: Confirm `base_worksheet` and `starting_stock` contents match initial observation
-2. **Expand Groups**:
-   - Execute `expand_store` to produce `store_expanded`
-   - Execute `expand_period` to produce `period_expanded`
-   - Execute `expand_account` to produce `account_expanded`
-3. **Load Dictionary**: Apply `load_dictionary` to attach account dictionary
-4. **Index Accounts**: Run `index_accounts` to create `account_index`
-5. **Map Lines**: Use `map_lines` to generate `mapped_rows` from source data
-6. **Verify Outputs**:
-   - Confirm `account_expanded`, `dictionary_attached`, and `account_index` are in `available_outputs`
-   - Ensure `mapped_rows` is produced before publication
-7. **Publish**: Submit worksheet with `mapped_rows` using `publish` tool
+1. **Load Dictionary**  
+   - Action: `load_dictionary`  
+   - Check: Confirm `dictionary_attached` appears in `available_outputs`  
+
+2. **Expand Account Group**  
+   - Action: `expand_account`  
+   - Check: Verify `account_expanded` is available via `inspect`  
+
+3. **Index Accounts**  
+   - Action: `index_accounts`  
+   - Check: Ensure `account_index` appears in `available_outputs`  
+
+4. **Map Lines**  
+   - Action: `map_lines`  
+   - Check: Confirm `mapped_rows` is generated before proceeding  
+
+5. **Publish**  
+   - Action: `publish`  
+   - Check: Validate `mapped_rows` exists in `available_outputs`  
 
 ## Cautions
-- **Group Order**: Expansions must follow outermost-first rule (store → period → account)
-- **Resource Limits**: 6 work units available - prioritize essential operations
-- **Irreversibility**: Reapplying any operation after completion voids the candidate
-- **Prerequisite Dependency**: `map_lines` requires both `account_index` and `dictionary_attached`
-- **Work Unit Management**: Reserve work units for critical operations - inspection costs 0 units
-
-Current observations and environment feedback always override this skill.
+- Missing prerequisites (dictionary, expansion, index) will void processing
+- `publish` ends the order immediately - no retries allowed
+- Work units and calls are limited - optimize step order to avoid waste
+- If any step fails, the entire workflow is invalidated
+- Always verify outputs via `inspect` before critical operations

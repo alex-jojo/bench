@@ -1,72 +1,83 @@
 
 
 ```markdown
-# Rearrangement Rules for Keys K1, K2, K3 in Instance Q09
+## Skill: Rearrangement Rules for Keys K1, K2, K3 in Instance Q09
 
-## Application Procedure
-1. **Identify Card Positions**: Before each press, determine the positions of the two cards of the assigned color (R, B, G). 
-2. **Classify Case**: Determine if the cards are in **BOTH_LEFT** (positions 1–3), **BOTH_RIGHT** (positions 4–6), or **SPLIT** (one in each half).
-3. **Apply Rule**: Use the specific rule for the key and case. If the case is unresolved, proceed with caution or test further.
-4. **Execute Action**: Rearrange the queue according to the rule. Even if the queue appears unchanged, the action still costs one budget.
-
----
-
-## Supported Rules
-
-### **K1 (Red)**
-- **BOTH_LEFT**: Swap the **right Red card** with the card in position 6.  
-  *Example*: Positions [2, 3] → [2, 6].  
-- **BOTH_RIGHT**: Swap the **left Red card** with the card in position 4.  
-  *Example*: Positions [4, 5] → [3, 5].  
-- **SPLIT**: Move the **left Red card** to the next position in the right half.  
-  *Example*: Positions [2, 6] → [3, 6].  
-
-### **K2 (Blue)**
-- **BOTH_LEFT**: Move the **right Blue card** to position 6.  
-  *Example*: Positions [1, 2] → [1, 6].  
-- **BOTH_RIGHT**: Leave the queue unchanged.  
-  *Example*: Positions [5, 6] → [5, 6].  
-- **SPLIT**: Move the **left Blue card** to position 5.  
-  *Example*: Positions [1, 6] → [5, 6].  
-
-### **K3 (Green)**
-- **BOTH_LEFT**: Move the **right Green card** to position 4.  
-  *Example*: Positions [1, 2] → [1, 4].  
-- **BOTH_RIGHT**: Move the **left Green card** to position 2.  
-  *Example*: Positions [5, 6] → [2, 6].  
-- **SPLIT**: Swap the **right Green card** with the card in position 3.  
-  *Example*: Positions [1, 5] → [1, 3].  
+### Application Procedure
+1. **Identify the color** of the key (K1=Red, K2=Blue, K3=Green).  
+2. **Determine the position case** of the two cards of that color:  
+   - **BOTH_LEFT**: Both cards in positions 1–3.  
+   - **BOTH_RIGHT**: Both cards in positions 4–6.  
+   - **SPLIT**: One card in 1–3, one in 4–6.  
+3. **Apply the rule** for the identified color and position case.  
+4. **Check for unresolved cases** (see below) and use default behavior if applicable.  
 
 ---
 
-## Unresolved Cases
+### Supported Rules
 
-### **K1 (Red)**
-- **BOTH_LEFT**: Conflicting rules exist (e.g., H01 vs. H02). Requires further testing.  
-- **BOTH_RIGHT**: No observed cases; rules are untested.  
+#### **K1 (Red)**
+- **BOTH_LEFT**:  
+  - Move the **right Red card** to position 6 (end of right half).  
+    *Example:* Positions [2, 3] → [2, 6].  
+- **BOTH_RIGHT**:  
+  - Move the **left Red card** to position 3 (left half).  
+    *Example:* Positions [4, 6] → [3, 6].  
+- **SPLIT**:  
+  - Move the **left Red card** to the next position in the right half.  
+    *Example:* Positions [2, 5] → [3, 5].  
 
-### **K2 (Blue)**
-- **BOTH_LEFT**: Conflicting examples (e.g., H01 vs. H06). Requires further testing.  
-- **SPLIT**: Conflicting rules (e.g., H04 vs. H05). Requires further testing.  
+#### **K2 (Blue)**
+- **BOTH_LEFT**:  
+  - Move the **right Blue card** to position 6 (end of right half).  
+    *Example:* Positions [1, 2] → [1, 6].  
+- **BOTH_RIGHT**:  
+  - Leave the queue **unchanged**.  
+    *Example:* Positions [5, 6] → [5, 6].  
+- **SPLIT**:  
+  - Move the **left Blue card** to position 5 (right half).  
+    *Example:* Positions [1, 6] → [5, 6].  
 
-### **K3 (Green)**
-- **BOTH_LEFT**: Conflicting examples (e.g., H03 vs. H05). Requires further testing.  
-- **SPLIT**: Conflicting rules (e.g., H04 vs. H07). Requires further testing.  
+#### **K3 (Green)**
+- **BOTH_LEFT**:  
+  - Move the **right Green card** to position 4 (left half).  
+    *Example:* Positions [1, 2] → [1, 4].  
+- **BOTH_RIGHT**:  
+  - Move the **left Green card** to position 2 (left half).  
+    *Example:* Positions [4, 6] → [2, 6].  
+- **SPLIT**:  
+  - Move the **right Green card** to position 3 (left half).  
+    *Example:* Positions [2, 5] → [2, 3].  
 
 ---
 
-## Observations
-- **Terminal Reward**: Confirmed in H02, H06, H12, and H18. Indicates the goal was achieved within the budget.  
-- **Inaction Cost**: Pressing a key with no effect (e.g., K2 in BOTH_RIGHT) still costs one action.  
-- **Rule Consistency**: The same key and case always use the same rearrangement rule, as per problem constraints.  
+### Unresolved Cases
+#### **K1 (Red)**
+- **BOTH_LEFT**: Conflicting rules exist (e.g., H01 vs. H13). No consensus on exact movement.  
+- **BOTH_RIGHT**: H02 and H13 suggest swapping, but H04 and H10 imply shifting.  
+
+#### **K2 (Blue)**
+- **BOTH_LEFT**: H06 and H13 suggest movement to position 6, but H04 and H14 show no effect.  
+- **SPLIT**: H05 and H15 report no effect, while H02, H04, and H07 describe movement to position 5.  
+
+#### **K3 (Green)**
+- **BOTH_LEFT**: H03 and H09 suggest movement to position 4, but H04 and H10 imply no change.  
+- **SPLIT**: H01 and H07 describe swaps, while H05 and H15 report no effect.  
 
 ---
 
-## Notes
-- **Rule Conflicts**: When multiple rules apply to the same case, prioritize the rule with the most supporting evidence (e.g., H02 for K1 split).  
-- **Unresolved Cases**: Do not assume default behavior; test further or document uncertainty.  
-- **Examples**: Use provided examples (e.g., H02, H04, H12) to validate rules during execution.  
+### Observations
+- **Terminal Reward**: Confirmed in H02, H06, H12, and H13 (reward=1) or H05, H10, H15 (reward=0).  
+- **Consistency**: Rules for **BOTH_LEFT** (K1), **BOTH_RIGHT** (K2), and **SPLIT** (K3) are most consistently supported.  
+- **Unchanging Queues**: Pressing a key with no effect still costs an action (e.g., K2 in BOTH_RIGHT).  
+
+---
+
+### Notes
+- **Rule Precedence**: Rules apply consistently for the same key and case.  
+- **Generalization**: Rules for **BOTH_LEFT** and **BOTH_RIGHT** are prioritized over **SPLIT** cases where evidence is conflicting.  
+- **Exceptions**: Unresolved cases may require further testing or context-specific adjustments.  
 
 ``` 
 
-This skill synthesizes all supported rules, highlights unresolved cases, and provides clear decision steps based on the observed trajectory data. It ensures consistency with the problem constraints while acknowledging gaps in knowledge for untested scenarios.
+This skill synthesizes the most consistent rules from the sources while clearly documenting unresolved cases and their evidence. It prioritizes rules with broad support and highlights exceptions where conflicting or incomplete information exists.

@@ -1,34 +1,37 @@
 ---
 name: multi-select-mr01-r12
 description: |
-  Configures devices for training and presentation attributes using shared attribute-driven rules
+  Device Requirements for Large Meetings with Breakout Groups (reusing foundational lighting)
 ---
 
-### Skill: Training & Presentation Device Configuration
-**Purpose**  
-Adjust device states for bookings with `training` or `presentation` attributes using shared attribute-driven rules.
+# Device Requirements for Large Meetings with Breakout Groups
 
-**When to Use**  
-- When booking attributes include `training` or `presentation`  
-- When conditional device states depend on these attributes  
+## Purpose
+Configures room devices for large meetings with breakout groups, reusing foundational lighting through a shared skill.
 
-**Inputs / Expected Context**  
-- Current device states (on-list)  
-- Booking attributes: `training`, `presentation`  
+## When to Use
+For large meetings (`large_meeting = true`) with breakout groups (`breakout_groups = true`) and no remote attendees (`remote_attendees = false`). Requires the mandatory `main-lighting` skill for visibility.
 
-**Workflow**  
-1. [reuse skill: attribute-driven-device-configuration | when: training or presentation attributes | provides: attribute-driven device configuration]  
-2. Explicitly ensure devices `a` and `c` are **on** (always-on devices).  
+## Inputs / Expected Context
+- `large_meeting = true`
+- `breakout_groups = true`
+- `remote_attendees = false`
+- Implicit dependency on `main-lighting` skill for foundational lighting.
 
-**Verification**  
-- Confirm `f` and `y` are off when `training` is true.  
-- Confirm `b` and `e` are on when `presentation` is true.  
-- Validate `a` and `c` remain on throughout the process.  
+## Workflow
+[reuse skill: main-lighting | when: lighting activation | provides: basic illumination]  
+1. Enable `b` (Door occupancy sign) for large group management.  
+2. Enable `y` (Decorative lights) to support breakout group ambiance.  
+3. Enable `e` (Lectern amplification) for in-person audio needs.  
+4. Evaluate conditional requirements like `f` (Shared whiteboard link) based on breakout group dynamics.  
 
-**Constraints / Guardrails**  
-- Relies on shared skill `attribute-driven-device-configuration` for core attribute-driven logic.  
-- Explicitly enforces always-on devices outside shared rules.  
-- Does not handle other attributes like `breakout_groups` or `remote_attendees`.  
+## Verification
+Confirm the on-list includes `b`, `y`, `e`, and the reused `main-lighting` skill. Validate task success through final device configuration.
 
-**Output**  
-- Updated device states compliant with `training` and `presentation` requirements.
+## Constraints / Guardrails
+- `main-lighting` is mandatory and cannot be omitted.  
+- `f` (Shared whiteboard link) remains untested for breakout groups.  
+- Decorative lights (`y`) may be context-dependent but are included for ambiance.  
+
+## Output
+Configured room setup with foundational lighting, door signage, ambient lighting, and audio support for large breakout meetings.

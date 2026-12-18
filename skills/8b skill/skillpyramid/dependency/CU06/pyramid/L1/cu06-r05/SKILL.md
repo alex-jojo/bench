@@ -1,34 +1,32 @@
 ---
 name: dependency-cu06-cu06-r05
 description: |
-  Installs Glyph component with prerequisite validation via shared process
+  Installs target components using sequential dependency chain for prerequisite fulfillment
 ---
 
-### Glyph Installation with Prerequisite Validation  
+### Provisional Skill: Independent Component Installation and Reordering  
+
 **Purpose**  
-Installs the Glyph component while leveraging shared prerequisite validation and sequential installation logic to ensure image integrity.
+Leverages sequential dependency chain to ensure prerequisite components are installed before target outputs, while maintaining flexibility in installation order.
 
 **When to Use**  
-When installing `glyph` requiring dependency checks (e.g., verifying `layout_ready` for `pdf_ready`-related workflows). Applies to all supplier-locked components with dependency chains.
+When installing a target component (e.g., glyph_ready) that requires foundational components to be installed in a specific sequence, but allows non-prerequisite components to be installed independently.
 
 **Inputs / Expected Context**  
-- `available_outputs` containing pre-installed components  
-- `starting_stock` with initial components  
-- `work_units` remaining for installation steps  
+- `starting_stock` contains `runtime_ready`  
+- `available_outputs` includes previously installed components  
 
 **Workflow**  
-1. [reuse skill: prerequisite-validation-installation | when: glyph installation | provides: prerequisite validation]  
-2. Install `glyph` using `install_glyph` tool, consuming 1 work unit.  
-3. Submit when `glyph_ready` is available in `available_outputs` and no prerequisites are missing.  
+1. [reuse skill: sequential-component-installation | when: runtime_required | provides: runtime_ready]  
+2. [reuse skill: install_glyph | when: glyph_required | provides: glyph_ready]  
 
 **Verification**  
-- Confirm `glyph_ready` appears in `available_outputs` post-installation.  
-- Validate no irreversible failures occurred during dependency checks.  
+Confirm `available_outputs` contains `runtime_ready` and `glyph_ready` in sequence before proceeding to the target component.
 
 **Constraints / Guardrails**  
-- Installing `glyph` with missing prerequisites voids the image.  
-- Work units are consumed per installation; insufficient units prevent further steps.  
+- Installing a component with missing prerequisites voids the image.  
+- The sequential chain must be completed before target-specific installations.  
+- Non-prerequisite components may be installed independently but must not disrupt dependency integrity.
 
 **Output**  
-- `glyph_ready` in `available_outputs`  
-- Validated dependency chain ensuring no irreversible failures
+A target component (e.g., glyph_ready) installed after its prerequisite chain (runtime → glyph) is fully established.

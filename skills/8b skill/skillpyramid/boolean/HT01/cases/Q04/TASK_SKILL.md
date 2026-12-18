@@ -1,32 +1,33 @@
-# Hotel Selection for Train Arrival and Meeting Time
+# Condition-Order Hotel Mapping with Priority Rules
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate hotel based on the lead guest's train arrival (condition `b = true`) and meeting schedule (condition `a = false`), following the priority order of conditions.
+Select a hotel based on policy conditions a (early meeting), b (train arrival), c (consecutive nights), and a default fallback. Conditions are evaluated in order: a → b → c → default.
 
 ## Possible Strategies
-1. Evaluate conditions in priority order: **a → b → c → d**.
-2. Check if the meeting starts before 09:00 (condition `a`). Since the meeting starts at 09:00, this condition is **false**.
-3. Verify the lead guest's train arrival (condition `b = true`). This triggers the Qinglan Hotel selection.
-4. Confirm the booking covers three consecutive nights (condition `c = true`) and arrival time (condition `d = true`), but these are lower priority than `b`.
-5. If all conditions are false, use the default hotel (Qinglan Hotel).
+1. Check if the first meeting starts strictly before 09:00 (condition a). If true, select Qinglan Hotel.
+2. If condition a is false, check if the lead guest arrived via train (condition b). If true, select Yunbo Hotel.
+3. If condition b is false, check if the booking covers three consecutive nights (condition c). If true, select Hechuan Hotel.
+4. If all conditions a, b, c are false, use the default option (Qinglan Hotel).
 
 ## Retrieved Lessons
-- **hotel-selection-train-arrival**: When `b = true`, Qinglan Hotel is selected regardless of other conditions (as long as higher-priority conditions like `a` are false).
-- **HT-ht01-h09**: Train arrival (`b = true`) overrides lower-priority conditions like `c` or `d`.
-- **HT-ht01-h04**: Condition `a` (meeting before 09:00) maps to Hechuan Hotel, but this is **not applicable** here since the meeting starts at 09:00.
+- **condition-order-hotel-mapping**: Maps conditions a/b/c to hotels in priority order with a default fallback. 
+  - Condition a → Qinglan Hotel (confirmed by H05, H10)
+  - Condition b → Yunbo Hotel (confirmed by H03, H16)
+  - Condition c → Hechuan Hotel (confirmed by H15, H20)
+  - Default → Qinglan Hotel (confirmed by H12, H14)
 
 ## Execution Checklist
-- **Check condition `a`**: Meeting starts at 09:00 → **false** (09:00 is not strictly before 09:00).
-- **Check condition `b`**: Lead guest arrives by train → **true** (conventional passenger train).
-- **Check condition `c`**: Booking covers 3 nights → **true**, but lower priority than `b`.
-- **Check condition `d`**: Arrival at 22:00 → **true**, but lower priority than `b`.
-- **Select hotel**: Since `b = true` and higher-priority conditions (`a`) are false, select **Qinglan Hotel**.
+- **Verify condition a**: Is the first meeting strictly before 09:00? (e.g., 08:59 is true, 09:00 is false)
+- **Verify condition b**: Did the lead guest arrive via train (conventional or high-speed)? Ignore local transfers.
+- **Verify condition c**: Is the booking for at least three consecutive nights?
+- **Evaluate in order**: a → b → c → default. Select the hotel mapped to the first true condition.
+- **Default selection**: If all conditions a, b, c are false, select Qinglan Hotel.
 
 ## Cautions
-- Ensure conditions are evaluated in strict priority order (`a > b > c > d`).
-- Train arrival (`b = true`) overrides meeting time logic (`a`) even if `c` or `d` are true.
-- Do not select Hechuan Hotel if `a` is false, as it is only valid when `a = true`.
+- Conditions must be evaluated in strict order: **a → b → c → default**.
+- Ensure accurate interpretation of arrival times (e.g., 22:00 is condition d true, 21:59 is d false).
+- The default selection is **Qinglan Hotel** unless overridden by a higher-priority condition.
 
 Current observations and environment feedback always override this skill.

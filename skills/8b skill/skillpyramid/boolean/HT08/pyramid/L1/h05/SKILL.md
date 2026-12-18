@@ -1,35 +1,47 @@
 ---
 name: HT-ht08-h05
 description: |
-  Hotel selector for instance H05 with condition-a reuse and first-true prioritization
+  Determines the correct hotel when condition a (early meeting) is true, excluding "Songting Hotel" based on feedback
 ---
 
-# Hotel Selector for Instance H05
+# Hotel Selection for Condition a
 
 ## Purpose
-Determines hotel selection for instance H05 by prioritizing condition `a` (meeting before 09:00) and delegating condition evaluation to a shared reusable skill.
+Selects the appropriate hotel when condition **a** (meeting before 09:00 next day) is true, while explicitly excluding "Songting Hotel" based on feedback.
 
 ## When to Use
-- For instance H05 with condition `a` evaluation
-- When condition `a` is the first true condition in the sequence `a → b → c`
+- When condition **a** is satisfied (meeting at 08:30)
+- When "Songting Hotel" must be ruled out for this scenario
+- When the default fallback is not applicable
 
 ## Inputs / Expected Context
-- Evaluation of conditions `a`, `b`, and `c` in sequence
-- Confirmation that `a` is the first true condition in the evaluation order
-- Exclusion of Songting Hotel for a-first-true scenarios (confirmed by feedback)
+- Trip itinerary with check-in date/time
+- Meeting schedule (condition a)
+- Intercity transportation type (condition b)
+- Booking duration (condition c)
+- Arrival time relative to check-in date (condition d)
+- Lead guest's visit history (condition e)
+- Group size (condition f)
 
 ## Workflow
-1. [reuse skill: condition-a-hotel-selector | when: condition a is true | provides: hotel selection for condition a]
-2. If condition `a` is overridden by a later condition (e.g., `b` or `c`), defer to those conditions
-3. If all conditions are false, use the default hotel (Hechuan)
+1. [reuse skill: condition-evaluation-workflow | when: conditions a→b→c evaluated | provides: first true condition]
+2. If condition **a** is true:
+   - Exclude "Songting Hotel" as per feedback
+   - Apply the hotel mapping for condition **a** (unresolved, requires further observations)
+3. If condition **a** is false:
+   - Follow the shared process to determine the correct hotel
 
 ## Verification
-- Confirm the submitted label matches the hotel selected based on the first true condition
-- Validate that `a` is evaluated before other conditions in the sequence
-- Ensure Songting Hotel is excluded for a-first-true scenarios
+- Confirm "Songting Hotel" is excluded when condition **a** is true
+- Validate the shared process correctly identifies the first true condition
+- Ensure the workflow delegates to the shared process for condition evaluation
 
 ## Constraints / Guardrails
-- Cannot override condition `a` if it is explicitly the first true condition
-- Must respect the evaluation order (`a → b → c`) when determining the correct hotel
-- Default hotel (Hechuan) is only used when all conditions are false
-- Explicitly excludes Songting Hotel for a-first-true scenarios
+- Explicitly excludes "Songting Hotel" for condition **a** based on feedback
+- Relies on the shared process for condition evaluation logic
+- Assumes condition **a** is the only applicable condition in this scenario
+- Does not handle hotel mappings for conditions other than **a**
+
+## Output
+- Hotel selection for condition **a** (excluding "Songting Hotel")
+- Delegates to shared process for other conditions

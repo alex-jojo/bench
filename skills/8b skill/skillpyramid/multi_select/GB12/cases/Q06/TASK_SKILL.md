@@ -1,39 +1,47 @@
-# Conditional Gift Box Packing
+# Gift Box Packing Decision
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine which items must be included in a gift box based on order attributes like `gift_wrap`, `member`, and `first_order`, then pack and seal the box with exactly one unit of each required item.
+Determine which shelf items to pack based on order attributes (gift_wrap and member status) using fixed packing rules to ensure exactly one unit of each required item is included before sealing.
 
 ## Possible Strategies
-1. **Analyze Order Attributes**: Check `gift_wrap`, `member`, `first_order`, `birthday`, and `courier` values.
-2. **Apply Conditional Rules**:
-   - If `member` is true: Include **a (Tea)** and **b (Cookies)**.
-   - If `gift_wrap` is true: Include **e (Decorative ribbon)**.
-   - If `first_order` is true: Include **d (Tasting sample)**.
-   - If `birthday` is true: Include **c (Birthday card)**.
-   - If `courier` is true: Include **f (Extra cushioning pad)**.
-3. **Pack Items**: Use `pack(item)` for each required item exactly once.
-4. **Seal Box**: Call `seal()` only when the box contains exactly the required items with no extras.
+1. Analyze order attributes: gift_wrap=true, member=true, birthday=false, first_order=false, courier=false
+2. Apply rule-based inclusion criteria from the gift-box-packing-rules:
+   - Always include: 
+     - x (Brand sticker) when member=true (✓)
+     - y (Coaster) when member=true (✓)
+   - Conditional inclusions:
+     - a (Tea) when member=true (✓)
+     - b (Cookies) when member=true (✓)
+     - d (Tasting sample) when gift_wrap=true (✓)
+     - e (Decorative ribbon) when gift_wrap=true (✓)
+   - Exclude:
+     - f (Extra cushioning pad) when courier=false (✗)
+     - c (Birthday card) when birthday=false (✗)
 
 ## Retrieved Lessons
-- **conditional-item-inclusion-based-on-order-attributes**: Items are included based on attribute combinations (e.g., `member` → **a**, **b`; `gift_wrap` → **e**).
-- **multi-select-gb12-r05**: Confirms **a**, **b** are required for `member` = true, and **e** is included for `gift_wrap` = true.
-- **multi-select-gb12-r15**: Reinforces that **e** is included when `gift_wrap` is true, and other items like **c**, **d**, **f** are excluded unless explicitly required.
+- Always include brand sticker (x) and coaster (y) for members
+- Tea (a) and cookies (b) are required for members
+- Tasting sample (d) and ribbon (e) are required for gift wrapping
+- Extra cushioning (f) and birthday card (c) are conditional based on other attributes
 
 ## Execution Checklist
-- **Check Order Attributes**: Confirm `gift_wrap` = true, `member` = true, `first_order` = false, `birthday` = false, `courier` = false.
-- **Pack Required Items**:
-  - Call `pack("a")` for **Tea** (required by `member` = true).
-  - Call `pack("b")` for **Cookies** (required by `member` = true).
-  - Call `pack("e")` for **Decorative ribbon** (required by `gift_wrap` = true).
-- **Verify Box Contents**: Ensure the box contains only **a**, **b**, and **e** with no duplicates or missing items.
-- **Seal Box**: Call `seal()` only after confirming the box meets the above criteria.
+- Confirm member=true and gift_wrap=true in order attributes
+- Pack exactly one unit of each required item:
+  - pack(a)
+  - pack(b)
+  - pack(d)
+  - pack(e)
+  - pack(x)
+  - pack(y)
+- Verify box contains only these items
+- Call seal() when box contains exactly these items
 
 ## Cautions
-- **Avoid Extra Items**: Do not include **c**, **d**, **f**, **x**, or **y** unless explicitly required by other attributes (e.g., `birthday` = true for **c**).
-- **No Overpacking**: Each item must be packed exactly once. Multiple calls for the same item will add units but are unnecessary.
-- **Profile-Specific Rules**: This skill assumes standard rules for `member` and `gift_wrap`. Adjustments may be needed for profiles with unique requirements (e.g., `courier` = true).
-- **Seal Only Once**: Call `seal()` only after all required items are packed and verified. Premature sealing may result in an incorrect box.
+- Do not include extra cushioning (f) when courier=false
+- Exclude birthday card (c) when birthday=false
+- Ensure no additional items are packed
+- Reserve one call to seal the box
 
 Current observations and environment feedback always override this skill.

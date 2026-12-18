@@ -1,31 +1,31 @@
-# Hotel Selection Based on Condition Evaluation
+# Hotel Selection by Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel by evaluating conditions a (meeting before 09:00), b (train arrival), and c (3-night stay) in order of priority. If none are met, use the default option.
+Select a hotel based on conditions a (early meeting), b (train arrival), c (consecutive nights), and a default. Conditions are evaluated in order: a → b → c → default.
 
 ## Possible Strategies
-1. **Check Condition a**: If the first meeting is before 09:00 (e.g., 08:30), select **Hechuan Hotel** (from HT-ht01-h04).
-2. **Check Condition b**: If the lead guest arrives via train (e.g., high-speed train), select **Qinglan Hotel** (from hotel-selection-train-arrival).
-3. **Check Condition c**: If the stay includes 3 consecutive nights, evaluate lower-priority conditions first.
-4. **Default**: If all conditions fail, use the default hotel (Qinglan Hotel).
+1. Check if condition a (meeting before 09:00) is true. If yes, select Qinglan Hotel.
+2. If a is false, check condition b (train arrival). If true, select Yunbo Hotel.
+3. If b is false, check condition c (three consecutive nights). If true, select Hechuan Hotel.
+4. If all conditions are false, use the default (Qinglan Hotel).
 
 ## Retrieved Lessons
-- **Condition a (meeting before 09:00)**: Selects **Hechuan Hotel** (HT-ht01-h04).
-- **Condition b (train arrival)**: Selects **Qinglan Hotel** (hotel-selection-train-arrival).
-- **Condition c (3-night stay)**: Evaluated only if a and b are false (HT-ht01-h11).
-- **Priority Order**: Conditions are evaluated as a → b → c (HT-ht01-h07).
+- Condition a (meeting before 09:00) maps to Qinglan Hotel.
+- Condition b (train arrival) maps to Yunbo Hotel.
+- Condition c (three consecutive nights) maps to Hechuan Hotel.
+- Default selection is Qinglan Hotel.
 
 ## Execution Checklist
-- **Check if meeting starts before 09:00**: The first meeting is at 08:30 → **Condition a is true**.
-- **Select Hechuan Hotel** for condition a (highest priority).
-- **Verify no higher-priority conditions apply**: Condition a is true, so no need to check b or c.
-- **Ensure group size and visit status are accounted for**: Two travelers (f = true), first visit (e = true) — these do not override condition a.
+- **Check condition a:** Meeting starts at 08:30 (before 09:00) → True. Select Qinglan Hotel.
+- **Verify condition b:** High-speed train arrival → True. (But a is true, so this is secondary.)
+- **Confirm condition c:** Three consecutive nights → True. (But a is true, so this is secondary.)
+- **Default:** Only used if all conditions a, b, c are false.
 
 ## Cautions
-- **Condition a overrides b**: Even if both a and b are true, a takes precedence.
-- **Default hotel is Qinglan Hotel** only if all conditions (a, b, c) are false.
-- **Train arrival (b)** is true but secondary to condition a in this case.
+- Conditions must be evaluated in strict order: a → b → c → default.
+- Ensure timing data for a and d is accurate. Arrival after 22:00 (d) affects default but not the three conditions.
+- The default selection is Qinglan Hotel unless overridden by a higher-priority condition.
 
 Current observations and environment feedback always override this skill.

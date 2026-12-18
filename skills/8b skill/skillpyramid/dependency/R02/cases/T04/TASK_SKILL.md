@@ -1,34 +1,35 @@
-# Generate Store Totals
+# Generate Store Totals from Base Worksheet
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce `store_totals` by expanding the store group and aggregating the expanded data to meet the deliverable requirements of totals per period, store, and reporting line.
+Generate `store_totals` by mapping source data to reporting lines and aggregating results, leveraging dictionary loading and account indexing to meet the deliverable requirements.
 
 ## Possible Strategies
-1. Expand the store group to unlock detailed data (`store_expanded`).  
-2. Use the `aggregate` tool to calculate totals for the requested grouping keys (period, store, reporting line).  
-3. Publish the finalized worksheet containing `store_totals` as the deliverable.
+1. Load the account dictionary to enable mapping operations
+2. Index accounts to link source data to supplier keys
+3. Map original postings to reporting lines using the account index
+4. Aggregate mapped data into store-level totals by period and reporting line
+5. Publish the final `store_totals` output
 
 ## Retrieved Lessons
-- **expand-group-to-expanded-output**: Directly expand the store group to generate `store_expanded` when no additional preprocessing is required.  
-- **dependency-r02-r07**: Sequentially expand the store group and apply `aggregate` to produce `store_totals` without unnecessary steps.  
-- **dependency-r02-r09**: Ensure the account dictionary is attached if mapping or aggregation depends on it, but this is not required for pure store totals.  
+- **dependency-r02-r07**: Indexed mapping workflow for totals generation
+- **sequential-account-expansion**: Group expansion sequence principles
+- **dependency-r02-r08**: Prerequisite loading for group expansions
 
 ## Execution Checklist
-- **Confirm Prerequisites**:  
-  - `store_expanded` is missing from the worksheet (initially_missing_outputs includes it).  
-  - Sufficient work units (7 available) to execute `expand_store` (1 unit), `aggregate` (1 unit), and `publish` (0 units).  
-- **Expand Store Group**:  
-  - Apply `expand_store` to generate `store_expanded`.  
-- **Aggregate Totals**:  
-  - Use `aggregate` to produce `store_totals` from `store_expanded`.  
-- **Publish Deliverable**:  
-  - Call `publish` to submit the worksheet with `store_totals` as the final output.  
+1. **Load Dictionary**: Use `load_dictionary` to attach the account dictionary (required for indexing)
+2. **Index Accounts**: Apply `index_accounts` to create the account index (prerequisite for mapping)
+3. **Map Lines**: Execute `map_lines` with the account index to assign reporting lines
+4. **Aggregate Totals**: Run `aggregate` to compute totals by period, store, and line
+5. **Publish**: Submit the worksheet for delivery once `store_totals` is confirmed in `available_outputs`
 
 ## Cautions
-- **Irreversible Failure**: If `store_expanded` is missing or the `expand_store` tool fails, the candidate is voided.  
-- **Work Unit Limits**: Ensure no more than 2 work units are used (1 for `expand_store`, 1 for `aggregate`).  
-- **No Extra Steps**: Avoid unnecessary expansions (e.g., `expand_period`, `expand_account`) or preprocessing (e.g., `load_dictionary`, `map_lines`) unless required by the deliverable.  
+- Ensure all prerequisites (dictionary, index) are completed before mapping
+- Verify `store_totals` appears in `available_outputs` before publishing
+- Work units are limited (7 available); optimize step order to avoid exceeding limits
+- Do not reuse operations already performed by the supplier or during this order
+- Confirm `mapped_rows` is available before aggregation
+- Check remaining calls (9 available) to avoid exceeding the limit
 
 Current observations and environment feedback always override this skill.

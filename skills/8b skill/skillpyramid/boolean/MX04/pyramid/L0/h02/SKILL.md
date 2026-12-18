@@ -1,11 +1,16 @@
 ---
 name: MX-mx04-h02
 description: |
-  The email reports a service failure (a), the customer's business is affected (b), and there is no workaround (c). These three facts satisfy **Condition 1 (a AND b AND c)**, which maps to **P0**. However, the submitted label **P2** was marked as incorrect, confirming the correct priority is **P0**. This establishes that **a, b, and c together trigger P0**.
+  **Skill:**
 ---
 
-The email reports a service failure (a), the customer's business is affected (b), and there is no workaround (c). These three facts satisfy **Condition 1 (a AND b AND c)**, which maps to **P0**. However, the submitted label **P2** was marked as incorrect, confirming the correct priority is **P0**. This establishes that **a, b, and c together trigger P0**. 
+**Skill:**  
+When an email reports a service failure (a), the priority is **P0**, as this condition takes precedence over others. If the service failure is not present, check if the customer's business is affected (b) and no workaround exists (c) for **P1**. If a deadline is stated (d), assign **P1**. If the sender is an executive (e) or urgent action is requested (f), assign **P2**. Otherwise, default to **P3**.  
 
-**Skill**: When an email satisfies **a (service failure)**, **b (customer's business affected)**, and **c (no workaround)**, prioritize **P0**. This is confirmed by the example where these conditions were met, yet the initial submission of P2 was incorrect. Other possibilities (e.g., deadlines or executive involvement) are not ruled out here, but the evidence definitively supports P0 for this case. 
+**Observations:**  
+- The email explicitly mentions a service failure (a), triggering **P0**.  
+- The submitted label **P2** was incorrect, as **P0** is the correct priority when a service failure is reported.  
+- The absence of a deadline (d), executive sender (e), or explicit urgency (f) further confirms **P0** as the correct priority.  
 
-**Instance-specific guidance**: In future cases, prioritize **P0** if all three conditions (a, b, c) are true. Unresolved alternatives include scenarios where only two of the three conditions are met, which would fall to lower priorities.
+**Unresolved Alternative:**  
+If the service failure (a) is resolved but the customer's work remains blocked (b) and no workaround exists (c), the priority could shift to **P1**. However, this case does not apply here.

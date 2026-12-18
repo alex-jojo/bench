@@ -1,40 +1,43 @@
 ---
 name: multi-select-pr08-r06
 description: |
-  Supplier Application Review Rules with Settlement Channel Reuse
+  Supplier Application Review Rules with Reused Mandatory Checks
 ---
 
 # Supplier Application Review Rules
 
 ## Purpose
-Applies review checks to supplier applications based on attribute combinations, delegating settlement channel-specific checks to a reusable skill.
+Provides a structured approach to reviewing supplier applications by reusing mandatory checks for entity identity and account ownership, while handling conditional checks for data processing terms and platform authorization.
 
 ## When to Use
-Use this skill when evaluating applications with defined attributes (data_access, supplier_tier, onsite_service, settlement_channel) and needing to apply checks A, B, E, and channel-specific checks C/D.
+- When reviewing supplier applications with mandatory checks for entity identity (A) and account ownership (B)
+- When evaluating conditional checks for data processing terms (E) and platform payment authorization (D)
+- Always required for all applications, with conditional checks based on attributes
 
 ## Inputs / Expected Context
-- data_access: "none", "anonymous", or "personal"
-- supplier_tier: "standard" or "premium"
-- onsite_service: true or false
-- settlement_channel: "direct" or "platform"
+- Application ID
+- Applicant's name, credential, entity ID, and account owner's entity ID
+- Settlement region, settlement channel, data access, and supplier tier attributes
 
 ## Workflow
-1. [reuse skill: settlement-channel-check-applicability | when: settlement_channel is defined | provides: check C or D applicability]
-2. Apply Check E if `data_access = "anonymous"` and `supplier_tier = "premium"`.
-3. Apply Check A if `supplier_tier = "premium"`.
-4. Apply Check B if `onsite_service = false`.
-5. Complete all applicable checks regardless of findings.
-6. Submit report with findings and evidence IDs.
+1. [reuse skill: always-required-checks-a-b | when: mandatory identity and ownership verification | provides: entity identity (A) and account ownership (B) checks]
+2. Inspect **Check E (Data processing terms)** if `data_access == "anonymous"` or `supplier_tier == "premium"`.
+3. Inspect **Check D (Platform payment authorization)** if `settlement_channel == "platform"`.
+4. Submit a report with findings from all applicable checks:
+   - Use `request_changes` if any defective findings (e.g., mismatched entity IDs or incomplete terms)
+   - Use `approve` if all findings are consistent
 
 ## Verification
-Confirm attribute values and ensure correct checks are applied based on the inferred rules. Validate that channel-specific checks are delegated properly through the shared skill.
+- Confirm mandatory checks (A and B) are inspected and have valid findings
+- Ensure conditional checks (E and D) are applied based on attribute values
+- Validate decision logic aligns with findings from all checks
 
 ## Constraints / Guardrails
-- Requires valid attribute values for applicability decisions
-- Delegates C/D checks to specialized skill; does not handle them directly
-- Maintains policy constraints of at most two attribute dependencies per check
+- **Always Required**: Checks A and B are mandatory for all applications
+- **Conditional Checks**: E and D depend on specific attribute values
+- **Material Quality**: Defective findings in mandatory checks require `request_changes` but do not invalidate their requirement
 
 ## Output
-- check_id: Applicable checks (E, A, B, and delegated C/D)
-- evidence_id: From successful inspections of applicable checks
-- decision: approve or request_changes based on findings
+- Findings from mandatory checks (A and B) with evidence IDs from the reused skill
+- Findings from conditional checks (E and D) with evidence IDs from inspections
+- Decision: `approve` or `request_changes` based on all findings

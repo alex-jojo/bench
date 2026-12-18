@@ -1,34 +1,30 @@
-# Predict Track Connection After Button Press
+# Track Relationship Prediction Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the connectivity classification (direct/indirect/disconnected) for station pair BE after pressing button K3, considering the current track state and track toggle rules.
+Predict the track map after pressing K3 by analyzing the pre-press relationship of the inspection pair BE and applying the button's toggle rule.
 
 ## Possible Strategies
-1. Confirm K3 is assigned to track BE via inspection_pairs
-2. Analyze current track state to determine BE's presence/absence
-3. Apply track toggle operation for K3 button press
-4. Evaluate connectivity classification based on updated track state
+1. **Classify Pre-Press Relationship**: Use track presence checks to determine if BE is directly connected, indirectly connected, or disconnected.
+2. **Apply Button Rule**: Based on the inspection pair (BE) and button (K3), toggle the presence of the track between B and E.
+3. **Predict Post-Press State**: Update the track map by adding/removing the track and reclassify connectivity.
 
 ## Retrieved Lessons
-- **state-prediction-r03-h02**: K3 toggles BE track. If BE is absent before press, adding it creates a direct connection.
-- **state-prediction-r03-h17**: Direct classification applies when BE track is present. Disconnected only if no indirect paths exist.
-- **state-prediction-r03-h18**: Connectivity depends on direct track presence or alternative paths (e.g., B→C→E via BC and CE).
+- **state-prediction-r03-h06**: K3 toggles the BE track. If absent, it is added.
+- **state-prediction-r03-h09**: Pre-press relationship classification is critical for determining toggle logic.
+- **state-prediction-r03-h03**: K3 adds DE when pressed, but this may depend on state-specific rules.
 
 ## Execution Checklist
-- **Current Tracks**: AB, AD, BC, BD, CE, DE (BE is absent)
-- **Button Press**: K3 toggles BE track (adds BE since it's absent)
-- **Post-Toggle Tracks**: AB, AD, BC, BD, CE, DE, BE
-- **Connectivity Check**:
-  - Direct: BE track exists (confirmed)
-  - Indirect: B→C→E (BC and CE present) would create alternative path, but direct track takes precedence
-  - Disconnected: Only if no tracks exist, which is not the case
+1. **Check Current Tracks**: Confirm BE is not present in `before` ([AB, AD, BC, BD, CE, DE]).
+2. **Classify Relationship**: 
+   - BE is **indirect** (B-D-E path via BD and DE).
+3. **Apply Button Effect**: 
+   - Pressing K3 adds BE (since it is absent).
+4. **Update Track Map**: 
+   - New tracks: [AB, AD, BC, BD, CE, DE, BE].
 
 ## Cautions
-- Track toggle is deterministic: absence → presence for BE
-- Direct connection overrides indirect paths in classification
-- Ensure no unintended track modifications outside inspection_pairs (BE only)
-- Verify classification aligns with updated track state showing BE presence
-
-Current observations and environment feedback always override this skill.
+- Assumes K3 toggles BE directly. Conflicting rules (e.g., adding DE) may exist in other contexts but are not applicable here.
+- Verify the inspection pair's relationship classification matches the current track state.
+- No other tracks are modified beyond the inspection pair's rule.

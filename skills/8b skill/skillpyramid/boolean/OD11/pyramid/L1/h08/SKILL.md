@@ -1,41 +1,34 @@
 ---
 name: od-od11-h08
 description: |
-  Evaluates promotion for a first-time app user with subtotal ≥200, using condition prioritization and feedback validation.
+  Applies "CNY 20 off" promotion when the first true condition among a-f is app (c) or subtotal ≥200 (d), using the shared condition evaluation framework
 ---
 
-# Promotion Evaluation for First-Order App Users
+# CNY 20 off Promotion Logic
 
 ## Purpose
-Determines the correct promotion for a first-time app user meeting subtotal thresholds, using condition prioritization and feedback validation.
+Applies the "CNY 20 off" promotion when the first true condition in the sequential evaluation (a-f) is app usage (c) or subtotal threshold (d), using the shared condition evaluation framework.
 
 ## When to Use
-- Customer placed first order (a is true)
-- Order placed via app (c is true)
-- Subtotal ≥ CNY 200 (d is true)
-- Feedback confirms "Double points" is incorrect
+When selecting promotions based on app usage (c) or subtotal threshold (d) as the first qualifying condition, prioritizing these over other conditions.
 
 ## Inputs / Expected Context
-- Observations: a (first order), c (app), d (subtotal ≥200)
-- Condition order: a > c > d
-- Promotion mapping: a → "Double points", c → "Free shipping", d → "CNY 20 off"
-- Default promotion: "No promotion"
+- Conditions a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (Saturday)
+- Promotion options: "Double points", "CNY 20 off", "Free shipping", "No promotion"
 
 ## Workflow
-1. [reuse skill: condition-order-prioritization-schema | when: a, c, d | provides: promotion selection]
-2. Validate against feedback to confirm correctness
-3. If "Double points" is ruled out, resolve between "CNY 20 off" and "Free shipping" based on condition order
+1. [reuse skill: condition-evaluation-logic | when: conditions a-f are evaluated | provides: promotion label]
+2. If the first true condition is c (app) or d (subtotal ≥200), apply "CNY 20 off"
+3. If no conditions are met, default to "No promotion"
 
 ## Verification
-- Confirm promotion is not "Double points" as per feedback
-- Ensure "CNY 20 off" or "Free shipping" is selected based on condition priority
-- Check that all six facts (a, b, c, d, e, f) are used exactly once across conditions
+Confirm "CNY 20 off" is applied when app (c) or subtotal ≥200 (d) is the first true condition, overriding other conditions like first-order (a) or membership (b).
 
 ## Constraints / Guardrails
-- Conditions must include all six facts exactly once
-- Promotion mappings must align with condition priorities
-- Default must be distinct from all condition mappings
-- Feedback validation is required for correctness confirmation
+- Conditions must use all six facts (a-f) exactly once
+- Evaluation order is strictly sequential
+- Promotion-specific logic must be handled separately
+- Default "No promotion" only applies when all conditions are false
 
 ## Output
-Selected promotion label from: ["CNY 20 off", "Free shipping", "No promotion"]
+The promotion label "CNY 20 off" when app (c) or subtotal ≥200 (d) is the first true condition, or "No promotion" as default

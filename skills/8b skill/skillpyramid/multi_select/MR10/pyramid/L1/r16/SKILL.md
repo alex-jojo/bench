@@ -1,40 +1,39 @@
 ---
 name: multi-select-mr10-r16
 description: |
-  Configure devices for presentation and remote attendees, with optional training breakout group settings
+  Provisional Skill: Device Requirements for Training Sessions with Remote Attendees and Presentations
 ---
 
+# Provisional Skill: Device Requirements for Training Sessions with Remote Attendees and Presentations
+
 ## Purpose
-Configure devices for presentation and remote attendees, with optional training breakout group settings.
+Determines device requirements for training sessions involving remote attendees and presentations, relying on foundational room setup.
 
 ## When to Use
-- `presentation` is true  
-- `remote_attendees` is true  
+- When organizing training sessions with remote participants and presentations
+- After confirming foundational room setup with main-lighting-and-door-sign
 
 ## Inputs / Expected Context
-- Booking attributes: `presentation: true`, `remote_attendees: true`  
-- Initial device states may vary  
+- Room booking attributes: training=true, remote_attendees=true, presentation=true
+- Precondition: main-lighting-and-door-sign is already enabled
 
 ## Workflow
-1. Turn on device **a** if it is off  
-2. Turn on device **b** if it is off  
-3. Turn on device **c** if it is off  
-4. Turn on device **d** if it is off  
-5. Turn off device **f** if it is on  
-6. Turn off device **x** if it is on  
-7. [reuse skill: activate-a-b-deactivate-y | when: training is true and breakout_groups is true | provides: a and b on, y off]
+1. [reuse skill: main-lighting-and-door-sign | when: preparing room | provides: basic setup]
+2. Enable Video conferencing terminal (d) for remote participants
+3. Enable Lectern amplification (e) for presentations
+4. Enable Projector (c) for visual content delivery
+5. Confirm readiness with final check
 
 ## Verification
-- Confirm `a`, `b`, `c`, and `d` are on  
-- Confirm `f` and `x` are off  
-- If `training` and `breakout_groups` are true, confirm `y` is off  
+- Video conferencing terminal (d), Lectern amplification (e), and Projector (c) are enabled
+- No extraneous devices (y, f) are included
+- Foundation devices (a, b) are confirmed via reuse
 
 ## Constraints / Guardrails
-- Only applies when both `presentation` and `remote_attendees` are true  
-- Preserves existing rules for other attribute combinations  
-- Does not modify devices outside of `a`, `b`, `c`, `d`, `f`, `x`, and `y` unless explicitly required  
+- Requires main-lighting-and-door-sign to be active
+- Cannot override foundational setup devices
+- Only applies to training sessions with remote attendees and presentations
+- Excludes decorative lights (y) and shared whiteboard (f) unless explicitly requested
 
 ## Output
-- Devices `a`, `b`, `c`, and `d` are on  
-- Devices `f` and `x` are off  
-- If `training` and `breakout_groups` are true, device `y` is off
+Confirmed device configuration for training sessions with remote participation and presentations

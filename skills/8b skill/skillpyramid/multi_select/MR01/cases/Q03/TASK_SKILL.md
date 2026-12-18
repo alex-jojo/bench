@@ -1,32 +1,28 @@
-# Attribute-Driven Room Configuration for Meeting Setup
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices based on booking attributes (presentation, breakout_groups) using venue policy rules, ensuring required devices are on and others are off.
+Device Configuration for meetings with breakout groups and presentations
 
 ## Possible Strategies
-1. Evaluate booking attributes: `presentation: true`, `breakout_groups: true`
-2. Apply policy rules from `attribute-driven-device-configuration` for breakout groups and presentations
-3. Adjust devices `c` and `e` based on observed failure patterns from similar scenarios
-4. Verify final state matches required configuration
+1. Enable projector (c) for presentation needs
+2. Enable shared whiteboard link (f) for breakout group collaboration
+3. Verify against historical patterns where breakout groups required f and presentations required c
 
 ## Retrieved Lessons
-- **attribute-driven-device-configuration**: Use attribute-based rules for device states
-- **multi-select-mr01-r18**: When `breakout_groups` is true, devices `c` and `e` should be off
-- **multi-select-mr01-r07**: For large meetings with breakout groups, devices `a`, `b`, and `e` should be on
+- From device-requirements-training-presentations-breakout-groups: Breakout groups don't require shared whiteboard link (f) in training contexts, but presentation requires projector (c)
+- From multi-select-mr01-r06: Breakout groups require shared whiteboard link (f) when planning breakout groups
+- From multi-select-mr01-r18: Foundational lighting (a) and door occupancy sign (b) are required for training with breakout groups, but training is false here
 
 ## Execution Checklist
-1. **Check device `e`**: It is currently on but should be off for breakout groups
-   - Command: `set_device("e", false)`
-2. **Check device `c`**: It is currently off but should be on for presentations
-   - Command: `set_device("c", true)`
-3. **Verify device `d`**: No explicit rule requires it to be off, so leave as is
-4. **Confirm readiness**: Call `ready()` after adjustments
+1. Enable device 'c' (Projector) for presentation
+2. Enable device 'f' (Shared whiteboard link) for breakout groups
+3. Call ready() to confirm configuration
 
 ## Cautions
-- The policy may require additional adjustments not covered by observed patterns
-- Avoid turning off devices not explicitly mentioned in policy rules
-- Reserve one call to finalize with `ready()`
+- Avoid assuming device necessity from attribute names; verify against policy and historical data
+- The absence of training means skills related to training sessions may not apply
+- Ensure no extra devices are enabled beyond those required by the attributes
 
 Current observations and environment feedback always override this skill.

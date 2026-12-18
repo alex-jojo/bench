@@ -1,26 +1,37 @@
 ---
-name: mx-mx09-h15
+name: mx09-h15
 description: |
-  Skill that delegates priority assignment to the standardized priority-assignment-conditions skill
+  Assign P1 priority based on deadline or executive sender, with priority overrides from shared rules.
 ---
 
-### Skill:  
-**Delegates priority assignment to the standardized priority-assignment-conditions skill.**
+# MX09-H15: Deadline or Executive Sender to P1
 
-**Observations:**  
-- This skill now uses the shared priority-assignment-conditions skill to evaluate email priority, ensuring consistency with organizational policy.  
-- The original logic (prioritizing deadlines over executives) has been replaced with the standardized condition evaluation order:  
-  1. **a/b/c** (service failure, customer impact, no workaround) → **P0**  
-  2. **d/e** (deadline, executive) → **P1**  
-  3. **f** (urgent request) → **P2**  
-  4. Default → **P3**  
+## Purpose
+Assign **P1** priority when an email contains a stated deadline (d) or is sent by an executive (e), after checking for higher-priority conditions.
 
-**Unresolved Alternative:**  
-The original logic (prioritizing deadlines over executives) may conflict with the standardized policy. This requires validation with historical feedback records to ensure alignment with organizational priorities.
+## When to Use
+- The email includes a deadline (d)
+- The sender is an executive (e)
+- Higher-priority conditions (like service failure or executive sender) have not already triggered P0
 
-**Guidance:**  
-- Always delegate to the priority-assignment-conditions skill for consistent priority evaluation.  
-- Ensure email content includes facts **a** (service failure), **b** (customer impact), **c** (no workaround), **d** (deadline), **e** (executive), or **f** (urgent request) for accurate assignment.  
-- Verify that the skill's output aligns with historical feedback and organizational policy.
+## Inputs / Expected Context
+- Email content with a deadline (d)
+- Sender role (e)
+- Prior validation that check-executive-or-service-failure conditions are not met
 
-[reuse skill: priority-assignment-conditions | when: email priority evaluation | provides: structured condition-based priority assignment]
+## Workflow
+1. [reuse skill: check-executive-or-service-failure | when: e or a | provides: P0]  
+   - If this skill returns true (executive or service failure), assign **P0** and stop evaluation.
+2. If no higher-priority conditions are met, check for a stated deadline (d). If true, assign **P1**.
+3. If neither condition is met, proceed to evaluate other factors or use the default priority.
+
+## Verification
+- Confirm that **P0** is assigned when check-executive-or-service-failure conditions are met.
+- Ensure **P1** is assigned when a deadline (d) exists and no higher-priority rules apply.
+
+## Constraints / Guardrails
+- This skill only applies when higher-priority conditions (like executive sender) have not already triggered P0.
+- Does not override explicit deadlines (d) or urgent requests (f) when both conditions are true.
+
+## Output
+- **P1** priority when deadline (d) is present and no higher-priority rules apply.

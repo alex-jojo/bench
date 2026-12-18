@@ -1,69 +1,49 @@
 
 
-# Markdown Skill: Track Toggle and Connectivity Classification
+# Button Press Effect and Track Map Prediction Skill
 
 ## Application Procedure
-1. **Determine the current track map state** (available to the agent).  
-2. **Identify the inspection pair** for the pressed button (e.g., K1: AB, K2: CD, K3: BE).  
-3. **Classify the pair's relationship before the press**:  
-   - **Direct**: Track exists between the pair.  
-   - **Indirect**: Track is absent but stations are connected via other tracks.  
-   - **Disconnected**: Track is absent and no indirect path exists.  
-4. **Toggle the track**:  
-   - If the track exists, remove it.  
-   - If the track is absent, add it.  
-5. **Update the track map** by applying the toggle.  
-
----
+1. **Identify the inspection pair** for the pressed button (K1: AB, K2: CD, K3: BE).
+2. **Determine the pre-press relationship** between the inspection pair stations based on the initial map state (AE, BC, BD, BE):
+   - **Direct**: Track exists between stations.
+   - **Disconnected**: Track does not exist and no indirect path exists.
+   - **Indirect**: Track does not exist but stations are connected via other tracks.
+3. **Apply the toggle rule** for the inspection pair:
+   - If **direct**, remove the track.
+   - If **disconnected**, add the track.
+   - **Indirect relationships** are not directly modified by the button press.
+4. **Update the track map** accordingly, ensuring all other tracks remain unchanged.
 
 ## Conditional Rules
-### **Direct Connection**  
-- **If the track exists**:  
-  - Classification: **Direct**.  
-  - Pressing the button **removes** the track.  
-  - Example: Pressing K3 (BE) when BE is present → BE is removed (disconnected).  
+- **K1 (AB):**
+  - **Pre-press relationship**: Disconnected (AB not in initial map).
+  - **Action**: Add AB.
+- **K2 (CD):**
+  - **Pre-press relationship**: Disconnected (CD not in initial map).
+  - **Action**: Add CD.
+- **K3 (BE):**
+  - **Pre-press relationship**: Direct (BE is in initial map).
+  - **Action**: Remove BE.
 
-### **Indirect Connection**  
-- **If the track is absent but stations are connected via other tracks**:  
-  - Classification: **Indirect**.  
-  - Pressing the button **adds** the track, making it direct.  
-  - Example: Pressing K1 (AB) when AB is absent but A–E–B exists → AB is added (direct).  
-
-### **Disconnected**  
-- **If the track is absent and no indirect path exists**:  
-  - Classification: **Disconnected**.  
-  - Pressing the button **adds** the track, making it direct.  
-  - Example: Pressing K2 (CD) when CD is absent and no path exists → CD is added (direct).  
-
----
+## Track Map Updates
+- **After pressing K1 (AB)**: Add AB → Track map becomes AE, BC, BD, BE, AB.
+- **After pressing K2 (CD)**: Add CD → Track map becomes AE, BC, BD, BE, CD.
+- **After pressing K3 (BE)**: Remove BE → Track map becomes AE, BC, BD.
 
 ## Unresolved Cases
-1. **Indirect Path Ambiguity**:  
-   - The classification of "indirect" depends on the presence of other tracks (e.g., A–D–B for AB). If the map contains multiple indirect routes, the classification remains **indirect**.  
-   - Example: If AB is absent but AC and CB exist, AB is indirectly connected.  
+1. **Indirect Path Effects**: 
+   - Some sources suggest buttons may affect non-inspection tracks (e.g., K3 removing AD). These anomalies are not explicitly tied to the inspection pair and may indicate data inconsistencies or untested edge cases. The skill assumes the button toggles only the inspection pair's track.
+2. **Indirect Relationships**:
+   - If stations are connected via other tracks (e.g., A–E via AE and CE), the pre-press relationship is **indirect**. However, the initial map does not include such indirect paths for the inspection pairs, so this case is not observed in the given instance.
+3. **Contradictory Trajectory Data**:
+   - Some steps in the trajectory (e.g., K2 removing BC instead of CD) suggest inconsistencies. The skill assumes the button toggles the inspection pair's track, and such anomalies are treated as data errors or untested scenarios.
 
-2. **Data Inconsistencies**:  
-   - Some trajectories (e.g., H02) show contradictions (e.g., K2 toggling CD when CD is absent). These are treated as isolated anomalies and do not invalidate the toggle rule.  
+## Example
+- **Initial Track Map**: AE, BC, BD, BE.
+- **Press K3 (BE)**:
+  - Pre-press relationship: Direct (BE exists).
+  - Action: Remove BE.
+  - **Resulting Track Map**: AE, BC, BD.
 
-3. **Unobserved Interactions**:  
-   - The skill assumes the button affects **only** its inspection pair. Unintended effects (e.g., K1 toggling AC) are not part of the rule and are considered untested.  
-
----
-
-## Example Workflow
-**Initial Track Map**: `["AE", "BC"]`  
-**Button Pressed**: K1 (AB)  
-- **Step 1**: Check AB. Track is absent.  
-- **Step 2**: Check for indirect paths. A–E–B exists (AE and BE).  
-- **Step 3**: Classify as **indirect**.  
-- **Step 4**: Press K1 → Add AB.  
-- **Final Track Map**: `["AE", "BC", "AB"]`  
-
----
-
-## Notes
-- The same button and relationship always select the same edit (toggle).  
-- The classification before the press is critical for determining the toggle effect.  
-- The skill applies to any state, provided the initial track map is known.  
-
-This skill is validated by the toggle behavior in all sources and accounts for edge cases while preserving the problem's constraints.
+## Conclusion
+This skill provides a consistent method to predict the track map after a button press based on the inspection pair's pre-press relationship. While some edge cases remain unresolved, the core rule of toggling the inspection pair's track holds for the given instance.

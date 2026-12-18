@@ -1,37 +1,34 @@
 ---
 name: od-od10-h07
 description: |
-  Skill Induction for Instance H07 with condition evaluation reuse
+  Determines promotion by delegating condition evaluation to sequential-condition-evaluator
 ---
 
-# Skill Induction for Instance H07
+# Promotion Decision for H07
 
 ## Purpose
-Determine the promotion label based on ordered conditions and facts, using a reusable condition evaluation process.
+Identify the applicable promotion by leveraging the sequential-condition-evaluator for ordered condition checks.
 
 ## When to Use
-When assessing promotions for orders with specific customer and order characteristics, including multiple facts and a default fallback.
+- When promotions depend on ordered condition checks with a default fallback
+- When condition combinations require sequential evaluation
 
 ## Inputs / Expected Context
-- Three ordered conditions (each with one or more facts)
-- A default promotion label
-- A set of facts (a-f) relevant to the conditions
+- Three ordered conditions using distinct facts a-f
+- A default promotion value ("No promotion")
+- Current order facts (a-f) for condition evaluation
 
 ## Workflow
-1. [reuse skill: evaluate-conditions-sequentially | when: evaluating promotion conditions | provides: sequential condition checking]
-2. Use the first true condition's promotion or default to "No promotion" if all conditions fail
-3. Apply promotion rules specific to this instance (e.g., "Double points" for b AND c, "CNY 20 off" for d, "Free shipping" for e OR f)
+[reuse skill: sequential-condition-evaluator | when: "Evaluate conditions in order" | provides: "First true condition promotion"]
 
 ## Verification
-- Confirm the first true condition's promotion is applied
-- Validate the default is used when all conditions are false
-- Ensure promotion rules align with instance-specific mappings
+- Confirm the sequential-condition-evaluator returns "No promotion" when all conditions fail
+- Validate the evaluator's output matches the expected promotion logic
 
 ## Constraints / Guardrails
-- Conditions must be explicitly ordered
-- Each condition must map to a unique promotion
-- Default must be specified for all condition combinations
-- Promotion rules are instance-specific and not reusable
+- Conditions must be explicitly ordered and use distinct facts
+- Default promotion must be specified for all condition combinations
+- Cannot handle conditions with overlapping fact usage
 
 ## Output
-The promotion label determined by the first true condition or the default
+The promotion label determined by sequential-condition-evaluator

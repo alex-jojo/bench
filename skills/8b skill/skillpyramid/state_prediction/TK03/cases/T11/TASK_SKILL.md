@@ -1,36 +1,37 @@
-# Valve Effect Prediction (TK03)
+# Valve Level Prediction (TK03)
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the resulting levels of all four tanks after opening a specified valve (V1/V2/V3) based on pre-action comparison states (HIGH/EQUAL/LOW) and deterministic adjustment rules.
+Predict tank levels [A, B, C, D] after opening a specified valve (V1/V2/V3) based on comparison cases between connected tanks.
 
 ## Possible Strategies
-1. Verify valve assignment (V3 connects C-D)
-2. Confirm comparison state (EQUAL between C and D)
-3. Apply deterministic level adjustments for V3's EQUAL case
-4. Clamp values to non-negative range
+1. Identify the valve (V3 in this case)
+2. Compare connected tanks (C and D for V3)
+3. Apply delta vector from rule table for EQUAL comparison case
+4. Update all tanks simultaneously with zero-flooring
 
 ## Retrieved Lessons
-- **Valve V3 (C-D) EQUAL case**: 
-  - C decreases by 1, D increases by 1 (from valve-comparison-adjustment and state-prediction-tk03-h05)
-  - Confirmed in state-prediction-tk03-h16 as "EQUAL (C == D): C↓/D↑"
-- **Clamping rule**: Negative levels are set to zero (explicitly mentioned in multiple skills)
-- **Simultaneous adjustments**: All tank changes occur together (valve-comparison-adjustment)
+- **Valve V3 EQUAL Case**: Delta vector [-1, 0, -1, 0] (from state-prediction-tk03-h19 example)
+- **Comparison Logic**: For V3, compare C and D levels
+- **Delta Application**: All tanks updated simultaneously with max(0, before + delta)
 
 ## Execution Checklist
-- **Input Validation**: 
-  - Confirm valve is V3
-  - Verify comparison is EQUAL (C=7, D=7)
-- **Adjustment Application**:
-  - C = max(7-1, 0) = 6
-  - D = 7+1 = 8
-  - A and B remain unchanged (1, 9)
-- **Output**: [A, B, C, D] = [1, 9, 6, 8]
+1. **Valve Identification**: Confirm action is V3 (C-D connection)
+2. **Comparison Case**: 
+   - C = 7, D = 7 → EQUAL
+3. **Delta Vector**: 
+   - V3 EQUAL → [-1, 0, -1, 0]
+4. **Apply Changes**:
+   - A: max(0, 1 + (-1)) = 0
+   - B: max(0, 9 + 0) = 9
+   - C: max(0, 7 + (-1)) = 6
+   - D: max(0, 7 + 0) = 7
 
 ## Cautions
-- Assumes EQUAL comparison follows C↓/D↑ pattern
-- No impact on tanks A and B (only C/D affected)
-- No overflow/clamping needed for this case
+- Ensure correct valve assignment (V3 affects C/D)
+- Verify comparison_case calculation (EQUAL when C=D)
+- Apply all deltas simultaneously
+- Enforce zero-flooring for negative values
 
 Current observations and environment feedback always override this skill.

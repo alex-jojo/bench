@@ -1,34 +1,30 @@
 ---
 name: mx-mx06-h05
 description: |
-  Assigns P0 priority when no workaround is explicitly stated (fact `c`)
+  Assign P0 priority when no workaround (c) is explicitly stated, using shared priority logic.
 ---
 
-# No Workaround Priority Handler
+# mx-mx06-h05: No Workaround Priority Rule
 
 ## Purpose
-Triggers P0 priority when email contains explicit statement of no workaround (fact `c`), delegating condition evaluation to the shared logic
+Assign **P0** priority when an email explicitly states no workaround (c) is available, using shared priority assignment logic.
 
 ## When to Use
-- When email contains explicit statement of no workaround (fact `c`)
-- As a specialized handler for condition `c` in the priority evaluation workflow
+- Emails containing explicit "no workaround available" (c = true)
 
 ## Inputs / Expected Context
-- c: Explicit statement that no workaround is available
+- Email content explicitly stating "no workaround available" or similar indication of c = true
 
 ## Workflow
-[reuse skill: condition-evaluation-logic | when: c | provides: priority determination]
+1. **Check for no workaround (c):** If the email explicitly states "no workaround available" or equivalent, [reuse skill: priority-assignment-service-failure | when: c | provides: priority assignment].
+2. **Default:** If no workaround is stated, proceed to evaluate lower-priority conditions (e.g., deadlines, urgency).
 
 ## Verification
-- Confirm P0 is assigned when `c` is true
-- Validate condition evaluation follows the shared priority logic
-- Ensure proper delegation to the shared condition-evaluation skill
+Confirm the email explicitly states "no workaround available" or similar indication of c = true. The shared skill should trigger P0 for this condition.
 
 ## Constraints / Guardrails
-- Only applies when fact `c` is explicitly present
-- Maintains strict condition evaluation order from the shared skill
-- Does not override other conditions when `c` is true
-- Requires proper context of fact `c` for correct priority assignment
+- **Only use the shared skill when c = true.**  
+- Do not assign P0 if no workaround is implied but not explicitly stated.  
 
 ## Output
-- P0 priority assignment when no workaround is explicitly stated
+Priority **P0** for emails with explicit "no workaround available" (c), using shared priority logic.

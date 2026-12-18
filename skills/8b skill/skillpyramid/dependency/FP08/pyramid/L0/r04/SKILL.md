@@ -1,20 +1,12 @@
 ---
 name: dependency-fp08-r04
 description: |
-  Skill: Wall Openings Require Extrusion Before Cutting
+  Skill: Wall Openings Require Extrusion and Cutting
 ---
 
-### Skill: Wall Openings Require Extrusion Before Cutting  
-**Supported Rules:**  
-1. **Extrusion Precedes Openings:** To produce `walls_with_openings`, the intermediate output `wall_solids` (from `extrude_walls`) must exist. This is inferred from the absence of `walls_with_openings` in the final inventory and the presence of `wall_network` (a prerequisite for extrusion) in the starting stock.  
-2. **Missing Step in Trajectory:** The trajectory (R04) omitted `extrude_walls` and `cut_openings`, directly leading to the failed publication. This rules out the possibility of achieving the target output without these steps.  
-
-**Unresolved Cases:**  
-- **Alternative Path:** Could `cut_openings` be applied to non-extruded walls (e.g., `wall_footprints`)? The evidence does not confirm or refute this, as the trajectory did not test it.  
-- **Tool Dependencies:** The failure does not rule out the possibility that `resolve_door_positions` or `trace_rooms` could indirectly influence the need for extrusion, but this remains untested.  
-
-**Observations:**  
-- The trajectory’s `available_outputs` included `wall_network` but not `wall_solids`, indicating the missing `extrude_walls` step.  
-- The rejected publication confirms `walls_with_openings` was absent, validating the necessity of `cut_openings` as a subsequent step.  
-
-**Applicability:** This rule applies to instances where `walls_with_openings` is required, and the starting stock includes `wall_network` or similar precursors.
+### Skill: Wall Openings Require Extrusion and Cutting  
+**Supported Rule**: To produce `walls_with_openings`, the intermediate outputs `wall_solids` (via `extrude_walls`) and `door_positions` (via `resolve_door_positions`) must be used as inputs for `cut_openings`.  
+**Applicability**: This rule applies when the target output is `walls_with_openings` and the starting inventory includes `wall_footprints`, `split_axes`, and `metric_mosaic` (as in this instance).  
+**Unresolved Case**: The trajectory failed to execute `extrude_walls` or `cut_openings`, bypassing the required steps. This does not establish a universal rule but highlights a critical missing link in this instance.  
+**Alternative Explanation**: If `walls_with_openings` were already present in the starting stock, the steps would differ. However, the observed failure rules out this possibility here.  
+**Cited Evidence**: Trajectory R04’s submission failed due to absence of `walls_with_openings` in `available_outputs`, confirming the necessity of `extrude_walls` → `cut_openings` sequence.

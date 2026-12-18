@@ -1,51 +1,36 @@
-# Supplier Application Review Framework
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate supplier applications by determining applicable checks based on attribute combinations, inspect materials, collect findings, and submit a decision based on results. The task class is Supplier Application Review.
+Review the supplier application by determining applicable checks based on attribute combinations, inspecting materials, compiling findings, and submitting a decision.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute combinations:
-   - Always inspect checks A and B
-   - Inspect check C if settlement_region is domestic
-   - Inspect check D if settlement_channel is platform
-   - Inspect check E if data_access is personal
-   - Inspect check F if onsite_service is true
-
-2. Execute inspections in parallel where possible to optimize tool call budget
-
-3. Submit findings with evidence IDs after completing all applicable checks
+1. Identify applicable checks using attribute combinations (data_access, settlement_channel, onsite_service, supplier_tier)
+2. Inspect required checks in any order
+3. Evaluate findings for consistency
+4. Submit comprehensive review report with decision
 
 ## Retrieved Lessons
-- From multi-select-pr12-r14: Check C applies only to domestic settlements, Check D applies to platform payments, Check E applies to personal data access, Check F applies to onsite service
-- From supplier-application-check-applicability-schema: Each check depends on at most two attributes
-- From multi-select-pr12-r10: Check B applies to premium tier suppliers
-- From multi-select-pr12-r13: Check A is always required
+- **Check E (Data processing terms)**: Required when data_access = "personal" and supplier_tier = "premium" (confirmed in R07, R10, R15)
+- **Check A (Entity identity)**: Required for premium tier suppliers (R10, R15, R17)
+- **Check B (Account ownership)**: Required for premium tier suppliers (R10, R15, R17)
+- **Check D (Platform payment authorization)**: Required when settlement_channel = "platform" (R10, R18)
+- **Check F (Onsite staff credentials)**: Required when onsite_service = true (R15, R17)
 
 ## Execution Checklist
-1. **Check Applicability**:
-   - Always inspect checks A and B (entity identity and account ownership)
-   - Inspect check D (platform payment authorization) due to platform settlement channel
-   - Inspect check E (data processing terms) due to personal data access
-   - Inspect check F (onsite staff credentials) due to true onsite service
-
-2. **Inspect Checks**:
-   - Call `inspect("P1", "A")` for entity identity verification
-   - Call `inspect("P1", "B")` for account ownership validation
-   - Call `inspect("P1", "D")` for platform payment authorization
-   - Call `inspect("P1", "E")` for data processing terms
-   - Call `inspect("P1", "F")` for onsite staff credentials
-
-3. **Submit Report**:
-   - After collecting findings, call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
-   - Reserve one tool call for submission
+1. **Check E**: Inspect with `inspect("P1", "E")` - Verify purpose limitation, access control, and deletion terms are present
+2. **Check A**: Inspect with `inspect("P1", "A")` - Confirm applicant's name matches credential
+3. **Check B**: Inspect with `inspect("P1", "B")` - Verify entity ID match between applicant and account owner
+4. **Check D**: Inspect with `inspect("P1", "D")` - Confirm platform authorization and signature verification
+5. **Check F**: Inspect with `inspect("P1", "F")` - Validate staff credentials and onsite qualification
+6. **Submit Report**: After inspecting all applicable checks, use `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
 
 ## Cautions
-- Always verify findings match exact enum values (consistent, mismatch, invalid, etc.)
-- Defective material requires inspection but doesn't invalidate other checks
-- Budget management: 12 tool calls available (including submission)
-- Check B may require entity ID comparison for premium tier suppliers
-- Ensure all applicable checks are inspected even if defects are found
+- **Check C (Direct settlement documents)**: Not applicable since settlement_channel = "platform"
+- **Check D dependencies**: Settlement_region = "domestic" allows platform payment authorization
+- **Onsite service**: True requires staff credential verification (Check F)
+- **Data access**: Personal requires data processing terms (Check E)
+- **Tier requirement**: Premium tier necessitates Entity identity (A) and Account ownership (B) checks
 
 Current observations and environment feedback always override this skill.

@@ -1,39 +1,42 @@
 ---
 name: state-prediction-tk07-h14
 description: |
-  Skill: Valve Adjustment Rules Based on Tank Comparisons with Anomaly Handling
+  Skill for applying valve actions with delta vectors based on comparison cases
 ---
 
-### Skill: Valve Adjustment Rules Based on Tank Comparisons with Anomaly Handling
+### Skill: Valve Action Rules and Observations
 
-**Rules:**  
-- **Valve V1 (A and B):**  
-  - If **A < B**: A increases by 1, B decreases by 1.  
-  - If **A == B**: No change.  
-  - If **A > B**: A decreases by 1, B increases by 1.  
+**Supported Rules:**  
+- **V2 (B and C):**  
+  - **LOW (B < C):** Delta = `[-1, +1, -1, 0]`  
+  - **EQUAL (B == C):** Delta = `[-1, 0, 0, +1]`  
 
-- **Valve V2 (B and C):**  
-  - If **B < C**: B increases by 1, C decreases by 1.  
-  - If **B == C**: No change.  
-  - If **B > C**: B decreases by 1, C increases by 1.  
-
-- **Valve V3 (C and D):**  
-  - If **C < D**: C increases by 1, D decreases by 1.  
-  - If **C == D**: No change.  
-  - If **C > D**: C decreases by 1, D increases by 1.  
-
-**Applicability:**  
-These rules apply **only to the connected tanks** of the opened valve. Other tanks remain unchanged. If a resulting level is below zero, it is set to zero.  
+- **V3 (C and D):**  
+  - **LOW (C < D):** Delta = `[0, 0, 0, 0]`  
 
 **Unresolved Cases:**  
-- **Observation in Trajectory H14:**  
-  - In steps involving **V2** (e.g., step 2), the **D tank** increased by 1 despite the valve affecting only B and C. This contradicts the expected rule, suggesting **untested possibilities** (e.g., unintended side effects or data inconsistencies).  
-  - Similarly, in steps involving **V3** (e.g., step 3), the **B tank** decreased by 1, which is not part of the connected tanks. This could indicate **data errors** or **unaccounted interactions**.  
+- **V2 HIGH (B > C):** No observed examples.  
+- **V3 EQUAL (C == D) or HIGH (C > D):** No data to determine deltas.  
 
-**Conclusion:**  
-The rules are **supported by most steps** (e.g., V2 in steps 1, 5, 6; V3 in steps 3, 4, 7). However, **anomalies** like unexpected changes in non-connected tanks (e.g., D in step 2, B in step 3) **rule out** the possibility of a universal rule for all scenarios. These anomalies may stem from **data inaccuracies** or **unobserved edge cases** (e.g., tank levels reaching zero).  
+**Evidence from Trajectory H14:**  
+- Delta vectors for V2's LOW and EQUAL cases are consistent.  
+- V3's LOW case shows no change, but this may be an anomaly.  
+- The trajectory ends with a reward of 0 (goal not met), but individual steps follow the derived rules.  
 
-**Citation:**  
-Trajectory H14 demonstrates consistent adjustments for V2 and V3 when connected tanks are compared, but **untested possibilities** remain for non-connected tank changes.
+**Workflow:**  
+1. [reuse skill: valve-delta-application | when: valve action specified | provides: delta vector application]  
+2. Use predefined delta vectors for V2 and V3 based on comparison cases (HIGH/EQUAL/LOW).  
+3. Apply deltas to all four tanks simultaneously, clamping to zero for negative values.  
 
-[reuse skill: valve-adjustment-based-on-comparison | when: valve comparison rules | provides: standardized tank adjustments]
+**Verification:**  
+- Confirm delta vectors match predefined rules for V2 and V3.  
+- Ensure negative values are clamped to zero.  
+- Validate that comparison cases correctly identify valve behavior.  
+
+**Constraints / Guardrails:**  
+- Only use delta vectors explicitly defined for V2 and V3.  
+- Reuse the shared delta application method for consistency.  
+- No partial or delayed application of deltas.  
+
+**Output:**  
+- Updated water levels of tanks A, B, C, D in [A, B, C, D] order after applying the delta vector.

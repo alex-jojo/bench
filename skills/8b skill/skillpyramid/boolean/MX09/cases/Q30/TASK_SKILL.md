@@ -1,35 +1,33 @@
-# Email Priority Assessment Skill
+# Email Priority Assessment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) by evaluating six conditions in order, assigning priority based on the first true condition.
+Classify email priority (P0-P3) based on service failure, executive sender, business impact, deadlines, and urgent requests using organizational policy.
 
 ## Possible Strategies
-1. Check for service failure (a), customer impact (b), or no workaround (c) first
-2. If any of a/b/c are true, assign P0 immediately
-3. If no a/b/c, check for deadline (d) or executive sender (e) for P1
-4. If no a/b/c/d/e, check for urgent request (f) for P2
-5. Default to P3 if none of the conditions apply
+1. Check for executive sender (e) or service failure (a) - assign P0 if true
+2. Evaluate business impact (b) and no workaround (c) - assign P1 if true
+3. Check for explicit deadlines (d) - assign P2 if true
+4. Default to P3 if none of the above conditions apply
 
 ## Retrieved Lessons
-- Use priority-assignment-conditions as the core evaluation framework
-- Service failure (a), customer impact (b), and no workaround (c) always override other factors
-- Executive sender (e) and urgent request (f) are secondary conditions
-- Deadline (d) is a secondary factor after a/b/c
+- **executive-or-service-failure-p0**: Executive senders (e) or service failures (a) trigger P0 priority
+- **mx-mx09-h02**: Executive/service failure conditions take precedence over all other factors
+- **check-executive-or-service-failure**: Verify sender role and service status for P0 trigger
 
 ## Execution Checklist
-1. **Check Service Failure**: "internal processing service has failed" → ✅ True (a)
-2. **Check Customer Impact**: "customer has confirmed that their work is blocked" → ✅ True (b)
-3. **Check Workaround**: "no workaround available" → ✅ True (c)
-4. **Check Deadline**: "delivery must be completed by 09:00 on November 10" → ✅ True (d)
-5. **Check Executive**: "Chief Operating Officer" → ✅ True (e)
-6. **Check Urgency**: "This is urgent. Please act immediately" → ✅ True (f)
+1. **Check sender role** - Confirm "Chief Operating Officer" (e)
+2. **Verify service failure** - Confirm "internal processing service has failed" (a)
+3. **Evaluate business impact** - Confirm "customer's work is blocked" (b)
+4. **Check for workaround** - Confirm "no workaround available" (c)
+5. **Identify deadlines** - Confirm "delivery must be completed by 09:00 on November 10" (d)
+6. **Check urgent requests** - Confirm "This is urgent. Please act immediately" (f)
 
 ## Cautions
-- Always prioritize a/b/c over d/e/f
-- Verify all conditions before final assignment
-- Ensure email content fully matches the stated facts
-- No command execution needed - this is a classification task
+- Executive status (e) and service failure (a) override all other conditions
+- Deadline (d) and urgent request (f) are secondary to e/a
+- Business impact (b) and no workaround (c) only trigger P1 when e/a are false
+- Always verify sender role and service status first in the evaluation sequence
 
 Current observations and environment feedback always override this skill.

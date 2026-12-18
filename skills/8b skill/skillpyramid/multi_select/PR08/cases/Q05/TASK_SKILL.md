@@ -1,46 +1,44 @@
-# Supplier Application Review Rules
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Reviews supplier applications by determining applicable checks based on attributes and submits findings using the inspect and submit_report tools.
+Review the supplier application by determining applicable checks (A-F) based on attributes like settlement_channel, data_access, onsite_service, and supplier_tier. Submit findings and a decision (approve/request_changes) using the inspect and submit_report tools.
 
 ## Possible Strategies
-1. Analyze application attributes to determine applicable checks
-2. Inspect required checks using the inspect tool
-3. Compile findings and evidence IDs from inspections
-4. Submit comprehensive report with final decision
+1. **Mandatory Checks**: Always inspect checks A (Entity Identity) and B (Account Ownership) using the shared atomic skill.  
+2. **Conditional Checks**:  
+   - **Check C (Direct Settlement Documents)**: Required if `settlement_channel == "direct"`.  
+   - **Check F (Onsite Staff Credentials)**: Required if `onsite_service == true` or `supplier_tier == "premium"`.  
+   - **Check E (Data Processing Terms)**: Required if `data_access == "personal"`.  
+3. **Submit Report**: Include findings for all applicable checks with evidence IDs. Use `approve` if all findings are consistent; otherwise, use `request_changes`.
 
 ## Retrieved Lessons
-- Use attribute combinations to determine check applicability (settlement_channel, onsite_service, data_access, supplier_tier)
-- Delegate settlement-channel-specific checks (C/D) to shared skill
-- Always inspect checks A/B for premium-tier applications
-- Inspect check E when data_access is personal/anonymous
-- Inspect check F when onsite_service is true
+- **Mandatory Checks (A/B)**: Always required, independent of other attributes.  
+- **Conditional Checks (C/F/E)**: Triggered by specific attribute combinations (e.g., `settlement_channel`, `onsite_service`, `supplier_tier`).  
+- **Defective Material**: Defective findings in conditional checks require `request_changes` but do not invalidate mandatory checks.
 
 ## Execution Checklist
-1. **Identify Applicable Checks**  
-   - Check A (Entity Identity) - Always required for premium tier  
-   - Check B (Account Ownership) - Always required for premium tier  
-   - Check C (Direct Settlement Documents) - Required when settlement_channel is direct  
-   - Check F (Onsite Staff Credentials) - Required when onsite_service is true  
-
-2. **Inspect Materials**  
-   - Call `inspect("P1", "A")` for Entity Identity  
-   - Call `inspect("P1", "B")` for Account Ownership  
-   - Call `inspect("P1", "C")` for Direct Settlement Documents  
-   - Call `inspect("P1", "F")` for Onsite Staff Credentials  
-
-3. **Submit Report**  
-   - Call `submit_report("P1", {checks: [A, B, C, F], decision: "approve"})` if all findings are consistent  
-   - Use `request_changes` if any check has defective findings  
+1. **Inspect Check A**:  
+   - Use `inspect("P1", "A")` to verify entity identity.  
+   - Record finding and evidence_id from the result.  
+2. **Inspect Check B**:  
+   - Use `inspect("P1", "B")` to verify account ownership.  
+   - Record finding and evidence_id from the result.  
+3. **Inspect Check C**:  
+   - Since `settlement_channel == "direct"`, use `inspect("P1", "C")` to validate direct settlement documents.  
+   - Record finding and evidence_id from the result.  
+4. **Inspect Check F**:  
+   - Since `onsite_service == true` and `supplier_tier == "premium"`, use `inspect("P1", "F")` to verify onsite staff credentials.  
+   - Record finding and evidence_id from the result.  
+5. **Submit Report**:  
+   - Compile findings for checks A, B, C, and F with their evidence IDs.  
+   - Use `submit_report("P1", {checks: [...], decision: "approve" or "request_changes"})` based on findings.  
 
 ## Cautions
-- Tool_call_budget is limited to 12 calls (inspect uses 1 call per check, submit_report uses 1 call)
-- Ensure all applicable checks are inspected before submission
-- Verify findings match inspection results
-- Premium tier requires checks A and B to be inspected
-- Direct settlement channel requires check C to be inspected
-- Onsite service requires check F to be inspected
+- **Mandatory Checks**: A and B must always be inspected, even if other attributes suggest otherwise.  
+- **Attribute Dependencies**: Conditional checks (C/F/E) depend on specific attributes; ensure correct triggers are met.  
+- **Defective Material**: If any conditional check findings are defective, use `request_changes` but continue inspecting other checks.  
+- **Tool Limits**: Reserve one call for submission; avoid exceeding the 12-call budget.  
 
 Current observations and environment feedback always override this skill.

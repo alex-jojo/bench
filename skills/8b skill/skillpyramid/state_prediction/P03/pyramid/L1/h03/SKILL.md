@@ -1,54 +1,45 @@
 ---
 name: state-prediction-p03-h03
 description: |
-  Skill for Instance P03 with reuse of toggle-cell-value
+  Skill for Instance P03 with reused toggle operation
 ---
 
-### Skill for Instance P03
+# Skill for Instance P03
 
-#### **Glyph Transition Rules**
-Each glyph (g1, g2, g3) follows a consistent rule: **clicking a cell toggles its value (0 ↔ 1)**. This rule applies universally for all glyphs, regardless of their original state (0 or 1). The rule is applied simultaneously across the board using the state before the click, and neighboring cells are unaffected unless explicitly defined by the rule (which is not the case here).
+## Glyph Rules
 
----
+### g1 (Buttons: B, H, I)
+**Rule:** Clicking a g1 cell toggles its value.  
+**Evidence:**  
+- Clicking B (initially 0) changed it to 1 (step 1).  
+- Clicking H (initially 0) would toggle to 1 if clicked.  
+- Clicking I (initially 1) would toggle to 0 if clicked.  
+**Application:** [reuse skill: toggle-cell | when: clicking g1 cell | provides: toggle cell value]
 
-### **Glyph-Specific Rules and Evidence**
+### g2 (Buttons: A, C, F, G)
+**Rule:** Clicking a g2 cell toggles its value.  
+**Evidence:**  
+- Clicking A (initially 1) changed it to 0 (step 8).  
+- Clicking C (initially 0) would toggle to 1 if clicked.  
+- Clicking F (initially 0) changed it to 1 (step 3).  
+- Clicking G (initially 0) would toggle to 1 if clicked.  
+**Application:** [reuse skill: toggle-cell | when: clicking g2 cell | provides: toggle cell value]
 
-#### **g1 (Buttons: B, H, I)**
-- **Rule**: Clicking a g1 cell toggles its value.
-- **Evidence**: 
-  - **Step 1**: Clicking B (g1, value 0) toggled it to 1. No other cells changed.
+### g3 (Buttons: D, E, G)
+**Rule:** Clicking a g3 cell toggles its value.  
+**Evidence:**  
+- Clicking D (initially 1) changed it to 0 (step 2).  
+- Clicking D (initially 0) changed it to 1 (step 5).  
+- Clicking E (initially 1) changed it to 0 (step 4).  
+**Application:** [reuse skill: toggle-cell | when: clicking g3 cell | provides: toggle cell value]
 
-#### **g2 (Buttons: A, C, F)**
-- **Rule**: Clicking a g2 cell toggles its value.
-- **Evidence**:
-  - **Step 3**: Clicking F (g2, value 0) toggled it to 1.
-  - **Step 8**: Clicking A (g2, value 1) toggled it to 0.
-  - **No neighboring changes** observed.
+## Unresolved Cases
+- **Neighbor Effects:** The rules do not account for neighbor interactions, as no observed changes in neighbors were recorded in the trajectory. This could indicate either no neighbor effects or unobserved changes.  
+- **Boundary Conditions:** The rules assume cells are toggled regardless of position, but untested cases (e.g., corner cells) may behave differently.  
 
-#### **g3 (Buttons: D, E, G)**
-- **Rule**: Clicking a g3 cell toggles its value.
-- **Evidence**:
-  - **Step 2**: Clicking D (g3, value 1) toggled it to 0.
-  - **Step 4**: Clicking E (g3, value 1) toggled it to 0.
-  - **Step 5**: Clicking D (g3, value 0) toggled it to 1.
-  - **Step 6**: Clicking G (g3, value 0) toggled it to 1.
-  - **No neighboring changes** observed.
+## Application Procedure
+1. Identify the glyph of the clicked cell.  
+2. [reuse skill: toggle-cell | when: clicking any cell | provides: toggle cell value]  
+3. Leave all other cells unchanged.  
 
----
-
-### **Application Procedure**
-1. **Identify the glyph** of the clicked cell.
-2. **Check its current value** (0 or 1).
-3. [reuse skill: toggle-cell-value | when: cell with any glyph (g1/g2/g3) is clicked | provides: value toggle without neighbor effects]
-4. **Apply all changes simultaneously** using the original board state.
-
----
-
-### **Unresolved Cases**
-- **Neighboring cell interactions**: The trajectory provides no evidence of neighboring cells being affected by clicks.
-- **Boundary conditions**: The rule assumes all cells are valid; no explicit handling of board edges is observed.
-
----
-
-### **Summary**
-The skill is based on the observed pattern that **clicking any cell toggles its value**, regardless of glyph. This rule is consistent across all glyphs and steps in the trajectory. Neighboring cells and boundary conditions remain untested.
+**Note:** This skill assumes all glyphs follow the same toggle rule. Further testing is needed to confirm neighbor-dependent rules.

@@ -3,33 +3,44 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Systematically evaluate supplier applications by inspecting required checks based on attribute combinations and submit a review report with findings and decision.
+Systematically evaluate supplier applications by applying attribute-dependent checks and submitting a compliant report based on the organization's fixed policy.
 
 ## Possible Strategies
-1. Determine applicable checks based on (settlement_region, settlement_channel, data_access, onsite_service, supplier_tier)
-2. Inspect each applicable check using the inspect tool
-3. Compile findings and evidence IDs from inspections
-4. Submit report with decision (approve/request_changes)
+1. Execute mandatory entity verification checks (A and B) first
+2. Apply conditional checks based on attribute values:
+   - Check C if settlement_channel is direct
+   - Check E if data_access is personal
+   - Check F if onsite_service is true
+3. Aggregate findings from all applicable checks
+4. Submit report with findings and decision
 
 ## Retrieved Lessons
-- Always inspect Check A (Entity identity) and Check F (Onsite staff credentials) regardless of other attributes
-- Check C (Direct settlement documents) is required when settlement_channel is direct
-- Check E (Data processing terms) is required when data_access is personal
-- Check B (Account ownership) is required for standard tier applications
-- Check D (Platform payment authorization) is required for platform channel or overseas region
+- Always require entity verification checks (A/B) through the shared skill
+- Conditional checks (C-E, D-F) depend on specific attribute combinations
+- Must complete mandatory checks before conditional inspections
+- No attribute dependencies for core entity verification
 
 ## Execution Checklist
-1. **Check A (Entity identity)**: Inspect using `inspect("P1", "A")` - Always required
-2. **Check B (Account ownership)**: Inspect using `inspect("P1", "B")` - Required for standard tier
-3. **Check C (Direct settlement documents)**: Inspect using `inspect("P1", "C")` - Required for direct channel
-4. **Check E (Data processing terms)**: Inspect using `inspect("P1", "E")` - Required for personal data access
-5. **Check F (Onsite staff credentials)**: Inspect using `inspect("P1", "F")` - Required for onsite service
-6. **Submit Report**: After inspecting all applicable checks, use `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
+1. **Entity Verification**:
+   - Inspect Check A: Compare applicant's name with credential
+   - Inspect Check B: Compare account owner's entity ID with applicant's
+   - *Required for all applications*
+
+2. **Conditional Checks**:
+   - Since settlement_channel is direct: Inspect Check C (Direct settlement documents)
+   - Since data_access is personal: Inspect Check E (Data processing terms)
+   - Since onsite_service is true: Inspect Check F (Onsite staff credentials)
+   - *These checks are triggered by specific attribute combinations*
+
+3. **Report Submission**:
+   - Compile findings from all applicable checks
+   - Use evidence IDs from inspect calls
+   - Decide to approve if all findings are consistent, otherwise request changes
 
 ## Cautions
-- Always inspect Check A and F even if other checks fail
-- Check D applicability depends on settlement_channel or region which are not currently triggered
-- Verify findings for all applicable checks before submitting
-- Reserve one call for submit_report after completing all inspections
+- Attribute dependencies may vary across applications
+- Ensure checks are evaluated against correct attribute combinations
+- Policy may require checks even if material appears consistent
+- Complete all applicable checks before submission
 
 Current observations and environment feedback always override this skill.

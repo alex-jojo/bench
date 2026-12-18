@@ -1,41 +1,37 @@
 ---
 name: od-od10-h06
 description: |
-  Determines promotion based on sequential condition evaluation using shared logic
+  Determines promotion using sequential-condition-evaluator for ordered condition checks with default fallback
 ---
 
-# Promotion Decision for Member App Users
+# Promotion Determination for Instance H06
 
 ## Purpose
-Select the applicable promotion for a member customer using the app by reusing sequential condition evaluation logic.
+Apply promotion based on ordered condition checks using the sequential-condition-evaluator skill.
 
 ## When to Use
-When a member (b) places an order through the app (c) with a subtotal ≥200 (d), and conditions must be evaluated in sequence to determine promotion.
+- For order promotions requiring sequential condition evaluation
+- When multiple condition combinations are possible
+- When a default promotion is needed for unmatched cases
 
 ## Inputs / Expected Context
-- Membership status (b)
-- App usage (c)
-- Subtotal ≥200 (d)
-- Store-brand item presence (e)
-- Weekend order (f)
-- Three ordered conditions and a default promotion label
+- Order facts: a (first order), b (member), c (app order), d (subtotal ≥200), e (store-brand), f (weekend)
+- Three ordered conditions: (a and d), (b and e), (c and f)
+- Default promotion: "No promotion"
 
 ## Workflow
-1. [reuse skill: evaluate-conditions-sequentially | when: conditions are ordered | provides: promotion selection]
-2. Conditions:
-   - (b and c and d) → Double points
-   - (e or f) → Free shipping
-   - (a and d) → CNY 20 off
-3. Default: No promotion
+1. [reuse skill: sequential-condition-evaluator | when: conditions (a and d), (b and e), (c and f) | provides: promotion decision]
+2. Use the evaluator's output as the final promotion label
 
 ## Verification
-- Confirm promotion matches first true condition or default
-- Validate condition order impacts outcome
+- Confirm the evaluator processes conditions in the specified order
+- Validate the default promotion is used when all conditions fail
+- Ensure the promotion matches the first true condition's result
 
 ## Constraints / Guardrails
-- Requires explicit condition ordering
-- Conditions must map uniquely to promotions
-- Default must be specified for all scenarios
+- Conditions must use distinct facts (a-f)
+- Condition order is critical for correct evaluation
+- Cannot handle overlapping fact usage between conditions
 
 ## Output
-Promotion label determined by sequential condition evaluation
+The promotion label determined by the first true condition or the default

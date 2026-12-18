@@ -1,38 +1,30 @@
 ---
 name: od-od11-h05
 description: |
-  Applies "CNY 20 off" promotion using the standardized condition-evaluation schema when subtotal ≥200 (fact d) is the first true condition.
+  Applies "CNY 20 off" promotion when the first true condition in sequential evaluation is d
 ---
 
-# OD-od11-h05 Promotion Rule
-
 ## Purpose
-Applies the "CNY 20 off" promotion when the merchandise subtotal meets the CNY 200 threshold and is evaluated before other conditions via the shared prioritization schema.
+Applies the "CNY 20 off" promotion when the first true condition in the evaluation sequence is fact d (subtotal ≥ CNY 200).
 
 ## When to Use
-- The order subtotal (fact d) is ≥200
-- Fact d is prioritized before other conditions (e, f) in the schema
-- No higher-priority conditions (a, b, c) are true
+When the first true condition in the evaluation sequence is fact d, triggering the "CNY 20 off" promotion.
 
 ## Inputs / Expected Context
-- Observations: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend)
-- Condition order: d > e > f (prioritized sequence)
-- Promotion mapping: d → "CNY 20 off"
+- Conditions a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (Saturday)
+- Promotion options: "Double points", "CNY 20 off", "Free shipping", "No promotion"
 
 ## Workflow
-1. [reuse skill: condition-order-prioritization-schema | when: d > e > f | provides: promotion selection]
-2. Confirm fact d is true and prioritized
-3. Return "CNY 20 off" as promotion
+1. [reuse skill: condition-evaluation-logic | when: conditions a-f are evaluated in order | provides: first true condition]
+2. If the first true condition is d, apply "CNY 20 off"
+3. Else, default to "No promotion"
 
 ## Verification
-- Validate fact d's subtotal meets ≥200 threshold
-- Ensure no higher-priority conditions override
-- Confirm "CNY 20 off" is selected when d is first true
+Confirm that the promotion "CNY 20 off" is applied when the first true condition is d, and "No promotion" otherwise.
 
 ## Constraints / Guardrails
-- Requires fact d to be explicitly prioritized
-- Does not handle promotions for e or f
-- Default remains "No promotion" if d is false
+- Conditions must be evaluated in the order a → b → c → d → e → f
+- Promotion is only "CNY 20 off" if d is the first true condition
 
 ## Output
-"CNY 20 off" promotion label
+The promotion label based on the first true condition (d → "CNY 20 off", else "No promotion")

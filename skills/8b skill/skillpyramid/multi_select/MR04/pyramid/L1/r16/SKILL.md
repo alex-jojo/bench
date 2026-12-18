@@ -1,37 +1,44 @@
 ---
 name: multi-select-mr04-r16
 description: |
-  Configure devices for presentation with remote attendees using attribute-based rules
+  Skill: Device Requirements for Training Sessions with Large In-Person Groups and Presentations (with main lighting delegation)
 ---
 
-### Skill: Device Configuration for Presentation with Remote Attendees
+### Skill: Device Requirements for Training Sessions with Large In-Person Groups and Presentations
 
-**Rules:**  
-1. **When `presentation` is true and `remote_attendees` is true**:  
-   [reuse skill: set-device-states-by-attributes | when: presentation=true and remote_attendees=true | provides: attribute-based device state determination]  
-   - This skill delegates device state configuration to the general attribute-based rule set.  
+**Purpose**  
+Handles device requirements for training sessions with large in-person groups and presentations by delegating main lighting to a shared skill and enabling additional necessary devices.
 
-**Applicability:**  
-- This rule set applies to the booking attributes in this instance:  
-  - `presentation`: true  
-  - `remote_attendees`: true  
-  - `training`: false  
-  - `large_meeting`: false  
-  - `breakout_groups`: false  
+**When to Use**  
+When `training` is true, `large_meeting` is true, `presentation` is true, and `remote_attendees` is false.
 
-**Evidence from Trajectory R16:**  
-- Devices `a`, `b`, and `c` were initially off and were explicitly turned on (steps 1–3).  
-- Devices `f` and `x` were initially on but were turned off (steps 4–5).  
-- Device `d` was already on and remained on, aligning with the final on-list.  
-- The final `ready()` call succeeded, confirming the target state.  
+**Inputs / Expected Context**  
+- `training` = true  
+- `large_meeting` = true  
+- `presentation` = true  
+- `remote_attendees` = false  
 
-**Unresolved Alternatives:**  
-- **Device `d`'s state**: The policy does not explicitly tie `d` to any attribute in this case. Its initial state was correct, so no action was needed.  
-- **Impact of `large_meeting`/`breakout_groups`**: These attributes were false, but their absence does not rule out potential rules for other devices.  
+**Workflow**  
+1. [reuse skill: main-lighting-enabling | when: training and large_meeting and presentation and remote_attendees is false | provides: Main lighting]  
+2. Enable device `b` (Door occupancy sign)  
+3. Enable device `d` (Video conferencing terminal)  
+4. Enable device `e` (Lectern amplification)  
+5. Confirm room readiness with `ready()`  
 
-**Excluded Possibilities:**  
-- The evidence rules out the need to adjust `d` or other devices beyond the specified rules.  
-- The success of the trajectory confirms that the applied rules (for `a`, `b`, `c`, `f`, `x`) are sufficient for the given attributes.  
+**Verification**  
+- Main lighting (a) must be confirmed via the reused skill.  
+- Door occupancy sign (b), Video conferencing terminal (d), and Lectern amplification (e) must be in the on-list.  
+- The final `ready()` call must succeed (`task_success = true`).  
 
-**Limitation:**  
-This skill is specific to the observed attributes and does not generalize to all combinations of `presentation`, `remote_attendees`, and `training`.
+**Constraints / Guardrails**  
+- Main lighting (a) is now delegated to the shared skill and cannot be omitted.  
+- This skill assumes the shared skill (`main-lighting-enabling`) is always available and correctly configured.  
+- Other devices (b, d, e) are required for this specific scenario.  
+
+**Output**  
+The on-list must include:  
+- Main lighting (a) via delegation  
+- Door occupancy sign (b)  
+- Video conferencing terminal (d)  
+- Lectern amplification (e)  
+Confirmed readiness (`task_success = true`).

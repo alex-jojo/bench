@@ -1,32 +1,36 @@
-# Glyph Transition Rules for g1, g2, and g3
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Unified Glyph Transition Rules for g1, g2, g3
 
 ## Purpose
-Predict the board state after applying state-dependent toggle rules for glyph g1, g2, or g3 with boundary clipping and simultaneous updates.
+Define cell state transitions for glyphs g1, g2, g3 based on clicked cell value (0/1) and neighbor relationships. Applies to 3x3 boards with boundary clipping.
 
 ## Possible Strategies
-1. Verify the clicked cell's glyph type (g1/g2/g3) and pre-click value (0/1)
-2. Apply glyph-specific toggle rules using the original board state
-3. Handle boundary conditions by ignoring non-existent neighbors
-4. Calculate new state with all changes applied simultaneously
+1. **Identify Glyph**: Confirm clicked cell I has glyph g1
+2. **Check Value**: Verify clicked cell value is 1
+3. **Apply g1 Rule**: 
+   - For value 1: Flip itself and right neighbor (if exists)
+4. **Boundary Handling**: 
+   - Cell I (column 3) has no right neighbor
+5. **Simultaneous Updates**: 
+   - Only flip cell I (from 1→0)
+6. **Construct New State**: 
+   - Keep all cells unchanged except I
 
 ## Retrieved Lessons
-- Use state-dependent toggling for g1/g2/g3 with boundary clipping
-- Apply changes to the original board state, not the modified one
-- Handle edge cases where neighbors exceed grid boundaries
+- From board-transition-rules-g1g2g3: g1 with value 1 flips itself and right neighbor
+- Boundary cells ignore non-existent neighbors
+- Updates are applied simultaneously using original values
 
 ## Execution Checklist
-- Confirm clicked cell's glyph (g1) and value (1) from observation
-- Identify affected cells: for g1=1, toggle itself (I) only (no right neighbor)
-- Apply toggle to cell I (value 1 → 0)
-- Maintain other cells unchanged (A=1, B=1, C=0, D=1, E=1, F=1, G=0, H=1)
-- Verify new state matches expected pattern: 110111010
+- Confirm clicked cell is I (row 3, column 3)
+- Verify original value is 1
+- Apply g1 rule for value 1: flip cell I
+- Leave all other cells unchanged
+- Construct new state: 110111010
 
 ## Cautions
-- Ensure all updates use the original board state (110111011)
-- Verify boundary behavior (no right neighbor for cell I)
-- Confirm value-dependent rule variations (g1=1 toggles only itself)
-- Do not apply chained clicks or diagonal interactions
+- Ensure no chained updates are triggered
+- Verify boundary conditions for right neighbor
+- Use original values for all calculations
+- No changes to cells outside defined stencil
 
 Current observations and environment feedback always override this skill.

@@ -1,33 +1,32 @@
-# Generate Mapped Rows from Base Worksheet
+# Reporting-Line Assignment via Dictionary and Indexing
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce `mapped_rows` by mapping source accounts to reporting lines using preloaded `account_index` and `dictionary_attached`, while preserving year-end adjustment entries.
+Assign reporting lines to source accounts using the dictionary and account index, ensuring year-end adjustment batch entries are preserved as separate entries with equal signed amounts.
 
 ## Possible Strategies
-1. Expand period and store groups to unlock required groupings for mapping.
-2. Use existing `account_index` and `dictionary_attached` to execute `map_lines`.
-3. Publish once `mapped_rows` is confirmed.
+1. Confirm `store_expanded` is available by expanding the store group if missing
+2. Use existing `account_index` and `dictionary_attached` to map lines
+3. Generate `mapped_rows` through `map_lines`
+4. Publish when `mapped_rows` meets preservation requirements
 
 ## Retrieved Lessons
-- **Account Index Prerequisite**: `account_index` (from `index_accounts`) is already available in starting_stock, eliminating the need to rebuild it.
-- **Group Expansion**: `period_expanded` and `store_expanded` are required prerequisites for `map_lines` (per dependency-r06-r10), even if not explicitly mentioned in the task.
-- **Preservation Rule**: Year-end adjustments must remain separate, necessitating group expansions to maintain their distinct entries.
+- **Expanded Store Requirement**: `store_expanded` is necessary to access source rows (dependency-r06-r05). Since `store_expanded` is initially missing, `expand_store` must be executed first.
+- **Prerequisite Validation**: `map_lines` requires both `account_index` (already in starting_stock) and `store_expanded` (must be created). 
+- **Preservation Rule**: The year-end adjustment batch's separate entries must remain unaltered, so aggregation (`aggregate`) is explicitly avoided.
 
 ## Execution Checklist
-1. **Verify Prerequisites**: Confirm `account_expanded`, `account_index`, and `dictionary_attached` are in `available_outputs` (already satisfied by starting_stock).  
-2. **Expand Groups**:  
-   - Execute `expand_period` to produce `period_expanded` (cost: 1 call, 1 work unit).  
-   - Execute `expand_store` to produce `store_expanded` (cost: 1 call, 1 work unit).  
-3. **Map Lines**:  
-   - Apply `map_lines` using `account_index` and `dictionary_attached` to generate `mapped_rows` (cost: 1 call, 1 work unit).  
-4. **Publish**:  
-   - Use `publish` once `mapped_rows` is confirmed in `available_outputs` (cost: 1 call, 0 work units).  
+- **Check store_expanded availability**: If missing, execute `expand_store` (costs 1 call, 1 work unit)
+- **Verify dictionary_attached**: Already present in starting_stock
+- **Confirm account_index availability**: Already present in starting_stock
+- **Execute map_lines**: Assign reporting lines using existing index and expanded store (costs 1 call, 1 work unit)
+- **Publish**: Submit worksheet with `mapped_rows` once complete (costs 0 work units)
 
 ## Cautions
-- **Single-Use Constraints**: Reapplying `expand_period`/`expand_store` after outputs are available will void the candidate.  
-- **Prerequisite Dependency**: If `period_expanded` or `store_expanded` are missing, mapping will fail.  
-- **Work Unit Limit**: Total of 3 work units (used for expansions + mapping) matches the resource limit.  
+- **Store Expansion**: Always expand store before mapping to ensure source rows are accessible
+- **No Aggregation**: Avoid using `aggregate` to preserve individual batch entries
+- **Call Limits**: 5 calls remain; prioritize essential steps (expand_store, map_lines, publish)
+- **Work Units**: 3 units available; ensure critical operations (expand_store, map_lines) are executed before resource exhaustion
 
 Current observations and environment feedback always override this skill.

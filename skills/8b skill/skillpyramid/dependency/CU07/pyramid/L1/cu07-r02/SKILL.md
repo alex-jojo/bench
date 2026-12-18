@@ -1,32 +1,32 @@
 ---
 name: dependency-cu07-cu07-r02
 description: |
-  Provisional Skill: Export Installation Dependency with Runtime-Glyph Sequence
+  Skill: Export Installation Prerequisites with Sequential Dependency Handling
 ---
 
-### Provisional Skill: Export Installation Dependency with Runtime-Glyph Sequence  
+### Skill: Export Installation Prerequisites  
 **Purpose**  
-Installs `export_ready` after ensuring runtime and glyph prerequisites are met via a reusable sequence.  
+Installs export-ready components by leveraging a validated sequence of prerequisite installations to ensure all dependencies are met before final output.
 
 **When to Use**  
-Use this sequence when installing `export_ready` requires prior `runtime_ready` and `glyph_ready` installation, as observed in tasks with export dependencies.  
+Use this skill when installing `export_ready` after ensuring all prerequisite components are installed in the required sequence (glyph → font → text → layout → raster → pdf).
 
 **Inputs / Expected Context**  
-- `runtime_ready` and `glyph_ready` must be available via the shared runtime-glyph sequence.  
-- No other components are required for this atomic sequence.  
+- `runtime_ready` must be present in the starting stock.  
+- No other components are pre-installed.  
 
 **Workflow**  
-1. [reuse skill: runtime-glyph-installation | when: runtime and glyph prerequisites | provides: runtime_ready and glyph_ready]  
-2. Install `export_ready` using `install_export` after confirming prerequisites are fulfilled.  
+1. [reuse skill: sequential-prerequisite-installation | when: "installing export-ready components" | provides: "validated prerequisite sequence"]  
+2. Attempt `install_export` after confirming all prerequisites are installed.  
 
 **Verification**  
-- Confirm `runtime_ready` and `glyph_ready` are present in `available_outputs` from the reused sequence.  
-- Ensure `export_ready` is successfully installed without prerequisite errors.  
+- Confirm `export_ready` is produced after the full prerequisite sequence completes.  
+- Ensure no missing dependencies were present during the sequence.  
 
 **Constraints / Guardrails**  
-- This sequence is critical for tasks requiring `export_ready` or related dependencies.  
-- Installing `export_ready` without the runtime-glyph sequence voids the image (per observed failures).  
-- Do not skip the runtime-glyph sequence; it must precede export installation.  
+- The prerequisite sequence must be completed before attempting `install_export`.  
+- Skipping or reordering steps in the sequence voids the image.  
+- Work units must cover all installation steps in the sequence.  
 
 **Output**  
-Provides `export_ready` for use in higher-level tasks, assuming prerequisites are met through the shared runtime-glyph sequence.
+- `export_ready` produced after successful completion of the prerequisite sequence.

@@ -1,32 +1,31 @@
-# K2 Press with BOTH_RIGHT Position Case for Color B
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Predict K2 Rearrangement for BOTH_RIGHT Case
 
 ## Purpose
-Predict the queue state after pressing K2 when the color B cards are in the BOTH_RIGHT position case.
+Determines the queue state after pressing K2 (color B) when both B cards are in the right half (positions 4-6).
 
 ## Possible Strategies
-1. Confirm that both B cards are in positions 4-6 (BOTH_RIGHT case).
-2. Apply the K2-specific rearrangement rule for BOTH_RIGHT case, which moves both B cards to the left half (positions 1-3).
-3. Predict the resulting queue configuration based on the rearrangement rules.
+1. Confirm the position case for color B cards in the current queue.
+2. Apply the K2-specific rearrangement rule for BOTH_RIGHT case.
+3. Generate the next_state by reordering the queue according to the rule.
 
 ## Retrieved Lessons
-- **position-based-card-rearrangement**: For BOTH_RIGHT cases, move both cards to the left half (positions 1-3).
-- **state-prediction-q10-h20**: K2 (B) in BOTH_RIGHT case requires moving both cards to the left half.
-- **state-prediction-q10-h08**: Delegates to atomic rules for key presses, ensuring consistent behavior for same key-case pairs.
+- **position-case-detection-and-rearrangement**: Detects card positions and applies key-specific rules for color cases.
+- **state-prediction-q10-h07**: Applies K2/B rearrangement logic for BOTH_RIGHT case.
+- **state-prediction-q10-h11**: Validates position case detection for color B.
 
 ## Execution Checklist
-1. **Verify Position Case**: Confirm B cards are in positions 4-6 (BOTH_RIGHT).  
-   - Current queue: [R98, R90, G16, B1, B57, G99] → B1 (pos 4), B57 (pos 5) → BOTH_RIGHT.
-
-2. **Apply Rearrangement Rule**: Move both B cards to the left half (positions 1-3).  
-   - Original left half: [R98, R90, G16] (positions 1-3).  
-   - Move B1 and B57 to positions 1 and 2, shifting original left half cards to positions 4-6.
-
-3. **Predict Resulting Queue**:  
-   - New queue: [B1, B57, G16, R98, R90, G99].
+1. **Identify Target Color**: K2 corresponds to color B.
+2. **Detect Position Case**:
+   - Current queue: [R98, R90, G16, B1, B57, G99]
+   - B cards are at positions 4 (B1) and 5 (B57) → BOTH_RIGHT.
+3. **Apply K2 Rule for BOTH_RIGHT**:
+   - Move left B (position 4) to position 5.
+   - Move right B (position 5) to position 6.
+   - Displace original position 6 (G99) to position 4.
+4. **Update Queue**:
+   - New queue: [R98, R90, G16, G99, B1, B57]
 
 ## Cautions
-- Ensure the same key-case pair (K2/BOTH_RIGHT) follows the same rearrangement logic.  
-- Verify that the movement adheres to the defined rules and does not introduce untested edge cases.  
-- If the environment feedback differs, adapt the strategy while maintaining the core rule application.
+- Assumes correct case identification (BOTH_RIGHT for B cards).
+- Relies on predefined rule table for K2/BOTH_RIGHT.
+- No additional observations required for this case.

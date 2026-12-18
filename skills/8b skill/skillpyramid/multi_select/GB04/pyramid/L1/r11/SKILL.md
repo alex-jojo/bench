@@ -1,40 +1,26 @@
 ---
 name: multi-select-gb04-r11
 description: |
-  Gift Box Packing Rules with Courier-Specific Conditional Item Inclusion
+  Skill: Gift Box Packing Policy (Provisional) with base gift wrap requirements
 ---
 
-# Gift Box Packing Rules with Courier-Specific Conditional Item Inclusion
+### Skill: Gift Box Packing Policy (Provisional)  
+**Applicability Rules (Based on R11):**  
+- **Item `a` (Tea):** Required if `member` is true **and** `first_order` is true.  
+- **Item `d` (Tasting sample):** Required if `first_order` is true **and** `gift_wrap` is false.  
+- **Item `b` (Cookies):** Required if `member` is true **and** `courier` is true.  
+- **Items `c`, `f`, `x`, `y`:** No clear inclusion condition established in this trajectory.  
 
-## Purpose
-Applies core conditional item inclusion logic for gift boxes, with additional courier-specific rules for item d (Tasting sample) and y (Coaster).
+**Procedure:**  
+1. [reuse skill: gift-wrap-base-items | when: gift_wrap is true | provides: base gift wrap items a, b, e]  
+2. Pack `a` (Tea) if the customer is a member (`member=true`) and it is their first order (`first_order=true`).  
+3. Pack `d` (Tasting sample) if it is the customer’s first order (`first_order=true`) and gift wrapping is not requested (`gift_wrap=false`).  
+4. Pack `b` (Cookies) if the customer is a member (`member=true`) and delivery is via courier (`courier=true`).  
+5. Seal the box only after confirming all required items are included (no extra or missing units).  
 
-## When to Use
-- When packing a gift box with conditional item requirements
-- When order attributes (birthday, courier, first_order, member, gift_wrap) are known
+**Unresolved Uncertainty:**  
+- The conditions for `c` (Birthday card), `f` (Extra cushioning pad), `x` (Brand sticker), and `y` (Coaster) remain untested.  
+- The observed inclusion of `a`, `d`, and `b` may depend on other attribute combinations (e.g., `member` and `courier` for `b`) not yet validated.  
+- No failed attempts in this trajectory provide constraints to rule out alternative rules (e.g., `first_order` alone for `d`).  
 
-## Inputs / Expected Context
-- `birthday` (boolean): Indicates if the order is for a birthday
-- `courier` (boolean): Indicates if delivery is via courier
-- `first_order` (boolean): Indicates if this is the customer's first purchase
-- `member` (boolean): Indicates if the customer is a store member
-- `gift_wrap` (boolean): Indicates if gift wrapping is requested
-
-## Workflow
-1. [reuse skill: conditional-item-inclusion-based-on-attributes | when: order attributes are known | provides: core conditional inclusion]  
-2. Pack **d (Tasting sample)** if `courier` is true (overrides default gift_wrap condition)  
-3. Pack **y (Coaster)** if `courier` is true  
-4. Reserve one call to seal the box after confirming all required items  
-
-## Verification
-- Confirm core conditional logic from shared skill is applied
-- Verify courier-specific items d and y are included when `courier` is true
-- Ensure no unneeded items are added
-
-## Constraints / Guardrails
-- Only handles core conditional inclusion logic and courier-specific additions
-- Does not manage unique item rules (e.g., e, x)
-- Must be combined with higher-level skills for full packing logic
-
-## Output
-- List of items to include in the gift box based on order attributes, including courier-specific additions
+**Citation:** Trajectory `R11` (steps 1–4) shows a successful box containing `a`, `d`, and `b` under `member=true`, `first_order=true`, `gift_wrap=false`, and `courier=true`.

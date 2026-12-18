@@ -1,18 +1,24 @@
 ---
 name: MX-mx04-h14
 description: |
-  **Skill:**
+  The email from Yue Lin (Chief Operating Officer) reports a service failure (a), states the customer's work is blocked (b), and confirms no workaround is available (c). Additionally, the sender is an executive (e) and explicitly requests urgent action (f).
 ---
 
-**Skill:**  
-When an email reports a service failure (a), confirms the customer's business is affected (b), and states no workaround is available (c), prioritize as **P0** regardless of other factors (e.g., sender role or deadlines). These three conditions together supersede individual factors like executive sender (e) or urgency (f).  
+The email from Yue Lin (Chief Operating Officer) reports a service failure (a), states the customer's work is blocked (b), and confirms no workaround is available (c). Additionally, the sender is an executive (e) and explicitly requests urgent action (f). 
 
-**Evidence:**  
-- **H14** meets all three conditions (a, b, c) and explicitly requests urgent action (f), yet the submitted label **P2** was incorrect. The correct priority should be **P0** (as per condition 1).  
-- The feedback rules out **P2**, confirming **P0** is the correct label.  
+**Conditions Evaluated:**
+1. **a (service failure)** is true → **P0** (highest priority).  
+2. **b (customer affected)** is true → **P1**.  
+3. **c (no workaround)** is true → **P2**.  
 
-**Unresolved Alternative:**  
-If the service failure (a) is not explicitly confirmed (e.g., vague wording), the sender's role (e) might trigger **P2**. However, in this case, the explicit confirmation of a failure, customer impact, and no workaround solidifies **P0**.  
+The first true condition is **a**, so the priority is **P0**. However, the submitted label was **P2**, which is incorrect. The email’s urgency (f) and executive sender (e) further justify P0, as these factors align with the highest priority.  
 
-**Guidance:**  
-Always prioritize **P0** when **a, b, and c** are all explicitly stated, even if other conditions (e.g., deadlines, urgency) are present.
+**Skill Induction:**  
+Observations establish that **a**, **b**, **c**, **e**, and **f** are all true. The first true condition (a) determines priority, ruling out lower tiers (P1/P2). While **e** and **f** support urgency, they are secondary to **a** in the ordered conditions. The error in labeling as P2 suggests a misapplication of the priority rules, emphasizing the need to prioritize service failures (a) first.  
+
+**Instance-Specific Guidance:**  
+- Always prioritize **a** (service failure) over other conditions.  
+- Unresolved: If **a** is ambiguous (e.g., partial failure), re-evaluate **b** and **c**.  
+- **P0** is appropriate when **a**, **b**, or **c** are true, even if deadlines (d) or urgency (f) are present.  
+
+**Label:** P0

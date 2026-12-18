@@ -3,60 +3,48 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by identifying applicable checks based on attribute combinations, inspecting material evidence, and submitting a compliant report with approval or change request decision.
+Systematically inspect checks A-F, determine applicability using attribute combinations, compile findings, and submit report with decision based on material review.
 
 ## Possible Strategies
-1. Inspect checks based on attribute dependencies:
-   - Check A (Entity identity) - always applicable
-   - Check C (Direct settlement documents) - settlement_channel is direct
-   - Check F (Onsite staff credentials) - onsite_service is true
-   - Check B (Account ownership) - supplier_tier is standard (per trajectory R15)
-
-2. Use findings from inspections to determine report decision
+1. Always execute Check A (Entity identity) first as mandatory prerequisite
+2. Apply conditional checks based on attribute values:
+   - Check C (Direct settlement documents) if settlement_channel = direct
+   - Check F (Onsite staff credentials) if onsite_service = true
+   - Check E (Data processing terms) if data_access ≠ none
+   - Check B (Account ownership) if settlement_region = overseas
+3. Collect findings and evidence IDs from all applicable checks
+4. Submit report with findings and decision (approve/request_changes)
 
 ## Retrieved Lessons
-- From multi-select-pr03-r15: 
-  - Check C applies to direct settlements
-  - Check F applies to onsite services
-  - Check B applies to standard tier applications
-- From multi-select-pr03-r02: 
-  - Check A is always applicable
-  - Check B has no attribute dependency
-- From multi-select-pr03-r12: 
-  - Check E (data processing terms) depends on data_access and tier
+- Check A is always required unconditionally (from multi-select-pr03-r17)
+- Conditional checks depend on specific attribute values (from multi-select-pr03-r07)
+- Must inspect all applicable checks before submitting report (from multi-select-pr03-r19)
+- Evidence IDs must match inspection results (from multi-select-pr03-r12)
 
 ## Execution Checklist
-1. **Inspect Check A** (Entity identity) - always applicable
-   - Call: inspect("P1", "A")
-   - Expected finding: consistent (no mismatch)
+1. Inspect Check A: Entity identity verification
+   - Use `inspect("P1", "A")` to verify applicant name matches credential
+   - Required for all applications
 
-2. **Inspect Check B** (Account ownership) - supplier_tier is standard
-   - Call: inspect("P1", "B")
-   - Expected finding: consistent (no mismatch)
+2. Inspect Check C: Direct settlement documents
+   - Use `inspect("P1", "C")` since settlement_channel = direct
+   - Verify document number, issuer verification, and validity
 
-3. **Inspect Check C** (Direct settlement documents) - settlement_channel is direct
-   - Call: inspect("P1", "C")
-   - Expected finding: direct_settlement_material_invalid (per trajectory R01)
+3. Inspect Check F: Onsite staff credentials
+   - Use `inspect("P1", "F")` since onsite_service = true
+   - Verify staff employer and credential validity
 
-4. **Inspect Check F** (Onsite staff credentials) - onsite_service is true
-   - Call: inspect("P1", "F")
-   - Expected finding: onsite_qualification_invalid (per trajectory R05)
+4. Check other conditional checks:
+   - Skip Check B (Account ownership) - settlement_region = domestic
+   - Skip Check D (Platform authorization) - settlement_channel = direct
+   - Skip Check E (Data terms) - data_access = none
 
-5. **Submit Report** with all applicable checks:
-   - Call: submit_report("P1", {
-       "checks": [
-         {"check_id": "A", "finding": "consistent", "evidence_id": "M1"},
-         {"check_id": "B", "finding": "consistent", "evidence_id": "M2"},
-         {"check_id": "C", "finding": "direct_settlement_material_invalid", "evidence_id": "M3"},
-         {"check_id": "F", "finding": "onsite_qualification_invalid", "evidence_id": "M6"}
-       ],
-       "decision": "request_changes"
-     })
+5. Submit report with findings:
+   - Use `submit_report("P1", {checks: [...], decision: "approve"})`
+   - Use "request_changes" if any check has defective finding
 
 ## Cautions
-- Check B's applicability to standard tier may conflict with other trajectories
-- Budget constraints require prioritizing checks with clear applicability rules
-- Material defects (e.g., invalid credentials) require continuing inspections after finding issues
-- Always verify findings against current application attributes
-
-Current observations and environment feedback always override this skill.
+- Always execute Check A first before other checks
+- Do not skip Check A or override its mandatory execution
+- Conditional checks must follow specified attribute-based rules
+- Current observations and environment feedback always override this skill

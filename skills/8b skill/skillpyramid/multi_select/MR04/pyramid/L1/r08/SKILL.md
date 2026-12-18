@@ -1,38 +1,38 @@
 ---
-name: multi-select-mr04-r08
+name: device-requirements-training-remote-breakout
 description: |
-  Skill: Device Configuration Based on Booking Attributes using reusable attribute-based state determination
+  Configures room devices for training sessions with remote attendees and breakout groups, leveraging shared lighting setup
 ---
 
-### Skill: Device Configuration Based on Booking Attributes  
-**Rules:**  
-[reuse skill: set-device-states-by-attributes | when: attribute-based device configuration | provides: attribute-driven device state determination]
+### Skill: Device Requirements for Training with Remote Attendees and Breakout Groups
 
-**Applicability:**  
-- The rules apply to the observed episode (R08) where training, remote_attendees, and large_meeting were true, and breakout_groups was false.  
-- The initial state of 'f' being on was corrected to off, aligning with the rule for breakout_groups.  
+**Purpose**  
+Configures room devices for training sessions with remote attendees and breakout groups, leveraging shared lighting setup.
 
-**Unresolved Alternatives:**  
-- **Device 'f'** could depend on other attributes not explicitly tested (e.g., presentation). However, the evidence here rules out its necessity in this scenario.  
-- **Devices 'd' and 'e'** might have additional dependencies (e.g., breakout_groups), but the current data does not confirm this.  
+**When to Use**  
+When `training = true`, `remote_attendees = true`, and `breakout_groups = true`.
 
-**Evidence Cited:**  
-- Episode R08: 'a' and 'b' were turned on, 'f' was turned off, and 'd'/'e' remained on.  
-- Final state matched the target configuration, confirming the rules.  
+**Inputs / Expected Context**  
+- `training`: Boolean indicating if the session includes training.  
+- `remote_attendees`: Boolean indicating if attendees join remotely.  
+- `breakout_groups`: Boolean indicating if attendees split into smaller groups.  
 
-**Limitation:**  
-A single episode cannot confirm universal rules. For example, 'f' might require different logic in other contexts (e.g., if breakout_groups is true).
+**Workflow**  
+1. [reuse skill: main-lighting-enabling | when: always | provides: baseline main lighting]  
+2. Enable **Video conferencing terminal (d)** for `remote_attendees = true` and `training = true`.  
+3. Enable **Projector (c)** for `presentation = true` and `training = true`.  
+4. Enable **Shared whiteboard link (f)** for `breakout_groups = true` and `training = true`.  
+5. Optionally enable **Door occupancy sign (b)** to indicate room use during training.  
 
-**Workflow:**  
-1. **Invoke shared logic**: Use [reuse skill: set-device-states-by-attributes] to determine target device states based on booking attributes.  
-2. **Execute configuration**: Apply device state changes using `set_device(device, on)` for each required device.  
-3. **Confirm completion**: Call `ready()` when all devices match the target configuration derived from attribute rules.  
+**Verification**  
+- Confirm `d`, `c`, and `f` are enabled.  
+- Ensure `a` (Main lighting) is activated via the reused skill.  
+- Avoid enabling unnecessary devices like `x` (Background music) unless explicitly required.  
 
-**Verification:**  
-- Confirm devices match the final on-list after applying attribute-based rules.  
-- Ensure no device is left in an incorrect state (e.g., 'x' must be off for 'large_meeting').  
+**Constraints / Guardrails**  
+- Cannot omit `d`, `c`, and `f` for their respective conditions.  
+- `b` is optional and depends on room usage policies.  
+- No device is enabled beyond the required set to prevent task failure.  
 
-**Constraints / Guardrails:**  
-- Only use attributes explicitly defined in the booking context (`presentation`, `remote_attendees`, etc.).  
-- Avoid modifying devices not covered by the attribute rules.  
-- If multiple rules apply to a device, prioritize the most specific attribute combination.
+**Output**  
+The on-list must include `d`, `c`, `f`, and `a` (via reuse), with no extraneous devices.

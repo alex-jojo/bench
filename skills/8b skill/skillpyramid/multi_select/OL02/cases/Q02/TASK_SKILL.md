@@ -1,40 +1,31 @@
-# Onboarding Letter Generator Skill
+# Onboarding Section Selection Based on Employee Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate onboarding letters with conditional section inclusion based on employee attributes while ensuring correct field values from reference data.
+Selects required onboarding sections based on employee attributes using policy rules to determine conditional requirements.
 
 ## Possible Strategies
-1. Always include sections A (Position/Start Date) and B (Contact Information)
-2. Evaluate attributes to determine conditional sections (C: Training, D: Relocation, E: Equipment, F: Benefits)
-3. Write sections with exact field values from reference data
-4. Submit when all required sections are properly included
+1. Always include "b" (Onboarding contact) as a mandatory section.
+2. Add "c" (Training schedule) if `cohort_training` is true.
+3. Exclude "d" (Equipment handover) when `company_equipment` is false.
+4. Avoid adding "a", "f", "e", or "x" unless explicitly required by policy.
 
 ## Retrieved Lessons
-- Sections A and B are always required (observed in all successful attempts)
-- Cohort training triggers Section C with training details
-- Benefits section (F) is included when benefit_name is present
-- Relocation sections (D) depend on cross_city_move/support_requested
-- Equipment section (E) depends on company_equipment flag
+- **Mandatory Sections**: "b" (Onboarding contact) is always required.
+- **Training Schedule**: "c" is required when `cohort_training` is true.
+- **Conditional Exclusions**: "d" is not required when `company_equipment` is false.
+- **Policy Overrides**: Never assume requirements based on section names; follow explicit policy dependencies.
 
 ## Execution Checklist
-1. Verify mandatory sections A and B are included
-   - Section A: position, start_date
-   - Section B: contact_name, contact_email
-2. Check attributes for conditional sections:
-   - If cohort_training is true → include Section C with training_session and training_date
-   - If benefit_name is present → include Section F with benefit_name
-   - If cross_city_move or support_requested is true → include Section D with relocation_contact and relocation_deadline
-   - If company_equipment is true → include Section E with access_slot
-3. Ensure no duplicate sections are written
-4. Validate all fields match reference data exactly
-5. Submit when all required sections are properly included
+- **Add "b"** (Onboarding contact) as a mandatory section.
+- **Add "c"** (Training schedule) because `cohort_training` is true.
+- **Exclude "d"** (Equipment handover) since `company_equipment` is false.
+- **Do not add** "a", "f", "e", or "x" due to policy constraints.
 
 ## Cautions
-- Incorrect section inclusion or field values will cause failure
-- Attribute combinations may trigger unexpected section requirements
-- Always verify fields match reference data exactly
-- Reserve one call for submission
+- Avoid assuming requirements from section names; strictly follow policy dependencies.
+- Ensure no sections are added that depend on unmet conditions (e.g., `cross_city_move` or `normally_remote`).
+- Verify all decisions against the five facts in the work order.
 
 Current observations and environment feedback always override this skill.

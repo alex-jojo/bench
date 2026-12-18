@@ -1,66 +1,50 @@
 
 
 ```markdown
-## Merged Skill
+## Skill: Hotel Selection Decision Procedure
 
-**Priority Order:** Evaluate conditions in sequence: **a → b → c → d → e → f**. The first true condition determines the hotel. If all are false, use the default.
+**Priority Order**: Evaluate conditions in sequence:  
+1. **Condition a** (meeting before 09:00 on day after check-in)  
+2. **Condition b** (train intercity leg)  
+3. **Condition c** (3 consecutive nights)  
+4. **Condition f** (≥2 travelers)  
+5. **Default** (if all above are false)
 
----
+**Condition Mapping**:  
+- **a = true**:  
+  - Conflicting evidence:  
+    - *Qinglan Hotel* (H01, H05, H19)  
+    - *Hechuan Hotel* (H09)  
+    - *Songting Hotel* (H13)  
+  - **Action**: Select based on first true condition, but mapping is unresolved. Avoid Qinglan if feedback rules it out (H02, H04).  
+- **b = true**:  
+  - Conflicting evidence:  
+    - *Hechuan Hotel* (H10, H14)  
+    - *Yunbo Hotel* (H07, H11)  
+  - **Action**: Prioritize train arrival; mapping to Hechuan or Yunbo is unresolved.  
+- **c = true**:  
+  - Conflicting evidence:  
+    - *Hechuan Hotel* (H03)  
+    - *Qinglan Hotel* (H01, H02)  
+  - **Action**: Select if a/b are false; mapping is unresolved.  
+- **f = true**:  
+  - Conflicting evidence:  
+    - *Yunbo Hotel* (H08)  
+    - *Hechuan Hotel* (H15)  
+  - **Action**: Use if all prior conditions fail; mapping is unresolved.  
 
-### **Condition a (Meeting before 09:00 on day after check-in):**
-- **Supported Mapping:** Qinglan Hotel (H01, H05, H13, H19).  
-- **Conflicting Feedback:** Incorrect submissions (H02, H04, H12, H20) rule out Qinglan for a=true.  
-- **Unresolved:** The correct hotel for **a** is ambiguous. Feedback confirms **a → not Qinglan** in some cases but supports **a → Qinglan** in others. Further data is needed to resolve this conflict.
+**Default**:  
+- Unresolved: May map to *Yunbo Hotel* (H08, H15) or *Hechuan Hotel* (H15).  
 
----
+**Instance-Specific Guidance**:  
+- Prioritize **a** over other conditions when true.  
+- If **a** is true and feedback rules out Qinglan (e.g., H02), select from remaining options (Hechuan/Songting).  
+- For **b**, default to *Hechuan Hotel* if train is confirmed, but verify against feedback (e.g., H11 rules out Songting).  
+- **c** and **f** are secondary; use only if higher-priority conditions are false.  
+- **Unresolved Alternatives**:  
+  - Condition **a** maps to multiple hotels (Qinglan/Hechuan/Songting).  
+  - Condition **b** maps to Hechuan/Yunbo.  
+  - Default hotel selection is ambiguous.  
+``` 
 
-### **Condition b (Train intercity leg):**
-- **Supported Mapping:** Hechuan Hotel (H10, H14, H17).  
-- **Conflicting Feedback:** Incorrect submissions (H11, H17) rule out Songting for b=true.  
-- **Unresolved:** Other hotels (Yunbo, Qinglan) may map to **b**, but no definitive evidence. Prioritize **Hechuan** unless feedback contradicts.
-
----
-
-### **Condition c (Three consecutive nights):**
-- **Supported Mapping:** Hechuan Hotel (H03, H18).  
-- **Conflicting Feedback:** Incorrect submissions (H03) rule out Qinglan for c=true.  
-- **Unresolved:** No clear mapping for **c** beyond Hechuan. If **c** is true and **a/b** are false, default to Hechuan unless feedback contradicts.
-
----
-
-### **Condition d (Arrival ≥22:00 on check-in date):**
-- **Supported Mapping:** Not explicitly defined.  
-- **Unresolved:** Feedback (H06, H12) rules out Songting for d=true. Other hotels (Yunbo, Hechuan) may apply, but no evidence.
-
----
-
-### **Condition e (First visit):**
-- **Supported Mapping:** Default (Hechuan Hotel, H15).  
-- **Unresolved:** No direct mapping. If **e** is true and all conditions fail, default to Hechuan unless feedback contradicts.
-
----
-
-### **Condition f (≥2 travelers):**
-- **Supported Mapping:** Default (Yunbo Hotel, H08).  
-- **Unresolved:** Feedback (H08) rules out Songting for f=true. Other hotels (Hechuan, Qinglan) may apply, but no evidence.
-
----
-
-### **Default (All conditions false):**
-- **Supported Mapping:** Yunbo Hotel (H08, H15).  
-- **Unresolved:** No direct evidence for other hotels. Prioritize Yunbo unless feedback contradicts.
-
----
-
-## **Instance-Specific Guidance**
-1. **Prioritize a** over other conditions. If **a** is true, the hotel depends on conflicting feedback (Qinglan vs. non-Qinglan).  
-2. **Use b** as a secondary condition if **a** is false. Map to Hechuan unless feedback contradicts.  
-3. **Evaluate c** if **a/b** are false. Map to Hechuan unless feedback rules it out.  
-4. **Avoid default** unless all conditions fail. Feedback suggests Yunbo is a safe default, but other options may apply.  
-
-## **Unresolved Alternatives**
-- **a** → Qinglan vs. non-Qinglan (H01/H05 vs. H02/H04).  
-- **b** → Hechuan vs. Songting/Yunbo (H10/H14 vs. H11/H17).  
-- **c** → Hechuan vs. Qinglan (H03/H18 vs. H03).  
-- **Default** → Yunbo vs. Hechuan (H08/H15).  
-```
+**Note**: Conflicts between conditions (e.g., a/b/c) are resolved by evaluation order. Feedback from historical submissions clarifies some mappings but leaves others unresolved. Always validate against the latest feedback for specific scenarios.

@@ -3,26 +3,30 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate the `output:assemble_unit` (assembly-station output) using the pre-existing `output:treat_core` from starting stock, then submit the completed output.
+Produce the `output:assemble_unit` (assembly-station output) using the pre-existing `output:treat_core` from starting stock.
 
 ## Possible Strategies
 1. Confirm `output:treat_core` is available from starting_stock
-2. Execute `assemble_unit` processing directly (no intermediate steps required)
-3. Submit completed output using `finish_work_order`
+2. Execute `form_core` to generate `output:form_core`
+3. Execute `shape_joint` to generate `output:shape_joint`
+4. Execute `assemble_unit` using prerequisites from steps 2-3
+5. Submit via `finish_work_order`
 
 ## Retrieved Lessons
-- **dependency-w05-r05**: Direct assembly output production is valid when `output:treat_core` is present and other processing steps are not required.
-- **dependency-w05-r14**: Verify `assemble_unit` prerequisites are met through `inspect` before execution.
-- **sequential-processing-for-product-delivery**: Use `finish_work_order` for submission when product delivery is the target.
+- **dependency-w05-r05**: Reuse `treat_core` from starting stock, then sequence `form_core`, `shape_joint`, and `assemble_unit`
+- **treat-core-formation**: Core treatment is foundational but already satisfied by starting stock
+- **dependency-w05-r13**: `assemble_unit` requires `shape_joint` and `activate_joint` (already present in starting_stock)
 
 ## Execution Checklist
-1. **Confirm starting stock**: Ensure `output:treat_core` is available (already present per task instruction)
-2. **Execute processing**: Run `assemble_unit` to produce `output:assemble_unit` (requires only `output:treat_core`)
-3. **Submit output**: Use `finish_work_order` to submit the completed assembly-station output
+1. **Check Prerequisites**: Confirm `output:treat_core` is available (already present in starting_stock)
+2. **Form Core**: Execute `form_core` (consumes 1 work unit) to generate `output:form_core`
+3. **Shape Joint**: Execute `shape_joint` (consumes 1 work unit) to generate `output:shape_joint`
+4. **Assemble Unit**: Execute `assemble_unit` (consumes 1 work unit) using `output:form_core` and `output:shape_joint`
+5. **Submit**: Use `finish_work_order` to complete the work order
 
 ## Cautions
-- Assumes `output:treat_core` is the sole required input for `assemble_unit`; other processing steps like `form_core` or `shape_joint` are not needed due to starting_stock conditions
-- Verify `inspect` confirms `output:treat_core` is available before proceeding
-- Use `finish_work_order` instead of `deliver` since the target is a local order, not product delivery
-
+- Requires 3 work units (1 for each step)
+- Ensure all prerequisites are met before executing `assemble_unit`
+- Do not skip `form_core` or `shape_joint` as they are explicitly required by the acceptance rule
+- Verify `inspect` confirms all outputs are available before submission
 Current observations and environment feedback always override this skill.

@@ -1,34 +1,34 @@
-# Reporting-Line Assignment Skill
+# Reporting-Line Assignment Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign reporting lines to original postings to produce `mapped_rows`, fulfilling the target deliverable of reporting-line detail.
+Generate `mapped_rows` by loading the account dictionary, expanding required groups, and mapping original postings to reporting lines, fulfilling the reporting deliverable requirement.
 
 ## Possible Strategies
-1. Expand the account group to unlock `source_rows` via `expand_account`.
-2. Load the account dictionary to link source accounts to reporting lines using `load_dictionary`.
-3. Map lines to original postings using `map_lines` once `source_rows` are available.
-4. Publish the worksheet containing `mapped_rows` once all prerequisites are satisfied.
+1. Load the account dictionary to enable accurate line mapping.
+2. Expand the store group to unlock store-level keys for indexing.
+3. Map lines using the expanded store and attached dictionary to produce `mapped_rows`.
+4. Validate `mapped_rows` availability before publication.
 
 ## Retrieved Lessons
-- **Group Expansion**: Expand the account group first to generate `source_rows` (dependency-r08-r15). 
-- **Dictionary Attachment**: Load the account dictionary to enable mapping (dependency-r08-r20). 
-- **Outermost Group Check**: Always verify the group is the outermost remaining before expansion (dependency-r08-r02). 
+- **Dictionary Attachment**: `load_dictionary` is prerequisite for mapping (from dependency-r08-r17).
+- **Group Expansion**: `expand_store` unlocks store keys needed for mapping (from dependency-r08-r05).
+- **Single-Use Constraints**: Reusing expansions voids the candidate (from dependency-r08-r06).
+- **Work Unit Limits**: 6 work units limit parallel operations (from framework cautions).
 
 ## Execution Checklist
-1. **Inspect Worksheet**: Use `inspect` to confirm `source_rows` are missing from `available_outputs`.  
-2. **Expand Account Group**: Execute `expand_account` to generate `account_expanded` and unlock `source_rows`.  
-   - Verify `account_expanded` appears in `available_outputs` after expansion.  
-3. **Load Dictionary**: Apply `load_dictionary` to attach the account dictionary, producing `dictionary_attached`.  
-4. **Map Lines**: Run `map_lines` to assign reporting lines to original postings, generating `mapped_rows`.  
-   - Ensure `mapped_rows` is created without voiding the candidate.  
-5. **Publish**: Submit the worksheet for delivery using `publish` once `mapped_rows` is complete.  
+1. **Check Prerequisites**: Confirm `base_worksheet` and no prior expansions of store/account groups.  
+2. **Load Dictionary**: Use `load_dictionary` to attach the account dictionary (produces `dictionary_attached`).  
+3. **Expand Store Group**: Use `expand_store` to produce `store_expanded` (opens outermost store group).  
+4. **Map Lines**: Use `map_lines` with `store_expanded` and `dictionary_attached` to generate `mapped_rows`.  
+5. **Verify Output**: Inspect `available_outputs` to confirm `mapped_rows` is present.  
+6. **Publish**: Use `publish` to submit `mapped_rows` when validated.  
 
 ## Cautions
-- **Group Expansion**: Expanding a non-outermost group voids the candidate. Always confirm the account group is the outermost remaining.  
-- **Prerequisite Order**: Dictionary must be loaded before mapping.  
-- **Resource Limits**: Use `inspect` to monitor remaining calls and work units to avoid irreversible failures.  
-- **No Redundancy**: This skill assumes `source_rows` are unlocked via account expansion; alternative paths (e.g., store expansion) are not tested here.  
+- **Missing Dictionary**: Without `dictionary_attached`, mapping fails irreversibly.  
+- **Premature Mapping**: Mapping without `store_expanded` voids the candidate.  
+- **Work Unit Limits**: 6 work units may restrict parallel operations; prioritize critical steps.  
+- **Expansion Reuse**: Reapplying `expand_store` or `expand_account` voids the candidate.  
 
 Current observations and environment feedback always override this skill.

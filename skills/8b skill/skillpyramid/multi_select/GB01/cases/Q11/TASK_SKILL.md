@@ -1,36 +1,32 @@
-# Gift Box Packing Based on Order Attributes
+# Gift Box Packing Skill with Conditional Item Inclusion
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine which items to include in a gift box using conditional rules tied to order attributes like gift wrapping, courier delivery, and member status.
+Pack exactly one unit of each required shelf item based on order attributes when gift wrapping and courier delivery are required.
 
 ## Possible Strategies
-1. **Evaluate attributes**: Check `gift_wrap`, `courier`, and `member` values.
-2. **Conditional inclusion**:
-   - Pack `e` (Decorative ribbon) and `f` (Extra cushioning pad) if `gift_wrap` is true.
-   - Pack `f` (Extra cushioning pad) if `courier` is true.
-   - Pack `b` (Cookies) if `member` is true (as member benefits).
-3. **Avoid extras**: Ensure no unneeded items are added.
-4. **Seal** the box only after confirming exact item counts match required rules.
+1. Use conditional rules to determine required items based on `gift_wrap` and `courier` attributes
+2. Pack one unit of each required item
+3. Seal the box after confirming all required items are included
 
 ## Retrieved Lessons
-- **Gift wrapping rules**: When `gift_wrap` is true, include `e` (ribbon) and `f` (padding) based on historical patterns (R02, R12, R16).
-- **Courier requirement**: Always include `f` (padding) for courier delivery (R02, R10).
-- **Member benefits**: Include `b` (Cookies) for active members (R02, R16).
+- **Conditional Item Inclusion**: Items e (Decorative ribbon) and f (Extra cushioning pad) are required when `gift_wrap` and `courier` are true respectively
+- **Member Attribute**: While `member` is true, no additional items are required beyond the conditional rules
+- **First Order Exclusion**: Since `first_order` is false, items dependent on this attribute are not included
 
 ## Execution Checklist
-- **Check attributes**: Confirm `gift_wrap` = true, `courier` = true, `member` = true.
-- **Pack required items**:
-  - `pack("e")` for decorative ribbon (gift_wrap = true)
-  - `pack("f")` for cushioning pad (courier = true)
-  - `pack("b")` for member benefit (member = true)
-- **Verify counts**: Ensure exactly one unit of each required item.
-- **Seal**: Call `seal()` when box contains only required items and no extras.
+1. **Check Order Attributes**: Confirm `gift_wrap` is true and `courier` is true
+2. **Pack Required Items**:
+   - Pack `e` (Decorative ribbon) for `gift_wrap` = true
+   - Pack `f` (Extra cushioning pad) for `courier` = true
+3. **Verify Box Contents**: Ensure only items `e` and `f` are present
+4. **Seal the Box**: Call `seal()` when the box contains exactly the required items
 
 ## Cautions
-- **Avoid overpacking**: Do not add items not tied to current attributes (e.g., `a`, `c`, `d`, `x`, `y`).
-- **Reserve one call**: Leave one tool call for sealing.
-- **Attribute conflicts**: If multiple rules apply, prioritize explicit conditions (e.g., `courier` > `member` for `f`).
+- Do not include items not specified by the conditional rules
+- Verify the box contains no extra items
+- Ensure the seal is called only after confirming all required items are present
+- This skill assumes the conditional rules are strictly applied based on the given attributes
 
 Current observations and environment feedback always override this skill.

@@ -1,96 +1,90 @@
 
 
-```markdown
-# Skill: Rearrangement Rules for Keys K1, K2, K3 in Instance Q04
+# Rearrangement Rules for Keys K1, K2, K3 in Instance Q04
 
 ## Application Procedure
-1. **Identify the color and case** (BOTH_LEFT, BOTH_RIGHT, SPLIT) based on the current positions of the target color cards.
-2. **Apply the corresponding rule** for the selected key (K1, K2, or K3) to rearrange the queue.
-3. **Record the action** and update the queue state.
-4. **Check for terminal reward** (reward = 1) after each press. If achieved, end the attempt.
-5. **Repeat** until the budget is exhausted or the goal is reached.
+1. **Identify Color Positions**: Before pressing a key, determine the positions of the color cards (e.g., Red for K1, Green for K2, Blue for K3).
+2. **Determine Case**: 
+   - **BOTH_LEFT**: Both cards in positions 1–3.
+   - **BOTH_RIGHT**: Both cards in positions 4–6.
+   - **SPLIT**: One card in each half.
+3. **Apply Rule**: Use the corresponding rule for the key and case. Pressing the key even if no change occurs costs an action.
+4. **Check for Target**: If the queue matches the target state, the attempt ends with reward 1. If the budget is exhausted, reward is 0.
+
+---
 
 ## Conditional Rules
 
-### **Key K1 (Red, R)**
-- **BOTH_LEFT (both R cards in positions 1–3):**
-  - **Rule:** Move the left R card to position 2, and the right R card to position 4.  
-    *Example:* If R cards are at positions 1 and 3 → positions 2 and 4.  
-    *Evidence:* H02, H03, H09, H10, H19.
+### **K1 (Red)**
+- **BOTH_LEFT**:  
+  - **Rule**: Move the left card to position 6, the right card to position 4.  
+  - **Example**: If R cards are at positions 1 and 3 → after pressing K1, they move to 6 and 4.  
+  - **Evidence**: H09, H02, H18.
 
-- **BOTH_RIGHT (both R cards in positions 4–6):**
-  - **Rule:** Swap the first and last elements of the queue.  
-    *Example:* If R cards are at positions 4 and 6 → swap positions 1 and 6.  
-    *Evidence:* H05, H07, H11, H19.
+- **BOTH_RIGHT**:  
+  - **Rule**: Swap the first and last cards in the queue.  
+  - **Example**: If R cards are at positions 4 and 6 → pressing K1 swaps positions 1 and 6.  
+  - **Evidence**: H05, H07, H19.
 
-- **SPLIT (one R in left half, one in right):**
-  - **Rule:** Move the right R card to position 5.  
-    *Example:* If R cards are at positions 3 and 5 → positions 3 and 5 (no change).  
-    *Evidence:* H02, H03, H04, H10, H12, H18, H20.  
-    *Note:* Conflicts with H09 (moves R to 4) and H15 (swaps non-R cards). Prioritize H02/H03 examples.
-
----
-
-### **Key K2 (Green, G)**
-- **BOTH_LEFT (both G cards in positions 1–3):**
-  - **Rule:** Move the right G card to position 4.  
-    *Example:* If G cards are at positions 2 and 3 → positions 2 and 4.  
-    *Evidence:* H01, H05, H07, H11, H12, H16, H19.
-
-- **BOTH_RIGHT (both G cards in positions 4–6):**
-  - **Rule:** Move the left G card to position 1, and the right G card to position 5.  
-    *Example:* If G cards are at positions 4 and 6 → positions 1 and 5.  
-    *Evidence:* H01, H05, H07, H11, H12, H19.
-
-- **SPLIT (one G in left half, one in right):**
-  - **Rule:** Move the right G card to position 5.  
-    *Example:* If G cards are at positions 1 and 4 → positions 1 and 5.  
-    *Evidence:* H01, H02, H03, H04, H07, H11, H12, H16, H18, H20.  
-    *Note:* Conflicts with H09 (moves G to 3) and H15 (swaps non-G cards). Prioritize H01/H02 examples.
+- **SPLIT**:  
+  - **Rule**: Move the right card to position 4.  
+  - **Example**: If R cards are at positions 2 and 5 → pressing K1 moves the right card (position 5) to 4.  
+  - **Evidence**: H02, H04, H18.
 
 ---
 
-### **Key K3 (Blue, B)**
-- **BOTH_LEFT (both B cards in positions 1–3):**
-  - **Rule:** Move the left B card to position 1, and the right B card to the next available position in the left half.  
-    *Example:* If B cards are at positions 2 and 3 → positions 1 and 3.  
-    *Evidence:* H01, H07, H09, H11, H13, H19.
+### **K2 (Green)**
+- **BOTH_LEFT**:  
+  - **Rule**: Swap positions 2 and 4.  
+  - **Example**: If G cards are at positions 1 and 2 → pressing K2 swaps them to positions 2 and 4.  
+  - **Evidence**: H05, H07, H11.
 
-- **BOTH_RIGHT (both B cards in positions 4–6):**
-  - **Rule:** Move the left B card to position 3, and the right B card to position 5.  
-    *Example:* If B cards are at positions 4 and 5 → positions 3 and 5.  
-    *Evidence:* H05, H11, H12, H19.  
-    *Note:* Conflicts with H02 (moves B to 4), H04 (moves B to 4), H16 (moves B to 4). Prioritize H05/H11 examples.
+- **BOTH_RIGHT**:  
+  - **Rule**: Move the left card to position 1, the right card to position 5.  
+  - **Example**: If G cards are at positions 5 and 6 → pressing K2 moves them to 1 and 5.  
+  - **Evidence**: H01, H02, H12.
 
-- **SPLIT (one B in left half, one in right):**
-  - **Rule:** Move the right B card to position 4.  
-    *Example:* If B cards are at positions 1 and 6 → positions 1 and 4.  
-    *Evidence:* H02, H04, H08, H16, H18, H20.  
-    *Note:* Conflicts with H06 (swaps non-B cards), H15 (moves B to 6). Prioritize H02/H04 examples.
+- **SPLIT**:  
+  - **Rule**: Move the right card to position 3.  
+  - **Example**: If G cards are at positions 1 and 4 → pressing K2 moves the right card to 3.  
+  - **Evidence**: H03, H04, H09, H19.
+
+---
+
+### **K3 (Blue)**
+- **BOTH_LEFT**:  
+  - **Rule**: Move the left card to position 1, the right card to position 3.  
+  - **Example**: If B cards are at positions 1 and 2 → pressing K3 moves them to 1 and 3.  
+  - **Evidence**: H01, H07, H09.
+
+- **BOTH_RIGHT**:  
+  - **Rule**: Move the left card to position 3, the right card to position 5.  
+  - **Example**: If B cards are at positions 4 and 5 → pressing K3 moves them to 3 and 5.  
+  - **Evidence**: H05, H11, H19.
+
+- **SPLIT**:  
+  - **Rule**: Move the right card to position 4.  
+  - **Example**: If B cards are at positions 1 and 5 → pressing K3 moves the right card to 4.  
+  - **Evidence**: H02, H04, H06, H18.
 
 ---
 
 ## Unresolved Cases
-1. **K1 (R) - BOTH_LEFT/BOTH_RIGHT/SPLIT:**  
-   - **BOTH_LEFT:** Conflicting rules (H09 suggests moving R to 4, H19 suggests moving R to 2).  
-   - **BOTH_RIGHT:** Conflicting rules (H05 swaps first/last, H11 moves R to 1).  
-   - **SPLIT:** Conflicting rules (H09 swaps non-R cards, H15 swaps non-R cards).  
+- **K1 (Red)**:
+  - **BOTH_LEFT**: Conflicting rules exist (e.g., H02 suggests moving to 2 and 4, H09 suggests 6 and 4). Further testing is required.
+  - **SPLIT**: Some sources suggest moving to 4, others to 3. Clarification needed.
 
-2. **K2 (G) - BOTH_LEFT/BOTH_RIGHT:**  
-   - **BOTH_LEFT:** Conflicting rules (H05 moves G to 4, H11 moves G to 4).  
-   - **BOTH_RIGHT:** Conflicting rules (H01 moves G to 1/5, H11 moves G to 1/5).  
+- **K2 (Green)**:
+  - **BOTH_LEFT**: Conflicting rules (e.g., H05 suggests swapping 2 and 4, H07 suggests moving to 4). Further testing is required.
+  - **BOTH_RIGHT**: Some sources suggest moving to 1 and 5, others to 1 and 6. Clarification needed.
 
-3. **K3 (B) - BOTH_LEFT/BOTH_RIGHT/SPLIT:**  
-   - **BOTH_LEFT:** Conflicting rules (H01 moves B to 1/3, H19 moves B to 2/3).  
-   - **BOTH_RIGHT:** Conflicting rules (H05 moves B to 3/5, H02 moves B to 4).  
-   - **SPLIT:** Conflicting rules (H06 swaps non-B cards, H15 moves B to 6).  
+- **K3 (Blue)**:
+  - **BOTH_LEFT**: Conflicting rules (e.g., H01 suggests moving to 1 and 3, H07 suggests swapping 1 and 2). Further testing is required.
+  - **SPLIT**: Some sources suggest moving to 4, others to 5 or 6. Clarification needed.
 
 ---
 
 ## Notes
-- **Terminal Reward:** Achieved in H01, H07, H19 (reward = 1), but not in H03, H10 (reward = 0).  
-- **Action Cost:** Pressing a key even if the queue remains unchanged costs one action.  
-- **Consistency:** The same key and case always use the same rearrangement rule.  
-- **Unverified Cases:** Rules for untested scenarios (e.g., K1 split, K2 both-right) remain speculative.  
-- **Examples:** Refer to trajectory steps (e.g., H01, H02, H05) for validation of supported rules.  
-```
+- Rules are derived from observed transitions in the trajectory and may not generalize to all scenarios.
+- Pressing a key even when the queue remains unchanged costs an action.
+- Some rules may have exceptions or alternate explanations not covered here.

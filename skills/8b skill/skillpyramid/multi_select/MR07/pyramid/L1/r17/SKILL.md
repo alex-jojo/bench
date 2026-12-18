@@ -1,31 +1,34 @@
 ---
 name: multi-select-mr07-r17
 description: |
-  Skill: Room Setup for Presentation and Remote Attendance with Large Group
+  Provisional Skill: Device Requirements for Meeting Configurations (reused from attribute-to-device-mappings)
 ---
 
-### Skill: Room Setup for Presentation and Remote Attendance with Large Group
+### Provisional Skill: Device Requirements for Meeting Configurations
 
-**Rules:**  
-1. [reuse skill: enable-devices-a-b-breakout-groups | when: breakout_groups: true | provides: devices a and b on]  
-2. **Device d** must be turned **on** if `large_meeting` is **true**.  
-3. **Devices c and e** are **always on** regardless of attributes.  
+**Supported Rules:**
+[reuse skill: attribute-to-device-mappings | when: meeting attributes are defined | provides: standardized device mapping]
 
-**Applicability:**  
-- This rule applies to the trajectory **R17**, where `presentation: true`, `remote_attendees: true`, `large_meeting: true`, and `training: false`, `breakout_groups: false`.  
-- The observed steps (activating `a`, `b`, `d`) align with the attributes, confirming the necessity of these devices for the described conditions.  
+**Conclusion:**  
+Device requirements are now delegated to the canonical `attribute-to-device-mappings` skill, which handles all attribute-to-device relationships. This maintains the original evidence-based rules for `d` and `f` while eliminating redundancy.
 
-**Unresolved Alternatives:**  
-- **Device c and e** could theoretically be conditionally required, but the initial state in R17 already includes them as on, and no evidence contradicts their constant state.  
-- **Device d** might also depend on other attributes (e.g., `training`), but the trajectory does not test this.  
+## When to Use
+When configuring devices for a meeting based on attributes like `remote_attendees`, `breakout_groups`, `presentation`, `large_meeting`, and `training`.
 
-**Excluded Possibilities:**  
-- **Device a or b** is not required for `presentation` or `remote_attendees` alone (e.g., if only `presentation` were true, but R17’s setup includes both).  
-- **Device d** is not required for smaller groups, as the policy explicitly ties it to `large_meeting`.  
+## Inputs / Expected Context
+- `remote_attendees`: Boolean indicating remote attendance
+- `breakout_groups`: Boolean indicating group splitting
+- `presentation`: Boolean indicating presentation needs
+- `large_meeting`: Boolean indicating group size
+- `training`: Boolean indicating training session
 
-**Evidence:**  
-- Trajectory **R17** successfully activated `a`, `b`, and `d` under the given attributes, with `c` and `e` already on.  
-- The final `on` list (`a`, `b`, `c`, `d`, `e`) matches the target state, confirming the rules.  
+## Verification
+Confirm devices are enabled based on attribute values through observation rewards and final `ready()` success.
 
-**Limitations:**  
-- This skill applies to the specific combination of attributes in R17. Other scenarios (e.g., `training: true`) may require additional devices not tested here.
+## Constraints / Guardrails
+- Devices are required based on attribute values, not names.
+- No device is tied to more than two attributes.
+- Training requires `e` and `c` for audio/visual support, even without explicit presentation.
+
+## Output
+Mapped device IDs (`a`, `b`, `c`, `d`, `e`, `f`) based on attribute values.

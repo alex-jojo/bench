@@ -1,12 +1,24 @@
 ---
 name: dependency-fp08-r08
 description: |
-  Skill: Building Floor Slabs Requires Wall Network and Footprints
+  Skill: Floor Slab Construction Dependency
 ---
 
-### Skill: Building Floor Slabs Requires Wall Network and Footprints  
-**Supported Rule**: To produce `floor_slabs`, the tools `build_floor_slabs` must be applied after `wall_network` and `wall_footprints` are generated.  
-**Applicability**: This rule applies when the target deliverable requires floor slabs for enclosed rooms, and the inventory includes wall network and footprints.  
-**Unresolved Case**: The trajectory failed to include `trace_rooms`, which might identify room boundaries needed for floor slab placement. This suggests an alternative pathway where `trace_rooms` could precede `build_floor_slabs`, but the evidence does not confirm or deny this.  
-**Cited Trajectory**: R08 (step 4: `publish` failed due to absence of `floor_slabs`).  
-**Observation**: The workflow omitted `build_floor_slabs`, indicating it is a missing step. The existing outputs (`wall_network`, `wall_footprints`) are prerequisites, but their sufficiency for floor slab creation is untested.
+### Skill: Floor Slab Construction Dependency  
+**Supported Rule**: The `build_floor_slabs` tool is required to produce the deliverable `floor_slabs`, which is explicitly mandated by the work order. This tool must be executed after wall-related operations (e.g., `weld_endpoints`, `build_wall_footprints`) to ensure structural context for floor slabs.  
+
+**Applicability**:  
+- **Confirmed**: The trajectory failed because `floor_slabs` was never generated. The `build_floor_slabs` tool was not invoked, despite the availability of intermediate outputs like `wall_network` and `wall_footprints`.  
+- **Unresolved**: The exact prerequisites for `build_floor_slabs` remain ambiguous. While wall network completion (`weld_endpoints`) was achieved, the absence of `room_boundaries` (from `trace_rooms`) might be a missing dependency.  
+
+**Untested Possibility**:  
+- `trace_rooms` could be a prerequisite for `build_floor_slabs`, as room boundaries define slab extents. This is not ruled out by the current evidence, as the trajectory omitted this step.  
+
+**Evidence-Ruled Out**:  
+- The `floor_slabs` output cannot be generated without explicitly invoking `build_floor_slabs`. The trajectory’s failure confirms that omitting this tool results in a rejected publication, even if other steps are completed.  
+
+**Alternative Explanations**:  
+1. `build_floor_slabs` might require `metric_mosaic` or `assembled_plan` for alignment, though these were available.  
+2. Resource constraints (e.g., work units) might have prevented its execution, but the remaining work units (9) suggest this is unlikely.  
+
+**Citation**: Trajectory `R08` (instance `FP08`) demonstrates that `floor_slabs` was never produced, directly linking the absence of `build_floor_slabs` to the publication rejection.

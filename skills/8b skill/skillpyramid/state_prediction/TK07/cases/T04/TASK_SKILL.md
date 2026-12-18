@@ -1,29 +1,36 @@
-# Valve V2 EQUAL Comparison Adjustment
+# Valve Level Prediction (TK07)
+
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Calculates tank levels after opening valve V2 with an EQUAL comparison between tanks B and C, applying standardized adjustments for simultaneous changes and zero-clamping.
+Predict the water levels in all four tanks after opening a specified valve with a given comparison case, using pre-defined delta rules for valve actions.
 
 ## Possible Strategies
-1. Verify B and C levels match (EQUAL) before adjustment
-2. Apply V2's EQUAL-specific changes: A decreases by 1, D increases by 1
-3. Maintain B and C levels unchanged
-4. Clamp all values to zero if negative
+1. Confirm the specified valve (V2) and its connected tanks (B and C)
+2. Verify the comparison case (EQUAL) between B and C
+3. Retrieve the delta vector for V2/EQUAL from the rule table
+4. Apply the delta vector to all four tanks simultaneously
+5. Clamp any negative values to zero
 
 ## Retrieved Lessons
-- Valve V2's EQUAL comparison adjusts A and D while keeping B and C unchanged
-- All changes occur simultaneously across all four tanks
-- Zero-clamping is mandatory for all tanks
+- **Valve V2 (B-C) EQUAL case delta**: [-1, 0, 0, +1] (from state-prediction-tk07-h14 and h16)
+- **Delta application rules**: All updates must be applied simultaneously to all four tanks
+- **Clamping rule**: Any tank level below zero is set to zero
 
 ## Execution Checklist
-- Confirm B (4) and C (4) levels are equal
-- Subtract 1 from A (2 → 1)
-- Add 1 to D (4 → 5)
-- Leave B and C unchanged (4 and 4)
-- Clamp all values (no negatives in this case)
+1. **Confirm Valve**: V2 is specified to open
+2. **Verify Comparison**: B (4) and C (4) are equal
+3. **Apply Delta Vector**: 
+   - A: 2 + (-1) = 1
+   - B: 4 + 0 = 4
+   - C: 4 + 0 = 4
+   - D: 4 + 1 = 5
+4. **Clamp Values**: All values are non-negative
+5. **Final Levels**: [1, 4, 4, 5]
 
 ## Cautions
-- Ensure simultaneous adjustment of all four tanks
-- Verify EQUAL comparison between B and C before applying changes
-- No other valves are active during this adjustment
+- Assumes delta rules are pre-defined for V2/EQUAL case
+- Requires exact match between valve/action and comparison_case
+- Simultaneous updates must be applied to all tanks
 
 Current observations and environment feedback always override this skill.

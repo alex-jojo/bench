@@ -3,40 +3,40 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Export and Preview components to meet the workstation's target requirements, leveraging existing runtime and text readiness.
+Install the Export and Preview components to meet the target workstation requirements, leveraging existing foundational components.
 
 ## Possible Strategies
-1. Verify runtime readiness (already in starting_stock)
-2. Install Export component using `install_export`
-3. Install Preview component using `install_preview`
-4. Submit installation when both required outputs are ready
+1. Verify that `export_ready` and `preview_ready` are not already available
+2. Install `export_ready` using `install_export`
+3. Install `preview_ready` using `install_preview`
+4. Submit the installation when both outputs are confirmed
 
 ## Retrieved Lessons
-- **Runtime Prerequisite**: Must confirm `runtime_ready` is available before installing dependent components (from `install-runtime` and `dependency-cu11-cu11-r11`)
-- **Parallel Installation**: Independent components like `export_ready` and `preview_ready` can be installed sequentially without dependency conflicts (from `dependency-cu11-cu11-r01`)
-- **Resource Management**: Each installation consumes 1 work unit from the available pool (from `dependency-cu11-cu11-r06`)
+- **Prerequisite Validation**: Ensure all dependencies for `preview_ready` are met (e.g., `layout_ready` from retrieved skill `dependency-cu11-cu11-r12`)
+- **Resource Management**: Track work units and calls to avoid exceeding limits
+- **Sequential Installation**: Follow legal installation order constraints from `install-runtime-glyph-font-sequence`
 
 ## Execution Checklist
-1. **Verify Runtime Readiness**: 
-   - Check `available_outputs` contains `runtime_ready` (already in starting_stock)
-   - Use `inspect` to confirm no missing prerequisites
+1. **Inspect Initial State**:
+   - Confirm `font_ready`, `glyph_ready`, `runtime_ready`, and `text_ready` are present (starting_stock)
+   - Verify `export_ready` and `preview_ready` are not already in `available_outputs`
 
-2. **Install Export Component**: 
-   - Execute `install_export` 
+2. **Install Export Component**:
+   - Execute `install_export` to produce `export_ready`
    - Confirm `export_ready` appears in `available_outputs`
 
-3. **Install Preview Component**: 
-   - Execute `install_preview` 
+3. **Install Preview Component**:
+   - Execute `install_preview` to produce `preview_ready`
    - Confirm `preview_ready` appears in `available_outputs`
 
-4. **Submit Installation**: 
-   - Use `submit_installation` when both `export_ready` and `preview_ready` are in `available_outputs`
-   - Ensure remaining work units (11 → 9 after two installations) are sufficient
+4. **Submit Installation**:
+   - Execute `submit_installation` when both `export_ready` and `preview_ready` are in `available_outputs`
+   - Ensure remaining calls and work units are sufficient for submission
 
 ## Cautions
-- **No Overlap**: Do not install redundant components like `font_ready` or `glyph_ready` already in starting_stock
-- **Single-Use Constraint**: Installing components when prerequisites are missing voids the image
-- **Order Flexibility**: Export and Preview can be installed in any order as they are independent after runtime is confirmed
-- **Resource Awareness**: Track work units (11 available) and remaining calls (13) to avoid premature exhaustion
+- **Prerequisite Risks**: If `preview_ready` fails, verify `layout_ready` or other dependencies are installed (from `dependency-cu11-cu11-r12`)
+- **Work Unit Limits**: Monitor remaining work units (initially 11, requires at least 1 for each installation)
+- **Call Limits**: Track remaining calls (initially 13, each installation and submission consumes calls)
+- **Image Voiding**: Avoid installing components with missing prerequisites to prevent workflow failure
 
 Current observations and environment feedback always override this skill.

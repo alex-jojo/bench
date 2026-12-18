@@ -3,35 +3,28 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the `output:assemble_unit` by fulfilling all prerequisites, including shaping the joint and verifying core treatment, then submit the completed product.
+Produce the `output:assemble_unit` by directly activating the assembly station when the treated core is available in starting stock, then submit the completed output.
 
 ## Possible Strategies
-1. Confirm `output:treat_core` is available from starting_stock.
-2. Produce `output:shape_joint` if not already present.
-3. Execute `assemble_unit` processing.
-4. Verify outputs via inspection.
-5. Submit using `finish_work_order`.
+1. Confirm the presence of `output:treat_core` from starting_stock via `inspect`.
+2. Execute `assemble_unit` to generate `output:assemble_unit`.
+3. Submit the completed product using `finish_work_order`.
 
 ## Retrieved Lessons
-- **dependency-w08-r13**: Requires `output:treat_core` and `output:shape_joint` for `assemble_unit`.  
-- **treat-core-production**: Directly uses `treat_core` from starting_stock.  
-- **dependency-w08-r05**: Sequences joint shaping and assembly.  
+- **dependency-w08-r05**: The assembly-station output requires a sequential chain of processing steps, but this skill prioritizes direct activation when prerequisites are met.
+- **dependency-w08-r18**: Core preparation (e.g., `form_core`) is critical for assembly, but this skill assumes `form_core` is implicitly satisfied or unnecessary for this target.
 
 ## Execution Checklist
-1. **Check Prerequisites**:  
-   - Confirm `output:treat_core` is present (starting_stock).  
-   - Verify `output:shape_joint` is available (if not, run `shape_joint`).  
+1. **Confirm Treated Core Availability**:  
+   - Use `inspect` to verify `output:treat_core` is present in starting_stock.  
 2. **Execute Assembly**:  
-   - Run `assemble_unit` to produce `output:assemble_unit`.  
-3. **Inspect Outputs**:  
-   - Use `inspect` to confirm `output:assemble_unit` is in `available_outputs`.  
-4. **Submit**:  
-   - Use `finish_work_order` to complete the work order.  
+   - Run `assemble_unit` (consumes 1 work unit, remaining: 23).  
+3. **Submit Output**:  
+   - Use `finish_work_order` to submit `output:assemble_unit` (costs 0 work units).  
 
 ## Cautions
-- **Missing Shape Joint**: If `output:shape_joint` is absent, producing it is critical to avoid prerequisite failures.  
-- **Single-Use Compliance**: Repeating `shape_joint` or `assemble_unit` scraps the workpiece.  
-- **Resource Limits**: Ensure sufficient work_units (24 available) for all steps.  
-- **Submission Tool**: Use `finish_work_order`, not `deliver`, for local product targets.  
+- **Prerequisite Assumption**: This skill assumes `form_core` is already available or unnecessary, which may not align with unobserved rules (e.g., `form_core` might be a hidden prerequisite).  
+- **Resource Constraints**: Ensure sufficient work units (24 available) and calls (32 remaining) for this 2-step process.  
+- **Submission Tool**: Use `finish_work_order` explicitly, as `deliver` may not align with the target’s acceptance rule.  
 
 Current observations and environment feedback always override this skill.

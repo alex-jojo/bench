@@ -1,32 +1,32 @@
-# Valve Adjustment Prediction
+# Valve Delta Application for V2-HIGH Comparison
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the water levels in all four tanks after opening a specified valve (V1, V2, or V3) based on pre-existing comparisons between connected tanks and fixed adjustment rules.
+Predicts tank levels after opening valve V2 when the comparison between B and C tanks is HIGH (B > C) using predefined delta vectors for parallel updates.
 
 ## Possible Strategies
-1. **Identify Valve Connections**: Determine which tanks are connected to the specified valve (V1: A-B, V2: B-C, V3: C-D).
-2. **Compare Tank Levels**: Use the provided comparison result (HIGH, EQUAL, LOW) to determine the adjustment rule for the valve.
-3. **Apply Valve-Specific Rules**: 
-   - **V2 (B-C) with HIGH**: Decrease tank B by 1.
-4. **Simultaneous Updates**: Apply all adjustments at once, ensuring no tank level drops below zero.
+1. Confirm valve V2 activation and identify connected tanks B and C
+2. Compare B and C values to verify HIGH case (B > C)
+3. Apply delta vector [1, -1, 0, -1] for V2-HIGH case
+4. Update all four tanks simultaneously with clamping to zero
+5. Return new state [A', B', C', D']
 
 ## Retrieved Lessons
-- **Valve Adjustment Rules**: 
-  - **V2 (B-C) HIGH**: Decrease B by 1 (from `tank-comparison-adjustment`).
-  - **No changes to other tanks** (from `state-prediction-tk10-h19`).
-- **Clamping to Zero**: Ensure all levels remain non-negative (from `tank-comparison-adjustment`).
+- **Valve V2-HIGH Delta Vector:** [1, -1, 0, -1] (from state-prediction-tk10-h16 and state-prediction-tk10-h15)
+- **Parallel Delta Application:** Ensure all tanks are updated simultaneously (delta-vector-application)
+- **Clamping Rule:** Set negative values to zero (state-prediction-tk10-h07)
 
 ## Execution Checklist
-- **Verify Valve Assignment**: Confirm V2 connects B and C.
-- **Confirm Comparison**: Ensure the comparison is HIGH (B > C).
-- **Apply Adjustment**: Decrease B by 1.
-- **Check Constraints**: Ensure no tank levels are negative.
+- **Valve Identification:** Confirm action is V2
+- **Comparison Check:** Verify B (8) > C (4) for HIGH case
+- **Delta Vector Application:** Apply [1, -1, 0, -1] to [A, B, C, D]
+- **Simultaneous Updates:** Calculate all four tanks at once
+- **Clamping:** Ensure no tank level < 0
 
 ## Cautions
-- **Simultaneous Changes**: Apply adjustments to all connected tanks at once.
-- **Zero Clamping**: If any level drops below zero, set it to zero.
-- **Valve Specificity**: Only the specified valve's rules apply; others remain unchanged.
+- Assumes correct delta vector mapping for V2-HIGH
+- Requires valid before-state input
+- No partial updates; all deltas applied at once
 
 Current observations and environment feedback always override this skill.

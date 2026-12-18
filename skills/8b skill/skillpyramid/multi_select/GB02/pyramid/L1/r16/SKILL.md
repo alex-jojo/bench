@@ -1,38 +1,37 @@
 ---
 name: multi-select-gb02-r16
 description: |
-  Gift Box Packing Rules Based on Order Attributes with Shared Tea/Cookies Logic
+  Gift Packing Skill (Provisional) with Conditional Item Inclusion via Reuse
 ---
 
-# Gift Box Packing Rules Based on Order Attributes
+# Gift Packing Skill (Provisional) with Conditional Item Inclusion via Reuse
 
 ## Purpose
-Packs gift box items according to order attributes, reusing shared tea and cookies logic
+Packs gift items based on order attributes by reusing conditional item inclusion logic.
 
 ## When to Use
-- When handling gift wrapping, first_order, or other order attributes
-- As part of the base packing workflow for all gift boxes
+- When packing a gift box with known order attributes.
+- When conditional item inclusion logic is already defined in `conditional-item-inclusion`.
 
 ## Inputs / Expected Context
-- Order attributes: birthday, member, first_order, gift_wrap, courier
-- Shelf items: a (Tea), b (Cookies), e (Decorative ribbon), f (Extra cushioning pad)
+- `gift_wrap` (boolean): Gift wrapping request.
+- `birthday` (boolean): Birthday occasion.
+- `first_order` (boolean): First-time customer.
+- `member` (boolean): Store membership status.
+- `courier` (boolean): Courier delivery.
 
 ## Workflow
-1. [reuse skill: always-pack-tea-and-cookies | when: base packing required | provides: tea and cookies]
-2. Pack `e` (Decorative ribbon) if `gift_wrap` is true
-3. Avoid packing `f` (Extra cushioning pad) unless additional constraints apply
-4. Seal only when the box contains exactly the required items (no extras, no omissions)
+1. [reuse skill: conditional-item-inclusion | when: order attributes are known | provides: conditional item inclusion]
+2. Verify box contains exactly the items specified by active attributes.
+3. Seal only when required items are present (no extras, no omissions).
 
 ## Verification
-- Confirm box contains exactly one unit of "a" (Tea) and "b" (Cookies) from shared skill
-- Verify `e` is present when `gift_wrap` is true
-- Ensure no extra items beyond required components
+- Confirm box matches required items from `conditional-item-inclusion`.
+- Ensure no unneeded items (e.g., `d`, `x`, `y`, `f`) are included.
 
 ## Constraints / Guardrails
-- Must be used before any conditional packing operations
-- Cannot be combined with skills that conditionally add "a" or "b"
-- Must be executed within the 12-call limit
-- Shared tea/cookies logic must be applied first
+- Relies on `conditional-item-inclusion` for core logic.
+- Does not handle items dependent on untested attributes (e.g., `courier` for `f`).
 
 ## Output
-- Box with base items (tea, cookies) plus conditional additions (ribbon, cushioning)
+- Sealed box with items required by active order attributes.

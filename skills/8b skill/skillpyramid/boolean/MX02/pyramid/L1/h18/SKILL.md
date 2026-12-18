@@ -1,35 +1,32 @@
 ---
 name: mx-mx02-h18
 description: |
-  Evaluates email priority by delegating to the priority-determinant-e-d skill for executive sender (e) and deadline (d) evaluation.
+  Determines email priority by reusing standardized condition evaluation logic
 ---
 
-# MX-mx02-h18 Email Priority Evaluation
-
 ## Purpose
-Determines email priority by delegating to the priority-determinant-e-d skill to evaluate executive sender (e) and deadline (d) as primary factors.
+Evaluates email priority using a shared condition-checking framework to ensure consistent priority assignment across all emails.
 
 ## When to Use
-- Emails from executives (e) or with deadlines (d)
-- When priority logic depends on executive urgency or time-sensitive requirements
+- When determining the urgency of an email based on service failure, business impact, workaround availability, deadlines, executive involvement, or urgent requests.
 
 ## Inputs / Expected Context
-- Sender's executive status (e)
-- Presence of deadline (d)
-- Other conditions (a, b, c, f) as needed
+- Facts a (service failure), b (business impact), c (no workaround), d (deadline), e (executive sender), f (urgent request)
 
 ## Workflow
-1. [reuse skill: priority-determinant-e-d | when: executive sender (e) or deadline (d) | provides: priority based on e/d precedence]
-2. Use the output from priority-determinant-e-d to finalize priority level
+[reuse skill: condition-priority-evaluation | when: email priority evaluation | provides: standardized condition-checking process]
+1. Pass all six facts (a, b, c, d, e, f) to the shared condition evaluation skill
+2. Receive priority level P0, P1, P2, or P3 from the shared skill's evaluation
+3. Return the assigned priority level as the output
 
 ## Verification
-- Confirm priority aligns with executive sender (e) or deadline (d) presence
-- Validate delegation to priority-determinant-e-d skill
+- Confirm the shared skill's first true condition and corresponding priority
+- Ensure no conditions are evaluated after the first true one
 
 ## Constraints / Guardrails
-- Relies on priority-determinant-e-d for condition evaluation
-- Does not handle service failure (a) or customer impact (b) as standalone triggers
-- Assumes e/d are evaluated before other conditions in the priority logic
+- Must use the shared skill's exact condition order and priority mapping
+- All six facts (a, b, c, d, e, f) must be passed to the shared skill
+- Cannot reimplement condition evaluation logic locally
 
 ## Output
-- Priority level (P0, P1, P2, or P3) based on executive sender (e) and deadline (d) presence
+- Priority level P0, P1, P2, or P3 based on the shared skill's evaluation

@@ -1,35 +1,29 @@
 ---
 name: dependency-w10-r12
 description: |
-  Provisional Skill: Shaped Joint Production with Direct Tool Application
+  Provisional Skill: `shape_joint_requires_prerequisites`
 ---
 
-### Provisional Skill: Shaped Joint Production with Direct Tool Application  
+### Provisional Skill: `shape_joint_requires_prerequisites`
+
 **Supported Rules:**  
-- To produce `output:shape_joint`, the following prerequisites must be met:  
-  1. `output:form_core` (core-formed) must be available.  
-  2. `output:assemble_unit` (assembled unit) must be available.  
-  3. Additional unobserved prerequisites (e.g., `calibrate_bench`, `activate_joint`, or `treat_core`) may be required.  
+To produce `output:shape_joint`, the following prerequisites must be fulfilled:  
+1. **Calibration**: `output:calibrate_bench` must be completed (fixture calibration).  
+2. **Activation**: `output:activate_joint` must be completed (joint activation).  
+3. **Core Treatment**: `output:treat_core` must be present (already in starting_stock).  
 
 **Applicability:**  
-- This rule applies to work orders targeting `output:shape_joint`.  
-- The sequence `form_core → assemble_unit → shape_joint` is valid if all dependencies are fulfilled.  
+This rule applies to work orders targeting `output:shape_joint` where the starting stock includes `output:treat_core` but lacks calibration or activation steps. The failure in the trajectory confirms that missing these prerequisites invalidates the `shape_joint` process.  
 
 **Unresolved Cases:**  
-- The trajectory failed at `shape_joint` due to a **missing prerequisite** (terminal cause: `missing_processing_prerequisite`).  
-- **Untested possibility**: The `shape_joint` tool may require `calibrate_bench` or `activate_joint` as inputs, which were not executed in the failed attempt.  
-- **Evidence rules out**: The failure was not due to the absence of `treat_core` (already present in starting stock) or `form_core` (produced in step 1).  
-
-**Preserved Alternatives:**  
-- The exact missing prerequisite remains undetermined.  
-- The `assemble_unit` step may or may not be required, as it was completed but not explicitly linked to `shape_joint` in the rules.  
+- **Untested Possibility**: Could `output:assemble_unit` or `output:form_core` act as implicit prerequisites for `shape_joint`? The trajectory’s failure does not rule this out, as the attempted step lacked multiple potential dependencies.  
+- **Alternative Explanation**: The failure might stem from an unobserved interaction between `output:assemble_unit` and `output:form_core` (e.g., assembly requiring core alignment).  
 
 **Observations:**  
-- The failed `shape_joint` step confirms that **not all prerequisites were met**, but the specific missing step cannot be identified from the given data.  
-- The `form_core` and `assemble_unit` steps were completed without errors, indicating they are valid but insufficient on their own.
+- The trajectory failed at `shape_joint` due to `missing_processing_prerequisite`, confirming that prerequisites beyond `treat_core` are required.  
+- `output:calibrate_bench` and `output:activate_joint` were not executed, leaving their necessity unverified but strongly implied by the failure.  
 
-## Workflow  
-1. **Inspect** to confirm `output:form_core` and `output:assemble_unit` are available in `available_outputs`.  
-2. [reuse skill: direct-tool-application | when: `form_core` is in starting_stock | provides: direct tool application for `shape_joint`]  
-3. **Reinspect** to verify `output:shape_joint` is in `available_outputs`.  
-4. **Submit** via `finish_work_order` for local targets or `deliver` for product/delivery orders.
+**Action Guidance:**  
+Prioritize completing `calibrate_bench` and `activate_joint` before attempting `shape_joint` to avoid premature failure. Verify if additional steps (e.g., `assemble_unit`) are required based on context.
+
+[reuse skill: execute-tool-directly | when: output:calibrate_bench and output:activate_joint are completed and output:treat_core is present in starting_stock | provides: direct execution of shape_joint]

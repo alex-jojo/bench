@@ -1,39 +1,41 @@
 ---
 name: state-prediction-p02-h16
 description: |
-  Skill: Cell Toggling by Glyph with Reusable Toggle Operation
+  Skill for P02: Transition Rules for Glyphs g1, g3, and g2 (with g2 unresolved)
 ---
 
-### Skill: Cell Toggling by Glyph with Reusable Toggle Operation
+# Skill for P02: Transition Rules for Glyphs g1, g3, and g2 (with g2 unresolved)
 
-#### **Purpose**
-Toggle the clicked cell's state between 0 and 1 based on its glyph type, using a reusable `toggle-cell` operation for the core state inversion.
+## Purpose
+Define transition rules for glyphs g1, g3, and g2 based on cell clicks, with g2 behavior unresolved.
 
-#### **When to Use**
-- When a cell with any glyph (g1/g2/g3) is clicked
-- When the task requires isolating cell state changes from neighbors
+## When to Use
+When handling cell clicks for glyphs g1, g3, or g2 in the P02 task. For g2, use this skill when further experimentation is needed.
 
-#### **Inputs / Expected Context**
-- A 3x3 grid with cells labeled A-I (row-major order)
-- Each cell has a value (0 or 1) and a glyph (g1/g2/g3)
-- The original board state must be used for simultaneous updates
+## Inputs / Expected Context
+- The clicked cell's glyph (g1, g3, or g2)
+- The clicked cell's current value (0 or 1)
+- The cell's position on the board (row, column)
 
-#### **Workflow**
-1. **Identify Glyph**: Determine the glyph of the clicked cell (g1/g2/g3).  
-2. **[reuse skill: toggle-cell | when: cell is clicked | provides: toggle the cell's value]**  
-3. **Apply Changes**: Use the original board state to apply the toggle operation.  
-4. **Boundary Handling**: Ensure edge cells only affect themselves (no neighbor toggling).  
+## Workflow
+1. **For g1 or g3:**  
+   [reuse skill: toggle-cell | when: clicking g1 or g3 | provides: toggle cell value]  
+   - Flip the clicked cell's value (0→1 or 1→0) using the `toggle-cell` skill.  
+   - Leave all neighboring cells unchanged.  
 
-#### **Verification**
-- Confirm the clicked cell's value has flipped  
-- Ensure neighboring cells remain unchanged  
-- Validate that all updates occur simultaneously  
+2. **For g2:**  
+   - No clicks on g2 buttons were recorded in the trajectory.  
+   - No state changes involving g2 cells were observed.  
+   - Cannot infer rules for g2 based on the provided data. Further experiments are required to determine its behavior.  
 
-#### **Constraints / Guardrails**
-- No boundary-specific effects (edges behave like interior cells)  
-- No cascading or chained interactions  
-- Only the clicked cell is modified  
+## Verification
+- **For g1/g3:** Confirm the clicked cell's value has changed and no neighbors were modified.  
+- **For g2:** Verify no actions were taken due to unresolved behavior.  
 
-#### **Output**
-- The clicked cell's value is inverted (0 ↔ 1)  
-- All other cells remain in their original state
+## Constraints / Guardrails
+- **g1/g3:** No boundary-specific behavior; applies simultaneously to all cells.  
+- **g2:** Cannot predict behavior without additional data.  
+
+## Output
+- **For g1/g3:** The clicked cell's value is inverted (0↔1) with no changes to other cells.  
+- **For g2:** No action taken due to unresolved rules.

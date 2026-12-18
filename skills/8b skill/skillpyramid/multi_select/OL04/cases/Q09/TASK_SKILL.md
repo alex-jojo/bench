@@ -1,35 +1,34 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selection by Relocation and Remote Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with conditional sections based on employee attributes and reference data accuracy.
+Select required onboarding sections based on employee attributes related to relocation and remote work conditions.
 
 ## Possible Strategies
-1. Identify required sections using attribute-based rules
-2. Populate sections with exact reference data values
-3. Submit the completed letter with validated sections
+1. Always add foundational sections a (Appointment) and b (Onboarding contact)
+2. Add relocation support section e when cross_city_move is true and support_requested is true
+3. Exclude conditional sections c (Training schedule) and d (Equipment handover) when their requirements (cohort_training and company_equipment) are false
+4. Never include sections x (Referral award) or y (Anniversary benefit)
 
 ## Retrieved Lessons
-- Always include Section a (Position & Start Date) and Section b (Contact Name & Email)
-- Include Section e (Relocation Contact & Deadline) when support_requested is true
-- Validate field values match reference data exactly
-- Avoid duplicate sections and ensure proper section inclusion based on attributes
+- Prioritize relocation-related sections when cross_city_move is true
+- Always include a (Appointment) and b (Onboarding contact) as foundational requirements
+- Verify policy dependencies for each section before inclusion
+- Exclude sections when their conditional requirements are not met
 
 ## Execution Checklist
-1. **Verify Attributes**: Confirm cross_city_move=true and support_requested=true
-2. **Write Section a**: 
-   - Fields: position="Project Analyst", start_date="2027-03-08"
-3. **Write Section b**: 
-   - Fields: contact_name="Alex Reed", contact_email="alex.reed@example.org"
-4. **Write Section e**: 
-   - Fields: relocation_contact="Jo Vale", relocation_deadline="2027-03-15"
-5. **Submit Letter**: Final check for exact section inclusion and field accuracy
+- Check if cross_city_move is true → Add section a
+- Check if support_requested is true → Add section b
+- Check if normally_remote is true → Add section f (if applicable)
+- Verify cohort_training is false → Exclude section c
+- Verify company_equipment is false → Exclude section d
+- Ensure sections x and y are never added
 
 ## Cautions
-- Do not include sections based on unsupported attributes
-- Ensure all field values match reference data exactly
-- Avoid duplicate sections even if attributes change
-- Verify section inclusion rules for edge cases with multiple attributes
+- Do not add sections without direct policy justification
+- Verify all conditions before section inclusion
+- Maintain exact order of section addition as per policy
+- Avoid duplicate selections
 
 Current observations and environment feedback always override this skill.

@@ -1,34 +1,28 @@
-# Predict Track Classification After Toggle
+# Track Map Prediction for K1 Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts the connectivity classification (direct/indirect/disconnected) for station pairs after applying a track toggle to the inspection pair assigned to a button press.
+Predict the track map after pressing K1 and classify the pre-press relationship of the inspection pair AB.
 
 ## Possible Strategies
-1. Identify the track assigned to the pressed button (K1 → AB)
-2. Toggle the presence of the track (remove AB since it's currently present)
-3. Analyze remaining tracks to determine connectivity:
-   - Check for direct track (AB)
-   - Evaluate indirect paths through other stations (e.g., A-C-B or A-D-B)
-   - Confirm no disconnected state
+1. **Classify Pre-Press Relationship**: Use track-presence-check to determine if AB is directly connected (track present), indirectly connected (connected via other tracks), or disconnected.  
+2. **Apply K1 Edit Rule**: Based on the inspection pair AB, toggle the track associated with K1 (BE) as per the rule table.  
+3. **Update Track Map**: Add or remove BE based on its presence in the current map.  
 
 ## Retrieved Lessons
-- **state-prediction-r03-h15**: Classifies connectivity based on track presence and alternative paths
-- **state-prediction-r03-h02**: Confirms only the inspection pair track is modified
-- **state-prediction-r03-h14**: Validates connectivity analysis using track toggle mechanism
+- **state-prediction-r03-h11**: K1 toggles the track between A and B (AB). However, the inspection pair AB selects the relationship, and the edit rule for K1 is to toggle BE.  
+- **state-prediction-r03-h09**: K1 adds AC when disconnected, but in this case, AB is present (direct connection).  
+- **state-prediction-r03-h06**: K1 toggles BE regardless of the inspection pair's relationship.  
 
 ## Execution Checklist
-- **Track State**: Before toggle, AB is present. After K1 press, AB is removed.
-- **Connectivity Check**: 
-  - Direct: AB track exists? (No)
-  - Indirect: Are there alternative paths? (Yes - A-C-B and A-D-B)
-  - Disconnected: Are stations isolated? (No)
-- **Track Integrity**: Ensure only AB is modified (AC, AD, AE, BC, BD, CD remain unchanged)
+- **Pre-Press Check**: Confirm AB is directly connected (track AB is present).  
+- **Edit Rule**: Toggle BE (add if absent, remove if present).  
+- **Post-Press Update**: Add BE to the track map.  
 
 ## Cautions
-- The classification depends on the full map state, including indirect paths
-- Verify no unintended track modifications outside inspection_pairs
-- The same button press will always toggle the same track
+- Assumes K1 toggles BE as per the rule table, not AB.  
+- Verify that BE is absent in the current map (it is not listed in the initial observation).  
+- The inspection pair AB selects the relationship, but the edit targets BE.  
 
 Current observations and environment feedback always override this skill.

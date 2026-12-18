@@ -1,45 +1,38 @@
 ---
 name: state-prediction-q08-h10
 description: |
-  Apply position-case-based card movement rules for key presses by delegating position detection and rearrangement to a shared skill
+  Skill: Card Rearrangement Rules for K1, K2, K3 with position-based logic reuse
 ---
 
-### Provisional Skill: Rearrangement Rules for Key Presses
-
-**Supported Rules:**
-1. **K1 (G)**: Trigger position-case detection and movement for green cards.
-2. **K2 (R)**: Trigger position-case detection and movement for red cards.
-3. **K3 (B)**: Trigger position-case detection and movement for blue cards.
-
-**Unresolved Cases:**  
-- **K1 (G) in BOTH_RIGHT or SPLIT**  
-- **K2 (R) in BOTH_LEFT or SPLIT**  
-- **K3 (B) in BOTH_LEFT or BOTH_RIGHT**  
-
-These cases remain untested and could have different rules. The observed rules apply only to the specific scenarios in the trajectory.
+# Skill: Card Rearrangement Rules for K1, K2, K3
 
 ## Purpose
-Apply position-case-based card movement rules for key presses by delegating position detection and rearrangement to a shared skill.
+Apply color-specific card rearrangement rules for keys K1 (G), K2 (R), and K3 (B) using position-based transformations.
 
 ## When to Use
-- When initiating a key press for a color (G, R, B) to rearrange cards based on their positions.
+- When executing a press action for K1, K2, or K3
+- When the queue contains exactly two cards of the target color (G, R, or B)
+- When the color's cards are in positions 1-3 (left half) or 4-6 (right half)
 
 ## Inputs / Expected Context
-- A queue of six distinct cards (IDs and colors).
-- A target color (G, R, or B) associated with a key (K1, K2, or K3).
+- Current queue state (6-card sequence)
+- Key identifier (K1, K2, or K3) for color mapping
+- Target color (G, R, or B) based on key
 
 ## Workflow
-1. **Determine Key and Color**: Identify the key (e.g., K1) and its associated color (e.g., G).
-2. [reuse skill: detect-position-case-and-move | when: determined key and color | provides: position case detection and movement]
-3. **Return Updated Queue**: The shared skill provides the updated queue state after applying the movement based on the detected position case.
+1. **Determine Target Color**: Map key to color (K1→G, K2→R, K3→B).
+2. **Check Card Positions**: [reuse skill: card-position-based-rearrangement | when: color-position-check | provides: position-based-rearrangement] to identify positions and apply transformations.
+3. **Apply Transformation**: Follow the defined case rules (BOTH_LEFT, BOTH_RIGHT, SPLIT) from the referenced skill.
 
 ## Verification
-- Confirm the movement aligns with the detected position case.
-- Ensure the queue state reflects the applied rearrangement.
+- Confirm positions of target color cards before and after transformation
+- Validate that transformations follow the defined case rules
+- Ensure the queue length remains 6 cards
 
 ## Constraints / Guardrails
-- Assumes exactly two cards of the target color exist in the queue.
-- Movement rules are task-specific and must be customized for each color/key pair.
+- Requires exactly two cards of the target color
+- Cannot be used when the color's cards are in ambiguous positions (e.g., overlapping halves)
+- Delegates position analysis to the shared skill
 
 ## Output
-- Updated queue state after applying the position-case-specific movement.
+- Modified queue state after applying position-specific transformation

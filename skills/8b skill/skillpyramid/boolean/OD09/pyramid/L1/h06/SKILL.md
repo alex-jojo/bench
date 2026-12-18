@@ -1,33 +1,36 @@
 ---
 name: od-od09-h06
 description: |
-  Applies "Double points" promotion when conditions c (app) and e (store-brand item) are both true
+  Applies "Double points" promotion using shared condition evaluation for app and store-brand item conditions.
 ---
 
-# Double Points Promotion
+# Double Points Promotion Checker
 
 ## Purpose
-Applies the "Double points" promotion when an order is placed via the app and includes a store-brand item.
+Applies "Double points" promotion when order conditions (app placement and store-brand item) are met, using a shared condition evaluation workflow.
 
 ## When to Use
-When evaluating promotions for orders that meet both conditions c (app) and e (store-brand item).
+When checking if an order qualifies for "Double points" based on app placement (c) and store-brand item (e) conditions.
 
 ## Inputs / Expected Context
-- Conditions a-f (first order, membership, app, subtotal ≥200, store-brand item, Saturday/Sunday)
-- Promotion mappings (e.g., "Double points" for specific condition combinations)
+- Condition 1: App placement (c)
+- Condition 2: Store-brand item (e)
+- Condition 3: Membership status is "Member" (b)
+- Default promotion ("No promotion") if conditions fail
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: conditions a-f are checked sequentially | provides: first-true-condition promotion logic]
-1. Evaluate conditions a-f in sequence using the condition-evaluation-sequence skill.
-2. If the evaluation result is "Double points", apply it.
-3. Else, apply default "No promotion".
+[reuse skill: condition-order-evaluator | when: "Double points" conditions | provides: "Double points" promotion]
+1. Evaluate the three conditions (c, e, b) in sequence using the condition-order-evaluator.
+2. If any condition is met, apply the corresponding promotion (priority determined by condition order).
+3. If no conditions are met, default to "No promotion".
 
 ## Verification
-Confirm the promotion is "Double points" when both c and e are true, and "No promotion" otherwise.
+Confirm "Double points" is applied when either c or e is true (with priority to earlier conditions), and default behavior occurs otherwise.
 
 ## Constraints / Guardrails
-- Requires conditions c and e to be explicitly checked in combination.
-- Does not apply if conditions a-f are met in a different order.
+- Relies on condition-order-evaluator for condition prioritization.
+- Only applies to "Double points" promotion logic.
+- Assumes external rules for condition-to-promotion mapping.
 
 ## Output
-The promotion applied based on the evaluation of conditions c and e.
+"Double points" promotion if any condition is met, otherwise "No promotion".

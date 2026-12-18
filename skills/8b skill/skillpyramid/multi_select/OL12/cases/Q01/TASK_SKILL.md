@@ -1,34 +1,31 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with mandatory sections when no employee attributes (flags) are active, using reference data for field values.
+Identifies required onboarding sections using employee attributes while ensuring mandatory appointment inclusion through reuse.
 
 ## Possible Strategies
-1. Use always-required-sections for foundational sections (position/start date, contact info)
-2. Skip conditional sections since all flags are false
-3. Submit the letter with exactly the required sections
+1. Reuse the always-appointment skill to guarantee section 'a' (Appointment) is included
+2. Evaluate conditional requirements based on employee attributes
+3. Exclude untested sections (x, y) as per policy constraints
 
 ## Retrieved Lessons
-- Mandatory sections (a/b) must always be included
-- Conditional sections (c/d/e/f/g) depend on flag states which are all false here
-- Field values come directly from the reference data
+- The always-appointment skill ensures section 'a' (Appointment) is mandatory
+- The multi-select-ol12-r12 skill indicates section 'b' (Onboarding contact) is always required
+- Conditional sections (c, d, e, f) depend on specific attribute combinations
+- Untested sections (x, y) must be excluded
 
 ## Execution Checklist
-1. Write Section a (Position & Start Date) with:
-   - position: "Project Analyst"
-   - start_date: "2027-01-11"
-
-2. Write Section b (Contact Information) with:
-   - contact_name: "Sam Dale"
-   - contact_email: "sam.dale@example.org"
-
-3. Submit the draft after both sections are written
+1. [add_section("a")] Add mandatory Appointment section
+2. [add_section("b")] Add mandatory Onboarding contact section
+3. Verify no conditional sections apply (all flags are false)
+4. [submit()] Finalize selection
 
 ## Cautions
-- No flags are active, so avoid including any conditional sections
-- Verify all fields match reference data exactly
-- Ensure no duplicate sections are added
+- Do not add sections based on attribute names alone
+- Always verify policy constraints before adding sections
+- Ensure no untested sections (x, y) are included
+- Mandatory sections (a, b) must be included regardless of attribute values
 
 Current observations and environment feedback always override this skill.

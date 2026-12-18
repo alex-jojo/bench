@@ -1,34 +1,29 @@
 ---
 name: mx-mx02-h15
 description: |
-  Determines priority based on executive sender (e) and deadline (d) by reusing priority-determinant-e-d for evaluation.
+  Determines email priority by delegating to the standardized condition-checking process for consistent urgency assessment
 ---
 
-# Priority Determinant (Executive/Deadline)
-
 ## Purpose
-Delegates email priority evaluation to the priority-determinant-e-d skill when executive sender (e) or deadline (d) conditions are present.
+Evaluates email priority by delegating to the standardized condition-checking process to determine urgency.
 
 ## When to Use
-- Emails from executives (e) or with deadlines (d)
-- When other conditions (a, b, c, f) require secondary evaluation
+- When determining the urgency of an email based on service failure, business impact, workaround availability, deadlines, executive involvement, or urgent requests.
 
 ## Inputs / Expected Context
-- Sender's executive status (e)
-- Presence of deadline (d)
-- Other conditions (a, b, c, f) as needed
+- Facts a (service failure), b (business impact), c (no workaround), d (deadline), e (executive sender), f (urgent request)
 
 ## Workflow
-[reuse skill: priority-determinant-e-d | when: executive sender or deadline | provides: priority evaluation]
+1. [reuse skill: condition-priority-evaluation | when: email priority evaluation | provides: priority levels P0-P3]
+2. Apply the priority level returned by the condition-priority-evaluation skill.
 
 ## Verification
-- Confirm priority aligns with executive sender (e) or deadline (d) presence
-- Validate interaction with other conditions (a, b, c, f) when applicable
+- Confirm the priority level is derived from the standardized condition-checking process.
+- Ensure no conditions are evaluated outside the shared logic.
 
 ## Constraints / Guardrails
-- Prioritizes e/d evaluation before other conditions
-- Assumes priority-determinant-e-d handles core e/d logic
-- Does not reimplement executive/deadline checks locally
+- Delegates to the standardized condition-priority-evaluation skill for consistent priority determination.
+- Preserves the original skill's intent while aligning with shared logic.
 
 ## Output
-- Priority level (P0, P1, P2, or P3) based on executive sender (e) and deadline (d) presence
+- Priority level P0, P1, P2, or P3 based on the first true condition from the shared evaluation framework.

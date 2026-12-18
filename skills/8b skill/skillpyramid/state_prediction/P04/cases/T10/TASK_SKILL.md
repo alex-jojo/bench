@@ -1,31 +1,32 @@
-# Glyph Transition Prediction for g2 Click (Value 1)
+# Predict Board State for P04
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the board state after clicking a g2 glyph cell with value 1, applying state-dependent neighbor toggling and boundary clipping rules.
+Predict the next board state after clicking a button with glyph g2 when the clicked cell is 1, following glyph-specific transition rules.
 
 ## Possible Strategies
-1. Confirm the clicked cell's glyph (g2) and value (1) from the observation
-2. Apply g2's value-1 rule: toggle the cell itself and the cell to the right (if within bounds)
-3. Clip at boundaries for edge cells
-4. Apply all changes simultaneously using the original board state
+1. Identify the glyph of the clicked button (g2) and confirm its value (1).
+2. Apply the g2 transition rule: flip the clicked cell and its right neighbor (if exists).
+3. Use the original board state for simultaneous updates.
+4. Clip at boundaries and ensure no chained clicks.
 
 ## Retrieved Lessons
-- **state-prediction-p04-glyph-transition** provides the core transition rules:
-  - g2 value 1: toggle cell and right neighbor (with boundary clipping)
-  - Changes must use original board state for simultaneous updates
+- **g2 Transition Rule**: Clicking a g2 cell flips the cell and its right neighbor (if within bounds). This is derived from observed transitions where g2 cells (B, F, H) toggled themselves and their right neighbors when applicable.
+- **Boundary Handling**: For rightmost columns (e.g., F in column 3), no right neighbor exists, so only the clicked cell is flipped.
+- **Simultaneous Updates**: All changes are applied using the original board state before the click.
 
 ## Execution Checklist
-- Verify clicked cell is g2 with value 1 (F in this case)
-- Check right neighbor existence (column 3 has no right neighbor)
-- Toggle clicked cell (F) from 1 → 0
-- Leave other cells unchanged
-- Confirm all updates use the original board state (101011001)
+1. **Verify Glyph**: Confirm button F has glyph g2 (as per layout: F is g2).
+2. **Check Value**: Confirm F's value is 1 (from initial state: 101011001 → F is 1).
+3. **Apply Rule**:
+   - Flip F (value 1 → 0).
+   - No right neighbor for F (column 3), so no additional changes.
+4. **Construct New State**: Update F to 0 while keeping other cells unchanged.
 
 ## Cautions
-- Boundary cells (like F in column 3) only affect valid neighbors or themselves
-- Always use the original board state for all calculations
-- No chained clicks - only the clicked cell's rule is applied
+- Ensure the original board state is used for all calculations.
+- Respect boundary clipping (no out-of-bounds neighbors).
+- No chained clicks or intermediate steps; apply all changes simultaneously.
 
 Current observations and environment feedback always override this skill.

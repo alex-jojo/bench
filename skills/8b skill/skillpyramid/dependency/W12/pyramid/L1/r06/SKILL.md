@@ -1,35 +1,29 @@
 ---
 name: dependency-w12-r06
 description: |
-  Produce calibrated fixture by directly executing calibrate_bench tool
+  Provisional Skill: Calibrated Fixture Production Sequence using direct tool applications
 ---
 
-### Calibrated Fixture Production via Direct Execution  
-**Purpose**  
-Generate the calibrated fixture output by directly executing the `calibrate_bench` tool without requiring intermediate steps.  
+### Provisional Skill: Calibrated Fixture Production Sequence  
+**Supported Rules:**  
+- To produce the **calibrated fixture output** (`output:calibrate_bench`), the following steps must be executed in sequence:  
+  1. [reuse skill: direct-tool-application | when: activate_joint is available | provides: output:activate_joint]  
+  2. [reuse skill: direct-tool-application | when: shape_joint is available | provides: output:shape_joint]  
+  3. [reuse skill: direct-tool-application | when: calibrate_bench is available | provides: output:calibrate_bench]  
+- **Submission** requires using `finish_work_order` once all required outputs are available.  
 
-**When to Use**  
-- When the target output is `output:calibrate_bench` and no prerequisites are needed.  
-- When the work order’s acceptance rule explicitly requires direct tool execution for calibration.  
+**Observations Establish:**  
+- The trajectory confirms that `activate_joint` and `shape_joint` were completed before `calibrate_bench`, implying a dependency chain.  
+- The target (`output:calibrate_bench`) was achieved in 3 steps, with no irreversible failures.  
+- The submission tool `finish_work_order` was correctly applied to finalize the work order.  
 
-**Inputs / Expected Context**  
-- Starting stock must include the `calibrate_bench` tool.  
-- No intermediate steps (e.g., joint activation/shaping) are required for this task.  
+**Untested Possibilities vs. Ruled Out Cases:**  
+- **Untested:** Alternative sequences (e.g., skipping `activate_joint`) might still work in other contexts, but this case does not validate or invalidate them.  
+- **Ruled Out:** Reordering steps (e.g., calibrating before shaping) would violate the observed dependency, as the calibration step in this case required prior joint activation and shaping.  
 
-**Workflow**  
-1. **Inspect** the workpiece to confirm `calibrate_bench` is available in starting stock.  
-2. [reuse skill: direct-tool-execution | when: calibrate_bench | provides: direct tool execution]  
-3. **Inspect again** to verify `output:calibrate_bench` is available.  
-4. **Submit** using `finish_work_order` to complete the local target.  
+**Alternative Explanations:**  
+- The dependency on `activate_joint` and `shape_joint` could be a coincidental artifact of this specific instance, not a universal rule.  
+- The `calibrate_bench` tool might implicitly require those outputs as inputs, even if not explicitly stated in its description.  
 
-**Verification**  
-- Confirm `output:calibrate_bench` is present via `inspect`.  
-- Ensure no intermediate steps were executed, as they are not required for this task.  
-
-**Constraints / Guardrails**  
-- Only applicable for work orders explicitly targeting `output:calibrate_bench`.  
-- Cannot be used if the tool requires hidden prerequisites (e.g., joint activation).  
-- Starting stock must include `calibrate_bench` without dependencies.  
-
-**Output**  
-- `output:calibrate_bench` as the calibrated fixture result.
+**Applicability:**  
+This skill applies to work orders targeting `output:calibrate_bench` where the observed dependency chain holds. It does not generalize to other outputs or workflows.

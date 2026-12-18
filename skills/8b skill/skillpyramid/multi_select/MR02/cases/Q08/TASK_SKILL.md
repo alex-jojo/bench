@@ -1,42 +1,29 @@
-# Room Setup for Large Meetings
+# Meeting Room Setup for Large In-Person Meetings
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill provides a reusable framework for configuring room devices based on meeting attributes. The agent must adapt the strategy to current observations and environment feedback.
 
 ## Purpose
-Configure room devices according to booking attributes for large meetings, ensuring required devices are on and others are off.
+Configure essential devices for large in-person meetings without remote attendees, presentations, or breakout groups by enabling main lighting, door occupancy signs, and lectern amplification.
 
 ## Possible Strategies
-1. Apply the device configuration policy based on `large_meeting=true` attribute
-2. Verify current device states against target configuration
-3. Adjust devices that are in incorrect states
-4. Confirm room readiness when all requirements are met
+1. Enable main lighting using the main-lighting-required skill for visibility
+2. Activate door occupancy sign (b) to indicate room status for large groups
+3. Enable lectern amplification (e) for audio support in large gatherings
+4. Confirm room readiness with final check
 
 ## Retrieved Lessons
-- **Device Configuration Policy**: 
-  - `large_meeting=true` → device `e` must be **on**
-  - Other devices not explicitly required by attributes must be **off**
-- **Large Meeting Setup Guidelines**: 
-  - Devices `a, b, c, e` should be **on** (confirmed in R09)
-  - Devices `d` and `x` should be **off**
-- **Device State Enforcement**: 
-  - Only devices explicitly required by attributes should remain **on**
-  - All other devices must be **off** unless specified by another attribute
+- **main-lighting-required**: Main lighting (a) is always required for large meetings, training, or remote sessions
+- **multi-select-mr02-r18**: Door occupancy sign (b) and lectern amplification (e) are essential for large in-person meetings without remote attendees
 
 ## Execution Checklist
-1. **Verify `large_meeting` attribute**: Confirm it is true
-2. **Check device `e`**: 
-   - If off → call `set_device("e", true)`
-   - If already on → skip
-3. **Check devices `c`, `f`, `y`**: 
-   - If on → call `set_device("c", false)`, `set_device("f", false)`, `set_device("y", false)`
-4. **Confirm all required devices are on**:
-   - `e` must be on
-   - No other devices should be on
-5. **Call `ready()`** when all devices match the target state
+- Enable device `a` (Main lighting) via main-lighting-required skill
+- Enable device `b` (Door occupancy sign) for large group management
+- Enable device `e` (Lectern amplification) for audio support
+- Confirm final setup with `ready()` call
 
 ## Cautions
-- This policy assumes no other attributes (presentation, remote_attendees, etc.) are active
-- If devices `a`, `b`, or `d` are found on, they should be turned off unless explicitly required by other attributes
-- Always verify final device list matches the target state derived from booking attributes
-- If initial state already matches target, call `ready()` immediately
+- This configuration assumes no remote attendees, presentations, or breakout groups
+- Verify no additional devices are enabled beyond a, b, and e
+- Adjust setup if meeting attributes change (e.g., add video conferencing for remote attendees)
+
 Current observations and environment feedback always override this skill.

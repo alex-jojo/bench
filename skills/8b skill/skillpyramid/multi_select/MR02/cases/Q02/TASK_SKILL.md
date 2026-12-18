@@ -1,48 +1,30 @@
-# Room Setup Policy Application
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices according to booking attributes and initial device states, ensuring all required devices are on and others are off.
+Determine and enable required devices for a meeting room setup based on presentation status and attendance attributes, then confirm readiness.
 
 ## Possible Strategies
-1. Analyze booking attributes (presentation, remote_attendees, training, large_meeting, breakout_groups)
-2. Determine required device states using the device configuration policy
-3. Adjust devices from initial observation to target states
-4. Confirm room readiness with ready() call
+1. **Analyze Attributes**: Check `presentation`, `remote_attendees`, `training`, `large_meeting`, and `breakout_groups` to identify required devices.
+2. **Enable Devices**: Activate devices sequentially based on the fixed venue policy.
+3. **Confirm Readiness**: Use `ready()` after enabling all required devices.
 
 ## Retrieved Lessons
-- **Device Configuration Policy**: 
-  - `training = true` → `a`, `b`, `c` must be on
-  - `breakout_groups = true` → `d`, `x` must be off; `f`, `y` must be on
-  - `large_meeting = true` → `e` must be on
-  - `presentation = true` → `x` must be on
-  - `remote_attendees = true` → `f`, `y` must be on
-- **Provisional Rules**: 
-  - When `presentation: true`, device `a` must be on (confirmed in R12)
-  - When `training: true`, device `b` must be on (confirmed in R12)
-  - When `large_meeting: false`, device `c` must be on (confirmed in R12)
+- **Projector (c)** is required for presentations (`presentation = true`).
+- **Lectern amplification (e)** supports audio for in-person meetings with presentations.
+- **Video conferencing terminal (d)** is excluded when `remote_attendees = false`.
+- **Main lighting (a)** is not explicitly required here, as the policy focuses on presentation-specific needs.
 
 ## Execution Checklist
-1. **Check presentation status**: 
-   - If `presentation: true`, ensure device `x` is on. If off, call `set_device('x', true)`.
-2. **Check large_meeting status**: 
-   - If `large_meeting: false`, ensure device `c` is on. If off, call `set_device('c', true)`.
-3. **Check training status**: 
-   - If `training: true`, ensure devices `a`, `b`, `c` are on. If any are off, call `set_device(device, true)`.
-4. **Check remote_attendees status**: 
-   - If `remote_attendees: true`, ensure devices `f`, `y` are on. If any are off, call `set_device(device, true)`.
-5. **Check breakout_groups status**: 
-   - If `breakout_groups: true`, ensure devices `d`, `x` are off and `f`, `y` are on. If any are incorrect, call `set_device(device, false)` or `set_device(device, true)`.
-6. **Verify non-required devices**: 
-   - Ensure all devices not required by attributes are off. If any are on, call `set_device(device, false)`.
-7. **Call ready()**: 
-   - After all adjustments, call `ready()` to confirm room readiness.
+1. **Check Presentation Status**: Since `presentation = true`, enable **Projector (c)**.
+2. **Enable Lectern Amplification (e)**: Required for audio support in in-person meetings with presentations.
+3. **Exclude Unnecessary Devices**: Skip **Video conferencing terminal (d)** due to `remote_attendees = false`.
+4. **Confirm Readiness**: Call `ready()` after enabling all required devices.
 
 ## Cautions
-- **Attribute Conflicts**: Overlapping rules (e.g., `training` and `breakout_groups`) must be resolved by prioritizing explicit attribute-override rules.
-- **Initial State Accuracy**: Ensure initial observation matches the device catalog. Discrepancies may require manual verification.
-- **Call Limit**: Reserve one call for the final `ready()` action. Avoid unnecessary toggles to preserve call limits.
-- **Policy Scope**: This skill applies only to the specific booking attributes in the current observation. Other scenarios require separate rules.
+- **No Remote Attendees**: Avoid enabling devices for remote participation (e.g., `d`).
+- **Small Meeting**: Ensure no large-meeting-specific devices (e.g., `b`) are activated.
+- **No Training**: Skip training-related devices (e.g., `f`).
 
 Current observations and environment feedback always override this skill.

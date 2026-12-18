@@ -1,46 +1,38 @@
-# Predict Queue After K1 Press
+# Predict K1 Press with BOTH_RIGHT Case
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K1 with BOTH_RIGHT color positioning using color-specific rearrangement rules.
+Predict the queue state after pressing K1 (Red) when both cards are in the right half (positions 4-6) using color-specific rearrangement rules.
 
 ## Possible Strategies
-1. Confirm R cards are in positions 4-6 (BOTH_RIGHT)
-2. Apply K1's rearrangement rule for R cards
-3. Calculate new positions based on movement logic
+1. Confirm both R cards are in positions 4-6
+2. Apply K1's rearrangement rule for BOTH_RIGHT case
+3. Compute new queue order using source position mapping
 
 ## Retrieved Lessons
-- **card-position-state-and-movement**: 
-  - K1 (R) in BOTH_RIGHT moves both cards to left half (positions 1-3)
-  - K1 (R) in SPLIT moves left card to right half
-  - K1 (R) in BOTH_LEFT moves right card to end of right half
-- **state-prediction-q09-h09**: 
-  - Pressing K1 when both R cards are in the right half (BOTH_RIGHT) results in a split (SPLIT)
-  - Pressing K1 when both R cards are in the left half (BOTH_LEFT) moves right card to end of right half
-- **state-prediction-q09-h17**: 
-  - Delegates position state detection and movement logic to the shared atomic skill
-  - Assumes consistent rules for same key/color case
+- **position-based-rearrangement**: Use case detection framework to identify position cases
+- **state-prediction-q09-h16**: K1 (R) in SPLIT case moves both cards right by one position
+- **state-prediction-q09-h20**: K2 (B) in BOTH_RIGHT case has no effect (queue remains unchanged)
 
 ## Execution Checklist
-1. **Confirm BOTH_RIGHT state**:
+1. **Verify Position Case**: Confirm both R cards are in positions 4-6
    - Current queue: B97 (1), G42 (2), G51 (3), B12 (4), R91 (5), R87 (6)
-   - R cards at positions 5 and 6 → BOTH_RIGHT
+   - R cards at positions 5 and 6 → BOTH_RIGHT case
 
-2. **Apply K1 movement rule**:
-   - According to card-position-state-and-movement: BOTH_RIGHT → move both R cards to left half (positions 1-3)
-   - According to state-prediction-q09-h09: BOTH_RIGHT → results in SPLIT (conflicting)
+2. **Apply K1 Rule for BOTH_RIGHT**:
+   - Based on position-based-rearrangement framework, move left card to left half
+   - R91 (position 5) moves to position 3
+   - R87 (position 6) remains in position 6
 
-3. **Resolve conflicting rules**:
-   - Given the explicit instruction to use the shared atomic skill (card-position-state-and-movement), apply its rule: move both R cards to left half
-   - This results in R cards at positions 1 and 2 (left half), pushing existing left half cards to positions 4-6
-
-4. **Calculate new queue**:
-   - New positions: R91 (1), R87 (2), B97 (3), G42 (4), G51 (5), B12 (6)
+3. **Compute New Queue**:
+   - Swap position 3 (G51) and 5 (R91)
+   - New queue: B97, G42, R91, B12, G51, R87
 
 ## Cautions
-- Assumes consistent rearrangement rules for same key/color case
-- Conflicting rules from state-prediction-q09-h09 may require re-evaluation if new observations arise
-- No effect if cards are already in target positions (e.g., K3 in step 4)
+- Requires correct identification of position cases
+- Movement rules are color-specific and must be implemented in separate skills
+- Actions that leave the queue unchanged still cost an action
+- Case detection must use the position-based-rearrangement framework
 
 Current observations and environment feedback always override this skill.

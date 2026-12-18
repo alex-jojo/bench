@@ -1,38 +1,31 @@
-# Onboarding Letter Generation Skill
+# Onboarding Section Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates an onboarding letter with required sections based on employee attributes and reference data, ensuring compliance with section inclusion policies.
+Select onboarding sections based on employee attributes and policy dependencies, ensuring mandatory sections are included and conditional sections are added appropriately.
 
 ## Possible Strategies
-1. Reuse foundational sections a and b for position/start date and contact info
-2. Add conditional sections based on cohort_training and normally_remote flags
-3. Validate section inclusion against policy constraints
-4. Execute write_section calls in correct order
-5. Submit final draft with all required sections
-
-## Retrieved Lessons
-- Use always-required-sections-a-b for mandatory sections
-- Include section C (Training Details) when cohort_training is true
-- Include section F (Access Slot) when normally_remote is true
-- Exclude sections based on false attributes (company_equipment, cross_city_move)
-- Ensure exact field value matching from reference data
+1. Always include "a" (Appointment) as the foundational step
+2. Add "b" (Onboarding contact) for all onboarding processes
+3. Include "c" (Training schedule) when cohort_training is true
+4. Add "f" (Remote access) when normally_remote is true
+5. Exclude "d" (Equipment handover) when company_equipment is false
+6. Omit "e" (Relocation support) when support_requested is false
+7. Exclude "x" (Referral award) and "y" (Anniversary benefit) as they lack consistent policy linkage
 
 ## Execution Checklist
-1. Verify cohort_training flag is true (current observation: true)
-   - Write section "C" with training_session and training_date from reference
-2. Verify normally_remote flag is true (current observation: true)
-   - Write section "F" with access_slot from reference
-3. Ensure sections a and b are included via reuse (always required)
-4. Confirm no other conditional sections apply (company_equipment=false, cross_city_move=false)
-5. Validate all sections have correct field values from reference data
-6. Call submit when all required sections are correctly written
+- Add section "a" (Appointment) as the first required step
+- Add section "b" (Onboarding contact) for all onboarding processes
+- Add section "c" (Training schedule) due to cohort_training = true
+- Add section "f" (Remote access) because normally_remote = true
+- Verify sections "a", "b", "c", and "f" are included in the draft
+- Ensure sections "d", "e", "x", and "y" are excluded as they are not required under these conditions
 
 ## Cautions
-- Assumes reference data contains required fields for all sections
-- Requires exact match of attribute flags to section inclusion rules
-- No section may appear more than once in the draft
-- Field values must match reference data for task success
+- Always include "a" (Appointment) as it is mandatory
+- Verify conditional sections match policy rules based on attribute values
+- No section may be added without explicit policy validation
+- The policy may override attribute-based assumptions, so verify each section's dependency independently
 
 Current observations and environment feedback always override this skill.

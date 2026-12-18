@@ -1,46 +1,37 @@
-# Export Installation Dependency Chain
+# Install Export Component for Workstation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install required components in dependency order to achieve export_ready and submit the workstation within resource constraints.
+Install the Export component to produce `export_ready` output, leveraging existing prerequisites from starting_stock.
 
 ## Possible Strategies
-1. Verify starting stock components (font_ready, glyph_ready, runtime_ready, text_ready) via inspection
-2. Install missing dependencies in sequence: raster_ready → pdf_ready → export_ready
-3. Submit installation when all required outputs are ready
+1. Verify `export_ready` is not already available in `available_outputs`
+2. Install Export component via `install_export` tool
+3. Submit completed workstation with `export_ready`
 
 ## Retrieved Lessons
-- **Prerequisite Validation**: Always inspect available outputs before installation (dependency-cu10-cu10-r18)
-- **Dependency Order**: Export requires raster and pdf components in addition to starting stock (dependency-cu10-cu10-r01)
-- **Resource Management**: Track work units (11 available) and remaining calls (13) to avoid exceeding limits
+- **Runtime Prerequisite Check**: Confirm `runtime_ready` is available from starting_stock (already present)
+- **Prerequisite Validation**: Ensure no missing dependencies beyond listed starting_stock components
+- **Single-Use Constraint**: Avoid installing components with missing prerequisites to prevent image voiding
 
 ## Execution Checklist
-1. **Inspect Initial State**: 
-   - Confirm font_ready, glyph_ready, runtime_ready, text_ready are available
-   - Verify work_units = 11 and remaining_calls = 13
+1. **Inspect Available Outputs**: 
+   - Check if `export_ready` is already in `available_outputs`
+   - Verify `runtime_ready` is present from starting_stock
 
-2. **Install Raster Component**:
-   - Execute: install_raster
-   - Check: raster_ready is added to available_outputs
-   - Resource Impact: work_units decreases by 1 (remaining: 10)
+2. **Install Export Component**:
+   - Execute `install_export` to produce `export_ready`
+   - Confirm installation succeeds without missing prerequisites
 
-3. **Install PDF Component**:
-   - Execute: install_pdf
-   - Check: pdf_ready is added to available_outputs
-   - Resource Impact: work_units decreases by 1 (remaining: 9)
-
-4. **Install Export Component**:
-   - Execute: install_export
-   - Check: export_ready is added to available_outputs
-   - Resource Impact: work_units decreases by 1 (remaining: 8)
-
-5. **Submit Installation**:
-   - Execute: submit_installation
-   - Verify: export_ready is in available_outputs and all required outputs are met
+3. **Submit Installation**:
+   - Call `submit_installation` when `export_ready` is confirmed in `available_outputs`
+   - Ensure no additional required outputs remain unmet
 
 ## Cautions
-- **Prerequisite Failures**: Installing missing dependencies (e.g., raster_ready) will void the image
-- **Work Unit Limits**: 3 installations will consume 3 work units, leaving 8 remaining
-- **Call Limits**: 4 actions (3 installs + submit) will use 4 of 13 remaining calls
-- **Dependency Conflicts**: If any component fails to install, restart from the last successful state
+- **Prerequisite Risk**: If `export_ready` fails, verify if missing dependencies like `layout_ready` or `pdf_ready` are required (not listed in starting_stock)
+- **Single-Use Constraint**: Installing with missing prerequisites permanently voids the image
+- **Work Unit Management**: Use remaining work_units efficiently (11 available)
+- **Submission Timing**: Submit only when `export_ready` is confirmed in `available_outputs`
+
+Current observations and environment feedback always override this skill.

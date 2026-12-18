@@ -1,34 +1,30 @@
 ---
 name: multi-select-mr07-r10
 description: |
-  Skill with reuse of shared device control logic for breakout groups
+  Skill for enabling devices in training sessions with remote attendees using shared mappings
 ---
 
-### Skill:  
-When `remote_attendees` is true and `large_meeting` is true, ensure devices `a` and `b` are on, and device `x` is off. Device `d`’s state depends on unresolved factors (e.g., breakout groups or training status).  
+# Device Enablement for Training with Remote Attendees
 
-### Observations:  
-- **Corrected switches**:  
-  - `a` (initially off → on, reward 1).  
-  - `b` (initially off → on, reward 1).  
-  - `x` (initially on → off, reward 1).  
-- **Unresolved**: Device `d` remained on, but its target state is unclear. The policy does not explicitly tie `d` to the given attributes.  
-- **Task failure**: Final state (`a`, `b`, `d` on) did not meet the target, possibly due to `d` being incorrectly left on or another unaddressed device.  
+## Purpose
+Enables required devices for training sessions with remote attendees using shared attribute-to-device mappings.
 
-### Exclusions:  
-- **Rules out**: The initial state of `d` being on was not inherently incorrect (no evidence it should be off).  
-- **Untested**: Whether `d` requires additional conditions (e.g., `training` or `breakout_groups`).  
+## When to Use
+When configuring devices for a training session where remote attendees are present.
 
-### Alternatives:  
-- `d` may be required on for large meetings regardless of other attributes.  
-- A missing device (e.g., `c`) could have been critical but was not addressed in the steps.  
-
-**Trajectory ID**: R10.
+## Inputs / Expected Context
+- `training`: Boolean indicating training session
+- `remote_attendees`: Boolean indicating remote attendance
 
 ## Workflow
-1. [reuse skill: enable-devices-a-b-breakout-groups | when: breakout_groups: true | provides: ensures devices a and b are on]  
-2. If `remote_attendees` is true and `large_meeting` is true:  
-   - Set device `a` to on if off.  
-   - Set device `b` to on if off.  
-   - Set device `x` to off if on.  
-3. Monitor device `d` state, but do not alter unless explicitly required by other rules.
+[reuse skill: attribute-to-device-mappings | when: training is true and remote_attendees is true | provides: device mappings for training and remote attendees]
+
+## Verification
+Confirm devices are enabled based on attribute values through observation rewards and final `ready()` success.
+
+## Constraints / Guardrails
+- Relies on shared attribute-to-device mappings for device requirements.
+- No device enablement logic implemented locally; fully delegates to shared skill.
+
+## Output
+Mapped device IDs (`d`, `e`, and others as per attribute-to-device-mappings) based on training and remote attendees attributes.

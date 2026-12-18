@@ -1,35 +1,29 @@
 ---
 name: multi-select-gb04-r06
 description: |
-  Gift Packing Skill with Conditional Item Inclusion
+  Gift Box Packing Skill with Base Gift Wrap Requirements
 ---
 
-# Gift Packing Skill with Conditional Item Inclusion
+## Gift Box Packing Skill (Provisional)
 
-## Purpose
-Determines required items for a gift box based on order attributes using conditional logic.
+### Applicability Rules
+- **Item c (Birthday card)**: Required if `birthday` is true.  
+  *Evidence*: Trajectory R06 includes `c` when `birthday` is true.  
+- **Item f (Extra cushioning pad)**: Required if `courier` is true.  
+  *Evidence*: Trajectory R06 includes `f` when `courier` is true.  
+- **Item b (Cookies)**: Required if `first_order` is true.  
+  *Evidence*: Trajectory R06 includes `b` when `first_order` is true.  
+- **Items x (Brand sticker) and y (Coaster)**: No evidence for inclusion or exclusion.  
+  *Uncertainty*: Rules for these items remain unresolved with current data.
 
-## When to Use
-- When packing gifts with conditional item requirements
-- When evaluating item inclusion based on order attributes
+### Packing Procedure
+1. [reuse skill: gift-wrap-base-items | when: gift_wrap is true | provides: base items a, b, e]  
+2. Pack `c` if `birthday` is true.  
+3. Pack `f` if `courier` is true.  
+4. Pack `b` if `first_order` is true.  
+5. Seal only after confirming all required items are included and no extras are present.
 
-## Inputs / Expected Context
-- Order attributes: birthday (bool), member (bool), first_order (bool), courier (bool), gift_wrap (bool)
-- Shelf item IDs (a, b, c, d, e, f, y)
-
-## Workflow
-1. [reuse skill: conditional-item-inclusion-based-on-attributes | when: order attributes are known | provides: core conditional inclusion logic]
-2. Collect all items that meet inclusion criteria from the conditional evaluation
-3. Verify final box contains exactly required items and no unneeded ones
-
-## Verification
-- Confirm items are included exactly when their conditions are met
-- Ensure no items are included when conditions are false
-
-## Constraints / Guardrails
-- Only applies to items a, b, c, d, e, f, y
-- Conditions are mutually exclusive per item
-- Does not handle packing or sealing operations
-
-## Output
-Box containing exactly the required items based on order attributes
+### Resolved Constraints
+- **Base Items**: `a`, `b`, and `e` are included via the base skill when `gift_wrap` is true.  
+- **Unresolved**: Rules for `x` and `y` require further data.  
+- **Contradiction**: No direct conflict in R06; task failure may stem from missing `e` or other untested factors.

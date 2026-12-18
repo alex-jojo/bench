@@ -1,33 +1,29 @@
 ---
 name: state-prediction-q09-h19
 description: |
-  Skill: Rearrangement Rules Based on Color and Position Cases (using shared atomic skill)
+  Skill: Rearrangement Rules for Keys Based on Color Positions (with shared logic reuse)
 ---
 
-### Skill: Rearrangement Rules Based on Color and Position Cases
+### Skill: Rearrangement Rules for Keys Based on Color Positions (with shared logic reuse)
 
-**Purpose**  
-Applies position-based rearrangement rules for K1/K2/K3 by leveraging the shared atomic skill for state detection and movement.
+#### **Rules for K1 (Red)**
+- **BOTH_LEFT**: When both R cards are in positions 1–3, trigger the position-based-rearrangement framework with color R and case BOTH_LEFT.  
+- **BOTH_RIGHT**: When both R cards are in positions 4–6, trigger the position-based-rearrangement framework with color R and case BOTH_RIGHT.  
+- **SPLIT**: When one R card is in the left half (1–3) and one in the right (4–6), trigger the position-based-rearrangement framework with color R and case SPLIT.  
 
-**When to Use**  
-- When a key press requires rearranging cards based on their position relative to the queue halves, using standardized atomic rules.
+#### **Rules for K2 (Blue)**
+- **BOTH_RIGHT**: When both B cards are in positions 4–6, trigger the position-based-rearrangement framework with color B and case BOTH_RIGHT.  
+- **SPLIT**: When one B card is in the left half (1–3) and one in the right (4–6), trigger the position-based-rearrangement framework with color B and case SPLIT.  
+- **BOTH_LEFT**: When both B cards are in positions 1–3, trigger the position-based-rearrangement framework with color B and case BOTH_LEFT.  
 
-**Inputs / Expected Context**  
-- Key (K1, K2, K3)  
-- Color (R, B, G)  
-- Current positions of the two cards of the color in the queue  
+#### **Rules for K3 (Green)**
+- **BOTH_LEFT**: When both G cards are in positions 1–3, trigger the position-based-rearrangement framework with color G and case BOTH_LEFT.  
+- **SPLIT**: When one G card is in the left half (1–3) and one in the right (4–6), trigger the position-based-rearrangement framework with color G and case SPLIT.  
+- **BOTH_RIGHT**: When both G cards are in positions 4–6, trigger the position-based-rearrangement framework with color G and case BOTH_RIGHT.  
 
-**Workflow**  
-1. **Detect and Apply Movement**:  
-   - Use [reuse skill: card-position-state-and-movement | when: position state detection | provides: BOTH_LEFT/BOTH_RIGHT/SPLIT classification and movement]  
-   - The shared skill handles state classification and applies movement rules based on key (K1/K2/K3) and position state.  
+#### **Observations and Limitations**
+- **Confirmed Rules**: All cases for K1, K2, and K3 use the position-based-rearrangement framework for standardized movement.  
+- **Unresolved Cases**: Specific movement logic for SPLIT and BOTH_LEFT/BOTH_RIGHT cases remains dependent on the framework's implementation.  
+- **Key Constraints**: The same rearrangement rule applies for a given key and case. Unchanging queues after a press still cost an action.  
 
-**Verification**  
-- Confirm the queue state after movement matches the expected rearrangement based on the key and state, as defined in the shared skill.  
-
-**Constraints / Guardrails**  
-- Assumes consistent rules for the same key and case combination.  
-- No effect if cards are already in target positions (e.g., K3 in step 4).  
-
-**Output**  
-- Updated queue state after applying the movement rule for the key and state.
+[reuse skill: position-based-rearrangement | when: identified color and case | provides: general position-based movement framework]

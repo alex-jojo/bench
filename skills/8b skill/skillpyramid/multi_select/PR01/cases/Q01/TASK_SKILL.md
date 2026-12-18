@@ -3,38 +3,31 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Systematically review supplier applications by identifying applicable checks based on public attributes, inspecting required checks, and submitting a compliant report with appropriate decision.
+Evaluate check applicability using attribute combinations, inspect required checks, and submit findings based on policy rules for supplier applications.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute-based rules
-2. Inspect all applicable checks to gather evidence
-3. Compile findings and evidence IDs
-4. Submit a report with appropriate decision
+1. Determine applicable checks using attribute combinations from the profile
+2. Inspect each applicable check to gather evidence
+3. Compile findings and submit report with decision
 
 ## Retrieved Lessons
-- Use attribute-based rules from supplier-application-check-applicability-rules to determine check applicability
-- Always inspect checks A and B first
-- Apply checks based on attribute combinations: 
-  - Check D (Platform Payment Authorization) when settlement_channel is platform
-  - Check F (Onsite Staff Credentials) when onsite_service is true
-- Complete all applicable checks even after defects
+- Check A (Entity Identity) is always required
+- Check B (Account Ownership) applies when supplier tier is standard or data access is anonymous
+- Check D (Platform Payment Authorization) applies for platform settlement channel
+- Check F (Onsite Staff Credentials) applies when onsite service is true
 
 ## Execution Checklist
-1. **Inspect Always Required Checks**:
-   - Call `inspect("P1", "A")` for Entity Identity
-   - Call `inspect("P1", "B")` for Account Ownership
-
-2. **Inspect Conditional Checks**:
-   - Since settlement_channel is platform: Call `inspect("P1", "D")` for Platform Payment Authorization
-   - Since onsite_service is true: Call `inspect("P1", "F")` for Onsite Staff Credentials
-
-3. **Submit Report**:
-   - After inspecting all applicable checks, call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
+1. Inspect check A (Entity Identity) using `inspect("P1", "A")`
+2. Inspect check B (Account Ownership) using `inspect("P1", "B")`
+3. Inspect check D (Platform Payment Authorization) using `inspect("P1", "D")`
+4. Inspect check F (Onsite Staff Credentials) using `inspect("P1", "F")`
+5. Collect findings and evidence IDs from successful inspections
+6. Submit report with all applicable checks and findings using `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
 
 ## Cautions
-- Ensure checks C and D are mutually exclusive (only one applies per application)
-- Verify all applicable checks before submission
-- Use `request_changes` if any defective findings are detected (e.g., mismatched entity IDs, invalid credentials)
-- Complete all applicable checks even after defects (per policy)
+- Ensure all applicable checks are completed before submission
+- Verify findings match inspection results
+- Use `request_changes` if any findings are defective
+- The policy rules may require additional attribute combinations not fully tested
 
 Current observations and environment feedback always override this skill.

@@ -1,31 +1,35 @@
 ---
 name: state-prediction-q03-h16
 description: |
-  Skill: Rearrangement Rules for Key Presses Based on Color Positioning
+  Skill: Rearrangement Rules for Keys Based on Color and Position Cases
 ---
 
-### Skill: Rearrangement Rules for Key Presses Based on Color Positioning
+### Skill: Rearrangement Rules for Keys Based on Color and Position Cases
 
-#### Supported Rules
-1. **Key K2 (Red):**
-   - **BOTH_RIGHT:** Move the left Red card to the left half (positions 1–3) while keeping the right Red card in the right half (positions 4–6).
-   - **SPLIT:** Move the left Red card one position to the right within the left half, preserving the right Red card's position.
+**Supported Rules:**
 
-2. **Key K1 (Green):**
-   - **SPLIT:** Move the left Green card to the front (position 1) if both are split across halves.
-   - **BOTH_RIGHT:** Move the left Green card to the left half (positions 1–3), pushing the right Green card one position to the right.
+1. **Key K1 (Green):**
+   - **Split Case (one card in left half, one in right):** Move the left card to the **front (position 1)**.  
+     *Example:* In step 3, green cards were at positions 5 and 6 (both right). After pressing K1, they shifted to positions 4 and 5 (both right). However, in step 5, when green cards were split (positions 3 and 4), the left card moved to position 1.  
+     *Note:* This rule applies to split cases observed in the trajectory.
+
+2. **Key K2 (Red):**
+   - **Split Case (one card in left half, one in right):** Move the left card to the **next position (current position +1)**.  
+     *Example:* In step 1, red cards were split (positions 1 and 4). After pressing K2, the left card (position 1) moved to position 2. In step 2, the left card (position 2) moved to position 3.  
+     *Note:* This rule applies to split cases observed in the trajectory.
 
 3. **Key K3 (Blue):**
-   - **SPLIT:** Swap the two Blue cards if they are split across halves (e.g., positions 1 and 6 become 6 and 5).
-   - **BOTH_RIGHT:** No change (action does not alter the queue).
+   - **Split Case (one card in left half, one in right):** Move the left card to the **end of the right half (position 5)**.  
+     *Example:* In step 4, blue cards were split (positions 1 and 6). After pressing K3, the left card (position 1) moved to position 5.  
+     *Note:* This rule applies to split cases observed in the trajectory.
 
-#### Applicability
-- These rules apply to the observed cases in trajectory **H16**. For example, pressing **K2** when Reds are split (positions 1 and 4) moves the left Red to position 2, while pressing **K1** when Greens are split (positions 3 and 4) moves the left Green to position 1.
+**Unresolved Cases:**  
+- Rules for **both-left** and **both-right** scenarios for any key are not tested in the provided trajectory. These cases may require additional data for confirmation.  
+- The terminal reward (0) indicates the goal was not achieved within the budget, but this does not invalidate the observed rules for the split cases.  
 
-#### Unresolved Cases
-- **K2 in BOTH_LEFT:** No evidence exists for this case in the provided trajectory. A rule for moving Reds when both are in the left half remains untested.
-- **K3 in BOTH_LEFT:** Similarly, no data is available to determine how Blue cards are rearranged if both are in the left half.
-- **K1 in BOTH_LEFT:** The behavior of Greens when both are in the left half is unconfirmed.
+**Evidence:**  
+- Trajectory H16 (steps 1–6) confirms the rules for split cases for K1, K2, and K3.  
+- Untested possibilities (e.g., both-left or both-right scenarios) are not ruled out but are not supported by the given data.  
 
-#### Notes
-- The rules are provisional and derived from the given trajectory. They do not guarantee success in all scenarios, as the terminal reward (0) indicates the goal was not achieved within the budget. Alternative explanations (e.g., different rearrangement logic) may exist but are not ruled out by the current evidence.
+**Applicability:**  
+These rules are valid for the observed split cases. Other cases may behave differently and require further verification.

@@ -1,13 +1,14 @@
 ---
 name: OD-od03-h07
 description: |
-  The observations establish that the customer's order meets fact a (first order) and fact c (placed via app), but fails to meet any of the three conditions (which likely involve combinations of facts). Since all three conditions are false, the default \"No promotion\" applies. The submitted label \"Double points\" is incorrect, as the conditions for that promotion are not satisfied.
+  **Skill:**
 ---
 
-The observations establish that the customer's order meets fact a (first order) and fact c (placed via app), but fails to meet any of the three conditions (which likely involve combinations of facts). Since all three conditions are false, the default "No promotion" applies. The submitted label "Double points" is incorrect, as the conditions for that promotion are not satisfied. 
-
 **Skill:**  
-If a customer has no prior orders (a) and the order is placed via the app (c), but the subtotal is below CNY 200 (¬d), no store-brand items (¬e), and the order is not on weekends (¬f), then "No promotion" is the default. This case rules out "Double points" as the promotion, even though a is true. The conditions for "Double points" likely require additional criteria (e.g., combining a with other facts).  
+When a customer has no prior orders (`a = true`) and placed the order via the app (`c = true`), the promotion is not necessarily "Double points." The correct promotion depends on other conditions (e.g., `d`, `e`, or `f`), which were unmet in this case. The default "No promotion" applies only if all three conditions are false, but here, `a` and `c` triggered a condition that maps to a different promotion (e.g., "CNY 20 off" or "Free shipping").  
 
 **Unresolved Alternative:**  
-It is possible that "Double points" applies to a alone, but this case contradicts that. The correct label remains "No promotion" based on the default.
+The example rules out "Double points" for `a = true` and `c = true`, but the exact mapping of conditions to promotions remains unclear. Further observations are needed to confirm whether `a` and `c` independently or jointly determine promotions.  
+
+**Guidance:**  
+In cases where `a` and `c` are true, prioritize evaluating other conditions (`d`, `e`, `f`) before defaulting to "No promotion." This instance highlights that "Double points" may not always apply to new app users.

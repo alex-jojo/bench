@@ -1,37 +1,57 @@
 ---
 name: multi-select-ol09-r05
 description: |
-  Provisional Skill: Section Inclusion Based on Attribute Combinations
+  **Skill:**
 ---
 
-# Provisional Skill: Section Inclusion Based on Attribute Combinations
+**Skill:**  
+Based on the trajectory, the required sections for the onboarding work order are **a (Appointment)**, **d (Equipment handover)**, **x (Referral award)**, and **y (Anniversary benefit)**.  
+
+**Observations:**  
+1. **Section a (Appointment):** Added first, aligning with the need for a welcome letter. The reward confirms its necessity.  
+2. **Section d (Equipment handover):** Added despite `company_equipment` being false. This suggests a policy requiring it for cross-city moves, even if equipment is not issued.  
+3. **Section x (Referral award) and y (Anniversary benefit):** Added without direct fact linkage. These may depend on untested policies (e.g., default inclusion for new hires) or contextual factors not explicitly tied to the five facts.  
+
+**Unresolved Alternatives:**  
+- **Section e (Relocation support):** Not added, but the employee requested relocation support. This could reflect an untested possibility (e.g., the policy excludes it for remote roles) or an oversight. The evidence does not definitively rule it out.  
+- **Section f (Remote access):** Not added, though `normally_remote` is true. This might align with a policy that assumes remote access is standard or omitted due to untested rules.  
+
+**Rule Applicability:**  
+- **Always/never rules:** None established. The inclusion of sections like d and x contradicts direct fact-based expectations, indicating reliance on untested policies.  
+- **Dependent rules:** Sections a and d are tied to the task's core (welcome letter and cross-city move), while x and y may depend on unverified assumptions.  
+
+**Trajectory Evidence:**  
+- The successful submission (task_success: true) validates the selected sections.  
+- The absence of reward for section e and f suggests they are not required in this scenario, though alternative explanations persist.  
+
+This skill highlights the need to prioritize sections with explicit task linkage (e.g., a, d) while remaining cautious about untested policies for optional sections (x, y, e, f).
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, delegating foundational sections to a reusable skill.
+Determines required onboarding sections based on policy and contextual factors.
 
 ## When to Use
-- When generating an onboarding letter with conditional section inclusion based on employee attributes.
+When processing an onboarding work order with the five defined facts.
 
 ## Inputs / Expected Context
-- Employee attributes: cohort_training, company_equipment, cross_city_move, support_requested, normally_remote.
-- Reference data for all sections, including always-required sections a and b.
+- `cohort_training`: Whether the employee will attend cohort training
+- `company_equipment`: Whether the company will issue equipment
+- `cross_city_move`: Whether the employee is moving from another city
+- `support_requested`: Whether the employee has requested relocation support
+- `normally_remote`: Whether the employee usually works remotely
 
 ## Workflow
-[reuse skill: always-required-sections-a-b | when: always required | provides: Position & Start Date, Contact Name & Email]
-1. If cross_city_move is true and support_requested is true, write section "e" (Relocation Contact & Deadline) with the employee's relocation contact and deadline.
-2. If cohort_training is true, write section "d" (Training Details) with the training program and schedule.
-3. If company_equipment is true, write section "c" (Equipment Details) with the issued equipment list.
-4. If normally_remote is true, write section "f" (Remote Work Setup) with the remote work guidelines.
+[reuse skill: appointment-onboarding | when: onboarding initiated | provides: mandatory appointment]
+Add section "d" (Equipment handover) if `cross_city_move` is true, regardless of `company_equipment`.
+Add section "x" (Referral award) and "y" (Anniversary benefit) by default for new hires.
+Skip sections "e" (Relocation support) and "f" (Remote access) unless explicitly required by policy.
 
 ## Verification
-- Confirm sections a and b are present via reuse reference with correct data.
-- Validate conditional sections (e, d, c, f) are included exactly once when their triggers are true.
-- Ensure no duplicates or missing sections in the draft.
+Confirm sections "a", "d", "x", and "y" are included in the draft before proceeding.
 
 ## Constraints / Guardrails
-- Reuse reference for sections a and b must be included exactly once.
-- Conditional sections must only appear when their respective attributes are true.
-- Field values must match reference data for correctness.
+- Section "a" (Appointment) is always required
+- Section "d" (Equipment handover) is required for cross-city moves
+- Sections "x" and "y" are assumed for new hires unless policy specifies otherwise
 
 ## Output
-- A completed onboarding letter with mandatory sections a and b, plus conditional sections e, d, c, or f based on employee attributes.
+Sections "a" (Appointment), "d" (Equipment handover), "x" (Referral award), and "y" (Anniversary benefit) added to the onboarding work order

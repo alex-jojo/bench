@@ -1,41 +1,35 @@
 ---
 name: multi-select-mr05-r06
 description: |
-  Device Configuration for Remote & Large Meetings with Breakout Group Handling
+  Provisional Skill: Device Requirements for Training with Remote Attendees and Large Groups
 ---
 
-### Skill: Device Configuration for Remote & Large Meetings with Breakout Group Handling  
+### Provisional Skill: Device Requirements for Training with Remote Attendees and Large Groups
+
 **Purpose**  
-Configures devices for remote attendees and large meetings, delegating breakout group setup to a specialized skill.  
+Configures device requirements for training sessions with remote attendees and large groups, leveraging foundational base devices for fundamental room setup.
 
 **When to Use**  
-- When `remote_attendees = true` and `large_meeting = true`.  
-- As a foundational step for bookings requiring both remote access and large-scale setups.  
-
+When `training` is true, `remote_attendees` is true, and `large_meeting` is true.  
 **Inputs / Expected Context**  
-- Booking attributes: `remote_attendees = true`, `large_meeting = true`.  
-- Initial device states for all relevant hardware (e.g., projectors, audio/video devices).  
+- `training` flag indicating a training session  
+- `remote_attendees` flag for remote participation  
+- `large_meeting` flag for large group size  
 
 **Workflow**  
-1. **Breakout Groups (true) → Reuse Breakout Group Configuration**  
-   - [reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: a/b on, d/x off]  
-   - Ensures devices **a** and **b** are activated, and **d** and **x** are deactivated for breakout group readiness.  
-2. **Remote Attendees (true) → Projector (device 'd') must be on.**  
-   - Overrides default state for **d** if required by remote attendance, though this may conflict with breakout group settings.  
-3. **Large Meeting (true) → Additional audio/video devices (e.g., 'x') may be required.**  
-   - Activates supplementary devices if needed, though ambiguity persists due to conflicting policies.  
-4. **Default Off for Unspecified Devices:**  
-   - Ensures all devices not explicitly required by rules are powered off.  
+1. [reuse skill: base-devices-setup | when: always | provides: base visibility and room status]  
+2. Enable **Video conferencing terminal (d)** when `remote_attendees` is true.  
+3. Enable **Lectern amplification (e)** when `training` is true.  
+4. Exclude **Projector (c)** when `presentation` is false.  
+5. Exclude **Shared whiteboard link (f)** when `breakout_groups` is false.  
 
 **Verification**  
-- Final `on` list must include **a** and **b** (from breakout groups), and any explicitly required devices for remote/large meetings.  
-- Rewards are earned for toggling **a** (on), **b** (on), and any valid adjustments to **d** or **x** based on attribute priorities.  
+Confirm the on-list includes `d`, `e`, and excludes `c`/`f` as per attribute values. Base devices `a` and `b` are ensured via the `base-devices-setup` skill.  
 
 **Constraints / Guardrails**  
-- **No override** for device states already correct in the initial setup.  
-- **Conflicts resolved** by prioritizing explicit attribute rules over default states.  
-- Must be used in conjunction with `device-configuration-breakout-groups` for consistent breakout group handling.  
+- Relies on `base-devices-setup` for mandatory base devices.  
+- No overrides for `a` or `b` under any conditions.  
+- Fails if `d` or `e` are missing despite attribute triggers.  
 
 **Output**  
-- Target device states: **a** and **b** are **on**, **d** and **x** are **off** (unless overridden by remote/large meeting rules).  
-- Ready to proceed with additional configuration for other attributes.
+Room configured with video conferencing, amplification, and shared base devices for training with remote participants in a large setting.

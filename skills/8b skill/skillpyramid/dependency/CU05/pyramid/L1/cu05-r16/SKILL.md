@@ -1,48 +1,34 @@
 ---
 name: dependency-cu05-cu05-r16
 description: |
-  Skill: Sequential Component Installation for Raster Readiness with Runtime Prerequisite
+  Skill: Component Installation Order and Prerequisite Validation with Core Skill Reuse
 ---
 
-### Skill: Sequential Component Installation for Raster Readiness with Runtime Prerequisite  
-**Supported Rules**:  
-1. [reuse skill: runtime-installation | when: installing runtime | provides: runtime_ready]  
-2. **Dependency Order**: Install components in the sequence `glyph → font → text → layout → raster` to ensure prerequisites are met for each step.  
-3. **Prerequisite Validation**: Installing `preview` fails if dependencies (e.g., `layout` or `text`) are not explicitly confirmed.  
-4. **Resource Management**: Each installation consumes 1 work unit, reducing remaining calls. Installing six components (`runtime`, `glyph`, `font`, `text`, `layout`, `raster`) uses 6 units.  
+### Skill: Component Installation Order and Prerequisite Validation  
+**Purpose**  
+Installs components in a sequence that builds on foundational elements while validating prerequisite dependencies for target outputs.
 
-**Unresolved Cases**:  
-- **Preview Dependency**: The failure to install `preview` suggests missing prerequisites, but the exact dependency chain is unclear.  
-- **Task Scope**: The trajectory achieves `raster_ready` but does not confirm if `preview` or other components are required for the final deliverable.  
+**When to Use**  
+When installing components that require core foundations (runtime, glyph, font, text) followed by specialized components (layout, raster) and optional components (preview).
 
-**Observations**:  
-- `raster_ready` was successfully installed after `layout_ready`, confirming the sequence’s validity for the target output.  
-- The failure in Step 6 does not invalidate prior steps, as the image was not voided until the final submission.  
+**Inputs / Expected Context**  
+- `runtime_ready` must be available from starting stock  
+- No prior installations of glyph, font, or text  
+- `core-component-installation` must be available for reuse  
 
-**Alternative Explanations**:  
-- The `preview` failure might stem from an unmet dependency (e.g., `pdf_ready` or `print_ready`), which were not installed in this trajectory.  
-- The task’s success hinges solely on `raster_ready`, making the failure to install `preview` irrelevant to the primary objective.
+**Workflow**  
+1. [reuse skill: core-component-installation | when: installing core components | provides: runtime, glyph, font, text]  
+2. Install `layout` to enable structural organization  
+3. Install `raster` to finalize visual rendering  
 
-### Inputs / Expected Context
-- `starting_stock` contains no `runtime_ready` (as confirmed by skills requiring its installation)
-- No prior `runtime` installation in `available_outputs`
+**Verification**  
+Check that `text_ready` (from core skill), `layout_ready`, and `raster_ready` appear in `available_outputs` sequentially.
 
-### Workflow
-1. [reuse skill: runtime-installation | when: installing runtime | provides: runtime_ready]
-2. Execute `install_glyph` to produce `glyph_ready`
-3. Execute `install_font` to produce `font_ready`
-4. Execute `install_text` to produce `text_ready`
-5. Execute `install_layout` to produce `layout_ready`
-6. Execute `install_raster` to produce `raster_ready`
+**Constraints / Guardrails**  
+- Must use `core-component-installation` for core components first  
+- Must install components in exact order (core → layout → raster)  
+- Installing any component out of sequence voids the image  
+- Each installation consumes 1 work unit  
 
-### Verification
-Confirm `runtime_ready` appears in `available_outputs` after the reuse reference. Verify `raster_ready` is available after the final installation step. Failure to install runtime voids the image (per skill r05 evidence).
-
-### Constraints / Guardrails
-- Single-use installation: Installing runtime when already present voids the image
-- Required before: `glyph`, `export`, `layout`, `pdf`, `print`, `raster`, `screen`, `text` (as per multiple skills)
-- No work unit cost for inspection, only for installation
-- Prerequisite: `runtime_ready` must be installed before any component installation
-
-### Output
-`raster_ready` component installed and available for dependent workflows
+**Output**  
+Provides `raster_ready` as the final output, satisfying prerequisites for export, layout, preview, print, and screen workflows

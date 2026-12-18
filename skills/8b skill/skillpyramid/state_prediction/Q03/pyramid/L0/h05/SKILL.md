@@ -1,33 +1,48 @@
 ---
 name: state-prediction-q03-h05
 description: |
-  Skill: Rearrangement Rules for Key Presses in Instance Q03
+  Skill: Rearrangement Rules for Keys Based on Card Positions
 ---
 
-### Skill: Rearrangement Rules for Key Presses in Instance Q03
+### Skill: Rearrangement Rules for Keys Based on Card Positions
 
-#### Supported Rules:
-1. **K2 (R) - BOTH_LEFT**:  
-   - When both R cards are in positions 1–3 (BOTH_LEFT), pressing K2 moves them to positions 2 and 4.  
-   - *Example*: Trajectory H05, step 1: Initial positions [R76 (1), R33 (3)] → After press: [R76 (2), R33 (4)].
+**Supported Rules:**
 
-2. **K1 (G) - SPLIT**:  
-   - When G cards are split (one in 1–3, one in 4–6), pressing K1 moves the left G card to the middle (position 3).  
-   - *Example*: Trajectory H05, step 2: Initial positions [G22 (1), G97 (6)] → After press: [G22 (3), G97 (6)].
+1. **Key K1 (G):**
+   - **Case: SPLIT** (one G card in first half, one in second half): Move the **left G card to position 3**.
+   - **Case: BOTH_LEFT** (both G cards in positions 1–3): Not explicitly tested in the trajectory. 
+   - **Case: BOTH_RIGHT** (both G cards in positions 4–6): Not explicitly tested in the trajectory.
 
-3. **K3 (B) - SPLIT**:  
-   - When B cards are split (one in 1–3, one in 4–6), pressing K3 moves the left B card to position 4.  
-   - *Example*: Trajectory H05, step 3: Initial positions [B43 (1), B5 (5)] → After press: [B5 (4), B43 (6)].
+2. **Key K2 (R):**
+   - **Case: BOTH_LEFT** (both R cards in positions 1–3): Move both R cards **right by one position** (e.g., positions 1 and 3 → 2 and 4).
+   - **Case: SPLIT** (one R card in first half, one in second half): Not explicitly tested in the trajectory.
+   - **Case: BOTH_RIGHT** (both R cards in positions 4–6): Not explicitly tested in the trajectory.
 
-#### Applicability:
-- These rules apply specifically to the observed cases in trajectory H05.  
-- **Unresolved Cases**:  
-  - **K1 (G) - SPLIT**: In step 4, pressing K1 when G cards are at positions 2 and 5 (split) did not alter their positions, suggesting ambiguity in the rule.  
-  - **Other Scenarios**: Rules for BOTH_RIGHT or additional SPLIT configurations (e.g., both cards in second half) are not tested here.  
+3. **Key K3 (B):**
+   - **Case: SPLIT** (one B card in first half, one in second half): Move the **left B card to position 6**.
+   - **Case: BOTH_LEFT** (both B cards in positions 1–3): Not explicitly tested in the trajectory.
+   - **Case: BOTH_RIGHT** (both B cards in positions 4–6): Not explicitly tested in the trajectory.
 
-#### Notes:
-- The terminal reward (1) in H05 confirms the sequence of presses achieved the goal.  
-- The skill assumes these rules are consistent within the instance but cannot generalize to all possible card arrangements.  
-- Alternative explanations (e.g., swapping cards or other movement patterns) remain possible but are not ruled out by this single trajectory.  
+**Applicability and Observations:**
+- **K1 (G) SPLIT Rule**: Confirmed in **Step 2** (G cards at positions 1 and 6 → G22 moves to position 3). 
+- **K2 (R) BOTH_LEFT Rule**: Confirmed in **Step 1** (R cards at positions 1 and 3 → R76 and R33 move to positions 2 and 4).
+- **K3 (B) SPLIT Rule**: Confirmed in **Step 3** (B cards at positions 1 and 5 → B43 moves to position 6).
+- **Unresolved Cases**: 
+  - **K1 (G) SPLIT** in **Step 4** (G cards at positions 2 and 5) showed no change to G positions, but R cards swapped. This suggests either an untested rule or a possible error in the trajectory. 
+  - Other cases (BOTH_LEFT/BOTH_RIGHT for all keys) remain untested in the provided data.
 
-**Cite**: Trajectory H05, steps 1–4.
+**Unresolved Possibilities:**
+- The **K1 (G) SPLIT** rule may have exceptions or additional logic (e.g., swapping with other cards) not captured in the given steps. 
+- The **K1 (G) SPLIT** in Step 4 might involve an interaction with other card types (e.g., R cards), though this contradicts the stated behavior of key actions. 
+
+**Evidence-Based Rules:**
+- Rules for **K1 (G) SPLIT**, **K2 (R) BOTH_LEFT**, and **K3 (B) SPLIT** are supported by observed transitions. 
+- Other cases remain untested and require further exploration. 
+
+**Citations:**
+- **Step 1**: K2 (R) BOTH_LEFT → R cards shifted right.
+- **Step 2**: K1 (G) SPLIT → G22 moved to position 3.
+- **Step 3**: K3 (B) SPLIT → B43 moved to position 6.
+- **Step 4**: K1 (G) SPLIT → No clear effect on G cards, but R cards swapped (untested scenario). 
+
+This skill provides a foundation for applying key actions based on card positions, while acknowledging unresolved cases that require additional data.

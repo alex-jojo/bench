@@ -1,39 +1,31 @@
-# Report-Line Assignment Skill
+# Year-End Adjustment Mapping
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign reporting lines to original postings while preserving year-end adjustment batch entries. This workflow ensures mapped_rows is generated and published when all prerequisites are met.
+Generate `mapped_rows` for year-end adjustments by mapping reporting lines to original postings using the attached dictionary and available indexes, while preserving the batch's separate entries.
 
 ## Possible Strategies
-1. Expand required groups (store) to unlock source_rows
-2. Use existing account_index and dictionary_attached for mapping
-3. Apply map_lines to generate mapped_rows
-4. Publish when mapped_rows is complete
+1. Confirm `dictionary_attached` is available (from starting_stock)
+2. Expand required groups (store) if not already expanded
+3. Execute `map_lines` operation using `account_index` and `dictionary_attached`
+4. Validate `mapped_rows` meets delivery requirements
 
 ## Retrieved Lessons
-- **Dictionary Precedence**: Load dictionary before expansion (already in starting_stock)
-- **Group Expansion**: Expand store group to unlock source_rows (initially missing)
-- **Mapping Dependency**: Requires account_index (available) and source_rows (missing)
-- **Preservation Rule**: Maintain batch entries during mapping
+- **dependency-r08-r05**: Load dictionary and expand groups before mapping
+- **dependency-r08-r11**: Account expansion requires indexing and dictionary attachment
+- **dependency-r08-r06**: Group expansion unlocks keys needed for mapping
 
 ## Execution Checklist
-1. **Verify Dictionary**: Confirm `dictionary_attached` is in `available_outputs` (already present)
-2. **Expand Store Group**: 
-   - Use `expand_store` to produce `store_expanded` (initially missing)
-   - Check `store_expanded` appears in `available_outputs` after expansion
-3. **Confirm Source Rows**: 
-   - Verify `source_rows` become available after store expansion
-4. **Map Lines**: 
-   - Execute `map_lines` with `account_index` and `source_rows` to produce `mapped_rows`
-5. **Publish**: 
-   - Submit worksheet using `publish` when `mapped_rows` is generated
-   - Ensure work units (3 remaining) and calls (5 remaining) are sufficient
+- **Check dictionary attachment**: Confirm `dictionary_attached` is in `available_outputs`  
+- **Expand store group**: Use `expand_store` to materialize `store_expanded` (required for mapping)  
+- **Map lines**: Execute `map_lines` with `account_index` and `dictionary_attached`  
+- **Publish**: Submit `mapped_rows` when all prerequisites are satisfied  
 
 ## Cautions
-- **Group Validity**: Ensure `store` is the outermost remaining group before expansion
-- **No Redundancy**: Skip expansion if `store_expanded` is already present
-- **Resource Limits**: Monitor work units (3 available) for expansion/mapping operations
-- **Batch Preservation**: Avoid aggregation tools that might alter year-end adjustments
+- Ensure `account_index` and `dictionary_attached` are available before mapping  
+- Verify `store_expanded` is materialized if required by the mapping process  
+- Monitor work units: Mapping consumes 1 work unit, leaving 2 for potential retries  
+- Do not reuse group expansions (e.g., `expand_store`) after initial application  
 
 Current observations and environment feedback always override this skill.

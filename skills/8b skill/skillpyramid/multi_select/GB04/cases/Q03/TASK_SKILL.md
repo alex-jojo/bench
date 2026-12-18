@@ -1,35 +1,32 @@
-# Gift Box Packing with Conditional Item Inclusion
+# Gift Box Packing Skill (Profile-06)
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required items for gift box packing based on order attributes (birthday, first_order, member), pack exactly one unit of each required item, and seal the box.
+Determine the required items for a gift box based on the customer's profile attributes (birthday, first_order, member) when gift wrapping is not requested.
 
 ## Possible Strategies
-1. Evaluate shelf items against order attributes using conditional rules from retrieved skills.
-2. Pack required items based on attribute combinations.
-3. Seal the box only after confirming exactly one unit of each required item is included.
+1. **Base Requirements**: When `gift_wrap` is false, pack `a` (Tea) and `b` (Cookies) for `first_order` and `member` status.
+2. **Additional Items**: Include `d` (Tasting sample) for `first_order` when `gift_wrap` is false.
+3. **Avoid Unneeded Items**: Exclude `c` (Birthday card), `e` (Ribbon), `f` (Cushioning), `x` (Sticker), and `y` (Coaster) as they are not required under these conditions.
+4. **Sealing**: Confirm all required items are included before sealing the box.
 
 ## Retrieved Lessons
-- **Item 'a' (Tea)**: Required if `member` or `first_order` is true (from multi-select-gb04-r17).
-- **Item 'b' (Cookies)**: Required if `member` or `first_order` is true (from multi-select-gb04-r17).
-- **Item 'c' (Birthday card)**: Required if `birthday` is true (from conditional-item-inclusion-based-on-attributes).
-- **Item 'd' (Tasting sample)**: Required if `first_order` is true (from multi-select-gb04-r17).
-- **Item 'x' (Brand sticker)**: Required if `member` and `first_order` are both true (from multi-select-gb04-r10).
+- **Core Requirements**: When `gift_wrap` is false, `a` (Tea) and `b` (Cookies) are required for `first_order` and `member` status (from `multi-select-gb04-r15` and `multi-select-gb04-r02`).
+- **Tasting Sample**: `d` (Tasting sample) is required for `first_order` when `gift_wrap` is false (from `multi-select-gb04-r15`).
+- **Exclusion of Unneeded Items**: Avoid including `c`, `e`, `f`, `x`, and `y` as they are not required under these conditions (from `multi-select-gb04-r01` and `multi-select-gb04-r20`).
 
 ## Execution Checklist
-- **Check order attributes**: birthday=true, first_order=true, member=true, gift_wrap=false, courier=false.
-- **Pack 'a' (Tea)**: Required due to `member` and `first_order` being true.
-- **Pack 'b' (Cookies)**: Required due to `member` and `first_order` being true.
-- **Pack 'c' (Birthday card)**: Required due to `birthday` being true.
-- **Pack 'd' (Tasting sample)**: Required due to `first_order` being true.
-- **Pack 'x' (Brand sticker)**: Required due to `member` and `first_order` being true.
-- **Avoid packing 'e' (Decorative ribbon)**: `gift_wrap` is false.
-- **Avoid packing 'f' (Extra cushioning pad)**: `courier` is false.
-- **Avoid packing 'y' (Coaster)**: No applicable attribute conditions.
-- **Seal the box**: Only after confirming exactly one unit of each required item is included and no extras are present.
+- **State Check 1**: Confirm `gift_wrap` is false, `birthday` is true, `first_order` is true, and `member` is true.
+- **Action 1**: Pack `a` (Tea) for `first_order` and `member` status.
+- **Action 2**: Pack `b` (Cookies) for `first_order` status.
+- **Action 3**: Pack `d` (Tasting sample) for `first_order` when `gift_wrap` is false.
+- **State Check 2**: Verify the box contains exactly `a`, `b`, and `d` with no extras.
+- **Action 4**: Seal the box after confirming all required items are included.
 
 ## Cautions
-- Ensure no extra items are packed; verify attribute combinations.
-- Reserve the final call for sealing to avoid premature closure.
-- This skill applies only to the observed profile (`gift_wrap` = false, `courier` = false). Other profiles require further analysis.
+- **Avoid Overpacking**: Do not include `c`, `e`, `f`, `x`, or `y` as they are not required under these conditions.
+- **Profile Dependency**: This skill is specific to the observed profile (`birthday: true`, `first_order: true`, `member: true`, `gift_wrap: false`). Adjustments may be needed for different profiles.
+- **Sealing Condition**: Only call `seal()` when the box contains exactly the required items with no omissions or extras.
+
+Current observations and environment feedback always override this skill.

@@ -1,43 +1,62 @@
 ---
-name: room-setup-large-training-remote
+name: device-requirements-training-presentation-remote
 description: |
-  Skill: Room Setup for Large Training with Remote Attendees and Breakout Group Handling
+  Configures devices for training sessions with presentations and remote attendees, reusing foundational large-meeting infrastructure
 ---
 
-### Skill: Room Setup for Large Training with Remote Attendees and Breakout Group Handling  
-**Supported Rules:**  
-- **Device 'a' and 'b' are required to be on** when `large_meeting` and `remote_attendees` are true, and `training` is true.  
-- **Device 'f' is required to be off** under the same conditions (`large_meeting`, `remote_attendees`, and `training` all true).  
-- **Device x is required to be off** when `breakout_groups` is true.  
+### Skill: Device Requirements for Training Sessions with Presentations and Remote Attendees
+
+**Supported Rules:**
+- **Projector (c)** is required for **presentation** (true) and **training** (true).  
+- **Video conferencing terminal (d)** is required for **remote_attendees** (true).  
+- **Lectern amplification (e)** is required for **presentation** and **large_meeting** (true).  
+
+**Excluded Devices:**
+- **Shared whiteboard link (f)** and **Background music (x)** are **not required** for this setup. Enabling them resulted in **zero reward**, indicating they are **unnecessary** in this context.  
+
+**Unresolved Alternatives:**
+- **Breakout_groups** (false) may influence the need for collaborative tools (e.g., whiteboard), but this is not explicitly addressed in the policy.  
+
+**Citations:**  
+- Trajectory **R08** enabled **c, d, e** (rewarded) and **x, f** (unrewarded), confirming their necessity/unnecessity.  
+- **Training** (true) and **presentation** (true) directly justify **c, e**, while **remote_attendees** (true) justifies **d**.  
+- **Large_meeting** (true) triggers [reuse skill: large-meeting-foundational-devices], ensuring **a** (lighting) and **b** (door sign) are enabled as defaults.  
 
 **Applicability:**  
-This rule set applies to bookings with `large_meeting=true`, `remote_attendees=true`, `training=true`, and `breakout_groups=false`. It also handles `breakout_groups=true` scenarios by delegating device x management to a specialized skill.  
+This skill applies to **training sessions** with **presentations** and **remote attendees**, but **breakout_groups** or **decorative elements** (e.g., **y**) are not addressed.
 
-**Unresolved Alternatives:**  
-- The policy may involve other devices (e.g., 'c' or 'g') not tested in this case.  
-- The requirement for 'f' to be off could depend on additional attributes (e.g., `presentation` or `breakout_groups`), which were not tested here.  
+## Purpose  
+Configure devices for training sessions with presentations and remote attendees, reusing foundational large-meeting infrastructure.
 
-**Evidence Cited:**  
-- Step 1-3: Turning on 'a' and 'b' (rewarded) and turning off 'f' (rewarded) aligns with the final state.  
-- Step 4: `ready()` succeeded, confirming the target state matched the policy.  
-- **Excluded:** Device 'd' and 'e' remained on, suggesting they are either always required or unaffected by the tested attributes.  
+## When to Use  
+- When `training = true`  
+- When `presentation = true`  
+- When `remote_attendees = true`  
+- As a superset of `large-meeting-foundational-devices` for extended configurations  
 
-**Limitation:**  
-This rule set is derived from a single episode and cannot generalize to all scenarios (e.g., meetings without training or smaller groups).  
+## Inputs / Expected Context  
+- `training = true`  
+- `presentation = true`  
+- `remote_attendees = true`  
+- `large_meeting = true` (to trigger [reuse skill: large-meeting-foundational-devices])  
 
 ## Workflow  
-1. [reuse skill: device-x-off-breakout-groups | when: breakout_groups is true | provides: device x off]  
-2. Check if `large_meeting`, `remote_attendees`, and `training` are all true.  
-3. If true, turn on devices 'a' and 'b'.  
-4. If true, turn off device 'f'.  
-5. Confirm all required devices are in the correct state and call `ready()`.  
+1. [reuse skill: large-meeting-foundational-devices | when: large_meeting = true | provides: foundational lighting and occupancy sign]  
+2. Enable **Projector (c)** for presentation requirements.  
+3. Enable **Video conferencing terminal (d)** for remote attendees.  
+4. Enable **Lectern amplification (e)** for presentation and large_meeting needs.  
+5. Do not enable **Shared whiteboard link (f)** or **Background music (x)**, as they yield zero reward.  
 
 ## Verification  
-- Confirm device x is off if `breakout_groups` is true.  
-- Confirm devices 'a' and 'b' are on and device 'f' is off under the specified conditions.  
-- Ensure `ready()` succeeds to validate the final state matches the policy.  
+- Confirm `a` and `b` are enabled via the reuse skill.  
+- Validate `c, d, e` are enabled based on `presentation`, `training`, and `remote_attendees` attributes.  
+- Ensure no unnecessary devices (e.g., `f`, `x`) are included.  
 
 ## Constraints / Guardrails  
-- Only applies when `large_meeting`, `remote_attendees`, and `training` are true.  
-- Delegates device x management to a specialized skill when `breakout_groups` is true.  
-- Assumes devices 'a', 'b', 'f', and 'x' are part of the device catalog.
+- Requires `large_meeting = true` to activate foundational devices.  
+- Does not handle `breakout_groups` or decorative elements (e.g., `y`).  
+- Overrides only explicitly required devices (`c, d, e`); preserves base skill constraints.  
+
+## Output  
+- `a` (Main lighting) and `b` (Door occupancy sign) enabled via reuse.  
+- `c` (Projector), `d` (Video conferencing terminal), and `e` (Lectern amplification) enabled for training, presentation, and remote attendance.

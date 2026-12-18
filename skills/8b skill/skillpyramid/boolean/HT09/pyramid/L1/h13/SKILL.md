@@ -1,42 +1,35 @@
 ---
 name: ht-ht09-h13
 description: |
-  Excludes Yunbo Hotel when condition a is true using standardized evaluation order
+  Selects a hotel using shared condition evaluation logic with specific mappings for this instance.
 ---
 
-# HT-ht09-h13: Yunbo Hotel Exclusion for Condition a
+# HT-ht09-h13 Hotel Selector
 
 ## Purpose
-Specifies that when condition **a** (meeting before 09:00 post-check-in) is true, "Yunbo Hotel" is excluded using the standardized condition evaluation framework.
+Selects a hotel by evaluating conditions a, b, c through shared logic with specific mappings for this instance.
 
 ## When to Use
-- Condition **a** is true
-- Hotel selection must exclude "Yunbo Hotel" for this scenario
-- Condition evaluation order must be enforced
+When conditions a, b, c must be evaluated sequentially to determine a hotel selection, with this instance's specific mappings.
 
 ## Inputs / Expected Context
-- Condition **a** status (true/false)
-- Condition evaluation order reference
-- Default hotel option
-- Hotel selection criteria mappings
+- Conditions a, b, c (boolean flags)
+- Feedback indicating "Yunbo Hotel" is incorrect when condition a is true
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: condition a is true | provides: ordered condition check]
-2. If condition **a** is true, exclude "Yunbo Hotel" from consideration
-3. Execute condition **b** or **c** evaluation as per the shared logic workflow
-4. Apply default logic if all conditions fail
+1. [reuse skill: condition-to-hotel-selector | when: conditions a, b, c | provides: first true condition's hotel mapping]
+2. If condition a is true, select **Songting Hotel** (feedback rules out "Yunbo Hotel" for this scenario).
+3. If condition b is true, select **Hechuan Hotel**.
+4. If condition c is true, select **Qinglan Hotel**.
+5. If all conditions are false, apply default selection logic (e.g., "Yunbo Hotel").
 
 ## Verification
-- Confirm "Yunbo Hotel" exclusion when condition **a** is true
-- Validate integration with the standardized condition evaluation process
-- Ensure proper fallback to default logic when conditions fail
+Confirm the selected hotel matches the first true condition's mapping or the default logic, ensuring "Yunbo Hotel" is excluded when condition a is true.
 
 ## Constraints / Guardrails
-- Only applicable when condition **a** is explicitly true
-- Must be used with the condition-evaluation-order skill
-- Does not override other condition-specific rules
-- Requires valid condition-to-hotel mappings for downstream evaluation
+- Conditions must be evaluated in the strict order: a → b → c.
+- Default logic is only used when all three conditions are false.
+- "Yunbo Hotel" is explicitly excluded when condition a is true due to feedback.
 
 ## Output
-- Hotel selection excluding "Yunbo Hotel" for condition **a** cases
-- Proceeds with condition **b** or **c** evaluation as per shared logic
+The hotel selected based on the first true condition or default logic, with "Yunbo Hotel" excluded for condition a.

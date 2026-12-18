@@ -1,37 +1,36 @@
 ---
 name: mx-mx09-h01
 description: |
-  Determines email priority by delegating to the priority-assignment-conditions skill
+  Prioritize emails from executives (e) or service failures (a) by reusing the check-executive-or-service-failure skill.
 ---
 
-# MX-mx09-h01 Priority Assignment
+# Executive or Service Failure to P0
 
 ## Purpose
-Assigns email priority using the shared priority evaluation logic from priority-assignment-conditions.
+Delegate to the check-executive-or-service-failure skill to determine P0 priority for emails from executives (e) or reporting service failures (a).
 
 ## When to Use
-- When evaluating emails from executives (e) or other priority conditions
-- When delegating priority assignment to standardized logic
+- The sender is an executive (e)
+- A service failure (a) is explicitly reported
 
 ## Inputs / Expected Context
-- Email content with facts a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request)
-- Organizational priority policy (P0 > P1 > P2 > P3)
+- Sender role (e)
+- Email content indicating service failure (a)
 
 ## Workflow
-[reuse skill: priority-assignment-conditions | when: email priority evaluation | provides: structured condition checks]
+1. [reuse skill: check-executive-or-service-failure | when: e or a | provides: P0 trigger]
+2. If the reused skill returns **P0**, finalize priority as P0.
+3. If neither condition is met, evaluate other priority factors (b, c, d, f) in order.
 
 ## Verification
-- Confirm condition evaluation matches priority-assignment-conditions logic
-- Validate that executive status (e) is properly considered in condition 2
-- Cross-check with historical feedback records
+- Confirm the reused skill's P0 assignment when e or a is true.
+- Ensure fallback evaluation of other conditions when neither e nor a is present.
 
 ## Constraints / Guardrails
-- **Delegation**: All priority logic must be handled by priority-assignment-conditions
-- **Non-Negotiable**: No local overrides to the shared evaluation logic
-- **Ordered Evaluation**: Conditions are strictly evaluated in sequence (1 > 2 > 3)
+- This skill delegates to check-executive-or-service-failure for e or a.
+- Maintains original precedence of e over other factors as per the instance's guidance.
+- Does not override explicit deadlines (d) or urgent requests (f) when both conditions are true.
 
 ## Output
-- **P0** when a, b, or c is true
-- **P1** when d/e apply but a/b/c are false
-- **P2** when f is true but Conditions 1-2 are false
-- **P3** as default when no conditions are met
+- **P0** priority when the sender is an executive (e) or a service failure (a) is reported.
+- Fallback to other priority rules (b, c, d, f) if neither e nor a is present.

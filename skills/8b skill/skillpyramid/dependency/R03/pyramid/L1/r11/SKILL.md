@@ -1,29 +1,33 @@
 ---
 name: dependency-r03-r11
 description: |
-  Ensure account expansion prerequisites are met before invoking expand-account
+  Expand the account group by reusing the shared expand-group operation with account-specific parameters
 ---
 
-### Provisional Skill: Account Expansion Prerequisites
+### Expand Account Dependency on Source Rows
 
-**Supported Rule:**  
-[reuse skill: expand-account | when: account_expanded required | provides: account group expansion]  
-This skill ensures `account_expanded` is only invoked when `mapped_rows` or `source_rows` exist, preventing candidate voids as observed in trajectory R11.
+**Purpose**  
+Expand the account group by reusing the shared `expand-group` operation with account-specific parameters, ensuring prerequisite data is available.
 
-**Applicability:**  
-Use this rule when the target deliverable includes `account_expanded`, and the worksheet lacks `mapped_rows` or `source_rows` at the time of invoking `expand-account`.
+**When to Use**  
+Use this skill when expanding the account group as part of a workflow requiring account-specific expansion logic, delegating the core expansion operation to the shared `expand-group` skill.
 
-**Unresolved Cases:**  
-- The failure in R11 could stem from an untested possibility that `expand-account` depends on an unlisted prerequisite (e.g., a specific aggregation state).  
-- The order of operations (e.g., `map_lines` before `expand-account`) remains unconfirmed, as the trajectory did not include `map_lines`.
+**Inputs / Expected Context**  
+- The worksheet must contain the base worksheet and required preconditions (e.g., `dictionary_attached`).  
+- `source_rows` (or its replacement `mapped_rows`) must be available to satisfy the `expand_account` tool's prerequisite.  
 
-**Observations:**  
-- Trajectory R11 failed at `expand-account` (step 4) with a candidate void, despite prior steps completing `load_dictionary`, `index_accounts`, and `inspect`.  
-- The absence of `mapped_rows` or `source_rows` in the available outputs (`["base_worksheet", "dictionary_attached", "account_index"]`) suggests these were missing prerequisites.
+**Workflow**  
+1. [reuse skill: expand-group | when: expand account | provides: expand account]  
+   - Trigger the shared `expand-group` operation with group type set to "account".  
+2. Verify `account_expanded` is available in `available_outputs` after the expansion tool is applied.  
 
-**Alternative Explanations:**  
-- The `expand-account` tool might require an unmentioned dependency (e.g., a specific store or period group expansion).  
-- The candidate void could result from a system constraint (e.g., duplicate operation attempts) rather than missing data.
+**Verification**  
+Confirm `account_expanded` appears in `available_outputs` and that the operation did not fail due to missing prerequisites.  
 
-**Citation:**  
-Trajectory R11 (step 4) demonstrates that `expand-account` fails without `mapped_rows` or `source_rows`, ruling out its execution in the absence of these outputs.
+**Constraints / Guardrails**  
+- This skill is a specialized case of `expand-group` focused on account expansion.  
+- Requires `source_rows` (or `mapped_rows`) to be present; missing prerequisites will void the operation.  
+- Cannot handle multiple group expansions or workflows requiring additional steps beyond account expansion.  
+
+**Output**  
+The `account_expanded` output is available for subsequent steps in the workflow.

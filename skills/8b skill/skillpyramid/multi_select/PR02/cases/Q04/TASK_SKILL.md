@@ -1,43 +1,59 @@
-# Supplier Application Review Framework
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine applicable checks for a supplier application based on attribute combinations, inspect required checks, compile findings, and submit a report with the correct decision.
+Evaluate supplier applications by applying attribute-based check rules to determine applicable verification criteria, inspect material evidence, and generate a decision based on findings.
 
 ## Possible Strategies
-1. Identify applicable checks using attribute pairs (settlement_region, settlement_channel, data_access, onsite_service, supplier_tier)
-2. Inspect all applicable checks to gather findings and evidence
-3. Compile findings into a report with appropriate decision (approve/request_changes)
+1. Identify applicable checks using attribute relationships
+2. Inspect required evidence for each applicable check
+3. Document findings and evidence IDs
+4. Submit comprehensive review report with decision
 
 ## Retrieved Lessons
-- Checks are required based on attribute pairs (e.g., data_access=personal triggers Check E, settlement_channel=direct triggers Check C)
-- Always inspect Check A (Entity Identity) as it's universally required
-- Some checks depend on multiple attributes (e.g., Check D requires settlement_channel=platform or settlement_region=overseas)
-- Continue inspecting all checks even after finding defects
+- **Check Applicability Rules**: 
+  - Check F (Onsite Staff Credentials) applies when `onsite_service == "true"` and `supplier_tier == "premium"`
+  - Check B (Account Ownership) applies when `supplier_tier == "premium"`
+  - Check E (Data Processing Terms) applies when `data_access == "personal"`
+  - Check C (Direct Settlement Documents) applies when `settlement_channel == "direct"`
+  - Check D (Platform Payment Authorization) applies when `settlement_channel == "platform"`
+  - Check A (Entity Identity) is always applicable
 
 ## Execution Checklist
-1. **Identify Applicable Checks**:
-   - Check A (Entity Identity) - Always required
-   - Check C (Direct Settlement Documents) - settlement_channel=direct
-   - Check D (Platform Payment Authorization) - settlement_region=overseas
-   - Check E (Data Processing Terms) - data_access=personal
+1. **Inspect Check A (Entity Identity)**  
+   - Call: `inspect("P1", "A")`  
+   - Verify: Applicant's name matches credential  
+   - Finding: `consistent` or `subject_identity_mismatch`  
+   - Evidence ID: From inspection result  
 
-2. **Inspect Checks**:
-   - Call `inspect("P1", "A")`
-   - Call `inspect("P1", "C")`
-   - Call `inspect("P1", "D")`
-   - Call `inspect("P1", "E")`
+2. **Inspect Check C (Direct Settlement Documents)**  
+   - Call: `inspect("P1", "C")`  
+   - Verify: Document number, issuer verification, and validity on application date  
+   - Finding: `consistent` or `direct_settlement_material_invalid`  
+   - Evidence ID: From inspection result  
 
-3. **Compile Report**:
-   - Use findings from inspections
-   - Use `submit_report` with all applicable checks
-   - Decision: `approve` if all findings are consistent, else `request_changes`
+3. **Inspect Check E (Data Processing Terms)**  
+   - Call: `inspect("P1", "E")`  
+   - Verify: Purpose limitations, access controls, and deletion terms are present  
+   - Finding: `consistent` or `data_terms_missing`  
+   - Evidence ID: From inspection result  
+
+4. **Submit Report**  
+   - Call: `submit_report("P1", {checks: [...], decision: "approve" or "request_changes"})`  
+   - Include: All applicable checks with findings and evidence IDs  
+   - Decision:  
+     - `approve` if all findings are consistent  
+     - `request_changes` if any applicable finding is defective  
 
 ## Cautions
-- Some checks may have conflicting applicability rules across trajectories
-- Always verify findings against material evidence
-- Continue inspecting all checks even after finding defects
-- Ensure all applicable checks are inspected before submission
+- **Attribute Dependencies**: 
+  - `onsite_service: false` excludes Check F  
+  - `supplier_tier: standard` excludes Check B  
+  - `data_access: personal` requires Check E  
+  - `settlement_channel: direct` requires Check C  
+- **Unconditional Check**: Check A is always required  
+- **Defect Handling**: Complete all checks even if defects are found  
+- **Tool Limitations**: 12 calls available for inspections and submission  
 
 Current observations and environment feedback always override this skill.

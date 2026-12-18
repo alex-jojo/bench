@@ -1,39 +1,41 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selection Based on Facts
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter by selecting required sections based on employee attributes and populating them with reference data.
+Selects required onboarding sections using fact-driven rules for new hires.
 
 ## Possible Strategies
-1. Identify applicable sections using conditional logic from retrieved skills
-2. Map section fields to reference data values
-3. Ensure exactly one valid copy of each required section
-4. Submit the completed letter within call limits
+1. Always include sections a (Appointment) and b (Onboarding contact) as foundational steps
+2. Add section c (Training schedule) when cohort_training is true
+3. Add section d (Equipment handover) when company_equipment or cross_city_move is true
+4. Add section e (Relocation support) when support_requested or cross_city_move is true
+5. Add section f (Remote access) when normally_remote is true
+6. Always include section x (Referral award) as a standard benefit
 
 ## Retrieved Lessons
-- Always include sections a (Position & Start Date) and b (Contact Information) from core employee details
-- Include section e (Relocation Support) when both cross_city_move and support_requested are true
-- Include section f (Access Slot) when normally_remote is true
-- Include section d (Handover Details) when company_equipment is true
-- Include section c (Training Details) when cohort_training is true
-- Exclude section g (Benefit Name) unless explicitly requested
+- **Always required sections**: a (Appointment), b (Onboarding contact), x (Referral award)
+- **Conditional sections**: 
+  - c (Training schedule) requires cohort_training = true
+  - d (Equipment handover) requires company_equipment = true OR cross_city_move = true
+  - e (Relocation support) requires support_requested = true OR cross_city_move = true
+  - f (Remote access) requires normally_remote = true
+- **Never required**: y (Anniversary benefit) without explicit policy justification
 
 ## Execution Checklist
-1. Write section "a" with position and start_date from reference data
-2. Write section "b" with contact_name and contact_email from reference data
-3. Write section "e" with relocation_contact and relocation_deadline (only if cross_city_move and support_requested are true)
-4. Write section "f" with access_slot (only if normally_remote is true)
-5. Write section "d" with handover_method and handover_date (only if company_equipment is true)
-6. Write section "c" with training_session and training_date (only if cohort_training is true)
-7. Verify no duplicate sections in draft
-8. Submit the completed letter
+1. **Add section a** - Always required
+2. **Add section b** - Always required
+3. **Check cohort_training**: If true, **add section c**
+4. **Check company_equipment or cross_city_move**: If true, **add section d**
+5. **Check support_requested or cross_city_move**: If true, **add section e**
+6. **Check normally_remote**: If true, **add section f**
+7. **Add section x** - Always required
+8. **Submit** when all required sections are added
 
 ## Cautions
-- Assumes reference data contains all necessary field values
-- Requires exact attribute matching to section inclusion rules
-- No error handling for missing reference fields
-- Limited to 12 total tool calls including submission
-- Must not include sections without proper attribute triggers
+- Verify each section's requirement independently against policy rules
+- Avoid adding sections x or y without clear policy justification
+- Follow the exact conditions from the merged policy rules
+- The policy may require sections differently than attribute names suggest
 
 Current observations and environment feedback always override this skill.

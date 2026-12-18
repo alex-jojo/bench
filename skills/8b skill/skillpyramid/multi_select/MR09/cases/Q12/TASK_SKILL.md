@@ -1,32 +1,39 @@
-# Meeting Room Setup for Remote Attendees
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the meeting room for a booking with remote attendees, ensuring all required devices are on and others are off based on the venue's fixed setup policy.
+Configure devices for a meeting room based on session attributes (presentation, training, breakout groups, large meeting) and venue policy.
 
 ## Possible Strategies
-1. Analyze booking attributes (remote_attendees, large_meeting, etc.)
-2. Determine required device states per policy rules
-3. Adjust switches to match target states
-4. Confirm room readiness with final check
+1. Enable foundational devices for large meetings (`a`, `b`) using `large-meeting-foundational-devices`.
+2. Enable projector (`c`) for presentation (`presentation = true`).
+3. Enable shared whiteboard link (`f`) for breakout groups (`breakout_groups = true`).
+4. Enable lectern amplification (`e`) for presentation and large meeting requirements.
+5. Confirm readiness with `ready()` after enabling all required devices.
 
 ## Retrieved Lessons
-- **Device 'd' must be on** when `remote_attendees` is true (confirmed in R05, where turning it on earned a reward).
-- **Device 'c' must be on** when `remote_attendees` is true (confirmed in R14, where turning it on earned a reward).
-- **Device 'f' must be off** when `breakout_groups` is false (observed in R05 where it remained off).
-- **Device 'x' must be off** when `breakout_groups` is false (inferred from R05 and R19 where it was off).
+- **Device Configuration for Training with Remote and Breakout Groups**: Requires `d` (video conferencing terminal) for remote attendees, `c` (projector) for presentation, and `f` (shared whiteboard link) for breakout groups. Large meeting defaults (`a`, `b`) are applied.
+- **Device Requirements for Training Sessions with Presentations and Remote Attendees**: Requires `c` (projector) for presentation, `d` (video conferencing terminal) for remote attendees, and `e` (lectern amplification) for presentation and large meetings. Excludes `f` (shared whiteboard link) and `x` (background music) as unnecessary.
+- **Training with Breakout Groups and No Presentation**: Requires `d` (video conferencing terminal) for breakout groups, even without remote attendees. Excludes `c` (projector) and `f` (shared whiteboard link) as unnecessary.
+- **Training with Large Groups and Remote Attendees**: Requires `a` (main lighting), `b` (door occupancy sign), `d` (video conferencing terminal), and `e` (lectern amplification). Excludes `f` (shared whiteboard link) and `c` (projector) as unnecessary.
+- **Provisional Device Setup for Training with Remote Attendees and Breakout Groups**: Requires `a` (main lighting), `b` (door occupancy sign), `d` (video conferencing terminal), and `f` (shared whiteboard link). Excludes `c` (projector) and `e` (lectern amplification) as unnecessary.
 
 ## Execution Checklist
-1. **Check if `remote_attendees` is true** (it is).
-2. **Ensure device 'd' is on** (already on in initial state).
-3. **Ensure device 'c' is on** (not in initial state; requires action).
-4. **Ensure device 'f' is off** (already off in initial state).
-5. **Ensure device 'x' is off** (already off in initial state).
-6. **Call `ready()`** when all required devices are in the correct state.
+1. **Enable Main Lighting (a)**: Required for large meetings (`large_meeting = true`).
+2. **Enable Door Occupancy Sign (b)**: Required for large meetings (`large_meeting = true`).
+3. **Enable Projector (c)**: Required for presentation (`presentation = true`).
+4. **Enable Lectern Amplification (e)**: Required for presentation (`presentation = true`) and large meetings (`large_meeting = true`).
+5. **Enable Shared Whiteboard Link (f)**: Required for breakout groups (`breakout_groups = true`).
+6. **Call ready()**: Confirm the room is ready after enabling all required devices.
 
 ## Cautions
-- Assumes policy rules are consistent; may need manual override for unknown devices.
-- If `large_meeting` or `training` attributes change, additional devices may need adjustment.
-- Verify device 'c' is part of the device catalog before attempting to turn it on.
+- Avoid enabling unnecessary devices like `d` (video conferencing terminal) unless remote attendees are present.
+- Ensure all required devices are enabled before confirming readiness.
+- Do not assume device requirements based solely on attribute names; follow the fixed setup policy strictly.
+- If `remote_attendees = true`, enable `d` (video conferencing terminal) for remote participation.
+- If `breakout_groups = true`, enable `f` (shared whiteboard link) for collaborative breakout sessions.
+- If `presentation = true`, enable `c` (projector) and `e` (lectern amplification) for presentation needs.
+- If `large_meeting = true`, enable `a` (main lighting) and `b` (door occupancy sign) as foundational devices.
+
 Current observations and environment feedback always override this skill.

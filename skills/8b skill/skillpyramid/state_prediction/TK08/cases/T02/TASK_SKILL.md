@@ -1,32 +1,33 @@
-# Valve Comparison Effects
+# Valve Operation Level Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict tank level changes when a valve opens based on comparisons between connected tanks. Each valve (V1-V3) has fixed adjustments for LOW, EQUAL, and HIGH comparisons.
+Predicts water levels in four tanks after opening a specified valve with a known comparison case between connected tanks.
 
 ## Possible Strategies
-1. Identify tanks connected to the target valve (V1: A/B)
-2. Compare levels of connected tanks (A vs B) using provided comparison type (HIGH)
-3. Apply valve-specific level adjustments for HIGH comparison:
-   - V1 (A & B): B increases by 1 when A > B
-4. Enforce minimum zero constraint for all tanks
+1. Identify the valve (V1) and comparison case (HIGH) from the input
+2. Retrieve the delta vector for V1 HIGH from the standardized rules
+3. Apply the delta vector to all four tanks simultaneously
+4. Clamp values to ensure non-negative results
 
 ## Retrieved Lessons
-- Valve effects are deterministic when comparison type is explicitly provided
-- Only the specified valve's connected tanks are modified
-- All adjustments occur simultaneously
+- Valve V1 (A & B) with HIGH comparison case uses delta vector [0, +1, 0, 0]
+- Delta vectors are applied to all four tanks even if not directly connected to the valve
+- Negative values must be clamped to zero
 
 ## Execution Checklist
-- Verify valve action matches connected tanks (V1 = A/B)
-- Confirm comparison type matches pre-opening tank relationship (A > B)
-- Apply V1's HIGH rule: B increases by 1
-- Clamp all values to minimum zero
-- Output final [A, B, C, D] levels
+1. Confirm valve is V1 and comparison case is HIGH
+2. Apply delta vector [0, +1, 0, 0] to all tanks:
+   - A: 4 + 0 = 4
+   - B: 2 + 1 = 3
+   - C: 4 + 0 = 4
+   - D: 2 + 0 = 2
+3. Verify all values are non-negative (no clamping needed)
 
 ## Cautions
-- Assumes comparison type is valid for the given tank levels
-- Does not handle unresolved cases where comparison type might change during execution
-- Only applies to the specified valve; other valves remain inactive
+- This solution assumes the delta vector for V1 HIGH is available and correctly applied
+- No other comparison cases or valves are considered
+- The delta vector affects all four tanks as per the rules
 
 Current observations and environment feedback always override this skill.

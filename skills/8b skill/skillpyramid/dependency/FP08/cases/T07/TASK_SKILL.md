@@ -1,38 +1,30 @@
-# Create Walls with Openings
+# Cut Openings After Extrusion
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Deliver walls with all scheduled openings cut by sequentially extruding walls, resolving door positions, and cutting openings using the assembled plan as starting material.
+Produce walls_with_openings by extruding walls, resolving door positions, and cutting openings in wall solids.
 
 ## Possible Strategies
-1. **Extrude Walls**: Generate full-height wall solids from footprints using `extrude_walls`.
-2. **Resolve Door Positions**: Locate openings in model coordinates with `resolve_door_positions`.
-3. **Cut Openings**: Apply scheduled openings to wall solids using `cut_openings`.
-4. **Validate Output**: Confirm `walls_with_openings` is in inventory before publishing.
+1. **Extrude Walls**: Generate full-height wall solids from plan data using `extrude_walls`.  
+2. **Resolve Door Positions**: Locate scheduled openings in model coordinates using `resolve_door_positions`.  
+3. **Cut Openings**: Apply resolved door positions to wall solids to produce `walls_with_openings`.  
 
 ## Retrieved Lessons
-- **Sequential Dependency**: `extrude_walls` → `resolve_door_positions` → `cut_openings` (from dependency-fp08-r19).
-- **Starting Stock Utilization**: Use `assembled_plan` as foundation, avoiding redundant steps like `build_wall_footprints` if footprints are implicit (from dependency-fp08-r20).
-- **Critical Prerequisites**: Ensure `wall_solids` and `door_positions` are present before `cut_openings` (from dependency-fp08-r05).
+- **Extrusion First**: `cut_openings` requires `wall_solids` (from `extrude_walls`) as input. Missing this step invalidates the deliverable (dependency-fp08-r17).  
+- **Sequential Dependency**: `resolve_door_positions` must precede `cut_openings` to provide accurate opening coordinates (dependency-fp08-r05).  
+- **Inventory Completeness**: `publish` requires `walls_with_openings` and all intermediate outputs (e.g., `assembled_plan`, `wall_solids`) from starting_stock (complete-model-assembly-chain).  
 
 ## Execution Checklist
-- **Confirm Inputs**: 
-  - `assembled_plan` must be in inventory (starting stock).
-  - `wall_solids` must be generated via `extrude_walls` before `cut_openings`.
-- **Execute Steps**:
-  1. `extrude_walls` (requires `wall_footprints` from `assembled_plan`).
-  2. `resolve_door_positions` (requires `door_positions` from scheduled openings).
-  3. `cut_openings` (requires `wall_solids` and `door_positions`).
-- **Final Validation**:
-  - Check `walls_with_openings` is in inventory.
-  - Use `inspect` to confirm all required outputs exist.
-  - Call `publish` only when `walls_with_openings` is confirmed.
+1. **Check Starting Stock**: Confirm `assembled_plan` is available (required for alignment).  
+2. **Extrude Walls**: Use `extrude_walls` to generate `wall_solids` if not already present.  
+3. **Resolve Door Positions**: Execute `resolve_door_positions` to produce `door_positions`.  
+4. **Cut Openings**: Apply `cut_openings` with `wall_solids` and `door_positions` to create `walls_with_openings`.  
+5. **Verify Inventory**: Ensure `walls_with_openings` is in `available_outputs` before using `publish`.  
 
 ## Cautions
-- **No Repeats**: Cannot re-execute completed operations like `extrude_walls` if `wall_solids` already exists.
-- **Dependency Risks**: Missing `wall_solids` or `door_positions` will fail `cut_openings`.
-- **Resource Limits**: Monitor work units (12 available) and remaining calls (14) to avoid exceeding limits.
-- **Order Sensitivity**: `resolve_door_positions` must precede `cut_openings` to define opening locations.
+- **Missing Prerequisites**: If `wall_solids` or `door_positions` are absent, the deliverable will fail.  
+- **Starting Stock Dependency**: This skill assumes `assembled_plan` is in starting_stock; calibrate tools may be required otherwise.  
+- **No Parallelization**: Critical steps like `resolve_door_positions` and `cut_openings` must execute sequentially.  
 
 Current observations and environment feedback always override this skill.

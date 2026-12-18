@@ -1,29 +1,30 @@
-# Determine Team Ownership from Path
+# File Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign the correct team to a file based on its path structure using a prioritized evaluation of conditions.
+Classify file paths into team ownership labels: @example/payments, @example/quality, @example/sdk-tooling, or @example/core based on directory structure and filename patterns.
 
 ## Possible Strategies
-1. **Check Condition a**: If the path contains a `payments` directory immediately after `sdk/src/` or `sdk/tests/` (e.g., `sdk/src/payments/` or `sdk/tests/payments/`), assign to `@example/payments`.
-2. **Check Condition b**: If the path starts with `sdk/tests/` (regardless of deeper directories), assign to `@example/quality`.
-3. **Check Condition c/d/e**: If any directory component is `generated`, `v2`, or `models` (at any depth), assign to `@example/sdk-tooling`.
-4. **Default**: If none of the above conditions are met, assign to `@example/core`.
+1. Check if path matches payments directory (sdk/src/payments/ or sdk/tests/payments/) → @example/payments
+2. If not, check if path starts with sdk/tests/ → @example/quality
+3. If not, check for generated/v2/models directories **and** filename ends with .py → @example/core
+4. Default to @example/sdk-tooling for unclassified .py files
 
 ## Retrieved Lessons
-- **Condition Priority**: Conditions are evaluated in strict priority order: a → b → c/d/e. This ensures `payments` directories take precedence over test files, and generated/v2/models directories take precedence over default assignments.
-- **Filename Relevance**: Only condition b considers the filename suffix (e.g., `.py` files under `sdk/tests/`).
+- Prioritize payments directories (a) > tests paths (b) > generated/v2/models + .py (c/d/e + f) > default
+- Maintain original order for non-conflicting cases
+- Do not assume file content or business logic
 
 ## Execution Checklist
-- **Check Condition a**: Split the path into components. If the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`, select `@example/payments`.
-- **Check Condition b**: If the path starts with `sdk/tests/`, select `@example/quality` (overrides condition a).
-- **Check Condition c/d/e**: Search all directory components for `generated`, `v2`, or `models`. If found, select `@example/sdk-tooling` (overrides conditions a and b).
-- **Default**: If no conditions match, select `@example/core`.
+- Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a) → label as @example/payments
+- If not, check if path starts with `sdk/tests/` (condition b) → label as @example/quality
+- If not, check if any directory component is `generated`, `v2`, or `models` **and** filename ends with `.py` (conditions c/d/e + f) → label as @example/core
+- If none of the above, default to @example/sdk-tooling
 
 ## Cautions
-- Conditions must be evaluated in strict priority order (a → b → c/d/e).
-- The default team (`@example/core`) is only used when no conditions match.
-- Filename extensions (e.g., `.py`) are only relevant for condition b.
+- Conditions must be evaluated in strict priority order
+- .py files default to @example/core unless classified by earlier conditions
+- Do not infer ownership from file content or business logic
 
 Current observations and environment feedback always override this skill.

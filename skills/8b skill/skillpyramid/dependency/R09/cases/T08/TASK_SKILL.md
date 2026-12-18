@@ -1,48 +1,40 @@
-# Deliver Signed Totals Per Period, Store, and Reporting Line
+# Year-End Adjustment Aggregation Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Aggregate store_totals by period, store, and reporting line while preserving year-end adjustment entries as separate records with signed amounts.
+Generate store_totals output for year-end adjustments while preserving separate batch entries through group expansion, mapping, and aggregation.
 
 ## Possible Strategies
-1. Expand required groups (store, period, account) if missing
-2. Load account dictionary to enable mapping
-3. Map source rows to reporting lines using expanded accounts
-4. Aggregate mapped rows into store_totals with grouping keys
-5. Publish final worksheet with required outputs
+1. Load account dictionary to enable mapping (required for map_lines)
+2. Verify required group expansions (period, store, account) are available
+3. Map source_rows to reporting lines using expanded groups and dictionary
+4. Aggregate mapped rows into store_totals using period/store/reporting line keys
+5. Publish final output ensuring adjustment batch entries remain separate
 
 ## Retrieved Lessons
-- Use `expand-group` for store/period/account expansion when missing
-- Load dictionary before mapping lines
-- Map lines after group expansions complete
-- Aggregate only mapped rows for totals
-- Preserve adjustment entries by not aggregating them separately
+- **dependency-r09-r17**: Requires dictionary loading and group expansion before mapping
+- **dependency-r09-r07**: Establishes sequence for store totals with expansion prerequisites
+- **dependency-r09-r10**: Emphasizes group expansion as prerequisite for mapping logic
 
 ## Execution Checklist
-1. **Check for missing expansions**:
-   - Use `inspect` to verify `store_expanded`, `period_expanded`, and `account_expanded` are available
-   - If missing, apply `expand-store`, `expand-period`, and `expand-account` respectively
-
-2. **Load account dictionary**:
-   - Execute `load_dictionary` to attach account dictionary
-   - Confirm `dictionary_attached` appears in available_outputs
-
-3. **Map source rows to reporting lines**:
-   - Run `map_lines` with `source_rows` and `account_expanded`
-   - Verify `mapped_rows` is generated
-
-4. **Aggregate mapped rows**:
-   - Use `aggregate` to produce `store_totals` grouped by period, store, and reporting line
-   - Ensure year-end adjustments remain as separate entries in the output
-
-5. **Publish final worksheet**:
-   - Confirm `store_totals` is present and matches target format
-   - Execute `publish` to submit deliverable
+1. **Check dictionary attachment**: 
+   - If `dictionary_attached` not in available_outputs, execute `load_dictionary`
+2. **Verify group expansions**: 
+   - Confirm `period_expanded`, `store_expanded`, and `account_expanded` are in available_outputs
+3. **Map source rows**: 
+   - Execute `map_lines` to assign reporting lines to source_rows using expanded groups
+4. **Aggregate totals**: 
+   - Apply `aggregate` to produce `store_totals` with grouping by period, store, and reporting line
+5. **Final validation**: 
+   - Inspect worksheet to confirm adjustment batch entries remain separate
+   - Execute `publish` when worksheet meets deliverable requirements
 
 ## Cautions
-- Avoid redundant expansions already performed by the supplier
-- Verify work units (4 remaining) and calls (6 remaining) before processing
-- Ensure mapping occurs after dictionary attachment and group expansions
-- Preserve adjustment entries by not applying separate aggregation rules
-- Check for prerequisite outputs before each operation to avoid voiding candidates
+- Ensure group expansions target outermost remaining groups
+- Verify mapping does not merge year-end adjustment batch entries
+- Confirm aggregation uses correct grouping keys (period, store, reporting line)
+- Do not reuse single-use operations like `map_lines` or `aggregate` after success
+- Monitor work_units: 4 available for this task
+
+Current observations and environment feedback always override this skill.

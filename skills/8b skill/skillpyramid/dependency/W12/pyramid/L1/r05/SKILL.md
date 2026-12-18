@@ -1,39 +1,30 @@
 ---
 name: dependency-w12-r05
 description: |
-  Skill: Product-orion Acceptance Workflow with Direct Tool Execution
+  Provisional Skill: Product-Orion Assembly Sequence with Direct Tool Reuse
 ---
 
-### Skill: Product-orion Acceptance Workflow with Direct Tool Execution  
-**Purpose**  
-Complete a product-orion order by executing required tools directly from starting stock, bypassing intermediate steps, and ensuring all acceptance criteria are met.  
+### Provisional Skill: Product-Orion Assembly Sequence with Direct Tool Reuse  
+**Supported Rules:**  
+- **Required Processing Order:**  
+  1. [reuse skill: direct-tool-application | when: form_core | provides: output:form_core]  
+  2. [reuse skill: direct-tool-application | when: assemble_unit | provides: output:assemble_unit]  
+  3. [reuse skill: direct-tool-application | when: activate_joint | provides: output:activate_joint]  
+  4. [reuse skill: direct-tool-application | when: shape_joint | provides: output:shape_joint]  
+  5. [reuse skill: direct-tool-application | when: calibrate_bench | provides: output:calibrate_bench]  
+  6. [reuse skill: direct-tool-application | when: tune_unit | provides: output:tune_unit]  
+  7. `finish_work_order` (to submit the product-orion).  
 
-**When to Use**  
-- When the product-orion acceptance rule requires direct tool execution (e.g., `form_core`, `activate_joint`, `shape_joint`, `calibrate_bench`) without prerequisites.  
-- When `treat_core` is already in starting stock, eliminating the need for processing.  
+**Applicability:**  
+This sequence applies when the starting stock includes `output:treat_core` (already present) and no other prerequisites are missing. The observed trajectory confirms that `treat_core` does not require additional processing in this case.  
 
-**Inputs / Expected Context**  
-- Starting stock must include `treat_core` (pre-processed) and all tool-specific inputs for direct execution.  
-- The workpiece must have access to the `direct-tool-execution` skill for terminal operations.  
+**Unresolved Cases:**  
+- **Untested Possibility:** If `treat_core` were absent from starting stock, would it need to be processed (e.g., via `treat_core` tool)? The evidence does not address this.  
+- **Alternative Explanation:** The `treat_core` might be a hidden prerequisite for `form_core` or another step, but the trajectory does not confirm this.  
 
-**Workflow**  
-1. [reuse skill: direct-tool-execution | when: form_core | provides: form_core]  
-2. [reuse skill: direct-tool-execution | when: activate_joint | provides: activate_joint]  
-3. [reuse skill: direct-tool-execution | when: shape_joint | provides: shape_joint]  
-4. [reuse skill: direct-tool-execution | when: calibrate_bench | provides: calibrate_bench]  
-5. Execute `assemble_unit` using the completed `form_core` output.  
-6. Execute `tune_unit` using the completed `assemble_unit` output.  
-7. Submit using `finish_work_order` for local targets or `deliver` for product/delivery orders.  
+**Observations:**  
+- The trajectory successfully completes the work order in 7 steps, reusing `treat_core` from starting stock.  
+- `treat_core` is not explicitly used in any processing step, indicating it is either a pre-existing input or not required for product-orion in this context.  
+- The sequence avoids unnecessary steps (e.g., `package_unit`, `deliver`) by aligning with the `finish_work_order` submission tool.  
 
-**Verification**  
-- Confirm `form_core`, `activate_joint`, `shape_joint`, and `calibrate_bench` outputs are available via `inspect`.  
-- Ensure `assemble_unit` and `tune_unit` complete successfully.  
-- Validate submission tool (`finish_work_order` or `deliver`) is applied after all required outputs.  
-
-**Constraints / Guardrails**  
-- Only applicable when `treat_core` is pre-existing in starting stock.  
-- Cannot replace non-terminal steps like `assemble_unit` or `tune_unit` with direct execution.  
-- Requires `direct-tool-execution` skill for terminal operations.  
-
-**Output**  
-- Completed product-orion workflow with all required outputs: `form_core`, `assemble_unit`, `activate_joint`, `shape_joint`, `calibrate_bench`, and `tune_unit`.
+**Note:** This skill is provisional and applies only to the observed conditions. Generalization to other scenarios requires further validation.

@@ -1,32 +1,39 @@
-# Email Priority Assessment
+# Email Priority Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on service failure, customer impact, workaround availability, and urgent action conditions using organizational policy.
+Evaluates email priority by analyzing service failures, business impact, deadlines, and urgent requests using a standardized condition-checking framework to assign P0-P3.
 
 ## Possible Strategies
-1. Check for service failure (a) - triggers P0
-2. If no service failure, check for customer impact (b) and no workaround (c) - triggers P1
-3. If neither, check for deadline (d), executive sender (e), or urgent request (f) - triggers P2
-4. Default to P3 if none apply
+1. Extract facts from the email content to identify service failure (a), business impact (b), workaround availability (c), deadlines (d), executive sender (e), and urgent requests (f).
+2. Evaluate conditions in order: 
+   - Condition 1: (a AND b) OR (d AND e) → P0
+   - Condition 2: (c OR f) → P1
+   - Condition 3: (e OR f) → P2
+3. Default to P3 if all conditions are false.
 
 ## Retrieved Lessons
-- Priority is determined by the first true condition in this order: service failure (P0), customer impact + no workaround (P1), deadline/executive/urgent (P2)
-- Service failure (a) takes precedence over other factors
-- Deadline (d), executive (e), and urgent request (f) are evaluated together for P2
-- No workaround (c) alone does not trigger P2 without customer impact (b)
+- Use the exact condition order and fact mapping defined in the shared evaluation logic.
+- All six facts (a, b, c, d, e, f) must be evaluated exactly once across conditions.
+- Conditions must be evaluated in the specified order without modification.
 
 ## Execution Checklist
-1. **Check service failure (a)**: "internal processing service has failed" → **P0**
-2. **Check customer impact (b) and no workaround (c)**: "customer work unaffected" (b false) and "workaround available" (c false) → skip
-3. **Check deadline (d), executive (e), or urgent request (f)**: "no deadline", "not executive", "follow usual schedule" (f false) → skip
-4. **Default**: No conditions met → **P3**
+- **Check service failure (a):** Confirm the email reports a service failure.  
+- **Check business impact (b):** Verify if the customer's business is affected.  
+- **Check workaround availability (c):** Determine if no workaround is available.  
+- **Check deadlines (d):** Identify if a deadline is explicitly stated.  
+- **Check executive sender (e):** Confirm if the sender is an executive.  
+- **Check urgent requests (f):** Identify if urgent or immediate action is explicitly requested.  
+- **Apply condition logic:** 
+  - If (a AND b) OR (d AND e) is true → Assign **P0**.
+  - Else if (c OR f) is true → Assign **P1**.
+  - Else if (e OR f) is true → Assign **P2**.
+  - Else → Assign **P3** as default.
 
 ## Cautions
-- Assumes explicit service failure confirmation (a) is sufficient for P0
-- May misclassify if email lacks clear service status or customer impact details
-- Prioritizes service failure (a) over other conditions even if customer impact (b) is present
-- Requires careful verification of "follow usual schedule" to confirm absence of urgent request (f)
+- Strictly follow the ordered condition evaluation. Do not skip or reorder conditions.
+- Ensure all six facts (a-f) are accounted for in condition logic. Missing facts may lead to incorrect prioritization.
+- Avoid assumptions about missing facts; strictly use only the information provided in the email.
 
 Current observations and environment feedback always override this skill.

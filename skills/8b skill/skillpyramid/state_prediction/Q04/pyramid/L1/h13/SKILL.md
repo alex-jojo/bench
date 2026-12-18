@@ -1,30 +1,31 @@
 ---
 name: state-prediction-q04-h13
 description: |
-  Skill: Rearrangement by Color Position with SPLIT delegation
+  Skill: Rearrangement Rules for Keys K1, K2, K3 with split-case delegation
 ---
 
-### Skill: Rearrangement by Color Position
+### Skill: Rearrangement Rules for Keys K1, K2, K3
 
-**Rules Supported:**
-- **BOTH_LEFT (Color in Positions 1-3):** When both cards of the assigned color are in the first three positions, press the key to move them to the front of the queue, reversing their order.  
-- **BOTH_RIGHT (Color in Positions 4-6):** When both cards of the assigned color are in the last three positions, press the key to move them to the front of the queue, reversing their order.  
-- **SPLIT (One card in each half):** [reuse skill: split-case-right-to-left | when: SPLIT | provides: SPLIT case rearrangement]
+**Rules for K1 (Red):**  
+- **BOTH_LEFT**: No change (observed in steps 5 and 7).  
+- **BOTH_RIGHT**: Move the rightmost Red card to position 1 (left half), leaving the left Red card in the right half (e.g., step 4: R85 from position 6 → 1, R19 remains at 4).  
+- **SPLIT**: [reuse skill: move-right-card-to-left-half-in-split-cases | when: split case for K1 (R) | provides: relocates right Red card to position 4]  
 
-**Applicability:**
-- The rules apply to the observed trajectory (H13) where key presses successfully rearranged cards to match the goal.  
-- **Unresolved Cases:** The exact behavior for SPLIT cases is now fully delegated to the `split-case-right-to-left` skill, which handles moving the right card to the left half while preserving the left card's position.
+**Rules for K2 (Green):**  
+- **BOTH_RIGHT**: Move the rightmost Green card to position 1 (left half), and the left Green card to position 5 (right half) (e.g., step 2: G59 from 6 → 1, G13 from 4 → 5).  
+- **SPLIT**: [reuse skill: move-right-card-to-left-half-in-split-cases | when: split case for K2 (G) | provides: relocates right Green card to position 3]  
 
-**Evidence:**
-- **BOTH_LEFT (K3, B):** Initial positions of B cards were 1 and 3 → reversed to 1 and 2.  
-- **BOTH_RIGHT (K2, G):** Initial positions of G cards were 4 and 6 → reversed to 1 and 5.  
+**Rules for K3 (Blue):**  
+- **BOTH_LEFT**: Move the right Blue card leftward (e.g., step 1: B19 from 3 → 2; step 3: B48 from 2 → 1).  
+- **BOTH_RIGHT**: Move the left Blue card to position 4 (right half) (e.g., step 6: B48 from 5 → 4; B19 from 6 → 6).  
+- **SPLIT**: [reuse skill: move-right-card-to-left-half-in-split-cases | when: split case for K3 (B) | provides: relocates right Blue card to position 4]  
 
-**Limitations:**
-- The SPLIT case is now fully delegated to the `split-case-right-to-left` skill, which addresses the previously ambiguous behavior.  
-- The trajectory does not test all possible configurations, so rules may not generalize to all scenarios.  
+**Key Observations:**  
+- **K1** and **K2** both move cards from the right half to the left half when in **BOTH_RIGHT**.  
+- **K3** swaps positions of Blue cards in the left half (BOTH_LEFT) and moves the left Blue card to position 4 in the right half (BOTH_RIGHT).  
+- **Unresolved Cases**: SPLIT scenarios for all keys are now delegated to the shared skill.  
 
-**Example:**  
-- Pressing **K3** when both B cards are in the first half (BOTH_LEFT) reverses their order and moves them to the front.  
-- Pressing **K1** when R cards are split (positions 3 and 5) delegates to the `split-case-right-to-left` skill, which moves the right card (position 5) to the left half while preserving the left card's position (position 3).
+**Example Trajectory (H13):**  
+- Steps 1–7 demonstrate how K1, K2, and K3 rearrange cards to align with the goal state. The final press (K1) completes the sequence by placing R85 and R19 in their correct positions.  
 
-This skill is derived from the observed trajectory and applies to the recorded conditions, with the SPLIT case now fully abstracted into a reusable atomic operation.
+**Note:** This skill is based on observed transitions in the provided trajectory. Split cases are now handled via the shared skill, ensuring consistent behavior across all keys.

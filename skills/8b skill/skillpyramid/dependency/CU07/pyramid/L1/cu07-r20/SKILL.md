@@ -1,40 +1,32 @@
 ---
 name: dependency-cu07-cu07-r20
 description: |
-  Skill: Text Installation Dependency Chain
+  Skill: Text Installation Dependency Chain with Shared Prerequisite Sequence
 ---
 
 ### Skill: Text Installation Dependency Chain  
-**Supported Rules**:  
-1. **Dependency Order**: `font_ready` and `glyph_ready` must be installed before `text_ready` (observed in steps 1–3).  
-2. **Prerequisite Enforcement**: Installing a component with missing prerequisites (e.g., `print` in step 4) voids the image and ends the order (confirmed by the irreversible failure).  
-3. **Independent Installations**: Components like `print` are optional and unrelated to the target output (`text_ready`), but their installation risks voiding progress.  
+**Purpose**  
+Installs text-related components using a shared prerequisite sequence to ensure dependency satisfaction before achieving the target output.
 
-**Applicability**:  
-- Valid for workflows requiring `text_ready` as the sole output.  
-- Applicable when starting stock includes `runtime_ready` (as in this case).  
+**When to Use**  
+Use this skill when installing components that require the sequence: glyph → font → text → layout → raster → pdf → export to ensure all dependencies are satisfied before proceeding to the final output.
 
-**Unresolved Cases**:  
-- **Untested Possibility**: Could `print` be a prerequisite for `text` in alternate scenarios? The evidence rules this out here, but other workflows might differ.  
-- **Alternative Explanation**: The failure in step 4 might stem from resource limits (e.g., work units) rather than prerequisites, though the observed outcome explicitly cites a missing prerequisite.  
+**Inputs / Expected Context**  
+- `runtime_ready` must be present in the starting stock.  
+- No other components are pre-installed.  
 
-**Key Observations**:  
-- `text_ready` was achieved after `font` and `glyph` installations.  
-- Attempting to install `print` post-`text` caused a void, highlighting the risk of unnecessary steps.  
+**Workflow**  
+1. [reuse skill: sequential-prerequisite-installation | when: glyph → font → text → layout → raster → pdf → export | provides: sequential prerequisite installation]  
+2. Confirm `text_ready` is available as part of the completed sequence.  
 
-**Action Guidance**:  
-Install dependencies in the order `glyph → font → text` to ensure success. Avoid installing unrelated components unless explicitly required by the target output.
+**Verification**  
+- Confirm that the shared prerequisite sequence is executed in full.  
+- Ensure `text_ready` is available as the intermediate output after the sequence completes.  
 
-## Workflow  
-1. [reuse skill: runtime-glyph-installation | when: runtime_ready required | provides: runtime_ready, glyph_ready]  
-2. Install `font_ready` using `install_font`.  
-3. Install `text_ready` using `install_text`.  
+**Constraints / Guardrails**  
+- The shared sequence must be executed in full and cannot be skipped or reordered.  
+- Ensure sufficient work units are available for all installation steps.  
+- Installing unrelated components (e.g., `print_ready`) after the sequence completes may introduce conflicts.  
 
-## Verification  
-- Confirm `runtime_ready`, `glyph_ready`, `font_ready`, and `text_ready` are all present in `available_outputs`.  
-- Ensure no irreversible failures occurred during installation.  
-
-## Constraints / Guardrails  
-- This sequence is critical for tasks requiring `glyph_ready` or `text_ready` dependencies.  
-- Installing `glyph_ready` without `runtime_ready` voids the image (per observed failures).  
-- Do not reorder steps; the shared `runtime → glyph` sequence must precede `font` and `text` installations.
+**Output**  
+- `text_ready` is available as the intermediate output after the shared prerequisite sequence completes.

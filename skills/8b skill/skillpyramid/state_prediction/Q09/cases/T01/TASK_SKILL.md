@@ -1,27 +1,27 @@
-# Predict Queue After K2 Press
+# Predict Queue After K2 Press with Split Case
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K2 when the color B is in a split position case.
+Predict the queue state after pressing K2 (Blue) with a split case configuration using position-based rearrangement rules.
 
 ## Possible Strategies
-Apply the K2 (Blue) split-position rearrangement rules from the shared atomic skill to the current queue state.
+1. Confirm the split case for color B in the current queue.
+2. Apply the known rule for K2 (Blue) in split cases: pressing K2 has no effect on the queue.
+3. Return the original queue as the result.
 
 ## Retrieved Lessons
-- **card-position-state-and-movement**: For K2 (Blue) in split positions, move the left card to the right half.
-- **state-prediction-q09-h07**: Split-position movement for K2 involves relocating the left card to the right half.
-- **state-prediction-q09-h15**: Use key-color based rearrangement delegation to the shared skill.
+- **state-prediction-q09-h20**: Confirms that pressing K2 in a split case has no effect on the queue.
+- **state-prediction-q09-h16**: States that for K2 (Blue) in split cases, the queue remains unchanged.
 
 ## Execution Checklist
-1. **Identify B Card Positions**: Current queue is [R83, B50, G45, R58, B63, G19]. B50 is in position 2 (left half), B63 is in position 5 (right half) → SPLIT case.
-2. **Apply K2 Split Rule**: Move the left card (B50) to the right half. Based on the shared skill's rule, this means placing B50 at the end of the right half (position 6).
-3. **Calculate New Queue**: 
-   - Original right half: positions 4 (R58), 5 (B63), 6 (G19).
-   - Move B50 to position 6: Replace G19 with B50.
-   - New queue: [R83, G45, R58, B63, G19, B50].
+- **Confirm Split Case**: Verify that one Blue card is in positions 1–3 and the other in positions 4–6.
+- **Apply Rule**: Since the split case is confirmed, apply the rule that pressing K2 has no effect.
+- **Return Result**: The queue remains unchanged after pressing K2.
 
 ## Cautions
-- Assumes consistent rearrangement rules for K2/B split cases.
-- No other color interactions are considered.
-- The movement rule for K2 in split positions is based on the shared atomic skill's logic, not direct observation.
+- Ensure the split case is correctly identified before applying the rule.
+- Actions that leave the queue unchanged still cost an action, so this must be accounted for in the budget.
+- This rule is specific to K2 (Blue) in split cases and does not apply to other keys or cases.
+
+Current observations and environment feedback always override this skill.

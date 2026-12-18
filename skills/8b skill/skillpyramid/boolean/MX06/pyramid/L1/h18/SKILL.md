@@ -1,38 +1,39 @@
 ---
 name: mx-mx06-h18
 description: |
-  Determines email priority by reusing condition-evaluation-logic for standardized condition checking
+  Handle priority assignment for emails with executive sender, deadlines, and urgent requests using shared service failure logic
 ---
 
-# Email Priority Determination
+# MX-mx06-h18 Priority Assignment
 
 ## Purpose
-Identifies the appropriate priority level (P0-P3) for an email by reusing standardized condition evaluation logic
+Determine email priority using shared service failure logic for P0, with additional handling for executive senders, deadlines, and urgent requests.
 
 ## When to Use
-- When assessing email urgency according to organizational priority rules
-- When evaluating emails from executives (e) with deadlines (d) or urgent requests (f)
+- Emails from executives (fact e)
+- Emails with stated deadlines (fact d)
+- Emails requiring urgent action (fact f)
 
 ## Inputs / Expected Context
-- a: Service failure reported
-- b: Customer business affected
-- c: No workaround available
-- d: Stated deadline
-- e: Executive sender
-- f: Explicit urgent request
+- Email content with executive sender (e), deadline (d), or urgent language (f)
+- Reuse of shared service failure priority logic from priority-assignment-service-failure
 
 ## Workflow
-[reuse skill: condition-evaluation-logic | when: email priority evaluation | provides: condition-based prioritization]
+1. [reuse skill: priority-assignment-service-failure | when: service failure or customer impact with no workaround | provides: P0 assignment]
+2. If P0 is returned from step 1, finalize priority as P0
+3. If no P0 trigger:
+   a. Check for deadline (d) and executive sender (e) → assign P1
+   b. If urgent language (f) present → assign P2
+   c. Default to P3 if no conditions met
 
 ## Verification
-- Confirm priority level matches the first true condition from condition-evaluation-logic
-- Validate that conditions are evaluated in sequence as defined
-- Ensure default P3 is used when all conditions are false
+Confirm P0 is assigned for service failures or customer impact with no workaround. For other cases, verify P1 for executive deadlines, P2 for urgent requests, and P3 as default.
 
 ## Constraints / Guardrails
-- Must use condition-evaluation-logic for priority determination
-- Cannot reimplement condition evaluation logic
-- Preserves original skill's context about executive urgency and deadlines
+- Always use shared service failure logic first (step 1)
+- Executive deadlines (d AND e) override urgent requests (f) for P1
+- Urgent language (f) alone triggers P2
+- Default to P3 if no conditions apply
 
 ## Output
-- Priority level (P0-P3) based on first true condition
+Priority level (P0, P1, P2, or P3) based on service failure logic and additional urgency factors

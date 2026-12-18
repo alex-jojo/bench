@@ -1,34 +1,28 @@
-# Promotion Eligibility Check
+# Promotion Selection by Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate promotion based on sequential evaluation of order conditions. Applies "CNY 20 off" for the first true condition among store-brand item (e), subtotal ≥ CNY 200 (d), or weekend order (f). Defaults to "No promotion" if all conditions are false.
+Selects the correct promotion based on the first true condition among three ordered facts (d, e, f) or the default if all are false.
 
 ## Possible Strategies
-1. Check if the order includes a store-brand item (e)
-2. Verify if the subtotal meets the CNY 200 threshold (d)
-3. Confirm if the order was placed on a weekend (f)
-4. If all conditions are false, default to "No promotion"
+1. Check if the merchandise subtotal (d) is ≥ CNY 200.
+2. If false, check if the order includes a store-brand item (e).
+3. If false, check if the order was placed on a weekend (f).
+4. If all are false, apply the default "No promotion".
 
 ## Retrieved Lessons
-- Prioritize evaluating store-brand item (e) first, then subtotal (d), then weekend (f) as per condition order
-- Use "CNY 20 off" for the first true condition
-- Default to "No promotion" only when all conditions fail
+- **evaluate-promotion-conditions**: Sequentially evaluate d → e → f for promotions.
+- **od-od01-h09**: Use shared logic for d, e, f with "No promotion" as default.
+- **od-od01-h03**: Prioritize first-order checks (a) before d/e/f, but this instance has prior orders.
 
 ## Execution Checklist
-- Check if `e` (store-brand item) is true: 
-  - If true, apply "CNY 20 off"
-  - If false, check `d` (subtotal ≥ CNY 200)
-    - If true, apply "CNY 20 off"
-    - If false, check `f` (Saturday/Sunday)
-      - If true, apply "CNY 20 off"
-      - If false, default to "No promotion"
+- **Check d**: Merchandise subtotal is CNY 218 ≥ 200 → **True**.
+- **Apply "CNY 20 off"** as the first true condition.
+- **Skip e and f** since d is already true.
+- **Default not needed** as d is true.
 
 ## Cautions
-- Conditions must be evaluated in exact order: e → d → f
-- Default only applies if all three conditions are false
-- Ensure subtotal is checked before weekend order (f)
-- Verify store-brand item (e) is explicitly confirmed in the order details
-
-Current observations and environment feedback always override this skill.
+- Conditions must be evaluated in exact order (d → e → f).
+- "No promotion" only applies if all conditions are false.
+- Membership status (b) and app placement (c) are irrelevant here due to the condition sequence.

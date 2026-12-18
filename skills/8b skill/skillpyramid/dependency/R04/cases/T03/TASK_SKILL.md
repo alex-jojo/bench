@@ -1,45 +1,47 @@
-# Reporting-Line Assignment Skill
+# Mapping Source Postings to Reporting Lines
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign reporting lines to original postings using account and period expansions, dictionary attachment, and mapping operations to produce `mapped_rows`.
+Map source postings to reporting lines by expanding account groups, loading the account dictionary, and applying line mapping to generate `mapped_rows` for delivery.
 
 ## Possible Strategies
-1. Expand account and period groups to unlock mapping prerequisites.
-2. Attach the account dictionary for line assignment.
-3. Map original postings to reporting lines using expanded data.
-4. Publish the worksheet once `mapped_rows` is available.
+1. Load the account dictionary to enable accurate line assignment
+2. Expand the account group to unlock source rows for mapping
+3. Map lines using the dictionary and expanded group data
+4. Publish the worksheet once `mapped_rows` is confirmed
 
 ## Retrieved Lessons
-- **dependency-r04-r10**: Mapping requires account/period expansion, dictionary, and optional store expansion.
-- **dependency-r04-r06**: Store expansion and dictionary loading are critical for line assignment, but store expansion is optional here.
-- **dependency-r04-r17**: Ordered processing ensures dictionary attachment precedes mapping.
+- **Dictionary prerequisite**: `load_dictionary` must precede `map_lines` (from dependency-r04-r05)
+- **Group expansion**: Use `expand_account` to generate `account_expanded` before indexing (from dependency-r04-r06)
+- **Atomic operations**: Group expansions and dictionary loading are standalone steps (from expand-group)
 
 ## Execution Checklist
-1. **Expand Account Group**  
-   - Execute `expand_account` to produce `account_expanded`.  
-   - Verify `account_expanded` appears in `available_outputs` via `inspect`.
+1. **Check dictionary attachment**:  
+   - If `dictionary_attached` is missing, execute `load_dictionary`  
+   - Verify `dictionary_attached` appears in `available_outputs`
 
-2. **Expand Period Group**  
-   - Execute `expand_period` to produce `period_expanded`.  
-   - Confirm `period_expanded` is available using `inspect`.
+2. **Expand account group**:  
+   - Execute `expand_account` if `account_expanded` is missing  
+   - Confirm `account_expanded` is in `available_outputs`  
+   - Ensure no existing `account_expanded` from starting stock
 
-3. **Load Account Dictionary**  
-   - Execute `load_dictionary` to attach the account dictionary.  
-   - Validate `dictionary_attached` is in `available_outputs` with `inspect`.
+3. **Map lines**:  
+   - Execute `map_lines` if `mapped_rows` is missing  
+   - Verify `mapped_rows` appears in `available_outputs`  
+   - Check work units remain ≥1 (max 6 units allowed)
 
-4. **Map Postings to Reporting Lines**  
-   - Execute `map_lines` using expanded accounts, periods, and the dictionary.  
-   - Ensure `mapped_rows` appears in `available_outputs` after mapping.
-
-5. **Publish Final Output**  
-   - Use `publish` to submit the worksheet if `mapped_rows` meets deliverable criteria.
+4. **Publish**:  
+   - Execute `publish` when:  
+     - `mapped_rows` is in `available_outputs`  
+     - Remaining calls ≥1  
+     - No previous operations have voided the candidate
 
 ## Cautions
-- Missing `account_expanded`, `period_expanded`, or `dictionary_attached` will prevent successful mapping.  
-- Do not reuse `expand_store` unless store-level grouping is explicitly required.  
-- Verify all prerequisites are available via `inspect` before proceeding to avoid single-use processing failures.  
-- Ensure `mapped_rows` is the only required output; avoid unnecessary aggregation steps like `store_totals`.  
+- **Dictionary dependency**: Missing `dictionary_attached` will block mapping  
+- **Group expansion order**: Account expansion must precede indexing  
+- **Work unit limits**: Only 6 units available for processing  
+- **Single-step reuse**: Cannot combine expansion with mapping in one action  
+- **Prerequisite validation**: Always check `available_outputs` before executing  
 
 Current observations and environment feedback always override this skill.

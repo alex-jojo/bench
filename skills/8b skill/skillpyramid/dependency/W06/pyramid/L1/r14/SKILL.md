@@ -1,28 +1,34 @@
 ---
 name: dependency-w06-r14
 description: |
-  Provisional Skill: Assembly-Station Output Dependency with Joint Shaping Reuse
+  Skill: Assembly Prerequisite Dependency with Direct Tool Execution
 ---
 
-### Provisional Skill: Assembly-Station Output Dependency with Joint Shaping Reuse  
-**Supported Rule**: To produce `output:assemble_unit`, the **calibrated fixture** (`output:calibrate_bench`) must be completed before `form_core` or `assemble_unit`.  
+### Skill: Assembly Prerequisite Dependency with Direct Tool Execution  
+**Supported Rule:**  
+The `assemble_unit` tool requires the `shape_joint` output as an input, which must be produced before initiating the assembly process. If `shape_joint` is not present in starting_stock, it must be generated first using direct tool execution.  
 
-### Inputs / Expected Context
-- `output:activate_joint` must be present in starting_stock.
-- `output:calibrate_bench` must be completed before `assemble_unit`.
+**Applicability:**  
+This rule applies when the target is to produce `output:assemble_unit`, and the starting stock includes `output:activate_joint` and `output:treat_core` but not `output:shape_joint`.  
 
-### Workflow
-1. [reuse skill: reuse-shape-joint | when: `output:activate_joint` is available | provides: `output:shape_joint`]
-2. Execute the `form_core` tool to generate `output:form_core`.
-3. Execute the `assemble_unit` tool to generate `output:assemble_unit`.
+**Inputs / Expected Context**  
+- Starting_stock must contain `output:activate_joint` and `output:treat_core`.  
+- `output:shape_joint` may or may not be present.  
 
-### Verification
-Check that `output:shape_joint`, `output:form_core`, and `output:assemble_unit` are available in `available_outputs`.
+**Workflow**  
+1. Check if `output:shape_joint` is present in starting_stock.  
+2. If missing, execute [reuse skill: direct-tool-execution | when: shape_joint is missing | provides: shape_joint] to produce it.  
+3. Proceed to execute `assemble_unit` after ensuring `shape_joint` is available.  
+4. Verify completion via `inspect` or terminal success.  
 
-### Constraints / Guardrails
-- This operation is single-use; repeating it after success will scrap the workpiece.
-- Requires `output:activate_joint` to be present in starting_stock.
-- `output:calibrate_bench` must be completed before `assemble_unit` can proceed.
+**Verification**  
+- Confirm `available_outputs` includes `output:assemble_unit` after execution.  
+- Ensure `shape_joint` was produced via direct tool execution if required.  
 
-### Output
-- `output:assemble_unit` produced by the assembly station.
+**Constraints / Guardrails**  
+- Only valid when `shape_joint` is missing and its prerequisites are in starting_stock.  
+- Single-use: Repeating the tool after success scraps the workpiece.  
+- Cannot be applied to tools requiring intermediate steps (e.g., `assemble_unit` after `shape_joint`).  
+
+**Output**  
+- `output:assemble_unit` after successful execution.

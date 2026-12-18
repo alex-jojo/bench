@@ -1,40 +1,34 @@
 ---
 name: state-prediction-q10-h17
 description: |
-  Skill: Color-Specific Rearrangement Rules Based on Card Positions
+  Skill: Applies key-specific rearrangement rules using shared position case detection
 ---
 
-### Skill: Color-Specific Rearrangement Rules Based on Card Positions
+# Skill: Applies Key-Specific Rearrangement Rules
 
-**Purpose**  
-Execute position-dependent card swaps for a color based on its distribution across the queue halves, delegating to a reusable atomic skill.
+## Purpose
+Executes key-specific transformations by reusing shared position case detection and rearrangement logic for K1 (G), K2 (B), and K3 (R).
 
-**When to Use**  
-- When a key (K1/K2/K3) is pressed for a color with two cards in the queue  
-- When the cards are in BOTH_LEFT (positions 1–3), BOTH_RIGHT (positions 4–6), or SPLIT (one in each half)  
+## When to Use
+- When executing actions for K1, K2, or K3 in the card queue task
+- When the color's cards are in positions 1-3 (left half), 4-6 (right half), or split between halves
 
-**Inputs / Expected Context**  
-- Queue state with six distinct cards  
-- Color assigned to the pressed key (K1: G, K2: B, K3: R)  
-- Card positions relative to the queue halves  
+## Inputs / Expected Context
+- Current queue of six cards with distinct IDs
+- Target key (K1, K2, or K3) and its associated color (G, B, or R)
 
-**Workflow**  
-1. Identify both cards of the target color in the queue.  
-2. Determine their position case:  
-   - **BOTH_LEFT**: Both cards in positions 1–3  
-   - **BOTH_RIGHT**: Both cards in positions 4–6  
-   - **SPLIT**: One card in 1–3, one in 4–6  
-3. [reuse skill: position-based-card-rearrangement | when: color and position case | provides: position-dependent swaps]  
+## Workflow
+1. [reuse skill: position-case-detection-and-rearrangement | when: detecting position cases | provides: case-based rearrangement]
+2. Use the detected position case and key-color mapping to apply deterministic transformations
+3. Confirm the new queue matches expected transformations from recorded examples
 
-**Verification**  
-- Confirm card positions change according to the case rule  
-- Ensure the same key-case pair follows the same rearrangement logic  
+## Verification
+- Validate the updated queue against known transformation patterns
+- Confirm the same key and case consistently apply the same rule within an instance
 
-**Constraints / Guardrails**  
-- Requires exactly two cards of the target color in the queue  
-- Does not handle card swaps beyond the defined cases  
-- Assumes consistent behavior for the same key-case pair  
-- K3's BOTH_RIGHT behavior may require additional validation  
+## Constraints / Guardrails
+- Relies on consistent position case detection from the referenced skill
+- Unresolved cases (e.g., K1 BOTH_LEFT, K3 SPLIT) require additional observations
 
-**Output**  
-- Updated queue state with cards rearranged per the position case rule
+## Output
+- Updated queue after applying the key's rearrangement rule for the detected case

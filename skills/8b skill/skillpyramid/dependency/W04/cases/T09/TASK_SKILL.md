@@ -3,62 +3,60 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce a qualified product through sequential core preparation, joint activation, assembly, calibration, tuning, packaging, and delivery within resource constraints.
+Produce and deliver a qualified product by executing core preparation, joint activation, calibration, assembly, tuning, packaging, and final delivery in the required sequence while monitoring resource constraints.
 
 ## Possible Strategies
-1. Execute core preparation (form_core → treat_core) using core-preparation-sequence
-2. Activate and shape joints (activate_joint → shape_joint)
-3. Assemble unit with shaped joint and core
-4. Calibrate bench and tune unit for quality assurance
-5. Package final product
-6. Submit for delivery after verifying all outputs
+1. Execute core preparation (treat_core → form_core)
+2. Perform joint activation (activate_joint → shape_joint)
+3. Calibrate the bench (calibrate_bench)
+4. Assemble the unit (assemble_unit) using core and joint outputs
+5. Tune the unit (tune_unit)
+6. Package the unit (package_unit) before delivery
+7. Submit the product for delivery (deliver)
 
 ## Retrieved Lessons
-- **Core Preparation**: Must precede joint operations (dependency-w04-r10)
-- **Joint Sequence**: Activation precedes shaping (dependency-w04-r04)
-- **Delivery Requirements**: Requires package_unit before deliver (dependency-w04-r09)
-- **Mandatory Steps**: Calibration (calibrate_bench) and tuning (tune_unit) are required (dependency-w04-r09)
+- **Core Preparation**: Treat core before forming core (treat_core → form_core) to ensure material readiness.
+- **Joint Activation**: Activate joint before shaping joint (activate_joint → shape_joint) for proper functionality.
+- **Calibration**: Calibrate bench (calibrate_bench) as a prerequisite for assembly.
+- **Packaging Requirement**: Package unit (package_unit) must precede delivery (deliver) to meet delivery acceptance rules.
+- **Sequential Dependency**: All steps must be completed in order to avoid scrapping the workpiece.
 
 ## Execution Checklist
-1. **Core Preparation**  
-   - Execute `form_core` to produce `output:form_core`  
-   - Execute `treat_core` to produce `output:treat_core`  
-   - Verify via `inspect` that both outputs are available  
+1. **Core Preparation**:
+   - Execute `treat_core` to produce `output:treat_core`
+   - Execute `form_core` to produce `output:form_core`
+   - Verify `output:treat_core` and `output:form_core` are available
 
-2. **Joint Activation**  
-   - Execute `activate_joint` requiring `output:form_core`  
-   - Verify `output:activate_joint` via `inspect`  
+2. **Joint Activation**:
+   - Execute `activate_joint` to produce `output:activate_joint`
+   - Execute `shape_joint` to produce `output:shape_joint`
+   - Verify `output:activate_joint` and `output:shape_joint` are available
 
-3. **Joint Shaping**  
-   - Execute `shape_joint` requiring `output:activate_joint`  
-   - Verify `output:shape_joint` via `inspect`  
+3. **Calibration**:
+   - Execute `calibrate_bench` to produce `output:calibrate_bench`
+   - Verify `output:calibrate_bench` is available
 
-4. **Unit Assembly**  
-   - Execute `assemble_unit` requiring `output:form_core` and `output:shape_joint`  
-   - Verify `output:assemble_unit` via `inspect`  
+4. **Assembly**:
+   - Execute `assemble_unit` requiring `output:form_core`, `output:treat_core`, and `output:calibrate_bench`
+   - Verify `output:assemble_unit` is available
 
-5. **Calibration**  
-   - Execute `calibrate_bench` to produce `output:calibrate_bench`  
-   - Verify via `inspect`  
+5. **Tuning**:
+   - Execute `tune_unit` to produce `output:tune_unit`
+   - Verify `output:tune_unit` is available
 
-6. **Tuning**  
-   - Execute `tune_unit` requiring `output:assemble_unit` and `output:calibrate_bench`  
-   - Verify `output:tune_unit` via `inspect`  
+6. **Packaging**:
+   - Execute `package_unit` to produce `output:package_unit`
+   - Verify `output:package_unit` is available
 
-7. **Packaging**  
-   - Execute `package_unit` requiring all prior outputs  
-   - Verify `output:package_unit` via `inspect`  
-
-8. **Delivery**  
-   - Execute `deliver` only after confirming all outputs are available  
-   - Verify via `inspect` that `output:delivered` is achieved  
+7. **Delivery**:
+   - Execute `deliver` with all required outputs: `output:form_core`, `output:treat_core`, `output:calibrate_bench`, `output:assemble_unit`, `output:tune_unit`, `output:package_unit`
+   - Confirm delivery acceptance with `process_score:1.0`
 
 ## Cautions
-- **Resource Limits**: 24 work units available - 6 steps consume 6 units (1 per step)  
-- **Call Limits**: 32 remaining calls - 8 steps consume 8 calls  
-- **Prerequisite Checks**: Missing any output (e.g., omitting package_unit) prevents delivery  
-- **Sequential Dependency**: Cannot skip calibration/tuning steps  
-- **Work Unit Management**: Monitor remaining units after each operation  
-- **Submission**: Only use `deliver` when all required outputs are confirmed via `inspect`  
+- **Resource Constraints**: 24 work units and 32 calls are available; ensure efficient use to avoid premature exhaustion.
+- **Strict Order**: Reordering steps (e.g., skipping packaging) will result in failed delivery and workpiece scrapping.
+- **Output Verification**: Always confirm outputs are available via `inspect` before proceeding to the next step.
+- **No Redundant Processing**: Avoid repeating completed operations, as this permanently scraps the workpiece.
+- **Submission Tool**: Use `deliver` only when all required outputs are available and verified.
 
 Current observations and environment feedback always override this skill.

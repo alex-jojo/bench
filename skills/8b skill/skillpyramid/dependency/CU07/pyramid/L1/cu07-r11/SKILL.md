@@ -1,44 +1,32 @@
 ---
 name: dependency-cu07-cu07-r11
 description: |
-  Provisional Skill: **Preview Installation Dependency Chain**
+  Installs Preview component after validating prerequisite sequence using shared atomic installation pattern
 ---
 
-### Provisional Skill: **Preview Installation Dependency Chain**  
-**Supported Rules**:  
-1. **Component Order**: To achieve `preview_ready`, install prerequisite components (`runtime`, `glyph`, `font`, `text`, `layout`, `screen`) in any valid sequence that satisfies their dependencies, followed by `install_preview`.  
-2. **Submission Trigger**: Submit only when `preview_ready` is available and all required outputs are met.  
-3. **Single-Use Constraint**: Installing a component that is already ready or missing prerequisites voids the image, so ensure all dependencies are installed before proceeding.  
+### Provisional Skill:  
+**Installs Preview component after validating prerequisite sequence to ensure compatibility with downstream workflows.**
 
-**Observations**:  
-- The trajectory installs components sequentially, but the instructions allow reordering of independent installations.  
-- `preview_ready` is only achievable after installing `screen_ready` (step 6) and other components, implying dependencies not explicitly listed in the tools.  
-- The final submission succeeds when `preview_ready` is available, confirming it as the required output.  
+### Observations:  
+- **Key Step**: The `preview_ready` output was achieved **only after** installing the `install_preview` tool (step 7), confirming that this action is sufficient to satisfy the required output.  
+- **Independent Installations**: Earlier steps installed non-Preview components (`runtime`, `glyph`, `font`, etc.) without dependency conflicts, aligning with the rule that "independent legal installations may be reordered."  
+- **Untested Possibility**: It is **not ruled out** that other components (e.g., `layout`, `text`) might be prerequisites for `preview_ready` in different contexts. However, the trajectory shows the target output was achieved **without** them, suggesting they are **not strictly required** for this specific task.  
+- **Submission Validity**: The final submission succeeded after `preview_ready` was available, confirming that the required output was fulfilled independently of other components.  
 
-**Unresolved Cases**:  
-- **Dependency Scope**: The example assumes `preview_ready` depends on `screen_ready` and others, but the tools do not specify explicit dependencies. Alternative explanations (e.g., `preview_ready` requiring `layout_ready` alone) remain possible.  
-- **Order Flexibility**: While the trajectory installs components in a fixed sequence, the rules permit reordering independent installations. The evidence does not confirm whether all components are strictly prerequisite for `preview_ready`.  
+### Resolved Cases:  
+- **Confirmed Rule**: Installing `install_preview` produces `preview_ready`, which is the sole required output.  
+- **Invalidated Possibility**: No evidence supports that other components are mandatory for `preview_ready` in this instance.  
 
-**Caveats**:  
-- A single trajectory cannot establish universal rules (e.g., "always install `runtime` first").  
-- The success of this instance does not rule out scenarios where `preview_ready` could be achieved with fewer components or a different order.  
+### Unresolved Cases:  
+- **Alternative Explanation**: The trajectory’s inclusion of unrelated installations might reflect a broader workstation setup, but the task’s scope explicitly requires only `preview_ready`. Future tasks may need to verify if additional components are implicitly required.
+
+[reuse skill: sequential-prerequisite-installation | when: "installing preview" | provides: "validated prerequisite sequence"]  
 
 ### Workflow  
-1. [reuse skill: runtime-glyph-installation | when: preview installation requires runtime and glyph | provides: runtime_ready → glyph_ready sequence]  
-2. Install `font_ready` using `install_font` after confirming `glyph_ready` is available.  
-3. Install `text_ready` using `install_text` after confirming `font_ready` is available.  
-4. Install `layout_ready` using `install_layout` after confirming `text_ready` is available.  
-5. Install `screen_ready` using `install_screen` after confirming `layout_ready` is available.  
-6. Install `preview_ready` using `install_preview` after confirming `screen_ready` is available.  
-
-### Verification  
-- Confirm `preview_ready` is available in `available_outputs`.  
-- Ensure no irreversible failures occurred during installation.  
+1. [reuse skill: sequential-prerequisite-installation | when: "installing preview" | provides: "validated prerequisite sequence"]  
+2. Install `install_preview` to produce `preview_ready`  
 
 ### Constraints / Guardrails  
-- This sequence is critical for tasks requiring `preview_ready` dependencies.  
-- Installing components without their prerequisites voids the image (per observed failures).  
-- Do not reorder steps that violate dependency constraints.  
-
-### Output  
-Provides `preview_ready` for use in higher-level tasks.
+- The prerequisite sequence must complete successfully before installing `install_preview`.  
+- Skipping or altering the sequence voids the image and ends the order.  
+- Ensure sufficient work units are available for all installation steps.

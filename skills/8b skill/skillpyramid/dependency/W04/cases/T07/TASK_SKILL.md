@@ -3,28 +3,26 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the activated joint output using available treated core and calibrated fixture inputs, then submit the completed output for acceptance.
+Generate the `output:activate_joint` deliverable by directly activating the joint using available starting stock inputs.
 
 ## Possible Strategies
-1. Use the calibrated fixture (already present) and treated core (already present) to shape the joint.
-2. Activate the shaped joint to produce the target output:activate_joint.
-3. Submit the completed activated joint using the finish_work_order tool.
+1. Confirm starting stock contains required inputs (`treated_core`, `calibrated_fixture`)
+2. Execute `activate_joint` processing to produce target output
+3. Submit completed work order via `finish_work_order`
 
 ## Retrieved Lessons
-- **dependency-w04-r04**: Joint activation and shaping sequence requires core preparation, but treated core is already present in starting stock, so core preparation is skipped.
-- **dependency-w04-r20**: Delivery requires all outputs except calibrated fixture, but this task uses finish_work_order for submission, not deliver.
+- **Direct Activation Validity** (dependency-w04-r03): `activate_joint` can be executed independently without prerequisites, as confirmed by successful trajectory where this step was completed third with no prior core/joint processing.
+- **Resource Sufficiency**: Starting with 24 work units and 32 calls provides ample capacity for single-step processing and submission.
+- **Submission Tool** (dependency-w04-r03): `finish_work_order` is the correct submission tool for local orders requiring named outputs.
 
 ## Execution Checklist
-- **Confirm Inputs**: Ensure treated_core and calibrate_bench are present (already in starting_stock).
-- **Execute shape_joint**: Run joint-shaping station to produce shaped_joint output.
-- **Execute activate_joint**: Run joint-activation station using shaped_joint as input to produce activate_joint output.
-- **Inspect Outputs**: Use inspect tool to verify available_outputs includes activate_joint and confirm work_units remain sufficient.
-- **Submit Work**: Use finish_work_order tool to submit activated_joint output for acceptance.
+- **Initial Verification**: Confirm `treated_core` and `calibrated_fixture` are in starting stock (already satisfied per task instruction)
+- **Execute**: `activate_joint` (produces `output:activate_joint`)
+- **Finalize**: `finish_work_order` (submits completed target output)
 
 ## Cautions
-- **Prerequisite Order**: Shape joint before activation; missing shaped_joint will fail activate_joint.
-- **Work Unit Limits**: Starting with 24 work_units, ensure sufficient units for sequential operations.
-- **Submission Tool**: Use finish_work_order, not deliver, as the target is a local output, not a product delivery.
-- **No Redundant Steps**: Skip core-preparation-sequence since treated_core is already available.
+- No prerequisites required for `activate_joint` (tool description explicitly lacks input requirements)
+- Avoid unnecessary steps that could consume work units/calls
+- Ensure submission occurs only after target output is available in `available_outputs`
 
 Current observations and environment feedback always override this skill.

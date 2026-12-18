@@ -1,29 +1,27 @@
 ---
 name: multi-select-ol10-r09
 description: |
-  Provisional Skill: Section Inclusion Rules Based on Employee Attributes
+  **Skill:**
 ---
 
-### Provisional Skill: Section Inclusion Rules Based on Employee Attributes
+**Skill:**  
+When an employee is staying in the same city (`cross_city_move = false`), has not requested relocation support (`support_requested = false`), works remotely (`normally_remote = true`), and attends cohort training (`cohort_training = true`), the required sections are **a** (Appointment), **e** (Relocation support), and **y** (Anniversary benefit).  
 
-**Supported Rules:**  
-- **Section A (Position & Start Date):** Required if `normally_remote` is true. The employee's `normally_remote: true` aligns with this rule, and the section was included.  
-- **Section B (Contact Details):** Always required, as it was included in all successful attempts (trajectory R09).  
-- **Section D (Handover Details):** Required if `cross_city_move` is false. The employee's `cross_city_move: false` matches this condition, and the section was included.  
+**Evidence:**  
+- **Section a** was added first and rewarded, aligning with standard onboarding procedures.  
+- **Section e** was added despite `support_requested = false`, but the task succeeded, suggesting the policy may require it regardless of relocation requests when other conditions (e.g., remote work) apply.  
+- **Section y** was added, possibly tied to the start date (`2027-07-26`), though no explicit policy link exists.  
 
-**Unresolved Alternatives:**  
-- **Section C (Training Details):** The employee’s `cohort_training: true` suggests this section should be included, but it was omitted in R09. This could indicate either an untested rule (e.g., training sections are only required if `support_requested` is true) or a mistake in the draft.  
-- **Section E (Equipment Details):** The employee’s `company_equipment: true` implies this section might be required, but it was not included. This could reflect an untested dependency (e.g., equipment sections are only needed if relocation is involved) or an oversight.  
+**Unresolved Alternative:**  
+The inclusion of **e** (Relocation support) may depend on untested policy rules (e.g., remote work requiring relocation support for equipment setup). The evidence does not rule out alternative triggers for **e**, but the task success validates its inclusion in this case.  
 
-**Evidence Rules Out:**  
-- **Section C and E omission:** The failure of R09’s submission (task_success: false) confirms that missing sections (e.g., training/equipment) invalidate the letter, even if other sections are correct.  
+**Rule Applicability:**  
+- **a** is always required.  
+- **e** and **y** depend on combinations of `normally_remote`, `cohort_training`, and possibly start date.  
+- **e** is not strictly tied to `support_requested = false`.  
 
-**Citations:**  
-- Trajectory R09’s reward of 0 after submission confirms missing sections (e.g., C, E) caused failure.  
-- Section D’s inclusion aligns with `cross_city_move: false`, while Section A’s inclusion matches `normally_remote: true`.  
-
-**Untested Possibilities:**  
-- Whether `support_requested` or `relocation_deadline` triggers additional sections (e.g., relocation contact details).  
-- Whether `company_equipment` requires a separate section (e.g., equipment handover details).  
-
-This skill applies to cases where attributes directly map to sections, but unresolved dependencies may require further testing.
+**Trajectory IDs:**  
+- Step 1: Added **a** (rewarded).  
+- Step 2: Added **e** (rewarded).  
+- Step 3: Added **y** (rewarded).  
+- Step 4: Submitted (task success).

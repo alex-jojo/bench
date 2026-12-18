@@ -1,38 +1,32 @@
 ---
 name: multi-select-mr07-r15
 description: |
-  Skill: Projector Requirement for Presentations with Breakout Group Support
+  Provisional Skill: Device Requirements for Training with Presentation and Breakout Groups
 ---
 
-### Skill: Projector Requirement for Presentations with Breakout Group Support
+# Provisional Skill: Device Requirements for Training with Presentation and Breakout Groups
 
-**Purpose**  
-Ensures device `x` (projector) is on when `presentation` is true, while reusing shared logic for breakout group device activation.
+## Purpose
+Determines device requirements for training sessions with presentation and breakout groups by reusing core attribute-to-device mappings.
 
-**When to Use**  
-This rule applies when `presentation: true`, regardless of other attributes. It also delegates breakout group device activation to a shared skill.
+## When to Use
+When configuring devices for **training sessions** with **presentation** and **breakout groups**, where all attendees are **in-person** (`remote_attendees = false`).
 
-**Inputs / Expected Context**  
-- The booking attribute `presentation` must be true.  
-- The current room state may have device `x` in any initial state.  
-- The booking attribute `breakout_groups` may be true or false.  
+## Inputs / Expected Context
+- `training`: Boolean indicating training session
+- `presentation`: Boolean indicating presentation needs
+- `breakout_groups`: Boolean indicating group splitting
+- `remote_attendees`: Boolean indicating remote attendance
 
-**Workflow**  
-1. Check if `presentation` is true.  
-2. If true:  
-   a. [reuse skill: enable-devices-a-b-for-breakout-groups | when: breakout_groups is true | provides: activates devices a and b for breakout groups]  
-   b. Ensure device `x` is explicitly turned **on**.  
-3. Leave all other devices unchanged unless required by separate rules.  
+## Workflow
+[reuse skill: attribute-to-device-mappings | when: training = true and remote_attendees = false | provides: core device mappings]
 
-**Verification**  
-- Confirm device `x` is in the `on` state after execution.  
-- If `breakout_groups` is true, confirm devices `a` and `b` are also on (via shared skill).  
-- No other devices should be altered unless required by separate rules.  
+## Verification
+Confirm devices are enabled based on attribute values through observation rewards and final `ready()` success.
 
-**Constraints / Guardrails**  
-- This skill delegates breakout group logic to the shared skill and does not override its requirements.  
-- Does not handle device states for other attributes like `training` or `large_meeting`.  
+## Constraints / Guardrails
+- Relies on `attribute-to-device-mappings` for device logic; retains ambiguity around `y` (Decorative lights).
+- Requires `training = true` and `remote_attendees = false` to activate mappings.
 
-**Output**  
-- Device `x` is guaranteed to be **on** when `presentation` is true.  
-- If `breakout_groups` is true, devices `a` and `b` are activated via the shared skill.
+## Output
+Mapped device IDs (`a`, `b`, `c`, `e`, `f`) for training sessions with in-person attendees, presentations, and breakout groups.

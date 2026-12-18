@@ -1,30 +1,32 @@
-# Skill: Predict Board State After g3 Click (Value 0)
+# Board State Prediction for g3 Click
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the board state after clicking a g3 cell with value 0 in the P05 benchmark, applying glyph-specific transition rules to the original board state.
+Predict the board state after clicking a glyph g3 cell with value 0, applying transition rules to the original board state.
 
 ## Possible Strategies
-1. Confirm the clicked cell (E) has glyph g3 and value 0.
-2. Apply the g3 transition rule for value 0: toggle the clicked cell and the cell to the right.
-3. Use the original board state (101000101) for simultaneous updates.
-4. Clip changes at board boundaries and leave other cells unchanged.
+1. Identify the clicked cell (E) and its glyph (g3)
+2. Confirm the original value (0) of the clicked cell
+3. Apply g3 transition rules for value 0: flip the cell only
+4. Compute the new board state using original values
 
 ## Retrieved Lessons
-- **state-prediction-p05-h06**: For g3 cells with value 0, toggle the cell and the cell to the right (e.g., D→E in previous examples).
-- **state-prediction-p05-h10**: g3 transitions depend on cell value; 0 triggers toggling of self and right neighbor.
-- **state-prediction-p05-h17**: Use original board state for simultaneous updates; no chained interactions.
+- For g3 cells: 
+  - Value 0 → flip cell only (no neighbor interactions)
+  - Value 1 → flip cell and right neighbor
+- Boundary handling: Right neighbor of column 3 is ignored
 
 ## Execution Checklist
-- **Verify Clicked Cell**: Confirm cell E (row 2, column 2) has glyph g3 and value 0.
-- **Apply Rule**: Toggle cell E (0→1) and cell F (0→1) based on g3 rule for value 0.
-- **Preserve Other Cells**: Ensure cells A, B, C, D, G, H, I remain unchanged.
-- **Boundary Check**: Cell F is in column 3 (rightmost column for 3x3 grid), so no further right neighbor exists.
+- Verify clicked cell is E (row 2, column 2) with glyph g3
+- Confirm original value is 0 (from board state 101000101)
+- Apply rule: flip cell E from 0 → 1
+- Maintain other cells unchanged (A=1, B=0, C=1, D=0, F=0, G=1, H=0, I=1)
+- Output new state: 101010101
 
 ## Cautions
-- **Original State Dependency**: Always use the board state *before* the click for calculations.
-- **No Chained Effects**: Only E and F are modified; no ripple effects to other cells.
-- **Boundary Handling**: If the cell were in column 3 (e.g., I), only itself would toggle. Here, F is valid.
+- No neighbor interactions required for g3 value 0
+- Ensure simultaneous update using original board state
+- No chained effects or intermediate rewards apply
 
 Current observations and environment feedback always override this skill.

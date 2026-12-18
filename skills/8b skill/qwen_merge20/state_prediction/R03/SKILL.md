@@ -1,69 +1,71 @@
 
 
-```markdown
-# Button Edit Rules and Track Map Prediction Skill
+# Button Edit Rules and Pre-Press Relationship Classification
 
 ## Application Procedure
-
-1. **Identify the Button and Inspection Pair**  
-   - Determine the button (K1, K2, K3) and its assigned inspection pair (AB, CD, BE).
-
-2. **Classify Pre-Press Relationship**  
-   - **Direct**: The track between the inspection pair exists in the initial map.  
-   - **Indirect**: The track is absent, but stations are connected via other tracks.  
-   - **Disconnected**: The track is absent, and no alternative path exists.  
-
-   *Example*: For K3 (BE), check if BE exists (direct), or if B and E are connected via other tracks (indirect), or if no path exists (disconnected).
-
-3. **Apply Button Action**  
-   - Toggle the inspection pair's track:  
-     - **Add** if absent.  
-     - **Remove** if present.  
-   - Leave all other tracks unchanged.  
-
-4. **Update Track Map**  
-   - Reflect the toggle result in the map.  
-
----
+1. **Identify the inspection pair** for the button (e.g., K1 → AB, K2 → CD, K3 → BE).  
+2. **Check the current state** of the track between the inspection pair stations:  
+   - **Direct**: Track exists (e.g., AB is present).  
+   - **Indirect**: Track is absent but stations are connected via other tracks (e.g., A→D→B).  
+   - **Disconnected**: Track is absent and no alternative path exists.  
+3. **Apply the button's toggle effect**:  
+   - If the track exists, remove it.  
+   - If the track is absent, add it.  
+4. **Update the track map** and reclassify relationships for other pairs if needed.  
 
 ## Conditional Rules
+- **K1 (AB)**:  
+  - **Pre-press relationship**:  
+    - **Direct** if AB is present.  
+    - **Indirect** if AB is absent but A and B are connected via other tracks (e.g., A→D→B).  
+    - **Disconnected** if no path exists between A and B.  
+  - **Effect**: Toggles the AB track.  
 
-| Button | Inspection Pair | Pre-Press Relationship | Action | Resulting Track State |
-|--------|------------------|-------------------------|--------|------------------------|
-| K1     | AB               | Direct (AB exists)      | Remove AB | AB removed |
-| K1     | AB               | Indirect (connected via AD/BD) | Remove AB | AB removed |
-| K1     | AB               | Disconnected (no path)  | Add AB | AB added |
-| K2     | CD               | Direct (CD exists)      | Remove CD | CD removed |
-| K2     | CD               | Indirect (connected via AE/DE) | Remove CD | CD removed |
-| K2     | CD               | Disconnected (no path)  | Add CD | CD added |
-| K3     | BE               | Direct (BE exists)      | Remove BE | BE removed |
-| K3     | BE               | Indirect (connected via BC/DE) | Remove BE | BE removed |
-| K3     | BE               | Disconnected (no path)  | Add BE | BE added |
+- **K2 (CD)**:  
+  - **Pre-press relationship**:  
+    - **Direct** if CD is present.  
+    - **Indirect** if CD is absent but C and D are connected via other tracks (e.g., C→E→D).  
+    - **Disconnected** if no path exists between C and D.  
+  - **Effect**: Toggles the CD track.  
 
----
+- **K3 (BE)**:  
+  - **Pre-press relationship**:  
+    - **Direct** if BE is present.  
+    - **Indirect** if BE is absent but B and E are connected via other tracks (e.g., B→D→E).  
+    - **Disconnected** if no path exists between B and E.  
+  - **Effect**: Toggles the BE track.  
 
 ## Unresolved Cases
+1. **Button Effects on Non-Inspection Tracks**:  
+   - Some trajectories suggest buttons may affect tracks unrelated to their inspection pair (e.g., K1 removing BE, K3 adding DE). This contradicts the rule that buttons only toggle their inspection pair's track.  
+   - **Resolution**: Assume the primary effect is on the inspection pair's track, but untested interactions may occur.  
 
-- **Indirect Path Ambiguity**: If the inspection pair’s track is absent but stations are connected via other tracks (e.g., A→D→B for AB), classify as **indirect**.  
-- **Button-Specific Edits**: All buttons strictly toggle their inspection pair’s track (e.g., K3 always toggles BE).  
-- **Track Removal/Adding**: The toggle operation only affects the inspection pair’s track, not other tracks.  
+2. **Indirect Path Ambiguity**:  
+   - Classifying relationships as **indirect** requires verifying alternative routes (e.g., A→D→B for AB). Trajectories may omit explicit details about these paths.  
+   - **Resolution**: Use the presence of other tracks to infer indirect connectivity.  
 
----
+3. **Contradictory Trajectory Steps**:  
+   - Pressing K3 (BE) in some steps removes BE (direct → disconnected), while in others, it adds DE (unrelated track). This suggests inconsistent behavior.  
+   - **Resolution**: Assume the primary rule (toggle BE) applies unless explicit evidence of alternative behavior exists.  
 
-## Example: Pressing K3 (BE)
+4. **Goal Achievement and Track Removal**:  
+   - Trajectories show tracks (e.g., CD) being removed despite being part of the goal. This may indicate untested rules or data inconsistencies.  
+   - **Resolution**: Prioritize the toggle rule for the inspection pair, but note potential exceptions.  
 
-- **Initial Map**: AB, AD, BC, BE, CD, DE  
-- **Pre-Press Relationship**: BE exists → **Direct**  
-- **Action**: Remove BE  
-- **Resulting Map**: AB, AD, BC, CD, DE  
-
----
+## Example
+**Initial Map**: AB, AD, BC, BE, CD, DE  
+**Button Press**: K3 (BE)  
+- **Pre-Press Relationship**: BE is present → **direct**.  
+- **Effect**: Remove BE.  
+- **Post-Press Map**: AB, AD, BC, CD, DE  
+- **New Relationships**:  
+  - AB: Direct (present).  
+  - CD: Direct (present).  
+  - BE: Disconnected (absent, no alternative path).  
 
 ## Notes
+- **Consistency**: The same button always toggles its inspection pair's track.  
+- **Edge Cases**: Indirect relationships require analyzing alternative paths.  
+- **Unresolved**: Ambiguities in trajectory steps may reflect data errors or untested rules.  
 
-- **Consistency**: The same button always toggles the same track (e.g., K3 always toggles BE).  
-- **Track Preservation**: Only the inspection pair’s track is modified; others remain unchanged.  
-- **Goal Alignment**: The terminal reward (0 or 1) depends on whether the goal tracks are achieved post-edit.  
-
-This skill ensures accurate prediction of the track map after a single button press, adhering to the rules and resolving ambiguities based on the initial state and inspection pair relationships.
-```
+This skill provides a deterministic framework for predicting track maps and relationships, while acknowledging unresolved ambiguities in observed trajectories.

@@ -1,33 +1,32 @@
-# Onboarding Letter Generator
+# Onboarding Remote Section Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates onboarding letters by selecting required sections based on employee attributes and writing them with correct fields from reference data.
+Select required onboarding sections for employees based on remote work attributes and policy constraints.
 
 ## Possible Strategies
-1. Always include sections a (Position/Start Date) and b (Contact Information) as mandatory
-2. Evaluate attribute combinations to determine additional required sections
-3. Write sections with exact field values from reference data
-4. Submit when all required sections are correctly included
+1. Use the `normally_remote` flag to determine mandatory sections
+2. Check policy rules for conditional requirements
+3. Avoid adding sections not explicitly required by policy
 
 ## Retrieved Lessons
-- Sections a and b are always required (multi-select-ol02-r02)
-- Use attribute combinations to determine conditional sections (multi-select-ol02-r04)
-- Validate fields match reference data (multi-select-ol02-r06)
-- Ensure exactly one copy of each required section (multi-select-ol02-r07)
+- When `normally_remote = true`, section "f" (Remote access) is required
+- Sections "a" (Appointment) is only required if `cross_city_move = true`
+- Other sections like "e" (Relocation support) require explicit requests
+- "c" (Training schedule) depends on cohort training status
+- "d" (Equipment handover) depends on company equipment issuance
 
 ## Execution Checklist
-1. Write section a with position and start date from reference data
-2. Write section b with contact information from reference data
-3. Check if normally_remote attribute requires additional sections
-4. Verify all fields match reference data exactly
-5. Submit when all required sections are included
+1. Check if `normally_remote = true` (current value: true)
+2. Add section "f" (Remote access) as required by policy
+3. Verify no other sections are needed (all other flags are false)
+4. Submit when all required sections are added
 
 ## Cautions
-- Do not include sections outside defined policy conditions
-- Ensure no duplicate sections are written
-- Submit only after all required sections are correctly written
-- Current observations always override pre-defined strategies
+- Do not assume section requirements based solely on names
+- Verify all facts explicitly in policy rules
+- Cross-check with catalog definitions
+- Avoid adding sections not directly required by policy
 
 Current observations and environment feedback always override this skill.

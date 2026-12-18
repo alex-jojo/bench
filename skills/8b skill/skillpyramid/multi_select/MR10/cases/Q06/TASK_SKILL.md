@@ -1,35 +1,33 @@
-# Configure Breakout and Remote Meeting Room
+# Setup Meeting Room for Breakout Groups with Remote Attendees
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the room for a meeting with breakout groups and remote attendees by ensuring required devices are on and others are off according to the venue's fixed setup policy.
+Configure room devices for meetings with breakout groups and remote attendees using foundational setup rules and attribute-based device requirements.
 
 ## Possible Strategies
-1. Ensure device 'b' is on for breakout groups (even without training)
-2. Ensure device 'y' is off for breakout groups
-3. Turn off device 'x' for remote attendees
-4. Verify no other devices are active
+1. Enable foundational equipment first (main lighting and door occupancy sign)
+2. Activate video conferencing terminal for remote attendees
+3. Include shared whiteboard link for breakout group collaboration
+4. Final confirmation with ready() call
 
 ## Retrieved Lessons
-- **activate-a-b-deactivate-y**: Ensures 'a' and 'b' are on, 'y' is off for breakout groups (adapted for this scenario)
-- **multi-select-mr10-r16**: Handles remote attendees by turning off 'x' and other devices
+- Breakout groups require collaborative tools like shared whiteboard link
+- Remote attendees necessitate video conferencing terminal
+- Foundational equipment (lighting, occupancy sign) is always required
+- Avoid enabling non-essential devices like projector or decorative lights
 
 ## Execution Checklist
-1. **Check device 'b'**:
-   - If off → `set_device("b", true)`
-2. **Check device 'y'**:
-   - If on → `set_device("y", false)`
-3. **Check device 'x'**:
-   - If on → `set_device("x", false)`
-4. **Verify all other devices** are off (no action needed if already correct)
-5. **Call `ready()`** when all required devices are on and others are off
+- Enable device a (Main lighting)
+- Enable device b (Door occupancy sign)
+- Enable device d (Video conferencing terminal)
+- Enable device f (Shared whiteboard link)
+- Call ready() to confirm room readiness
 
 ## Cautions
-- Assumes device 'a' is already on from initial observation (no action needed)
-- 'x' must be turned off for remote attendees
-- 'y' must be off for breakout groups
-- No other devices should be active unless required by policy
-- If all switches start correct, call `ready()` immediately
+- Do not enable devices unrelated to breakout groups or remote attendees
+- Verify all required devices are enabled before final confirmation
+- Avoid repeating device enables or using invalid IDs
+- The on-list must contain exactly the required devices for success
 
 Current observations and environment feedback always override this skill.

@@ -1,32 +1,35 @@
 ---
 name: dependency-r04-r13
 description: |
-  Ensure store expansion before period expansion
+  Ensure `dictionary_attached` is present before using `expand-group` for period expansion
 ---
 
-### Ensure Store Expansion Before Period Expansion
+### Provisional Skill: **Prerequisite for `expand-group` (Period)**
 
 **Purpose**  
-Guarantee that the store group is expanded (`store_expanded`) prior to attempting period expansion (`expand_period`), as `store_expanded` is a foundational prerequisite for subsequent operations.
+Guarantee the presence of `dictionary_attached` before invoking `expand-group` for period expansion to prevent irreversible failures.
 
 **When to Use**  
-Use this skill when the workflow requires `expand_period` but lacks `store_expanded`. It ensures `store_expanded` is available through a direct reuse of `expand-store`.
+- When the target deliverable requires `period_expanded` via `expand-group`.  
+- When `dictionary_attached` is absent after prior steps.  
 
 **Inputs / Expected Context**  
-- Base worksheet must be present in `starting_stock`.  
-- No explicit `store_expanded` output in `available_outputs`.  
+- A worksheet containing the base data and any prerequisite outputs (e.g., `base_worksheet`).  
+- The `dictionary_attached` output must be present in `available_outputs`.  
 
 **Workflow**  
-1. [reuse skill: expand-store | when: store expansion needed | provides: store_expanded]  
-2. Verify `store_expanded` is available via `inspect` before proceeding to `expand_period`.  
+1. **Check for `dictionary_attached`**: Verify its presence in `available_outputs` using `inspect`.  
+2. **Reuse `expand-group`**: Apply `[reuse skill: expand-group | when: period_expanded | provides: period_expanded]` to expand the period group.  
+3. **Publish** the worksheet if the output meets the deliverable criteria.  
 
 **Verification**  
-Confirm `store_expanded` appears in `available_outputs` after `expand-store` is applied. Use `inspect` to validate the output before attempting `expand_period`.  
+- Confirm `dictionary_attached` is in `available_outputs` before invoking `expand-group`.  
+- Ensure `period_expanded` is generated via the `expand-group` workflow.  
 
 **Constraints / Guardrails**  
-- Processing is single-use: Reapplying `expand-store` voids the candidate.  
-- Requires `starting_stock` to contain the base worksheet.  
-- Cannot be used if other grouping expansions (e.g., `account_expanded`, `period_expanded`) are required alongside `store_expanded`.  
+- **Prerequisite dependency**: `dictionary_attached` is mandatory for period expansion via `expand-group`.  
+- **Irreversible failure**: Missing `dictionary_attached` voids the candidate, as observed in trajectory R13.  
+- **Single-step requirement**: This check must precede `expand-group` for period groups.  
 
 **Output**  
-The `store_expanded` output, ensuring prerequisites for `expand_period` are met.
+- The `period_expanded` output from `expand-group`, validated with `dictionary_attached` present.

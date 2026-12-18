@@ -1,31 +1,32 @@
-# Produce Tuning-Station Output
+# Produce Tuning-Station Output Directly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the `output:tune_unit` (tuning-station output) by completing required processing steps with available starting stock.
+Produce the `output:tune_unit` directly using the tuning station when treated_core and formed_core are already available in starting_stock.
 
 ## Possible Strategies
-1. Verify `output:treat_core` and `output:form_core` are available from starting_stock.
-2. Execute `activate_joint`, `shape_joint`, and `calibrate_bench` to generate required intermediate outputs.
-3. Run `tune_unit` to produce the target output.
-4. Submit the completed product using `finish_work_order`.
+1. Confirm availability of `treated_core` and `formed_core` via inspection.
+2. Execute the `tune_unit` tool directly since no additional dependencies are required.
+3. Submit the completed workpiece using `finish_work_order` for local target acceptance.
 
 ## Retrieved Lessons
-- **treat-core-operation**: Confirms `output:treat_core` is a required input, already present in starting_stock.
-- **dependency-w09-r07**: Demonstrates the sequence of steps required for tuning, including joint activation, shaping, and bench calibration.
-- **dependency-w09-r15**: Highlights the dependency chain for tuning, ensuring all prerequisites are fulfilled before executing `tune_unit`.
+- **dependency-w09-r07**: Direct tool execution for required operations when prerequisites are confirmed.
+- **dependency-w09-r16**: Use inspection to confirm prerequisites before executing `tune_unit`.
 
 ## Execution Checklist
-- **Verify starting stock**: Confirm `output:treat_core` and `output:form_core` are available (already present).
-- **Run `activate_joint`**: Produce `output:activate_joint` (costs 1 work unit).
-- **Run `shape_joint`**: Produce `output:shape_joint` (costs 1 work unit).
-- **Run `calibrate_bench`**: Produce `output:calibrate_bench` (costs 1 work unit).
-- **Run `tune_unit`**: Use all completed outputs to generate `output:tune_unit` (costs 1 work unit).
-- **Submit via `finish_work_order`**: Finalize the work order after successful tuning.
+1. **Inspect** the workpiece to verify `treated_core` and `formed_core` are in `available_outputs`:
+   - Command: `inspect`
+   - Verify: `output:treat_core` and `output:form_core` are listed in `available_outputs`
+2. **Execute `tune_unit`** to produce the target output:
+   - Command: `tune_unit`
+   - Consumes: 1 work unit
+   - Ensures: `output:tune_unit` is generated
+3. **Submit** via `finish_work_order` to complete the local target:
+   - Command: `finish_work_order`
+   - Consumes: 1 call
 
 ## Cautions
-- Ensure all prerequisites (`activate_joint`, `shape_joint`, `calibrate_bench`) are completed before attempting `tune_unit`.
-- Verify remaining work units (24) are sufficient for all steps (4 units used, 20 remaining).
-- Do not skip intermediate steps; missing outputs will cause `tune_unit` to fail.
-- Use `inspect` to confirm outputs are in `available_outputs` before proceeding.
+- Assumes `treated_core` and `formed_core` are already available in starting_stock.
+- Requires remaining_calls ≥ 2 to execute `tune_unit` and submission.
+- Verify inspection confirms no missing prerequisites before executing `tune_unit`.

@@ -1,44 +1,30 @@
-# Email Priority Assessment
+# Email Priority Assignment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on service failure, customer impact, deadlines, and sender urgency according to organizational policies.
+Assign priority (P0-P3) to emails based on service failure, customer impact, deadlines, and other organizational policy conditions.
 
 ## Possible Strategies
-Evaluate three ordered conditions:
-1. **Service failure (a)**: If true → P0
-2. **Customer business affected (b)**: If true → P0
-3. **Deadline (d) AND no workaround (c) AND executive sender (e) AND urgent request (f)**: If true → P1
-Default: P3 if all conditions are false
+Evaluate six conditions in sequence: service failure (a), customer impact (b), no workaround (c), deadline (d), executive sender (e), and urgent request (f). Assign priority based on the first true condition or default to P3.
 
 ## Retrieved Lessons
-- **Deadline (d) overrides urgent requests (f)** when present (MX-mx10-h02)
-- **Service failures (a) always trigger P0** regardless of other factors (MX-mx10-h04)
-- **Customer impact (b) and no workaround (c)** together trigger P0 (MX-mx10-h03)
-- **Executive senders (e) and deadlines (d)** elevate priority but do not override service failures (MX-mx10-h09)
+- **Condition-evaluation-for-priority-assignment**: Use strict order (a → b → c → d → e → f) to determine priority. 
+- **MX-mx10-h03**: Prioritize P2 if customer business is blocked (b) or no workaround (c) exists, but only if earlier conditions (a) are false.
+- **MX-mx10-h11**: Assign P0 if both service failure (a) and customer impact (b) are confirmed.
+- **MX-mx10-h13**: Assign P1 for service failure (a) with customer impact (b) and available workaround (c false).
 
 ## Execution Checklist
-1. **Identify facts**:
-   - a: Service failure? (Internal service is running normally → **false**)
-   - b: Customer business affected? (Customer work is blocked → **true**)
-   - c: No workaround available? (Workaround exists → **false**)
-   - d: Deadline specified? (Delivery by 09:00 Nov 10 → **true**)
-   - e: Sender is executive? (Project Specialist → **false**)
-   - f: Urgent action requested? (Follow usual schedule → **false**)
-
-2. **Evaluate conditions in order**:
-   - **Condition 1 (a)**: false → skip
-   - **Condition 2 (b)**: true → **P0** (customer impact triggers highest priority)
-   - **Condition 3 (c AND d AND e AND f)**: false (c is false) → skip
-
-3. **Apply priority**:
-   - First true condition is **b (customer impact)** → **P0**
+1. **Check service failure (a)**: "internal processing service is running normally" → **false**.
+2. **Check customer impact (b)**: "customer's work is blocked" → **true**. 
+   - Assign **P1** (per condition-evaluation-for-priority-assignment) since b is true.
+3. **Verify deadline (d)**: "delivery must be completed by 09:00 on November 10" → **true**, but this is irrelevant after b is true.
+4. **Check executive sender (e)**: "Project Specialist" → **false**.
+5. **Check urgent request (f)**: "follow up on the usual schedule" → **false** (no explicit urgent request).
 
 ## Cautions
-- Always prioritize **service failures (a)** over other factors
-- **Deadline (d)** and **executive sender (e)** are secondary conditions
-- **P3** only applies when all three conditions are false
-- Verify facts carefully: "workaround available" = **c is false**, "follow usual schedule" = **f is false**
+- Prioritize **P1** when customer impact (b) is confirmed, even with deadlines (d).
+- Ensure no conflicting conditions override earlier true conditions (e.g., b > d).
+- Default to **P3** only if all conditions (a, b, c, d, e, f) are false.
 
 Current observations and environment feedback always override this skill.

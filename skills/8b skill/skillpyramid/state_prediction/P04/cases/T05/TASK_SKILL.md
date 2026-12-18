@@ -1,35 +1,33 @@
-# Glyph Transition Prediction for g1 Click (Instance P04)  
+# Predict Board State for P04
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Predict the next board state after clicking a g1 glyph cell with pre-click value 1, applying state-dependent neighbor toggling and boundary clipping rules.  
+## Purpose
+Predict the board state after clicking a g1 cell in the 3x3 grid using glyph-specific transition rules and simultaneous updates.
 
-## Possible Strategies  
-1. Verify the clicked cell (I) has glyph g1 and pre-click value 1.  
-2. Apply g1 transition rules: toggle the cell itself and the cell to the right (if within bounds).  
-3. Clip boundary interactions (no right neighbor for cell I).  
-4. Generate the updated board state using the original pre-click values.  
+## Possible Strategies
+1. Identify the clicked cell's glyph and value
+2. Apply g1 transition rules using flip-cell-value operation
+3. Update affected cells using neighbor_table logic
+4. Generate final board state with simultaneous updates
 
-## Retrieved Lessons  
-- **state-prediction-p04-glyph-transition**:  
-  - g1 toggles itself and the right neighbor (if exists) when value is 1.  
-  - Boundary clipping ensures out-of-bounds neighbors are ignored.  
-  - All updates use the original board state before the click.  
+## Retrieved Lessons
+- g1 cells toggle themselves when clicked (state-prediction-p04-h12)
+- No neighbor changes for g1 cells (state-prediction-p04-h18)
+- Use original board state for all updates (state-prediction-p04-h05)
+- Apply changes simultaneously (state-prediction-p04-h17)
 
-## Execution Checklist  
-- **Verify clicked cell**: Confirm button I (row 3, column 3) has glyph g1 and pre-click value 1.  
-- **Apply g1 rules**:  
-  - Toggle cell I (value 1 → 0).  
-  - Check right neighbor (non-existent, column 3 → clip).  
-- **Generate new state**:  
-  - Keep all cells unchanged except I (0 → 1).  
-  - Final state: 000101010.  
+## Execution Checklist
+1. Confirm clicked cell is I (row 3, column 3) with value 1
+2. Toggle cell I's value: 1 → 0
+3. Verify no neighbor changes for g1 cell
+4. Maintain original values for all other cells (A-H)
+5. Output new board state: 000101010
 
-## Cautions  
-- Ensure no chained clicks occur; only the clicked cell's rule is applied.  
-- Clip boundary interactions (cell I has no right neighbor).  
-- Use the original board state (000101011) for all updates.  
-- Do not modify cells outside the specified transition rules.  
+## Cautions
+- Assumes neighbor_table rules are applied correctly
+- Requires exact glyph transition rules for g1
+- No boundary effects for g1 cells
+- Maintains simultaneous update rules
 
 Current observations and environment feedback always override this skill.

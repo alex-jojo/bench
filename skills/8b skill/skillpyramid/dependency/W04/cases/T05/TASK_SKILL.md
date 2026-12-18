@@ -3,33 +3,27 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate the activated joint output by leveraging the existing treated core stock, following required processing steps.
+Produce the `output:activate_joint` by directly activating the joint using the `activate_joint` tool, given the treated core is already present in starting stock.
 
 ## Possible Strategies
-1. **Core Preparation**: Use the core-preparation-sequence to form the core from the available treated core.
-2. **Joint Activation**: Execute the joint-activation process to produce the required activated joint output.
-3. **Submission**: Finalize the work order once the activated joint is confirmed.
+1. Confirm the treated core is available from starting stock.
+2. Execute the `activate_joint` tool to generate the required output.
+3. Submit the completed work order using `finish_work_order`.
 
 ## Retrieved Lessons
-- **Core Preparation**: The core-preparation-sequence ensures the formed core is available for subsequent steps.
-- **Activation Dependency**: The activate_joint tool requires the shaped joint as input, which must be produced via shape_joint.
-- **Submission**: Use finish_work_order to submit the activated joint output once all prerequisites are met.
+- **dependency-w04-r03**: Direct activation is valid when the treated core is present, as demonstrated by successful trajectory completion without requiring intermediate steps like `shape_joint`.
+- **dependency-w04-r12**: While `shape_joint` is typically a prerequisite, this task bypasses it due to the treated core already being available in starting stock.
+- **dependency-w04-r18**: Core preparation (e.g., `treat_core`) is foundational but not required for this specific target.
 
 ## Execution Checklist
-1. **Verify Treated Core Availability**: Confirm output:treat_core is present in starting_stock.
-2. **Execute Core Preparation**:
-   - Run `form_core` to produce output:form_core using the available treated core.
-3. **Shape Joint**:
-   - Run `shape_joint` to produce output:shape_joint using the formed core.
-4. **Activate Joint**:
-   - Run `activate_joint` to produce output:activate_joint using the shaped joint.
-5. **Confirm Completion**:
-   - Use `inspect` to verify output:activate_joint is available in available_outputs.
-6. **Submit Work Order**:
-   - Use `finish_work_order` to submit the activated joint output for acceptance.
+- **State Check**: Verify `output:treat_core` is present in starting stock (confirmed in initial observation).
+- **Action**: Run `activate_joint` to produce `output:activate_joint`.
+- **State Check**: Confirm `output:activate_joint` is available via `inspect` (no additional calls needed if observation confirms it).
+- **Action**: Submit work order using `finish_work_order` once target output is achieved.
 
 ## Cautions
-- **Missing Prerequisites**: Omitting core preparation or joint shaping will fail activation.
-- **Resource Constraints**: Ensure sufficient work units (starting at 24) for all steps.
-- **Order Dependency**: Steps must be executed in sequence; skipping any step will invalidate subsequent operations.
-- **Submission Requirement**: Final submission via `finish_work_order` is mandatory to complete the work order.
+- Assumes `activate_joint` does not require additional inputs beyond the treated core. If unexpected dependencies arise, use `inspect` to verify prerequisites.
+- Ensure sufficient work units (24 available) and remaining calls (32) to complete steps without resource exhaustion.
+- Avoid unnecessary steps like `shape_joint` or `form_core`, as they are not required for this target.
+
+Current observations and environment feedback always override this skill.

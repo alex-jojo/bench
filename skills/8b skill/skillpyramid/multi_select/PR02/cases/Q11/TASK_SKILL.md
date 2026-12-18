@@ -3,43 +3,41 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine applicable checks for a supplier application based on attribute pairs, inspect required materials, and submit a compliant review report.
+Evaluate supplier applications by determining applicable checks based on attribute combinations, inspecting required checks, and submitting a decision using the organization's fixed policy.
 
 ## Possible Strategies
-1. Identify applicable checks using attribute combinations
-2. Inspect all applicable checks in any order
-3. Collect findings and evidence IDs
-4. Submit comprehensive report with decision
+1. Determine applicable checks using attribute relationships
+2. Inspect each applicable check's material facts
+3. Document findings and evidence IDs
+4. Submit a decision based on inspection results
 
 ## Retrieved Lessons
-- Check C (Direct Settlement Documents) applies when settlement_channel is direct
-- Check E (Data Processing Terms) applies when data_access is not none
-- Check A (Entity Identity) is always required
-- Check B (Account Ownership) applies when supplier_tier is premium
-- Check F (Onsite Staff Credentials) applies when onsite_service is true
-- Check D (Platform Payment Authorization) applies when settlement_channel is platform
+- **Check A (Entity Identity)**: Always applicable (retrieved from check-applicability-rules)
+- **Check C (Direct Settlement Documents)**: Applicable when settlement_channel is direct (retrieved from check-applicability-rules)
+- **Check B, D, E, F**: Not applicable based on current attributes (retrieved from check-applicability-rules)
 
 ## Execution Checklist
-1. **Check Applicability**:
-   - Check A: Always required
-   - Check C: settlement_channel == "direct"
-   - Check E: data_access != "none"
-   - Check B: supplier_tier == "premium"
-   - Check F: onsite_service == true
-   - Check D: settlement_channel == "platform"
+1. **Inspect Check A**  
+   - Call: `inspect("P1", "A")`  
+   - Verify: Applicant's name matches credential (finding: consistent/subject_identity_mismatch)  
+   - Evidence: M1  
 
-2. **Inspect Applicable Checks**:
-   - Use `inspect(application_id, check_id)` for each applicable check
-   - Collect findings and evidence IDs from successful inspections
+2. **Inspect Check C**  
+   - Call: `inspect("P1", "C")`  
+   - Verify: Document number, issuer verification, and validity on application date (finding: consistent/direct_settlement_material_invalid)  
+   - Evidence: M3  
 
-3. **Submit Report**:
-   - Include all applicable checks with findings and evidence IDs
-   - Use `submit_report` with `decision: approve` if all findings are consistent; otherwise, `request_changes`
+3. **Submit Report**  
+   - Call: `submit_report("P1", {checks: [...], decision: "approve" or "request_changes"})`  
+   - Include: All applicable checks with findings and evidence IDs  
+   - Decision:  
+     - `approve` if all findings are consistent  
+     - `request_changes` if any applicable finding is defective  
 
 ## Cautions
-- Attribute values may change between inspections
-- Some checks require specific material handles
-- Defective findings require continuing inspections
-- Budget constraints limit check quantity
+- Do not assume check requirements based on names alone  
+- Policy may require checks based on non-obvious attribute interactions  
+- Some checks may be conditionally required by tier or region parameters  
+- Complete all applicable checks even if defects are found  
 
 Current observations and environment feedback always override this skill.

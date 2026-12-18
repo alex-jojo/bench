@@ -1,39 +1,35 @@
 ---
-name: od-od02-h15
+name: OD-od02-h15
 description: |
-  Applies promotion based on condition evaluation order by reusing a shared atomic condition-checking skill
+  Applies "Double points" promotion for first-time app orders on weekends using shared condition-evaluation logic.
 ---
 
-# Promotion Decision for Condition Evaluation
+# OD-od02-h15 Promotion Rule
 
 ## Purpose
-Applies promotion based on condition evaluation order by reusing a shared atomic condition-checking skill to enforce strict priority enforcement.
+Applies "Double points" promotion when the customer's first order (a) is true, using shared condition-evaluation logic.
 
 ## When to Use
-When determining promotions for orders with a=1 (first order), c=1 (app channel), and f=1 (weekend) characteristics.
+For first-time customers placing orders through the app on weekends.
 
 ## Inputs / Expected Context
-- a: First order status
-- c: App channel usage
-- f: Weekend order placement
-- All six conditions (a, b, c, d, e, f) must be available for complete evaluation
+- Customer's first order (a)
+- Order placed through app (c)
+- Order placed on Saturday/Sunday (f)
+- Three ordered conditions using all six facts (a, b, c, d, e, f) exactly once
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: conditions are available | provides: ordered condition checks]
-2. Use the first true condition from the evaluation results to determine promotion:
-   - If d (subtotal ≥ CNY 200) is true → "CNY 20 off"
-   - If e (store-brand item) is true → "Free shipping"
-   - If f (weekend) is true → "Free shipping"
-   - If a (first order) is true → "Double points"
-   - If b (membership) is true → "Double points"
-   - If c (app channel) is true → "Double points"
-   - If all false → "No promotion"
+1. [reuse skill: Condition-Evaluation-Logic | when: a, c, f | provides: promotion decision]
+2. If the promotion decision is "Double points", apply it.
+3. If no conditions are met, default to "No promotion".
 
 ## Verification
-Confirm condition evaluation order is enforced through the shared skill. Validate promotion mapping matches the specified condition-to-promotion rules.
+Confirm promotion is "Double points" when a is true, and "No promotion" otherwise. Validate condition order and fact usage.
 
 ## Constraints / Guardrails
-- Relies on condition-evaluation-order to handle condition prioritization
-- Requires all six conditions to be available for accurate evaluation
-- Cannot override promotion mapping logic
-- Only applicable when a=1, c=1, and f=1 (as per original skill scope)
+- Must use shared condition-evaluation logic for consistency
+- Cannot override promotion decisions from the shared skill
+- Requires proper condition ordering in the referenced skill
+
+## Output
+Promotion label: "Double points" (when a is true) or "No promotion" (when no conditions are met)

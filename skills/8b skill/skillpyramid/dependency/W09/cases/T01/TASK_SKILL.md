@@ -1,34 +1,48 @@
-# Product-Vela Assembly Workflow
+# Product-Vela Acceptance Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce a qualified product-vela by executing core treatment, joint shaping, and bench calibration steps in the correct sequence.
+Produce a qualified product-vela by sequentially executing core formation, joint shaping/activation, assembly, tuning, and packaging, then submitting via `finish_work_order` when all required outputs are available.
 
 ## Possible Strategies
-1. Execute core treatment to produce `output:treat_core` (prerequisite for shaping and calibration)
-2. Shape the joint using `shape_joint` after verifying core treatment completion
-3. Calibrate the bench using `calibrate_bench` after verifying joint shaping
-4. Submit the completed product via `finish_work_order` once all required outputs are available
+1. **Core Formation**: Execute `form_core` to create the formed core.
+2. **Core Treatment**: Execute `treat_core` to treat the core.
+3. **Joint Shaping**: Execute `shape_joint` after confirming `form_core` and `treat_core`.
+4. **Joint Activation**: Execute `activate_joint` after confirming `shape_joint`.
+5. **Unit Assembly**: Execute `assemble_unit` after confirming `shape_joint` and `treat_core`.
+6. **Unit Tuning**: Execute `tune_unit` after confirming `assemble_unit`, `shape_joint`, and `calibrate_bench`.
+7. **Packaging**: Execute `package_unit` after confirming `tune_unit`.
+8. **Submission**: Call `finish_work_order` when all outputs are available.
 
 ## Retrieved Lessons
-- **Core Treatment First**: `treat_core` must precede `shape_joint` and `calibrate_bench` (dependency-w09-r06)
-- **Inspection Verification**: Each step requires inspection to confirm output availability (dependency-w09-r03)
-- **Direct Submission**: Use `finish_work_order` for product acceptance, not `deliver` (dependency-w09-r06)
+- **Direct Tool Execution**: Execute tools directly when prerequisites are confirmed via `inspect` (from `direct-tool-execution`).
+- **Prerequisite Validation**: Confirm `form_core`, `treat_core`, `shape_joint`, `assemble_unit`, `calibrate_bench`, `tune_unit`, and `package_unit` are available before proceeding.
+- **Submission**: Use `finish_work_order` for product acceptance (from `dependency-w09-r06`).
 
 ## Execution Checklist
-1. **Execute `treat_core`** to produce treated core (1 work unit)
-2. **Inspect** available_outputs to confirm `output:treat_core` (0 work units)
-3. **Execute `shape_joint`** to produce shaped joint (1 work unit)
-4. **Inspect** available_outputs to confirm `output:shape_joint` (0 work units)
-5. **Execute `calibrate_bench`** to produce calibrated fixture (1 work unit)
-6. **Inspect** available_outputs to confirm `output:calibrate_bench` (0 work units)
-7. **Submit via `finish_work_order`** when all required outputs are available (0 work units)
+1. **Inspect** the workpiece to confirm no prior processing (starting_stock is empty).  
+2. **Execute `form_core`** to produce `output:form_core`.  
+3. **Inspect** to confirm `output:form_core` is available.  
+4. **Execute `treat_core`** to produce `output:treat_core`.  
+5. **Inspect** to confirm `output:treat_core` is available.  
+6. **Execute `shape_joint`** after confirming `form_core` and `treat_core` are available.  
+7. **Inspect** to confirm `output:shape_joint` is available.  
+8. **Execute `activate_joint`** after confirming `shape_joint` is available.  
+9. **Inspect** to confirm `output:activate_joint` is available.  
+10. **Execute `assemble_unit`** after confirming `shape_joint` and `treat_core` are available.  
+11. **Inspect** to confirm `output:assemble_unit` is available.  
+12. **Execute `calibrate_bench`** after confirming `assemble_unit` is available.  
+13. **Inspect** to confirm `output:calibrate_bench` is available.  
+14. **Execute `tune_unit`** after confirming `assemble_unit`, `shape_joint`, and `calibrate_bench` are available.  
+15. **Inspect** to confirm `output:tune_unit` is available.  
+16. **Execute `package_unit`** after confirming `tune_unit` is available.  
+17. **Inspect** to confirm `output:package_unit` is available.  
+18. **Submit** via `finish_work_order` when all outputs (`form_core`, `treat_core`, `shape_joint`, `activate_joint`, `assemble_unit`, `calibrate_bench`, `tune_unit`, `package_unit`) are available.
 
 ## Cautions
-- Do not skip inspection steps - missing prerequisites will scrap the workpiece
-- Ensure all three required outputs (`treat_core`, `shape_joint`, `calibrate_bench`) are available before submission
-- This workflow assumes starting_stock contains `activated_joint` from initial stock
-- Requires 3 work units and 7 calls for full execution
-
+- **Single-Use Processing**: Repeating a completed operation scraps the workpiece. Avoid redundant steps.  
+- **Resource Limits**: 24 work units are available; ensure efficient use to avoid exceeding limits.  
+- **Prerequisite Checks**: Always verify prerequisites via `inspect` before executing tools to prevent `missing_processing_prerequisite` errors.  
+- **Submission Timing**: Only call `finish_work_order` when all required outputs are confirmed in `available_outputs`.  
 Current observations and environment feedback always override this skill.

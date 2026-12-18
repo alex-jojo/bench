@@ -1,70 +1,38 @@
 ---
 name: state-prediction-tk10-h03
 description: |
-  Skill: Valve Effects Based on Tank Comparisons with Reused Adjustment Logic
+  Skill: Valve Rule Inference from Trajectory H03 with Delta Vector Reuse
 ---
 
-### Skill: Valve Effects Based on Tank Comparisons
+# Valve Rule Inference from Trajectory H03
 
-#### **Rules Extracted from Trajectory H03**
-1. **Valve V1 (A ↔ B):**  
-   - **LOW (A < B):** Decrease **B** by 1.  
-   - **EQUAL (A = B):** Increase **B** by 1.  
-   - **HIGH (A > B):** Untested.  
+## Purpose
+Infer valve rules from trajectory data and apply delta vectors using a shared operation for consistent tank state updates.
 
-2. **Valve V3 (C ↔ D):**  
-   - **LOW (C < D):** Decrease **D** by 1.  
-   - **EQUAL (C = D):** Untested.  
-   - **HIGH (C > D):** Untested.  
+## When to Use
+- When analyzing valve behavior in trajectory H03
+- When applying delta vectors for tank state prediction
 
-3. **Valve V2 (B ↔ C):**  
-   - **LOW (B < C):** Increase **D** by 1.  
-   - **EQUAL (B = C):** Untested.  
-   - **HIGH (B > C):** Untested.  
+## Inputs / Expected Context
+- Valve identifier (V1, V2, V3)
+- Tank levels [A, B, C, D] before valve action
+- Comparison case (HIGH, EQUAL, LOW) derived from connected tanks
 
----
+## Workflow
+1. Identify the specified valve (V1, V2, or V3) and its connected tanks.
+2. Compare the levels of the connected tanks to determine the comparison case (HIGH, EQUAL, LOW).
+3. [reuse skill: delta-vector-application | when: valve and comparison case determined | provides: parallel delta application to all four tanks]
+4. Use the delta vector from the valve-comparison rule to update all four tanks simultaneously, clamping levels to zero if negative.
 
-#### **Key Observations**
-- **V1's behavior** is fully supported by the trajectory.  
-- **V3's behavior** is partially supported.  
-- **V2's behavior** is ambiguous, with only the **LOW** case observed.  
+## Verification
+- Confirm the delta-vector-application skill is invoked with correct valve and comparison case.
+- Verify all four tanks are updated with the delta vector.
+- Ensure levels are clamped to zero if negative.
 
-#### **Unresolved Cases**
-- **V1's HIGH**, **V2's HIGH/EQUAL**, and **V3's EQUAL/HIGH** comparisons are untested.  
+## Constraints / Guardrails
+- Delta vectors must be explicitly defined in the delta-vector-application skill.
+- Applies to all four tanks regardless of valve connections.
+- No partial updates; all deltas are applied at once.
 
-#### **Applicability**
-- Use the observed rules for **V1** and **V3** when their respective comparisons are **LOW**.  
-- For **V2**, apply the **LOW** rule (increase **D**) if **B < C**. Other cases require further experimentation.  
-
-#### **Evidence Cited**
-- **Trajectory H03** steps 1, 2, 3, 4, 5, 6, 7 provide direct evidence for V1, V3, and V2's LOW cases.  
-
----
-
-#### **Workflow (Revised with Shared Logic)**
-1. **Identify Valve**: Determine which valve (V1, V2, or V3) is being opened.  
-2. **Reuse Adjustment Logic**:  
-   ```text
-   [reuse skill: tank-comparison-adjustment | when: valve is opened | provides: tank level adjustments]
-   ```  
-   - The shared skill handles comparison determination, adjustment application, and simultaneous changes.  
-3. **Apply Specific Rules**:  
-   - **V1 (A-B):** Use observed **LOW** (decrease B) and **EQUAL** (increase B) rules.  
-   - **V3 (C-D):** Use observed **LOW** (decrease D) rule.  
-   - **V2 (B-C):** Use observed **LOW** (increase D) rule.  
-4. **Clamp Levels**: Ensure no tank level drops below zero.  
-
----
-
-#### **Verification**
-- Confirm the comparison type matches the observed tank levels.  
-- Validate that adjustments align with the valve's rules for the comparison.  
-- Ensure all changes are applied simultaneously and clamped to zero if necessary.  
-
-#### **Constraints / Guardrails**
-- Only the specified valve is active; others remain unchanged.  
-- Adjustments are limited to -1, 0, or +1 per tank.  
-- Clamping to zero prevents negative levels.  
-
-#### **Output**
-- Updated levels of all four tanks after applying the valve's adjustment.
+## Output
+- New state [A', B', C', D'] with updated levels after delta application

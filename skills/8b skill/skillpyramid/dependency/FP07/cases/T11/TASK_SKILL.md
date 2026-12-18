@@ -1,57 +1,31 @@
-# Build Floor Slabs from Assembled Plan
+# Floor Slab Construction Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate floor slabs for all enclosed rooms using an assembled plan and wall network preparation sequence.
+Construct floor slabs for all enclosed rooms using room boundaries and calibration data from the assembled plan.
 
 ## Possible Strategies
-1. Confirm `assembled_plan` is available from starting stock
-2. Trace room boundaries using `trace_rooms` to identify enclosed spaces
-3. Extract wall axes and split intersections to prepare wall geometry
-4. Weld endpoints to form a coherent wall network
-5. Construct floor slabs using the finalized wall network
+1. Trace room boundaries from the assembled plan to define slab geometries
+2. Build floor slabs using the traced boundaries and existing calibration data
+3. Verify floor slabs are complete before final submission
 
 ## Retrieved Lessons
-- **Mandatory Wall Network Preparation**: Requires full sequence of axis extraction, splitting, and endpoint welding (from dependency-fp07-r08)
-- **Room Boundaries Dependency**: Must execute `trace_rooms` before `build_floor_slabs` (from dependency-fp07-r13)
-- **Shared Preparation Sequence**: Uses common wall network operations from dependency-fp07-r01
-- **Publication Requirements**: `floor_slabs` must be present for successful `publish` (from dependency-fp07-r02)
+- **Room Boundary Dependency**: `trace_rooms` must complete before `build_floor_slabs` (dependency-fp07-r13)
+- **Calibration Context**: Starting stock includes pre-calibrated fragments (`east_metric`, `west_metric`) from `stitch_sheets` (dependency-fp07-r01)
+- **Submission Requirement**: `floor_slabs` must be confirmed in inventory before using `publish` (dependency-fp07-r02)
 
 ## Execution Checklist
-1. **Confirm Inputs**: 
-   - Check `assembled_plan` exists in available_outputs
-   - Verify `source_sheets` are available for any additional processing
-
-2. **Trace Rooms**: 
-   - Execute `trace_rooms` to generate `room_boundaries`
-   - Confirm `room_boundaries` appears in available_outputs
-
-3. **Extract Wall Axes**: 
-   - Run `extract_wall_axes` on `assembled_plan`
-   - Verify `wall_axes` is in inventory
-
-4. **Split Intersections**: 
-   - Apply `split_intersections` to `wall_axes`
-   - Check for `split_axes` output
-
-5. **Weld Endpoints**: 
-   - Execute `weld_endpoints` to create `wall_network`
-   - Confirm `wall_network` appears in available_outputs
-
-6. **Build Floor Slabs**: 
-   - Run `build_floor_slabs` using `wall_network` and `room_boundaries`
-   - Verify `floor_slabs` is generated
-
-7. **Final Submission**: 
-   - Use `publish` only when `floor_slabs` is confirmed in inventory
-   - Ensure remaining_calls > 0 and work_units sufficient for submission
+1. **Verify Room Boundaries**: Check if `room_boundaries` exists in inventory
+   - If missing: Execute `trace_rooms` using `assembled_plan` as input
+2. **Construct Floor Slabs**: Run `build_floor_slabs` with `room_boundaries` and calibration data
+3. **Confirm Completion**: Use `inspect` to verify `floor_slabs` is in available_outputs
+4. **Final Submission**: Execute `publish` when all required outputs are confirmed
 
 ## Cautions
-- Missing any intermediate output (room_boundaries, wall_network) will void floor slabs
-- Cannot reuse `build_floor_slabs` without proper wall network preparation
-- Starting stock includes `assembled_plan` but may require additional processing
-- Work units (12 available) must suffice for all operations
-- Submission fails if `floor_slabs` is missing from inventory
+- Requires `assembled_plan` and pre-calibrated fragments (`east_metric`, `west_metric`) in starting stock
+- Must complete `trace_rooms` before `build_floor_slabs` to avoid missing boundaries
+- Ensure no prior failed attempts to build floor slabs (single-use processing rule)
+- Monitor remaining calls and work units for resource constraints
 
 Current observations and environment feedback always override this skill.

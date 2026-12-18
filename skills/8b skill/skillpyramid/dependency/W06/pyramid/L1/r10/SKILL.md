@@ -1,34 +1,26 @@
 ---
 name: dependency-w06-r10
 description: |
-  Sequential Processing for Product Delivery using reuse-shape-joint
+  Sequential Processing for Product Delivery with Direct Tool Execution
 ---
 
-### Purpose
-Produce the final product by sequentially executing required operations, including the reuse of shape-joint skill for joint shaping.
+### Sequential Processing for Product Delivery with Direct Tool Execution  
+**Supported Rules**:  
+1. [reuse skill: direct-tool-execution | when: treat_core prerequisites are met | provides: treated core] must precede [reuse skill: direct-tool-execution | when: assemble_unit prerequisites are met | provides: assembled unit] and [reuse skill: direct-tool-execution | when: tune_unit prerequisites are met | provides: tuned unit].  
+2. [reuse skill: direct-tool-execution | when: shape_joint prerequisites are met | provides: shaped joint] and [reuse skill: direct-tool-execution | when: calibrate_bench prerequisites are met | provides: calibrated fixture] are prerequisites for [reuse skill: direct-tool-execution | when: assemble_unit prerequisites are met | provides: assembled unit].  
+3. [reuse skill: direct-tool-execution | when: assemble_unit prerequisites are met | provides: assembled unit] and [reuse skill: direct-tool-execution | when: tune_unit prerequisites are met | provides: tuned unit] must occur before [reuse skill: direct-tool-execution | when: package_unit prerequisites are met | provides: packaged unit].  
+4. [reuse skill: direct-tool-execution | when: deliver prerequisites are met | provides: delivered product] requires all intermediate outputs ([reuse skill: direct-tool-execution | when: activate_joint prerequisites are met | provides: activated joint], [reuse skill: direct-tool-execution | when: form_core prerequisites are met | provides: formed core], [reuse skill: direct-tool-execution | when: shape_joint prerequisites are met | provides: shaped joint], [reuse skill: direct-tool-execution | when: calibrate_bench prerequisites are met | provides: calibrated fixture], [reuse skill: direct-tool-execution | when: assemble_unit prerequisites are met | provides: assembled unit], [reuse skill: direct-tool-execution | when: tune_unit prerequisites are met | provides: tuned unit], [reuse skill: direct-tool-execution | when: package_unit prerequisites are met | provides: packaged unit]) to be completed.  
 
-### When to Use
-When the target output is `output:deliver` and the `output:activate_joint` is available in starting_stock.
+**Observations**:  
+- The trajectory successfully completes all steps in the order: [reuse skill: direct-tool-execution | when: treat_core prerequisites are met | provides: treated core] → [reuse skill: direct-tool-execution | when: form_core prerequisites are met | provides: formed core] → [reuse skill: direct-tool-execution | when: shape_joint prerequisites are met | provides: shaped joint] → [reuse skill: direct-tool-execution | when: calibrate_bench prerequisites are met | provides: calibrated fixture] → [reuse skill: direct-tool-execution | when: assemble_unit prerequisites are met | provides: assembled unit] → [reuse skill: direct-tool-execution | when: tune_unit prerequisites are met | provides: tuned unit] → [reuse skill: direct-tool-execution | when: package_unit prerequisites are met | provides: packaged unit] → [reuse skill: direct-tool-execution | when: deliver prerequisites are met | provides: delivered product].  
+- [reuse skill: direct-tool-execution | when: activate_joint prerequisites are met | provides: activated joint] was already present in starting_stock, so it was not processed.  
+- Each step’s output is explicitly added to `available_outputs`, confirming dependencies are met.  
+- The final [reuse skill: direct-tool-execution | when: deliver prerequisites are met | provides: delivered product] action is valid because all required outputs are present.  
 
-### Inputs / Expected Context
-- `output:activate_joint` must be present in starting_stock.
+**Unresolved Cases**:  
+- **Alternative Order**: Could [reuse skill: direct-tool-execution | when: calibrate_bench prerequisites are met | provides: calibrated fixture] or [reuse skill: direct-tool-execution | when: shape_joint prerequisites are met | provides: shaped joint] be reordered without affecting the outcome? The evidence does not rule this out, as dependencies are not explicitly defined beyond the observed sequence.  
+- **Missing Steps**: No step was omitted in this instance, but a failed episode might reveal dependencies not captured here.  
 
-### Workflow
-1. Execute the `treat_core` tool to generate `output:treat_core`.
-2. Execute the `form_core` tool to generate `output:form_core`.
-3. [reuse skill: reuse-shape-joint | when: `output:activate_joint` is available | provides: `output:shape_joint`]
-4. Execute the `calibrate_bench` tool to generate `output:calibrate_bench`.
-5. Execute the `assemble_unit` tool to generate `output:assemble_unit`.
-6. Execute the `tune_unit` tool to generate `output:tune_unit`.
-7. Execute the `package_unit` tool to generate `output:package_unit`.
-8. Execute the `deliver` tool to complete the product delivery.
-
-### Verification
-Check that `output:treat_core`, `output:form_core`, `output:shape_joint`, `output:calibrate_bench`, `output:assemble_unit`, `output:tune_unit`, and `output:package_unit` are available in `available_outputs`.
-
-### Constraints / Guardrails
-- This operation is single-use; repeating steps after success will scrap the workpiece.
-- Requires `output:activate_joint` to be present in starting_stock.
-
-### Output
-- `output:deliver` produced by the delivery tool.
+**Key Distinction**:  
+- The evidence **rules out** skipping [reuse skill: direct-tool-execution | when: treat_core prerequisites are met | provides: treated core] or [reuse skill: direct-tool-execution | when: form_core prerequisites are met | provides: formed core] (as [reuse skill: direct-tool-execution | when: deliver prerequisites are met | provides: delivered product] failed in earlier steps of other trajectories).  
+- The evidence **does not rule out** parallel processing of independent steps (e.g., [reuse skill: direct-tool-execution | when: calibrate_bench prerequisites are met | provides: calibrated fixture] and [reuse skill: direct-tool-execution | when: shape_joint prerequisites are met | provides: shaped joint]), though the observed trajectory sequenced them linearly.

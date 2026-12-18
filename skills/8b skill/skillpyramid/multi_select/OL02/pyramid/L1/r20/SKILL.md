@@ -1,39 +1,44 @@
 ---
 name: multi-select-ol02-r20
 description: |
-  Verifies access_slot date against reference data when section f is included
+  Onboarding section selector with atomic capability reuse for mandatory sections
 ---
 
-# Access Slot Date Verification
+# Onboarding Section Selection Based on Employee Attributes
 
 ## Purpose
-Validates the `access_slot` field against reference data when section `f` is included in the onboarding letter.
+Selects required onboarding sections using atomic capabilities for mandatory sections and policy rules for conditional sections.
 
 ## When to Use
-Triggered when section `f` (Access Slot) is included in the draft, which occurs when `normally_remote` is true (per section-inclusion-rules).
+- When selecting onboarding sections based on employee attributes
+- When `cross_city_move` or `normally_remote` attributes are present
 
 ## Inputs / Expected Context
-- `access_slot`: Date and time string in "YYYY-MM-DD HH:MM UTC" format
-- `start_date`: Reference date for validation
-- `section_inclusion_rules`: Reuse reference to determine section inclusion
+- `cross_city_move` (boolean)
+- `normally_remote` (boolean)
+- `support_requested` (boolean)
+- `company_equipment` (boolean)
+- `cohort_training` (boolean)
 
 ## Workflow
-[reuse skill: section-inclusion-rules | when: normally_remote is true | provides: section f inclusion status]
-1. Confirm section `f` is included via the reuse reference
-2. Extract `access_slot` value from the draft
-3. Compare `access_slot` to `start_date` (e.g., "2027-11-29 11:00 UTC")
-4. Fail if mismatched (e.g., "2028-07-17 14:00 UTC" vs "2027-11-29 11:00 UTC")
-5. Pass if values match exactly
+1. [reuse skill: appointment-remote-access | when: cross_city_move or normally_remote | provides: mandatory sections a and f]
+2. Always add "b" (Onboarding Contact)
+3. If `cohort_training` is true, add "c" (Training Schedule)
+4. If `cross_city_move` is true and `support_requested` is true, add "e" (Relocation Support)
+5. If `company_equipment` is true and `cross_city_move` is false, add "d" (Equipment Handover)
+6. Exclude "x" (Referral Award) and "y" (Anniversary Benefit) as they lack policy basis
 
 ## Verification
-- Confirm `access_slot` matches reference data when section `f` is included
-- Ensure no validation occurs when section `f` is excluded
+Confirm "a" is present when cross_city_move is true
+Confirm "f" is present when normally_remote is true
+Verify "b" is always included
+Check conditional sections based on attribute values
 
 ## Constraints / Guardrails
-- Only validates `access_slot` when section `f` is included
-- Requires exact date/time match (no tolerance for time zones or formatting differences)
-- Does not handle date calculation logic - relies on section inclusion rules
+- Delegates mandatory sections to atomic skill
+- Maintains policy exclusions for d, e, x, y
+- Requires atomic skill for base mandatory sections
+- Does not handle conditional requirements for other sections
 
 ## Output
-- Boolean result indicating date validity
-- No output if section `f` is excluded
+Set containing "a", "b", and conditionally "c", "d", "e" based on attribute values

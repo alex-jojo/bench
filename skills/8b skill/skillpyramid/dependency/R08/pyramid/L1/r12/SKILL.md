@@ -1,35 +1,36 @@
 ---
 name: dependency-r08-r12
 description: |
-  Skill: Dictionary Attachment Precedence
+  Provisional Skill: **Load Dictionary Prerequisite Dependency**
 ---
 
-### Skill: Dictionary Attachment Precedence  
+### Provisional Skill: **Load Dictionary Prerequisite Dependency**
+
 **Purpose**  
-Ensure the account dictionary is loaded before any group expansions to prevent candidate voidance.  
+Ensure the `load_dictionary` tool is preceded by necessary group expansions and indexing to avoid candidate voidance.
 
 **When to Use**  
-- When the target requires `dictionary_attached` and subsequent group expansions (`expand_period`, `expand_account`, or `expand_store`).  
-- When the worksheet lacks the dictionary attachment and expansions are needed.  
+When loading a dictionary (`dictionary_attached`) requires materializing group keys (e.g., `account_expanded`) and building the batch index (`account_index`) through prerequisite expansions.
 
 **Inputs / Expected Context**  
-- The worksheet must not already contain `dictionary_attached` in `available_outputs`.  
-- The group to expand (period, account, or store) must be the outermost remaining group.  
+- A group name (e.g., `account`, `period`, `store`) to expand.  
+- The worksheet must contain the supplier's batch and any prerequisite outputs (e.g., `account_index`, `dictionary_attached`).  
+- No prior expansion of the same group may have been applied by the supplier or during this order.  
 
 **Workflow**  
-1. **Load Dictionary**: Apply `load_dictionary` to attach the account dictionary to the workbook.  
-2. **Reuse Expand Group**: [reuse skill: expand-group | when: dictionary is loaded | provides: group expansion]  
-3. **Verify Availability**: Confirm `dictionary_attached` and the expanded group output (`period_expanded`, `account_expanded`, or `store_expanded`) appear in `available_outputs`.  
+1. **[reuse skill: expand-group-to-materialize-key | when: group expansion needed | provides: group key output]**  
+   - Expand the target group (e.g., `account`) to unlock its key output (`account_expanded`).  
+2. **Verify** the expanded output (`account_expanded`) is available in `available_outputs`.  
+3. **Build the batch index** using `index_accounts` to prepare for dictionary attachment.  
+4. **Load the dictionary** via `load_dictionary` after ensuring all prerequisites are met.  
 
 **Verification**  
-- Check `dictionary_attached` is present in `available_outputs` after step 1.  
-- Ensure the expanded group output is present after step 2.  
-- Confirm no irreversible failures occurred due to missing prerequisites or incorrect sequencing.  
+Confirm the expanded group key (e.g., `account_expanded`) and `account_index` are present in `available_outputs` before attempting `load_dictionary`. If prerequisites are missing, the candidate is voided.  
 
 **Constraints / Guardrails**  
-- **Dictionary Prerequisite**: This skill assumes the dictionary is available in `starting_stock`. If missing, the tool may fail regardless of order.  
-- **Outermost Group Requirement**: Expanding a non-outermost group voids the candidate. Always verify the group is the outermost remaining.  
-- **No Redundancy**: This skill does not handle aggregation or mapping; it only ensures correct sequencing of dictionary loading and group expansion.  
+- **Single-use**: Reusing the same group expansion voids the candidate.  
+- **Prerequisites**: Group expansion and indexing must precede `load_dictionary`.  
+- **Irreversibility**: Missing prerequisites (e.g., unexpanded groups) permanently void the candidate.  
 
 **Output**  
-- The dictionary attachment (`dictionary_attached`) and the expanded group output (`period_expanded`, `account_expanded`, or `store_expanded`) added to `available_outputs`.
+The `dictionary_attached` output, guaranteed only after successful group expansion, indexing, and dictionary loading.

@@ -1,43 +1,39 @@
 ---
 name: od-od10-h15
 description: |
-  Determine promotion based on ordered conditions using a shared evaluation process
+  Determines promotion for first-time orders using sequential condition evaluation with a shared evaluator
 ---
 
-# Promotion Evaluation for First Orders
+# First-Time Order Promotion
 
 ## Purpose
-Select the applicable promotion by evaluating ordered conditions and applying the first true condition's reward, using a shared condition evaluation process.
+Apply "Double points" promotion for first-time orders, using a shared sequential condition evaluator for condition checks.
 
 ## When to Use
-For first-time orders (a) where promotion selection depends on sequential condition evaluation with a fallback default.
+- When determining promotions for customers with zero prior orders
+- When first-order status (a) should override other conditions
+- When default behavior is required if no conditions are met
 
 ## Inputs / Expected Context
-- Customer's first order status (a)
-- Membership status (b)
-- App-based order (c)
-- Subtotal ≥ CNY 200 (d)
-- Store-brand item (e)
-- Weekend order (f)
-- Three ordered conditions with promotion mappings
-- Default promotion label
+- Fact a (first order) status
+- Fact d (subtotal ≥200) status
+- Fact f (Saturday/Sunday) status
+- Default promotion value ("No promotion")
 
 ## Workflow
-1. [reuse skill: evaluate-conditions-sequentially | when: condition evaluation | provides: sequential promotion selection]
-2. Prioritize conditions involving a (first order) and b (membership) as primary triggers
-3. If any condition evaluates to true, apply its associated promotion
-4. If all conditions fail, apply the default promotion "No promotion"
+1. [reuse skill: sequential-condition-evaluator | when: a, d, f are evaluated | provides: ordered condition evaluation]
+2. Apply the promotion result from the SequentialConditionEvaluator
 
 ## Verification
-- Confirm promotion selection follows the first true condition's mapping
-- Validate default applies when all conditions are false
-- Ensure condition evaluation order matches specified sequence
+- Confirm "Double points" is applied when a is true
+- Validate sequential evaluation of d and f when a is false
+- Ensure default "No promotion" is used when all conditions fail
 
 ## Constraints / Guardrails
-- Conditions must be explicitly ordered in the workflow
-- Each condition must map to a unique promotion
+- Requires explicit condition ordering
+- Each condition must use distinct facts
 - Default must be specified for all condition combinations
-- Cannot override shared evaluation logic
+- Cannot handle conditions with overlapping fact usage
 
 ## Output
 The promotion label determined by the first true condition or the default

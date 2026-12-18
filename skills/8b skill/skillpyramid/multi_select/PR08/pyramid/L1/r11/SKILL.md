@@ -1,45 +1,48 @@
 ---
-name: multi-select-pr08-r11
+name: supplier-checks-applicability
 description: |
-  Supplier Application Check Applicability Rules with Reused Settlement Channel Logic
+  Determines applicable checks for supplier applications using mandatory entity identity and account ownership verification
 ---
 
-# Supplier Application Check Applicability Rules with Reused Settlement Channel Logic
+# Supplier Application Check Applicability Rules
 
 ## Purpose
-Applies applicability rules for supplier checks A-F, reusing a shared skill to determine check C or D applicability based on settlement_channel.
+Identifies which checks (A-F) are required for supplier applications by reusing mandatory entity identity (A) and account ownership (B) verification.
 
 ## When to Use
-Use this skill when evaluating supplier applications with defined attributes, particularly when determining applicability of checks C (Direct Settlement Documents) and D (Platform Payment Authorization) through a shared reusable component.
+- When evaluating check applicability for supplier applications
+- After verifying mandatory checks (A and B) via [reuse skill: always-required-checks-a-b | when: mandatory checks | provides: entity identity and account ownership verification]
 
 ## Inputs / Expected Context
-- settlement_channel: string ("direct" or "platform")
-- data_access: string ("none", "anonymous", or "personal")
-- onsite_service: boolean (true or false)
+- Application ID
+- Applicant's name and credential name
+- Applicant's entity ID and account owner's entity ID
+- Settlement region (domestic/overseas)
+- Settlement channel (direct/platform)
+- Data access level (none/anonymous/personal)
+- Onsite service status (true/false)
+- Supplier tier (standard/premium)
 
 ## Workflow
-1. **Always Inspect Checks A and B**  
-   [reuse skill: settlement-channel-check-applicability | when: settlement_channel is known | provides: check C or D applicability]  
-   This shared skill handles check applicability logic for settlement_channel values.
-
-2. **Conditional Inspections for Other Checks**  
-   - Inspect **E (Data processing terms)** if `data_access != "none"`.  
-   - Inspect **F (Onsite staff credentials)** if `onsite_service == true`.  
-
-3. **Submit Report**  
-   - Include findings and evidence IDs from successful inspections.  
-   - Use `approve` if all applicable checks are consistent; otherwise, request changes.
+1. [reuse skill: always-required-checks-a-b | when: mandatory checks | provides: entity identity and account ownership verification]
+2. Inspect **Check C (Direct Settlement Documents)** if `settlement_channel` is `direct`.  
+3. Inspect **Check D (Platform Payment Authorization)** if `settlement_channel` is `platform` or `data_access` is `personal`.  
+4. Inspect **Check E (Data Processing Terms)** if `data_access` is `personal` or `onsite_service` is `true`.  
+5. Inspect **Check F (Onsite Staff Credentials)** if `onsite_service` is `true` or `supplier_tier` is `premium`.  
+6. Submit a report with all applicable checks, using findings and evidence IDs from successful inspections.  
+7. Use `approve` if all required checks pass; otherwise, use `request_changes`.
 
 ## Verification
-- Confirm that checks A and B are always inspected.  
-- Validate that the shared skill correctly identifies check C or D applicability based on `settlement_channel`.  
-- Ensure conditional inspections for E and F follow their respective attribute rules.
+- Confirm mandatory checks (A and B) are inspected via reuse reference.  
+- Validate conditional checks (C-F) are applied based on attribute values.  
+- Ensure no attribute dependencies override mandatory check requirements.
 
 ## Constraints / Guardrails
-- **Shared Part**: This skill delegates check C/D applicability to the `settlement-channel-check-applicability` skill.  
-- **Scope**: Only handles checks A, B, C, D; other checks (E, F) require separate evaluation.  
-- **Attribute Dependency**: Requires complete `settlement_channel`, `data_access`, and `onsite_service` values for proper evaluation.  
+- **Mandatory Checks**: A and B must always be inspected regardless of attributes.  
+- **Conditional Checks**: C-F depend on specific attribute combinations.  
+- **No Attribute Overrides**: Mandatory checks cannot be skipped even if attributes suggest otherwise.  
+- **Material Quality**: Defective findings in conditional checks require `request_changes` but do not invalidate mandatory checks.
 
 ## Output
-- A report with findings and evidence IDs for all applicable checks.  
-- Decision: `approve` or `request_changes` based on inspection consistency.
+- Findings for all applicable checks with evidence IDs from successful inspections.  
+- Decision: `approve` or `request_changes` based on findings.

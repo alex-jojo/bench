@@ -1,34 +1,33 @@
-# Device Configuration for Remote Meeting Rooms
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure meeting rooms with remote attendees by applying attribute-driven device policies to ensure all required devices are on and others are off.
+Determine the required devices for a meeting room setup with remote attendees based on policy and attribute analysis.
 
 ## Possible Strategies
-1. Analyze booking attributes (remote_attendees=true, others false)
-2. Determine required devices based on policy rules for remote attendees
-3. Verify initial device states (a,x already on)
-4. Adjust devices to match target configuration
-5. Confirm room readiness with ready() call
+1. Enable video conferencing terminal (d) for remote attendees
+2. Verify no other devices are required based on attribute values
+3. Confirm the room is ready with the correct device configuration
 
 ## Retrieved Lessons
-- **Remote Attendees Policy**: When `remote_attendees` is true, devices `x` must be off (as seen in R16 and R14 trajectories). 
-- **Device Requirements**: Device `a` is required for remote meetings (initially on). 
-- **Policy Enforcement**: Ensure all devices align with the fixed setup rules derived from attribute interactions. 
+- The video-conferencing-terminal-for-remote-attendees skill mandates enabling device d when remote_attendees = true
+- The multi-select-mr08-r15 skill confirms that devices c (projector) and e (lectern amplification) are only required for training sessions
+- The policy explicitly states not to assume device requirements based on names alone
 
 ## Execution Checklist
-- **Check Initial State**: Confirm devices `a` and `x` are on (as per observation)
-- **Turn Off Unneeded Devices**: 
-  - Call `set_device("x", false)` to turn off device `x` (required for remote attendees)
-- **Verify Required Devices**: 
-  - Ensure device `a` remains on (already on)
-- **Final Confirmation**: 
-  - Call `ready()` when all required devices are on and others are off
+1. Enable device `d` (Video Conferencing Terminal) using enable_device("d")
+2. Verify no other devices are required based on current attributes:
+   - training = false → exclude projector (c) and lectern amplification (e)
+   - large_meeting = false → exclude main lighting (a) and door occupancy sign (b)
+   - breakout_groups = false → exclude shared whiteboard link (f)
+   - presentation = false → exclude projector (c) and decorative lights (y)
+3. Call ready() to confirm the room is configured correctly
 
 ## Cautions
-- Avoid turning off devices that are already correct (e.g., `a`)
-- Do not assume other attributes (training, large_meeting) apply when they are explicitly false
-- Preserve initial correct device states (e.g., `a` is already on)
+- Do not enable devices not explicitly required by the attributes
+- Avoid assuming requirements based on device names
+- Ensure no extra devices are enabled that could cause task failure
+- Follow the policy's emphasis on strict adherence to provided reference material
 
 Current observations and environment feedback always override this skill.

@@ -1,35 +1,30 @@
 ---
 name: dependency-r08-r02
 description: |
-  Expand the account group using the reusable `expand-group` skill, then publish the worksheet if account_expanded is the required deliverable.
+  Provisional Skill: **Account Expansion via Shared Group Materialization**
 ---
 
-### Expand Account Group
-**Purpose**  
-Expand the account group using the reusable `expand-group` skill to produce `account_expanded`, then publish the worksheet if that output meets the deliverable requirements.
+### Provisional Skill: **Account Expansion via Shared Group Materialization**
 
-**When to Use**  
-- When the required output is `account_expanded`.  
-- When the worksheet lacks the `account_expanded` output and the account group is the outermost remaining group.  
+**Supported Rule**  
+[reuse skill: expand-group-to-materialize-key | when: required output is `account_expanded` | provides: account group expansion]  
+If the required output is `account_expanded`, invoke the shared group expansion skill with `account` as the target group. Publishing can proceed once `account_expanded` is available, regardless of other expansions performed earlier.
 
-**Inputs / Expected Context**  
-- The worksheet must not already contain `account_expanded` in `available_outputs`.  
-- The account group must be the outermost remaining group to avoid voiding the candidate.  
+**Applicability**  
+This rule applies when the target deliverable explicitly requires `account_expanded` and the starting_stock includes `account_index` (as in the example). It assumes the worksheet already contains the supplier's batch and `base_worksheet`.
 
-**Workflow**  
-1. **Inspect Worksheet**: Use `inspect` to confirm `account_expanded` is not already available.  
-2. **Expand Account Group**: [reuse skill: expand-group | when: group is account | provides: account_expanded]  
-3. **Verify Availability**: Confirm `account_expanded` appears in `available_outputs` after expansion.  
-4. **Publish**: If `account_expanded` is the required deliverable, use `publish` to submit the worksheet.  
+**Unresolved Cases**  
+- **Order of Expansions:** The trajectory shows `expand_period` was performed before `expand_account`, but the required output was achieved. This suggests that other expansions (e.g., `period_expanded`) may be optional or context-dependent, though their necessity is not ruled out for other workflows.  
+- **Missing Prerequisites:** If `account_index` is absent from starting_stock, the shared skill would fail (as it relies on it). However, the example assumes `account_index` is preloaded.
 
-**Verification**  
-- Check that `account_expanded` is present in `available_outputs` after expansion.  
-- Ensure no irreversible failures occur during expansion (e.g., expanding a non-outermost group).  
+**Observations from Trajectory R02**  
+- `inspect` confirmed available outputs (`account_index`, `base_worksheet`).  
+- The shared skill produced `account_expanded`, satisfying the required output.  
+- `publish` succeeded after `account_expanded` was generated, validating the rule.  
 
-**Constraints / Guardrails**  
-- **Outermost Group Requirement**: Expanding a non-outermost group voids the candidate. Always verify the account group is the outermost remaining.  
-- **Prerequisite Check**: This skill assumes `account_expanded` is missing from `available_outputs`. If it is already present, this skill is unnecessary.  
-- **No Redundancy**: This skill does not handle aggregation or mapping; it only triggers the reusable expansion.  
+**Alternative Explanations**  
+- The `expand_period` step might have been a redundant or context-specific action (e.g., to meet broader reporting requirements).  
+- The absence of `map_lines` or `load_dictionary` suggests the deliverable did not require mapping or dictionary attachment, which could vary per task.  
 
-**Output**  
-- The `account_expanded` output added to `available_outputs` if the deliverable requires it.
+**Caveat**  
+This rule is **not generalizable** to all cases. For example, if `account_expanded` depends on additional prerequisites (e.g., `dictionary_attached`), the rule would fail. Always verify available_outputs before invoking the shared skill.

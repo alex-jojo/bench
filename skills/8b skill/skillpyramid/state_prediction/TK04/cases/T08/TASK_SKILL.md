@@ -1,29 +1,33 @@
-# Valve Comparison Effects (EQUAL Case)
+# Valve Comparison Delta Application
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts how opening valve V2 affects four tanks (A, B, C, D) when connected tanks B and C are equal, applying simultaneous adjustments and ensuring non-negative levels.
+Predict tank levels after opening a valve based on pre-defined delta rules for comparison cases.
 
 ## Possible Strategies
-1. Verify B and C levels are equal (9 and 9)
-2. Apply V2's EQUAL comparison changes to B and C (both increase by 1)
-3. Ensure all level adjustments happen concurrently
-4. Enforce minimum zero value for all tanks
+1. Confirm the specified valve (V2) and its connected tanks (B and C)
+2. Evaluate comparison_case between B and C levels
+3. Retrieve delta vector for V2's EQUAL case
+4. Apply delta to all four tanks simultaneously
 
 ## Retrieved Lessons
-- valve-comparison-effects: Handles simultaneous adjustments and zero-bound constraints for valve operations
-- EQUAL comparison: Both connected tanks (B and C) increase by 1 when levels are equal
+- Use fixed delta vectors for valve operations as defined in state-prediction-tk04-h05
+- Apply comparison-based delta rules from state-prediction-tk04-h16
+- Clamp all resulting levels to zero using next_state[i] = max(0, before[i] + delta[i])
 
 ## Execution Checklist
-- Confirm B and C levels match (9 == 9)
-- Apply +1 to B and +1 to C simultaneously
-- Validate no negative values (all levels remain ≥ 0)
-- Output updated levels [A, B, C, D] with adjustments
+1. Confirm valve is V2
+2. Check B and C levels (9 and 9) → EQUAL
+3. Apply delta vector for V2-EQUAL case ([0, +1, +1, 0] based on connected tanks)
+4. Calculate new levels: 
+   - A: max(0, 8 + 0) = 8
+   - B: max(0, 9 + 1) = 10
+   - C: max(0, 9 + 1) = 10
+   - D: max(0, 8 + 0) = 8
 
 ## Cautions
-- Assumes correct comparison classification (EQUAL)
-- Requires exact valve-specific change rules for EQUAL state
-- Applies only to connected tanks of V2 (B and C)
-
+- Assumes delta rules are defined for all comparison cases
+- Clamps negative values to zero
+- Requires correct delta vector for V2-EQUAL case
 Current observations and environment feedback always override this skill.

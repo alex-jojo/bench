@@ -1,40 +1,42 @@
 ---
 name: mx-mx09-h11
 description: |
-  Evaluates email priority using standardized condition checks from priority-assignment-conditions
+  Determine email priority using executive sender or service failure as P0 trigger
 ---
 
-# Email Priority Evaluation Skill
+# Email Priority Determination
 
 ## Purpose
-Determines email priority by reusing the standardized condition evaluation from priority-assignment-conditions to assign P0-P3 based on organizational policy.
+Assign priority based on executive sender (e) or service failure (a) using a reusable P0 trigger.
 
 ## When to Use
-- When evaluating email priority under organizational policy
-- When any of the six conditions (a-f) are present in the email
-- When other priority rules (e.g., executive override) are not applicable
+- Emails requiring priority assessment based on sender status or service issues
+- When executive status or service failure needs immediate attention
 
 ## Inputs / Expected Context
-- Email content with facts a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request)
-- Organizational priority policy (P0 > P1 > P2 > P3)
+- Sender role (e)
+- Email content indicating service failure (a)
+- Other priority factors (b, c, d, f)
 
 ## Workflow
-1. [reuse skill: priority-assignment-conditions | when: email priority evaluation | provides: structured condition checks]
-2. Use the output priority level (P0-P3) as the assigned priority
+1. [reuse skill: check-executive-or-service-failure | when: e or a | provides: P0]
+2. If P0 is assigned, finalize priority
+3. Else, check if customer's business is affected (b) and no workaround exists (c) → P1
+4. Else, check for deadline (d) or urgent request (f) → P2
+5. Else, use default priority (P3)
 
 ## Verification
-- Confirm presence of a, b, or c in the email for P0
-- Validate that d/e apply but a/b/c are absent for P1
-- Ensure f is true but Conditions 1-2 are false for P2
-- Cross-check with historical feedback records
+- Confirm executive status (e) or service failure (a) in email content
+- Validate P0 assignment when either condition is true
+- Ensure other conditions are evaluated only when P0 is not triggered
 
 ## Constraints / Guardrails
-- **Absolute Priority**: a/b/c always override d/e/f
-- **Non-Negotiable**: Even executives (e) or deadlines (d) cannot elevate priority beyond P0 if a/b/c apply
-- **Ordered Evaluation**: Conditions are strictly evaluated in sequence (1 > 2 > 3)
+- P0 takes precedence over other conditions when triggered
+- Maintains original priority logic for non-P0 cases
+- Does not override explicit deadlines (d) or urgent requests (f) when both conditions are true
 
 ## Output
-- **P0** when a, b, or c is true
-- **P1** when d/e apply but a/b/c are false
-- **P2** when f is true but Conditions 1-2 are false
-- **P3** as default when no conditions are met
+- P0 when executive sender (e) or service failure (a) is present
+- P1 for business impact with no workaround
+- P2 for deadlines or urgent requests
+- P3 as default when no conditions apply

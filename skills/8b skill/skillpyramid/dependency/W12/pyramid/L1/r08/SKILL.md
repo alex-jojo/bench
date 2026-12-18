@@ -1,37 +1,59 @@
 ---
 name: dependency-w12-r08
 description: |
-  Provisional Skill: Product Delivery Workflow with Direct Tool Execution
+  Provisional Skill: Sequential Processing for Product Delivery
 ---
 
-### Provisional Skill: Product Delivery Workflow with Direct Tool Execution  
-**Purpose**  
-Execute a product delivery workflow by directly invoking terminal tools from starting stock and completing required operations in sequence.  
+### Provisional Skill: Sequential Processing for Product Delivery  
+**Supported Rules:**  
+1. **Dependency Chain:** If the starting stock includes `treated_core`, `formed_core`, and `activated_joint`, the sequence `shape_joint → assemble_unit → calibrate_bench → tune_unit → package_unit → deliver` is required to meet the delivery target.  
+2. **Acceptance Condition:** The `deliver` tool can be used only after all outputs in the product acceptance rule (implied by the terminal success) are available.  
 
-**When to Use**  
-- When delivering a product requiring direct tool execution for shape_joint, calibrate_bench, and final submission.  
-- When starting stock includes `output:treat_core`, `output:form_core`, and `output:activate_joint`.  
+**Observations Establish:**  
+- The trajectory confirms that the listed steps complete successfully with the given starting stock, consuming 5 work units and 6 calls.  
+- The `deliver` tool succeeds when the workpiece includes outputs from `shape_joint`, `assemble_unit`, `calibrate_bench`, `tune_unit`, and `package_unit` (alongside the pre-existing core and joint outputs).  
 
-**Inputs / Expected Context**  
-- Starting stock: `output:treat_core`, `output:form_core`, `output:activate_joint`.  
-- Required tools: `shape_joint`, `calibrate_bench`, `assemble_unit`, `tune_unit`, `package_unit`, `deliver`.  
+**Untested Possibility:**  
+- A different order of independent operations (e.g., `tune_unit` before `calibrate_bench`) might still work, but this trajectory does not test such alternatives.  
 
-**Workflow**  
-1. [reuse skill: direct-tool-execution | when: shape_joint | provides: shape_joint]  
-2. `assemble_unit` (produces `output:assemble_unit`)  
-3. [reuse skill: direct-tool-execution | when: calibrate_bench | provides: calibrate_bench]  
-4. `tune_unit` (produces `output:tune_unit`)  
-5. `package_unit` (produces `output:package_unit`)  
-6. `deliver` (submit for delivery acceptance).  
+**Evidence Rules Out:**  
+- Reusing pre-existing outputs (e.g., skipping `shape_joint` if `activated_joint` is present) would fail, as the trajectory explicitly includes `shape_joint` as a required step.  
 
-**Verification**  
-- Confirm all outputs from steps 1–6 and starting stock are available via `inspect`.  
-- Validate delivery acceptance by checking terminal success diagnostics.  
+**Alternative Explanations:**  
+- The success could depend on unobserved constraints (e.g., timing or resource limits), but the trajectory provides no evidence to rule out this possibility.
 
-**Constraints / Guardrails**  
-- Steps must execute in order; deviations cause missing outputs.  
-- No repeated operations (e.g., `shape_joint` twice) to avoid workpiece scrap.  
-- Starting stock prerequisites (`treat_core`, `form_core`, `activate_joint`) must be present.  
+## Purpose
+Execute a sequence of direct tool applications to complete a product delivery workflow, ensuring all required outputs are generated in the correct order.
 
-**Output**  
-- Delivered product with all required outputs: `output:assemble_unit`, `output:tune_unit`, `output:package_unit`, and starting stock components.
+## When to Use
+- Starting stock includes `treated_core`, `formed_core`, and `activated_joint`
+- Target deliverable requires sequential tool execution without intermediate processing
+- No unobserved dependencies or prerequisites are present
+
+## Inputs / Expected Context
+- Starting stock with `treated_core`, `formed_core`, and `activated_joint`
+- Available work units (minimum 5)
+- No conflicting processing rules or prerequisites
+
+## Workflow
+1. [reuse skill: direct-tool-application | when: shape_joint | provides: shaped joint]
+2. [reuse skill: direct-tool-application | when: assemble_unit | provides: assembled unit]
+3. [reuse skill: direct-tool-application | when: calibrate_bench | provides: calibrated fixture]
+4. [reuse skill: direct-tool-application | when: tune_unit | provides: tuned unit]
+5. [reuse skill: direct-tool-application | when: package_unit | provides: packaged unit]
+6. Execute `deliver` when all required outputs are available
+
+## Verification
+- Confirm all tool outputs are present in available_outputs
+- Validate delivery acceptance via inspection or delivery success
+- Ensure no unnecessary processing steps were executed
+
+## Constraints / Guardrails
+- Requires exact input conditions to be met
+- Cannot handle workflows with unobserved dependencies
+- Must execute tools in specified sequence
+- Relies on `direct-tool-application` for individual tool execution
+
+## Output
+- Completed product with all required outputs
+- Delivery confirmation via `deliver` tool

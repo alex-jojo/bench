@@ -1,30 +1,31 @@
-# Hotel Selection Based on Travel Policy
+# Hotel Selection Based on Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select a hotel based on the company's travel policy by evaluating conditions a (meeting time), b (arrival method), and c (stay duration) in priority order. 
+Select the appropriate hotel for a business trip by evaluating conditions in priority order (a → b → c) and applying a default if no conditions are met.
 
 ## Possible Strategies
-1. **Check Condition a**: Determine if the meeting starts strictly before 09:00 on the day after check-in. If true, select the hotel associated with condition a.
-2. **Check Condition b**: If condition a is false, evaluate if the lead guest arrived via train (conventional passenger train). If true, select the hotel associated with condition b.
-3. **Check Condition c**: If conditions a and b are false, verify if the booking covers three consecutive nights. If true, select the hotel associated with condition c.
-4. **Default**: If all conditions are false, use the default hotel selection.
+1. **Evaluate conditions in strict priority order**: 
+   - **Condition a**: Check if the meeting starts strictly before 09:00 on the day after check-in. In this case, the meeting starts at 09:00, so condition a is **false**.
+   - **Condition b**: Verify if the lead guest's intercity leg is a train. The lead guest arrived by a conventional passenger train, so condition b is **true**.
+   - **Condition c**: Confirm if the booking covers at least three consecutive nights. The booking is for 3 consecutive nights, so condition c is **true**.
+2. **Select the hotel associated with the first true condition**: 
+   - Since condition b is true (train arrival), the hotel mapped to condition b is selected. Based on the task structure, this corresponds to **Yunbo Hotel**.
+3. **Default fallback**: If all conditions (a-c) are false, use **Qinglan Hotel** as the default.
 
 ## Retrieved Lessons
-- **Condition b (Train Arrival)**: When the lead guest arrives by a conventional passenger train and condition a is false, select **Songting Hotel** (HT-ht12-h15).
-- **Condition c (Three-Night Stay)**: If condition c is the first true condition after a and b, select **Songting Hotel** (HT-ht12-h19).
-- **Condition a (Early Meeting)**: Exclude **Songting Hotel** only when condition a is true (HT-ht12-h17).
+- **condition-priority-hotel-assignment**: Use a → b → c priority order with Qinglan Hotel as default. Condition b (train arrival) maps to Yunbo Hotel in this scenario.
 
 ## Execution Checklist
-1. **Verify Condition a**: The meeting starts at 09:00, which is not strictly before 09:00 → **False**.
-2. **Verify Condition b**: The lead guest arrives by a conventional passenger train → **True**.
-3. **Verify Condition c**: The booking covers 3 consecutive nights → **True** (but condition b is prioritized).
-4. **Decision**: Since condition b is the first true condition, select **Songting Hotel** (HT-ht12-h15).
+- **Check meeting time**: Confirm the first meeting starts at 09:00 (condition a is false).
+- **Verify arrival method**: Ensure the lead guest arrived by train (condition b is true).
+- **Confirm stay duration**: Validate the booking covers 3 consecutive nights (condition c is true).
+- **Select hotel for condition b**: Choose Yunbo Hotel as it aligns with the train arrival condition.
 
 ## Cautions
-- Ensure conditions are evaluated in the **a → b → c** priority order.
-- Confirm the lead guest's arrival method (train) and meeting time (09:00) to avoid misapplication of conditions.
-- Exclude **Songting Hotel** only if condition a is true, which it is not in this case.
+- Assumes condition-to-hotel mapping exists (e.g., condition b → Yunbo Hotel).
+- Requires accurate condition evaluation to avoid incorrect selections.
+- Feedback may rule out specific mappings (e.g., Songting Hotel for condition a), so adapt based on historical submissions.
 
 Current observations and environment feedback always override this skill.

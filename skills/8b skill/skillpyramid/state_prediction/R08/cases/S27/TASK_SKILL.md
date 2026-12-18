@@ -1,29 +1,34 @@
-# Track Relationship Classification  
+# Button Track Toggle and Relationship Classification
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Classify the relationship between stations in an inspection pair (direct, indirect, disconnected) before a button press, based on the current track map and toggle rules.  
+## Purpose
+Classifies the pre-press relationship between inspection pair stations and toggles the corresponding track based on its presence.
 
-## Possible Strategies  
-1. **Verify current track configuration**: Confirm existing tracks in the pre-press state (e.g., AB, AC, AD, AE, BC, BD, BE, CD).  
-2. **Evaluate button's track toggle effect**: For K1 (AB), check if the track AB is present (it is) and determine how its removal would affect connectivity.  
-3. **Classify connectivity status**:  
-   - **Direct**: Track exists (AB is present).  
-   - **Indirect**: Track is absent but stations are connected via other tracks (not applicable here).  
-   - **Disconnected**: Track is absent and no indirect path exists (not applicable here).  
+## Possible Strategies
+1. **Identify Inspection Pair**: Confirm the station pair (AB, CD, or BE) assigned to the button (K1, K2, or K3).  
+2. **Check Track Presence**:  
+   - If the inspection pair's track exists → **Direct** relationship.  
+   - If absent, check for alternative routes:  
+     - If alternative routes exist → **Indirect** relationship.  
+     - If no routes exist → **Disconnected** relationship.  
+3. **Apply Toggle Rule**:  
+   - If track exists → remove it (transition to indirect/disconnected).  
+   - If track does not exist → add it (transition to direct).  
+4. **Update Map State**: Modify the track's presence and reclassify relationships for affected pairs.  
 
-## Retrieved Lessons  
-- **track-toggle-classification**: Uses track toggling rules and pre-press map state to determine relationships. The inspection pair AB is already directly connected (track AB exists), so pressing K1 will remove it. The classification focuses on the pre-press state, not the post-press outcome.  
+## Retrieved Lessons
+- **button-track-toggle-classification**: The inspection pair's track is toggled (added/removed) based on its pre-press state. Relationships are classified strictly by the inspection pair's track state, not other tracks.  
 
-## Execution Checklist  
-- **State Check**: Confirm current tracks include AB (yes).  
-- **Decision Point**: Since AB is directly connected (track exists), the classification is "direct" before pressing K1.  
-- **Action Compatibility**: No specific commands required (action_space is empty).  
+## Execution Checklist
+- **Verify Current Track State**: Confirm AB is present in the initial observation.  
+- **Classify Pre-Press Relationship**: Since AB exists, classify as **direct**.  
+- **Apply Toggle**: Remove AB (as K1 toggles AB).  
+- **Update Track Map**: Post-press tracks = [AC, AD, AE, BC, BD, BE, CD].  
 
-## Cautions  
-- Assumes K1 consistently toggles the AB track.  
-- Requires accurate tracking of existing connections (e.g., AB is present).  
-- Must distinguish between direct and indirect routes (AB is direct, no indirect path exists here).  
+## Cautions
+- Ensure no unintended edits to non-inspection-pair tracks (e.g., CD or BE).  
+- The same button press always toggles the same inspection pair's track.  
+- Pre-press classification depends solely on the inspection pair's track state, not other connections.  
 
 Current observations and environment feedback always override this skill.

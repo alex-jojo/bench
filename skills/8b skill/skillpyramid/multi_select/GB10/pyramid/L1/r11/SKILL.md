@@ -1,26 +1,29 @@
 ---
 name: multi-select-gb10-r11
 description: |
-  Gift Packing Skill with Conditional Item Inclusion
+  Gift Box Packing Skill with Gift Wrap Reuse
 ---
 
-# Gift Packing Skill (Provisional)
+# Gift Box Packing Skill
 
 ## Applicability Rules
-- **c (Birthday card)**: Required when `birthday` is true.  
-- **f (Extra cushioning pad)**: Required when `courier` is true.  
-- **d (Tasting sample)**: Required when `first_order` is true.  
-- **a (Tea)**, **b (Cookies)**, **e (Decorative ribbon)**, **x (Brand sticker)**, **y (Coaster)**: Determined by conditional-item-inclusion.
+- **c (Birthday card)**: Required if `birthday` is true.
+- **f (Extra cushioning pad)**: Required if `courier` is true.
+- **a (Tea)**: Required if `first_order` is true.
+- **b (Cookies)**: Required if `first_order` is true.
+- **d (Tasting sample)**: Untested possibility; not ruled out.
+- **e (Decorative ribbon)**: No evidence; may depend on `gift_wrap`.
+- **x (Brand sticker)**: No evidence; may depend on `member`.
+- **y (Coaster)**: No evidence; may depend on `gift_wrap`.
 
 ## Packing & Sealing Procedure
-1. [reuse skill: conditional-item-inclusion | when: `birthday`, `gift_wrap`, `member`, `first_order`, `courier` are defined | provides: conditional item inclusion logic]  
-2. Pack each item in the output list from step 1.  
-3. Seal only when the box contains exactly the items returned by the conditional-item-inclusion skill (no extras, no omissions).  
+1. [reuse skill: pack-a-b-f-for-gift-wrap | when: gift_wrap is true | provides: packing a, b, f]
+2. Pack **a** if `first_order` is true and `gift_wrap` is false.
+3. Pack **b** if `first_order` is true and `gift_wrap` is false.
+4. Pack **c** if `birthday` is true.
+5. Pack **f** if `courier` is true and `gift_wrap` is false.
+6. Avoid packing **d**, **e**, **x**, **y** unless additional attributes (e.g., `gift_wrap`) are true.
 
-## Unresolved Cases
-- **e (Decorative ribbon)**: Handled by `gift_wrap` condition in conditional-item-inclusion.  
-- **x (Brand sticker)** and **y (Coaster)**: Handled by `member` and `courier` conditions in conditional-item-inclusion.  
-- **a (Tea)** and **b (Cookies)**: Handled by `gift_wrap` and `first_order` conditions in conditional-item-inclusion.  
-
-## Cited Evidence
-- **R11**: Task failure due to omission of `c` (birthday true), inclusion of `f` (courier true), and `d` (first_order true). These are now fully managed by the conditional-item-inclusion skill.
+## Unresolved Uncertainty
+- **d (Tasting sample)**: May or may not be required in cases where `gift_wrap` is false.
+- **e**, **x**, **y**: Dependency on unspecified attributes (e.g., `gift_wrap`, `member`) remains untested.

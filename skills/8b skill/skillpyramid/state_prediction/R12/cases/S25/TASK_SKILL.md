@@ -1,32 +1,29 @@
-# Track Relationship Predictor After K3 Press
+# Button Press Track Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the relationship classification (direct/indirect/disconnected) between station pair BE after pressing K3, given an initially empty track map.
+Predict the track map state after pressing a button, focusing on the inspection pair's relationship and track modification rules.
 
 ## Possible Strategies
-1. Identify K3's assigned track (BE) from inspection_pairs
-2. Determine current track state (absent) from empty initial observation
-3. Calculate post-press track state (added BE)
-4. Analyze connectivity between B and E with the added track
-5. Classify relationship based on direct track presence
+1. Identify the inspection pair from the button (e.g., K3 → BE).
+2. Determine the pre-press relationship by checking track existence and connectivity.
+3. Apply the button's toggle rule based on the pre-press relationship.
+4. Predict the post-press track configuration by adding/removing the target track.
 
 ## Retrieved Lessons
-- Pressing K3 toggles the BE track (state-prediction-r12-h12)
-- Track additions create direct connections (state-prediction-r12-h01)
-- Empty initial state means all tracks are absent (state-prediction-r12-h03)
+- **K3 (BE) Toggle Rule**: Pressing K3 toggles the BE track. If BE is absent (disconnected), it is added; if present, it is removed (state-prediction-r12-h12).
+- **Relationship Classification**: Pre-press relationship is "disconnected" if no direct/indirect route exists (state-prediction-r12-h02).
+- **Consistent Button Behavior**: The same button and relationship always select the same edit (state-prediction-r12-h09).
 
 ## Execution Checklist
-- Confirm K3 is assigned to BE (inspection_pairs)
-- Verify initial tracks are empty (before: [])
-- Calculate new track state: BE is added
-- Check connectivity: B-E has direct track
-- Classify as direct connection
+- **Pre-Press Check**: Verify current tracks are empty (initial observation confirms this).
+- **Relationship Classification**: Since no tracks exist, BE is "disconnected".
+- **Apply Toggle Rule**: Pressing K3 adds BE (as it is absent).
+- **Post-Press State**: Track BE is present, making the relationship "direct".
 
 ## Cautions
-- Assumes button effects are consistent with inspection_pairs
-- Requires accurate initial observation of empty tracks
-- No other tracks exist to create indirect paths
+- Assumes the button toggles the inspection pair track (BE) directly. Other rules (e.g., adding BD) are not applicable here.
+- No indirect paths exist in the initial state, so "disconnected" is the correct pre-press classification.
 
 Current observations and environment feedback always override this skill.

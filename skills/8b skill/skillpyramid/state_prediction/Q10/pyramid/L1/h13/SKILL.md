@@ -1,31 +1,27 @@
 ---
 name: state-prediction-q10-h13
 description: |
-  Skill: **K2 Split Rearrangement Rule** using position-based card rearrangement
+  Skill: Applies rearrangement rules for K1, K2, K3 by delegating to position-case-detection-and-rearrangement
 ---
 
-### Skill: **K2 Split Rearrangement Rule**  
-**Applicability:** When pressing **K2** (color B) and the two B cards are in a **SPLIT** configuration (one in the left half, one in the right half), apply the position-based card rearrangement rule for the split case.  
+### Skill: Applies Rearrangement Rules for K1, K2, K3
 
-**Inputs / Expected Context**  
-- Queue state with six distinct cards  
-- Color assigned to the pressed key (K2: B)  
-- Card positions relative to the queue halves  
+**Supported Rules:**  
+- Delegates to `position-case-detection-and-rearrangement` for position case detection and key-specific rearrangement  
+- Confirmed behavior for K1 (G) in BOTH_RIGHT cases  
+- Confirmed behavior for K2 (B) in SPLIT cases  
+- No observed transitions for K3 (R)  
 
-**Workflow**  
-1. Identify both B cards in the queue.  
-2. Determine their position case: **SPLIT** (one in 1–3, one in 4–6).  
-3. [reuse skill: position-based-card-rearrangement | when: split | provides: position-dependent card swaps]  
-   - This delegates to the general rule for split cases, which moves the left card to the right half (positions 4–6) and leaves the right card in place.  
+**Observations:**  
+- The trajectory achieves the goal by cycling B card positions via K2 presses, consistent with split-based swaps  
+- K1’s rule for the right half is confirmed, but its behavior in other cases remains untested  
+- No evidence exists for K3’s effect  
 
-**Verification**  
-- Confirm card positions change according to the split rule  
-- Ensure the same key-case pair follows the same rearrangement logic  
+**Caveats:**  
+- Rules for K2 and K1 are inferred from limited examples and may not generalize  
+- Split cases for K2 show variability in movement, indicating potential untested rules  
 
-**Constraints / Guardrails**  
-- Requires exactly two B cards in the queue  
-- Assumes consistent behavior for the same key-case pair  
-- Does not handle edge cases where split occurs with left card in position 1 or right card in position 6  
+**Trajectory Reference:**  
+- **H13:** Demonstrates K1 and K2 effects, confirming their rules in specific cases  
 
-**Output**  
-- Updated queue state with cards rearranged per the position case rule
+[reuse skill: position-case-detection-and-rearrangement | when: determining card position cases | provides: BOTH_LEFT/SPLIT/BOTH_RIGHT detection and key-specific rearrangement]

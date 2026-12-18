@@ -1,61 +1,35 @@
 ---
 name: state-prediction-r01-h16
 description: |
-  Classifies track relationships using track-toggle-classification for pre-press state analysis
+  Skill: Button Action and Pre-Press Relationship with Reuse
 ---
 
-### Skill: Track Relationship Classification Based on Button Presses
+### Skill: Button Action and Pre-Press Relationship  
+**Rules:**  
+- **K1 (AB):** Toggles the track AB.  
+- **K2 (CD):** Toggles the track CD.  
+- **K3 (BE):** Toggles the track BE.  
 
-**Rules:**
-1. **Direct Connection:** If the track specified by the button (e.g., K1: AB) is **present** before the press, the stations are **directly connected** (regardless of other paths).
-2. **Indirect/Disconnected:** If the track is **absent**, the relationship depends on other tracks:
-   - **Indirect:** Stations are connected via other tracks (e.g., B-E via D when BE is absent but BD and DE exist).
-   - **Disconnected:** No path exists between stations (e.g., A-B when AB is absent and no other connections involve A or B).
+**Applicability:**  
+- For any button press, the edit is to **toggle** the track corresponding to the inspection pair (add if absent, remove if present).  
+- The **pre-press relationship** between the inspection pair stations is determined by:  
+  - **Direct:** If the track exists in the map before the press.  
+  - **Disconnected:** If the track does not exist and no alternate path connects the stations.  
+  - **Indirect:** Only if an alternate route exists (e.g., via other tracks), but this is **not directly affected** by the button's action.  
 
-**Applicability:**
-- This rule applies to all button presses (K1, K2, K3) in this instance.
-- The presence of other tracks (e.g., BD, DE, BC) determines whether the relationship is indirect or disconnected when the inspected track is absent.
+**Workflow**  
+1. [reuse skill: track-presence-and-connectivity-checker | when: pre-press relationship check | provides: direct/indirect/disconnected classification]  
+2. Apply the button's toggle action to the inspection pair's track.  
 
-**Unresolved Cases:**
-- **Indirect vs. Disconnected:** When the inspected track is absent, the relationship could be indirect (if other tracks provide a path) or disconnected (if no such path exists). The trajectory does not provide enough evidence to distinguish these cases definitively in all scenarios (e.g., A-B in step 5 is disconnected, but other cases may vary).
+**Verification**  
+- Confirm the classification matches the current map state and connectivity rules.  
+- Validate against observed transitions in trajectories (e.g., H05, H12).  
 
-**Evidence from Trajectory H16:**
-- **K3 (BE):** 
-  - Present (step 1): Direct (B-E).
-  - Absent (step 2): Indirect (B-E via D).
-- **K1 (AB):** 
-  - Absent (step 5): Disconnected (A-B no path).
-- **K2 (CD):** 
-  - Absent (step 6): Indirect (C-D via B).
-  - Absent (step 7): Indirect (C-D via B).
+**Constraints / Guardrails**  
+- Requires complete knowledge of the current track configuration.  
+- Cannot infer connectivity without explicit track data (e.g., no BFS/DFS logic).  
+- Assumes tracks are undirected (AB = BA).  
 
-**Conclusion:** The skill supports classifying relationships as direct when the track is present and indirect/disconnected when absent, depending on other tracks. However, the evidence does not rule out all possibilities for indirect/disconnected cases.
-
-## Purpose
-Classifies the relationship between stations in an inspection pair before a button press using track toggle logic.
-
-## When to Use
-- When assessing the state of a track before a button press.
-- When determining the effect of a button press on connectivity.
-
-## Inputs / Expected Context
-- The current map state (track presence/absence).
-- The inspection pair assigned to the button (e.g., "AB", "CD", "BE").
-
-## Workflow
-1. [reuse skill: track-toggle-classification | when: checking track presence | provides: classification and toggle]
-2. Use the classification result to determine the relationship state (direct, indirect, disconnected).
-3. Apply the toggle action to the track based on its presence/absence.
-
-## Verification
-- Confirm the track's presence/absence matches the toggle action.
-- Validate the classification aligns with the map state before the press.
-
-## Constraints / Guardrails
-- Only affects the track specified in the inspection pair.
-- Assumes the same button and relationship always select the same edit.
-- Does not account for indirect paths unless explicitly tracked.
-
-## Output
-- The classification of the inspection pair (direct, indirect, disconnected) before the toggle.
-- The updated track state after the toggle.
+**Output**  
+- **Direct/Indirect/Disconnected**: Classified via the track-presence-and-connectivity-checker skill.  
+- Updated track state after toggle operation.

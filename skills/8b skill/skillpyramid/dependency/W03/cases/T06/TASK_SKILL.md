@@ -1,48 +1,36 @@
-# Product-Luma Assembly Workflow with Direct Tool Execution
+# Product Delivery Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a qualified product-luma using pre-existing treated core, calibrated fixture, and tuning-station outputs from starting_stock, then deliver it through sequential tool execution.
+Produce and deliver a qualified product by leveraging preexisting calibrated fixture, treated core, and tuning-station outputs to minimize processing steps while meeting acceptance rules.
 
 ## Possible Strategies
-1. Leverage pre-existing outputs: `treat_core`, `calibrate_bench`, and `tune_unit` from starting_stock
-2. Execute required processing in optimal sequence: activate_joint → shape_joint → assemble_unit
-3. Verify outputs through inspection before submission
-4. Submit final product using the designated delivery tool
+1. **Direct Tuning**: Use the preexisting calibrated fixture and tuning-station output to generate `output:tune_unit` directly via `tune_unit` (as per dependency-w03-r07).  
+2. **Assembly**: Confirm `output:assemble_unit` requires `output:activate_joint` and `output:shape_joint` (from dependency-w03-r10), but these are not in starting stock. Instead, use available `treated_core` and `tuning_unit` to bypass these steps.  
+3. **Submission**: Finalize via `deliver` once all required outputs are confirmed (no packaging needed per task instruction).
 
 ## Retrieved Lessons
-- **Core Preparation**: Treated core (`treat_core`) and calibrated fixture (`calibrate_bench`) are already available, eliminating the need to reprocess `form_core` or `calibrate_bench`
-- **Joint Activation & Shaping**: `activate_joint` and `shape_joint` must be executed sequentially to produce required joint outputs
-- **Assembly Dependency**: `assemble_unit` requires outputs from `shape_joint` and `activate_joint` (already in starting_stock)
-- **Submission**: Use `deliver` tool for final submission as specified in task parameters
+- **dependency-w03-r07**: Directly use `tune_unit` with preexisting `calibrate_bench` and `tune_unit` outputs.  
+- **dependency-w03-r10**: Prioritize `activate_joint` → `shape_joint` → `assemble_unit` sequence if inputs are missing, but skip if preexisting outputs suffice.  
+- **dependency-w03-r17**: Avoid `package_unit` unless explicitly required (not in this task).  
 
 ## Execution Checklist
-1. **Confirm Starting Materials**:
-   - Verify `treat_core` (from starting_stock)
-   - Confirm `calibrate_bench` (from starting_stock)
-   - Check `tune_unit` (from starting_stock) is available
-
-2. **Execute Joint Processing**:
-   - Run `activate_joint` to produce `output:activate_joint`
-   - Run `shape_joint` to produce `output:shape_joint`
-
-3. **Assemble Unit**:
-   - Run `assemble_unit` to produce `output:assemble_unit`
-   - This requires `output:activate_joint` and `output:shape_joint` as inputs
-
-4. **Final Verification**:
-   - Use `inspect` to confirm `output:assemble_unit` is available
-   - Check remaining work units (minimum 21 units remain after 3 processing steps)
-
-5. **Submit for Delivery**:
-   - Run `deliver` to submit the completed product
-   - This requires all outputs in the product's acceptance rule to be available
+- **Confirm Starting Stock**:  
+  - `output:calibrate_bench` (preexisting)  
+  - `output:treat_core` (preexisting)  
+  - `output:tune_unit` (preexisting)  
+- **Process Steps**:  
+  1. `tune_unit` (uses `calibrate_bench` and `tune_unit` directly)  
+  2. `assemble_unit` (assumes `treated_core` and `tune_unit` fulfill prerequisites)  
+- **Verify Completion**:  
+  - Use `inspect` to confirm `output:assemble_unit` and `output:tune_unit` in `available_outputs`  
+- **Submit**:  
+  - Use `deliver` once all required outputs are confirmed  
 
 ## Cautions
-- **No Repeats**: Do not reprocess `treat_core` or `calibrate_bench` as they are already in starting_stock
-- **Work Unit Management**: 3 processing steps will consume 3 work units (24 available)
-- **Submission Tool**: Use `deliver` instead of `finish_work_order` as specified in task parameters
-- **Order Sensitivity**: `activate_joint` must precede `shape_joint` which must precede `assemble_unit`
+- **Prerequisite Risks**: If `assemble_unit` fails, verify if `activate_joint`/`shape_joint` are required (not in starting stock).  
+- **Work Units**: Monitor remaining calls (24 units) to avoid overuse.  
+- **Submission Validity**: Ensure `deliver` is used only after all acceptance rules are met (no explicit packaging needed here).  
 
 Current observations and environment feedback always override this skill.

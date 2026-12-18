@@ -1,46 +1,42 @@
 # Supplier Application Review Skill
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill provides a reusable framework for reviewing supplier applications by determining applicable checks based on attribute combinations, inspecting required evidence, and submitting a final decision. The agent must adapt this framework to the current observation and environment feedback.
 
 ## Purpose
-Systematically evaluate supplier applications by determining applicable checks based on public attributes, inspecting required checks, and submitting compliant reports with findings and evidence.
+Evaluate supplier applications by inspecting checks based on attribute combinations, collecting findings, and submitting a decision (approve/request_changes) according to fixed review policy.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute-based rules
-2. Inspect all applicable checks to gather findings and evidence
-3. Compile findings into a structured report
-4. Submit report with approval or change request decision
+1. Determine applicable checks using attribute-based rules (up to two attributes per check)
+2. Inspect all applicable checks in parallel
+3. Collect findings and evidence IDs from inspections
+4. Submit report with findings and decision based on inspection results
 
 ## Retrieved Lessons
-- **Check Applicability Rules**: 
-  - Check A (Entity Identity) is always required
-  - Check D (Platform Payment Authorization) applies when settlement_channel is platform
-  - Check E (Data Processing Terms) applies when data_access is personal
-  - Check F (Onsite Staff Credentials) applies when onsite_service is true
-  - Check C (Direct Settlement Documents) applies when settlement_channel is direct
-  - Check B (Account Ownership) depends on entity ID matches (not applicable in this case)
+- **multi-select-pr05-r02**: Attribute-based check applicability evaluation using up to two attributes
+- **multi-select-pr05-r17**: Framework for selecting checks based on attribute values
+- **multi-select-pr05-r18**: Policy enforcement for up to two attribute dependencies per check
 
 ## Execution Checklist
-1. **Inspect Check A**  
-   - Call: `inspect("P1", "A")`  
-   - Verify applicant name matches credential  
+1. **Determine Applicable Checks**:
+   - Check D (Platform payment authorization): settlement_channel = platform
+   - Check E (Data processing terms): data_access = personal
 
-2. **Inspect Check D**  
-   - Call: `inspect("P1", "D")`  
-   - Validate platform payment authorization  
+2. **Inspect Applicable Checks**:
+   - Call `inspect("P1", "D")` to verify platform authorization
+   - Call `inspect("P1", "E")` to confirm data processing terms
 
-3. **Inspect Check E**  
-   - Call: `inspect("P1", "E")`  
-   - Confirm data processing terms are present  
+3. **Collect Findings**:
+   - Record `finding` and `evidence_id` from each inspection
 
-4. **Submit Report**  
-   - Call: `submit_report("P1", {checks: [A, D, E findings], decision: "approve/request_changes"})`  
-   - Include findings and evidence IDs from inspections  
+4. **Submit Report**:
+   - Include all applicable checks with findings and evidence IDs
+   - Use `request_changes` if any finding is defective
+   - Use `approve` if all applicable checks pass
 
 ## Cautions
-- Always inspect all applicable checks even if defects are found
-- Defective findings require `request_changes` but inspections must continue
-- Current attributes (platform channel, personal data access) trigger specific checks
-- Ensure all findings match attribute conditions before submission
+- Only inspect checks that apply based on attribute combinations
+- Complete all applicable checks even after finding defects
+- Do not assume requirements based on check names alone
+- Follow fixed review policy across all applications
 
 Current observations and environment feedback always override this skill.

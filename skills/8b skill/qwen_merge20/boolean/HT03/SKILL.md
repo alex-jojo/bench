@@ -1,34 +1,27 @@
 
 
 ```markdown
-## Skill:  
-Evaluate conditions in order **a → b → c → d → e → f**. Select the hotel associated with the first true condition. If all are false, use the default.  
+**Skill:**  
+Evaluate the conditions in order (a → b → c). Use the first true condition to select the hotel. If all three are false, use the default.  
 
-### Condition Mapping:  
-1. **a = true (meeting before 09:00)** → **Songting Hotel** (confirmed in H09, H15).  
-2. **b = true (train arrival)** → **Yunbo Hotel** (confirmed in H02, H04, H13, H20).  
-3. **c = true (≥3 consecutive nights)** → **Hechuan Hotel** (implied in H12, H10).  
-4. **d = true (arrival after 22:00)** → **Yunbo Hotel** (confirmed in H03, H11).  
-5. **e = true (first visit)** → **Qinglan Hotel** (default in H05, H18).  
-6. **f = true (≥2 people)** → **Hechuan Hotel** (implied in H16).  
-7. **Default** → **Qinglan Hotel** (fallback in H05, H18).  
+1. **If condition a (meeting before 09:00)** is true → **Songting Hotel**.  
+   - Confirmed by H05, H07, H09, and H15. Feedback rules out alternatives like Qinglan and Yunbo for a.  
+2. **Else if condition b (train arrival)** is true → **Yunbo Hotel**.  
+   - Supported by H02, H04, H09, H13, H19, and H20. Feedback confirms Yunbo for train arrivals.  
+3. **Else if condition c (three consecutive nights)** is true → **Hechuan Hotel**.  
+   - Validated in H12 and H17.  
+4. **Else (default)** → **Yunbo Hotel**.  
+   - Default triggered in H03 and H18, where all three conditions (a, b, c) were false.  
 
-### Instance-Specific Guidance:  
-- **Priority**: a > b > c > d > e > f.  
-- **Conflicts**:  
-  - **b = true** maps to **Yunbo Hotel** (overriding earlier sources like H01/H08).  
-  - **d = true** maps to **Yunbo Hotel** (aligning with H03/H11).  
-  - **a = true** maps to **Songting Hotel** (confirmed in H09).  
-- **Unresolved**:  
-  - **c = true** may map to **Hechuan Hotel** (H12), but requires validation.  
-  - **e = true** and **f = true** may map to **Qinglan Hotel** or **Hechuan Hotel**, but this is untested.  
+**Instance-Specific Guidance:**  
+- **Priority order**: a > b > c > default.  
+- **Condition a** (meeting before 09:00) maps to **Songting Hotel** (confirmed by H05).  
+- **Condition b** (train arrival) maps to **Yunbo Hotel** (confirmed by H02 and H04).  
+- **Condition c** (three consecutive nights) maps to **Hechuan Hotel** (confirmed by H12).  
+- **Default** (when a, b, c are false) maps to **Yunbo Hotel** (confirmed by H03).  
 
-### Skill Merge:  
-Use the first true condition in order **a → b → c → d → e → f**.  
-- **a = true** → **Songting Hotel**.  
-- **b = true** → **Yunbo Hotel**.  
-- **c = true** → **Hechuan Hotel**.  
-- **d = true** → **Yunbo Hotel**.  
-- **e = true** or **f = true** → **Qinglan Hotel** (default).  
-- **Default** → **Qinglan Hotel**.  
+**Unresolved Alternatives:**  
+- **Condition a** could map to **Qinglan Hotel** (H07), but feedback from H05 rules this out.  
+- **Condition c** might map to **Yunbo Hotel** in some cases (e.g., H04), but H12 explicitly ties it to **Hechuan Hotel**.  
+- **Default** could map to **Qinglan Hotel** (H18), but H03 and H18 suggest **Yunbo Hotel** is more consistent.  
 ```

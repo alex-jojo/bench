@@ -1,40 +1,37 @@
 ---
 name: state-prediction-q07-h18
 description: |
-  Skill: Key-Driven Card Rearrangement via Shared Positioning Logic
+  Skill: Card Rearrangement Rules for K1, K2, and K3 with shared operation delegation
 ---
 
-# Skill: Key-Driven Card Rearrangement via Shared Positioning Logic
+# Skill: Card Rearrangement Rules for K1, K2, and K3
 
-## Purpose
-Apply color-specific card positioning rules based on key presses (K1-K3) using a shared case-handling mechanism.
+## Supported Rules
+- **K1 (Blue)**:
+  - **SPLIT Case**: [reuse skill: card-halves-rearrangement | when: split case | provides: half-swapping]  
+    *Example*: Step 2 (blue at 3 and 5 → moved to 4 and 6).
+  - **BOTH_RIGHT Case**: Swaps one blue card to the left half (position 2).  
+    *Example*: Step 3 (blue at 4 and 6 → B32 moved to 2).
+  - **BOTH_LEFT Case**: Moves one blue card to the left half (position 1).  
+    *Example*: Step 6 (blue at 2 and 3 → B32 moved to 1).
 
-## When to Use
-- After identifying a key press (K1, K2, or K3) requiring card rearrangement.
-- When the queue state needs transformation based on color-position cases (BOTH_LEFT, BOTH_RIGHT, SPLIT).
+- **K2 (Red)**:
+  - **BOTH_LEFT Case**: Swaps a blue card to the left half (position 1).  
+    *Example*: Step 6 (red at 2 and 3 → B32 moved to 1).
+  - **BOTH_RIGHT Case**: No observable effect (queue unchanged).  
+    *Example*: Step 4 (red at 3 and 4 → no change).
 
-## Inputs / Expected Context
-- Current queue state (six distinct card IDs).
-- Pressed key (K1, K2, or K3) to determine target color via inspection_colors mapping.
-- Inspection_colors: {"K1": "B", "K2": "R", "K3": "G"}.
+- **K3 (Green)**:
+  - **SPLIT Case**: [reuse skill: card-halves-rearrangement | when: split case | provides: half-swapping]  
+    *Example*: Step 1 (green at 1 and 5 → moved to 4 and 6).
+  - **BOTH_LEFT/BOTH_RIGHT Cases**: No recorded steps to determine rules.
 
-## Workflow
-1. **Map Key to Color**: Use inspection_colors to determine target color (B for K1, R for K2, G for K3).
-2. **Invoke Shared Logic**: 
-   ```text
-   [reuse skill: color-position-case-handling | when: color-position case determined | provides: case-based transformation]
-   ```
-   - Pass current queue state and target color to determine case (BOTH_LEFT, BOTH_RIGHT, SPLIT).
-   - Apply transformation rules defined in the shared skill.
-3. **Execute Transformation**: Modify queue state based on case and color-specific rules.
+## Unresolved Cases
+- **K3 (Green)**:
+  - **SPLIT Case**: Behavior inconsistent (step 1: no change; step 5: no change).  
+    *Possibility*: May involve swapping green cards with other colors, but evidence is insufficient.
 
-## Verification
-- Confirm the case classification matches observed card positions.
-- Validate the queue state reflects expected rearrangement (e.g., blue cards moved to right half for K1 in SPLIT case).
-
-## Constraints / Guardrails
-- Relies on the shared skill's handling of untested cases (e.g., K3 in SPLIT).
-- Does not handle invalid key presses or non-color cards.
-
-## Output
-- Updated queue state after applying color-position case transformations.
+## Notes
+- The rules for K3 remain untested due to lack of clear patterns in the trajectory.  
+- Some cases (e.g., K1 in BOTH_LEFT) show partial effects, but full rules are not confirmed.  
+- Terminal reward was 0, indicating the goal state was not achieved within the budget.

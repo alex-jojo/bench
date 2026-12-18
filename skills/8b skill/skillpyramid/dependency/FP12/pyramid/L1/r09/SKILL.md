@@ -1,35 +1,37 @@
 ---
 name: dependency-fp12-r09
 description: |
-  Ensure wall extrusion and opening cuts are completed for model integrity
+  Completes the model by extruding walls and cutting openings with resolved door positions
 ---
 
-### Provisional Skill: Wall Extrusion and Opening Cuts Are Required for Complete Model  
+### Provisional Skill: Completing the Model Requires Extruding Walls and Cutting Openings
+
 **Purpose**  
-Verify that wall extrusion and opening cuts are completed to achieve a fully realized model with door openings.  
+Finalize the model by generating wall solids, scheduling door openings, and ensuring structural completeness.
 
 **When to Use**  
-When deliverables require walls with scheduled openings, ensuring both extrusion and cutting operations are completed.  
+After wall networks are welded and split, and room boundaries are traced. Requires wall solids as foundational geometry.
 
 **Inputs / Expected Context**  
-- `wall_network` (from `weld_endpoints`) or `wall_solids` (from `extrude_walls`)  
-- Validated wall geometry ensuring no missing intersections or endpoints  
-- Prior execution of `extrude_walls` to produce `wall_solids`  
+- `assembled_plan` (from `stitch_sheets`)  
+- `metric_mosaic` (from `calibrate_mosaic`)  
+- `source_sheets` (from `calibrate_east_sheet` and `calibrate_west_sheet`)  
+- `wall_network` (from `weld_endpoints` or `split_intersections`)  
+- `room_boundaries` (from `trace_rooms`)  
 
 **Workflow**  
-1. Execute `extrude_walls` to generate `wall_solids`  
-2. [reuse skill: resolve-door-positions | when: wall geometry is resolved | provides: door positions]  
-3. Execute `cut_openings` using `door_positions` to produce `walls_with_openings`  
-4. Publish final model with complete wall openings  
+1. **Extrude Walls:** Use `extrude_walls` to generate `wall_solids` from the wall network.  
+2. **Resolve Door Positions:** [reuse skill: resolve-door-positions | when: wall network is complete | provides: door_positions] to calculate precise opening placements.  
+3. **Cut Openings:** Apply `cut_openings` to `wall_solids` using `door_positions` to produce `walls_with_openings`.  
+4. **Verify Completeness:** Confirm `walls_with_openings` and `door_positions` are in `available_outputs` before proceeding.  
 
 **Verification**  
-Confirm `walls_with_openings` appears in `available_outputs` after execution.  
+Check that `walls_with_openings` and `door_positions` appear in `available_outputs` after execution.  
 
 **Constraints / Guardrails**  
-- Requires explicit wall geometry input (network or solids)  
-- Cannot operate without prior `extrude_walls` execution  
-- Must include `cut_openings` after door position resolution  
-- Fails if `door_positions` or `wall_solids` are missing  
+- Requires valid `wall_solids` and `door_positions` as prerequisites.  
+- Single-use tool; cannot repeat without invalidating the workflow.  
+- Must execute `resolve-door-positions` before `cut_openings` to ensure accurate openings.  
 
 **Output**  
-`walls_with_openings` - Fully extruded walls with scheduled door openings
+`walls_with_openings` for finalized structural model with door placements.

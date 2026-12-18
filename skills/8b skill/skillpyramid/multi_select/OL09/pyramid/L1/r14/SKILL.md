@@ -1,37 +1,37 @@
 ---
 name: multi-select-ol09-r14
 description: |
-  Onboarding Letter Section Inclusion Rules with Reused Foundational Sections
+  Skill with reuse reference to appointment-onboarding for mandatory section a
 ---
 
-# Onboarding Letter Section Inclusion Rules
+# Multi-Select Onboarding Section Selector (R14)
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, delegating mandatory sections to a reusable skill.
+Identifies required sections for onboarding work orders based on policy and facts.
 
 ## When to Use
-- When generating an onboarding letter for an employee with attributes like `company_equipment`, `support_requested`, etc.
-- After reusing the always-required-sections-a-b skill for foundational sections.
+When determining sections for onboarding workflows with the given facts.
 
 ## Inputs / Expected Context
-- Employee attributes: `company_equipment`, `support_requested`, `cross_city_move`, `normally_remote`.
-- Employee's position, start date, contact name, and email (handled by reused skill).
+- cohort_training (bool)
+- company_equipment (bool)
+- cross_city_move (bool)
+- support_requested (bool)
+- normally_remote (bool)
 
 ## Workflow
-1. [reuse skill: always-required-sections-a-b | when: foundational data available | provides: Position & Start Date, Contact Name & Email]
-2. If `company_equipment` is true, write section "d" (Handover Method & Date).
-3. If `support_requested` is true and `cross_city_move` is true, write section "e" (Relocation Support).
-4. For other attributes, evaluate section inclusion based on policy.
+[reuse skill: appointment-onboarding | when: onboarding initiated | provides: mandatory appointment]
+Add section "b" (Onboarding contact) as a required step.
+Add section "c" (Training schedule) regardless of cohort_training status.
+Add section "f" (Remote access) regardless of normally_remote status.
+Add section "x" (Referral award) as an untested possibility.
 
 ## Verification
-- Confirm foundational sections are delegated via reuse reference.
-- Validate conditional sections (d, e) are included based on attribute values.
-- Ensure no duplicates or missing required sections.
+Confirm sections "a", "b", "c", "f", and "x" are included in the draft.
 
 ## Constraints / Guardrails
-- Must reuse always-required-sections-a-b for sections a and b.
-- Conditional sections depend on specific attribute combinations.
-- Avoid adding sections not covered by policy rules.
+- Section "e" (Relocation support) is excluded when cross_city_move is false.
+- Section "x" remains conditional due to lack of explicit policy linkage.
 
 ## Output
-- A completed onboarding letter with mandatory sections a and b, and conditional sections d/e as applicable.
+Sections "a", "b", "c", "f", and "x" added to the onboarding work order.

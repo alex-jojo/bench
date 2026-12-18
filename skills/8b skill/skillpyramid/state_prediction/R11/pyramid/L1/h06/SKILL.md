@@ -1,27 +1,37 @@
 ---
 name: state-prediction-r11-h06
 description: |
-  Skill: Button Press Effect using toggle-track-between-stations
+  Applies button action rules using pre-press relationship classification from track-relationship-classifier
 ---
 
-### Skill: Button Press Effect  
-**Rule:** Pressing a button toggles the track between the two stations listed in `inspection_pairs` by delegating to the `toggle-track-between-stations` skill. This effect is consistent across all states, regardless of other tracks.  
-**Applicability:** Valid for all button presses in this instance.  
-**Unresolved Case:** If the track is not present, pressing the button adds it; if present, it removes it. This behavior is observed in the trajectory (e.g., K1 toggles AB).  
+## Purpose
+Applies button action rules to predict track state changes based on pre-press relationship classification.
 
-**Observations from Trajectory:**  
-- **K1 (AB):** Toggles AB (removed in step 1, added in step 2).  
-- **K2 (CD):** Toggles CD (removed in step 3, re-added in step 5).  
-- **K3 (BE):** Toggles BE (added in step 4, removed in step 6).  
+## When to Use
+- When determining track edits for button presses in a 5-station map.
+- After classifying inspection pairs as direct/indirect/disconnected.
 
-**Evidence Rules Out:**  
-- Buttons do not affect tracks outside their assigned pair (e.g., K1 does not alter BE or DE).  
-- The same button press always toggles the same track (e.g., K1 always toggles AB).  
+## Inputs / Expected Context
+- Current track configuration (explicit tracks present).
+- Inspection pair (e.g., "AB", "CD", "BE").
+- Map state (stations and existing tracks).
 
-**Alternative Explanation:**  
-While the trajectory shows inconsistencies (e.g., step 4's CD removal via K1), the skill assumes the provided steps are correct and the button effect is strictly defined by `inspection_pairs`.
+## Workflow
+1. **Classify Relationship**: Use [reuse skill: track-relationship-classifier | when: pre-press state evaluation | provides: direct/indirect/disconnected classification] to determine the inspection pair's relationship.
+2. **Apply Button Rule**: 
+   - For K1 (AB): Toggle AB track presence.
+   - For K2 (CD): Toggle CD track presence.
+   - For K3 (BE): Toggle BE track presence.
+3. **Update Map State**: Reflect the track change in the map configuration.
 
-## Workflow  
-1. Identify the button press and its assigned station pair (e.g., K1 → AB).  
-2. [reuse skill: toggle-track-between-stations | when: track toggle | provides: track state modification]  
-3. Leave all other tracks unchanged.
+## Verification
+- Confirm track edits match the button's toggle rule.
+- Validate relationship classification influences the edit decision.
+
+## Constraints / Guardrails
+- Only evaluates current map state; does not modify tracks.
+- Assumes undirected tracks (AB = BA).
+- Does not account for future track changes (only pre-press state).
+
+## Output
+- Updated track configuration after applying the button's toggle rule.

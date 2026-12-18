@@ -1,25 +1,28 @@
 ---
 name: multi-select-mr06-r07
 description: |
-  Skill: Device Configuration for Large Training Meetings
+  Skill: Device Requirements for Small In-Person Meetings with Breakout Groups
 ---
 
-### Skill: Device Configuration for Large Training Meetings
+### Skill: Device Requirements for Small In-Person Meetings with Breakout Groups  
+**Supported Rule**:  
+When `large_meeting` is false, `remote_attendees` is false, `training` is false, `presentation` is false, and `breakout_groups` is true, the required devices are **Main lighting (a)**, **Door occupancy sign (b)**, and **Shared whiteboard link (f)**.  
 
-**Supported Rules:**  
-1. **Large Meeting Requirement:** When `large_meeting` is true, devices `a`, `b`, `c`, and `e` must be on.  
-   - *Evidence:* The trajectory turned on `a`, `b`, `c`, and left `e` on (initially on, then not toggled off). These devices were critical for the final state, though the task failed.  
-   - *Exclusion:* Device `d` was initially on but turned off, suggesting it may not be required for this configuration.  
+**Applicability**:  
+- **Main lighting (a)**: Always required for basic room readiness.  
+- **Door occupancy sign (b)**: Required to indicate in-person attendance.  
+- **Shared whiteboard link (f)**: Required for breakout groups to enable collaborative tools.  
 
-2. **Training Requirement:** When `training` is true, device `y` must be on.  
-   - *Evidence:* The trajectory turned on `y`, but this step earned no reward, indicating ambiguity. The task failure may relate to `y` being incorrectly added or not required.  
+**Excluded Possibilities**:  
+- **Video conferencing terminal (d)** is excluded because `remote_attendees` is false.  
+- **Projector (c)** and **Lectern amplification (e)** are excluded due to absence of `presentation` and `training`.  
 
-**Unresolved Alternatives:**  
-- **Device `y`:** The step to turn it on yielded no reward, but it could be required for training. Alternatively, it might be unnecessary or incorrectly included.  
-- **Device `d`:** Initially on but turned off, but its necessity is unconfirmed. The policy may or may not require it for large meetings.  
+**Unresolved Alternatives**:  
+- The role of **Decorative lights (y)** or **Background music (x)** remains undetermined, as the trajectory does not address their necessity. These could be context-dependent but are not ruled out by the evidence.  
 
-**Caveats:**  
-- A single episode cannot confirm "always" or "never" rules.  
-- The failure could stem from `y` being misconfigured or other untested dependencies.  
+**Evidence**:  
+- Trajectory R07 enables **a**, **b**, and **f** successfully, aligning with the conditions.  
+- The final `ready()` call confirms the correct device set, with no penalties for missing devices.  
 
-**Trajectory Reference:** R07 (steps 1–7, final `on` list: `a`, `b`, `c`, `e`, `y`).
+**Limitation**:  
+This rule applies only to the specific combination of attributes in this instance. A single example cannot establish universal rules for all scenarios.

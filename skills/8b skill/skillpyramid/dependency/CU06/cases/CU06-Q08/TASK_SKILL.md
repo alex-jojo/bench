@@ -1,41 +1,46 @@
-# Export and Print Installation Skill
+# Install Export and Print Components
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install Export and Print components to meet the target of having both `export_ready` and `print_ready` outputs available, using prerequisite validation and resource management.
+Install the Export and Print components to meet the target requirement of having both `export_ready` and `print_ready` outputs available in the work image.
 
 ## Possible Strategies
-1. Validate that `export_ready` and `print_ready` are not already present in `available_outputs`
-2. Confirm all prerequisites for Export and Print are satisfied using `inspect`
-3. Install components in dependency-validated order to avoid image voiding
-4. Submit when both required outputs are available
+1. Verify the starting stock includes foundational components (font, glyph, layout, raster, runtime, text)
+2. Install required prerequisite components in sequence to satisfy dependencies for Export and Print
+3. Install Export and Print components in the correct order
+4. Submit the completed installation when both required outputs are available
 
 ## Retrieved Lessons
-- Use `prerequisite-validation-installation` to ensure sequential installation with dependency checks
-- Validate `layout_ready` is present for `print_ready` (already in starting_stock)
-- Track work units (11 available) and remaining calls (13 available)
+- Use sequential-component-installation to ensure prerequisite ordering for Export and Print
+- Verify all dependencies are met before installing target components
+- Avoid installing duplicate components to prevent image voidance
+- Monitor work units and remaining calls to optimize resource usage
 
 ## Execution Checklist
-1. **Initial Inspection**:  
-   - Use `inspect` to confirm `export_ready` and `print_ready` are not in `available_outputs`  
-   - Verify `layout_ready` (required for `print_ready`) is present in starting_stock  
+1. **Inspect** the available outputs and resources to confirm starting stock:
+   - Check if `font_ready`, `glyph_ready`, `layout_ready`, `raster_ready`, `runtime_ready`, and `text_ready` are present
+   - Verify work units (11 available) and remaining calls (13)
 
-2. **Install Export**:  
-   - Execute `install_export` to produce `export_ready`  
-   - Consumes 1 work unit (remaining: 10)  
+2. **Install PDF component** (if not already present):
+   - Use `install_pdf` to create `pdf_ready` (required prerequisite for Export)
+   - Confirm `pdf_ready` is in `available_outputs` after installation
 
-3. **Install Print**:  
-   - Execute `install_print` to produce `print_ready`  
-   - Consumes 1 work unit (remaining: 9)  
+3. **Install Export component**:
+   - Use `install_export` to create `export_ready`
+   - Ensure `export_ready` is in `available_outputs` after installation
 
-4. **Final Submission**:  
-   - Use `submit_installation` when both `export_ready` and `print_ready` are in `available_outputs`  
-   - Confirm no prerequisites were missing during installation  
+4. **Install Print component**:
+   - Use `install_print` to create `print_ready`
+   - Confirm `print_ready` is in `available_outputs` after installation
+
+5. **Submit installation**:
+   - Use `submit_installation` when both `export_ready` and `print_ready` are confirmed
+   - Ensure no prerequisites are missing and all required outputs are available
 
 ## Cautions
-- Installing without validated prerequisites voids the image (e.g., missing `layout_ready` for `print_ready`)  
-- Work units are limited (11 available) - do not exceed this  
-- Remaining calls are limited (13 available) - optimize installation order to avoid call exhaustion  
-- Reordering installations is allowed only if dependencies remain satisfied  
-Current observations and environment feedback always override this skill.
+- Installing components with missing prerequisites will void the image
+- Work units are limited (11 available); optimize installation order to avoid exhaustion
+- Do not install duplicate components
+- Verify all required outputs are present before submission
+- If any installation fails, the image is permanently voided and the order ends

@@ -1,31 +1,33 @@
-# Room Setup for Large Training Sessions
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the room for a large training session by turning on required devices and turning off others based on the booking attributes.
+Configure meeting room devices based on meeting size, type, and attendance attributes, ensuring all required devices are enabled before confirming readiness.
 
 ## Possible Strategies
-1. Identify required devices based on `large_meeting=true` and `training=true`.
-2. Adjust devices one at a time using `set_device`.
-3. Confirm all required devices are on and others are off before calling `ready()`.
+1. Enable foundational large-meeting devices (main lighting and door occupancy sign) as defaults.
+2. Add training-specific devices based on session requirements, prioritizing attributes like `training` and `large_meeting`.
+3. Avoid enabling devices not explicitly required by attributes or policies.
 
 ## Retrieved Lessons
-- **Device 'a' and 'b' must be on** when `large_meeting` and `training` are true (from `room-setup-large-training-remote`).
-- **Device 'd' must be on** for large training sessions (from `multi-select-mr09-r04`).
-- **Devices 'e', 'f', and 'y' must be off** when `training` is true (from `multi-select-mr09-r20`).
-- **Device 'c' is already on** and remains unaffected (from `multi-select-mr09-r20`).
+- **Large Meeting Foundational Devices**: Always enable `a` (Main lighting) and `b` (Door occupancy sign) when `large_meeting = true` (from `large-meeting-foundational-devices`).
+- **Training Requirements**: Enable `e` (Lectern amplification) for `training = true` and `large_meeting = true` (from `device-requirements-training-presentation-remote`).
+- **Avoid Unnecessary Devices**: Do not enable `c` (Projector), `d` (Video conferencing terminal), or `f` (Shared whiteboard link) unless explicitly required by attributes like `presentation` or `remote_attendees`.
 
 ## Execution Checklist
-1. **Check current devices**: Confirm `c`, `e`, `f`, `y` are on (initial state).
-2. **Turn on 'a' and 'b'** if they are off (required for large training).
-3. **Turn on 'd'** if it is off (required for large training).
-4. **Turn off 'e', 'f', and 'y'** if they are on (required for training).
-5. **Verify final state**: Ensure `a`, `b`, `d` are on; `e`, `f`, `y` are off.
-6. **Call `ready()`** when all adjustments are complete.
+1. **Enable Main Lighting (a)**: Required for all large meetings.  
+   - Action: `enable_device("a")`  
+2. **Enable Door Occupancy Sign (b)**: Required for all large meetings.  
+   - Action: `enable_device("b")`  
+3. **Enable Lectern Amplification (e)**: Required for training sessions with large meetings.  
+   - Action: `enable_device("e")`  
+4. **Confirm Readiness**:  
+   - Action: `ready()`  
 
 ## Cautions
-- Do not modify devices not specified in the policy (e.g., 'x') unless breakout groups are active.
-- If `breakout_groups` is true, ensure device 'x' is off using a dedicated skill.
-- Reserve one call to `ready()` for final confirmation.
+- **Do not assume device requirements**: Follow explicit policy and reference material, not device names.  
+- **Avoid enabling unnecessary devices**: Devices like `c`, `d`, or `f` yield zero reward and should be omitted unless required by attributes.  
+- **Prioritize large-meeting defaults**: Always enable `a` and `b` when `large_meeting = true`, even if other attributes are false.  
+
 Current observations and environment feedback always override this skill.

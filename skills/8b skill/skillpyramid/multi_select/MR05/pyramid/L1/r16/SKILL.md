@@ -1,32 +1,35 @@
 ---
 name: multi-select-mr05-r16
 description: |
-  Skill: Device Configuration for Presentations with Remote Attendees (with breakout group reuse)
+  Skill: Device Configuration for Large Meetings with Remote Attendees and Breakout Groups
 ---
 
-### Skill: Device Configuration for Presentations with Remote Attendees (with breakout group reuse)  
-**Rules:**  
-- **Required devices:** `a`, `b`, `c`, `d` are **on** when `presentation` is true **and** `remote_attendees` is true.  
-- **Disabled devices:** `f`, `x` are **off** in this scenario (no training, small meeting, no breakout groups).  
-- **Policy applicability:** Devices are governed by at most two attributes. For example, `a`/`b` (presentation/display), `c`/`d` (audio), and `f`/`x` (training/large meeting).  
+### Skill: Device Configuration for Large Meetings with Remote Attendees and Breakout Groups  
+
+**Purpose**  
+Provides device setup for large meetings with remote attendees and breakout groups, building on foundational base devices.
+
+**When to Use**  
+When `large_meeting = true`, `remote_attendees = true`, `presentation = true`, and `breakout_groups = true`.
+
+**Inputs / Expected Context**  
+- Booking attributes: `large_meeting`, `remote_attendees`, `presentation`, `breakout_groups`  
+- Precondition: Base devices (a, b) must be enabled via reuse.
 
 **Workflow**  
-1. [reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: a/b on, d/x off]  
-2. If `presentation` is true and `remote_attendees` is true:  
-   - Turn on `c` (if off).  
-3. If `training` is false and `large_meeting` is false:  
-   - Turn off `f` and `x` (if on).  
-4. Confirm final states match the target configuration before calling `ready()`.  
+1. [reuse skill: base-devices-setup | when: any meeting | provides: visibility and room status indication]  
+2. Enable **Projector (c)** if `presentation = true`.  
+3. Enable **Video conferencing terminal (d)** if `remote_attendees = true`.  
+4. Enable **Shared whiteboard link (f)** if `breakout_groups = true`.  
+5. Avoid enabling **Lectern amplification (e)** unless additional audio support is explicitly required.  
 
 **Verification**  
-- Final `on` list must include **a**, **b**, and **c** (if applicable), and exclude **d**, **f**, and **x** (if applicable).  
-- Reward points are earned for toggling **a** (on), **b** (on), **c** (on), **d** (off), **f** (off), and **x** (off).  
+Confirm the on-list includes `a`, `b`, and conditionally enabled devices `c`, `d`, and `f` based on attributes. Exclude `e` unless justified by unique requirements.  
 
 **Constraints / Guardrails**  
-- **No dependency** on `breakout_groups` unless explicitly true.  
-- **No override** for device states already correct in the initial setup.  
-- Must be used in conjunction with higher-level skills that handle attribute-specific rules (e.g., `training` or `large_meeting`).  
+- Base devices (a, b) are mandatory and cannot be omitted.  
+- `e` is not required for the specified conditions but may be necessary in edge cases with large in-person groups.  
+- No device should be enabled without explicit attribute-driven justification.  
 
 **Output**  
-- Target device states: **a** and **b** are **on**, **d**, **f**, and **x** are **off** (unless overridden by other attributes).  
-- Ready to proceed with additional configuration for other attributes.
+The room is configured with base devices (a, b) and conditionally enabled devices (c, d, f) to support large meetings with remote attendees, presentations, and breakout groups.

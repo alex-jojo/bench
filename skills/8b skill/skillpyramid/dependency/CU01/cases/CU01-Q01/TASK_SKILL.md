@@ -1,48 +1,47 @@
-# Export and Preview Installation Skill
+# Install Export and Preview Workstation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the `export_ready` and `preview_ready` components on a workstation with existing `runtime_ready`, `font_ready`, `glyph_ready`, and `text_ready` components, then submit the completed installation.
+Install Export and Preview components to meet the target output requirements while validating dependencies from starting_stock.
 
 ## Possible Strategies
-1. Verify `layout_ready` is available (required for Export)
-2. Install `export_ready` using `install_export`
-3. Verify `screen_ready` is available (required for Preview)
-4. Install `preview_ready` using `install_preview`
-5. Submit the work order when both required outputs are ready
+1. **Inspect Initial State**: Confirm available_outputs and validate missing components.
+2. **Install Prerequisites**: Ensure all dependencies for Export and Preview are met (e.g., layout_ready, pdf_ready).
+3. **Sequential Installation**: Install Export (export_ready) and Preview (preview_ready) in the correct order.
+4. **Submission**: Submit when both required outputs are achieved.
 
 ## Retrieved Lessons
-- **Runtime Foundation**: `runtime_ready` is already available from starting_stock, eliminating the need for separate runtime installation (retrieved from `runtime-installation`)
-- **Export Dependency**: `layout_ready` is a mandatory prerequisite for `export_ready` (from `dependency-cu01-cu01-r02`)
-- **Preview Dependency**: `screen_ready` is a mandatory prerequisite for `preview_ready` (from `dependency-cu01-cu01-r11`)
-- **Single-Use Rule**: Installing components that are already available will void the image, so inspections are critical before each installation (from `dependency-cu01-cu01-r02`)
+- **Dependency Validation** (from dependency-cu01-cu01-r06): Preview installation requires unlisted prerequisites (e.g., layout_ready). Validate these before attempting preview installation.
+- **Sequential Order** (from dependency-cu01-cu01-r01): Export readiness depends on runtime, glyph, font, text, layout, and pdf components. Install these in sequence.
+- **Avoid Redundancy** (from dependency-cu01-cu01-r08): Only install components explicitly required by the target output (export_ready and preview_ready). Skip unrelated components like raster_ready.
 
 ## Execution Checklist
-1. **Verify layout_ready availability**:
-   - Use `inspect` to check if `layout_ready` is in `available_outputs`
-   - If missing, install `layout_ready` using `install_layout` (consumes 1 work unit)
+1. **Inspect Initial State**:  
+   - Use `inspect` to confirm `available_outputs` includes `font_ready`, `glyph_ready`, `runtime_ready`, and `text_ready`.  
+   - Verify `work_units` (11) and `remaining_calls` (13) are sufficient for installation steps.  
 
-2. **Install export_ready**:
-   - Execute `install_export` to produce `export_ready`
-   - Verify `export_ready` is in `available_outputs` via `inspect`
+2. **Install Layout (if required)**:  
+   - If `layout_ready` is a prerequisite for `preview_ready` (per dependency-cu01-cu01-r06), install `install_layout` to produce `layout_ready`.  
 
-3. **Verify screen_ready availability**:
-   - Use `inspect` to check if `screen_ready` is in `available_outputs`
-   - If missing, install `screen_ready` using `install_screen` (consumes 1 work unit)
+3. **Install PDF (if required)**:  
+   - If `pdf_ready` is a prerequisite for `export_ready` (per dependency-cu01-cu01-r01), install `install_pdf` to produce `pdf_ready`.  
 
-4. **Install preview_ready**:
-   - Execute `install_preview` to produce `preview_ready`
-   - Verify `preview_ready` is in `available_outputs` via `inspect`
+4. **Install Export**:  
+   - Execute `install_export` to produce `export_ready`.  
+   - Confirm `export_ready` is added to `available_outputs`.  
 
-5. **Submit installation**:
-   - Confirm both `export_ready` and `preview_ready` are in `available_outputs`
-   - Execute `submit_installation` to finalize the work order
+5. **Install Preview**:  
+   - Execute `install_preview` to produce `preview_ready`.  
+   - Validate `preview_ready` is added to `available_outputs` (ensure prerequisites like `layout_ready` are installed).  
+
+6. **Submit Installation**:  
+   - Use `submit_installation` only when both `export_ready` and `preview_ready` are present in `available_outputs`.  
 
 ## Cautions
-- **Prerequisite Validation**: Missing `layout_ready` or `screen_ready` will void the installation (from `dependency-cu01-cu01-r02` and `dependency-cu01-cu01-r11`)
-- **Work Unit Management**: 4 work units will be consumed during installation (1 for each component)
-- **Remaining Calls**: 13 calls available - ensure installation completes before call limit is reached
-- **Single-Use Constraint**: Reinstalling any component after it's already available will void the image
+- **Prerequisite Risks**: Installing `preview_ready` without required dependencies (e.g., `layout_ready`) will void the image. Always validate dependencies first.  
+- **Work Unit Limits**: Each installation consumes 1 work unit. Ensure `work_units` (11) are sufficient for all steps.  
+- **No Redundant Installations**: Avoid installing components not in `required_output` (e.g., `raster_ready`) to prevent unnecessary voids.  
+- **Submission Only When Ready**: Submit only after both `export_ready` and `preview_ready` are confirmed in `available_outputs`.  
 
 Current observations and environment feedback always override this skill.

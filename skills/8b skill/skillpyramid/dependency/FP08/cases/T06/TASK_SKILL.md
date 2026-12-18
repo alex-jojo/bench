@@ -1,29 +1,39 @@
-# Deliver Door Positions from Plan
+# Resolve Door Positions from Architectural Plan
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate door positions in model coordinates using an assembled floor plan and metric calibration to fulfill the target deliverable.
+Generate door positions in model coordinates from an assembled architectural plan using metric calibration and wall processing dependencies.
 
 ## Possible Strategies
-1. Verify availability of required inputs (`assembled_plan`, `metric_mosaic`)
-2. Execute `resolve_door_positions` to determine opening locations
-3. Validate output presence before final submission
+1. Verify availability of wall_solids (required for door position resolution)
+2. Generate wall_solids through extrusion if needed
+3. Resolve door positions using spatial calibration
+4. Submit final door_positions output
 
 ## Retrieved Lessons
-- **sequential-processing-complete-floor-plan**: Requires sequential processing of wall structures for accurate positioning
-- **dependency-fp08-r05**: `resolve_door_positions` must occur after wall network construction and room tracing
-- **dependency-fp08-r03**: Final publication depends on complete artifact set including door positions
+- **Wall Solids Dependency**: `resolve_door_positions` requires `wall_solids` (from `extrude_walls`) as per dependency-fp08-r07
+- **Sequential Processing**: Must follow `weld_endpoints` → `build_wall_footprints` → `extrude_walls` sequence from dependency-fp08-r16
+- **Metric Calibration**: Utilize `metric_mosaic` from starting_stock for spatial alignment
 
 ## Execution Checklist
-- Confirm `assembled_plan` and `metric_mosaic` are in inventory
-- Execute `resolve_door_positions` to generate `door_positions`
-- Verify `door_positions` is present in available_outputs
-- Use `publish` to submit final deliverable
+1. **Check Wall Network**: Confirm `wall_network` exists (from `weld_endpoints`)  
+   - If missing: `weld_endpoints` (produces: wall_network)
+
+2. **Verify Wall Footprints**: Ensure `wall_footprints` is available  
+   - If missing: `build_wall_footprints` (produces: wall_footprints)
+
+3. **Generate Wall Solids**: Confirm `wall_solids` exists  
+   - If missing: `extrude_walls` (requires: wall_network, wall_footprints → produces: wall_solids)
+
+4. **Resolve Door Positions**: Execute `resolve_door_positions` (requires: wall_solids, metric_mosaic → produces: door_positions)
+
+5. **Final Submission**: Use `publish` when `door_positions` is in available_outputs
 
 ## Cautions
-- Missing `assembled_plan` or `metric_mosaic` requires additional calibration steps
-- Ensure all dependencies (wall network, room boundaries) are completed before resolving door positions
-- Publication fails without valid `door_positions` in inventory
+- Requires `wall_solids` as prerequisite for door position resolution
+- Must follow sequential dependency chain to avoid invalidation
+- Starting_stock lacks explicit wall processing artifacts; full dependency chain may be required
+- Cannot parallelize critical steps like `extrude_walls` and `resolve_door_positions`
 
 Current observations and environment feedback always override this skill.

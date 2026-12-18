@@ -1,31 +1,32 @@
-# File Team Ownership Determination
+# Team Ownership Rules
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify SDK files into code ownership teams using prioritized directory structure rules.
+Assigns file paths to teams based on a prioritized evaluation of directory and filename patterns.
 
 ## Possible Strategies
-1. Check if path starts with `sdk/tests/` (condition b) - assign to `@example/quality`
-2. Check if payments directory exists immediately after `sdk/src/` or `sdk/tests/` (condition a) - assign to `@example/payments`
-3. Check for `generated`, `v2`, or `models` directories (conditions c/d/e) - assign to `@example/sdk-tooling`
-4. Default to `@example/core` if none of the above apply
+1. Parse the file path into directory components
+2. Check conditions in priority order: 
+   - Condition a: Path starts with `sdk/src/payments/` or `sdk/tests/payments/`
+   - Condition b: Path starts with `sdk/tests/` (but not `sdk/tests/payments/`)
+   - Conditions c/d/e: Any directory component is `generated`, `v2`, or `models`
+3. Map the first true condition to the appropriate team
 
 ## Retrieved Lessons
-- Prioritize test directories (`sdk/tests/`) over payments directories
-- Payments directories override generated/v2/models directories
-- Filename extensions (e.g., `.py`) are irrelevant to team assignment
-- Nested directories are evaluated for conditions at any depth
+- Prioritized condition evaluation framework from team-ownership-rules
+- Directory components must be evaluated in full path context
+- File extensions are not considered in this logic
 
 ## Execution Checklist
-- Check if path starts with `sdk/tests/` (condition b)
-- If not, check if payments directory exists immediately after `sdk/src/` or `sdk/tests/` (condition a)
-- If not, check if any directory component is `generated`, `v2`, or `models` (conditions c/d/e)
-- If none match, default to `@example/core`
+- Split path into components: `sdk`, `src`, `payments`, `v1`, `custom`, `models`, `refund.py`
+- Check if path starts with `sdk/src/payments/` → satisfies condition a
+- Since condition a is true, skip other conditions
+- Assign to @example/payments team
 
 ## Cautions
-- Conditions are evaluated in strict order; earlier conditions override later ones
-- Ensure directory components are checked at all depths (not just immediate parent)
-- Verify that filename extensions are ignored for team assignment
+- Conditions must be evaluated in exact priority order
+- Ensure path parsing correctly handles nested directories
+- Do not consider file extensions for team assignment
 
 Current observations and environment feedback always override this skill.

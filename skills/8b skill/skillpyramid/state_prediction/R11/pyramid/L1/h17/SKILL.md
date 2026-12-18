@@ -1,36 +1,36 @@
 ---
 name: state-prediction-r11-h17
 description: |
-  Predicts track map state after one button press using track toggle operation
+  Applies track edit rules based on pre-press relationship classifications from track-relationship-classifier
 ---
 
-### Skill: Button Press Toggles Track Presence  
-**Purpose**  
-Predicts the resulting track map state after a single button press by applying the toggle-track-between-stations operation defined in inspection_pairs.
+# Button Press Effects Based on Pre-Press Relationships
 
-**When to Use**  
-- When analyzing the effect of a single button press on track connectivity.  
-- When the inspection_pairs mapping defines the track to toggle.  
+## Purpose
+Applies track edit rules based on pre-press relationship classifications from the track-relationship-classifier skill.
 
-**Inputs / Expected Context**  
-- `inspection_pairs`: Mapping of buttons to station pairs (e.g., {"K1": "AB"}).  
-- Current track state (presence/absence of tracks).  
+## When to Use
+- When determining button press effects based on pre-press relationships.
+- After classifying relationships using track-relationship-classifier.
 
-**Workflow**  
-1. [reuse skill: toggle-track-between-stations | when: button press | provides: track toggle]  
-2. Analyze the resulting track state to determine connectivity classification (direct, indirect, disconnected).  
-3. Compare against goal states (BC, BD, BE, CD) to evaluate success within action budget.  
+## Inputs / Expected Context
+- Current track configuration
+- Inspection pair (e.g., "AB", "CD", "BE")
+- Map state (stations and existing tracks)
 
-**Verification**  
-- Confirm the track state matches the toggle logic.  
-- Validate connectivity classification against expected outcomes.  
+## Workflow
+1. [reuse skill: track-relationship-classifier | when: pre-press inspection pair is AB | provides: relationship type]
+2. [reuse skill: track-relationship-classifier | when: pre-press inspection pair is CD | provides: relationship type]
+3. [reuse skill: track-relationship-classifier | when: pre-press inspection pair is BE | provides: relationship type]
 
-**Constraints / Guardrails**  
-- Only the track specified in `inspection_pairs` is modified.  
-- The toggle behavior is deterministic and does not depend on other tracks.  
-- The same button always toggles the same track, regardless of prior state.  
+## Verification
+- Confirm edits align with relationship classifications from track-relationship-classifier
+- Validate that indirect paths are detected when stations are connected through other tracks
 
-**Output**  
-- Updated track state with the toggled track's presence/absence.  
-- Connectivity classification result (direct, indirect, disconnected).  
-- Success/failure status based on goal state achievement.
+## Constraints / Guardrails
+- Requires prior classification via track-relationship-classifier
+- Only evaluates current map state
+- Assumes undirected tracks (AB = BA)
+
+## Output
+- Modified track configuration after applying button press effects

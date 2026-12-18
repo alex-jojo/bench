@@ -1,44 +1,36 @@
 ---
 name: multi-select-pr09-r03
 description: |
-  Supplier Application Review Rules with Reused Atomic Checks
+  Supplier Application Check Applicability Rules with entity verification delegation
 ---
 
-# Supplier Application Review Rules
+# Supplier Application Check Applicability Rules
 
 ## Purpose
-Apply review rules for supplier applications, reusing atomic checks for entity identity (Check A) and onsite staff credentials (Check F) through the `check-a-and-f-identity-and-credentials` skill.
+Determine applicable checks based on application attributes while delegating entity verification to a specialized skill.
 
 ## When to Use
-- When reviewing supplier applications with potential onsite service requirements
-- When verifying entity identity mandates
-- When evaluating staff credential validity for on-site operations
+When evaluating supplier applications, determine applicable checks based on attributes like settlement_channel, onsite_service, and supplier_tier.
 
 ## Inputs / Expected Context
 - Application ID
-- `onsite_service` boolean value
-- `settlement_channel` value (platform/direct)
-- `applicant_name` and `credential_name` for Check A
-- Staff member's employer and credential validity for Check F
+- `data_access`, `settlement_channel`, `onsite_service`, `supplier_tier` attributes
+- Applicant's name, credential, and account owner's entity ID
 
 ## Workflow
-1. [reuse skill: check-a-and-f-identity-and-credentials | when: entity identity or onsite service required | provides: standardized checks A and F]
-2. If `settlement_channel` is `platform`, perform Check D (Platform payment authorization)
-3. Submit report with findings from all applicable checks
-4. Use `request_changes` if any check has defective findings
+1. [reuse skill: verify-entity-identity-ownership | when: always | provides: entity and account verification]
+2. If `settlement_channel` is `platform`, inspect Check D (Platform payment authorization)
+3. If `onsite_service` is `true`, inspect Check F (Onsite staff credentials)
+4. Submit findings with evidence IDs and decide: use `request_changes` if any check has defective findings, otherwise `approve`
+5. Complete all applicable checks even after defects
 
 ## Verification
-- Confirm Check A findings match entity name verification through the shared skill
-- Validate Check F results against onsite service status using the shared skill
-- Ensure Check D applies correctly to platform settlements when required
+Confirm entity verification is handled by the shared skill and other checks are applied based on attributes.
 
 ## Constraints / Guardrails
-- Always use the `check-a-and-f-identity-and-credentials` skill for Check A and F
-- Only apply Check D when `settlement_channel` is `platform`
-- Must inspect all applicable checks even after defects are found
-- Preserve original inspection procedures for Check D and other task-specific checks
+- Always requires entity verification through the shared skill
+- Other checks depend on specific attribute combinations
+- Must complete all applicable checks regardless of findings
 
 ## Output
-- Findings from Check A, Check F, and Check D
-- Evidence IDs from inspections
-- Final approval or request_changes decision
+Evidence IDs and findings for all applicable checks, with entity verification handled by the shared skill

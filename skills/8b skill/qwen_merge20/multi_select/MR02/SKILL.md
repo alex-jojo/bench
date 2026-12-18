@@ -3,78 +3,62 @@
 # Device Setup Skill for Meeting Booking
 
 ## Application Procedure
-1. **Initialize**: Start with all devices off.  
-2. **Enable devices** in the order of priority:  
-   - Always required devices first (e.g., main lighting).  
-   - Conditional devices based on attributes (e.g., remote attendees, presentations).  
-3. **Confirm readiness** with `ready()` after enabling all required devices.  
-4. **Validate** the final on-list matches the required devices exactly.  
+1. **Initialize**: Start with all devices off.
+2. **Evaluate Attributes**: Check the values of `presentation`, `remote_attendees`, `training`, `large_meeting`, and `breakout_groups`.
+3. **Enable Devices**: Follow the conditional rules below in order. Each device must be enabled exactly once.
+4. **Confirm Readiness**: Call `ready()` to finalize the setup. Ensure the on-list matches the required devices exactly.
 
 ---
 
 ## Conditional Rules
 
-### **Always Required**  
-- **`a` (Main lighting)**: Always enabled.  
-- **`b` (Door occupancy sign)**: Required if `large_meeting = true` or `remote_attendees = true`.  
-- **`d` (Video conferencing terminal)**: Required if `remote_attendees = true`.  
-- **`c` (Projector)**: Required if `presentation = true`.  
-- **`e` (Lectern amplification)**: Required if `presentation = true` or `training = true`.  
+### **Always Required**
+- **`a` (Main lighting)**: Enable if `large_meeting = true` or `training = true`. Always required for visibility in large spaces or training sessions.
+- **`b` (Door occupancy sign)**: Enable if `large_meeting = true` or `remote_attendees = true`. Required for managing access in large groups or remote attendance.
+- **`c` (Projector)**: Enable if `presentation = true` and `training = false`. Required for visual presentations without training.
+- **`d` (Video conferencing terminal)**: Enable if `remote_attendees = true`. Mandatory for remote participation.
+- **`e` (Lectern amplification)**: Enable if `training = true` or `presentation = true`. Required for audio support in training or presentations.
 
-### **Conditional on Attributes**  
-- **`f` (Shared whiteboard link)**: Required if `breakout_groups = true`.  
-- **`x` (Background music)**: Optional; not required unless explicitly stated.  
-- **`y` (Decorative lights)**: Optional; not required unless explicitly stated.  
+### **Conditional on Attributes**
+- **`f` (Shared whiteboard link)**: Enable if `breakout_groups = true` and `training = true`. Required for collaborative tasks in breakout groups during training.
+- **`x` (Background music)**: **Not required** unless explicitly stated. Enabled in some trajectories but marked as unnecessary (reward 0).
+- **`y` (Decorative lights)**: **Not required**. Enabled in some cases but not tied to any attribute.
 
-### **Training-Specific Rules**  
-- If `training = true`:  
-  - **`e` (Lectern amplification)** is required.  
-  - **`d` (Video conferencing terminal)** is required if `remote_attendees = true`.  
-  - **`f` (Shared whiteboard link)** is required if `breakout_groups = true`.  
-  - **`b` (Door occupancy sign)** is required if `large_meeting = true` or `remote_attendees = true`.  
+---
 
-### **Presentation-Specific Rules**  
-- If `presentation = true`:  
-  - **`c` (Projector)** is required.  
-  - **`e` (Lectern amplification)** is required.  
-  - **`b` (Door occupancy sign)** is required if `large_meeting = true`.  
-
-### **Large Meeting Rules**  
-- If `large_meeting = true`:  
-  - **`a` (Main lighting)** is required.  
-  - **`b` (Door occupancy sign)** is required.  
-  - **`e` (Lectern amplification)** is required for audio support.  
+## Exclusions and Exceptions
+- **`c` (Projector)**: Excluded if `training = true` and `presentation = false` (e.g., R13).
+- **`b` (Door occupancy sign)**: Excluded if `remote_attendees = true` and `large_meeting = false` (e.g., R19).
+- **`f` (Shared whiteboard link)**: Excluded if `breakout_groups = false` (e.g., R01).
+- **`x`/`y`**: Not required in any confirmed case. Their inclusion in trajectories (e.g., R01) was marked as unnecessary.
 
 ---
 
 ## Unresolved Cases
-
-### **Ambiguous Requirements**  
-- **`b` (Door occupancy sign)**: Required for `large_meeting = true` or `remote_attendees = true`, but its necessity in other contexts (e.g., small meetings) is unresolved.  
-- **`x` (Background music)**: Not required in any tested case. May be optional depending on venue policy.  
-- **`y` (Decorative lights)**: Not required in any tested case. May be optional.  
-
-### **Conflicting Evidence**  
-- **`f` (Shared whiteboard link)**: Required for `breakout_groups = true` (confirmed), but excluded in some cases (e.g., R01, R03) due to lack of breakout groups.  
-- **`e` (Lectern amplification)**: Required for presentations (confirmed), but enabled in R07 without a clear necessity, suggesting it may be optional in non-presentation contexts.  
-
-### **Untested Scenarios**  
-- **`x` (Background music)** and **`y` (Decorative lights)**: No evidence confirms their necessity.  
-- **`b` (Door occupancy sign)** for small meetings: Not tested in any scenario.  
+1. **`a` (Main lighting)**: Required for large meetings and training, but not explicitly tied to `training = true` in all cases (e.g., R19).
+2. **`b` (Door occupancy sign)**: Required for large groups or remote attendance, but excluded in small-group training (R19).
+3. **`e` (Lectern amplification)**: Required for training or presentations, but untested for non-presentation training (e.g., R13).
+4. **`f` (Shared whiteboard link)**: Required for breakout groups during training, but untested for non-training scenarios.
+5. **`x`/`y`**: No confirmed requirement. Their inclusion in trajectories may reflect policy defaults rather than attribute-based rules.
 
 ---
 
-## Exceptions and Precedence  
-- **`f` (Shared whiteboard link)** is required **only** when `breakout_groups = true`.  
-- **`d` (Video conferencing terminal)** is **excluded** if `remote_attendees = false`.  
-- **`c` (Projector)** is **excluded** if `presentation = false`.  
-- **`b` (Door occupancy sign)** is **excluded** if `large_meeting = false` and `remote_attendees = false`.  
+## Policy Notes
+- **Fixed Setup**: The venue uses a single fixed policy. Devices are enabled based on attribute combinations, not individual labels.
+- **Failed Submissions**: A failed submission (e.g., R19) indicates a device is unnecessary for the observed case.
+- **Generalization**: Rules apply to the specific attribute combinations in the trajectories. Other configurations may require adjustments.
 
 ---
 
-## Final Notes  
-- **Always prioritize attributes** (`training`, `presentation`, `large_meeting`, etc.) over device names.  
-- **Avoid enabling** `x` or `y` unless explicitly stated in the request.  
-- **Use the trajectory’s reward feedback** to exclude devices that were enabled but marked as unnecessary (e.g., `f` in R01).  
+## Example Scenarios
+1. **Large meeting with remote attendees and presentation**: Enable `a`, `b`, `c`, `d`, `e`.
+2. **Training with breakout groups and remote attendees**: Enable `a`, `d`, `e`, `f`.
+3. **Small training session with no presentation**: Enable `a`, `e`.
 
-This skill applies to the given instance and generalizes to similar scenarios. Unresolved cases require further testing to confirm.
+---
+
+## Final Verification
+- **Success**: The on-list must match the required devices exactly. Missing or extra devices cause failure.
+- **Failure**: Use trajectory evidence (e.g., reward 0) to identify unnecessary devices. Adjust the list accordingly.
+
+This skill synthesizes all source rules, resolves conflicts by attribute conditions, and highlights unresolved cases where evidence is ambiguous.

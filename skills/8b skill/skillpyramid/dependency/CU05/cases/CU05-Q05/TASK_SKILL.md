@@ -3,29 +3,30 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install Preview and Print components to meet the target workstation requirements, ensuring all prerequisites are met before submission.
+Install Preview and Print components to meet the target output requirements while reusing available base components.
 
 ## Possible Strategies
-1. Verify runtime_ready is available (already in starting_stock)
-2. Install preview_ready using install_preview
-3. Install print_ready using install_print
-4. Confirm both outputs are ready before submission
+1. Verify base components (font_ready, glyph_ready, runtime_ready) are present from starting stock
+2. Install required components in sequence to achieve preview_ready and print_ready
+3. Submit installation when both target outputs are available
 
 ## Retrieved Lessons
-- **runtime-installation**: runtime_ready is a prerequisite for multiple components, already available in starting_stock
-- **dependency-cu05-cu05-r12**: Preview installation requires runtime_ready (already satisfied)
-- **dependency-cu05-cu05-r03**: Font installation requires runtime (already satisfied, but font_ready is already in starting_stock)
+- Use base components as prerequisites (font_ready, glyph_ready, runtime_ready)
+- Sequential installation ensures dependency satisfaction
+- Monitor work units and remaining calls to avoid exceeding limits
 
 ## Execution Checklist
-- **Verify runtime_ready**: Confirm runtime_ready is in available_outputs (already in starting_stock)
-- **Install Preview**: Execute `install_preview` to produce preview_ready
-- **Install Print**: Execute `install_print` to produce print_ready
-- **Confirm Completion**: Verify both preview_ready and print_ready are in available_outputs
-- **Submit Workstation**: Execute `submit_installation` when both required outputs are ready
+- **Check Base Components**: Confirm font_ready, glyph_ready, and runtime_ready are available in available_outputs
+- **Install Raster**: Install raster_ready to satisfy dependencies for print_ready (required by dependency-cu05-cu05-r13)
+- **Install Preview**: Use install_preview to achieve preview_ready
+- **Install Print**: Use install_print to achieve print_ready
+- **Submit Installation**: Call submit_installation when both preview_ready and print_ready are in available_outputs
 
 ## Cautions
-- Installing components with missing prerequisites will void the image (confirmed: runtime_ready is already available)
-- Starting_stock contains font_ready and glyph_ready which may affect dependency calculations (no impact on preview/print installation)
-- Work_units (11) and remaining_calls (13) are sufficient for two installation steps (2 work units used)
+- Installing already-ready components will void the image
+- Ensure all prerequisites are met before installation
+- Monitor work units (11 available) and remaining calls (13)
+- Do not install components out of sequence
+- Verify available_outputs after each installation step
 
 Current observations and environment feedback always override this skill.

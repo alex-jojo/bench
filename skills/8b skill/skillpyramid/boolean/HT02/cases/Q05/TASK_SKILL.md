@@ -1,35 +1,34 @@
-# Hotel Selection by Condition
+# Hotel Selection Based on Condition Priority
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate hotel based on evaluated conditions in priority order (a → b → c) and default logic for business trip itineraries.
+Select the appropriate hotel by evaluating conditions a (early meeting), b (train arrival), and c (consecutive nights) in order. Use the first true condition to select the hotel. If all are false, use the default option.
 
 ## Possible Strategies
-1. Check if the first meeting after check-in starts before 09:00 (condition a)
-2. Verify if the lead guest arrived via train (condition b)
-3. Confirm if the stay includes three consecutive nights (condition c)
-4. If all above are false, use arrival time (d), first visit status (e), and group size (f) for default selection
+1. Evaluate conditions in strict priority order: a → b → c → default
+2. For condition a (meeting before 09:00): Select Qinglan Hotel
+3. For condition b (train arrival): Select Hechuan Hotel
+4. For condition c (three consecutive nights): Select Hechuan Hotel
+5. For default (all conditions false): Use fallback hotel selection
 
 ## Retrieved Lessons
-- Condition a (meeting before 09:00) directly maps to Hechuan Hotel
-- Train arrival (condition b) also maps to Hechuan Hotel
-- Three-night stay (condition c) maps to Hechuan Hotel
-- Arrival after 22:00 (d) maps to Songting Hotel
-- First visit (e) defaults to Hechuan Hotel
-- Group size ≥2 (f) defaults to Yunbo Hotel
+- When condition a is true (meeting at 08:30), select Qinglan Hotel
+- When condition b is true (train arrival), select Hechuan Hotel
+- When condition c is true (3 consecutive nights), select Hechuan Hotel
+- First-time visits (e) and single travelers (f) influence default selection
 
 ## Execution Checklist
-- Check meeting time relative to check-in date (08:30 → condition a true)
-- Confirm intercity arrival method (high-speed train → condition b true)
-- Verify consecutive nights (3 nights → condition c true)
-- Since condition a is true, select Hechuan Hotel immediately
-- No need to evaluate lower-priority conditions
+1. Check if meeting starts strictly before 09:00 (08:30 → true)
+2. Verify train arrival (high-speed train → b = true)
+3. Confirm 3 consecutive nights (c = true)
+4. Evaluate conditions in order a → b → c → default
+5. Select hotel based on first true condition (a takes priority)
 
 ## Cautions
-- Conditions must be evaluated in strict order (a → b → c)
-- Time thresholds are strict (08:59 is valid, 09:00 is not)
-- Ensure no conflicting conditions apply simultaneously
-- Default logic only activates if all primary conditions are false
+- Conditions must be evaluated in strict order (a → b → c → default)
+- Ensure arrival time (19:30) does not trigger condition d (arrival after 22:00)
+- Single traveler (f = false) affects default selection logic
+- First-time visit (e = true) may influence default decisions
 
 Current observations and environment feedback always override this skill.

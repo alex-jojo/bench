@@ -1,98 +1,62 @@
 
 
-# Skill: Device Requirements for Room Booking Based on Attributes
+```markdown
+# Device Setup Skill for Meeting Booking
 
 ## Application Procedure
 1. **Initialize**: Start with all devices off.
-2. **Evaluate Attributes**: Check the values of `training`, `breakout_groups`, `presentation`, `remote_attendees`, and `large_meeting`.
-3. **Enable Devices**: Activate devices based on the following rules, one at a time.
-4. **Confirm Readiness**: Call `ready()` once all required devices are enabled. The final on-list must match the required devices exactly.
-
----
+2. **Check Attributes**: Evaluate the values of `training`, `presentation`, `remote_attendees`, `large_meeting`, and `breakout_groups`.
+3. **Enable Devices**: Follow conditional rules to enable devices based on attributes.
+4. **Confirm Readiness**: Call `ready()` once all required devices are enabled. Success requires an exact match of required devices.
 
 ## Conditional Rules
 
-### **Main Lighting (a)**  
-- **Always Required**: Enable `a` unconditionally.  
-- **Evidence**: All trajectories include `a` as a baseline necessity.  
+### Required Devices
+- **Main Lighting (a)**: Always required. Enable **if** any meeting is planned.
+- **Door Occupancy Sign (b)**: Required **if** `large_meeting = true` or `training = true`.
+- **Projector (c)**: Required **if** `presentation = true`.
+- **Video Conferencing Terminal (d)**: Required **if** `remote_attendees = true`.
+- **Shared Whiteboard Link (f)**: Required **if** `breakout_groups = true`.
+- **Lectern Amplification (e)**: Required **if** `training = true` and `presentation = true`.
 
----
+### Exceptions and Precedence
+- **Device d (Video Conferencing Terminal)**: 
+  - Required for `remote_attendees = true` (R02, R05, R15).
+  - **Not required** if `remote_attendees = false` (R04, R16).
+- **Device c (Projector)**: 
+  - Required for `presentation = true` (R02, R05, R15).
+  - **Not required** if `presentation = false` (R03, R16).
+- **Device e (Lectern Amplification)**: 
+  - Required for `training = true` (R04, R05, R16).
+  - Required for `presentation = true` and `large_meeting = true` (R19).
+- **Device b (Door Occupancy Sign)**: 
+  - Required for `large_meeting = true` (R03, R05, R15).
+  - Required for `training = true` (R04, R17).
+  - **Unresolved**: No explicit attribute link in some cases (R02, R12).
 
-### **Door Occupancy Sign (b)**  
-- **Required When**:  
-  - `large_meeting = true` **OR**  
-  - `remote_attendees = true`  
-- **Evidence**: Enabled in all cases with `large_meeting = true` or `remote_attendees = true` (e.g., R01, R02, R05).  
-- **Unresolved**: No explicit policy links `b` to other attributes (e.g., training), but its inclusion aligns with successful trajectories.  
-
----
-
-### **Projector (c)**  
-- **Required When**: `presentation = true`  
-- **Excluded When**: `presentation = false`  
-- **Evidence**: Enabled in R02, R06, R15 (rewarded) and excluded in R03, R04 (no reward).  
-- **Conflict Resolution**: `c` is not required for training sessions without a presentation (e.g., R04).  
-
----
-
-### **Video Conferencing Terminal (d)**  
-- **Required When**: `remote_attendees = true`  
-- **Excluded When**: `remote_attendees = false`  
-- **Evidence**: Enabled in R02, R05, R15 (rewarded) and excluded in R04 (task failure).  
-- **Unresolved**: May be unnecessary for in-person-only presentations (e.g., R01).  
-
----
-
-### **Lectern Amplification (e)**  
-- **Required When**:  
-  - `training = true` **AND**  
-  - `presentation = true`  
-- **Excluded When**: `training = false` **OR** `presentation = false`  
-- **Evidence**: Enabled in R05, R16 (rewarded) and excluded in R03, R10 (no reward).  
-- **Conflict Resolution**: `e` is not required for training sessions without a presentation (e.g., R04).  
-
----
-
-### **Shared Whiteboard Link (f)**  
-- **Required When**: `breakout_groups = true`  
-- **Excluded When**: `breakout_groups = false`  
-- **Evidence**: Enabled in R01, R05, R15 (rewarded) and excluded in R02, R06 (no reward).  
-- **Unresolved**: May be unnecessary for training sessions without breakout groups (e.g., R02).  
-
----
-
-### **Background Music (x)**  
-- **Unresolved**: No attribute or evidence confirms its necessity.  
-- **Evidence**: Enabled in R08, R17 (no reward) and excluded in R05, R15 (no mention).  
-
----
-
-### **Decorative Lights (y)**  
-- **Unresolved**: No attribute or evidence confirms its necessity.  
-- **Evidence**: Enabled in R07, R12 (no reward) and excluded in R05, R15 (no mention).  
-
----
+### Conflicts and Resolutions
+- **Device d vs. c**: 
+  - If `remote_attendees = true` and `presentation = true`, enable both (R15).
+  - If `remote_attendees = true` but `presentation = false`, enable only `d` (R04).
+- **Device f (Shared Whiteboard Link)**: 
+  - Required for `breakout_groups = true` regardless of other attributes (R01, R05, R15).
+  - **Not required** if `breakout_groups = false` (R06, R12).
 
 ## Unresolved Cases
+1. **Device b (Door Occupancy Sign)**: 
+   - No explicit attribute link in some scenarios (R02, R12). May depend on venue policy.
+2. **Device y (Decorative Lights)**: 
+   - Never enabled in any successful trajectory (R03, R12, R15). Unnecessary unless specified.
+3. **Device x (Background Music)**: 
+   - Enabled in some trajectories but not rewarded (R08, R12). Unnecessary unless specified.
 
-1. **Door Occupancy Sign (b)**:  
-   - **Possibility**: Required for `large_meeting = true` (confirmed) but untested for other scenarios (e.g., training sessions without large groups).  
+## Example Scenarios
+- **Training with Breakout Groups and Presentation**: Enable `a`, `b`, `f`, `d`, `e` (R01, R05).
+- **Large Meeting with Remote Attendees and Presentation**: Enable `a`, `b`, `c`, `d`, `e`, `f` (R15).
+- **In-Person Training with No Remote Attendees**: Enable `a`, `b`, `e`, `f` (R04, R16).
 
-2. **Lectern Amplification (e)**:  
-   - **Possibility**: May be required for training sessions regardless of presentation (e.g., R04’s failed trajectory).  
-
-3. **Shared Whiteboard Link (f)**:  
-   - **Possibility**: May be required for training sessions without breakout groups (e.g., R02’s failed trajectory).  
-
-4. **Background Music (x) and Decorative Lights (y)**:  
-   - **Possibility**: Optional for ambiance, but no policy confirms their necessity.  
-
----
-
-## Final Notes
-
-- **Avoid Conflicts**: Use the `large_meeting`, `remote_attendees`, and `presentation` attributes to prioritize devices.  
-- **Test Exclusions**: If a device is enabled but not rewarded (e.g., `x`, `y`), it is unnecessary.  
-- **Confirm Readiness**: Only call `ready()` after enabling all required devices. Extra or missing devices cause failure.  
-
-This skill synthesizes all observed rules, resolving conflicts through evidence and preserving unresolved cases for further testing.
+## Notes
+- **Never enable** devices not tied to explicit attributes (e.g., `y`, `x`).
+- **Always confirm** `ready()` after enabling all required devices.
+- **Avoid conflicts** by prioritizing attributes: `training` > `presentation` > `large_meeting` > `remote_attendees`.
+```

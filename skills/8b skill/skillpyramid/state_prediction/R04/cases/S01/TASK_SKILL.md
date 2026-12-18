@@ -1,29 +1,31 @@
-# Track Map Prediction After K2 Press
+# Button Toggle Track with Relationship Classification  
 
-This skill provides a structured approach to predict track connectivity states after pressing K2, using inspection_pairs and track toggling rules.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Determine the track relationship classification for station pair CD before pressing K2, then predict the resulting track map after the toggle operation.
+## Purpose  
+Toggle the track corresponding to a button's inspection pair (AB, CD, BE) and determine the pre-press relationship (direct, indirect, disconnected) based on track existence and connectivity.  
 
-## Possible Strategies
-1. Verify current CD track state from initial observation
-2. Apply K2 button's toggle effect based on inspection_pairs
-3. Classify CD pair relationship in resulting map state
+## Possible Strategies  
+1. **Check Track Presence:** Verify if the inspection pair's track (CD for K2) exists in the current map.  
+2. **Classify Pre-Press Relationship:**  
+   - **Direct:** Track exists (CD is present).  
+   - **Indirect/Disconnected:** Track absent, check connectivity through other tracks.  
+3. **Apply Toggle Operation:** Remove CD if present (as K2's action requires).  
+4. **Update Track Map:** List all tracks except CD after removal.  
 
-## Retrieved Lessons
-- **state-prediction-r04-h11** confirms K2 (CD) classification depends on track presence
-- **button-toggle-with-classifier** establishes toggle rules for inspection_pairs
-- **track-relationship-classifier** defines direct/indirect/disconnected classifications
+## Retrieved Lessons  
+- **button-toggle-track-relationship-classifier:** Use inspection pair to determine target track, classify relationship type, and apply toggle operation.  
+- **Key Assumption:** The button's action always toggles the inspection pair's track.  
 
-## Execution Checklist
-1. **Confirm Current State**: CD track is present in initial observation
-2. **Apply Toggle**: K2 removes CD track (since it's present)
-3. **Classify Before Press**: CD pair is **direct** (track exists)
-4. **Predict Post-Press**: CD track removed, resulting in **disconnected** state
+## Execution Checklist  
+- **Pre-Press Check:** Confirm CD is present in current tracks (`before` includes CD).  
+- **Relationship Classification:** CD has a direct track (present).  
+- **Toggle Action:** Remove CD (as K2's action requires).  
+- **Post-Press Map:** Tracks become AB, AC, AD, AE, BD, CE.  
 
-## Cautions
-- Ensure classification is based strictly on pre-press map state
-- Verify toggle only affects specified track (CD)
-- Note that indirect paths require alternative routes (e.g., A-D-E-B for A-B)
+## Cautions  
+- Assumes the button's rule is to toggle the inspection pair's track.  
+- No observed examples of disconnected states in trajectories.  
+- Current observations and environment feedback always override this skill.  
 
 Current observations and environment feedback always override this skill.

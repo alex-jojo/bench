@@ -1,42 +1,37 @@
-# Hotel Selection Based on Travel Policy
+# Hotel Selection via Condition Priority
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel by evaluating prioritized conditions (a > b > c > d > e > f) and applying specific hotel mappings, defaulting to Qinglan Hotel when no conditions are met.
+Select a hotel based on the first true condition from a predefined sequence of criteria, with a fallback default when all primary conditions are false.
 
 ## Possible Strategies
-1. **Evaluate condition a**: Check if the meeting starts strictly before 09:00 on the day after check-in (e.g., 08:30). If true, select the hotel mapped to condition a.
-2. **Evaluate condition b**: Confirm if the lead guest arrives via train (intercity leg). If true, select the hotel mapped to condition b.
-3. **Evaluate condition c**: Check if the booking covers at least three consecutive nights. If true, select the hotel mapped to condition c.
-4. **Evaluate condition d**: Compare arrival time with 22:00 on the check-in date. If true, select the hotel mapped to condition d.
-5. **Evaluate condition e**: Confirm if it's the lead guest's first visit. If true, select the hotel mapped to condition e.
-6. **Evaluate condition f**: Check if at least two people are on the trip. If true, select the hotel mapped to condition f.
-7. **Default**: If all conditions are false, select Qinglan Hotel.
+1. **Evaluate Conditions in Order**: Check conditions a (meeting before 09:00), b (train arrival), and c (consecutive nights) in that priority. 
+2. **Condition Mapping**: Use historical feedback to eliminate incorrect hotels for specific conditions. For example:
+   - **Condition a (true)**: Rule out Songting Hotel (HT-ht04-h17) and consider Hechuan Hotel (HT-ht04-h07) as a potential match.
+   - **Condition e (true)**: If a is false, rule out Yunbo Hotel (HT-ht04-h10).
+3. **Default Handling**: If all primary conditions (a, b, c) are false, use the default based on untested factors (d, e, f).
 
 ## Retrieved Lessons
-- **Condition a**: When true (meeting before 09:00), the hotel is not Songting Hotel (as per historical feedback). Possible options: Yunbo Hotel or Hechuan Hotel.
-- **Condition b**: When true (train arrival), the hotel could be Yunbo Hotel, Qinglan Hotel, Songting Hotel, or Hechuan Hotel.
-- **Condition c**: When true (three consecutive nights), the hotel is Hechuan Hotel (H01, H18) or other options (untested).
-- **Condition d**: When true (arrival after 22:00), the hotel is Qinglan Hotel (H02, H17) or other options (untested).
-- **Condition e**: When true (first visit), the hotel is Yunbo Hotel (H01, H16) or other options (untested).
-- **Condition f**: When true (multiple travelers), the hotel is Hechuan Hotel (H01, H18) or other options (untested).
-- **Default**: When a, b, c are false, the default is Qinglan Hotel (H02, H17).
+- **HT-ht04-h17**: When condition a is true (meeting before 09:00), Songting Hotel is incorrect.
+- **HT-ht04-h07**: When condition a is true (meeting before 09:00), Hechuan Hotel was correct in a similar scenario.
+- **HT-ht04-h10**: When condition e is true (first visit) and condition a is false, Yunbo Hotel is invalid.
+- **condition-evaluation-hotel-selection**: Conditions must be evaluated in the fixed order (a, b, c), with the first true condition overriding subsequent ones.
 
 ## Execution Checklist
-1. **Check meeting time**: Confirm the meeting starts strictly before 09:00 (e.g., 08:30). If true, proceed to condition a.
-2. **Check intercity transport**: Confirm the lead guest arrives via train. If true, proceed to condition b.
-3. **Check stay duration**: Confirm the booking covers at least three consecutive nights. If true, proceed to condition c.
-4. **Check arrival time**: Compare arrival time with 22:00 on the check-in date. If true, proceed to condition d.
-5. **Check first visit**: Confirm it's the lead guest's first visit. If true, proceed to condition e.
-6. **Check group size**: Confirm at least two people are on the trip. If true, proceed to condition f.
-7. **Default**: If all conditions are false, select Qinglan Hotel.
+1. **Check Condition a**: Verify if the meeting starts strictly before 09:00 (e.g., 08:30). 
+   - **True**: Rule out Songting Hotel. Consider Hechuan Hotel as a candidate.
+   - **False**: Proceed to check condition b.
+2. **Check Condition b**: Confirm if the lead guest's intercity leg is a train (e.g., high-speed train).
+   - **True**: If a is already true, condition b is secondary. If a is false, prioritize b.
+3. **Check Condition c**: Ensure the booking covers at least three consecutive nights.
+   - **True**: Select the hotel associated with this condition.
+   - **False**: Proceed to evaluate remaining conditions (d, e, f) if all a, b, c are false.
+4. **Default Handling**: If all a, b, c are false, evaluate d (arrival time), e (first visit), and f (group size) to determine the default.
 
 ## Cautions
-- **Condition a mapping**: Historical feedback rules out Hechuan Hotel for condition a. The correct hotel for condition a might be Yunbo Hotel or Songting Hotel.
-- **Condition b mapping**: Train arrival (condition b) could map to multiple hotels, but the exact mapping is unresolved.
-- **Condition d mapping**: Arrival after 22:00 (condition d) might map to Qinglan Hotel, but this is unconfirmed.
-- **Default reliance**: The default (Qinglan Hotel) is only used when a, b, and c are false. Ensure conditions are evaluated in order.
-- **Feedback dependency**: Historical feedback confirms specific hotels are ruled out for certain condition combinations, reinforcing the need for prioritized evaluation.
+- **Condition Priority**: Conditions must be evaluated in the fixed order (a, b, c). Incorrect feedback may require re-evaluating earlier conditions.
+- **Ambiguity in Mapping**: The exact mapping of conditions to hotels is not standardized. Historical feedback (e.g., HT-ht04-h07) provides guidance but may not cover all scenarios.
+- **Dynamic Feedback**: Current observations and environment feedback always override this skill. Re-evaluate conditions if new data is available.
 
 Current observations and environment feedback always override this skill.

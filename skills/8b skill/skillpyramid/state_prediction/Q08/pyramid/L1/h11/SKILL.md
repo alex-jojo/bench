@@ -1,31 +1,44 @@
 ---
 name: state-prediction-q08-h11
 description: |
-  Skill that applies position-case-based card movement for K1 (G) using a reusable detection mechanism.
+  Applies key-specific rearrangement rules after position analysis using card-position-based-rearrangement
 ---
 
+# Key-Specific Rearrangement Rules
+
 ## Purpose
-Applies position-case-specific card movement for K1 (G) using a reusable detection mechanism.
+Applies color-based transformation rules for keys K1 (G), K2 (R), and K3 (B) after determining card positions via shared logic.
 
 ## When to Use
-- When initiating a key press for K1 (G) to rearrange cards based on their positions.
+- After identifying color positions via card-position-based-rearrangement
+- When applying key-specific transformation rules for G, R, or B
 
 ## Inputs / Expected Context
-- A queue of six distinct cards (IDs and colors).
-- A target color (G) associated with K1.
+- Current queue state (6-card sequence)
+- Target color (G, R, or B)
+- Key identifier (K1, K2, or K3)
+- Position case (BOTH_LEFT/BOTH_RIGHT/SPLIT) from shared analysis
 
 ## Workflow
-1. [reuse skill: detect-position-case-and-move | when: detecting G card positions | provides: position-case detection and movement]
-2. **Apply K1-specific logic:** If the position case is SPLIT, swap the rightmost card (position 4) with the leftmost card (position 1).  
-3. **Verify:** Confirm the queue state reflects the applied rearrangement.
+1. [reuse skill: card-position-based-rearrangement | when: color-position-check | provides: card-position-analysis]
+2. **For K2 (R):**
+   - BOTH_LEFT: Right R card moves to position 6, left remains
+   - SPLIT: Left R card moves to 6, right R card moves left by 1
+3. **For K1 (G):**
+   - SPLIT: Left G card moves to 1, right G card moves to 6 (unresolved interaction with non-G cards)
+4. **For K3 (B):**  
+   - No applicable cases observed in trajectory data
 
 ## Verification
-- Confirm the movement aligns with the detected position case for G cards.
-- Ensure the queue state reflects the applied rearrangement for K1's SPLIT rule.
+- Confirm position transformations match defined rules
+- Validate that non-target cards are not modified unless specified
+- Ensure queue length remains 6 cards
 
 ## Constraints / Guardrails
-- Assumes exactly two G cards exist in the queue.
-- Movement rules are task-specific and must be customized for K1 (G).
+- Requires exactly two cards of target color
+- K1's SPLIT rule has unresolved non-G card interactions
+- K3 rules cannot be validated due to lack of observed cases
+- Cannot be used when color cards are in ambiguous positions
 
 ## Output
-- Updated queue state after applying the position-case-specific movement for K1 (G).
+- Modified queue state after applying key-specific transformations

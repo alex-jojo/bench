@@ -1,32 +1,35 @@
-# Setup Remote Meeting Room
+# Device Requirements for Training with Breakout Groups, Presentation, and Large Meeting
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the meeting room for remote attendees by adjusting device states according to the booking attributes and ensuring all required devices are on while non-required devices are off.
+Configure room devices for training sessions with breakout groups, presentations, and large meetings by combining foundational setup with presentation and collaboration tools.
 
 ## Possible Strategies
-1. Confirm remote_attendees is true and other attributes (presentation, training, large_meeting, breakout_groups) are false.
-2. Ensure devices a, b, and d are on (already on in initial observation).
-3. Turn off devices x and y if they are on (based on multi-select-mr10-r20 policy for remote_attendees).
-4. Verify all required devices are on and non-required devices are off.
-5. Call ready() when configuration is complete.
+1. Enable foundational lighting and occupancy management (always required)
+2. Activate presentation equipment based on presentation attribute
+3. Configure breakout group support through collaborative tools
+4. Ensure adequate coverage for large group dynamics
+5. Verify device requirements align with training session protocols
 
 ## Retrieved Lessons
-- **multi-select-mr10-r20**: When `remote_attendees` is true, devices `x` and `y` should be off. This aligns with the initial observation where `x` and `y` are already off.
-- **activate-a-b-deactivate-y**: Not applicable here since `training` and `breakout_groups` are false.
-- **multi-select-mr10-r16**: Confirms devices a, b, d should be on for remote_attendees, which matches the initial state.
+- **Foundational Setup**: Always requires main lighting (a) and door occupancy sign (b) from main-lighting-and-door-sign skill
+- **Presentation Requirements**: Projector (c) and lectern amplification (e) are needed for training sessions with presentations
+- **Breakout Groups**: Shared whiteboard link (f) is required for collaborative work
+- **Large Meeting**: No additional devices needed beyond foundational setup and breakout group tools
 
 ## Execution Checklist
-- **Confirm remote_attendees is true**: Already satisfied per booking attributes.
-- **Verify devices a, b, d are on**: Already on (initial observation).
-- **Turn off devices x and y if on**: Already off (not in initial on-list).
-- **Check no other devices are on**: Ensure devices like c, f, etc., are off (no action needed as they are not in initial on-list).
-- **Call ready()**: All required devices are on, non-required devices are off.
+1. Enable main lighting (a) for basic room illumination
+2. Enable door occupancy sign (b) to indicate room status
+3. Enable projector (c) for presentation needs
+4. Enable lectern amplification (e) for training audio support
+5. Enable shared whiteboard link (f) for breakout group collaboration
+6. Call ready() to confirm room setup
 
 ## Cautions
-- Assumes device catalog IDs match expected nomenclature (e.g., x, y).
-- No action needed for devices not in the initial on-list unless explicitly required by policy.
-- If additional devices are found to be on, they should be turned off to comply with remote_attendees setup rules.
+- Avoid enabling video conferencing terminal (d) since remote_attendees is false
+- Do not include decorative lights (y) or background music (x) as they are not required
+- Ensure all devices are enabled before calling ready()
+- Verify that no unnecessary devices are included in the final configuration
 
 Current observations and environment feedback always override this skill.

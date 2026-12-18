@@ -1,36 +1,32 @@
 ---
-name: train-arrival-hotel-selection
+name: HT-ht11-h20
 description: |
-  Selects Hechuan Hotel when the lead guest arrives by intercity train (condition b = true) using the shared condition evaluation framework.
+  Selects Hechuan Hotel when lead guest arrives via intercity train (condition `b = true`) after verifying the condition evaluation order
 ---
 
-# Train Arrival Hotel Selection
+# Hechuan Hotel Selection Rule
 
 ## Purpose
-Selects **Hechuan Hotel** when the lead guest's intercity travel to the destination city involves a train (condition b = true), leveraging the shared condition evaluation framework.
+Selects Hechuan Hotel when the lead guest arrives via intercity train (condition `b = true`) after verifying the condition evaluation order.
 
 ## When to Use
-- When evaluating hotel options for trips where the lead guest arrives by train
-- When condition b (train intercity leg) is true and no higher-priority condition (a-f) overrides the selection
+When the lead guest's intercity arrival is via train (condition `b = true`) and the evaluation order confirms this as the first true condition.
 
 ## Inputs / Expected Context
-- Trip itinerary details including intercity transport type (train, flight, bus, or car)
-- Lead guest's arrival method and timing
-- Task-specific hotel options (Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel)
+- Trip itinerary with conditions a, b, c, d, e, f
+- Hotel selection criteria based on condition evaluation order
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: condition b = true | provides: Hechuan Hotel selection]
-2. Confirm condition b is true (train intercity leg) and no earlier condition (a-f) overrides the selection
-3. Return **Hechuan Hotel** as the required accommodation
+1. [reuse skill: condition-evaluation-order | when: condition checks | provides: a→b→c priority]
+2. If condition `b` (train intercity arrival) is true, select **Hechuan Hotel**
+3. If `b` is false, evaluate subsequent conditions in order
 
 ## Verification
-- Validate that condition b is true and no earlier condition (a-f) overrides the selection
-- Confirm the hotel selection matches the mapped outcome for condition b
+Confirm Hechuan Hotel is selected only when `b = true` and no earlier conditions (a/c) are true.
 
 ## Constraints / Guardrails
-- Only applicable when condition b = true and higher-priority conditions are false
-- Does not override condition-evaluation-logic's strict priority order (a > b > c > d > e > f)
-- Requires accurate identification of intercity transport type (train vs. non-train)
+- Only applies when `b = true` and evaluation order is enforced
+- Does not override default selection if all conditions are false
 
 ## Output
-**Hechuan Hotel** when condition b = true and no higher-priority condition is met
+**Hechuan Hotel** when lead guest arrives via intercity train (condition `b = true`)

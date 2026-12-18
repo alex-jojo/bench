@@ -1,46 +1,40 @@
-# Promotion Selection by Condition Evaluation
+# Promotion Selection Based on Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion based on the first true condition in the evaluation sequence (a → b → c → d → e → f) or default to "No promotion".
+Select the correct promotion by evaluating conditions in a specified order, applying the first true condition's associated promotion, and defaulting to "No promotion" if none apply.
 
 ## Possible Strategies
-1. Check if the order is the customer's first (a). If true, apply "CNY 20 off".
-2. If a is false, check if the order was placed via app (c). If true, apply "CNY 20 off".
-3. If c is false, check if the order includes a store-brand item (e). If true, apply "CNY 20 off".
-4. If all three conditions are false, apply default "No promotion".
+1. Evaluate the three conditions in the order: **a (first order)**, **d (subtotal ≥ CNY 200)**, **e (store-brand item)**.
+2. Use historical validation patterns to map conditions to promotions:
+   - **d (subtotal ≥ CNY 200)** → "CNY 20 off" (confirmed by OD-od07-h02 and OD-od07-h20).
+   - **e (store-brand item)** → "Free shipping" (inferred from OD-od07-h14).
+   - **a (first order)** → "Double points" (unconfirmed but possible).
+3. If all conditions are false, default to "No promotion".
 
 ## Retrieved Lessons
-- **OD-od07-h17**: Apply "CNY 20 off" if the first true condition is `a` (first order).
-- **CNY-20-off-promotion**: Apply "CNY 20 off" if condition `d` (subtotal ≥200) is the first true condition.
-- **OD-od07-h04**: Apply "CNY 20 off" if condition `e` (store-brand item) is the first true condition.
-- **Condition-Evaluation-Order**: Conditions are evaluated in strict sequence (a → b → c → d → e → f).
+- **OD-od07-h02**: Subtotal ≥ CNY 200 (d) maps to "CNY 20 off".
+- **OD-od07-h20**: Incorrect "Double points" submission rules it out, confirming "CNY 20 off" for d.
+- **OD-od07-h14**: Store-brand item (e) and weekend (f) conditions may trigger "Free shipping".
+- **promotion-selection-logic**: Conditions must be evaluated in fixed order, with "CNY 20 off" prioritized for d.
 
 ## Execution Checklist
-- **Check condition a**: Is this the customer's first order?  
-  - Yes → Apply "CNY 20 off" (OD-od07-h17).  
-  - No → Proceed to check condition b.  
-- **Check condition b**: Is the customer a member?  
-  - Yes → Apply promotion tied to membership (if applicable).  
-  - No → Proceed to check condition c.  
-- **Check condition c**: Was the order placed via app?  
-  - Yes → Apply "CNY 20 off" (OD-od07-h09).  
-  - No → Proceed to check condition d.  
-- **Check condition d**: Is the subtotal ≥ CNY 200?  
-  - Yes → Apply "CNY 20 off" (CNY-20-off-promotion).  
-  - No → Proceed to check condition e.  
-- **Check condition e**: Does the order include a store-brand item?  
-  - Yes → Apply "CNY 20 off" (OD-od07-h04).  
-  - No → Proceed to check condition f.  
-- **Check condition f**: Was the order placed on weekend?  
-  - Yes → Apply promotion tied to weekend (if applicable).  
-  - No → Apply default "No promotion".
+1. **Check condition order**: Evaluate **a**, **d**, **e** in sequence.
+2. **Verify facts**:
+   - **a (first order)**: True (prior_completed_orders = 0).
+   - **d (subtotal ≥ CNY 200)**: True (218 ≥ 200).
+   - **e (store-brand item)**: True (product_brands = "Includes a store-brand item").
+3. **Map first true condition**:
+   - **a is true**: Consider "Double points" (unconfirmed).
+   - **d is true**: Confirm "CNY 20 off" (highest priority based on feedback).
+   - **e is true**: Consider "Free shipping" (inferred but secondary).
+4. **Apply default**: If all false, select "No promotion".
 
 ## Cautions
-- Prioritize condition a over all others. If a is true, no further conditions are checked.
-- Ensure accurate tracking of condition truth values (e.g., "Regular customer" makes b false).
-- "CNY 20 off" applies to multiple conditions (a, c, d, e) but only if they are the first true condition.
-- Default to "No promotion" only if all conditions (a, b, c, d, e, f) are false.
+- Assumes condition-to-promotion mappings are consistent (e.g., d → "CNY 20 off").
+- Prioritize **d** over other conditions due to strong historical validation.
+- Avoid assuming "Double points" unless explicitly linked to a or b.
+- "Free shipping" is plausible for e but less confirmed than d.
 
 Current observations and environment feedback always override this skill.

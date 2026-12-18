@@ -1,34 +1,31 @@
-# Door Position Resolution from Assembled Plan
+# Deliver Door Positions in Model Coordinates
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates using an assembled plan and metric mosaic, ensuring all prerequisite steps are completed.
+Generate and publish door positions in model coordinates using calibrated plan data.
 
 ## Possible Strategies
-1. Verify `assembled_plan` and `metric_mosaic` are available from starting stock
-2. Extract wall axes from the metrically calibrated plan
-3. Split axes at intersections to resolve geometries
-4. Weld endpoints into a coherent wall network
-5. Resolve door positions using the validated wall network
+1. Use `split_intersections` to prepare wall axes
+2. Resolve door positions using metric calibration
+3. Publish final door position output
 
 ## Retrieved Lessons
-- **Wall Network Dependency**: `resolve_door_positions` requires a validated wall network (dependency-fp02-r01)
-- **Sequential Processing**: Must follow axis extraction → splitting → welding (sequential-floor-plan-assembly)
-- **Publication Readiness**: Requires all outputs (`door_positions`) before `publish` (dependency-fp02-r20)
+- **dependency-fp02-r10**: Requires `split_intersections` before `resolve_door_positions`
+- **create-walls-with-openings**: `resolve_door_positions` depends on valid `wall_network` (implied by `split_intersections`)
+- **dependency-fp02-r04**: Metric mosaic is foundational for position calculation
 
 ## Execution Checklist
-- [ ] Confirm `assembled_plan` and `metric_mosaic` are in inventory
-- [ ] Execute `extract_wall_axes` (input: `metric_mosaic` → output: `wall_axes`)
-- [ ] Run `split_intersections` (input: `wall_axes` → output: `split_axes`)
-- [ ] Perform `weld_endpoints` (input: `split_axes` → output: `wall_network`)
-- [ ] Apply `resolve_door_positions` (input: `wall_network` → output: `door_positions`)
-- [ ] Use `publish` when `door_positions` is confirmed
+- Confirm `assembled_plan` and `metric_mosaic` are available in inventory
+- Execute `split_intersections` to generate `split_axes` (required for door position resolution)
+- Run `resolve_door_positions` using `split_axes` and `metric_mosaic` to produce `door_positions`
+- Use `publish` when `door_positions` is confirmed in inventory
 
 ## Cautions
-- Do not skip wall network formation steps
-- Avoid repeating completed operations
-- Verify all prerequisites before each tool call
-- Ensure `door_positions` is the only required output for submission
+- Requires `assembled_plan` and `metric_mosaic` to be present
+- Split intersections must complete before door position resolution
+- Publication fails without valid `door_positions` output
+- Work units: 3 (split_intersections: 1, resolve_door_positions: 1, publish: 0)
+- Calls remaining: 3 (split_intersections, resolve_door_positions, publish)
 
 Current observations and environment feedback always override this skill.

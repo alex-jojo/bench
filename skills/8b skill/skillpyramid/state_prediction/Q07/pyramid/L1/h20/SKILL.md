@@ -1,45 +1,39 @@
 ---
 name: state-prediction-q07-h20
 description: |
-  Color-Specific Rearrangement Rules with Case Handling
+  Skill: Rearrangement Rules for Keys in Q07 with Reused Halves Operation
 ---
 
-### Skill: Color-Specific Rearrangement Rules with Case Handling
+### Skill: Rearrangement Rules for Keys in Q07
 
-**Supported Rules:**  
-1. **Splitting on Same-Half Cards:**  
-   - When both cards of a color are in the same half (BOTH_LEFT or BOTH_RIGHT), pressing the corresponding key **splits** them (one in each half).  
-   - Example: Pressing **K1 (B)** on ["B62", "R25", "B67", ...] (B in positions 1 and 3) splits them to positions 2 and 4.  
+#### **Supported Rules**  
+1. **K3 (Green)**  
+   - **BOTH_RIGHT**: When both green cards are in positions 4–6, they are moved to positions 4 and 5, pushing the card originally at position 4 to position 6.  
+     - *Example*: Step 1: G62 (5) and G66 (6) → G62 (4), G66 (5), R10 (6).  
+   - **BOTH_LEFT**: When both green cards are in positions 1–3, the right green card (higher position) is moved to the end (position 6).  
+     - *Example*: Step 5: G66 (1) and G62 (2) → G66 (6), G62 (2).  
+   - **SPLIT**: [reuse skill: card-halves-rearrangement | when: K3 split case | provides: move right card to position 3]  
 
-2. **Merging Split Cards:**  
-   - When cards of a color are split (one in each half), pressing the key **moves them to the same half**.  
-   - For **K3 (G)**: Split cards are moved to the **right half** (e.g., from positions 1 and 5 to 1 and 6).  
-   - For **K2 (R)**: Split cards are moved to the **right half** (e.g., from positions 3 and 6 to 4 and 6).  
+2. **K1 (Blue)**  
+   - **BOTH_LEFT**: When both blue cards are in positions 1–3, they are swapped to positions 2 and 4.  
+     - *Example*: Step 2: B62 (1) and B67 (3) → B62 (2), B67 (4).  
+   - **SPLIT**: [reuse skill: card-halves-rearrangement | when: K1 split case | provides: swap left and right cards]  
 
-**Unresolved Cases:**  
-- **Direction of Merge for Split Cards:**  
-  - The trajectory does not clarify whether **K1 (B)** or other keys move split cards to the **left** or **right**. For example, pressing **K1** on ["G62", "B62", "R25", "B67", ...] (B in positions 2 and 4) leaves them unchanged, suggesting possible ambiguity or context-dependent behavior.  
-- **Edge Cases:**  
-  - If both cards are in the **middle** (positions 3 and 4), the rule for merging is untested.  
+3. **K2 (Red)**  
+   - **SPLIT**: [reuse skill: card-halves-rearrangement | when: K2 split case | provides: swap left and right cards]  
 
-**Applicability:**  
-- These rules apply to the observed trajectory (H20) and the inspection_colors mapping. They are **not universally guaranteed** but are supported by the evidence.  
+---
 
-**Citations:**  
-- Trajectory H20: Steps 1–5 demonstrate splitting and merging behavior for K1, K2, and K3.  
-- Unresolved cases (e.g., K1 merging direction) are not ruled out by the provided data.
+#### **Unresolved Cases**  
+- **K3 (SPLIT)**: The observed behavior in Step 3 (G66 moves to position 3) may involve swapping with position 6, but this is not fully generalized.  
+- **K2 (BOTH_LEFT/BOTH_RIGHT)**: No steps with both red cards in the same half were observed, so rules for these cases remain untested.  
 
-## Workflow
-1. [reuse skill: color-position-case-handling | when: determining card position cases | provides: BOTH_LEFT/BOTH_RIGHT/SPLIT classification]  
-2. Based on the classified case and inspection_colors mapping, apply transformation rules:  
-   - For **BOTH_LEFT** or **BOTH_RIGHT**: Split cards to opposite halves.  
-   - For **SPLIT**: Merge cards to the right half (for K2/R and K3/G).  
-   - For **K1/B**: Merge direction remains unresolved (see constraints).  
+---
 
-## Constraints / Guardrails
-- Assumes consistent rearrangement rules for the same key and case across all instances.  
-- Does not handle untested cases (e.g., K1 in BOTH_LEFT) without additional evidence.  
-- Relies on color-position-case-handling for case classification and basic transformation logic.  
+#### **Observations**  
+- The trajectory failed to reach the goal within 5 steps, suggesting the rules may not be sufficient or the sequence of actions was suboptimal.  
+- All steps used the same key and case rules consistently, confirming the rules are deterministic for the observed cases.  
 
-## Output
-- Updated queue state after applying the transformation based on the color and case.
+#### **Citations**  
+- Trajectory `H20` (Steps 1–5) provides direct evidence for the rules above.  
+- The terminal reward of 0 confirms the goal was not achieved, but individual steps were valid.

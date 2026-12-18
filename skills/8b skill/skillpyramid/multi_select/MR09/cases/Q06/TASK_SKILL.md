@@ -1,31 +1,28 @@
-# Room Setup for Breakout Groups and Remote Attendees
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the meeting room for breakout groups and remote attendees by managing device states according to the booking attributes and confirm readiness.
+Configure room devices based on breakout groups and remote attendees attributes, ensuring all required devices are enabled before confirming readiness.
 
 ## Possible Strategies
-1. Ensure device x is off when breakout_groups is true (per device-x-off-breakout-groups).
-2. Verify other devices based on attributes, prioritizing confirmed rules from retrieved skills.
-3. Call ready() once all required devices are in the correct state.
+1. Enable **Video Conferencing Terminal (d)** for remote attendees
+2. Enable **Shared Whiteboard Link (f)** for breakout groups
+3. Confirm room readiness with `ready()` after enabling all required devices
 
 ## Retrieved Lessons
-- **Device x must be off** when `breakout_groups` is true (from `device-x-off-breakout-groups`).
-- **Remote attendees require device x to be on** unless `breakout_groups` is true (from `multi-select-mr09-r10`).
+- **Video Conferencing Terminal (d)** is required when `remote_attendees` is true (confirmed by trajectory R16)
+- **Shared Whiteboard Link (f)** is required when `breakout_groups` is true (enabled in R16 for collaboration needs)
+- Foundational devices like **Main lighting (a)** and **Door occupancy sign (b)** are not required here as `large_meeting` is false
 
 ## Execution Checklist
-1. **Check breakout_groups status**: Confirm `breakout_groups` is true (it is).  
-2. **Adjust device x**:  
-   - If x is on (current state), call `set_device("x", false)`.  
-   - Verify x is off in the updated on-list.  
-3. **Validate other devices**:  
-   - No additional rules apply for this configuration (no evidence for other devices).  
-4. **Confirm readiness**: Call `ready()` once all adjustments are complete.  
+1. Enable `d` (Video conferencing terminal) for remote attendees
+2. Enable `f` (Shared whiteboard link) for breakout groups
+3. Call `ready()` to confirm room setup
 
 ## Cautions
-- This skill assumes device x is the only adjustable device for this configuration.  
-- If other devices (e.g., `a`, `b`, `d`) require adjustment, additional rules may be needed.  
-- Always verify the final on-list matches the target state before calling `ready()`.  
+- Do not assume device requirements based solely on attribute names
+- Verify through policy analysis rather than attribute names
+- This configuration applies specifically to meetings with remote attendees and breakout groups
 
 Current observations and environment feedback always override this skill.

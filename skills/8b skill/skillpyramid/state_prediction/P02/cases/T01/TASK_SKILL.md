@@ -1,33 +1,30 @@
-# Skill: Predict Board State After g1 Click
+# Predict Board State After Click
 
 ## Purpose
-Predict the board state after clicking a cell with glyph g1 when the clicked cell's value is 1, applying glyph-specific transition rules with simultaneous state updates.
+Calculate the new board state after applying glyph-specific transition rules to a clicked cell, using the original board state for simultaneous updates.
 
 ## Possible Strategies
-1. Confirm the clicked cell (A) has glyph g1 and initial value 1
-2. Apply base toggle to cell A (1 → 0)
-3. Apply g1-specific rule: toggle cell below (D) since original value was 1
-4. Maintain all other cells at their original values
-5. Validate simultaneous updates using the original board state
+1. Identify the clicked cell's glyph (g1) and value (1)
+2. Apply g1 transition rules using the original board state
+3. Calculate new state with simultaneous updates
 
 ## Retrieved Lessons
-- **toggle-cell**: Invert clicked cell's value (0 ↔ 1) without affecting neighbors
-- **state-prediction-p02-h18**: For g1 with value 1, toggle cell below (row+1, same column)
-- **state-prediction-p02-h19**: Apply transition rules after base toggle using original board state
-- **state-prediction-p02-h10**: Neighboring cells remain unchanged unless specified by glyph rules
+- Use the toggle-cell operation as the base flipping mechanism
+- g1 glyphs only affect the clicked cell itself
+- All changes must use original board values
+- Neighbor interactions are only defined for specific glyphs
 
 ## Execution Checklist
-- Verify clicked cell A has glyph g1 and value 1
-- Apply base toggle to cell A (1 → 0)
-- Toggle cell D (row 2, column 1) from 0 → 1 due to g1 rule
-- Keep all other cells (B, C, E, F, G, H, I) at original values
-- Confirm all changes use the original board state for simultaneous updates
-- Ensure no boundary violations (D is within bounds)
+- Confirm clicked cell is A (row 1, column 1) with glyph g1
+- Verify initial value is 1 from board state 100010110
+- Apply toggle-cell operation to flip clicked cell's value
+- Keep all other cells unchanged
+- Ensure updates are applied simultaneously using original values
 
 ## Cautions
-- Always use the original board state for simultaneous updates
-- No cascading effects from this single click
-- Boundary cells behave like interior cells for transition rules
-- Verify the specific g1 rule applies only when original value was 1
+- Do not apply neighbor interactions for g1 glyphs
+- Always use original board state values for calculations
+- No boundary-specific behavior beyond neighbor clipping
+- Verify no unintended changes to other cells
 
 Current observations and environment feedback always override this skill.

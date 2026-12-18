@@ -1,46 +1,37 @@
 ---
 name: multi-select-ol01-r07
 description: |
-  Provisional Skill: Onboarding Letter Section Inclusion Rules with Reuse
+  Onboarding workflow for cross-city remote employees with relocation support
 ---
 
-# Provisional Skill: Onboarding Letter Section Inclusion Rules
+# Onboarding for Cross-City Remote Employees
 
 ## Purpose
-Determines which sections to include in onboarding letters based on employee attributes, delegating mandatory sections to a reusable skill.
+Handles onboarding for employees moving from another city who work remotely and require relocation support.
 
 ## When to Use
-- When generating an onboarding letter for any employee
-- As a rule engine for conditional section inclusion
+When cross_city_move = true, support_requested = true, and normally_remote = true.
 
 ## Inputs / Expected Context
-- Employee's position name
-- Start date of employment
-- Contact name
-- Email address
-- `cohort_training` boolean
-- `cross_city_move` boolean
-- `support_requested` boolean
-- `normally_remote` boolean
-- `company_equipment` boolean
+- Employee start date
+- Onboarding coordinator contact information
+- Available time slots
+- Relocation support requirements
+- Remote work setup requirements
 
 ## Workflow
-1. [reuse skill: position-start-date-contact-details | when: always | provides: mandatory sections a and b]
-2. If `cohort_training` is true, include Section "c" (Training Details)
-3. If both `cross_city_move` and `support_requested` are true, include Section "e" (Relocation Support)
-4. If `normally_remote` is true, include Section "f" (Access Slot)
-5. If `company_equipment` is true, include Section "d" (Company Equipment)
+1. [reuse skill: appointment-scheduling | when: cross_city_move = true and support_requested = true and normally_remote = true | provides: Appointment (a)]
+2. Schedule training based on cohort_training = true [reuse skill: training-scheduling | when: cohort_training = true | provides: Training schedule (c)]
+3. Process referral award (x) and anniversary benefit (y) as optional components
+4. Coordinate relocation support (e) based on untested policy conditions
 
 ## Verification
-- Confirm mandatory sections "a" and "b" are included via reuse
-- Validate conditional sections are present based on attribute values
-- Ensure no duplicate or missing sections
+Confirm appointment scheduling in HR system, training schedule confirmation, and proper handling of referral/anniversary benefits.
 
 ## Constraints / Guardrails
-- Always include sections "a" and "b" through reuse
-- Conditional sections must follow exact attribute dependencies
-- Do not modify the reusable skill "position-start-date-contact-details"
-- Fields must match reference data exactly
+- Must coordinate with onboarding contact for all sections
+- Relocation support (e) status remains untested per policy
+- Anniversary benefit (y) may be optional for remote employees
 
 ## Output
-- A completed onboarding letter with mandatory sections and conditionally required sections based on employee attributes
+Onboarding plan including scheduled appointment, training, and benefits processing.

@@ -1,36 +1,65 @@
 ---
 name: dependency-cu03-cu03-r09
 description: |
-  Sequential Component Installation for PDF Readiness with Shared Prerequisites
+  Sequential Component Installation for PDF Readiness with Reuse
 ---
 
-### Provisional Skill: Sequential Component Installation for PDF Readiness with Shared Prerequisites  
+# Sequential Component Installation for PDF Readiness  
 
-**Supported Rules:**  
-1. **Component Dependencies:** Install components in an order that progressively builds prerequisites, ensuring each step adds a new output to `available_outputs`.  
-2. **Required Output Priority:** The final installation must target the required output (`pdf_ready`) to trigger submission.  
-3. **Resource Management:** Monitor work units and remaining calls to avoid irreversible failures. Each installation consumes one work unit, and submission costs none.  
+## Purpose  
+Installs components in a validated sequence to achieve `pdf_ready` output, reusing shared prerequisite validation logic.
 
-**Applicability:**  
-- Valid for workflows requiring multiple component installations to achieve a single output (e.g., `pdf_ready`).  
-- Assumes dependencies between components (e.g., `runtime_ready` enabling later steps) are inferred from the observed sequence.  
+## When to Use  
+Use this skill when installing components in the order `runtime`, `glyph`, `font`, `text`, `layout`, `pdf` to ensure all prerequisites for `pdf_ready` are met. It applies when sequential installation is required and shared validation is needed for each step.
 
-**Workflow**  
-1. [reuse skill: install-runtime-and-glyph | when: runtime_and_glyph_required | provides: runtime_ready, glyph_ready]  
-2. [reuse skill: install_font | when: font_required | provides: font_ready]  
-3. [reuse skill: install_layout | when: layout_required | provides: layout_ready]  
-4. [reuse skill: install_text | when: text_required | provides: text_ready]  
-5. [reuse skill: install_pdf | when: pdf_required | provides: pdf_ready]  
-6. [reuse skill: submit_installation | when: all_outputs_ready | provides: final_submission]  
+## Inputs / Expected Context  
+- `available_outputs`: List of pre-installed components from `starting_stock` or prior installations.  
+- `install_tool`: The specific tool (e.g., `install_runtime`, `install_glyph`) for each target component.  
+- `required_output`: The output produced by the installation (e.g., `runtime_ready`, `pdf_ready`).  
 
-**Verification**  
-Confirm `pdf_ready` is in `available_outputs` and all prerequisite outputs (`runtime_ready`, `glyph_ready`, `font_ready`, `layout_ready`, `text_ready`) are present before submission.  
+## Workflow  
+1. **Install Runtime**:  
+   [reuse skill: component-installation-prerequisite-validation | when: install_runtime | provides: runtime_ready]  
+   - Validate `runtime` prerequisites using shared validation logic.  
+   - Install `runtime` to produce `runtime_ready`.  
 
-**Constraints / Guardrails**  
-- Must install runtime and glyph before other components (observed dependency order)  
-- Installing any component with missing prerequisites voids the image  
-- Cannot be used for components that do not require these foundational elements  
-- Submission is contingent on all required outputs being present  
+2. **Install Glyph**:  
+   [reuse skill: component-installation-prerequisite-validation | when: install_glyph | provides: glyph_ready]  
+   - Validate `glyph` prerequisites using shared validation logic.  
+   - Install `glyph` to produce `glyph_ready`.  
 
-**Output**  
-Provides `pdf_ready` as the final output with foundational prerequisites handled through shared atomic operations
+3. **Install Font**:  
+   [reuse skill: component-installation-prerequisite-validation | when: install_font | provides: font_ready]  
+   - Validate `font` prerequisites using shared validation logic.  
+   - Install `font` to produce `font_ready`.  
+
+4. **Install Text**:  
+   [reuse skill: component-installation-prerequisite-validation | when: install_text | provides: text_ready]  
+   - Validate `text` prerequisites using shared validation logic.  
+   - Install `text` to produce `text_ready`.  
+
+5. **Install Layout**:  
+   [reuse skill: component-installation-prerequisite-validation | when: install_layout | provides: layout_ready]  
+   - Validate `layout` prerequisites using shared validation logic.  
+   - Install `layout` to produce `layout_ready`.  
+
+6. **Install PDF**:  
+   [reuse skill: component-installation-prerequisite-validation | when: install_pdf | provides: pdf_ready]  
+   - Validate `pdf` prerequisites using shared validation logic.  
+   - Install `pdf` to produce `pdf_ready`.  
+
+7. **Submit Installation**:  
+   Use `submit_installation` to finalize the work order once `pdf_ready` is confirmed in `available_outputs`.  
+
+## Verification  
+- Confirm `pdf_ready` is in `available_outputs` after installation.  
+- Validate that all prerequisite checks via `component-installation-prerequisite-validation` succeeded.  
+
+## Constraints / Guardrails  
+- **Single-Use Rule**: Any failed prerequisite validation in `component-installation-prerequisite-validation` voids the image.  
+- **Reuse Enforcement**: Only use the shared validation skill for prerequisite checks; no local validation logic is allowed.  
+- **Component Independence**: Missing components like `export_ready` are tolerated as long as required outputs are met.  
+
+## Output  
+- `pdf_ready` produced via sequential installation with shared validation.  
+- A valid `available_outputs` list with no prerequisite violations.

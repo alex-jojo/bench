@@ -1,31 +1,32 @@
 ---
 name: multi-select-mr07-r16
 description: |
-  Skill: Device Configuration for Presentation and Remote Attendees with Breakout Groups Support
+  Configures devices for large in-person meetings with presentations using shared attribute-to-device mappings
 ---
 
-### Skill: Device Configuration for Presentation and Remote Attendees with Breakout Groups Support
+# Device Requirements for Large In-Person Meetings with Presentations
 
-**Supported Rules:**  
-When `presentation` is **true** and `remote_attendees` is **true**, the following devices must be **on**: `a`, `b`, `c`, and `d`. Devices `f` and `x` must be **off**. This is derived from trajectory **R16**, where these actions led to a successful task outcome.  
+## Purpose
+Configures room devices based on meeting attributes using shared attribute-to-device mappings to ensure proper setup for large in-person presentations.
 
-**Applicability:**  
-This rule applies specifically to scenarios where both `presentation` and `remote_attendees` are true. The initial state in R16 included `d`, `f`, and `x` as on, but `f` and `x` were explicitly turned off to align with the target state.  
+## When to Use
+When setting up a large in-person meeting with presentations and no remote attendees. This skill applies only to meetings where `large_meeting = true`, `presentation = true`, and `remote_attendees = false`.
 
-**Unresolved Alternatives:**  
-- **Untested Possibility:** Could other attributes (e.g., `training`, `large_meeting`, `breakout_groups`) influence device states in this case? The evidence does not rule out their indirect impact, but the observed outcome aligns with the stated rules.  
-- **Alternative Explanation:** The requirement for `d` might stem from `large_meeting` or `breakout_groups`, but since these are false in R16, the rule remains untested for such scenarios.  
-
-**Evidence Cited:**  
-- Trajectory **R16** shows that turning on `a`, `b`, `c`, and leaving `d` on while turning off `f` and `x` achieved a successful setup.  
-- The policy’s fixed rules are validated by the final on-list matching the required devices.  
-
-**Limitation:**  
-This rule is based on a single example and cannot establish universal applicability. Other configurations may require adjustments.
+## Inputs / Expected Context
+- `large_meeting`: Boolean indicating group size
+- `presentation`: Boolean indicating presentation needs
+- `remote_attendees`: Boolean indicating remote attendance (must be false for this skill)
 
 ## Workflow
-1. [reuse skill: enable-devices-a-b-breakout-groups | when: breakout_groups: true | provides: ensures a and b are on]  
-2. Check if `presentation` is true and `remote_attendees` is true.  
-3. If true, ensure devices `c` and `d` are on.  
-4. Turn off devices `f` and `x` if they are on.  
-5. Confirm all devices match the target state before calling `ready()`.
+[reuse skill: attribute-to-device-mappings | when: large_meeting = true and presentation = true and remote_attendees = false | provides: device requirements for large in-person presentations]
+
+## Verification
+Confirm that devices `a` (Main lighting), `b` (Door occupancy sign), `c` (Projector), and `e` (Lectern amplification) are enabled through observation rewards and final `ready()` success. Video conferencing terminal `d` and shared whiteboard link `f` should remain off.
+
+## Constraints / Guardrails
+- Only applies to large in-person meetings (`large_meeting = true`) with presentations (`presentation = true`) and no remote attendees (`remote_attendees = false`).
+- Training sessions and breakout groups are explicitly excluded.
+- Relies on shared attribute-to-device mappings for device selection.
+
+## Output
+Enabled devices `a`, `b`, `c`, and `e` based on `large_meeting` and `presentation` attributes. Devices `d` and `f` remain off due to attribute constraints.

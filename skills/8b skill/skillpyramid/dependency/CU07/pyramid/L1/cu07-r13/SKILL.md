@@ -1,27 +1,36 @@
 ---
 name: dependency-cu07-cu07-r13
 description: |
-  Sequential Component Installation for Print Readiness with Shared Runtime-Glyph Sequence
+  Sequential Component Installation for Print Readiness with Reused Shared Sequence
 ---
 
-# Sequential Component Installation for Print Readiness  
-**Supported Rules:**  
-1. [reuse skill: runtime-glyph-installation | when: runtime prerequisites | provides: runtime_ready/glyph_ready]  
-   Install `font`, `text`, `layout`, `raster`, and finally `print` to achieve `print_ready`.  
-2. **Single-Use Installation:** Installing a component that is already ready or missing prerequisites voids the image. Each step must confirm the component is uninstalled and prerequisites are fulfilled.  
-3. **Resource Management:** Each installation consumes one work unit. Start with sufficient units (e.g., 11) to avoid premature exhaustion.  
+### Sequential Component Installation for Print Readiness with Reused Shared Sequence
 
-**Observations:**  
-- The trajectory successfully installs all components sequentially, with each step adding a new output to `available_outputs`.  
-- `print_ready` is achieved only after installing `raster`, implying dependencies on earlier components.  
-- Submission succeeds when all required outputs (including non-`print_ready` components) are installed, confirming the dependency chain.  
+**Purpose**  
+Installs components in a sequence that ensures Print readiness by reusing a validated shared sequence for prerequisite components.
 
-**Unresolved Cases:**  
-- **Alternative Orders:** The evidence does not rule out other valid installation sequences (e.g., reordering `layout` and `raster`).  
-- **Redundant Components:** The necessity of installing `font` and `text` for `print_ready` is inferred but not explicitly stated in rules.  
-- **Work Unit Limits:** The trajectory uses 7 work units (initial 11 → 4 remaining), but the impact of stricter limits (e.g., 5 units) on success is untested.  
+**When to Use**  
+Use this skill when installing components in the order: runtime → [glyph → font → text → layout → raster → pdf → export] (via shared sequence) → print to achieve Print readiness.
 
-**Caveats:**  
-- This sequence is provisional; a single example cannot confirm it as the only valid path.  
-- The `required_output` (`print_ready`) may implicitly depend on other components, but the rules do not explicitly define these dependencies.  
-- Submitting with incomplete components (e.g., missing `layout`) would fail, as observed in the trajectory’s irreversible failure cases.
+**Inputs / Expected Context**  
+- `runtime_ready` must be present in the starting stock.  
+- No other components are pre-installed.  
+
+**Workflow**  
+1. Install `runtime` to produce `runtime_ready`.  
+2. [reuse skill: sequential-prerequisite-installation | when: glyph → font → text → layout → raster → pdf → export | provides: export_ready]  
+3. Install `print` to produce `print_ready`.  
+
+**Verification**  
+- Confirm `runtime_ready` is present before starting.  
+- Ensure `print_ready` is the final output after all steps are completed.  
+- Verify that `export_ready` is produced through the shared sequence before installing `print`.  
+
+**Constraints / Guardrails**  
+- Each component must be installed exactly once and in the specified sequence.  
+- Skipping any step or reordering components voids the image and ends the order.  
+- The shared sequence must be used for glyph → font → text → layout → raster → pdf → export.  
+- Ensure sufficient work units are available for all installation steps.  
+
+**Output**  
+- All components (runtime, glyph, font, text, layout, raster, pdf, export, print) are installed in sequence, leading to `print_ready` as the final output.

@@ -1,44 +1,31 @@
 ---
-name: od-od02-h08
+name: OD-od02-h08
 description: |
-  Determines promotion based on condition evaluation order using shared atomic capability
+  Determines promotion based on order facts using shared condition evaluation logic.
 ---
 
-# Promotion Determination for Order Instances
+# Promotion Decision for Store-Brand Orders
 
 ## Purpose
-Applies promotion rules by leveraging shared condition evaluation order to determine applicable offers.
+Applies the "No promotion" default when specific order conditions (e.g., store-brand items, weekend placement) are met but the promotion logic fails to trigger any eligible offer.
 
 ## When to Use
-When assessing promotions for orders with specific customer and product characteristics.
+When evaluating orders with store-brand items (e) and weekend placement (f) that do not meet promotion criteria.
 
 ## Inputs / Expected Context
-- a: First order status
-- b: Membership status
-- c: App channel usage
-- d: Subtotal ≥ CNY 200
-- e: Store-brand item inclusion
-- f: Weekend order placement
+- Six boolean facts: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend).
+- Promotion selection logic from Condition-Evaluation-Logic.
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: condition checks | provides: ordered condition results]
-2. Use evaluation results to select promotion:
-   - If d is true → "CNY 20 off"
-   - If e is true → "Free shipping"
-   - If f is true → "Double points"
-   - If a is true → "Double points"
-   - If b is true → "Double points"
-   - If c is true → "Double points"
-   - Otherwise → "No promotion"
+1. [reuse skill: Condition-Evaluation-Logic | when: promotion conditions are checked | provides: ordered condition evaluation]
+2. If all conditions fail, apply "No promotion" default as specified in the shared logic.
 
 ## Verification
-Confirm promotion selection matches condition evaluation order. Validate "No promotion" when all conditions fail.
+Confirm "No promotion" is selected when conditions involving e, f, and b are met but no promotion criteria are satisfied.
 
 ## Constraints / Guardrails
-- Relies on condition-evaluation-order for strict d > e > f > a > b > c priority
-- Cannot alter condition prioritization
-- Requires all six facts for complete evaluation
-- Does not include promotion logic - only condition checking delegation
+- Relies on Condition-Evaluation-Logic for condition ordering and fact usage.
+- Must ensure facts e, f, and b are included in the three conditions as per the shared pattern.
 
 ## Output
-[reuse skill: condition-evaluation-order | when: condition evaluation needed | provides: ordered condition checks]
+Promotion label: "No promotion" when conditions fail to trigger any eligible offer.

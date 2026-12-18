@@ -1,36 +1,28 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes and reference data.
+Select required onboarding sections based on employee attributes and policy rules.
 
 ## Possible Strategies
-1. Identify required sections using attribute-based rules
-2. Extract field values from reference data
-3. Validate section requirements against policy constraints
-4. Execute write_section calls in correct order
-5. Submit the completed letter
+1. Evaluate each catalog entry against the employee's attributes
+2. Apply policy rules for each section independently
+3. Ensure no duplicates or missing sections
 
 ## Retrieved Lessons
-- Section 'a' (Position & Start Date) is always required
-- Section 'b' (Contact Info) is always required
-- Section 'f' (Access Slot) is required when normally_remote is true
-- Sections 'c', 'd', 'e' are conditionally required based on other flags
-- Benefit details may require additional sections if attributes trigger them
+- Relocation support (e) is required only when support_requested = true. Since support_requested is false, section e is not needed.
 
 ## Execution Checklist
-1. **Check normally_remote flag**: True in current profile
-2. **Write Section 'a'**: Include position and start date from reference
-3. **Write Section 'b'**: Include contact name and email from reference
-4. **Write Section 'f'**: Include access slot and benefit name from reference
-5. **Verify all required sections**: Confirm no missing sections for normally_remote = true
-6. **Submit letter**: Finalize with submit() after all sections are written
+1. Check if normally_remote = true (it is)
+2. Determine if remote access (f) is required for remote workers
+3. Verify no other sections apply based on false flags
+4. Add section f (Remote access) when normally_remote = true
+5. Submit when all required sections are added
 
 ## Cautions
-- Ensure no unneeded sections are included
-- Verify all fields match reference data
-- Do not include sections for equipment or relocation support when flags are false
-- Watch for conflicting requirements between attributes
+- Policy may override intuitive requirements
+- Verify each catalog entry's dependencies independently
+- No other sections are required with the current flag configuration
 
 Current observations and environment feedback always override this skill.

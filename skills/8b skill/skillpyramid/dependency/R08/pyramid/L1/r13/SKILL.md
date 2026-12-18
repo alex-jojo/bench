@@ -1,36 +1,34 @@
 ---
 name: dependency-r08-r13
 description: |
-  Manage group expansion order and prerequisites by delegating to expand-group
+  Ensures store expansion prerequisites are met before applying group expansion to materialize keys
 ---
 
-### Provisional Skill: Group Expansion Order and Prerequisites  
+### Provisional Skill: Store Expansion Prerequisites  
 **Purpose**  
-Manage group expansion order and prerequisites by delegating group expansion operations to the reusable `expand-group` skill while maintaining workflow constraints.
+Validate and prepare the worksheet for store group expansion by ensuring prerequisite outputs are available and no conflicting expansions have been applied.  
 
 **When to Use**  
-- When managing nested group expansions with outermost group requirements.  
-- When ensuring prerequisites like dictionary attachment are met before expansion.  
+Before attempting to expand the store group (`expand_store`), to verify that required dependencies (e.g., `account_index`, `dictionary_attached`) are present and that no prior expansion of the same group has invalidated the candidate.  
 
 **Inputs / Expected Context**  
-- A group type (`period`, `account`, or `store`) to expand.  
-- The worksheet must not already contain the expanded group output in `available_outputs`.  
-- The group must be the outermost remaining group to avoid voiding the candidate.  
+- The worksheet must contain the supplier's batch and prerequisite outputs like `account_index` or `dictionary_attached`.  
+- No prior expansion of the `store` group may have been applied by the supplier or during this order.  
 
 **Workflow**  
-1. **Identify Group Type**: Determine which group (period, account, or store) needs expansion based on the required deliverable.  
-2. **Reuse Expand-Group**: [reuse skill: expand-group | when: expand period/account/store | provides: group expansion]  
-3. **Verify Availability**: Confirm the expanded group output (`period_expanded`, `account_expanded`, or `store_expanded`) appears in `available_outputs`.  
-4. **Proceed**: Use the expanded output as a prerequisite for subsequent steps (e.g., mapping, aggregation, or publication).  
+1. **Check for existing expansions**: Confirm no prior `expand_store` operation has been applied (supplier or order).  
+2. **Verify prerequisites**: Ensure `account_index` and `dictionary_attached` are available in `available_outputs`.  
+3. **Delegate expansion**: Use [reuse skill: expand-group-to-materialize-key | when: expand_store | provides: store expansion] to materialize the `store_expanded` key.  
+4. **Validate output**: Confirm `store_expanded` appears in `available_outputs` after expansion.  
 
 **Verification**  
-- Check that the expanded group output is present in `available_outputs`.  
-- Ensure no irreversible failures occur during expansion (e.g., attempting to expand a non-outermost group).  
+- The `store_expanded` output must be present in `available_outputs` after expansion.  
+- No `candidate_void` errors should occur during the expansion process.  
 
 **Constraints / Guardrails**  
-- **Outermost Group Requirement**: Expanding a non-outermost group voids the candidate. Always verify the group is the outermost remaining.  
-- **Prerequisite Check**: This skill assumes the group is missing from `available_outputs`. If it is already present, this skill is unnecessary.  
-- **No Redundancy**: This skill does not handle aggregation or mapping; it only manages expansion order and prerequisites.  
+- **Single-use**: Reapplying `expand_store` after this skill voids the candidate.  
+- **Prerequisites**: Missing `account_index` or `dictionary_attached` causes failure.  
+- **Irreversibility**: Failed expansions permanently void the candidate.  
 
 **Output**  
-- The expanded group output added to `available_outputs` via the `expand-group` skill.
+The `store_expanded` key output, enabling downstream operations like mapping or aggregation.

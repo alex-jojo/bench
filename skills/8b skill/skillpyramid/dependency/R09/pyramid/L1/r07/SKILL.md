@@ -1,29 +1,35 @@
 ---
 name: dependency-r09-r07
 description: |
-  Deliver store totals by leveraging group expansion and aggregation.
+  Sequential Processing for Store Totals with Group Expansion
 ---
 
-### Skill: Deliver Store Totals with Group Expansion  
-**Rule**: Use the `expand-group` skill to ensure the required group expansion (e.g., `store_expanded`) is available before proceeding with mapping and aggregation. This ensures atomic reuse of the group expansion logic while maintaining the workflow for store totals.  
+# Sequential Processing for Store Totals with Group Expansion
 
-**Applicability**: Valid when the deliverable requires `store_totals` and the worksheet lacks the necessary expanded group (`store_expanded`). Requires confirmation via `inspect` that the group is not already expanded.  
+## Purpose
+Perform the sequence of operations to generate store totals, including group expansion as a prerequisite.
 
-**Workflow**:  
-1. [reuse skill: expand-group | when: store expansion needed | provides: store_expanded]  
-2. `load_dictionary` → attaches the account dictionary for mapping.  
-3. `map_lines` → assigns reporting lines to postings, producing `mapped_rows`.  
-4. `aggregate` → generates `store_totals` using grouping keys (period, store, reporting line).  
-5. `publish` → submits the completed worksheet, validated by the presence of all required outputs.  
+## When to Use
+When the deliverable requires `store_totals` and group expansion (e.g., `store_expanded`) is needed as a prerequisite.
 
-**Verification**:  
-- Confirm `store_expanded` is present after the `expand-group` reuse.  
-- Validate `mapped_rows` and `store_totals` are generated as expected.  
+## Inputs / Expected Context
+The worksheet must contain the base supplier batch. If `store_expanded` is not present, it must be generated via `expand-group`.
 
-**Constraints / Guardrails**:  
-- If `store_expanded` is already present, the `expand-group` reuse is skipped.  
-- Fails if `dictionary_attached` is missing, preventing `map_lines`.  
-- Fails if `mapped_rows` is absent, preventing `aggregate`.  
+## Workflow
+1. [reuse skill: expand-group | when: store expansion required | provides: store_expanded]  
+   Expand the store group to produce `store_expanded` if not already available.  
+2. Apply `load_dictionary` to attach the account dictionary (required for `map_lines`).  
+3. Apply `map_lines` to generate `mapped_rows` (prerequisite for `aggregate`).  
+4. Apply `aggregate` to produce `store_totals` (the required output).  
+5. Use `publish` to submit the completed worksheet.  
 
-**Output**:  
-- `store_totals` with grouping by period, store, and reporting line.
+## Verification
+Confirm `store_expanded` is available in `available_outputs` before `map_lines`, and `store_totals` is generated successfully.  
+
+## Constraints / Guardrails
+- `expand-group` must be used for store expansion if not already present.  
+- The sequence assumes `load_dictionary` is required for `map_lines`.  
+- Skipping prerequisites (e.g., omitting `expand-group`) invalidates the workflow.  
+
+## Output
+The `store_totals` deliverable, generated via the expanded group and mapped data.

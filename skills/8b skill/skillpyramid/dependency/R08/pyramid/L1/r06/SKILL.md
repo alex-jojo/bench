@@ -1,39 +1,44 @@
 ---
 name: dependency-r08-r06
 description: |
-  Mapping Requires Indexing and Dictionary Attachment with Group Expansion
+  Provisional Skill: Reporting-Line Assignment Workflow with Group Expansion
 ---
 
-### Mapping Requires Indexing and Dictionary Attachment with Group Expansion  
+### Provisional Skill: Reporting-Line Assignment Workflow with Group Expansion  
 **Purpose**  
-Generate `mapped_rows` by sequentially applying `index_accounts`, `load_dictionary`, and `map_lines`, with an optional prerequisite group expansion via `expand-group`.  
+Assign reporting lines to original postings by first expanding necessary groups (e.g., account, period, store) to unlock required keys, then mapping lines using indexed accounts and attached dictionaries.
 
 **When to Use**  
-- When the deliverable is `mapped_rows` and the worksheet lacks required prerequisites.  
-- When group expansion (e.g., `account_expanded`, `period_expanded`) is needed before indexing.  
+When the deliverable requires `mapped_rows` and group expansions (e.g., `account_expanded`, `period_expanded`) are prerequisites for mapping. Use this workflow to ensure group keys are materialized before line assignment.
 
 **Inputs / Expected Context**  
-- A group type (`period`, `account`, or `store`) to expand (optional).  
-- The worksheet must not already contain `account_index`, `dictionary_attached`, or `mapped_rows`.  
+- Supplier batch with `source_rows` and starting_stock elements (e.g., `account_index`, `dictionary_attached`).  
+- No prior expansions of the same group (e.g., `account_expanded`) applied by the supplier or during this order.  
 
 **Workflow**  
-1. **Expand Group (Optional)**:  
-   [reuse skill: expand-group | when: group expansion required | provides: expanded group output]  
-   - If a group type is specified, expand it using `expand_*` tool.  
-2. **Index Accounts**: Apply `index_accounts` to create `account_index`.  
-3. **Load Dictionary**: Use `load_dictionary` to attach the account dictionary.  
-4. **Map Lines**: Execute `map_lines` to assign reporting lines to source accounts.  
-5. **Publish**: Use `publish` to submit the deliverable once `mapped_rows` is complete.  
+1. **Expand Required Group**:  
+   [reuse skill: expand-group-to-materialize-key | when: expanding account group | provides: account_expanded]  
+   *Materializes `account_expanded` to unlock account-level keys for indexing.*  
+
+2. **Index Accounts**:  
+   `index_accounts` → Produces `account_index` for linking source accounts to supplier keys.  
+
+3. **Load Dictionary**:  
+   `load_dictionary` → Attaches the account dictionary to the workbook.  
+
+4. **Map Lines**:  
+   `map_lines` → Assigns reporting lines to original postings using `account_index` and `dictionary_attached`.  
+
+5. **Publish**:  
+   `publish` → Submits `mapped_rows` as the deliverable when all prerequisites are satisfied.  
 
 **Verification**  
-- Confirm `account_index` and `dictionary_attached` are present before `map_lines`.  
-- Ensure `mapped_rows` appears in `available_outputs` after `map_lines`.  
-- Validate group expansion occurs only if explicitly required.  
+Confirm `account_expanded`, `account_index`, and `dictionary_attached` are present in `available_outputs` before mapping. Validate `mapped_rows` is available and unvoided before publication.  
 
 **Constraints / Guardrails**  
-- **Group Expansion**: Only expand groups if explicitly triggered.  
-- **Prerequisite Order**: `index_accounts` and `load_dictionary` must precede `map_lines`.  
-- **No Redundancy**: This skill does not handle aggregation or publication directly.  
+- **Single-use**: Reapplying `expand-group-to-materialize-key` on the same group voids the candidate.  
+- **Prerequisites**: Ensure `account_expanded` is generated before `index_accounts`.  
+- **Irreversibility**: Failed expansions or missing prerequisites permanently void the candidate.  
 
 **Output**  
-- `mapped_rows` added to `available_outputs` after successful indexing, dictionary attachment, and mapping.
+The `mapped_rows` deliverable, derived from expanded group keys, indexed accounts, and attached dictionaries.

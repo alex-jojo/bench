@@ -3,31 +3,25 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the board state after clicking a g2 glyph cell with value 1 using state-dependent toggle rules and simultaneous updates.
+Predict the next board state after clicking a g2 glyph cell with value 1, applying value-dependent neighbor interactions from the transition rules.
 
 ## Possible Strategies
-1. Verify clicked cell (D) is g2 glyph and has value 1
-2. Apply g2 transition rules: toggle itself only for value 1
-3. Calculate new state using original board values
-4. Clip boundary accesses and apply changes simultaneously
+1. Confirm the clicked cell (D) has glyph g2 and value 1
+2. Apply g2's value-1 rule: flip itself and up neighbor (cell A)
+3. Calculate new values using original board state: 100110011 → 000010011
 
 ## Retrieved Lessons
-- Use unified glyph transition rules with state-dependent toggling and boundary clipping
-- Apply all changes simultaneously using original board state
-- Clip boundary accesses when accessing neighbors
+- g2 value-1 rule: flip clicked cell and up neighbor (if exists)
+- Use original board state for all calculations
+- Boundary cells ignore non-existent neighbors
 
 ## Execution Checklist
-- Confirm clicked cell (D) is g2 glyph with value 1
-- Apply g2 rule for value 1: toggle itself only
-- Use original board state (100110011) for calculations
-- Flip D's value from 1 to 0
-- Maintain other cells unchanged
-- Verify final state is 100010011
+- Verify clicked cell D has glyph g2 and value 1
+- Flip cell D (1→0) and up neighbor A (1→0)
+- Keep all other cells unchanged
+- Output new board state: 000010011
 
 ## Cautions
-- Ensure all changes are applied simultaneously from original state
-- No diagonal interactions; only up/down/left/right neighbors
-- Boundary cells (A, C, G, I) have fewer neighbors
-- Value-dependent neighbor interactions must follow glyph-specific rules
-
-Current observations and environment feedback always override this skill.
+- Ensure no chaining or sequential updates - all changes are simultaneous
+- Confirm boundary handling for cells with no up neighbor (not applicable here)
+- Use original board state for all calculations

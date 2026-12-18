@@ -1,37 +1,26 @@
 ---
 name: multi-select-mr09-r12
 description: |
-  Provisional Skill: Device Configuration for Training and Presentation with Breakout Group Handling
+  Skill: Device Requirements for Small Group Meetings with Remote Attendees and Presentations, reusing large-meeting-foundational-devices for foundational infrastructure
 ---
 
-### Provisional Skill: Device Configuration for Training and Presentation with Breakout Group Handling  
+### Skill: Device Requirements for Small Group Meetings with Remote Attendees and Presentations
+
 **Supported Rules:**  
-1. **Training Session (training: true):** Requires devices `b`, `d`, and `e` to be on.  
-2. **Presentation (presentation: true):** Requires devices `a` and `c` to be on.  
-3. **Exclusion of Unrelated Devices:** Devices `f` and `y` are explicitly turned off.  
+- **[reuse skill: large-meeting-foundational-devices | when: large_meeting = true | provides: main lighting and door occupancy sign]**  
+- **Projector (c):** Required when a presentation is planned (`presentation = true`). Enabled in the trajectory, matching the condition.  
+- **Video conferencing terminal (d):** Required when remote attendees are present (`remote_attendees = true`). Enabled in the trajectory, consistent with the condition.  
+
+**Unresolved Alternatives:**  
+- **Main lighting (a):** Enabled via the reused `large-meeting-foundational-devices` skill, which provides foundational lighting for large spaces.  
+- **Door occupancy sign (b):** Enabled via the reused `large-meeting-foundational-devices` skill, ensuring visibility for large groups.  
+
+**Excluded Possibilities:**  
+- **Lectern amplification (e):** Not enabled, and the absence aligns with `training = false` and `breakout_groups = false`, which do not require audio amplification.  
+- **Shared whiteboard link (f):** Not enabled, consistent with `breakout_groups = false`, which does not necessitate collaborative tools.  
 
 **Applicability:**  
-- Applies when `training: true`, `presentation: true`, `remote_attendees: false`, `large_meeting: false`, and `breakout_groups: false`.  
-- Also applies when `breakout_groups: true` (via reuse of device-x-off-breakout-groups).  
+This skill applies to cases where `presentation = true`, `remote_attendees = true`, `training = false`, `large_meeting = true`, and `breakout_groups = false`. The `large-meeting-foundational-devices` skill provides foundational devices (a, b) for large meetings, while additional devices (c, d) are conditionally enabled based on specific requirements.  
 
-**Workflow:**  
-1. [reuse skill: device-x-off-breakout-groups | when: breakout_groups: true | provides: device x off state]  
-2. If `training: true`, turn on devices `b`, `d`, and `e`.  
-3. If `presentation: true`, turn on devices `a` and `c`.  
-4. Turn off devices `f` and `y` explicitly.  
-5. Confirm all required devices are on and others are off before calling `ready()`.  
-
-**Verification:**  
-- Confirm device x is off when `breakout_groups: true` (via reuse reference).  
-- Validate devices `a`, `b`, `c`, `d`, and `e` are on for training/presentation.  
-- Ensure `f` and `y` are off as per policy.  
-
-**Constraints / Guardrails:**  
-- Only applies when `training: true` or `presentation: true`.  
-- `device-x-off-breakout-groups` is invoked exclusively when `breakout_groups: true`.  
-- Assumes device x is part of the device catalog and compatible with the policy.  
-
-**Output:**  
-- Devices `a`, `b`, `c`, `d`, and `e` are on for training/presentation.  
-- Device x is off when `breakout_groups: true`.  
-- Devices `f` and `y` are explicitly off.
+**Citation:**  
+Trajectory `R12` enables `b`, `c`, `d`, and `a` successfully, with `ready()` confirming the setup. The outcome (`task_success = true`) supports the inclusion of these devices under the given conditions.

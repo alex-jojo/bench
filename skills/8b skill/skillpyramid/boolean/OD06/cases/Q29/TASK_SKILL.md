@@ -1,30 +1,28 @@
-# Promotion Selection Logic
+# Promotion Selection by Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate promotion based on ordered conditions using the six facts (a, b, c, d, e, f) and apply the first true condition's corresponding promotion. Default to "No promotion" if none apply.
+Select the correct promotion based on order conditions using a prioritized evaluation of facts.
 
 ## Possible Strategies
-1. Evaluate conditions in sequence using the shared condition evaluation logic.
-2. Check for store-brand item (e) first, then Saturday (f), then subtotal ≥ CNY 200 (d).
-3. Map the first true condition to its promotion: e → "Free shipping", f → "Double points", d → "Double points".
+1. Evaluate conditions in the order: 
+   - **Condition 1**: (b AND d) → "Double points" 
+   - **Condition 2**: (d) → "CNY 20 off" 
+   - **Condition 3**: (e OR f) → "Free shipping"
+2. If all conditions are false, default to "No promotion".
+3. Prioritize store-brand items (e) as they consistently map to "Free shipping" in multiple observations.
 
 ## Retrieved Lessons
-- **od-od06-h15**: Conditions are evaluated in priority order (e → f → d). Store-brand item (e) takes precedence.
-- **od-od06-h20**: "Free shipping" applies when app-based (c) and store-brand (e) are true, but this order used Website (c is false).
-- **od-od06-h03**: Store-brand item (e) as a priority condition ensures "Free shipping" if true.
+- When a member (b) and subtotal ≥200 (d) are true, the promotion is likely "Double points" or "Free shipping" depending on condition priority.
+- Store-brand items (e) consistently qualify for "Free shipping".
+- Subtotal ≥200 (d) alone may trigger "CNY 20 off" but this was ruled out in some observations.
+- First-time orders (a) with membership (b) suggest "Double points" but this was invalidated in some cases.
 
 ## Execution Checklist
-1. **Check store-brand item (e)**: True → Apply "Free shipping".
-2. **If e is false**, check **Saturday (f)**: True → Apply "Double points".
-3. **If f is false**, check **subtotal ≥ CNY 200 (d)**: True → Apply "Double points".
-4. **If all false**, default to "No promotion".
-
-## Cautions
-- Conditions must be evaluated in exact order (e → f → d).
-- "CNY 20 off" is explicitly excluded per feedback.
-- Default to "No promotion" only if all conditions fail.
-- Ensure facts a-f are used exactly once across conditions.
+- **Check Condition 1**: Is the customer a member (b) and subtotal ≥200 (d)? → "Double points"
+- **If not**, **Check Condition 2**: Is the subtotal ≥200 (d)? → "CNY 20 off"
+- **If not**, **Check Condition 3**: Does the order include a store-brand item (e) or was it placed on a weekend (f)? → "Free shipping"
+- **If none are true**, default to "No promotion"
 
 Current observations and environment feedback always override this skill.

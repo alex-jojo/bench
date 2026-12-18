@@ -1,32 +1,21 @@
 ---
 name: multi-select-ol10-r18
 description: |
-  Provisional Skill: Section Inclusion Rules Based on Attributes
+  **Skill:**
 ---
 
-### Provisional Skill: Section Inclusion Rules Based on Attributes  
+**Skill:**  
+Based on the trajectory, the required sections depend on the facts:  
+- **"c" (Training schedule)** is required when `cohort_training` is true (confirmed by the initial request).  
+- **"e" (Relocation support)** is required when `support_requested` is true (explicitly stated).  
+- **"a" (Appointment)** and **"b" (Onboarding contact)** are likely required for standard onboarding.  
+- **"d" (Equipment handover)** is required when `company_equipment` is true.  
+- **"f" (Remote access)** is unnecessary here since `normally_remote` is false.  
+- **"y" (Anniversary benefit)** is an untested possibility with no evidence to justify inclusion.  
 
-**Supported Rules:**  
-1. **Section "a" (Position & Start Date):** Always required.  
-   - *Evidence:* Written in the draft, and the fields match the reference. No evidence contradicts its necessity.  
+The trajectory omitted **"c"** and **"e"**, leading to task failure. **"y"** was added without justification, while **"f"** was included despite being irrelevant. The policy rules are:  
+- **Always apply:** "a", "b", "d" (based on standard onboarding and equipment issuance).  
+- **Conditionally apply:** "c" (cohort training), "e" (relocation support).  
+- **Never apply:** "f", "y" (no evidence supports them).  
 
-2. **Section "b" (Contact Name & Email):** Always required.  
-   - *Evidence:* Written in the draft, and the fields match the reference. No evidence contradicts its necessity.  
-
-3. **Section "d" (Handover Method & Date):** Required if `cross_city_move` is true.  
-   - *Evidence:* `cross_city_move` is true, and the section was correctly written with valid fields.  
-
-4. **Section "e" (Relocation Contact & Deadline):** Required if `support_requested` is true.  
-   - *Evidence:* `support_requested` is true, and the section was correctly written with valid fields.  
-
-5. **Section "x" (Referral Code):** Not required under the recorded conditions.  
-   - *Evidence:* The reward for writing section "x" was 0, indicating it was either unneeded or had incorrect fields. The reference includes it, but the policy rules out its inclusion here.  
-
-**Unresolved Alternatives:**  
-- **Section "c" (Benefit Name):** The reference includes "museum pass," but the draft does not include this section. This could be a missing required section, or it might be conditionally required (e.g., if `normally_remote` is false, as it is here). However, the policy does not clarify this, leaving it unresolved.  
-
-**Excluded Possibility:**  
-- **Section "x" was erroneously included.** The reward of 0 for this section confirms it was either unneeded or invalid, aligning with the policy that sections must be included based on attribute combinations.  
-
-**Trajectory ID:** R18  
-**Observation:** The draft included section "x" despite its reward of 0, indicating it was not required under the current conditions. This highlights the need to strictly adhere to attribute-based rules for section inclusion.
+Unresolved: Whether "f" is required if the employee is moving, but the evidence does not clarify this.

@@ -1,40 +1,30 @@
-# Room Setup According to Policy
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the meeting room based on the venue's fixed setup policy when no active flags (presentation, remote_attendees, training, large_meeting, breakout_groups) are set. Ensure required devices are on and others are off.
+Configure room devices for regular meetings without special requirements, ensuring alignment with foundational setup policies.
 
 ## Possible Strategies
-1. Analyze policy requirements for device states based on booking attributes
-2. Compare current device states with policy requirements
-3. Adjust switches one at a time using set_device
-4. Confirm readiness when all requirements are met
+1. Verify all meeting attributes are false (no presentation, remote attendees, training, large meeting, breakout groups)
+2. Confirm no special device requirements apply based on attribute values
+3. Enable foundational devices if required by policy
+4. Confirm room readiness with final check
 
 ## Retrieved Lessons
-- When no flags are active, the policy requires: 
-  - Devices 'a' and 'b' to remain on (always required)
-  - Devices 'd' and 'e' to remain on (initially on and confirmed correct)
-  - All other devices (c, f, x, y) to be off
-- The policy explicitly states that devices should be off when no flags are active
-- The initial observation shows devices a, b, d, e are on - these match the policy requirements
-- No additional devices need to be adjusted for this configuration
+- Device requirements must be strictly derived from policy, not attribute names
+- Foundational devices like lighting and occupancy signs may have implicit requirements
+- No special devices needed for regular in-person meetings without additional features
 
 ## Execution Checklist
-1. Verify current device states: 
-   - Confirm devices a, b, d, e are on
-   - Confirm all other devices (c, f, x, y) are off
-2. If all devices match policy requirements:
-   - Call ready() to confirm the room is ready
-3. If any device is in the wrong state:
-   - Use set_device to adjust the switch
-   - Track remaining calls (max 12)
-   - Verify each change through environment feedback
+- Check all attributes are false: presentation=false, remote_attendees=false, training=false, large_meeting=false, breakout_groups=false
+- Confirm no devices are required for regular meetings
+- Call ready() to confirm room readiness with empty device list
 
 ## Cautions
-- The policy does not specify requirements for devices c, f, x, y when no flags are active - assume they should be off
-- Always verify device states through environment feedback after each adjustment
-- Do not assume any device state beyond what is explicitly stated in the policy
-- If all switches start in the correct state, the room can succeed with zero process points
+- Avoid enabling devices based on attribute names alone
+- Follow policy guidelines strictly for device requirements
+- Ensure no unnecessary devices are included in the final configuration
+- Regular meetings require minimal setup without special features
 
 Current observations and environment feedback always override this skill.

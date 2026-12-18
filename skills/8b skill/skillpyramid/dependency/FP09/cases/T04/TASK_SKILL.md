@@ -1,33 +1,33 @@
-# Wall Openings Workflow
+# Wall Openings Delivery Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `walls_with_openings` by extruding wall networks into solids, resolving door positions using calibration metrics, and cutting openings based on resolved positions.
+Generate walls_with_openings by extruding wall network into solids, resolving door positions, and cutting openings with precise coordinates.
 
 ## Possible Strategies
-1. **Resolve Door Positions**: Use `resolve_door_positions` with `wall_network` and calibration metrics (`east_metric`, `west_metric`) to determine opening locations.
-2. **Extrude Walls**: Apply `extrude_walls` to `wall_network` to create full-height `wall_solids`.
-3. **Cut Openings**: Execute `cut_openings` with `wall_solids` and resolved `door_positions` to produce `walls_with_openings`.
+1. Verify wall_network completeness from starting stock
+2. Extrude walls to create wall_solids (requires wall_footprints)
+3. Resolve door positions using wall_solids and existing axes data
+4. Execute cut_openings with door_positions and wall_solids
 
 ## Retrieved Lessons
-- **Dependency-fp09-r09**: Use `wall_network` and calibration metrics for axis alignment and door position resolution.
-- **Wall-openings-workflow**: Coordinate extrusion with door position resolution to ensure openings are placed correctly.
-- **Dependency-fp09-r01**: Leverage existing `wall_network` for opening placement without recalibrating fragments.
+- **wall-network-dependency-workflow**: Axis extraction and endpoint welding form the foundation for door resolution and room tracing
+- **dependency-fp09-r05**: Validated sequence for wall model construction (build_wall_footprints → extrude_walls → resolve_door_positions → cut_openings)
+- **dependency-fp09-r07**: Door position resolution requires wall_solids or openings data
 
 ## Execution Checklist
-- **Check `wall_network` availability** (already in starting stock).  
-- **Run `resolve_door_positions`** to determine opening locations using `wall_network` and calibration metrics.  
-- **Verify `door_positions`** is in `available_outputs` before proceeding.  
-- **Execute `extrude_walls`** on `wall_network` to generate `wall_solids`.  
-- **Confirm `wall_solids`** appears in `available_outputs`.  
-- **Perform `cut_openings`** with `wall_solids` and `door_positions` to produce `walls_with_openings`.  
-- **Use `publish`** to export `walls_with_openings` once confirmed in inventory.  
+- **Verify wall_network**: Confirm presence in inventory (already in starting_stock)
+- **Build wall_footprints**: Execute `build_wall_footprints` to generate required input for extrusion
+- **Extrude walls**: Run `extrude_walls` to create wall_solids from footprints
+- **Resolve door positions**: Use `resolve_door_positions` with wall_solids and available axes data (split_axes/wall_axes)
+- **Cut openings**: Perform `cut_openings` with wall_solids and generated door_positions
+- **Submit deliverable**: Call `publish` only when walls_with_openings is confirmed in inventory
 
 ## Cautions
-- **Single-use processing**: Do not repeat `extrude_walls` or `cut_openings` if `wall_solids` or `walls_with_openings` are already present.  
-- **Resource limits**: Ensure 3 work units remain for extrusion, positioning, and cutting.  
-- **Dependency on calibration**: If `east_metric` or `west_metric` are missing, the workflow fails.  
-- **Order sensitivity**: Resolve door positions before extrusion to ensure accurate opening placement.  
+- Ensure wall_footprints are created before extrusion (starting_stock lacks this output)
+- Monitor work unit consumption (4 units required for core operations)
+- Validate sequential execution: extrusion must precede door resolution/opening cuts
+- Do not repeat completed operations (single-use processing rule)
 
 Current observations and environment feedback always override this skill.

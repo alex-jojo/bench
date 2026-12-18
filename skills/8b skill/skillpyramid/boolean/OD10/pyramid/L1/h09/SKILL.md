@@ -1,38 +1,37 @@
 ---
-name: od10-h09
+name: od-od10-h09
 description: |
-  Apply promotion logic for instance h09 using sequential condition evaluation
+  Determines promotion using sequential condition evaluation with default fallback
 ---
 
-# Apply Promotion Logic for Instance H09
+# Promotion Decision for Instance H09
 
 ## Purpose
-Determine the promotion for an order based on specific condition combinations and default fallback using a shared sequential evaluation process.
+Apply promotion based on ordered condition checks using a reusable evaluation framework
 
 ## When to Use
-When handling an order that meets a first-time customer (a), app placement (c), store-brand item (e), and weekend placement (f), but lacks membership (¬b) and subtotal ≥200 (¬d).
+- When promotions depend on sequential condition evaluation
+- When default behavior is required for unmatched condition combinations
 
 ## Inputs / Expected Context
-- Three ordered conditions using facts a, b, c, d, e, f exactly once
-- Default promotion "No promotion"
-- Order facts: a=true, c=true, e=true, f=true, b=false, d=false
+- Three ordered conditions (each using distinct facts a-f)
+- A default promotion value ("No promotion")
+- The current state of facts (a-f) for the order
 
 ## Workflow
-[reuse skill: evaluate-conditions-sequentially | when: conditions are ordered and mutually exclusive | provides: sequential promotion evaluation]
-1. Evaluate conditions in specified order using the shared condition evaluation process
-2. Conditions must collectively use all six facts (a–f) exactly once
-3. If any condition evaluates to true, apply its associated promotion
-4. If all conditions are false, default to "No promotion"
+[reuse skill: sequential-condition-evaluator | when: conditions are evaluated in order | provides: promotion decision]
+1. Pass conditions and default value to the sequential condition evaluator
+2. Receive promotion label from evaluator
 
 ## Verification
-- Confirm "No promotion" is selected when all conditions are false
-- Validate conditions exclude false facts (b, d) while including true ones (a, c, e, f)
+- Confirm conditions are evaluated in specified order
+- Validate default applies when all conditions fail
+- Ensure promotion matches first true condition
 
 ## Constraints / Guardrails
-- Conditions must be explicitly ordered and mutually exclusive
-- Each condition must map to a unique promotion
-- Default must be specified for all condition combinations
-- Conditions must follow the shared sequential evaluation framework
+- Conditions must use distinct facts (a-f)
+- Default must be specified for all possible fact combinations
+- Cannot handle conditions with overlapping fact usage
 
 ## Output
-The promotion label determined by the first true condition or the default "No promotion"
+Promotion label determined by first true condition or default

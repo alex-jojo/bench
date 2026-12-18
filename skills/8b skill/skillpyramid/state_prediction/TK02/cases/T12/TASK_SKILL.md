@@ -1,31 +1,34 @@
-# Valve-Driven Tank Adjustment via Comparative Analysis
+# Predict Water Levels After Opening V1 with LOW Comparison
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict how opening a valve affects four interconnected tanks by applying comparison-based adjustments to connected tanks and propagating changes to all tanks simultaneously.
+Predict the water levels in tanks A, B, C, and D after opening valve V1 with a LOW comparison case, using standardized delta vectors from retrieved patterns.
 
 ## Possible Strategies
-1. Verify the comparison state between connected tanks (A-B for V1)
-2. Apply valve's fixed adjustment pattern for LOW comparison
-3. Calculate new levels for affected tanks
-4. Ensure all levels remain non-negative
+1. Confirm valve action is V1 and comparison case is LOW (A < B)
+2. Retrieve delta vector for V1-LOW from valve-low-delta-v1-v2-v3: [+1, 0, 0, 0]
+3. Apply delta to all four tanks simultaneously
+4. Clamp values to ≥0 after applying deltas
 
 ## Retrieved Lessons
-- **Valve V1 (A-B) LOW adjustment**: When A < B, increase A by 1 (per state-prediction-tk02-h06 and h08)
-- **Simultaneous updates**: All tanks are updated together (valve-comparison-adjustment-pattern)
-- **Non-negative constraint**: Clamp levels to zero if negative (valve-comparison-adjustment-pattern)
+- **Valve V1 LOW Delta**: Apply `[+1, 0, 0, 0]` to all tanks simultaneously (from valve-low-delta-v1-v2-v3)
+- **Clamping Rule**: Set any negative result to 0 (from general benchmark rules)
+- **Simultaneous Updates**: All four tanks receive the full delta vector at once (from multiple trajectory examples)
 
 ## Execution Checklist
-- **Verify comparison**: Confirm A (4) < B (8) for LOW condition
-- **Adjust A**: Increase A by 1 (4 → 5)
-- **Maintain B**: Keep B unchanged (8)
-- **Preserve C/D**: No connection to V1, so C (5) and D (6) remain unchanged
-- **Validate non-negative**: All levels are positive, no clamping needed
+- **Confirm Valve**: Ensure action is V1 (given in task instruction)
+- **Verify Comparison**: Check A < B (4 < 8) confirms LOW case
+- **Apply Delta**: 
+  - A: 4 + 1 = 5
+  - B: 8 + 0 = 8
+  - C: 5 + 0 = 5
+  - D: 6 + 0 = 6
+- **Clamp Values**: All values ≥0, no changes needed
 
 ## Cautions
-- Assumes fixed adjustment patterns per valve/comparison
-- No indirect effects on non-connected tanks (C/D)
-- Requires explicit rules for each valve/comparison case
+- Ensure delta vector applies to all four tanks simultaneously (not just connected tanks)
+- Clamp results to zero for negative values (though not needed here)
+- Verify comparison case matches LOW condition before applying delta
 
 Current observations and environment feedback always override this skill.

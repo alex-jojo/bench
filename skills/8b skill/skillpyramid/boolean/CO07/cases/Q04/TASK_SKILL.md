@@ -1,35 +1,37 @@
-# Codeowners Path Assignment
+# SDK Team Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the CODEOWNERS team for a file path by evaluating directory structure and filename patterns against predefined conditions.
+Assign the correct team ownership label to SDK files based on directory structure and filename patterns per CODEOWNERS policy.
 
 ## Possible Strategies
-1. Check if the path matches condition a (payments directory immediately after sdk/src or sdk/tests)
-2. If not, check if the path starts with sdk/tests (condition b)
-3. If not, check for generated/v2/models directories (conditions c/d/e)
-4. Default to @example/core if no conditions match
+1. Split the file path into components and evaluate ownership rules in order
+2. Check for payments directory (sdk/src/payments/ or sdk/tests/payments/) first
+3. Verify test paths (sdk/tests/) second
+4. Check for tooling directories (generated, v2, models) third
+5. Default to quality if no conditions match
 
 ## Retrieved Lessons
-- Paths starting with `sdk/src/payments/` or `sdk/tests/payments/` (condition a) always map to `@example/payments` (CO-co07-h10)
-- Paths starting with `sdk/tests/` (condition b) map to `@example/quality` (CO-co07-h06)
-- `generated` directories (condition c) do not have direct team mappings (CO-co07-h18)
-- Condition a takes precedence over other conditions (CO-co07-h15)
+- The payments directory takes precedence over other conditions
+- Test paths (sdk/tests/) are explicitly assigned to quality
+- Generated/v2/models directories indicate tooling ownership
+- Filename extensions (.py) do not affect ownership decisions
 
 ## Execution Checklist
-- Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a)
-- If yes, select `@example/payments`
-- Else, check if path starts with `sdk/tests/` (condition b)
-- If yes, select `@example/quality`
-- Else, check for `generated`, `v2`, or `models` directories (conditions c/d/e)
-- If found, select `@example/sdk-tooling`
-- Else, default to `@example/core`
+- Split the path into components using `/` as delimiter
+- Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` (payments directory)
+- If payments directory found, assign to @example/payments
+- If not, check if path starts with `sdk/tests/` (test paths)
+- If test paths found, assign to @example/quality
+- If not, check for presence of `generated`, `v2`, or `models` directories at any depth (tooling directories)
+- If tooling directories found, assign to @example/sdk-tooling
+- If none of the above, assign to @example/quality by default
 
 ## Cautions
-- Conditions are evaluated in strict order; earlier conditions override later ones
-- Generated/v2/models directories (conditions c/d/e) do not have direct team mappings
-- Paths may satisfy multiple conditions but only the first matching one is used
-- The presence of `generated` directories does not override condition a
+- Conditions must be evaluated in strict order: payments > tests > tooling > default
+- Generated directories may appear at any depth in the path
+- Filename extensions like .py are irrelevant to ownership decisions
+- Always verify the full path structure before applying rules
 
 Current observations and environment feedback always override this skill.

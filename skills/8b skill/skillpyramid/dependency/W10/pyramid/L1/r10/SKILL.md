@@ -1,45 +1,29 @@
 ---
 name: dependency-w10-r10
 description: |
-  Provisional Skill: Product Delivery Workflow with Direct Tool Application
+  Sequential Processing for Product Delivery with Direct Tool Execution
 ---
 
-### Provisional Skill: Product Delivery Workflow  
-**Supported Rules**:  
-- **Core Formation**: `form_core` must be executed to produce the formed core, even if a treated core is present in starting stock.  
-- **Assembly**: `assemble_unit` requires the formed core and other components to create the assembly-station output.  
-- **Calibration**: `calibrate_bench` is mandatory to ensure the fixture is ready for subsequent steps.  
-- **Tuning**: `tune_unit` adjusts the assembled unit to meet quality standards.  
-- **Packaging**: `package_unit` prepares the product for delivery.  
-- **Delivery**: `deliver` requires all outputs from prior steps (formed core, assembled unit, calibrated bench, tuned unit, packaged unit) to satisfy the product delivery acceptance rule.  
+## Sequential Processing for Product Delivery with Direct Tool Execution  
+**Supported Rules:**  
+1. [reuse skill: execute-tool-directly | when: treated core is in starting_stock | provides: formed core output]  
+2. [reuse skill: execute-tool-directly | when: shaped joint is in starting_stock | provides: assembled unit output]  
+3. **Calibration Requirement:** `calibrate_bench` must precede `tune_unit` to ensure the calibrated fixture is available for tuning.  
+4. [reuse skill: execute-tool-directly | when: tuned unit is in starting_stock | provides: packaged unit output]  
+5. **Delivery Condition:** The `deliver` tool is applicable only after all outputs (formed core, assembled unit, calibrated bench, tuned unit, packaged unit) are available.  
 
-**Observations**:  
-- The trajectory confirms that executing `form_core`, `assemble_unit`, `calibrate_bench`, `tune_unit`, and `package_unit` in sequence produces the necessary outputs for delivery.  
-- The initial stock included `treat_core`, `shape_joint`, and `activate_joint`, but these were not used in the successful workflow, suggesting they may be irrelevant or part of a different order.  
+**Observations:**  
+- The trajectory confirms that forming the core (`form_core`) is mandatory when treated core is in starting_stock, leveraging direct execution.  
+- The sequence `calibrate_bench` → `tune_unit` remains validated, but no evidence rules out alternative ordering.  
+- The `deliver` tool succeeds only when all required outputs are present, aligning with the product acceptance rule.  
 
-**Untested Possibility**:  
-- Could `calibrate_bench` or `tune_unit` be omitted if the fixture is pre-calibrated? The evidence does not address this, as the workflow included calibration and tuning.  
+**Unresolved Cases:**  
+- **Order Flexibility:** The example enforces a specific order for `calibrate_bench` and `tune_unit`, but the rules do not explicitly prohibit parallel execution.  
+- **Redundant Steps:** The presence of `shape_joint` and `activate_joint` in starting_stock may allow skipping their processing, but the trajectory includes them as prerequisites for assembly, leaving ambiguity about their necessity.  
 
-**Evidence Rules Out**:  
-- Skipping `form_core` or `package_unit` would prevent delivery, as the terminal step failed to accept the product without these outputs.  
+**Applicability:**  
+This skill applies to product delivery orders requiring formed core, assembled units, calibrated fixtures, and packaged outputs. It assumes the starting stock includes shaped joints and activated joints but mandates `calibrate_bench` as a critical step.  
 
-**Alternative Explanations**:  
-- The presence of `treat_core` in starting stock might imply it is a prerequisite for `form_core`, but the trajectory executed `form_core` independently, suggesting it is a separate requirement.  
-- The sequence of steps may not be unique; other valid orderings (e.g., tuning before calibration) could also work, but this instance confirms the provided sequence.
-
-**Workflow**  
-1. [reuse skill: direct-tool-application | when: treat_core is available in starting_stock | provides: form_core output]  
-2. Execute `assemble_unit` using the formed core and other components.  
-3. Execute `calibrate_bench` to ensure the fixture is ready.  
-4. Execute `tune_unit` to adjust the assembled unit.  
-5. Execute `package_unit` to prepare the product for delivery.  
-6. Submit via `deliver` to complete the product delivery.  
-
-**Verification**  
-- Confirm the `form_core` output is in `available_outputs` after direct tool application.  
-- Ensure all required outputs (assembled unit, calibrated bench, tuned unit, packaged unit) are present before delivery.  
-
-**Constraints / Guardrails**  
-- `form_core` must be executed even if `treat_core` is present in starting_stock.  
-- Direct tool application via `direct-tool-application` is only applicable for `form_core` when `treat_core` is available.  
-- Other steps (assemble_unit, calibrate_bench, tune_unit, package_unit) must follow their defined workflows.
+**Caveats:**  
+- A single successful trajectory does not establish that `form_core` is always required; it may depend on the target product’s specifications.  
+- The `deliver` tool’s success relies on the exact set of outputs in the acceptance rule, which may vary across instances.

@@ -3,44 +3,41 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate supplier applications by determining applicable checks based on attribute combinations, inspect required checks, and submit findings with evidence IDs.
+Evaluate supplier applications by determining applicable checks based on attribute combinations, inspecting required evidence, and submitting a review decision (approve/request_changes) based on findings.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute rules
-2. Inspect all applicable checks in any order
-3. Compile findings and evidence IDs
-4. Submit final report with decision
+1. Determine applicable checks using attribute combinations (settlement_channel, data_access, supplier_tier, onsite_service, settlement_region)
+2. Inspect each applicable check to gather findings and evidence IDs
+3. Analyze inspection results to identify defects
+4. Submit a report with all applicable checks and decision
 
 ## Retrieved Lessons
-- Use attribute combinations to determine check applicability
-- Always inspect checks that are applicable based on attribute values
-- Submit report with findings and evidence IDs
-- Use request_changes if any defective findings exist
+- Use attribute-based logic to determine check applicability (max 2 attributes per check)
+- Inspect all applicable checks even if defects are found
+- Submit report with findings and evidence IDs for each inspected check
 
 ## Execution Checklist
-1. **Determine Applicable Checks**  
-   - Check A (Entity Identity): Always required  
-   - Check D (Platform Payment Authorization): Required since settlement_channel is platform  
-   - Check F (Onsite Staff Credentials): Required since onsite_service is true  
+1. **Determine Applicable Checks**:
+   - Check D (Platform payment authorization) applies because settlement_channel is platform
+   - Check E (Data processing terms) applies because data_access is anonymous
+   - Check F (Onsite staff credentials) applies because onsite_service is true
 
-2. **Inspect Checks**  
-   - Call `inspect("P1", "A")` to verify entity identity  
-   - Call `inspect("P1", "D")` to check platform authorization  
-   - Call `inspect("P1", "F")` to verify onsite credentials  
+2. **Inspect Applicable Checks**:
+   - Call `inspect("P1", "D")` to verify platform authorization
+   - Call `inspect("P1", "E")` to confirm data processing terms
+   - Call `inspect("P1", "F")` to validate onsite staff credentials
 
-3. **Compile Findings**  
-   - Collect findings and evidence IDs from inspect calls  
-   - Verify if any findings are defective (e.g., inconsistent material)  
+3. **Collect Findings**:
+   - Record `finding` and `evidence_id` from each inspection result
 
-4. **Submit Report**  
-   - Call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`  
-   - Use `request_changes` if any defective findings exist  
+4. **Submit Report**:
+   - If any finding is defective (e.g., platform_authorization_invalid), use `request_changes`
+   - If all findings are consistent, use `approve`
+   - Include all applicable checks with their findings and evidence IDs
 
 ## Cautions
-- Ensure correct interpretation of attribute interactions  
-- Handle defective materials properly  
-- Maintain within tool call budget (12 calls max)  
-- Do not inspect irrelevant checks to conserve budget  
-- Complete all applicable checks even if defects are found  
+- Only apply checks based on explicit attribute combinations from the policy
+- Complete all applicable checks even if defects are found
+- Do not assume requirements beyond provided policy and observation
 
 Current observations and environment feedback always override this skill.

@@ -1,39 +1,38 @@
 ---
 name: dependency-r02-r20
 description: |
-  Provisional Skill: **Mapping and Aggregation with Group Expansion Reuse**
+  Execute core data processing pipeline with dictionary initialization for source_rows deliverable
 ---
 
-# Provisional Skill: **Mapping and Aggregation with Group Expansion Reuse**
+### Core Data Processing Pipeline
 
-## Purpose
-Generate source_rows through mapping and aggregation while reusing a standardized group expansion operation for store or account groups.
+**Purpose**  
+Execute the essential data processing sequence to generate source_rows deliverable, incorporating dictionary initialization for accurate mapping and aggregation.
 
-## When to Use
-- The deliverable requires `source_rows` (original postings) and store-level aggregation.
-- The worksheet contains the supplier's base batch (`starting_stock`).
-- Group expansion (store or account) is needed but no full group expansion deliverable is required.
+**When to Use**  
+When the target deliverable is 'source_rows' and the workflow requires dictionary attachment, account indexing, and multi-step expansion/mapping.
 
-## Inputs / Expected Context
-- A worksheet containing the supplier's base batch (`starting_stock`).
-- A specified group type (store or account) to expand.
-- Sufficient work units to execute `index_accounts`, `map_lines`, `aggregate`, and `publish`.
+**Inputs / Expected Context**  
+- `starting_stock` must include supplier batch and unprocessed data  
+- No prior `dictionary_attached` or `account_index` outputs  
+- Available tools: `expand_period`, `expand_store`, `expand_account`, `map_lines`, `aggregate`
 
-## Workflow
-1. **Index Accounts**: Call `index_accounts` to create the batch index linking source accounts to supplier records.
-2. **Expand Group**: [reuse skill: expand-group-to-expanded-output | when: store or account group needed | provides: expanded group output] to open the required group (store or account) and generate `store_expanded` or `account_expanded`.
-3. **Map Lines**: Use `map_lines` to assign reporting lines to original postings, producing `mapped_rows`. This step is critical for downstream aggregation.
-4. **Aggregate Totals**: Apply `aggregate` to compute totals grouped by store (`store_totals`), which is a required output for the deliverable.
-5. **Publish**: Ensure `source_rows` (original postings) are available before calling `publish` to submit the worksheet as the deliverable.
+**Workflow**  
+1. [reuse skill: load-dictionary-and-index-accounts | when: dictionary initialization | provides: dictionary_attached, account_index]  
+2. Expand period group to prepare for temporal filtering  
+3. Expand store group to establish location context  
+4. Expand account group to reveal detailed financial breakdowns  
+5. Map lines to associate postings with reporting structure  
+6. Aggregate results to produce final source_rows deliverable  
 
-## Verification
-- Confirm `mapped_rows` and `store_totals` are present after `map_lines` and `aggregate` are applied.
-- Ensure `publish` is called successfully without voiding the candidate.
+**Verification**  
+Confirm `source_rows` appears in `available_outputs` after successful aggregation, with all prerequisite outputs (`dictionary_attached`, `account_index`, `period_expanded`, `store_expanded`, `account_expanded`, `mapped_rows`) validated through `inspect`.
 
-## Constraints / Guardrails
-- **Single Group Expansion**: Only store or account groups may be expanded via the reused skill. Period groups are outside this skill's scope.
-- **No Preprocessing**: This skill assumes the base worksheet is preloaded and no additional steps (e.g., `load_dictionary`) are required.
-- **Irreversible Failure**: If the specified group is missing or the expansion fails, the candidate is voided, and the task ends.
+**Constraints / Guardrails**  
+- Requires `starting_stock` to contain supplier batch  
+- Fails if any prerequisite outputs are missing  
+- Publication fails without explicit `source_rows` validation  
+- Cannot reapply `load_dictionary` or `index_accounts` after reuse  
 
-## Output
-The worksheet containing `mapped_rows`, `store_totals`, and `source_rows`, with the deliverable published as-is.
+**Output**  
+Provides fully processed `source_rows` deliverable with complete accounting context, ready for publication

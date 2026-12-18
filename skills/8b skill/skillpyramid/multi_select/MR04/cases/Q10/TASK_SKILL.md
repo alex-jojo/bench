@@ -1,40 +1,33 @@
-# Room Setup for Presentation, Breakout Groups, and Remote Attendees
+# Device Requirements for Training with Remote Attendees and Breakout Groups
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices for meetings with presentation requirements, breakout groups, and remote attendees by applying attribute-based device state rules.
+Configure room devices for training sessions with remote attendees, breakout groups, and large meetings using a fixed setup policy.
 
 ## Possible Strategies
-1. Apply attribute-based rules for `presentation`, `breakout_groups`, and `remote_attendees` to determine required device states.
-2. Compare current device states with target states derived from policy rules.
-3. Sequentially adjust devices that need state changes while preserving initial correct states.
-4. Confirm final configuration with `ready()` when all required devices are on and others are off.
+1. Enable video conferencing terminal (d) for remote attendees and training
+2. Activate main lighting (a) via shared lighting setup
+3. Enable shared whiteboard link (f) for breakout groups
+4. Activate door occupancy sign (b) for large meetings
+5. Verify all required devices are enabled before confirming readiness
 
 ## Retrieved Lessons
-- **Attribute-based rules**: Use `presentation`, `breakout_groups`, and `remote_attendees` to determine device states (from `room-setup-training-breakout-groups`, `multi-select-mr04-r16`).
-- **Fixed device states**: Devices `a` and `d` are always on for breakout groups (from `room-setup-training-breakout-groups`).
-- **Presentation/remote rules**: Turn on `a`, `b`, `c` and turn off `f` when `presentation` and `remote_attendees` are true (from `multi-select-mr04-r16`).
-- **Exclude untested devices**: Avoid modifying devices not covered by attribute rules (e.g., `e`, `x`, `y`).
+- **device-requirements-training-remote-breakout**: Prioritize shared lighting setup and enable video conferencing terminal (d), shared whiteboard link (f), and door occupancy sign (b)
+- **device-requirements-training-breakout**: Enable door occupancy sign (b) for large meetings and shared whiteboard link (f) for breakout groups
+- **device-requirements-large-meeting**: Activate door occupancy sign (b) for large meetings and video conferencing terminal (d) for remote attendees
 
 ## Execution Checklist
-1. **Verify initial states**:
-   - Devices `a`, `b`, `c`, `d`, `f` are on (observed).
-   - Device `e` is off (not in initial on-list).
-2. **Apply rules**:
-   - **`presentation` and `remote_attendees` are true**:
-     - Ensure `a`, `b`, `c` are on (already on).
-     - Turn off `f` (currently on) per `multi-select-mr04-r16` evidence.
-   - **`breakout_groups` is true**:
-     - Confirm `a` and `d` remain on (already on).
-3. **Adjust devices**:
-   - Call `set_device("f", false)` to turn off `f`.
-4. **Final confirmation**:
-   - Call `ready()` when all required devices are on (`a`, `b`, `c`, `d`) and others are off (`f`).
+1. Enable **video conferencing terminal (d)** - Required for remote attendees and training
+2. Enable **shared whiteboard link (f)** - Required for breakout groups and training
+3. Enable **door occupancy sign (b)** - Required for large meetings
+4. Confirm **main lighting (a)** is enabled via shared lighting setup
+5. Call `ready()` after all required devices are enabled
 
 ## Cautions
-- **Unresolved dependencies**: Device `c`'s state depends on untested rules (e.g., `breakout_groups` or `presentation`).
-- **Policy conflicts**: If `large_meeting` or `training` attributes change, additional rules may apply.
-- **Manual override**: If device `f`'s state is critical, verify against trajectory R16's success criteria before modification.
+- Do not enable projector (c) when presentation is false
+- Avoid enabling background music (x) or decorative lights (y) unless explicitly required
+- Verify all devices are enabled before final confirmation
+- Ensure no extraneous devices are included in the final on-list
 
 Current observations and environment feedback always override this skill.

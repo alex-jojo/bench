@@ -1,34 +1,30 @@
-# Codeowner Determination
+# Team Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the team ownership of a file based on its path using a prioritized set of conditions.
+Assign the correct team to a file path based on predefined conditions and prioritization rules.
 
 ## Possible Strategies
-1. Check if the path starts with `sdk/tests/` (condition **b**). If true, map to `@example/quality`.
-2. If condition **b** is false, check for presence of `generated`, `v2`, or `models` directories (conditions **c/d/e**). If true, map to `@example/sdk-tooling`.
-3. If neither **b** nor **c/d/e** apply, check if the directory immediately after `sdk/src/` or `sdk/tests/` is `payments` (condition **a**). If true, map to `@example/payments`.
-4. If all previous conditions are false, check if the filename ends with `.py` (condition **f**). If true, default to `@example/core`.
+1. Check if the path matches condition a (payments directory)
+2. Check if the path matches condition b (tests directory)
+3. Check if the path contains generated/v2/models directories
+4. Use default if none of the above conditions apply
 
 ## Retrieved Lessons
-- Paths starting with `sdk/tests/` are consistently mapped to `@example/quality` (CO-co11-h10, CO-co11-h16).
-- Presence of `generated`, `v2`, or `models` directories maps to `@example/sdk-tooling` when condition **b** is false (CO-co11-h18).
-- Condition **b** takes precedence over **c/d/e** due to prioritization (CO-co11-h09, CO-co11-h10).
+- Condition a checks if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` and assigns to `@example/payments`.
+- Condition b checks if the path starts with `sdk/tests/` and assigns to `@example/quality` if no earlier conditions matched.
+- Conditions c/d/e check for any directory component being `generated`, `v2`, or `models` and assign to `@example/sdk-tooling` if no earlier conditions matched.
+- The default assigns to `@example/core` when no conditions are met.
 
 ## Execution Checklist
-- **Check condition b**: Does the path start with `sdk/tests/`?  
-  - If yes, select `@example/quality` and complete.
-- **Check condition c/d/e**: If condition **b** is false, does the path contain `generated`, `v2`, or `models`?  
-  - If yes, select `@example/sdk-tooling` and complete.
-- **Check condition a**: If neither **b** nor **c/d/e** apply, is the directory after `sdk/src/` or `sdk/tests/` exactly `payments`?  
-  - If yes, select `@example/payments` and complete.
-- **Check condition f**: If all previous conditions fail, does the filename end with `.py`?  
-  - If yes, select `@example/core` and complete.
+- Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` → if yes, select `@example/payments`
+- Else, check if path starts with `sdk/tests/` → if yes, select `@example/quality`
+- Else, check if any directory component is `generated`, `v2`, or `models` → if yes, select `@example/sdk-tooling`
+- Else, select `@example/core`
 
 ## Cautions
-- Conflicting conditions (e.g., `sdk/tests/` + `generated` directories) are resolved by prioritizing condition **b**.
-- Filename patterns (condition **f**) are only evaluated if all other conditions are false.
-- The priority order of conditions is critical for accurate determination.
-
+- Conditions must be evaluated in strict order: a → b → c/d/e → default
+- The default applies only when all conditions fail
+- Filename extensions are irrelevant unless part of conditions c/d/e
 Current observations and environment feedback always override this skill.

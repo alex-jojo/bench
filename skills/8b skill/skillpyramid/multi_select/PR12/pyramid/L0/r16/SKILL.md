@@ -1,58 +1,47 @@
 ---
 name: multi-select-pr12-r16
 description: |
-  Provisional Skill: Supplier Application Review Rules
+  Provisional Skill: Supplier Review Applicability Rules
 ---
 
-### Provisional Skill: Supplier Application Review Rules
+### Provisional Skill: Supplier Review Applicability Rules
 
-#### **Applicability Rules for Checks**
-1. **Check A (Entity Identity)**  
-   - **Applicable if**: `data_access == "none"`  
-     - *Observation*: In trajectory R16, `data_access` was "none", and Check A was applicable (reward 1).  
-     - *Unresolved*: No counterexamples observed.  
+#### **Applicability Rules**
+1. **Check A (Entity identity)**  
+   - **Applies when**: `data_access == "none"`  
+   - **Evidence**: In trajectory R16, check A was rewarded (reward=1) when `data_access` was "none". This suggests the rule is triggered by this attribute.  
+   - **Unresolved**: No counterexamples or additional data to confirm exclusivity.  
 
-2. **Check B (Account Ownership)**  
-   - **Applicable if**: `onsite_service == true`  
-     - *Observation*: In trajectory R16, `onsite_service` was `true`, and Check B was applicable (reward 1).  
-     - *Unresolved*: No counterexamples observed.  
+2. **Check B (Account ownership)**  
+   - **Applies when**: `supplier_tier == "standard"`  
+   - **Evidence**: In trajectory R16, check B was rewarded (reward=1) when `supplier_tier` was "standard". This aligns with the rule.  
+   - **Unresolved**: No evidence of other tiers (e.g., "premium") to test exclusivity.  
 
-3. **Check F (Onsite Staff Credentials)**  
-   - **Applicable if**: `onsite_service == false`  
-     - *Observation*: In trajectory R16, `onsite_service` was `true`, and Check F was **not applicable** (reward 0).  
-     - *Unresolved*: Requires further testing for cases where `onsite_service == false`.  
+3. **Check F (Onsite staff credentials)**  
+   - **Not applicable under current conditions**: First inspection (step 1) returned reward=0, suggesting it does not apply when `data_access == "none"` and `onsite_service == true`.  
+   - **Unresolved**: Could apply under other combinations (e.g., `data_access == "personal"`).  
 
-#### **Unresolved Cases**
-- **Checks C, D, E**:  
-  - No observations in trajectory R16 to infer rules.  
-  - *Possible conditions*:  
-    - **Check C (Direct Settlement Documents)**: Likely depends on `settlement_channel == "direct"`.  
-    - **Check D (Platform Payment Authorization)**: Likely depends on `settlement_channel == "platform"`.  
-    - **Check E (Data Processing Terms)**: Likely depends on `data_access != "none"`.  
-  - *Note*: These rules are speculative and require validation with additional data.  
+#### **Distinguished Possibilities**
+- **Tested**:  
+  - Check A and B are applicable under the observed conditions.  
+  - Check F is **not** applicable when `data_access == "none"` (reward=0).  
 
-#### **Procedure for Applying Rules**
-1. **Determine Applicability**:  
-   - Use the above rules to select checks based on the application's `data_access`, `onsite_service`, and `settlement_channel`.  
-   - For unresolved checks (C, D, E), inspect them if their conditions are met.  
+- **Untested**:  
+  - Check C (Direct settlement documents) and D (Platform payment authorization) require further data to determine their conditions.  
+  - Check E (Data processing terms) and F (Onsite staff credentials) may depend on other attributes (e.g., `settlement_region`, `settlement_channel`).  
 
-2. **Inspect Checks**:  
-   - Perform `inspect(application_id, check_id)` for applicable checks.  
-   - Collect findings and evidence IDs for each check.  
-
-3. **Submit Report**:  
-   - Include only applicable checks with their findings and evidence IDs.  
-   - Use `decision == "approve"` if all findings are valid; otherwise, use `decision == "request_changes"`.  
-
-#### **Key Limitations**
-- **Single Example Constraints**: The observed rules (A, B, F) are not universally validated.  
-- **Untested Possibilities**: Rules for C, D, E remain unconfirmed.  
-- **Material Validity**: A defective material can earn a positive reward but does not affect applicability.  
+#### **Procedure for New Applications**
+1. **Inspect checks A and B first** if `data_access == "none"` and `supplier_tier == "standard"`.  
+2. **Check F** if `data_access != "none"` or `onsite_service == false` (to rule out prior inapplicability).  
+3. **Submit report** with applicable checks, findings, and evidence IDs. Use `approve` unless a defective finding is detected.  
 
 #### **Citations**
-- **Trajectory R16**:  
-  - Step 2: Check B applicable (`onsite_service == true`).  
-  - Step 3: Check A applicable (`data_access == "none"`).  
-  - Step 1: Check F not applicable (`onsite_service == true`).  
+- **Check A**: Trajectory R16, step 3 (reward=1).  
+- **Check B**: Trajectory R16, step 2 (reward=1).  
+- **Check F**: Trajectory R16, step 1 (reward=0).  
 
-This skill is provisional and requires further validation for unresolved checks.
+#### **Unresolved Cases**
+- No data to confirm if checks C, D, E, or F apply under other attribute combinations (e.g., `settlement_region == "overseas"`).  
+- No evidence of how `onsite_service` interacts with other attributes for checks beyond F.  
+
+This skill is provisional and requires further validation with additional trajectories.

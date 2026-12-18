@@ -4,46 +4,33 @@
 # Onboarding Section Selection Skill
 
 ## Application Procedure
-1. Initialize an empty draft.
-2. Add sections based on the following rules in order of priority.
-3. Submit when the draft contains all required IDs exactly once.
+1. **Add** the following sections in any order:  
+   - `a` (Appointment)  
+   - `b` (Onboarding contact)  
+   - `d` (Equipment handover)  
+2. **Submit** the draft once all required sections are added.  
 
 ## Conditional Rules
-- **Always Required:**  
-  - Add **a (Appointment)** for all onboarding workflows.  
+- **Section `a` (Appointment)** is **always required** for onboarding.  
+- **Section `b` (Onboarding contact)** is **required** if `cross_city_move = true`.  
+- **Section `d` (Equipment handover)** is **required** if `company_equipment = true`.  
+- **Section `e` (Relocation support)** is **not required** if `support_requested = false`.  
+- **Section `f` (Remote access)** is **not required** if `normally_remote = false`.  
+- **Sections `x` (Referral award)** and `y` (Anniversary benefit)** are **not required** under the observed conditions.  
 
-- **Dependent on Facts:**  
-  - If `cross_city_move = true`, add **b (Onboarding contact)**.  
-  - If `cohort_training = true`, add **c (Training schedule)**.  
-  - If `company_equipment = true`, add **d (Equipment handover)**.  
-  - If `support_requested = true`, add **e (Relocation support)**.  
-  - If `normally_remote = true`, add **f (Remote access)**.  
+## Unresolved Cases
+- **Section `c` (Training schedule)** is **not required** when `cohort_training = false`, as confirmed by the observed trajectory.  
+- **Section `e` (Relocation support)** could be required if `cross_city_move = true` **overrides** `support_requested = false`, but this remains untested.  
+- **Section `f` (Remote access)** might be required if `normally_remote = true`, but this is **not applicable** in the observed case.  
 
-- **Unrelated to Facts:**  
-  - **x (Referral award)** and **y (Anniversary benefit)** are **not required** in this context.  
+## Evidence-Based Exclusions
+- **`c`**: Excluded due to `cohort_training = false`.  
+- **`e`**: Excluded due to `support_requested = false` and lack of policy linkage to `cross_city_move`.  
+- **`x`/`y`**: Unrelated to the observed facts and not required under the current conditions.  
 
-## Resolved Cases
-- **a (Appointment)**: Universally required (confirmed by reward and policy alignment).  
-- **b (Onboarding contact)**: Required when `cross_city_move = true` (observed in trajectory).  
-- **d (Equipment handover)**: Required when `company_equipment = true` (explicitly stated in facts).  
-- **e (Relocation support)**: **Not required** when `support_requested = false` (observed in trajectory).  
-- **c (Training schedule)**: **Not required** when `cohort_training = false` (explicitly stated in facts).  
-- **f (Remote access)**: **Not required** when `normally_remote = false` (explicitly stated in facts).  
+## Task Success Criteria
+- Submit only when the draft contains **exactly** the required sections: `a`, `b`, and `d`.  
+- Any addition of `c`, `e`, `f`, `x`, or `y` will result in a failed submission.  
+``` 
 
-## Unresolved Alternatives
-1. **Relocation Support (e)**:  
-   - Could `cross_city_move = true` override `support_requested = false`?  
-   - Policy ambiguity remains unresolved.  
-
-2. **Referral Award (x) and Anniversary Benefit (y)**:  
-   - No direct policy linkage to the facts.  
-   - Their inclusion was rewarded but not justified by the observed conditions.  
-
-3. **Training Schedule (c)**:  
-   - Policy may allow alternative training scenarios if `cohort_training = false`, but this is untested.  
-
-## Final Required Sections
-For the given instance (`cross_city_move = true`, `company_equipment = true`, `support_requested = false`, `cohort_training = false`, `normally_remote = false`):  
-**Required IDs:** `a`, `b`, `d`  
-**Excluded IDs:** `c`, `e`, `f`, `x`, `y`  
-```
+This skill synthesizes all conflicting rules into a clear, executable procedure while preserving distinct conditions and unresolved cases. It prioritizes evidence from the observed trajectory and explicitly excludes untested or irrelevant sections.

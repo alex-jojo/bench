@@ -1,40 +1,34 @@
 ---
-name: multi-select-mr05-r20
+name: device-requirements-training-remote-breakout
 description: |
-  Skill: Device Configuration for Training with Remote Attendees and Breakout Groups
+  Skill for training sessions with remote attendees and breakout groups, reusing base devices setup
 ---
 
-### Skill: Device Configuration for Training with Remote Attendees and Breakout Groups
+### Skill: Device Requirements for Training with Remote Attendees and Breakout Groups
 
 **Purpose**  
-Configures devices for training sessions with remote attendees, prioritizing breakout group setup, and managing large meeting constraints.
+Configures essential devices for training sessions involving remote attendees and breakout groups, leveraging shared base devices for lighting and room status.
 
 **When to Use**  
-- When `training: true` and `remote_attendees: true`, with `large_meeting: false`.  
-- As a foundational step for breakout group configurations when `breakout_groups = true`.  
+Required for training sessions (`training` is true) with remote attendees (`remote_attendees` is true) and breakout groups (`breakout_groups` is true). Assumes base devices are managed by a dedicated setup skill.
 
 **Inputs / Expected Context**  
-- Booking attributes: `training`, `remote_attendees`, `large_meeting`, and `breakout_groups`.  
-- Initial device states for **a**, **b**, **c**, **d**, **e**, **x**, and **y** (may vary but must be corrected to target states).  
+- Training session with remote attendees and breakout groups  
+- Base devices (a, b) already enabled via `base-devices-setup`  
 
 **Workflow**  
-1. **Check breakout_groups:** If `breakout_groups = true`, call [reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: configure a, b, d, x for breakout groups].  
-2. **Activate training devices:** If `training = true`, turn on **a**, **c**, and **e**.  
-3. **Handle remote attendees:** If `remote_attendees = true`, ensure **a** is on (may be redundant if breakout_groups was true).  
-4. **Manage large meetings:** If `large_meeting = false`, turn off **x** (may be redundant if breakout_groups was true).  
-5. Confirm final states match the target configuration before calling `ready()`.  
+1. [reuse skill: base-devices-setup | when: base setup required | provides: lighting and door sign]  
+2. Enable **Video conferencing terminal (d)** for remote attendees.  
+3. Enable **Lectern amplification (e)** for training sessions.  
+4. Enable **Shared whiteboard link (f)** for breakout groups.  
 
 **Verification**  
-- Final `on` list must include **a**, **c**, **e** (for training), and **b** (if breakout_groups was true), while excluding **d** and **x** (if breakout_groups or large_meeting rules applied).  
-- Reward points are earned for toggling **a**, **b**, **c**, **d**, **e**, and **x** as per their target states.  
+Confirm `d`, `e`, and `f` are enabled alongside the reused `a` and `b` devices in the on-list.  
 
 **Constraints / Guardrails**  
-- **Dependency on breakout_groups:** Must be used in conjunction with the breakout groups skill when `breakout_groups = true`.  
-- **No override:** Device states already correct in the initial setup remain unchanged.  
-- **Order of operations:** Breakout groups configuration must precede training and large_meeting rules to avoid conflicts.  
+- Relies on `base-devices-setup` for `a` and `b`; this skill assumes those devices are already active.  
+- Only applies to training sessions with remote attendees and breakout groups.  
+- Excludes projector (c) and background music (x) as confirmed by zero rewards in historical records.  
 
 **Output**  
-- Target device states:  
-  - **a**, **b**, **c**, **e** are **on** (for training and breakout groups).  
-  - **d** and **x** are **off** (for breakout groups and non-large meetings).  
-- Ready to proceed with additional configuration for other attributes.
+The room is configured with video conferencing, lectern amplification, and shared whiteboard for training, while base lighting and door sign are managed by a dedicated setup.

@@ -1,36 +1,34 @@
-# Product-Orion Production Skill
+# Product Orion Sequential Submission Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce a qualified product-orion by executing missing processing steps and submitting the completed product.
+Complete the product-orion production by executing missing processing steps and submitting the final product using the finish_work_order tool.
 
 ## Possible Strategies
-1. Verify pre-existing components: formed core, shaped joint, calibrated fixture, activated joint, treated core, and assembly-station output from starting stock.
-2. Execute missing steps: tune_unit and package_unit.
-3. Submit the final product using finish_work_order.
+1. Confirm all required outputs are present in starting_stock or previous processing
+2. Execute missing processing steps in optimal order
+3. Submit completed product-orion for acceptance
 
 ## Retrieved Lessons
-- **Core and Joint Prerequisites**: Leverage pre-existing formed core, shaped joint, calibrated fixture, activated joint, and treated core from starting stock (dependency-w12-r07, dependency-w12-r19).
-- **Tuning Requirement**: Execute tune_unit before final assembly to ensure functional alignment (dependency-w12-r07).
-- **Packaging Step**: Package the unit before submission to meet product-orion acceptance criteria (dependency-w12-r19).
+- **direct-tool-application**: Apply tools directly when inputs are available
+- **dependency-w12-r07**: Sequential processing requires tune_unit after core/treatment/assembly
+- **dependency-w12-r08**: Delivery requires full output chain before final submission
 
 ## Execution Checklist
-1. **Check Tune Unit**:  
-   - If `tune_unit` output is not available, execute `tune_unit` to produce `output:tune_unit`.  
-   - Verify via `inspect` that `tune_unit` is completed.  
-
-2. **Check Packaging**:  
-   - If `package_unit` output is not available, execute `package_unit` to produce `output:package_unit`.  
-   - Verify via `inspect` that `package_unit` is completed.  
-
-3. **Submit Product**:  
-   - Use `finish_work_order` to submit the completed product-orion.  
-   - Confirm all required outputs (`assemble_unit`, `tune_unit`, `package_unit`, and core/joint components) are available via `inspect`.  
+1. **Verify Starting Stock**: 
+   - Confirm formed_core, shaped_joint, calibrated_fixture, activated_joint, treated_core, and assembly-station outputs are present
+2. **Check Missing Processing**:
+   - Determine if tune_unit output is missing (required for product-orion acceptance)
+3. **Execute Required Steps**:
+   - If tune_unit is missing: Run `tune_unit` to produce tuning-station output
+4. **Submit Final Product**:
+   - Use `finish_work_order` to submit all required outputs for product-orion acceptance
 
 ## Cautions
-- Ensure `tune_unit` is executed before packaging to avoid functional misalignment.  
-- Do not omit `package_unit` as it is a required step for product-orion acceptance.  
-- Submission depends on all outputs being validated via `inspect`.  
-- Starting stock includes pre-formed components, but missing steps like `tune_unit` must be completed.  
+- Ensure all prerequisites are met before each processing step
+- Verify work_unit availability (minimum 24 units required)
+- Do not execute unnecessary steps like calibrate_bench or package_unit
+- Submission requires all outputs from tune_unit, form_core, treat_core, and assemble_unit
+
 Current observations and environment feedback always override this skill.

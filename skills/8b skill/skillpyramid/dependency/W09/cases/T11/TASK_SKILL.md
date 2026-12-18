@@ -1,35 +1,47 @@
-# Product Delivery Workflow with Core Treatment
+# Product Delivery Workflow with Sequential Processing
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce and deliver a qualified product by leveraging pre-existing treated_core and formed_core outputs, following a validated workflow to minimize calls and work units.
+Execute a validated sequence of processing steps to produce and deliver a qualified product, ensuring all prerequisites are met through inspection before tool execution.
 
 ## Possible Strategies
-1. **Shape Joint**: Use the joint-shaping station to generate `output:shape_joint` (required for calibration and assembly).  
-2. **Calibrate Bench**: Ensure the shaped joint is available to produce `output:calibrate_bench`.  
-3. **Assemble Unit**: Combine `form_core` and `treat_core` (already present) to create `output:assemble_unit`.  
-4. **Tune Unit**: Refine the assembled unit to produce `output:tune_unit`.  
-5. **Package Unit**: Prepare the tuned unit for delivery via `output:package_unit`.  
-6. **Deliver**: Submit the final product using the `deliver` tool.  
+1. Validate starting stock components (treated_core, formed_core) via inspection
+2. Execute shape_joint after confirming form_core and treat_core availability
+3. Activate joint using shaped joint output
+4. Assemble unit with core components and shaped joint
+5. Calibrate bench before tuning unit
+6. Tune unit for quality assurance
+7. Package final product
+8. Submit for delivery acceptance
 
 ## Retrieved Lessons
-- **Dependency-w09-r13**: `assemble_unit` requires `form_core` and `treat_core` (both present in starting_stock).  
-- **Dependency-w09-r08**: Delivery requires sequential processing of `shape_joint`, `calibrate_bench`, `assemble_unit`, `tune_unit`, and `package_unit`.  
-- **Treat-core-operation**: `treat_core` is already completed, so no additional steps are needed for core treatment.  
+- **Prerequisite Validation**: Use `inspect` to confirm availability of `form_core`, `treat_core`, and other required outputs before executing dependent tools (from dependency-w09-r12)
+- **Sequential Execution**: Follow the validated order of `shape_joint` → `activate_joint` → `assemble_unit` → `calibrate_bench` → `tune_unit` → `package_unit` (from dependency-w09-r10)
+- **Tool-Specific Requirements**: Ensure `assemble_unit` requires both `form_core` and `shape_joint` (from dependency-w09-r05)
+- **Final Validation**: Confirm all required outputs (`assemble_unit`, `calibrate_bench`, `tune_unit`, `package_unit`) are available before delivery (from dependency-w09-r09)
 
 ## Execution Checklist
-- **Shape Joint**: Run `shape_joint` to generate `output:shape_joint`.  
-- **Calibrate Bench**: Run `calibrate_bench` after confirming `output:shape_joint` is available.  
-- **Assemble Unit**: Run `assemble_unit` using `form_core` and `treat_core` (no additional prerequisites).  
-- **Tune Unit**: Run `tune_unit` after `assemble_unit` completes.  
-- **Package Unit**: Run `package_unit` after `tune_unit` completes.  
-- **Deliver**: Use `deliver` to submit the final product once all outputs are available.  
+1. **Inspect** workpiece to confirm `treat_core` and `form_core` are available in starting stock
+2. **Execute shape_joint** if prerequisites (form_core, treat_core) are confirmed via inspection
+3. **Inspect** to verify `shape_joint` output is available
+4. **Execute activate_joint** using shaped joint output
+5. **Inspect** to confirm `activate_joint` completion
+6. **Execute assemble_unit** with form_core and shape_joint as inputs
+7. **Inspect** to validate `assemble_unit` output
+8. **Execute calibrate_bench** before tuning unit
+9. **Inspect** to confirm calibrated fixture availability
+10. **Execute tune_unit** after calibration
+11. **Inspect** to verify tuning-station output
+12. **Execute package_unit** to finalize product
+13. **Inspect** to ensure packaging-station output is available
+14. **Deliver** product using `deliver` tool when all outputs are confirmed
 
 ## Cautions
-- **Work Unit Limit**: Total work units used: 5 (shape_joint, calibrate_bench, assemble_unit, tune_unit, package_unit). Remaining work units: 19.  
-- **Order Sensitivity**: Reordering steps (e.g., skipping `shape_joint`) may fail due to missing prerequisites.  
-- **Single-Use Constraint**: Repeating any tool after success scraps the workpiece.  
-- **Submission Tool**: Use `deliver` for delivery acceptance; `finish_work_order` is not required here.  
+- **Prerequisite Enforcement**: Skip tool execution if inspection reveals missing prerequisites to avoid `missing_processing_prerequisite` errors
+- **Work Unit Management**: Monitor remaining work units (24 available) to avoid exceeding limits during multiple tool executions
+- **Call Limit Awareness**: Track remaining calls (32 available) to ensure all steps complete before call quota is reached
+- **Final Validation**: Always inspect after each tool execution to confirm outputs are available before proceeding to next step
+- **Submission Requirement**: Only use `deliver` when all required outputs (`assemble_unit`, `calibrate_bench`, `tune_unit`, `package_unit`) are confirmed in `available_outputs`
 
 Current observations and environment feedback always override this skill.

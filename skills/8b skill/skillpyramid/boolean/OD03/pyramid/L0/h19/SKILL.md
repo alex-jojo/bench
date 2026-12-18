@@ -5,10 +5,8 @@ description: |
 ---
 
 **Skill:**  
-When an order includes a store-brand item (`e`) and was placed through the app (`c`), the promotion is **"Free shipping"**. This is supported by observation H19, where both `e` and `c` were true, and the correct label was confirmed.  
-
-**Unresolved Alternative:**  
-If the first condition had been `e` alone, the same result would occur. However, the structure of the conditions ensures `e` and `c` are evaluated together. No other conditions (e.g., `d`, `f`, or `b`) apply in this case, ruling out alternative promotions.  
+When the order is placed through the app (condition c) and it is the first true condition among the evaluated conditions, the promotion applied is "Free shipping". This is supported by observation H19, where the app channel (c) was true and triggered the promotion. However, other conditions (e.g., store-brand items or subtotal thresholds) could also influence the outcome if they appear earlier in the condition order. The evidence rules out "Double points" or "CNY 20 off" for this instance but does not confirm exclusivity of the app condition.  
 
 **Guidance:**  
-Prioritize checking `e` and `c` together for "Free shipping." If both are true, this promotion applies regardless of other facts.
+- Prioritize evaluating the app channel (c) early in the condition sequence to capture "Free shipping" promotions.  
+- Unresolved: If conditions are reordered (e.g., store-brand item first), "CNY 20 off" might apply. Further observations are needed to confirm condition prioritization.

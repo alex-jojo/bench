@@ -1,29 +1,28 @@
 ---
 name: state-prediction-q07-h19
 description: |
-  Skill: Color-Specific Rearrangement Rules for K2 and K3 with case delegation
+  Skill: Rearrangement Rules for Keys K2 and K3 Based on Trajectory H19 with Reusable Halves Operation
 ---
 
-### Skill: Color-Specific Rearrangement Rules for K2 and K3  
+### Skill: Rearrangement Rules for Keys K2 and K3 Based on Trajectory H19
+
+**Supported Rules:**
+
+1. **Key K3 (Color G):**
+   - **BOTH_LEFT:** Move the right G card to the end of the right half (position 6).  
+     *Example:* In step 3, G28 (position 2) stays, and G80 (position 1) moves to position 6.
+   - **SPLIT:** [reuse skill: card-halves-rearrangement | when: split case detected | provides: left-right card swap]  
+     *Example:* In step 1, G28 (position 6) moves to position 3.
+   - **BOTH_RIGHT:** Move the left G card to the start of the right half (position 4).  
+     *Example:* In step 5, G28 (position 5) moves to position 4.
+
+2. **Key K2 (Color R):**
+   - **BOTH_RIGHT:** [reuse skill: card-halves-rearrangement | when: split case detected | provides: left-right card swap]  
+     *Example:* In step 2, R82 (position 4) moves to position 3.
+
+**Unresolved Cases:**
+- **Key K2 (BOTH_LEFT):** Step 4 shows no visible change in R card positions despite pressing K2. This could indicate an untested scenario or an error in observation. Further evidence is needed to confirm the rule.
+- **Key K1 (Color B):** No steps involving K1 are present in the trajectory, so its rules remain undetermined.
+
 **Applicability:**  
-- **K2 (R):**  
-  - **Both in right half:** Swap R cards with B cards in the left half (e.g., move B51 from position 2 to 5).  
-  - **Both in left half:** Swap R cards with B cards in the right half (e.g., move B61 from position 5 to 4).  
-- **K3 (G):**  
-  - **Split (one G in first half, one in second):** Move the right G to the first half (e.g., from position 6 to 3).  
-  - **Both in right half:** Move both G cards left by one position (e.g., from positions 5 and 6 to 4 and 5).  
-  - **Both in left half:** Swap G cards and move the right G to the second half (e.g., from positions 1 and 2 to 1 and 6).  
-
-**Unresolved Cases:**  
-- **Split cases for K2 and K3:** Untested. For example, if K2 (R) has one R in each half, the rearrangement rule is unknown.  
-
-**Evidence:**  
-- Trajectory **H19** shows K3 and K2 effects across split, both-left, and both-right scenarios. The final goal was achieved using these rules.  
-
-## Workflow
-1. [reuse skill: color-position-case-handling | when: determining card position cases | provides: case classification]
-2. Based on the case (BOTH_LEFT, BOTH_RIGHT, SPLIT) and the key's color (K2: R, K3: G), apply the specific transformation rules for the key.
-
-## Constraints / Guardrails
-- Assumes consistent rearrangement rules for the same key and case across all instances.
-- Does not handle untested cases (e.g., K2 in BOTH_LEFT) without additional evidence.
+These rules apply to the observed cases in trajectory H19. Unresolved cases (e.g., K2's BOTH_LEFT) require additional data for validation. The goal state is achieved using these rules, confirming their partial correctness.

@@ -1,37 +1,34 @@
-# Valve Effect Prediction for Tank Levels
+# Predict Valve Impact on Tank Levels
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the resulting water levels in four tanks after opening a specified valve (V1, V2, or V3) based on comparative adjustments between connected tanks.
+Predict the water levels in four tanks after opening a specified valve with a given comparison case between connected tanks.
 
 ## Possible Strategies
-1. Identify the connected tank pair for the specified valve (V1: A-B, V2: B-C, V3: C-D)
-2. Compare the left and right tanks using the provided comparison result (HIGH, EQUAL, LOW)
-3. Apply the valve-specific adjustment rule:
-   - For LOW comparison: Increase left tank by 1
-   - For EQUAL comparison: No change
-   - For HIGH comparison: Decrease left tank by 1
-4. Clamp all tank levels to ≥0 after adjustments
-5. Leave the right tank of the connected pair unchanged
+1. Confirm the valve identity (V1/V2/V3) and its tank connections
+2. Compare the levels of connected tanks to validate the provided comparison case (HIGH/EQUAL/LOW)
+3. Retrieve the predefined delta vector for the valve and comparison case
+4. Apply the delta vector to all four tanks simultaneously
+5. Clamp any negative values to zero
 
 ## Retrieved Lessons
-- The left tank of the connected pair is adjusted based on comparison (adjust-left-tank-by-comparison)
-- Only the specified valve is activated, with no cascading effects beyond the connected pair (state-prediction-tk12-h15)
-- Tank levels are clamped to zero if negative (state-prediction-tk12-h14)
+- For valve V3 (connected to C and D), a LOW comparison case (C < D) uses the delta vector [0, 0, 0, +1]
+- The delta vector affects all four tanks simultaneously, even if the valve only connects two tanks
+- Negative values must be clamped to zero after applying deltas
 
 ## Execution Checklist
-- Verify the valve (V3) connects tanks C and D
-- Confirm comparison result is LOW (C < D)
-- Increase left tank (C) by 1: 3 → 4
-- Leave right tank (D) unchanged: 4 → 4
-- Clamp all levels to ≥0 (no negative values)
-- Output final levels in [A, B, C, D] order
+- Verify the comparison case matches the initial state: C=3, D=4 → LOW (3 < 4)
+- Apply delta vector [0, 0, 0, +1] to all tanks:
+  - A: 2 + 0 = 2
+  - B: 1 + 0 = 1
+  - C: 3 + 0 = 3
+  - D: 4 + 1 = 5
+- Confirm all values are non-negative (no clamping needed)
 
 ## Cautions
-- Assumes fixed adjustment rules per valve
-- Requires accurate initial comparison assessment
-- No cascading effects beyond the connected pair
-- Levels cannot drop below zero
+- Ensure the delta vector is applied to all four tanks, not just the connected ones
+- Verify the comparison case is calculated from the original before state
+- The delta vector for V3 LOW is hypothesized and may vary in different trajectories
 
 Current observations and environment feedback always override this skill.

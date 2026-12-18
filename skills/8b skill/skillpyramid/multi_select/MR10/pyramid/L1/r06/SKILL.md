@@ -1,37 +1,37 @@
 ---
 name: multi-select-mr10-r06
 description: |
-  Device Configuration for Large Meetings with Breakout Groups
+  Enables projector (c) for large meetings with presentations while reusing universal room setup components
 ---
 
-### Device Configuration for Large Meetings with Breakout Groups  
-**Purpose**  
-Provisional skill for configuring devices in large meetings with breakout groups, reusing shared activation logic for devices 'a' and 'b' and deactivation of 'y'.
+# Device Enablement for Large Meetings with Presentations
 
-**When to Use**  
-- `large_meeting` is true  
-- `breakout_groups` is true  
+## Purpose
+Configures projector for large meetings with presentations while reusing universal room setup components.
 
-**Inputs / Expected Context**  
-- Booking attributes: `large_meeting: true`, `breakout_groups: true`  
-- Initial device states may vary  
+## When to Use
+- When preparing a large meeting (large_meeting: true)
+- When a presentation is required (presentation: true)
+- When all attendees are present in person (remote_attendees: false)
 
-**Workflow**  
-1. [reuse skill: activate-a-b-deactivate-y | when: breakout_groups is true | provides: device 'a' and 'b' on, device 'y' off]  
-2. Turn off device **c** if it is on  
-3. Turn off device **x** if it is on  
+## Inputs / Expected Context
+- Room booking request with large_meeting, presentation, and remote_attendees attributes
+- No specific device dependencies beyond shared components
 
-**Verification**  
-- Confirm `a` and `b` are on (via reused skill)  
-- Confirm `y` is off (via reused skill)  
-- Confirm `c` and `x` are off  
+## Workflow
+1. [reuse skill: main-lighting-and-door-sign | when: large_meeting is true and presentation is true and remote_attendees is false | provides: foundational room setup]
+2. Enable projector (c) to support presentation requirements
+3. Confirm readiness with final check
 
-**Constraints / Guardrails**  
-- Only applies when both `large_meeting` and `breakout_groups` are true  
-- Does not modify devices 'd', 'f', or other unlisted equipment  
-- Preserves existing rules for other attribute combinations  
+## Verification
+- Main lighting (a) and door occupancy sign (b) are enabled via shared skill
+- Projector (c) is enabled for presentation support
+- No conditional exceptions based on attributes
 
-**Output**  
-- Devices 'a' and 'b' are on  
-- Device 'y' is off  
-- Devices 'c' and 'x' are off
+## Constraints / Guardrails
+- Requires universal room setup components from shared skill
+- Only enables projector (c) for presentation support
+- Must be used with large_meeting and presentation conditions
+
+## Output
+Confirmed setup with foundational lighting/occupancy and presentation-ready projector

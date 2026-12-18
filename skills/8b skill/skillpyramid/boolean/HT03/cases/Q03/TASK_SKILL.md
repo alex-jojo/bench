@@ -1,34 +1,31 @@
-# Hotel Selection Based on Condition Evaluation Workflow
+# Hotel Selection Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the contract hotel based on the company's travel policy by evaluating conditions a, c, and d in priority order, then applying the default if all are false.
+Determine the correct hotel based on the company's travel policy conditions and trip details, prioritizing conditions in the specified order.
 
 ## Possible Strategies
-1. Evaluate conditions in the order: **a (meeting before 09:00)** → **c (3 consecutive nights)** → **d (arrival at or after 22:00)**.
-2. Map the first true condition to the corresponding hotel:
-   - **a = true** → Hechuan Hotel (condition-a-hechuan-hotel)
-   - **c = true** → Qinglan Hotel (HT-ht03-h07)
-   - **d = true** → Yunbo Hotel (HT-ht03-h11)
-3. If all conditions are false, use the default logic (e.g., Songting Hotel for first-time visitors via train).
+1. **Evaluate Condition a**: Check if the meeting starts strictly before 09:00 on the day after check-in. In this case, the meeting starts at 08:30, satisfying condition a.
+2. **Condition a Priority**: If condition a is true, it overrides other conditions (b, c, d, e, f). According to HT-ht03-h09, condition a maps to **Songting Hotel**.
+3. **Train Arrival (Condition b)**: The lead guest arrives via high-speed train, making condition b true. However, condition a takes precedence, so train arrival logic (e.g., Yunbo Hotel) is not applied.
+4. **Three-Night Stay (Condition c)**: The stay is for 3 consecutive nights, but condition a is already true, so this is not evaluated further.
+5. **Default Option**: If all conditions are false, the default is **Songting Hotel** (per HT-ht03-h15 feedback).
 
 ## Retrieved Lessons
-- **Condition-a-hechuan-hotel**: Prioritize a (meeting before 09:00) for Hechuan Hotel.
-- **HT-ht03-h11**: Use d (arrival at 22:00+) for Yunbo Hotel if a and c are false.
-- **HT-ht03-h10**: Songting Hotel is a fallback for e (first visit) and b (train arrival), but only if a, c, d are false.
+- **HT-ht03-h09**: When condition a (meeting at 08:30) is true, the correct hotel is **Songting Hotel**.
+- **HT-ht03-h15**: Condition a rules out **Yunbo Hotel** when true.
+- **train-arrival-hotel-selector**: Train arrival (condition b) typically maps to **Yunbo Hotel**, but condition a overrides this priority.
 
 ## Execution Checklist
-1. **Check condition a**: Meeting starts at 08:30 (before 09:00) → **true**.
-2. **Check condition c**: 3 consecutive nights → **true**.
-3. **Check condition d**: Arrival at 23:00 (after 22:00) → **true**.
-4. **Evaluate priority**: a is the first true condition.
-5. **Select hotel**: Hechuan Hotel (condition-a-hechuan-hotel).
+- **Check Condition a**: Confirm the meeting starts before 09:00 (08:30 satisfies this).
+- **Prioritize Condition a**: Since a is true, skip evaluating other conditions.
+- **Select Hotel**: Based on condition a, choose **Songting Hotel**.
+- **Validate Feedback**: Ensure no conflicting feedback (e.g., HT-ht03-h07's Qinglan Hotel) overrides this conclusion.
 
 ## Cautions
-- **Condition a takes priority** over e and b, even if e and b are true.
-- **Do not override** the evaluation order (a → c → d).
-- **Default logic** applies only if all three conditions (a, c, d) are false.
-- **Verify arrival time** against 22:00 cutoff for d.
+- **Condition Conflicts**: If multiple conditions (e.g., a and b) are true, prioritize condition a.
+- **Feedback Limitations**: Incorrect feedback only eliminates the submitted label; the correct label remains unknown.
+- **Default Rule**: Use **Songting Hotel** as a fallback if all conditions are false.
 
 Current observations and environment feedback always override this skill.

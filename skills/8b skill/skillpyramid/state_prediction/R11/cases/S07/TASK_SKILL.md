@@ -1,40 +1,34 @@
-# Classify BE Relationship Before Track Toggle
+# Predict Track Map After Pressing K3
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify the relationship between stations B and E as direct, indirect, or disconnected **before** pressing K3, based on the current track configuration.
+Predict the track map state after pressing K3 (BE) by evaluating the pre-press relationship between B and E and applying the button's track edit.
 
 ## Possible Strategies
-1. **Analyze current track state**: Check if the BE track exists directly or if B and E are connected via indirect paths.
-2. **Apply K3 toggle logic**: Determine how the BE track's presence/absence affects connectivity.
-3. **Classify based on connectivity rules**: Use direct/indirect/disconnected criteria from the track-relationship-classification skill.
+1. Analyze current tracks to determine the pre-press relationship between B and E.
+2. Apply K3's edit rule based on the relationship classification.
+3. Update the track map with the resulting track changes.
 
 ## Retrieved Lessons
-- **BE Connectivity Rule (state-prediction-r11-h15)**: 
-  - If BE is indirect (no direct track but connected via other stations), pressing K3 adds the BE track (making it direct).
-  - If BE is direct, pressing K3 removes it (making it disconnected).
-  - If BE is disconnected, pressing K3 adds it (making it direct).
-- **Track Relationship Framework (track-relationship-classification)**: 
-  - **Direct**: Track exists.
-  - **Indirect**: Track doesn't exist but stations are connected via other tracks.
-  - **Disconnected**: No route exists between stations.
+- **state-prediction-r11-h18**: Classifies BE as indirect (connected via D) when no direct track exists but indirect paths exist.
+- **state-prediction-r11-h09**: Toggles BE track when relationship is indirect (adds BE since it's absent).
+- **state-prediction-r11-h04**: For K3, indirect relationship triggers BE addition.
 
 ## Execution Checklist
-- **Current Tracks**: AC, AD, AE, BD, CE, DE.
-- **BE Track Presence**: Not explicitly listed → **absent**.
-- **Path Analysis**:
-  - B → D (BD exists).
-  - D → E (DE exists).
-  - **Indirect path exists** (B-D-E).
-- **Classification Before Press**: 
-  - No direct BE track.
-  - Indirect path exists via D.
-  - **Result**: `indirect`.
+- **Current Tracks**: AC, AD, AE, BD, CE, DE
+- **Inspection Pair**: BE
+- **Relationship Check**: 
+  - B connected to D (BD)
+  - D connected to E (DE)
+  - Indirect path exists (B-D-E)
+  - No direct BE track
+- **Edit Operation**: Add BE track (indirect relationship)
+- **Resulting Tracks**: AC, AD, AE, BD, CE, DE, BE
 
 ## Cautions
-- Assumes the same button-to-track mapping (K3 ↔ BE) as defined in `inspection_pairs`.
-- Requires accurate initial track state (no unintended modifications).
-- Does not account for unobserved track changes or data inconsistencies.
+- Ensure other tracks remain unchanged (AC, AD, AE, BD, CE, DE)
+- Verify BE addition creates direct connection
+- No indirect path modifications needed for K3 in this state
 
 Current observations and environment feedback always override this skill.

@@ -1,43 +1,36 @@
-# Attribute-Driven Gift Box Packing
+# Conditional Gift Box Packing
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Pack exactly one unit of each required shelf item based on order attributes and seal the box using conditional item inclusion rules.
+Packs exactly one unit of each required shelf item based on order attributes (birthday, member, courier) and seals the box.
 
 ## Possible Strategies
-1. Identify required items using attribute combinations:
-   - **Birthday (true)**: Include c (Birthday card) and e (Decorative ribbon)
-   - **Courier (true)**: Include d (Tasting sample), f (Extra cushioning pad), and x (Brand sticker)
-   - **Member (true)**: Ensure x (Brand sticker) is included
-   - **Gift Wrap (false)**: Exclude y (Coaster)
-2. Pack one unit of each required item
-3. Seal the box with exactly the required items
+1. Evaluate order attributes: birthday=true, member=true, courier=true, gift_wrap=false, first_order=false
+2. Apply profile-specific rules from retrieved skills:
+   - **c (Birthday card)**: Required when birthday=true ✅
+   - **e (Decorative ribbon)**: Required when courier=true ✅
+   - **d (Tasting sample)**: Required when member=true ✅
+   - **a (Tea)**: Required when courier=true (or first_order=true) ✅
+3. Exclude items not tied to active attributes (e.g., b, f, y)
+4. Pack exactly one unit of each required item
+5. Reserve final call for seal()
 
 ## Retrieved Lessons
-- **Attribute-to-Item Mapping**: Use birthday, member, and courier attributes to determine required items
-- **Courier Rules**: Always include d, f, and x for courier delivery
-- **Member Bonus**: Add x (Brand sticker) when member is true
-- **Gift Wrap Exclusion**: Exclude y (Coaster) when gift_wrap is false
+- **conditional-item-packing-based-on-order-attributes**: Use attribute-based inclusion logic
+- **multi-select-gb05-r02**: Follow profile-specific item selection rules
+- **multi-select-gb05-r13**: Ensure exact item requirements before sealing
 
 ## Execution Checklist
-- **Check order attributes**: birthday=true, member=true, courier=true, gift_wrap=false
-- **Pack items**:
-  - Pack c (Birthday card) for birthday=true
-  - Pack e (Decorative ribbon) for birthday=true
-  - Pack d (Tasting sample) for courier=true
-  - Pack f (Extra cushioning pad) for courier=true
-  - Pack x (Brand sticker) for member=true and courier=true
-- **Verify**:
-  - No unneeded items (exclude y for gift_wrap=false)
-  - Exactly one unit of each required item
-- **Seal** the box when all required items are packed and no extras are present
+1. Confirm birthday=true → pack **c**
+2. Confirm courier=true → pack **e**
+3. Confirm member=true → pack **d**
+4. Confirm courier=true → pack **a**
+5. Verify no other items are packed
+6. Call seal() when box contains exactly [a, c, d, e]
 
 ## Cautions
-- Ensure no extra items are packed (e.g., avoid adding y when gift_wrap=false)
-- Verify attribute combinations (e.g., x is required for both member=true and courier=true)
-- Reserve one call for sealing (total 12 calls allowed)
-- Confirm items from the shared mapping are included as per attribute-to-item-mapping
-- Ensure no unneeded items are included (specifically exclude y)
-
+- Do not include items not explicitly tied to active attributes
+- Reserve one call for sealing
+- Verify final box contains only required items
 Current observations and environment feedback always override this skill.

@@ -1,54 +1,36 @@
-# Generate Store Totals
+# Generate Store Totals with Group Expansion and Line Mapping
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Automate financial reporting by expanding store groups, mapping reporting lines, and aggregating totals per period, store, and reporting line.
+Produce `store_totals` for the deliverable "Deliver one signed total per period, store and reporting line" by expanding the store group, mapping reporting lines, and aggregating data.
 
 ## Possible Strategies
-1. Expand store group using `expand_store` to unlock source data
-2. Load account dictionary for mapping
-3. Index accounts to link source data to supplier keys
-4. Map lines to assign reporting lines to postings
-5. Aggregate totals by period, store, and reporting line
-6. Publish final store_totals output
+1. Expand the store group using `expand_store` to enable grouping by store.
+2. Load the account dictionary with `load_dictionary` to map source accounts to reporting lines.
+3. Build an account index with `index_accounts` to link supplier records to reporting lines.
+4. Map original postings to reporting lines using `map_lines` with the dictionary and index.
+5. Aggregate mapped data into `store_totals` using `aggregate` for period, store, and reporting line grouping.
+6. Publish `store_totals` once all prerequisites are met.
 
 ## Retrieved Lessons
-- Use `expand-group-output` for group expansion when missing
-- Load dictionary before mapping operations
-- Ensure all prerequisites (dictionary, indexes) are available before aggregation
-- Avoid redundant tool applications by checking available_outputs first
+- **Expand Store First**: Use `expand_store` to create `store_expanded` as the foundation for grouping (from `dependency-r11-r07`).
+- **Map Lines with Dictionary**: Load the dictionary (`load_dictionary`) before mapping (`map_lines`) to ensure accurate line assignments (from `dependency-r11-r17`).
+- **Avoid Redundant Expansions**: Only expand the store group; period or account expansions are unnecessary for this deliverable (from `direct-group-expansion`).
 
 ## Execution Checklist
-1. **Check Store Expansion**: 
-   - If `store_expanded` not in available_outputs, execute `expand_store`
-   - Verify `store_expanded` appears in available_outputs
-
-2. **Load Dictionary**: 
-   - If `dictionary_attached` not present, execute `load_dictionary`
-   - Confirm `dictionary_attached` is in available_outputs
-
-3. **Index Accounts**: 
-   - Execute `index_accounts` to create `account_index`
-   - Verify `account_index` appears in available_outputs
-
-4. **Map Lines**: 
-   - Execute `map_lines` to generate `mapped_rows`
-   - Confirm `mapped_rows` appears in available_outputs
-
-5. **Aggregate Totals**: 
-   - Execute `aggregate` to produce `store_totals`
-   - Verify `store_totals` appears in available_outputs
-
-6. **Publish Results**: 
-   - Execute `publish` to submit worksheet with `store_totals`
-   - Confirm publication succeeds with no missing prerequisites
+- **Check Initial State**: Confirm `base_worksheet` is available and `store_expanded` is missing (initially_missing_outputs).
+- **Expand Store**: Use `expand_store` to generate `store_expanded` (costs 1 call).
+- **Load Dictionary**: Apply `load_dictionary` to attach the account dictionary (costs 1 call).
+- **Index Accounts**: Run `index_accounts` to create `account_index` (costs 1 call).
+- **Map Lines**: Execute `map_lines` to produce `mapped_rows` (costs 1 call).
+- **Aggregate Totals**: Use `aggregate` to generate `store_totals` (costs 1 call).
+- **Publish**: Submit `store_totals` via `publish` once all outputs are present (costs 1 call).
 
 ## Cautions
-- Monitor work units (7 available) and call limits (9 remaining)
-- Avoid redundant expansions if groups are already available
-- Ensure all required outputs (dictionary, indexes) are present before aggregation
-- Do not apply operations with missing prerequisites to prevent voiding the candidate
-- Check available_outputs before each tool application to avoid unnecessary calls
+- **Work Unit Limits**: Ensure 7 work units remain after expansion and aggregation (initially 7 available).
+- **No Redundant Steps**: Skip period or account expansions unless explicitly required by the deliverable.
+- **Prerequisite Order**: Load the dictionary before mapping lines to avoid missing `dictionary_attached`.
+- **Single Group Expansion**: Only expand the store group; period or account expansions are not needed for this task.
 
 Current observations and environment feedback always override this skill.

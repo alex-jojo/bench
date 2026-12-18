@@ -3,32 +3,34 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority as P0-P3 based on service failure, customer impact, deadlines, executive urgency, and urgent requests using organizational policy.
+Classify email priority (P0-P3) based on service failure, business impact, deadlines, and sender authority using ordered condition evaluation.
 
 ## Possible Strategies
-1. Check for service failure (a) - highest priority (P0)
-2. If no service failure, check for customer impact (b) with no workaround (c) - medium priority (P1)
-3. If no service failure or customer impact, check for deadline (d), executive (e), or urgent request (f) - higher priority (P2)
-4. Default to P3 if none of the above conditions apply
+1. Identify service failure (a), business impact (b), deadline (d), sender authority (e), and urgent request (f)
+2. Check for workaround availability (c)
+3. Apply priority rules in order of condition precedence
 
 ## Retrieved Lessons
-- Use ordered condition checking: service failure > customer impact > deadline/urgency
-- Service failure (a) always takes precedence over other conditions for P0
-- Deadline (d) only triggers if prior conditions fail
-- Executive (e) and urgent (f) flags only influence priority if earlier conditions are false
+- **Condition 1**: (a AND b) OR c → Assign **P0** (service failure, customer impact, or no workaround)
+- **Condition 2**: (b AND c) OR d → Assign **P1** (deadline or business impact with no workaround)
+- **Condition 3**: e OR f → Assign **P2** (executive sender or urgent request)
+- **Default**: P3 (no conditions met)
 
 ## Execution Checklist
-- Check if email reports service failure (a): "internal processing service has failed"
-- Confirm customer business is affected (b): "customer has confirmed their work is blocked"
-- Verify no workaround is available (c): "workaround is available" → false
-- Identify stated deadline (d): "delivery must be completed by 09:00 on November 10"
-- Check sender role (e): "Project Specialist" → not executive
-- Detect explicit urgent request (f): "Please follow up on the usual schedule" → false
+1. **Check Condition 1**: 
+   - Is there a service failure (a)? ✅ Yes ("internal processing service has failed")
+   - Is there customer impact (b)? ✅ Yes ("customer's work is blocked")
+   - Is there no workaround (c)? ❌ No ("workaround is available")
+   - **Result**: (True AND True) OR False → **True** → Assign **P0**
+
+2. **Verify Overrides**: 
+   - Deadline (d) is present but Condition 1 already triggered P0
+   - Sender is not executive (e) and no urgent request (f)
 
 ## Cautions
-- Always evaluate conditions in strict order: a → (b AND c) → (d OR e OR f)
-- Deadline (d) is secondary to service failures (a) and customer impact (b)
-- Default to P3 only when all conditions (a, b, c, d, e, f) are false
-- Executive status (e) and urgent requests (f) only influence priority when earlier conditions are false
+- Conditions are evaluated in strict order; earlier conditions override later ones
+- Deadline (d) and business impact (b) have overlapping influence
+- Workaround availability (c) only matters when business impact (b) is present
+- Always confirm the first true condition determines the priority
 
 Current observations and environment feedback always override this skill.

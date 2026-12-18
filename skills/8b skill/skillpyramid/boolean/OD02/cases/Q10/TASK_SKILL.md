@@ -1,28 +1,28 @@
-# Promotion Selection by Condition Evaluation
+# Promotion Evaluation Logic
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion based on the first true condition from a predefined evaluation order.
+Select the correct promotion label based on the first true condition in the ordered evaluation of the order's facts.
 
 ## Possible Strategies
-Evaluate conditions in the order: d > e > f > a > b > c. Apply the promotion associated with the first true condition. If none are true, default to "No promotion".
+1. Evaluate the three ordered conditions using the order's facts.
+2. Apply the promotion associated with the first true condition.
+3. If all conditions are false, use the default "No promotion".
 
 ## Retrieved Lessons
-- **od-od02-h12**: "Free shipping" applies when weekend condition (f) is first true.
-- **od-od02-h09**: "Double points" apply when app (c) and subtotal ≥ CNY 200 (d) are both true.
-- **od-od02-h17**: Store-brand item (e) triggers promotion via condition evaluation.
+- **OD-od02-h12**: If the order contains a store-brand item (e) or was placed on a weekend (f), apply "Free shipping".
+- **Promotion-CNY20off-Conditions**: If (b OR d) is true, apply "CNY 20 off".
+- **OD-od02-h17**: Store-brand items (e) rule out "No promotion" as a valid option.
 
 ## Execution Checklist
-1. **Check condition d** (subtotal ≥ CNY 200): False (subtotal is 86).
-2. **Check condition e** (store-brand item): True (product includes store-brand item).
-3. **Check condition f** (weekend): True (Saturday), but e is evaluated first.
-4. **Apply promotion for e**: Based on retrieved skills, "Free shipping" is associated with store-brand items (e).
-5. **Default to "No promotion"**: Only if all conditions are false.
+1. **Check store-brand item (e) and weekend placement (f)**: Both are true in this order.
+   - **Condition 1**: (e OR f) → True → Apply "Free shipping".
+2. **Verify condition order**: Conditions are evaluated in sequence, and the first true condition determines the promotion.
+3. **Exclude invalid options**: "No promotion" is not applicable here due to e being true.
+4. **Validate against feedback**: Confirm "Free shipping" aligns with the first true condition.
 
 ## Cautions
-- Conditions must be evaluated in strict order: d > e > f > a > b > c.
-- "Free shipping" is explicitly ruled out by feedback in some cases.
-- Ensure all six facts are available for accurate evaluation.
-
-Current observations and environment feedback always override this skill.
+- Conditions must be evaluated in strict order; earlier conditions override later ones.
+- "No promotion" is only valid if all conditions are false.
+- Store-brand items (e) and weekend orders (f) often overlap, ensuring "Free shipping" is prioritized.

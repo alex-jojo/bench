@@ -1,29 +1,32 @@
-# Order Promotion Evaluation
+# Promotion Condition Evaluator
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Applies the correct promotion based on sequential condition checks using shared evaluation logic for specific order characteristics.
+Selects the correct promotion based on ordered condition evaluation, prioritizing conditions from the order of a-f facts.
 
 ## Possible Strategies
-Evaluate the three ordered conditions sequentially. The first true condition determines the promotion. If all conditions are false, use the default "No promotion".
+1. Evaluate conditions in sequence: app placement (c), store-brand item (e), subtotal threshold (d)
+2. Apply the first true condition's promotion
+3. Default to "No promotion" if all conditions fail
 
 ## Retrieved Lessons
-- **od-od09-h02**: "CNY 20 off" applies when conditions c (app) and d (subtotal ≥ CNY 200) are met.
-- **od-od09-h11**: "Double points" applies when conditions b (membership) and d (subtotal ≥ CNY 200) are met.
-- **od-od09-h18**: "CNY 20 off" applies when conditions c (app) or d (subtotal ≥ CNY 200) are the first true condition.
+- Conditions are evaluated in order: c → e → d
+- "Double points" applies when app (c) or store-brand (e) is true
+- "CNY 20 off" applies when subtotal (d) is true and no earlier conditions override
+- "Free shipping" is only valid if no earlier conditions apply
 
 ## Execution Checklist
-1. **Check condition c (app) and d (subtotal ≥ CNY 200)**: 
-   - If true, apply "CNY 20 off".
-2. **Check condition b (membership) and d (subtotal ≥ CNY 200)**: 
-   - If true, apply "Double points".
-3. **Check condition e (store-brand item) or f (Saturday/Sunday)**: 
-   - If true, apply "Free shipping" (if applicable).
-4. **Default to "No promotion"** if all conditions are false.
+- Check if order was placed through app (c): true
+- Check if store-brand item is present (e): false
+- Check if subtotal meets CNY 200 threshold (d): true
+- Apply "Double points" for app placement (c)
+- If all conditions fail, default to "No promotion"
 
 ## Cautions
-- Conditions must be evaluated in strict priority order.
-- Ensure all six facts (a-f) are used exactly once across conditions.
-- Default applies only if all conditions are false.
-- Feedback about incorrect labels must be respected.
+- Ensure strict condition evaluation order: c > e > d
+- Verify third-party brands negate store-brand condition
+- Confirm weekday vs weekend status for weekend conditions
+- "Free shipping" is only valid if no earlier conditions apply
+
+Current observations and environment feedback always override this skill.

@@ -1,42 +1,44 @@
 ---
 name: multi-select-pr04-r17
 description: |
-  Review supplier application with entity verification and conditional checks
+  Supplier Application Review Rules with Attribute-Based Applicability Checks
 ---
 
-# Supplier Application Review with Entity Verification
+# Supplier Application Review Rules  
 
-## Purpose
-Review supplier applications by verifying entity identity and applying conditional checks based on application attributes.
+## Purpose  
+Determine applicable checks for supplier applications using attribute-based rules from a shared skill.  
 
-## When to Use
-For all supplier applications requiring entity verification and conditional checks for account ownership, settlement documents, data processing, and onsite services.
+## When to Use  
+- When evaluating check applicability for a supplier application  
+- When determining which checks to inspect based on attribute values  
 
-## Inputs / Expected Context
-- Application ID
-- Settlement channel (direct/platform)
-- Data access level (none/anonymous/personal)
-- Onsite service status (true/false)
-- Supplier tier (standard/premium)
-- Applicant and account owner entity IDs
+## Inputs / Expected Context  
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region  
 
-## Workflow
-1. [reuse skill: check-entity-identity | when: always | provides: entity verification]
-2. Inspect Check B (Account ownership) - Compare applicant_entity_id with account_owner_entity_id
-3. If settlement_channel = "direct", inspect Check C (Direct settlement documents)
-4. If data_access = "anonymous", inspect Check E (Data processing terms)
-5. If onsite_service = true, inspect Check F (Onsite staff credentials)
-6. Submit report with findings and evidence IDs
-7. Use request_changes if any finding is defective
+## Workflow  
+1. **Determine Applicable Checks**:  
+   [reuse skill: check-applicability-attribute-rules | when: attribute values are known | provides: attribute-based applicability rules]  
+   - Use the shared skill to identify applicable checks based on public attributes.  
 
-## Verification
-Confirm entity identity match (Check A), account ownership consistency (Check B), and proper documentation for applicable checks (C, E, F).
+2. **Inspect Applicable Checks**:  
+   - Perform inspections for all checks identified in step 1.  
+   - Collect findings and evidence IDs from successful inspections.  
 
-## Constraints / Guardrails
-- Always inspect Check A for entity verification
-- Conditional checks (C, E, F) depend on specific attributes
-- Defective findings require request_changes
-- Check D (Platform payment authorization) remains untested and not included
+3. **Submit Report**:  
+   - Include findings and evidence IDs from all applicable checks.  
+   - Use `request_changes` if any check has a defective finding.  
 
-## Output
-Report with findings, evidence IDs, and decision (approve/request_changes)
+## Verification  
+- Confirm attribute values match defined conditions in the shared skill.  
+- Validate that only applicable checks are inspected.  
+- Ensure findings align with attribute-based rules from the shared skill.  
+
+## Constraints / Guardrails  
+- Relies on the shared skill for attribute-based applicability logic.  
+- No attribute dependencies for Check A (always applicable).  
+- Rules are derived from observed rewards (1 = applies, 0 = does not apply).  
+
+## Output  
+- List of applicable checks with evidence IDs  
+- Findings for each applicable check

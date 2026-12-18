@@ -1,38 +1,36 @@
 ---
 name: state-prediction-p02-h15
 description: |
-  Skill for P02: Glyph Transition Rules with toggle-cell reuse
+  Delegate cell toggling for glyphs g1, g2, g3 using shared atomic skill
 ---
 
-# Skill for P02: Glyph Transition Rules
+# Skill: Board Transition Rules for Glyphs g1, g2, g3
 
 ## Purpose
-Apply glyph-specific transition rules using the toggle-cell operation to invert clicked cells' states while preserving neighboring cells.
+Delegate cell toggling for glyphs g1, g2, g3 using the shared atomic operation from toggle-cell.
 
 ## When to Use
-- When a cell with any glyph (g1/g2/g3) is clicked
-- When the task requires isolating cell state changes from neighbors
+When handling clicks on cells with glyphs g1, g2, or g3, and only the clicked cell needs to be toggled.
 
 ## Inputs / Expected Context
-- A 3x3 grid with cells labeled A-I (row-major order)
-- Each cell has a value (0 or 1) and a glyph (g1/g2/g3)
-- The original board state must be used for simultaneous updates
+- The clicked cell's current value (0 or 1)
+- The cell's position on the board (row, column)
+- The glyph type (g1, g2, or g3)
 
 ## Workflow
-1. Identify the clicked cell's position (A-I) and current value
-2. [reuse skill: toggle-cell | when: cell clicked | provides: state inversion]
-3. Apply the change to the board using the original state as the reference
+1. Identify the clicked cell's current value (0 or 1)
+2. [reuse skill: toggle-cell | when: cell toggle needed | provides: value inversion]
+3. Leave all neighboring cells unchanged
 
 ## Verification
-- Confirm the clicked cell's value has flipped
-- Ensure neighboring cells remain unchanged
-- Validate that all updates occur simultaneously
+- Confirm the clicked cell's value has changed
+- Ensure no neighboring cells were modified
+- Validate the toggle matches the expected glyph behavior
 
 ## Constraints / Guardrails
-- No boundary-specific effects (edges behave like interior cells)
-- No cascading or chained interactions
-- Only the clicked cell is modified
+- No boundary-specific behavior
+- No neighbor interactions
+- Applies simultaneously to all cells in the board state
 
 ## Output
-- The clicked cell's value is inverted (0 ↔ 1)
-- All other cells remain in their original state
+The clicked cell's value is inverted (0↔1) with no changes to other cells

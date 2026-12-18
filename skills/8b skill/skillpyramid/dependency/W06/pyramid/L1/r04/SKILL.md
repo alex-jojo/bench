@@ -1,37 +1,35 @@
 ---
 name: dependency-w06-r04
 description: |
-  Directly shape a joint from activated stock using the shape-joint skill
+  Direct Shaping from Activated Joint using Reused Tool Execution
 ---
 
-### Provisional Skill: Direct Joint Shaping from Activated Stock  
-**Supported Rules**:  
-- Reuse the `reuse-shape-joint` skill to produce `output:shape_joint` when `output:activate_joint` is available in starting_stock.  
-- Use `finish_work_order` for local orders targeting `output:shape_joint` as it matches the acceptance rule.  
+### Direct Shaping from Activated Joint  
+**Purpose**  
+Produce `output:shape_joint` directly when `output:activate_joint` is present in starting_stock, leveraging the `direct-tool-execution` skill for bypassing intermediate steps.  
 
-**Observations**:  
-- Confirmed `shape_joint` completes successfully with `output:activate_joint` present, producing `output:shape_joint` via the reusable `reuse-shape-joint` skill.  
-- Inspection validates `output:shape_joint` availability, and submission accepts the workpiece without further processing.  
+**When to Use**  
+- When the target output is `output:shape_joint` and `output:activate_joint` exists in starting_stock.  
+- For workflows requiring direct tool execution without calibration or core treatment steps.  
 
-**Unresolved Cases**:  
-- No evidence addresses scenarios requiring calibration or tuning after joint shaping.  
-- Role of `output:activate_joint` in other workflows (e.g., assembly) remains untested.  
+**Inputs / Expected Context**  
+- `output:activate_joint` must be present in starting_stock.  
+- No intermediate steps (e.g., calibration, core treatment) are required for this workflow.  
 
-**Applicability**:  
-Applies to work orders targeting `output:shape_joint` with `output:activate_joint` in starting_stock. Does not generalize to product orders or workflows needing downstream steps.  
+**Workflow**  
+1. Confirm `output:activate_joint` is available in starting_stock.  
+2. [reuse skill: direct-tool-execution | when: output:activate_joint is present | provides: shape_joint]  
+3. Verify `output:shape_joint` is available via `inspect` or terminal success.  
 
-**Caveats**:  
-Single successful trajectory does not account for potential resource constraints or tool-specific rules in alternative scenarios.  
+**Verification**  
+- Check `available_outputs` for `output:shape_joint`.  
+- Confirm no intermediate tools (e.g., `calibrate_bench`, `form_core`) were executed.  
 
-### Workflow
-1. [reuse skill: reuse-shape-joint | when: `output:activate_joint` is available | provides: `output:shape_joint`]
+**Constraints / Guardrails**  
+- Only valid when `output:activate_joint` is explicitly present in starting_stock.  
+- Single-use: Repeating the tool after success scraps the workpiece.  
+- Cannot be applied to workflows requiring secondary outputs (e.g., packaging).  
+- Must delegate to `direct-tool-execution` for direct output production.  
 
-### Verification
-Check that `output:shape_joint` appears in `available_outputs` after execution.
-
-### Constraints / Guardrails
-- Single-use operation: Repeating after success will scrap the workpiece.
-- Requires `output:activate_joint` to be present in starting_stock.
-
-### Output
-- `output:shape_joint` produced by the joint-shaping station.
+**Output**  
+- `output:shape_joint` produced directly via tool execution.

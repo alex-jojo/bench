@@ -1,47 +1,43 @@
 ---
 name: mx-mx09-h10
 description: |
-  Determines email priority by evaluating urgency, deadlines, and executive requests through a standardized condition-checking process
+  Prioritize emails based on deadlines, urgent requests, and executive/service failure checks using reusable conditions.
 ---
 
-# MX-mx09-h10: Urgency-Based Priority Assignment
+# Email Priority Determination
 
 ## Purpose
-Assigns email priority (P0-P3) by evaluating urgency, deadlines, and executive requests using a standardized condition-checking process
+Determine email priority (P0-P3) by evaluating deadlines, urgent requests, and executive/service failure conditions using reusable atomic skills.
 
 ## When to Use
-- When assessing email urgency based on explicit requests or implied deadlines
-- When evaluating executive-level communications
-- When standard priority rules need to be applied without custom overrides
+- When assessing email priority according to organizational policies
+- When handling emails with deadlines, urgent requests, or executive senders
 
 ## Inputs / Expected Context
-- Email content with facts a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request)
-- Organizational priority policy (P0 > P1 > P2 > P3)
+- Email content with sender role (e), service status (a), deadlines (d), urgency (f)
+- Organizational priority rules
 
 ## Workflow
-1. [reuse skill: priority-assignment-conditions | when: email priority evaluation | provides: structured condition checking]
-2. If the email explicitly requests urgent or immediate action (fact f):
-   - Verify if this overrides other conditions per organizational policy
-   - Confirm deadline (d) status if implied in context
-3. If the email contains an executive sender (fact e) but no explicit urgency:
-   - Evaluate if this warrants elevated priority (P1) based on policy
-4. If no conditions apply:
-   - Assign default priority (P3) as per organizational guidelines
+1. [reuse skill: check-executive-or-service-failure | when: e or a | provides: P0]
+   - If executive sender (e) or service failure (a) is detected, assign **P0**
+2. If no P0 trigger:
+   - Check for explicit deadline (d) - assign **P1**
+   - If no deadline but urgent request (f) - assign **P2**
+   - Default to **P3** if none of the above conditions apply
 
 ## Verification
-- Confirm condition checks align with priority-assignment-conditions logic
-- Validate that urgent requests (f) are prioritized appropriately
-- Ensure executive (e) and deadline (d) factors are evaluated in correct order
-- Cross-check with historical feedback records for consistency
+- Confirm P0 assignment when executive sender (e) or service failure (a) is present
+- Validate P1 for explicit deadlines (d)
+- Ensure P2 is assigned for urgent requests (f) without deadlines
+- Confirm P3 as default when no conditions apply
 
 ## Constraints / Guardrails
-- **Policy Compliance**: Must strictly follow P0 > P1 > P2 > P3 hierarchy
-- **Condition Precedence**: Explicit urgency (f) always overrides implied deadlines (d)
-- **Executive Override**: Executives (e) can only elevate priority if no a/b/c conditions apply
-- **Deadline Handling**: Implied deadlines require explicit verification before prioritization
+- P0 takes precedence over all other conditions
+- Deadlines (d) override urgent requests (f) when both are present
+- Does not override explicit P0 triggers from executive/service failure checks
 
 ## Output
-- **P0** for explicit urgent requests (f) or service failures (a)
-- **P1** for executive requests (e) or critical deadlines (d)
-- **P2** for non-urgent but time-sensitive matters
-- **P3** as default for routine communications
+- **P0** for executive senders or service failures
+- **P1** for emails with explicit deadlines
+- **P2** for urgent requests without deadlines
+- **P3** as default priority

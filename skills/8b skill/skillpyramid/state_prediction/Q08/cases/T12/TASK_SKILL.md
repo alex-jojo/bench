@@ -3,24 +3,33 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K1 (color G) with a split position case, applying the specific rearrangement rule for K1/G.
+Predict the queue state after pressing K1 (Green) with a SPLIT case, applying position-based rearrangement rules.
 
 ## Possible Strategies
-1. Confirm the position case for color G is SPLIT.
-2. Execute the rearrangement rule for K1/G in a SPLIT case.
-3. Predict the resulting queue configuration.
+1. Identify positions of both G cards in the current queue.
+2. Verify the SPLIT case (one card in first half, one in second half).
+3. Apply K1-specific rearrangement rule for SPLIT case: move left G to position 1, right G to position 6.
+4. Generate next_state by reordering cards according to the rule.
 
 ## Retrieved Lessons
-- **detect-position-case-and-move**: Identify the position case (BOTH_LEFT, BOTH_RIGHT, SPLIT) for the target color.
-- **state-prediction-q08-h11**: For K1/G in SPLIT case, swap the rightmost card (position 4) with the leftmost card (position 1).
-- **state-prediction-q08-h17**: Apply key-specific movement rules based on position case.
+- **card-position-based-rearrangement**: Use position-specific transformation logic for SPLIT case (move left card to position 1, right card to position 6).
+- **state-prediction-q08-h01**: K1 (G) SPLIT case rule explicitly defines moving left G to position 1 and right G to position 6.
+- **state-prediction-q08-h18**: Overrides shared logic for K1 SPLIT case, confirming left G → position 1, right G → position 6.
 
 ## Execution Checklist
-- **Confirm Position Case**: Verify that color G cards are in positions 3 (left half) and 5 (right half), confirming SPLIT case.
-- **Apply Movement Rule**: Swap the card at position 4 (R40) with the card at position 1 (B21).
-- **Predict Result**: The new queue will be [R40, B57, G95, B21, G67, R69].
+- **Current Queue**: B21 B57 G95 R40 G67 R69
+- **Target Color**: G (mapped to K1)
+- **Position Case**: SPLIT (G95 in first half, G67 in second half)
+- **Action**: Press K1
+- **Transformation**:
+  - Move left G (G95 at position 3) to position 1
+  - Move right G (G67 at position 5) to position 6
+- **Resulting Queue**: G95 B57 B21 R40 R69 G67
 
 ## Cautions
-- Assumes the split case rule for K1/G is to swap positions 1 and 4.
-- Verify the movement aligns with the detected position case.
+- Ensure accurate identification of G card positions before applying transformations.
+- Verify that non-target cards (B, R) are not altered unless explicitly required by rules.
+- Confirm that the SPLIT case is correctly classified before applying position-specific rules.
+- The queue length must remain 6 cards after transformation.
+
 Current observations and environment feedback always override this skill.

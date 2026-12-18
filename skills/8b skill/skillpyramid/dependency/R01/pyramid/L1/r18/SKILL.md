@@ -1,36 +1,47 @@
 ---
 name: dependency-r01-r18
 description: |
-  Expand account group and publish when account_expanded is required
+  Provisional Skill: **Account Expansion Requirement for Handoff**
 ---
 
-### Expand Account and Publish
+### Provisional Skill: **Account Expansion Requirement for Handoff**
 
-**Purpose**  
-Execute the account-specific expansion workflow by reusing the generalized `expand-group-publish` skill, ensuring `account_expanded` is generated and published when required.
+**Supported Rule:**  
+To satisfy the "account_expanded" requirement in the target deliverable, the `expand_account` tool must be executed **before** publication. This is inferred from the trajectory where omitting `expand_account` resulted in a publication rejection due to missing outputs.
 
-**When to Use**  
-Use this skill when the deliverable explicitly requires `account_expanded` as the sole output, and no additional mapping or aggregation steps are needed. It delegates to the generalized `expand-group-publish` skill for consistent group expansion and publication.
+**Applicability:**  
+This rule applies when the required output explicitly includes `account_expanded` and the starting stock does not already contain it. The trajectory demonstrates that `expand_account` is the sole tool producing this output, making it a necessary step.
 
-**Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch (`base_worksheet`).  
-- The deliverable must require `account_expanded` as the sole output.  
-- No prior expansions of `period` or `store` groups are needed.  
+**Unresolved Cases:**  
+- **Alternative Path:** If `account_expanded` could be derived indirectly (e.g., via aggregation or mapping), this rule might not apply. However, the evidence here rules out such possibilities, as the trajectory’s failure explicitly links the missing output to the absence of `expand_account`.  
+- **Tool Order Flexibility:** While the trajectory failed due to missing `expand_account`, other tool orders (e.g., `expand_account` before `expand_period`/`expand_store`) might still succeed. The rule does not dictate order but emphasizes the necessity of `expand_account`.
 
-**Workflow**  
-1. **Reuse Generalized Skill**:  
-   [reuse skill: expand-group-publish | when: account group required | provides: expand account and publish]  
-   This step expands the `account` group and publishes the worksheet, fulfilling the deliverable.  
+**Citation:**  
+Trajectory **R18** (step 4) shows that publication failed due to missing `account_expanded`, which was not generated because `expand_account` was not called. This confirms that `expand_account` is required for the deliverable.
 
-**Verification**  
-- Confirm `account_expanded` appears in `available_outputs`.  
-- Validate publication success with `task_success`: `true` and `publication_accepted`: `true`.  
+## Purpose
+Ensure `account_expanded` is available before publication by delegating to the shared group expansion skill.
 
-**Constraints / Guardrails**  
-- **Specificity**: Only valid for `account_expanded` deliverables. Other group types are unsupported.  
-- **No Redundancy**: Ensure `account_expanded` is not already present in `available_outputs` to avoid duplicate operations.  
-- **No Additional Steps**: This skill must be used alone when `account_expanded` is the sole required output.  
+## When to Use
+When the deliverable requires `account_expanded` and it is not already present in `available_outputs`.
 
-**Output**  
-- The `account_expanded` group key is available in `available_outputs`.  
-- The worksheet is published, fulfilling the deliverable.
+## Inputs / Expected Context
+- `available_outputs` must not include `account_expanded`.
+- `base_worksheet` must contain required inputs for expansion (e.g., `account_index`).
+
+## Workflow
+1. **Check Availability**: Use `inspect` to verify `account_expanded` is missing from `available_outputs`.
+2. **Expand Account Group**: [reuse skill: expand-group | when: account expansion required | provides: account expansion]
+3. **Verify Expansion**: Confirm `account_expanded` appears in `available_outputs` via `inspect`.
+4. **Publish**: If only `account_expanded` is required, publish immediately after expansion.
+
+## Verification
+Check that `account_expanded` is present in `available_outputs` and matches the deliverable requirements.
+
+## Constraints / Guardrails
+- **Single Group Expansion**: Only one group can be expanded per call. Multiple groups require sequential calls.
+- **Prerequisite Check**: Ensure `base_worksheet` contains required inputs (e.g., `account_index`) before expansion.
+- **No Redundancy**: Reapplying `expand_*` on an already expanded group voids the candidate.
+
+## Output
+The `account_expanded` group as a standalone output.

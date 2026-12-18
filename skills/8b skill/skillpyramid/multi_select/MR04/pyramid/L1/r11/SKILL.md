@@ -1,36 +1,41 @@
 ---
-name: multi-select-mr04-r11
+name: device-requirements-large-meeting
 description: |
-  Provisional Skill: Device Configuration Based on Booking Attributes using shared atomic skill
+  Determines device requirements for large meetings with presentations, reusing main lighting setup from a dedicated skill
 ---
 
-### Provisional Skill: Device Configuration Based on Booking Attributes
+### Skill: Device Requirements for Large Meetings with Presentations
 
 **Purpose**  
-Leverage attribute-based device state determination through a shared atomic skill to configure room devices according to booking parameters.
+Determines device requirements for large meetings with presentations, reusing main lighting setup from a dedicated skill.
 
 **When to Use**  
-- When setting up a room based on `presentation`, `remote_attendees`, `training`, `large_meeting`, or `breakout_groups`.  
-- When device states depend on combinations of up to two attributes.  
+For large meetings (`large_meeting = true`) with presentations (`presentation = true`) and no remote attendees (`remote_attendees = false`).
 
 **Inputs / Expected Context**  
-- Current booking attributes: `presentation`, `remote_attendees`, `training`, `large_meeting`, `breakout_groups`.  
-- Initial device states from the room observation.  
+- `large_meeting` boolean  
+- `presentation` boolean  
+- `remote_attendees` boolean  
 
 **Workflow**  
-1. **Evaluate attributes**: Check which attributes are true (e.g., `training: true`, `breakout_groups: true`).  
-2. **Delegate to shared skill**: Use [reuse skill: set-device-states-by-attributes | when: attributes evaluated | provides: attribute-based device state rules] to determine target device states.  
-3. **Adjust devices**: Execute `set_device(device, on)` for each device needing modification.  
-4. **Confirm completion**: Call `ready()` when all required devices are correctly configured.  
+1. [reuse skill: main-lighting-enabling | when: meeting setup | provides: Main lighting (a)]  
+2. If `large_meeting = true`, enable door occupancy sign (b).  
+3. If `presentation = true`, enable projector (c) and lectern amplification (e).  
+4. Confirm all enabled devices via system status check.  
 
 **Verification**  
-- Confirm devices match the final on-list after applying attribute-based rules from the shared skill.  
-- Ensure no device is left in an incorrect state (e.g., `x` must be off for `large_meeting`).  
+- Main lighting (a) must be present via reuse.  
+- Door occupancy sign (b) enabled if `large_meeting = true`.  
+- Projector (c) and lectern amplification (e) enabled if `presentation = true`.  
+- No unnecessary devices (e.g., d, f, x) should be included.  
 
 **Constraints / Guardrails**  
-- Only use attributes explicitly defined in the booking context (`presentation`, `remote_attendees`, etc.).  
-- Avoid modifying devices not covered by the attribute rules.  
-- If multiple rules apply to a device, prioritize the most specific attribute combination.  
+- Cannot omit main lighting (a) due to reuse dependency.  
+- Only enables door occupancy sign (b) for large meetings.  
+- Presentation-specific devices (c, e) require explicit `presentation = true`.  
 
 **Output**  
-- A list of devices in the correct state based on the booking attributes.
+On-list must include:  
+- Main lighting (a) via reuse  
+- Door occupancy sign (b) if `large_meeting = true`  
+- Projector (c) and lectern amplification (e) if `presentation = true`

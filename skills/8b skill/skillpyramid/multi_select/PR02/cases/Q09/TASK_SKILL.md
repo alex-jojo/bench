@@ -3,33 +3,52 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Systematically evaluate supplier applications by determining applicable checks based on attribute combinations, inspecting required checks, and submitting a decision.
+Evaluate supplier applications by applying attribute-based check applicability rules, inspect applicable checks, and decide approval status based on material consistency.
 
 ## Possible Strategies
-1. Evaluate the five public attributes: settlement_region, settlement_channel, data_access, onsite_service, supplier_tier
-2. Apply check applicability rules based on attribute pairs
-3. Execute inspections for applicable checks
-4. Submit findings and make a decision
+1. Determine applicable checks using attribute combinations
+2. Inspect all applicable checks to gather evidence
+3. Compile findings and submit final decision based on material consistency
 
 ## Retrieved Lessons
-- **Check F (Onsite Staff Credentials)**: Only applicable when onsite_service == true (current profile shows false, so not applicable)
-- **Check A (Entity Identity)**: Always required (reward 1 in historical records)
-- **Check B (Account Ownership)**: Applicable when settlement_region == domestic (current profile matches)
-- **Check E (Data Processing Terms)**: Required when data_access == personal (current profile matches)
-- **Check D (Platform Payment Authorization)**: Applicable when settlement_channel == platform (current profile matches)
-- **Check C (Direct Settlement Documents)**: Not applicable (settlement_channel is platform, not direct)
+- **Check Applicability Rules**: 
+  - Check A (Entity Identity) is always applicable
+  - Check D (Platform Payment Authorization) applies when settlement_channel is platform
+  - Check E (Data Processing Terms) applies when data_access is personal
+- **Inspection Workflow**: 
+  - Inspect checks in any order
+  - Always inspect checks with unconditional applicability (Check A)
+  - Complete all checks even if defects are found
+- **Submission Requirements**: 
+  - Include all applicable checks with findings and evidence IDs
+  - Use `request_changes` if any finding is defective
 
 ## Execution Checklist
-1. **Inspect Check A** (Entity Identity) - Always required
-2. **Inspect Check B** (Account Ownership) - settlement_region is domestic
-3. **Inspect Check D** (Platform Payment Authorization) - settlement_channel is platform
-4. **Inspect Check E** (Data Processing Terms) - data_access is personal
-5. **Submit Report** with findings from inspections
+1. **Determine Applicable Checks**:
+   - Check A (Entity Identity): Always applicable
+   - Check D (Platform Payment Authorization): settlement_channel is platform
+   - Check E (Data Processing Terms): data_access is personal
+   - Check B, C, F are not applicable based on current attributes
+
+2. **Inspect Applicable Checks**:
+   - Call `inspect("P1", "A")` for Entity Identity
+   - Call `inspect("P1", "D")` for Platform Payment Authorization
+   - Call `inspect("P1", "E")` for Data Processing Terms
+
+3. **Collect Findings**:
+   - For each successful inspection, record `finding` and `evidence_id` from material_handles:
+     - Check A: evidence_id = "M1"
+     - Check D: evidence_id = "M4"
+     - Check E: evidence_id = "M5"
+
+4. **Submit Report**:
+   - Use `submit_report("P1", {checks: [...], decision: "approve"})` if all findings are consistent
+   - Use `decision: "request_changes"` if any finding is defective
 
 ## Cautions
-- Continue inspecting all applicable checks even after finding defects
-- Ensure findings match inspection results
-- Use `request_changes` if any applicable finding is defective
-- Reserve one call for submission
+- Ensure checks are applied based on exact attribute combinations
+- Handle defective materials appropriately by inspecting all applicable checks
+- Reserve the final submission call for the last step
+- Current observations and environment feedback always override this skill
 
 Current observations and environment feedback always override this skill.

@@ -1,38 +1,48 @@
-# Generate Store Totals with Signed Reporting Lines
+# Generate Store Totals from Source
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce signed store totals per period and reporting line while preserving year-end adjustment entries as separate records.
+Generate store-level totals (`store_totals`) grouped by period and reporting line from source data, ensuring year-end adjustment batch entries remain separate and unaltered.
 
 ## Possible Strategies
-1. Load account dictionary to enable mapping
-2. Index accounts to create account_index
-3. Map source rows to reporting lines
-4. Aggregate mapped rows into store_totals
-5. Publish final worksheet
+1. Load the account dictionary to enable mapping
+2. Index accounts to create linkage between source data and supplier records
+3. Map source rows to reporting lines using the account index
+4. Aggregate mapped data into store totals by period and reporting line
+5. Publish the final totals while preserving adjustment batch entries
 
 ## Retrieved Lessons
-- **Load dictionary first**: `load_dictionary` must precede `index_accounts` to enable proper account mapping (from dependency-r10-r05)
-- **Sequential processing**: Group expansions (store → period → account) must occur before mapping (from dependency-r10-r08)
-- **Single aggregation**: Use `aggregate` directly on mapped_rows to produce store_totals (from dependency-r10-r07)
-- **Preserve adjustments**: Avoid merging year-end adjustments by maintaining separate entries through proper grouping
+- **map-lines-and-aggregate**: Requires mapping source data to reporting lines and aggregating totals
+- **expand-group-and-publish**: Provides pattern for finalizing outputs with publication
+- **dependency-r10-r05**: Demonstrates indexing with group expansion workflow
+- **dependency-r10-r19**: Shows how to generate account index with group expansion
 
 ## Execution Checklist
-1. **Check dictionary status**: Use `inspect` to confirm `dictionary_attached` is available from starting stock
-2. **Load dictionary**: Execute `load_dictionary` if missing (produces `dictionary_attached`)
-3. **Verify account index**: Use `inspect` to confirm `account_index` is available from starting stock
-4. **Build account index**: Execute `index_accounts` if missing (produces `account_index`)
-5. **Confirm source rows**: Use `inspect` to verify `source_rows` is available from starting stock
-6. **Map lines**: Execute `map_lines` on `source_rows` (produces `mapped_rows`)
-7. **Aggregate totals**: Execute `aggregate` on `mapped_rows` (produces `store_totals`)
-8. **Final verification**: Use `inspect` to confirm `store_totals` meets requirements
-9. **Publish**: Execute `publish` when worksheet contains required signed totals
+1. **Load Dictionary**: 
+   - Check if `dictionary_attached` is in `available_outputs`
+   - If missing, execute `load_dictionary`
+
+2. **Index Accounts**: 
+   - Confirm `account_index` is available via `inspect`
+   - If missing, execute `index_accounts`
+
+3. **Map Lines**: 
+   - Verify `mapped_rows` exists in `available_outputs`
+   - If missing, execute `map_lines` using `account_index` and `source_rows`
+
+4. **Aggregate Totals**: 
+   - Check for `store_totals` in `available_outputs`
+   - If missing, execute `aggregate` with grouping keys: store, period, reporting line
+
+5. **Publish**: 
+   - Confirm `store_totals` is valid and all prerequisites are met
+   - Execute `publish` to submit final output
 
 ## Cautions
-- Missing `dictionary_attached` or `account_index` will terminate the order
-- Exceeding 4 work units will disable further processing
-- Reusing completed operations (e.g., `expand_store`) will void the candidate
-- Year-end adjustments must remain separate - improper aggregation will invalidate the deliverable
+- **Preserve Adjustments**: Ensure year-end adjustment entries remain separate in `source_rows` and are not merged during aggregation
+- **No Double Expansion**: Avoid redundant group expansions since `store_expanded`, `period_expanded` are already in `starting_stock`
+- **Single Publication**: `publish` ends the order immediately - verify all outputs are complete before finalizing
+- **Resource Limits**: Monitor remaining calls (6) and work units (4) to avoid exceeding limits during processing
 
 Current observations and environment feedback always override this skill.

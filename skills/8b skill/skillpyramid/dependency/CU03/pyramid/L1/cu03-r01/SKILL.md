@@ -1,22 +1,35 @@
 ---
 name: dependency-cu03-cu03-r01
 description: |
-  Skill: Sequential Component Installation for Export Readiness with Shared Prerequisites
+  Installs Export component using shared prerequisite validation workflow
 ---
 
-### Skill: Sequential Component Installation for Export Readiness with Shared Prerequisites  
-**Rules:**  
-1. **Dependency Chain:** To achieve `export_ready`, first install foundational components via [reuse skill: install-runtime-and-glyph | when: runtime_required | provides: runtime_ready, glyph_ready], then proceed with `font`, `text`, `layout`, `pdf`, and finally `export`. This sequence ensures all prerequisites for `export_ready` are met.  
-2. **Minimal Installation:** Only install components required for the final output (`export_ready`). Other components are not inherently necessary but are installed in this case due to implicit dependencies or process constraints.  
-3. **Submission Trigger:** Submit only after `export_ready` is produced, as confirmed by the terminal observation of `publication_accepted`.  
+# Export Installation Sequence  
 
-**Observations:**  
-- The trajectory shows `export_ready` was achieved after installing foundational components and six preceding components, with each step incrementally adding outputs to `available_outputs`.  
-- The final submission succeeded, validating the sequence as a valid path to completion.  
+## Purpose  
+Installs the Export component with prerequisite validation to ensure successful execution.  
 
-**Unresolved Cases:**  
-- The evidence does not confirm whether the foundational components are strictly required for `export_ready` or if their installation was coincidental.  
-- Alternative explanations (e.g., independent installations, resource constraints) are possible but not tested in this instance.  
+## When to Use  
+Use this skill when installing the Export component (`install_export`) and requiring prerequisite validation before installation.  
 
-**Applicability:**  
-This skill applies to work orders requiring `export_ready` where dependencies are inferred from the installation order. It does not generalize to all scenarios, as other workflows might achieve `export_ready` with fewer steps.
+## Inputs / Expected Context  
+- `available_outputs`: List of pre-installed components from `starting_stock` or prior installations.  
+- `install_tool`: The `install_export` tool for the Export component.  
+- `required_output`: The `export_ready` output produced by the installation.  
+
+## Workflow  
+1. [reuse skill: component-installation-prerequisite-validation | when: install_export | provides: export_ready]  
+2. Submit installation with `export_ready` as the required output  
+
+## Verification  
+- Confirm `export_ready` is in `available_outputs` after successful installation  
+- Ensure no prerequisite violations occurred during the installation process  
+
+## Constraints / Guardrails  
+- **Single-Use Rule**: Installing a component with missing prerequisites voids the image and ends the order  
+- **Prerequisite Validation**: Always inspect `available_outputs` before installation to avoid irreversible failures  
+- **No Redundant Installations**: Only install components explicitly required for the target output  
+
+## Output  
+- The `export_ready` output produced by the installed Export component  
+- A valid `available_outputs` list with no missing_processing_prerequisite errors

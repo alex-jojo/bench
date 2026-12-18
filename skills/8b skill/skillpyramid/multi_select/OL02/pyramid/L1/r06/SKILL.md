@@ -1,37 +1,43 @@
 ---
 name: multi-select-ol02-r06
 description: |
-  Onboarding Letter Section Inclusion Rules with Reuse
+  Skill with delegated appointment and remote access requirements
 ---
 
-# Onboarding Letter Section Inclusion Rules
+# Multi-Select Onboarding Rule 06
 
 ## Purpose
-Determines required onboarding letter sections by reusing shared inclusion logic from section-inclusion-rules.
+Determines required sections based on employee attributes, delegating appointment and remote access logic to a specialized skill.
 
 ## When to Use
-Triggered when determining onboarding letter sections for employees with specific attributes.
+- When evaluating section requirements for onboarding work orders
+- When `support_requested` or `company_equipment` status needs consideration
 
 ## Inputs / Expected Context
-- Employee attributes: cross_city_move, support_requested, normally_remote, cohort_training, company_equipment
+- `cross_city_move` (boolean)
+- `normally_remote` (boolean)
+- `support_requested` (boolean)
+- `company_equipment` (boolean)
+- `cohort_training` (boolean)
 
 ## Workflow
-[reuse skill: section-inclusion-rules | when: attribute-based section inclusion | provides: validated section list]
-1. Delegate section inclusion logic to section-inclusion-rules
-2. Ensure sections are written exactly once per policy
-3. Validate no duplicate sections exist
+[reuse skill: appointment-remote-access | when: cross_city_move = true or normally_remote = true | provides: a and f]
+
+1. If `support_requested = true`, add "e" (Relocation support)
+2. If `company_equipment = false`, exclude "d" (Equipment handover)
+3. Include "y" (Anniversary benefit) and "x" (Referral award) as per policy
 
 ## Verification
-- Confirm sections match section-inclusion-rules output
-- Validate no duplicate entries
-- Check fields match reference data when included
+Confirm "a" and/or "f" are present when cross_city_move or normally_remote is true
+Check "e" is added when support_requested is true
+Ensure "d" is excluded when company_equipment is false
+Verify "y" and "x" are included as per policy
 
 ## Constraints / Guardrails
-- Must use section-inclusion-rules for inclusion decisions
-- Cannot reimplement conditional logic
-- Maintains policy constraints from shared skill
+- Depends on appointment-remote-access for a/f logic
+- "d" exclusion is policy-dependent
+- "y" and "x" inclusion lacks explicit triggers
+- Must be used with other section rules
 
 ## Output
-- List of required sections with correct field values
-- No duplicate sections
-- All included sections meet policy conditions
+Set containing "a"/"f" (based on movement/remote status), "e" (if requested), and "y"/"x" (as per policy)

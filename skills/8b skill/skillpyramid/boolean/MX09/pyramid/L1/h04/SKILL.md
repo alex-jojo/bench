@@ -1,39 +1,40 @@
 ---
 name: mx-mx09-h04
 description: |
-  Determines email priority by evaluating conditions using the shared priority assignment logic
+  Prioritize emails based on executive sender, service failure, urgent request, or no workaround.
 ---
 
-# Email Priority Assignment Skill
+# Email Priority Evaluation (H04)
 
 ## Purpose
-Assigns email priority (P0-P3) by evaluating service failure, customer impact, and other conditions using the shared priority logic
+Determine email priority by checking for executive sender, service failure, urgent request, or no workaround.
 
 ## When to Use
-- When assessing email urgency based on organizational policy
-- When any of the six priority conditions (a-f) are present
-- When resolving priority conflicts between conditions
+- The email contains a sender role (e), service failure (a), urgent request (f), or no workaround (c).
 
 ## Inputs / Expected Context
-- Email content with facts a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request)
-- Organizational priority policy (P0 > P1 > P2 > P3)
+- Sender role (e)
+- Email content indicating service failure (a)
+- Explicit urgent request (f)
+- No workaround available (c)
 
 ## Workflow
-1. [reuse skill: priority-assignment-conditions | when: priority conditions are evaluated | provides: structured priority assignment]
-2. Use the output from the shared skill to determine final priority level
+1. [reuse skill: check-executive-or-service-failure | when: e or a | provides: P0 priority]
+2. If step 1 returns false, check if no workaround (c) is true. If yes, assign **P1**.
+3. If step 2 returns false, check if urgent request (f) is true. If yes, assign **P0**.
+4. If none of the above, default to **P3**.
 
 ## Verification
-- Confirm priority aligns with the first true condition from the shared skill's evaluation
-- Validate that higher-priority conditions (a/b/c) override lower ones (d/e/f)
-- Cross-check with historical feedback records
+- Confirm executive status (e) or service failure (a) via the shared skill.
+- Validate **P0** when either e/a is true or f is true.
+- Ensure **P1** is assigned when c is true and no higher conditions apply.
 
 ## Constraints / Guardrails
-- **Absolute Priority**: a/b/c always override d/e/f
-- **Non-Negotiable**: Executives (e) or deadlines (d) cannot elevate priority beyond P0 if a/b/c apply
-- **Ordered Evaluation**: Conditions are strictly evaluated in sequence (1 > 2 > 3)
+- The shared skill (e/a → P0) takes precedence over other conditions.
+- Urgent request (f) overrides no workaround (c) when both are true.
+- Does not handle deadlines (d) or business impact (b) directly.
 
 ## Output
-- **P0** when a, b, or c is true
-- **P1** when d/e apply but a/b/c are false
-- **P2** when f is true but Conditions 1-2 are false
-- **P3** as default when no conditions are met
+- **P0** if sender is executive (e) or service failure (a) is reported.
+- **P1** if no workaround (c) is present and no higher conditions apply.
+- **P3** as default if none of the conditions are met.

@@ -1,46 +1,43 @@
 ---
 name: multi-select-pr09-r07
 description: |
-  Supplier Application Review Rules with Reuse of Atomic Checks A and F
+  Supplier Application Review Rules with Entity Verification Reuse
 ---
 
 # Supplier Application Review Rules
 
 ## Purpose
-Apply applicability rules for supplier checks using atomic operations for entity identity (Check A) and onsite staff credentials (Check F).
+Apply review checks to supplier applications, delegating core entity verification to a shared skill.
 
 ## When to Use
-- When evaluating check applicability based on policy constraints
-- For trajectory R07 review patterns
+For all supplier applications requiring review checks, with mandatory entity verification.
 
 ## Inputs / Expected Context
 - Application ID
-- `onsite_service` boolean value
-- `supplier_tier` classification
-- `settlement_channel` type
-- `data_access` level
+- Applicant's name and credential
+- Account owner's entity ID
+- Settlement region and channel
+- Data access type
+- Onsite service status
+- Supplier tier
 
 ## Workflow
-1. [reuse skill: check-a-and-f-identity-and-credentials | when: always required or `onsite_service == true` | provides: Entity identity verification and onsite credential check]
+1. [reuse skill: verify-entity-identity-ownership | when: always required | provides: entity verification]
 2. For other checks:
-   - If `supplier_tier == "standard"` → inspect Check B
-   - If `settlement_channel == "platform"` → inspect Check D
-   - If `data_access != "none"` → inspect Check E
-   - If `settlement_channel == "direct"` → inspect Check C
-3. Use `inspect()` for applicable checks
-4. Submit findings via `submit_report`
+   - Check C (Direct settlement documents) if settlement_channel == "direct"
+   - Check D (Platform payment authorization) if settlement_channel == "platform"
+   - Check E (Data processing terms) if data_access != "none"
+   - Check F (Onsite staff credentials) if onsite_service == true
+3. Record findings and evidence IDs for all applicable checks
+4. Submit report with findings
 
 ## Verification
-- Confirm atomic checks A and F are delegated through reuse
-- Validate other checks follow their respective conditions
+Confirm entity verification is handled by the shared skill and other checks are applied based on attributes.
 
 ## Constraints / Guardrails
-- Check A is always required (delegated to atomic skill)
-- Check F depends solely on `onsite_service == true`
-- Other checks follow their defined attribute dependencies
-- Must inspect all applicable checks even if one fails
+- Entity verification is always required with no attribute dependencies
+- Other checks depend on specific attribute combinations
+- Must complete all applicable checks before submission
 
 ## Output
-- Findings from atomic checks A and F
-- Findings from other checks based on attribute conditions
-- Evidence IDs from inspections
+Evidence IDs and findings for all applicable checks, with entity verification handled by the shared skill

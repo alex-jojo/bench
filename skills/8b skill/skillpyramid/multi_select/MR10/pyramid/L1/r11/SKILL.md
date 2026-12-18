@@ -1,44 +1,39 @@
 ---
 name: multi-select-mr10-r11
 description: |
-  Configures devices for training/large meetings using shared breakout logic
+  Device Requirements for Meetings with Remote Attendees and Presentations
 ---
 
-### Device Configuration for Training and Large Meetings
+# Device Requirements for Meetings with Remote Attendees and Presentations
 
-**Purpose**  
-Sets up devices for training sessions and large meetings, reusing breakout group logic for device states.
+## Purpose
+Configures room devices for meetings requiring remote participation and presentations, building on foundational lighting and occupancy setup.
 
-**When to Use**  
-- `training` is true  
-- `large_meeting` is true  
-- `presentation` is true  
-- `remote_attendees` is false and `breakout_groups` is false  
+## When to Use
+- When `remote_attendees` is true and `presentation` is true
+- When `training` and `breakout_groups` are false
+- After confirming foundational setup with main-lighting-and-door-sign
 
-**Inputs / Expected Context**  
-- Booking attributes: `training`, `large_meeting`, `presentation`, `remote_attendees`, `breakout_groups`  
-- Initial device states may vary  
+## Inputs / Expected Context
+- Room booking attributes: `remote_attendees` = true, `presentation` = true
+- Precondition: main-lighting-and-door-sign must be active
 
-**Workflow**  
-1. **Presentation Check**: If `presentation` is true, ensure device **a** is on  
-2. **Remote/Group Check**: If `remote_attendees` is false and `breakout_groups` is false, turn off devices **c**, **f**, and **y**  
-3. **Training/Large Meeting**: If `training` and `large_meeting` are true:  
-   [reuse skill: activate-a-b-deactivate-y | when: `training` is true and `breakout_groups` is true | provides: device 'a' and 'b' on, device 'y' off]  
-4. **Device d/e**: If `training` and `large_meeting` are true, ensure devices **d** and **e** are on  
+## Workflow
+1. [reuse skill: main-lighting-and-door-sign | when: room readiness | provides: basic lighting and occupancy indication]  
+2. Enable Video Conferencing Terminal (d) for remote attendees  
+3. Enable Projector (c) for presentations  
+4. Confirm readiness with final check  
 
-**Verification**  
-- Confirm `a` is on (from presentation or reused logic)  
-- Confirm `c`, `f`, and `y` are off (when applicable)  
-- Confirm `d` and `e` are on (for training/large meetings)  
-- Confirm `b` is on (from reused logic when applicable)  
+## Verification
+- Main lighting (a) and Door occupancy sign (b) are enabled via the shared skill  
+- Video Conferencing Terminal (d) and Projector (c) are enabled in the on-list  
+- Required for meetings with remote attendees and presentations  
 
-**Constraints / Guardrails**  
-- Only applies to bookings with `training` and `large_meeting` true  
-- Delegates breakout group logic to narrower skill `activate-a-b-deactivate-y`  
-- Preserves rules for other attribute combinations  
-- Does not modify devices outside specified logic  
+## Constraints / Guardrails
+- The shared skill must be enabled first as a foundational prerequisite  
+- Cannot omit video conferencing terminal (d) or projector (c) for their respective conditions  
+- No conditional exceptions for the shared skill's core devices  
+- Must follow the fixed setup policy for device activation order
 
-**Output**  
-- Devices **a**, **d**, and **e** are on (when applicable)  
-- Devices **c**, **f**, and **y** are off (when applicable)  
-- Devices **b** follows reused logic for training and breakout groups
+## Output
+Confirmed room configuration with remote access, presentation capabilities, and foundational setup

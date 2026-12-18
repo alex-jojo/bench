@@ -1,39 +1,32 @@
 ---
 name: state-prediction-q10-h15
 description: |
-  Card Rearrangement Rules Based on Color Position with Shared Logic
+  Skill: Applies key-specific rearrangement rules using shared position-case detection logic
 ---
 
-### Provisional Skill: Card Rearrangement Rules Based on Color Position
+[reuse skill: position-case-detection-and-rearrangement | when: determining card position cases | provides: position case detection and key-specific rearrangement]
 
-**Purpose**  
-Apply position-dependent card swaps using a shared atomic skill for color-specific rearrangement.
+#### **Supported Rules**  
+1. **K1 (Color G):**  
+   - **BOTH_LEFT**: Move both G cards to the right, maintaining their original order.  
+     - Example: Step 6 (before: G96, G66 at positions 1–2 → after: G96, G66 at positions 2–3).  
+   - **BOTH_RIGHT**: Move both G cards to the left, maintaining their original order.  
+     - Example: Step 2 (before: G66, G96 at positions 5–6 → after: G66, G66 at positions 4–5).  
+   - **SPLIT**: Move the left G card to the front, leaving the right G card in its position.  
+     - Example: Step 4 (before: G66 at position 3, G96 at position 4 → after: G66 at position 1, G96 at position 4).  
 
-**When to Use**  
-- When executing key presses (K1/K2/K3) for colors with two cards in the queue  
-- When the cards are in BOTH_LEFT, BOTH_RIGHT, or SPLIT position cases  
+2. **K3 (Color R):**  
+   - **BOTH_LEFT**: Move both R cards to the front, maintaining their original order.  
+     - Example: Step 3 (before: R57, R79 at positions 2–3 → after: R57, R79 at positions 1–2).  
 
-**Inputs / Expected Context**  
-- Queue state with six distinct cards  
-- Color assigned to the pressed key (K1: G, K2: B, K3: R)  
-- Card positions relative to the queue halves  
+#### **Unresolved Cases**  
+- **K2 (BOTH_RIGHT)**: The trajectory does not include a case where both B cards are in the right half (positions 4–6). The step where this might occur (Step 5) shows no clear pattern for rearrangement.  
+- **K1 (SPLIT)**: While the rule for SPLIT is partially observed, further testing would confirm if the left G card is always moved to the front or if additional conditions apply.  
 
-**Workflow**  
-1. Identify both cards of the target color in the queue.  
-2. Determine their position case: BOTH_LEFT, BOTH_RIGHT, or SPLIT.  
-3. [reuse skill: position-based-card-rearrangement | when: color and position case | provides: position-dependent swaps]  
+#### **Observations**  
+- The terminal reward is **0**, indicating the goal state was not reached within the budget.  
+- All steps in the trajectory are valid, but the rearrangement rules for K2 (BOTH_RIGHT) remain untested.  
+- The rules are consistent with the observed transitions, but alternative explanations (e.g., swaps or partial shifts) cannot be ruled out without additional data.  
 
-**Verification**  
-- Confirm card positions change according to the position case rule  
-- Ensure the same key-case pair follows the same rearrangement logic  
-
-**Constraints / Guardrails**  
-- Requires exactly two cards of the target color in the queue  
-- Does not handle card swaps beyond the defined cases  
-- Assumes consistent behavior for the same key-case pair  
-
-**Output**  
-- Updated queue state with cards rearranged per the position case rule  
-
-**Unresolved Cases**  
-- **K2 (Blue) in BOTH_RIGHT (positions 4–6):** Step 5 shows no direct movement of B cards, but the first two positions changed. This could imply a secondary interaction (e.g., swapping with other cards), but the exact rule remains unclear.
+#### **Applicability**  
+These rules apply to the instance **Q10** and are based on the trajectory **H15**. They are valid for the recorded conditions but may not generalize to all possible card configurations.

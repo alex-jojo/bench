@@ -1,36 +1,32 @@
 ---
 name: od-od12-h16
 description: |
-  Applies "CNY 20 off" promotion when condition-evaluation-cny20off identifies fact d (subtotal ≥ CNY 200) as the first true condition in the prioritized sequence.
+  Apply "CNY 20 off" promotion when the subtotal condition (d) is the first true condition in sequential evaluation.
 ---
 
-# Skill for Instance H16 (CNY 20 off Promotion)
+# Apply CNY 20 off Promotion
 
 ## Purpose
-Determine if the "CNY 20 off" promotion applies by reusing the shared condition-evaluation logic for fact prioritization (b > c > d).
+Trigger the "CNY 20 off" promotion when the subtotal (d) condition is evaluated first in the condition sequence.
 
 ## When to Use
-When evaluating promotions for an order where the "CNY 20 off" rule is triggered by fact d (subtotal ≥ CNY 200) being the first true condition in the prioritized sequence.
+When evaluating promotions for orders where the subtotal (d) is the first true condition in the evaluation sequence.
 
 ## Inputs / Expected Context
-- Membership status (`b`)
-- Order placement method (`c`)
-- Merchandise subtotal (`d`)
-- Store-brand item presence (`e`)
-- Weekend order (`f`)
+- A set of six facts (a-f) with boolean values.
+- A predefined order of conditions to evaluate, with d (subtotal ≥200) prioritized first.
 
 ## Workflow
-1. [reuse skill: condition-evaluation-cny20off | when: b, c, d | provides: promotion eligibility]
-2. Return the promotion label provided by the shared skill.
+1. [reuse skill: condition-evaluation-in-order | when: conditions are checked in sequence | provides: first true condition result]
+2. If the first true condition is d (subtotal ≥200), apply "CNY 20 off".
+3. If no conditions are met, default to "No promotion".
 
 ## Verification
-- Ensure the reuse skill correctly identifies "CNY 20 off" when fact d is true and prioritized over other conditions.
-- Confirm the promotion is not applied if all three conditions (b, c, d) are false.
+Confirm that "CNY 20 off" is applied when d is the first true condition in the evaluation order.
 
 ## Constraints / Guardrails
-- Relies on the shared condition-evaluation-cny20off skill for priority logic (b > c > d).
-- Store-brand items (`e`) and weekend orders (`f`) are not evaluated in this logic.
-- This skill assumes the shared skill correctly handles condition prioritization.
+- Requires d to be the first condition in the evaluation sequence.
+- Does not handle promotions other than "CNY 20 off".
 
 ## Output
-Promotion label: "CNY 20 off" if any of the first three conditions are true; otherwise "No promotion".
+"CNY 20 off" if d is the first true condition; otherwise, "No promotion".

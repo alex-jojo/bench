@@ -1,34 +1,35 @@
-# Build Floor Slabs for Enclosed Rooms
+# Floor Slab Delivery Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct floor slabs for every enclosed room using an assembled plan and source sheets, ensuring compliance with the required deliverable of `floor_slabs`.
+Deliver floor slabs for every enclosed room by tracing room boundaries, constructing wall networks, and building slabs using structural dependencies.
 
 ## Possible Strategies
-1. Trace room boundaries from the assembled plan to define spatial constraints
-2. Execute floor slab construction using the traced boundaries
-3. Verify completion before final submission
+1. Trace room boundaries from assembled_plan to define spatial constraints
+2. Process wall axes into a network through splitting and welding operations
+3. Build floor slabs using room boundaries and wall network as foundational inputs
+4. Validate all prerequisites before executing build_floor_slabs
 
 ## Retrieved Lessons
-- **Sequential workflow**: Must follow tracing rooms before slab construction (from `sequential-floor-plan-assembly`)
-- **Critical final step**: `build_floor_slabs` is required before publication (from `dependency-fp02-r15`)
-- **Model completeness**: Floor slabs are essential for final deliverables (from `dependency-fp02-r08`)
-- **Order dependency**: Slab construction requires defined room boundaries (from `dependency-fp02-r02`)
+- **dependency-fp02-r05**: Requires wall_network and room_boundaries as prerequisites for floor slabs
+- **dependency-fp02-r11**: Confirms trace_rooms must precede build_floor_slabs in this context
+- **dependency-fp02-r08**: Establishes extrude_walls as a critical predecessor to floor slab construction
 
 ## Execution Checklist
-- [ ] Confirm `assembled_plan` is available in inventory
-- [ ] Execute `trace_rooms` to generate `room_boundaries`
-- [ ] Verify `room_boundaries` exists in available_outputs
-- [ ] Call `build_floor_slabs` using `room_boundaries` as input
-- [ ] Confirm `floor_slabs` appears in available_outputs
-- [ ] Use `publish` tool only when `floor_slabs` is confirmed in inventory
+- [ ] Confirm assembled_plan and source_sheets are in available_outputs
+- [ ] Execute trace_rooms to generate room_boundaries (required for slab alignment)
+- [ ] Process wall_axes through split_intersections and weld_endpoints to create wall_network
+- [ ] Verify wall_network and room_boundaries exist in inventory
+- [ ] Execute build_floor_slabs using validated dependencies
+- [ ] Inspect available_outputs to confirm floor_slabs production
+- [ ] Use publish tool only when floor_slabs is confirmed in inventory
 
 ## Cautions
-- Requires proper calibration of `assembled_plan` for accurate room tracing
-- Ensure sufficient work units (12 available) for slab construction
-- Do not skip `trace_rooms` - missing room boundaries will prevent slab creation
-- Verify all required outputs are present before submission to avoid rejection
-- Monitor remaining calls (14 available) to avoid exceeding limits
+- Do not skip trace_rooms even if assembled_plan is present
+- Ensure wall_network is fully constructed before slab building
+- Avoid redundant operations - each tool is single-use
+- Verify available_outputs after every operation to prevent missing dependencies
+- Monitor remaining_calls to optimize sequence for call limits
 
 Current observations and environment feedback always override this skill.

@@ -1,0 +1,40 @@
+---
+name: state-prediction-p06-h16
+description: |
+  Skill for Transition Rules in Instance P06 with Reused Cell Flipping Logic
+---
+
+# Skill for Transition Rules in Instance P06
+
+## Purpose
+Apply transition rules for instance P06 by reusing a shared cell-flipping operation with glyph and value-based neighbor interactions.
+
+## When to Use
+- When applying transition rules for instance P06.
+- When the board state and clicked cell properties (glyph, value) are known.
+
+## Inputs / Expected Context
+- The glyph of the clicked cell (g1, g2, g3).
+- The cell's value (0 or 1) before the click.
+- The original board state for simultaneous updates.
+- Neighbor positions relative to the clicked cell.
+
+## Workflow
+1. **Identify Glyph**: Determine the glyph (g1, g2, g3) of the clicked cell.
+2. **Check Value**: Note the cell's value (0 or 1) before the click.
+3. **[reuse skill: cell-flipping-with-glyph-value-neighbor-interaction | when: glyph and value known | provides: flip cell and apply value-dependent neighbor interactions]**
+4. **Boundary Handling**: Ignore out-of-bounds neighbors (e.g., no left neighbor for leftmost cells).
+5. **Simultaneous Updates**: Apply all changes based on the original board state before the click.
+
+## Verification
+- Confirm the clicked cell's value is toggled (0 ↔ 1).
+- Validate that neighbors are flipped according to glyph and value rules.
+- Ensure boundary conditions (e.g., edge cells) are handled correctly.
+
+## Constraints / Guardrails
+- Assumes neighbor interactions are defined by glyph-specific rules.
+- Requires the original board state for simultaneous updates.
+- Does not handle unresolved cases (e.g., g3 when clicked as 0).
+
+## Output
+- The updated board state with the clicked cell and its neighbors modified according to glyph and value rules.

@@ -1,33 +1,34 @@
 ---
 name: od-od09-h15
 description: |
-  Determines promotion for app-based store-brand item orders using shared condition evaluation
+  Analyzes order conditions to determine promotion by reusing a shared condition evaluator.
 ---
 
-# Promotion Decision for App Store-Brand Orders
+# Order Promotion Analyzer
 
 ## Purpose
-Applies the correct promotion when a customer orders via the app (c) and includes a store-brand item (e), using the shared condition evaluation workflow.
+Determines the applicable promotion by analyzing order conditions through a shared evaluation skill.
 
 ## When to Use
-When evaluating promotions for orders that meet the criteria of being placed via the app (c) and containing a store-brand item (e), with subtotal <200 (d false).
+When assessing promotions based on customer order characteristics and condition priority, with facts a-f.
 
 ## Inputs / Expected Context
-- Conditions a-f (first order, membership, app, subtotal ≥200, store-brand item, weekend)
-- Feedback ruling out "Free shipping"
-- Ambiguous promotion between "Double points" and "CNY 20 off"
+- Order facts: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand item), f (weekend)
+- Three ordered conditions (e.g., a+b, d, e) mapped to promotions
+- Default promotion (e.g., "No promotion")
 
 ## Workflow
-1. [reuse skill: condition-evaluation-sequence | when: conditions a-f are checked in order | provides: promotion decision]
-2. Confirm promotion matches the first true condition in the evaluation sequence. Validate that conditions are checked in the specified order.
+1. [reuse skill: condition-order-evaluator | when: evaluating condition priority | provides: first true condition's promotion]
+2. Use the evaluator's output to determine the final promotion
+3. If "Free shipping" was submitted but ruled out, confirm it's overridden by earlier conditions (a/c)
 
 ## Verification
-Confirm promotion matches the first true condition in the evaluation sequence. Validate that conditions are checked in the specified order.
+Confirm the promotion matches the first true condition's result from the evaluator, with "Free shipping" only valid if no earlier conditions apply.
 
 ## Constraints / Guardrails
-- Must use the shared condition-evaluation-sequence skill for consistent logic
-- Cannot override the default "No promotion" without explicit condition truth
-- Feedback about "Free shipping" being ruled out must be respected
+- Relies on external rules mapping conditions to promotions via condition-order-evaluator
+- Cannot override condition evaluation order enforced by the evaluator
+- Requires explicit condition-to-promotion definitions in the evaluator
 
 ## Output
-The promotion applied based on the first true condition in the evaluation sequence (either "Double points", "CNY 20 off", or "No promotion")
+The promotion applied based on the first true condition or the default

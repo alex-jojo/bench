@@ -1,33 +1,32 @@
 ---
 name: dependency-w09-r17
 description: |
-  Provisional Skill: Packaging Requires Tuning and Core Treatment
+  Execute package_unit after verifying tune_unit prerequisite via direct-tool-execution
 ---
 
-### Provisional Skill: Packaging Requires Tuning and Core Treatment  
+### Execute Package Unit After Tuning  
 **Purpose**  
-Execute packaging workflow requiring both tuning and core treatment operations.  
+Produce the packaging-station output by first ensuring the tuning-station output is available through direct execution.  
 
 **When to Use**  
-- When `output:package_unit` is the target and `tune_unit`/`treat_core` prerequisites are needed.  
+- When `output:tune_unit` is required as a prerequisite for `package_unit`.  
+- When the workpiece contains `output:tune_unit` from prior processing.  
 
 **Inputs / Expected Context**  
-- Starting stock must include prerequisites for `treat_core` and `tune_unit` (if applicable).  
-- No prior `output:treat_core` or `tune_unit` in starting stock unless explicitly allowed.  
+- A confirmed `available_outputs` state via `inspect` that includes `output:tune_unit`.  
+- The target output `output:package_unit` must be explicitly defined in the work order.  
 
 **Workflow**  
-1. [reuse skill: treat-core-operation | when: core treatment required | provides: treat_core]  
-2. Run `tune_unit` tool to generate `output:tune_unit`.  
-3. Run `package_unit` tool requiring `tune_unit` and `treat_core` as prerequisites.  
-4. Verify outputs via inspection.  
+1. [reuse skill: direct-tool-execution | when: `output:tune_unit` is confirmed | provides: direct tool execution]  
+2. **Submit** via `finish_work_order` for local targets or `deliver` for product delivery.  
 
 **Verification**  
-- Confirm `output:treat_core` and `output:tune_unit` in `available_outputs`.  
-- Ensure `output:package_unit` is produced and recorded in `episode_completed_operations`.  
+- Confirm `output:package_unit` appears in `available_outputs` after execution.  
+- Ensure `output:tune_unit` was present before invoking `package_unit`.  
 
 **Constraints / Guardrails**  
-- Single-use: Repeating any operation after success scraps the workpiece.  
-- Prerequisite enforcement: Missing `treat_core` or `tune_unit` causes workflow failure.  
+- **Prerequisite Check**: This skill assumes `output:tune_unit` is already available; otherwise, it fails with `missing_processing_prerequisite`.  
+- **Tool-Specific**: Only valid for `package_unit` when `output:tune_unit` is explicitly present.  
 
 **Output**  
-- `output:package_unit` produced by the packaging station.
+- The `output:package_unit` produced directly by the packaging station, ready for reuse or submission.

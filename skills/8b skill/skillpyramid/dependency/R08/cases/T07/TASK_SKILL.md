@@ -1,45 +1,34 @@
-# Reporting-Line Assignment Workflow
+# Reporting-Line Mapping Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign reporting lines to original postings to produce `mapped_rows` when `account_expanded` and `period_expanded` are available in `starting_stock`.
+Produce `mapped_rows` by loading the account dictionary, expanding necessary groups, indexing source accounts, and mapping reporting lines to fulfill the reporting deliverable.
 
 ## Possible Strategies
-1. Load the account dictionary to enable mapping
-2. Index accounts using `index_accounts` to create `account_index`
-3. Map lines to original postings using `map_lines`
-4. Publish `mapped_rows` once completed
+1. **Load the dictionary** (`load_dictionary`) to attach the account dictionary to the workbook.  
+2. **Expand the store group** (`expand_store`) to unlock store-level keys for mapping.  
+3. **Index source accounts** (`index_accounts`) to link accounts to supplier record keys.  
+4. **Map lines** (`map_lines`) to assign reporting lines to original postings using the dictionary and index.  
+5. **Publish** (`publish`) the `mapped_rows` output once all prerequisites are satisfied.
 
 ## Retrieved Lessons
-- **Dictionary Attachment**: Always load the account dictionary first (`load_dictionary`) to enable mapping operations.
-- **Index Accounts**: Use `index_accounts` to create `account_index` from `source_rows` and `account_expanded`.
-- **Mapping Prerequisites**: Ensure `source_rows` are accessible from `base_worksheet` before mapping.
-- **Publication**: Use `publish` only when `mapped_rows` is confirmed in `available_outputs`.
+- **Dependency-r08-r05**: Dictionary loading and group expansion are prerequisites for mapping.  
+- **Dependency-r08-r06**: Group expansions (e.g., `expand_store`) must precede indexing and mapping.  
+- **Dependency-r08-r17**: The account dictionary must be attached before mapping lines.  
+- **Dependency-r08-r11**: Account expansion requires prior indexing and dictionary attachment (critical for validity).  
 
 ## Execution Checklist
-1. **Check Dictionary**:  
-   - If `dictionary_attached` is not in `available_outputs`, execute `load_dictionary`  
-   - Verify `dictionary_attached` appears in `available_outputs` after loading
-
-2. **Index Accounts**:  
-   - Execute `index_accounts` if `account_index` is missing from `available_outputs`  
-   - Confirm `account_index` appears in `available_outputs` after indexing
-
-3. **Map Lines**:  
-   - Ensure `source_rows` are accessible from `base_worksheet`  
-   - Execute `map_lines` to produce `mapped_rows`  
-   - Verify `mapped_rows` appears in `available_outputs` after mapping
-
-4. **Publish**:  
-   - Use `publish` when `mapped_rows` is confirmed in `available_outputs`  
-   - Ensure no irreversible failures occurred during prior steps
+1. **Check `dictionary_attached`**: If missing, execute `load_dictionary`.  
+2. **Expand store group**: Use `expand_store` to generate `store_expanded` (required for mapping).  
+3. **Index accounts**: Run `index_accounts` to produce `account_index` (links accounts to keys).  
+4. **Map lines**: Execute `map_lines` with `account_index` and `dictionary_attached` to generate `mapped_rows`.  
+5. **Publish**: Use `publish` to submit `mapped_rows` if all prerequisites are met and `available_outputs` includes `mapped_rows`.  
 
 ## Cautions
-- **Dictionary Dependency**: Loading the dictionary is mandatory before any mapping operations
-- **Prerequisite Order**: `index_accounts` must complete before `map_lines`
-- **Work Unit Limits**: This workflow requires 3 work units (load_dictionary, index_accounts, map_lines) and 4 calls
-- **Outermost Groups**: Ensure `account_expanded` and `period_expanded` are outermost groups before expansion
-- **No Redundancy**: This skill does not handle aggregation or store expansion
+- **Single-use**: Reusing `expand_store` or `load_dictionary` voids the workflow.  
+- **Prerequisites**: Ensure `dictionary_attached` and `store_expanded` are available before mapping.  
+- **Resource limits**: Verify `remaining_calls` and `work_units` before each operation (e.g., 6 calls and 4 work units available).  
+- **Irreversibility**: Failed expansions or missing prerequisites permanently void the candidate.  
 
 Current observations and environment feedback always override this skill.

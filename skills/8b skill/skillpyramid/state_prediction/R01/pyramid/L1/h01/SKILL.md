@@ -1,35 +1,38 @@
 ---
 name: state-prediction-r01-h01
 description: |
-  Predicts the relationship classification between CD stations before K2 press using track toggle logic.
+  Skill: Button Effects and Pre-Press Relationships with Reuse
 ---
 
-# State Prediction for K2 Button
+### Skill: Button Effects and Pre-Press Relationships
 
-## Purpose
-Predicts the relationship classification between stations in the inspection pair before toggling the track, using established toggle logic.
+**Rules:**  
+- **Button Press Action:** Each button toggles the existence of the track between its inspection pair.  
+  - **K1 (AB):** Toggles the AB track.  
+  - **K2 (CD):** Toggles the CD track.  
+  - **K3 (BE):** Toggles the BE track.  
 
-## When to Use
-- When analyzing the effect of pressing K2 on the CD track.
-- When determining the pre-press relationship state of the inspection pair.
+**Applicability:**  
+- The rule applies to all button presses in this instance.  
 
-## Inputs / Expected Context
-- Current track map state (presence/absence of tracks).
-- Inspection pair assignment for K2 (CD).
+**Unresolved Cases:**  
+- **Ambiguity in Alternative Routes:** If multiple paths exist, the classification remains "indirect" as long as a path exists.  
+- **Edge Cases:** If the inspection pair's track is absent and no alternative routes exist, the relationship is "disconnected."  
 
-## Workflow
-1. [reuse skill: track-toggle-classification | when: assessing CD track state | provides: relationship classification]
-2. Use the classification result to determine the pre-press relationship state.
+**Workflow**  
+1. [reuse skill: track-presence-and-connectivity-checker | when: evaluating pre-press state | provides: direct/indirect/disconnected classification]  
+2. Apply button press action (toggle track) based on inspection pair.  
 
-## Verification
-- Confirm the classification matches the map state before the toggle.
-- Validate the prediction aligns with the expected toggle effect.
+**Verification**  
+- Confirm the classification matches the current map state and connectivity rules.  
+- Validate against observed transitions in trajectories (e.g., H05, H12).  
 
-## Constraints / Guardrails
-- Relies on the track-toggle-classification skill for classification logic.
-- Assumes consistent button-to-edit mapping as per inspection_pairs.
-- Does not handle indirect path calculations beyond the classified state.
+**Constraints / Guardrails**  
+- Requires complete knowledge of the current track configuration.  
+- Cannot infer connectivity without explicit track data.  
+- Assumes tracks are undirected (AB = BA).  
 
-## Output
-- Classification of CD relationship (direct, indirect, disconnected) before the K2 press.
-- Implied track presence/absence state based on classification.
+**Output**  
+- **Direct**: Track exists between the inspection pair.  
+- **Indirect**: Track is absent but stations are connected via other tracks.  
+- **Disconnected**: Track is absent and no alternative routes exist.

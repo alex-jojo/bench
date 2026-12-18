@@ -3,30 +3,33 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Map original postings to reporting lines using available group expansions and dictionary, ensuring batch entry integrity for year-end adjustments.
+Generate mapped_rows for year-end adjustments by expanding required groups, attaching the dictionary, and mapping source rows to reporting lines while preserving batch entries with equal signed amounts.
 
 ## Possible Strategies
-1. Confirm dictionary attachment and account indexing completeness
-2. Expand missing account and store groups
-3. Execute mapping operation with validated prerequisites
-4. Publish mapped_rows output
+1. Expand missing groups (account/store) using expand-group pattern
+2. Verify dictionary attachment (already in starting_stock)
+3. Execute map_lines with account_index and expanded groups
+4. Publish when mapped_rows meets preservation requirements
 
 ## Retrieved Lessons
-- **Group Expansion Order**: Expand account groups before mapping (dependency-r01-r05)
-- **Dictionary Dependency**: Ensure dictionary is attached before mapping (dependency-r01-r06)
-- **Single Publish**: Finalize with one publication after mapping (dependency-r01-r10)
+- **Dictionary Dependency**: Requires successful load_dictionary before expansion (already in starting_stock)
+- **Group Expansion Sequence**: Must expand account and store groups before mapping (initially_missing_outputs confirms need)
+- **Preservation Rule**: Mapped_rows must retain original postings with equal signed amounts through mapping process
 
 ## Execution Checklist
-1. **Verify Dictionary**: Confirm `dictionary_attached` is in `available_outputs` (already in starting_stock)
-2. **Expand Account**: Use `expand_account` to generate `account_expanded` (required for mapping)
-3. **Expand Store**: Use `expand_store` to generate `store_expanded` (required for full batch preservation)
-4. **Map Lines**: Execute `map_lines` with dictionary and expanded groups to produce `mapped_rows`
-5. **Publish**: Submit worksheet for delivery once `mapped_rows` is generated
+- [ ] Inspect available_outputs to confirm dictionary_attached (already in starting_stock)
+- [ ] Execute expand_account to produce account_expanded (initially_missing_outputs requires this)
+- [ ] Verify account_expanded appears in available_outputs via inspect
+- [ ] Execute expand_store to produce store_expanded (initially_missing_outputs requires this)
+- [ ] Verify store_expanded appears in available_outputs via inspect
+- [ ] Execute map_lines using account_index and expanded groups to produce mapped_rows
+- [ ] Inspect available_outputs to confirm mapped_rows contains all original postings with equal signed amounts
+- [ ] Publish when mapped_rows meets delivery requirements (5 calls remaining)
 
 ## Cautions
-- **Resource Limits**: Monitor work units (3 available) and remaining calls (5)
-- **Single-Use Operations**: Avoid repeating expansions or mappings
-- **Batch Preservation**: Do not apply aggregations that merge batch entries
-- **Prerequisite Checks**: Ensure `account_expanded` and `store_expanded` are available before mapping
+- Limited to 5 calls and 3 work units: avoid redundant expansions
+- Preserve batch entries: ensure mapped_rows retains original postings with equal signed amounts
+- No pre-existing store_expanded or account_expanded in starting_stock (confirmed by initially_missing_outputs)
+- Work units will decrease with each processing step (3 → 2 → 1 after expansions and mapping)
 
 Current observations and environment feedback always override this skill.

@@ -1,38 +1,48 @@
-# Product Delivery Sequence
+# Product Delivery Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce and deliver one qualified product by executing core formation, joint shaping/activation, calibration, assembly, tuning, packaging, and final delivery in sequence.
+Produce and deliver one qualified product by executing core preparation, joint activation, assembly, tuning, packaging, and final delivery in required sequence.
 
 ## Possible Strategies
-Execute core formation (`form_core`), joint shaping (`shape_joint`) and activation (`activate_joint`), calibration (`calibrate_bench`), assembly (`assemble_unit`), tuning (`tune_unit`), packaging (`package_unit`), and final delivery (`deliver`) in sequence. Verify outputs after each step using `inspect`.
+1. Execute core preparation: treat_core → form_core
+2. Process joints: activate_joint → shape_joint
+3. Assemble and tune unit: assemble_unit → tune_unit
+4. Package final product: package_unit
+5. Submit for delivery: deliver
 
 ## Retrieved Lessons
-- **Core Preparation**: `form_core` and `treat_core` must precede `assemble_unit` (from `sequential-processing-product-luma`).
-- **Joint Activation**: `activate_joint` and `shape_joint` are prerequisites for assembly (from `product-luma-assembly`).
-- **Direct Execution**: Use atomic tool execution for each step (from `direct-tool-execution`).
-- **Submission**: Use `deliver` for final delivery instead of `finish_work_order` as per task-specific submission tool.
+- **Core Treatment Dependency**: `form_core` requires `treat_core` (dependency-w03-r11)
+- **Joint Activation Sequence**: `activate_joint` must precede `shape_joint` (dependency-w03-r08)
+- **Assembly Prerequisites**: `assemble_unit` depends on completed joints and cores (dependency-w03-r10)
+- **Packaging Requirement**: `package_unit` is mandatory for delivery acceptance (dependency-w03-r08)
+- **Submission Rule**: Use `deliver` only after all intermediate outputs are available (dependency-w03-r08)
 
 ## Execution Checklist
-1. Run `form_core` to produce `output:form_core`  
-2. Run `treat_core` to produce `output:treat_core`  
-3. Run `shape_joint` to produce `output:shape_joint`  
-4. Run `activate_joint` to produce `output:activate_joint`  
-5. Run `calibrate_bench` to produce `output:calibrate_bench`  
-6. Run `assemble_unit` to produce `output:assemble_unit`  
-7. Run `tune_unit` to produce `output:tune_unit`  
-8. Run `package_unit` to produce `output:package_unit`  
-9. Inspect `available_outputs` to confirm all required outputs are present  
-10. Run `deliver` to submit the final product  
+1. **Core Preparation**:
+   - Run `treat_core` (requires 1 work unit)
+   - Run `form_core` (requires 1 work unit)
+
+2. **Joint Processing**:
+   - Run `activate_joint` (requires 1 work unit)
+   - Run `shape_joint` (requires 1 work unit)
+
+3. **Assembly & Tuning**:
+   - Run `assemble_unit` (requires 1 work unit)
+   - Run `tune_unit` (requires 1 work unit)
+
+4. **Packaging**:
+   - Run `package_unit` (requires 1 work unit)
+
+5. **Delivery**:
+   - Run `deliver` (no work units required)
 
 ## Cautions
-- Missing steps permanently discard the workpiece  
-- Work units are consumed per tool execution (24 units available)  
-- Submission requires all outputs in the acceptance rule  
-- `inspect` must verify outputs before proceeding to delivery  
-- Do not repeat completed operations or skip prerequisites  
-- Use `inspect` after each tool execution to track progress  
-- Ensure remaining calls (32) are sufficient for all steps  
+- **Prerequisite Checks**: Verify all prior outputs exist before executing each step
+- **Work Unit Limits**: 24 work units available - 6 steps × 1 work unit = 6 units used
+- **Call Limits**: 32 calls available - 6 steps + 1 delivery = 7 calls used
+- **Error Handling**: If any step fails, restart from the last successful operation
+- **Submission Validity**: Confirm all required outputs are available before using `deliver`
 
 Current observations and environment feedback always override this skill.

@@ -1,33 +1,37 @@
 ---
-name: check-entity-identity
+name: multi-select-pr04-r01
 description: |
-  Verify applicant's name matches credential for entity identity
+  Supplier Application Check Applicability Rules (reuses attribute-based applicability logic)
 ---
 
-# Check Entity Identity
+# Supplier Application Check Applicability Rules
 
 ## Purpose
-Confirm the applicant's name matches the credential name to verify entity identity.
+Determine applicable checks for supplier applications by reusing attribute-based applicability rules.
 
 ## When to Use
-Always required. [reuse skill: check-entity-identity | when: entity verification | provides: entity name match]
+- When evaluating check applicability for a supplier application
+- When determining which checks to inspect based on attribute values
 
 ## Inputs / Expected Context
-- Applicant's name from application
-- Credential name from verification records
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region
 
 ## Workflow
-1. Compare applicant's name with credential name
-2. Verify match through inspection
-3. Record finding and evidence ID from inspection
+1. [reuse skill: check-applicability-attribute-rules | when: attribute values are known | provides: applicability determination]
+2. Inspect applicable checks based on returned findings
+3. Submit a report with evidence IDs for all applicable checks
+4. Decision: approve if consistent, request_changes if defects found
 
 ## Verification
-Check if finding indicates "consistent" match between applicant and credential names.
+- Confirm attribute values match defined conditions
+- Validate only applicable checks are inspected
+- Ensure findings align with attribute-based rules
 
 ## Constraints / Guardrails
-- Must be inspected for all applications
-- No attribute dependencies (always required)
-- Defective material does not affect applicability
+- Relies on check-applicability-attribute-rules for attribute dependencies
+- Maintains task-specific logic beyond shared rules
+- No attribute dependencies for Check A
 
 ## Output
-Evidence ID from successful inspection of entity identity verification
+- List of applicable checks with evidence IDs
+- Findings for each applicable check

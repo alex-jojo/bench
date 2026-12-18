@@ -1,33 +1,32 @@
-# Gift Box Packing When Gift Wrap is Enabled
+# Gift Box Packing Policy for Gift Wrap Orders
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required shelf items when `gift_wrap` is true, pack exactly one unit of each, and seal the box according to store policy.
+Determine required shelf items for gift wrapping orders and pack exactly one unit of each required item before sealing the box.
 
 ## Possible Strategies
-1. **Identify Required Items**: 
-   - Pack `e` (Decorative ribbon) when `gift_wrap` is true (confirmed by multiple trajectories).
-   - Avoid other items unless explicitly required by attribute combinations (none apply here).
-2. **Pack Items**: 
-   - Use `pack(e)` to add one unit of the required item.
-3. **Seal the Box**: 
-   - Call `seal()` after confirming the box contains only required items.
+1. Identify required items based on `gift_wrap=true` attribute.
+2. Pack exactly one unit of each required item using `pack(item)` calls.
+3. Seal the box with `seal()` after confirming no extra items are present.
 
 ## Retrieved Lessons
-- **Item e (Decorative ribbon)**: Required when `gift_wrap` is true (confirmed in R04, R11, R18).
-- **No Other Requirements**: Other items depend on attributes not active (`birthday`, `member`, `first_order`, `courier` are false).
-- **Fixed Policy**: Only one unit of each required item is allowed; no extras or omissions.
+- **Item a (Tea)**: Always required (from multi-select-gb08-r10).
+- **Item e (Decorative ribbon)**: Required when `gift_wrap=true` (from multi-select-gb08-r10).
+- **Other items**: Not required for `gift_wrap=true` based on historical evidence (multi-select-gb08-r10, multi-select-gb08-r19).
 
 ## Execution Checklist
-- **Check `gift_wrap` Status**: Confirm `gift_wrap` is true.
-- **Pack `e`**: Execute `pack(e)` to add the required item.
-- **Verify Box Contents**: Ensure no other items are present.
-- **Seal the Box**: Call `seal()` with one call remaining.
+- **Check `gift_wrap` attribute**: Confirm it is `true` (current observation shows `gift_wrap=true`).
+- **Pack required items**:
+  - Call `pack("a")` for Tea (always required).
+  - Call `pack("e")` for Decorative ribbon (required for `gift_wrap=true`).
+- **Avoid packing**:
+  - Do not include items like `b`, `c`, `d`, `f`, `x`, `y` as they are not required for this profile.
+- **Seal the box**: Call `seal()` after packing exactly the required items.
 
 ## Cautions
-- **Attribute Limitations**: This skill assumes `gift_wrap` is the sole active attribute. Other attributes may require different rules.
-- **No Extraneous Items**: Adding any other item (e.g., `a`, `b`, `c`, etc.) will invalidate task success.
-- **Sealing Timing**: Sealing must occur only after confirming the box contains exactly the required item (`e`).
+- Ensure no extra items are packed (e.g., avoid adding `e` multiple times or including unneeded items like `d`).
+- Reserve one call to seal the box (total calls: 12, use 2 for packing and 1 for sealing).
+- Verify the box contains only required items before sealing.
 
 Current observations and environment feedback always override this skill.

@@ -1,34 +1,41 @@
-# Predict Board State After g2 Click
+# Predict Board State for P01 Benchmark
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the board state after clicking a g2 cell with value 1 by applying glyph-specific transition rules using the original board state.
+Predict the next board state after clicking a cell with glyph g2 and value 1 in the P01 benchmark, applying transition rules based on original board state and glyph-specific neighbor interactions.
 
 ## Possible Strategies
-1. Verify the clicked cell's glyph (g2) and value (1)
-2. Apply g2's transition rule for value=1: toggle the cell and the cell to the right
-3. Compute new board state using original values for all cells
+1. Identify the clicked cell's glyph (g2) and value (1)
+2. Apply base toggle operation to the clicked cell
+3. Determine neighbor stencil pattern for g2 based on original value
+4. Calculate neighbor updates using original board state
+5. Apply all changes simultaneously using original board state
 
 ## Retrieved Lessons
-- **cell-toggle-rule**: Provides base toggle operation for individual cells
-- **state-prediction-p01-h04**: Specifies g2's rule for value=1 (toggle cell and right neighbor)
-- **state-prediction-p01-h12**: Confirms neighbor modification patterns for glyphs
+- **toggle-clicked-cell**: Base operation for flipping clicked cell value (0↔1)
+- **state-prediction-p01-h14**: Glyph-specific neighbor rules for g2 (toggle right neighbor when original value is 1)
+- **state-prediction-p01-h10**: Board transition rules for g2 with neighbor interactions
 
 ## Execution Checklist
-1. **Verify Glyph and Value**: Confirm the clicked cell is g2 with value 1 (e.g., button E in this case)
-2. **Identify Affected Cells**: 
-   - Primary cell: E (row 2, column 2)
-   - Right neighbor: F (row 2, column 3)
-3. **Apply Toggle Operation**:
-   - Toggle E's value (1 → 0)
-   - Toggle F's value (1 → 0)
-4. **Preserve Other Cells**: All cells except E and F remain unchanged
-5. **Simultaneous Update**: Apply changes based on original board state (011011011)
+1. **Identify clicked cell**: Button E (row 2, column 2) with glyph g2
+2. **Check original value**: Confirm clicked cell value is 1 (from "011011011" before click)
+3. **Apply base toggle**:
+   - Toggle clicked cell (E) from 1 → 0
+4. **Apply glyph-specific rules**:
+   - Since original value was 1, toggle right neighbor (F)
+   - Toggle F from 1 → 0
+5. **Apply changes simultaneously**:
+   - Update E to 0
+   - Update F to 0
+   - Keep all other cells unchanged (A=0, B=1, C=1, D=0, G=0, H=1, I=1)
+6. **Verify boundaries**:
+   - No boundary clipping needed for this click (E is not on the rightmost column)
 
 ## Cautions
-- **Boundary Handling**: If the clicked cell is in the rightmost column, skip the right neighbor toggle
-- **State Independence**: The toggle applies regardless of adjacent cell values
-- **No Chained Effects**: Only the specified cells are modified; no additional interactions occur
+- Ensure all updates use the original board state (011011011)
+- Handle boundary cases: If clicked cell is on the rightmost column, no right neighbor to toggle
+- Verify neighbor rules are applied only when original value was 1
+- Do not apply additional rules for g1/g3 cells
 
 Current observations and environment feedback always override this skill.

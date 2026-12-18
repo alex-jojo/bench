@@ -1,40 +1,43 @@
 ---
 name: state-prediction-q04-h17
 description: |
-  Provisional Skill for Instance Q04 with SPLIT Case Rearrangement
+  Skill: Rearrangement Rules for Keys K1, K2, K3 with Reuse of Shared Operation
 ---
 
-### Provisional Skill for Instance Q04
+### Skill: Rearrangement Rules for Keys K1, K2, K3
 
-#### **Supported Rules**
-1. **K1 (Red)**  
-   - **BOTH_LEFT or BOTH_RIGHT**: No change (unchanged queues).  
-     - *Evidence*: In step 5, both R cards were in the right half (positions 4 and 5), and the queue remained unchanged.  
-   - **SPLIT**: [reuse skill: split-case-right-to-left | when: SPLIT configuration | provides: right card relocation]  
-     - *Evidence*: Step 1: R cards moved from positions 3 (left) and 5 (right) to 4 and 6 (both right).  
+**Supported Rules:**
 
-2. **K2 (Green)**  
-   - **BOTH_LEFT**: No change (unchanged queues).  
-     - *Evidence*: Step 2: Both G cards were in the left half (positions 1 and 3), and the queue remained unchanged.  
-   - **SPLIT**: [reuse skill: split-case-right-to-left | when: SPLIT configuration | provides: right card relocation]  
-     - *Evidence*: Step 4: G cards moved from positions 1 (left) and 4 (right) to 1 (left) and 6 (right).  
+1. **K1 (Red):**
+   - **Case: SPLIT (cards in first and second halves):** [reuse skill: move-right-card-to-left-half-in-split-cases | when: K1 SPLIT | provides: move right card to left half]  
+     *Example:* Initial positions 3 (R98) and 5 (R21) → After positions 4 (R21) and 6 (R98).  
+   - **Case: BOTH_RIGHT:** No clear pattern observed in the trajectory, but swapping first and last elements may indirectly affect red cards.  
+     *Note:* This case requires further testing.
 
-3. **K3 (Blue)**  
-   - **BOTH_RIGHT**: Swaps the two B cards to a **SPLIT** configuration (one in left, one in right).  
-     - *Evidence*: Step 3: B cards moved from positions 4 and 5 (both right) to 3 (left) and 4 (right).  
-   - **SPLIT**: [reuse skill: split-case-right-to-left | when: SPLIT configuration | provides: right card relocation]  
-     - *Evidence*: Step 4: B cards moved from positions 3 (left) and 4 (right) to 3 (left) and 6 (right).  
+2. **K2 (Green):**
+   - **Case: BOTH_LEFT (cards in first half):** Swap non-green cards in positions 2 and 4.  
+     *Example:* Before: positions 2 (B58) and 4 (R21) → After: positions 2 (R21) and 4 (B58).  
+   - **Case: SPLIT:** [reuse skill: move-right-card-to-left-half-in-split-cases | when: K2 SPLIT | provides: move right card to left half]  
+     *Note:* This case follows the shared operation for split scenarios.  
+   - **Case: BOTH_RIGHT:** No observed effect in the trajectory.  
 
-#### **Unresolved Cases**
-- **K1 (Red)**: When both R cards are in the **SPLIT** configuration, the exact rearrangement rule (e.g., swapping, shifting) is ambiguous.  
-- **K3 (Blue)**: When both B cards are in the **SPLIT** configuration, the rule for further movement (e.g., swapping, shifting) is not fully determined.  
+3. **K3 (Blue):**
+   - **Case: BOTH_RIGHT (cards in second half):** Move both cards to the left half.  
+     *Example:* Initial positions 4 (B58) and 5 (B42) → After positions 3 (B58) and 4 (B42).  
+   - **Case: SPLIT:** [reuse skill: move-right-card-to-left-half-in-split-cases | when: K3 SPLIT | provides: move right card to left half]  
+     *Note:* This case follows the shared operation for split scenarios.  
+   - **Case: BOTH_LEFT (cards in first half):** Swap cards in positions 1 and 2.  
+     *Example:* Before: positions 1 (B42) and 3 (B58) → After: positions 1 (B58) and 2 (B42).  
 
-#### **Observations**
-- The **terminal reward of 0** confirms the trajectory did not reach the goal within the budget.  
-- **K1** and **K3** show distinct behavior depending on the initial card positions, while **K2** appears inert for **BOTH_LEFT**.  
+**Unresolved Cases:**
+- **K1 (BOTH_RIGHT):** Observed no direct effect on red cards, but first/last element swaps may be an indirect rule.  
+- **K2 (BOTH_RIGHT):** No clear pattern; further evidence needed.  
+- **K3 (SPLIT):** No observed effect; potential rule may involve moving one card left.  
 
-#### **Applicability**
-- These rules apply to the **specific cases** observed in trajectory H17. Other configurations (e.g., **BOTH_LEFT** for K3) may require further testing.  
+**Observations:**
+- The trajectory did not reach the goal within the budget, indicating the rules may not fully align with the target state.  
+- Key actions depend on the initial positions of the color's cards, with specific swaps or movements for certain cases.  
 
-#### **Citations**
-- **Trajectory H17**: Steps 1–5 provide direct evidence for the rules above.
+**Citations:**
+- Trajectory H17 steps 1–6 provide direct evidence for the above rules.  
+- Untested scenarios (e.g., K1 BOTH_RIGHT) require additional data to confirm.

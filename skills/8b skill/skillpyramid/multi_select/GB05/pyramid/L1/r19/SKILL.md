@@ -1,31 +1,29 @@
 ---
-name: gift-box-packing-conditional
+name: multi-select-gb05-r19
 description: |
-  Packs gift box items based on gift_wrap and birthday attributes using shared mapping logic
+  Gift Box Packing Policy with conditional item selection
 ---
 
-### Skill: Gift Box Packing Based on Gift Wrap and Birthday
+### Skill: Gift Box Packing Policy with Conditional Item Selection
 
 #### Applicability Rules
-- **Reuses** attribute-to-item-mapping when `gift_wrap` and `birthday` are true
-- **Packs** items returned by the mapping logic for these conditions
-- **Excludes** all other items not specified in the mapping output
+- **a (Tea)**: Required when `gift_wrap` is true.  
+- **b (Cookies)**: Required when `gift_wrap` is true.  
+- **c (Birthday card)**: Required when `birthday` is true.  
+- **e (Decorative ribbon)**: Required when `gift_wrap` is true.  
+- **f (Extra cushioning pad)**: Required when `gift_wrap` is true.  
+- **d (Tasting sample)**: Excluded when `gift_wrap` and `birthday` are true.  
+- **x (Brand sticker)**: Excluded when `gift_wrap` is true.  
+- **y (Coaster)**: Excluded when `gift_wrap` is true.  
 
-#### Packing & Sealing Procedure
-1. [reuse skill: attribute-to-item-mapping | when: gift_wrap and birthday are true | provides: required items]
-2. **Pack** all items from the mapping output
-3. **Avoid** packing any items not explicitly returned by the mapping logic
-4. **Seal** only when the box contains **exactly** the items from the mapping output (no extras, no omissions)
+#### Packing and Sealing Procedure
+1. [reuse skill: conditional-item-packing-based-on-order-attributes | when: `gift_wrap` or `birthday` is true | provides: attribute-driven item selection]
+2. Exclude `d`, `x`, and `y` from the shared skill's output if they appear, as confirmed by trajectory R19.
+3. Seal the box only after confirming all required items are included and no unneeded items are present.
 
-#### Verification
-- Confirm items are packed exactly when `gift_wrap` and `birthday` are true
-- Ensure no unneeded items are included
-- Validate that item `d` is included when `first_order` is true (per mapping constraints)
-- Confirm item `y` remains excluded under these conditions (per R19 evidence)
+#### Unresolved Uncertainty
+- **d (Tasting sample)**: Evidence from trajectory R19 confirms exclusion when `gift_wrap` and `birthday` are true, but inclusion may occur under other conditions (e.g., `first_order` = true).
+- **x (Brand sticker)** and **y (Coaster)**: No evidence supports their inclusion in this profile, but their applicability depends on untested conditions (e.g., `member` = true or `courier` = false).
 
-#### Constraints / Guardrails
-- Only applicable when `gift_wrap` and `birthday` are both true
-- Items are required based on at most two attributes
-- `y` is never required for `gift_wrap` = false (confirmed in R01)
-- `f` is always required for `courier` = true (confirmed in R03)
-- No additional items may be packed beyond mapping output
+#### Cited Evidence
+- **Trajectory R19**: The failed attempt included `d` (reward = 0), confirming it is unneeded for `gift_wrap` = true, `birthday` = true. The correct box should exclude `d`, `x`, and `y` when `gift_wrap` is true.

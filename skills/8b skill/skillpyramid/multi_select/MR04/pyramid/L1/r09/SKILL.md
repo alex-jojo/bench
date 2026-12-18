@@ -1,35 +1,25 @@
 ---
-name: multi-select-mr04-r09
+name: device-requirements-training-remote-presentation
 description: |
-  Configure devices for large meetings with presentation using attribute-based rules
+  Skill for training sessions with remote attendees and large groups, delegating main lighting activation to a shared skill
 ---
 
-### Skill: Device Configuration for Large Meetings with Presentation  
-**Rules:**  
-[reuse skill: set-device-states-by-attributes | when: large_meeting is true and presentation is true | provides: attribute-based device state determination]  
-- **Applicability:** This rule applies to bookings with `large_meeting: true`, `presentation: true`, and `remote_attendees: false`.  
+### Skill: Device Requirements for Training with Remote Attendees and Large Groups  
+**Supported Rules:**  
+1. **Video conferencing terminal (d)** is required when **remote_attendees** is true (confirmed by reward 1 in step 1).  
+2. [reuse skill: main-lighting-enabling | when: unconditional enablement | provides: baseline lighting] (enabled in step 2 with reward 1).  
+3. **Door occupancy sign (b)** is required for large groups (enabled in step 4 with reward 1).  
+4. **Lectern amplification (e)** is required for training sessions (enabled in step 6 with reward 1).  
 
-**Evidence:**  
-- In **R09**, the final on-list included `a` and `e` (rewarded as correct changes) and excluded `d` and `x` (initially on but turned off). The task succeeded, confirming these adjustments align with the target state.  
-- **Excluded Alternative:** The policy does not require `d` or `x` for this configuration, as their initial state was corrected.  
-- **Unresolved:** Other devices (e.g., `b`) remain on, but their status aligns with the initial state (no change needed). Further cases may reveal additional rules for `breakout_groups` or `training`.  
+**Excluded Devices:**  
+- **Shared whiteboard link (f)** and **Background music (x)** were enabled but not rewarded (step 5 and 3, respectively). The evidence rules out their necessity for this configuration.  
 
-**Caveat:** This rule is provisional and applies only to the observed conditions. Other scenarios may require different device states.
+**Unresolved Alternatives:**  
+- **Background music (x)** might be optional in some contexts, but the trajectory’s reward of 0 suggests it is not required here.  
+- **Shared whiteboard link (f)** could be relevant for collaboration, but the evidence does not confirm its necessity for this specific training setup.  
 
-**Workflow**  
-1. **Trigger Condition:** Activate when `large_meeting: true` and `presentation: true` are both satisfied.  
-2. **Invoke Reuse:** Call `set-device-states-by-attributes` to calculate target device states based on attributes.  
-3. **Execute Adjustments:** Use `set_device(device, on)` to apply calculated states.  
-4. **Confirm Completion:** Call `ready()` when all required devices match the target configuration.  
+**Citation:**  
+- Trajectory R09’s steps 1–6 and outcome confirm that enabling **d, a, b, e** aligns with the attributes (training, large_meeting, remote_attendees). The failure arises from including **f** and **x**, which are not supported by the policy or request.  
 
-**Verification**  
-- Validate that devices `a` and `e` are on, while `d` and `x` are off, matching the observed target state.  
-- Ensure no unintended changes to devices not governed by the attribute rules.  
-
-**Constraints / Guardrails**  
-- Only applicable when `remote_attendees: false` (in-person only).  
-- Does not handle `breakout_groups` or `training` configurations.  
-- Prioritizes attribute-based rules over manual overrides.  
-
-**Output**  
-- Devices `a` and `e` are on; devices `d` and `x` are off, with other devices maintained in their initial state.
+**Applicability:**  
+This rule set applies to training sessions with remote attendees and large groups. It does not apply to smaller groups, non-training sessions, or scenarios without remote participation.

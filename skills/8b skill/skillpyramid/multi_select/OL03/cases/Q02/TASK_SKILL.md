@@ -1,41 +1,28 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes, using reusable components for foundational information and conditional sections for specific needs.
+Identify required onboarding sections based on employee attributes and policy rules, ensuring consistent application of conditional logic
 
 ## Possible Strategies
-1. Reuse foundational sections for position/start date and contact information
-2. Add conditional sections based on attribute flags (cohort_training, company_equipment, etc.)
-3. Ensure all fields are sourced from the reference data
-4. Submit the completed letter with exactly one copy of each required section
+1. Always include section "a" (Appointment) through mandatory policy
+2. Add section "c" (Training schedule) when cohort_training is true
+3. Exclude other sections as their conditions are not met
 
 ## Retrieved Lessons
-- Use the position-start-date-contact-info skill for mandatory sections A and B
-- Add Section C (Training Session & Date) when cohort_training is true
-- Include conditional sections only when their corresponding flags are true
-- Verify no duplicate sections exist in the final draft
+- Mandatory "a" section from appointment-requirement
+- "c" required for cohort training
+- Other sections depend on specific attribute values that are false in this case
 
 ## Execution Checklist
-1. Reuse position-start-date-contact-info skill to include sections A and B with:
-   - Position: Office Coordinator
-   - Start Date: 2027-01-18
-   - Contact Name: Casey Moss
-   - Contact Email: casey.moss@example.org
-
-2. Since cohort_training is true, write Section C with:
-   - Training Session: TR-9687
-   - Training Date: 2027-01-20
-
-3. Verify no other conditional sections (D, E, F, G) are needed as their flags are false
-
-4. Call submit() when all required sections are correctly included
+- Add section "a" (Appointment) - always required
+- Add section "c" (Training schedule) - cohort_training is true
+- Do not add sections "b", "d", "e", or "f" as their conditions are not met
 
 ## Cautions
-- Do not include sections for company_equipment, support_requested, or cross_city_move as these flags are false
-- Ensure no duplicate sections are added
-- Confirm all field values come directly from the reference data
-- Reserve one call to submit() for the final step
+- Do not assume section requirements beyond explicit policy conditions
+- Ensure no duplicates or omissions in the final draft
+- The appointment section is always required regardless of other factors
 
 Current observations and environment feedback always override this skill.

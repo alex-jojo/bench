@@ -1,35 +1,31 @@
-# Hotel Selection Policy
+# Hotel Selection Based on Travel Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate hotel based on trip conditions, company policy, and standardized condition evaluation logic.
+Select the correct hotel based on the company's travel policy conditions, including arrival time, transportation method, group size, and meeting schedule.
 
 ## Possible Strategies
-1. Evaluate conditions a, b, and c in order.
-2. If any condition is true, select the corresponding hotel.
-3. If all conditions are false, apply default policy based on remaining facts.
+1. Evaluate conditions a (meeting before 09:00), b (train arrival), and c (three-night stay) in order.
+2. If none are true, apply default logic based on arrival time (d) and group size (f).
 
 ## Retrieved Lessons
-- Condition a (meeting before 09:00 post-check-in) is false (meeting at 14:00).
-- Condition b (train intercity leg) is false (flight arrival).
-- Condition c (three consecutive nights) is false (one night booking).
-- Fact e (first visit) is false (lead guest has visited before).
-- Fact f (at least two people) is true (3 travelers).
-- Arrival time (20:40) is before 22:00 (condition d is false).
+- HT-ht09-h05: If arrival is after 22:00 (d = true) and group size ≥2 (f = true), select Songting Hotel.
+- HT-ht09-h07: If meeting starts before 09:00 (a = true), select Yunbo Hotel.
+- condition-to-hotel-selector: Sequential evaluation of a → b → c with default fallback.
 
 ## Execution Checklist
-1. **Check condition a**: Meeting at 14:00 → false.
-2. **Check condition b**: Flight arrival → false.
-3. **Check condition c**: One night booking → false.
-4. **Default policy**: 
-   - Since all conditions are false, apply default logic.
-   - Fact f (3 travelers) indicates group travel.
-   - No specific condition override applies.
-   - Select **Hechuan Hotel** as the default for non-first-time visitors with group travel.
+1. **Check condition a**: Meeting starts at 14:00 (after 09:00) → **false**.
+2. **Check condition b**: Lead guest arrived via flight (not train) → **false**.
+3. **Check condition c**: Trip covers one night (not three) → **false**.
+4. **Default logic**: 
+   - Arrival at 20:40 (before 22:00) → **d = false**.
+   - Group size = 3 (≥2) → **f = true**.
+   - Since d = false and f = true, default logic applies.
+5. **Select hotel**: Based on remaining conditions, **Hechuan Hotel** is the default option.
 
 ## Cautions
-- Ensure conditions are evaluated in order (a → b → c).
-- Default policy may require additional factors not directly addressed by the three primary conditions.
-- Verify group size (fact f) influences default selection when no conditions are met.
+- Ensure accurate interpretation of arrival time cutoffs (22:00) and transportation type (flight vs train).
+- Default logic may vary based on unlisted factors, but Hechuan Hotel is the fallback when conditions a, b, c are false and d/f do not trigger specific rules.
+
 Current observations and environment feedback always override this skill.

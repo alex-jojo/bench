@@ -1,37 +1,38 @@
-# Gift Box Packing Rules Based on Order Attributes
+# Gift Box Packing Decision
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required items for gift wrapping based on order attributes (gift_wrap, member, courier) and pack exactly one unit of each required item, then seal the box.
+Determine which shelf items to include in a gift box based on order attributes like `birthday`, `gift_wrap`, `first_order`, `member`, and `courier`, then pack and seal the box.
 
 ## Possible Strategies
-1. **Identify required items** using order attributes:
-   - **Item a (Tea)**: Required if `member` is true (confirmed by multi-select-gb06-r15)
-   - **Item b (Cookies)**: Required if `member` is true (confirmed by multi-select-gb06-r15) and if `gift_wrap` is true (confirmed by multi-select-gb06-r20)
-   - **Item e (Decorative ribbon)**: Required if `gift_wrap` is true (confirmed by gift-wrap-decorative-ribbon)
-   - **Item x (Brand sticker)**: Required if `member` is true (confirmed by multi-select-gb06-r15)
-2. **Pack exactly one unit** of each required item using `pack(item)` tool
-3. **Seal the box** with `seal()` tool when all required items are packed
+1. **Verify order attributes**: Confirm `gift_wrap=true`, `member=true`, `courier=true` from the current profile.
+2. **Apply packing rules**:
+   - Include **Decorative ribbon (e)** due to `gift_wrap=true`.
+   - Include **Tasting sample (d)** due to `member=true`.
+   - Include **Cookies (b)** due to `gift_wrap=true`.
+   - Include **Tea (a)** due to `member=true`.
+   - Include **Extra cushioning pad (f)** due to `courier=true`.
+   - Include **Brand sticker (x)** due to `member=true`.
+   - **Exclude Coaster (y)** as its inclusion condition is unresolved.
+3. **Execute pack operations**: Call `pack(item)` for each required item (e, d, b, a, f, x).
+4. **Seal the box**: Call `seal()` after confirming exactly one unit of each required item.
 
 ## Retrieved Lessons
-- **gift-wrap-decorative-ribbon**: Item e (Decorative ribbon) is required when `gift_wrap` is true
-- **multi-select-gb06-r15**: Items a (Tea), b (Cookies), and x (Brand sticker) are required when `member` is true
-- **multi-select-gb06-r20**: Items a (Tea) and b (Cookies) are required when `gift_wrap` is true
+- **Gift-wrap dependency**: Decorative ribbon (e) is always required when `gift_wrap=true`.
+- **Member benefits**: Tasting sample (d) and Brand sticker (x) are required for members.
+- **Courier requirement**: Extra cushioning pad (f) is needed for courier deliveries.
+- **Avoid uncertainty**: Coaster (y) is excluded due to ambiguous inclusion rules.
 
 ## Execution Checklist
-1. **Check order attributes**: Confirm `gift_wrap` = true, `member` = true, `courier` = true
-2. **Pack item a (Tea)**: Required for `member` = true
-3. **Pack item b (Cookies)**: Required for both `member` = true and `gift_wrap` = true
-4. **Pack item e (Decorative ribbon)**: Required for `gift_wrap` = true (reuse gift-wrap-decorative-ribbon rule)
-5. **Pack item x (Brand sticker)**: Required for `member` = true
-6. **Seal the box**: Only after confirming exactly the required items (a, b, e, x) are included with no extras
+- **Confirm attributes**: Verify `gift_wrap=true`, `member=true`, `courier=true` in the order.
+- **Pack items**: Use `pack(e)`, `pack(d)`, `pack(b)`, `pack(a)`, `pack(f)`, `pack(x)` in any order.
+- **Validate box**: Ensure the box contains only the six required items with one unit each.
+- **Seal box**: Call `seal()` with 1 call remaining (reserve 1 call for sealing).
 
 ## Cautions
-- **Item y (Coaster)**: Uncertain requirement for `courier` = true; no confirmed rule in retrieved skills
-- **Item f (Extra cushioning pad)**: No confirmed rule for `courier` = true; avoid unless explicitly required
-- **Item c (Birthday card)**: Not required since `birthday` = false
-- **Item d (Tasting sample)**: Not required since `first_order` = false
-- **Task Success**: Ensure no extra items are packed and all required items are included exactly once
+- **No extra items**: Avoid adding unneeded items like `y` even if steps are rewarded.
+- **Attribute overlap**: Some items (e.g., `a`, `b`) may be required by multiple attributes.
+- **Uncertain conditions**: Coaster (y) may depend on untested attributes; exclude it by default.
 
 Current observations and environment feedback always override this skill.

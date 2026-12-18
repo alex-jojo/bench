@@ -1,34 +1,29 @@
 # Predict Board State After G2 Click
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
-
 ## Purpose
-Predict the board state after clicking a g2 cell with value 1, applying glyph-specific transition rules for simultaneous updates.
+Calculates the next board state after clicking a g2 glyph cell with a known pre-click value of 1, following glyph-specific transition rules.
 
 ## Possible Strategies
-1. Confirm the clicked cell (G) is g2 with value 1
-2. Identify adjacent cells (D, E, H) based on board position
-3. Apply g2 transition rules for value 1: toggle itself and the cell to the right
-4. Compute new board state using original values
+1. Confirm the clicked cell (G) has glyph g2 and pre-click value 1
+2. Apply base toggle to the clicked cell (G)
+3. Toggle the right neighbor (H) due to g2's rule for original value 1
+4. Apply all changes simultaneously using the original board state
 
 ## Retrieved Lessons
-- **cell-toggle-rule**: Base mechanism for toggling cell values (0 ↔ 1)
-- **state-prediction-p01-h04**: For g2 cells, value 1 triggers self and right neighbor toggles
-- **state-prediction-p01-h03**: Neighbor interaction patterns for glyphs
+- **Base Toggle**: Use toggle-clicked-cell to flip the clicked cell's value (0 ↔ 1)
+- **g2 Neighbor Rule**: When g2 cell is 1, toggle the right neighbor (if exists)
+- **Boundary Handling**: Clip at board boundaries - no action for edge cells
 
 ## Execution Checklist
-1. **Verify Glyph**: Confirm cell G has glyph g2 (from initial observation)
-2. **Check Value**: Confirm cell G is 1 (from initial observation)
-3. **Identify Neighbors**: 
-   - Cell to the right of G is H (column 2)
-4. **Apply Rules**:
-   - Toggle cell G (1 → 0)
-   - Toggle cell H (0 → 1)
-5. **Simultaneous Update**: Apply changes using original board state (101110101)
+- **Verify Clicked Cell**: Confirm G is g2 with value 1
+- **Apply Base Toggle**: Change G (1 → 0)
+- **Toggle Right Neighbor**: Change H (0 → 1)
+- **Final State**: All other cells remain unchanged
 
 ## Cautions
-- Assumes no additional neighbor effects beyond specified rules
-- Requires exact neighbor cell identification based on board position
-- Boundary handling: Rightmost column cells (like H) have no cell to the right
+- Ensure changes use the original board state (101110101)
+- Clip at boundaries - H is valid neighbor for G
+- No chained effects - all updates are simultaneous
+- Differentiate between 0/1 clicked values for same glyph
 
 Current observations and environment feedback always override this skill.

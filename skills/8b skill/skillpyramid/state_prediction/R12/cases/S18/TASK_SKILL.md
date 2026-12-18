@@ -1,26 +1,31 @@
-# Track Classification After Button Press
+# Button Press Track Map Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the station pair relationship classification (direct/indirect/disconnected) after a button press by analyzing track modifications and connectivity.
+Predict the track map after pressing a button using inspection pair rules and current state analysis.
 
 ## Possible Strategies
-1. **Determine Track State**: Check if the inspection pair track (AB for K1) exists in the current map state.
-2. **Simulate Button Press**: Toggle the track (add if absent, remove if present) based on the inspection pair.
-3. **Analyze Connectivity**: Evaluate the new connectivity state between the pair using existing tracks.
+1. Identify the inspection pair for the button (K1 → AB)
+2. Determine the pre-press relationship (direct/indirect/disconnected) between the pair
+3. Apply the toggle operation based on the relationship
+4. Update the track map by adding/removing the target track
 
 ## Retrieved Lessons
-- **Track Toggle Mechanism**: Pressing K1 toggles the AB track. Since AB is already present, it will be removed.
-- **Relationship Classification**: After removing AB, check if A and B remain connected via other tracks (AC, AD, AE, BC, BD, BE, DE).
+- **K1 (AB) Toggle Rule**: When AB is present (direct), pressing K1 removes it (from state-prediction-r12-h03)
+- **Relationship Classification**: Direct means a track exists between the pair (state-prediction-r12-h02)
+- **Track Preservation**: All tracks except the target remain unchanged (problem statement)
 
 ## Execution Checklist
-- **Current Tracks**: AB, AC, AD, AE, BC, BD, BE, DE
-- **Button Press (K1)**: Removes AB track
-- **Post-Press Tracks**: AC, AD, AE, BC, BD, BE, DE
-- **Connectivity Check**: A is connected to C, D, E; B is connected to C, D, E. A and B are connected via C/D/E (indirect)
+1. **Confirm Inspection Pair**: K1 corresponds to AB
+2. **Check Current Tracks**: AB is present in the initial observation
+3. **Classify Relationship**: AB has a direct track (present)
+4. **Apply Toggle**: Remove AB track (per K1 direct relationship rule)
+5. **Update Map**: All tracks except AB remain (AC, AD, AE, BC, BD, BE, DE)
 
 ## Cautions
-- The classification after the press is **indirect** due to remaining connectivity through other stations.
-- The classification **before** the press was **direct** (AB track existed).
+- Assumes consistent button behavior as per retrieved rules
+- Relies on accurate initial state observation
+- No other tracks are modified besides the target track
+
 Current observations and environment feedback always override this skill.

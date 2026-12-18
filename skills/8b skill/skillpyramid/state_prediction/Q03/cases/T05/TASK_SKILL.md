@@ -1,29 +1,29 @@
-# Predict Green Split Press Outcome
+# Predict K1 Split G Rearrangement
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K1 when green cards are in a split position case (one in left half, one in right half).
+Predict the queue state after pressing K1 when the color G is in a SPLIT position case.
 
 ## Possible Strategies
-1. Identify green card positions (G94 in 1-3, G1 in 4-6)
-2. Apply split case rearrangement rule for K1 inspection
-3. Predict new queue state after positional swap
+1. Identify the positions of both G cards in the current queue.
+2. Apply the specific rule for K1 in SPLIT cases: move the left G card to position 1.
+3. Generate the next_state by reordering the queue accordingly.
 
 ## Retrieved Lessons
-- **K1 (G) Split Case Rule**: Move the left G card to position 3 (from state-prediction-q03-h04)
-- **Consistent Rearrangement**: Same key/case pair uses identical rules (from color-driven-positional-rearrangement)
-- **Positional Swap Mechanics**: Swap left G card with position 3 card (from state-prediction-q03-h11)
+- **K1 Split Rule**: Move the left G card to position 1 (confirmed in state-prediction-q03-h12 and state-prediction-q03-h16).
+- **Position Case Classification**: SPLIT means one G card in the left half (positions 1-3) and one in the right half (positions 4-6).
 
 ## Execution Checklist
-1. **Verify Split Case**: Confirm green cards are in positions 1-3 and 4-6 (current: G94 at 2, G1 at 6)
-2. **Apply Rule**: Move left G card (position 2) to position 3
-3. **Swap Cards**: Exchange card at position 2 (G94) with position 3 (B30)
-4. **Output Result**: New queue is [B1, B30, G94, R58, R74, G1]
+1. **Identify G Card Positions**: 
+   - Current queue: B1 (1), G94 (2), B30 (3), R58 (4), R74 (5), G1 (6).
+   - G cards at positions 2 (left half) and 6 (right half) → SPLIT case.
+2. **Apply K1 Rule**: 
+   - Move left G (position 2: G94) to position 1.
+   - The card originally at position 1 (B1) shifts to position 2.
+3. **Generate next_state**: 
+   - New order: [G94, B1, B30, R58, R74, G1].
 
 ## Cautions
-- Ensure no other rules override this specific K1 split case behavior
-- Verify position indices match the current queue configuration
-- This rule applies only to split cases; other configurations require different handling
-
-Current observations and environment feedback always override this skill.
+- Assumes the rule table for K1 SPLIT is correctly applied.
+- Requires accurate initial position identification; verify the current queue state before execution.

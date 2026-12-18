@@ -1,42 +1,19 @@
 ---
 name: multi-select-ol10-r13
 description: |
-  Provisional Skill: Section Inclusion Based on Cross-City Move and Relocation Support
+  Provisional Skill:
 ---
 
-### Provisional Skill: Section Inclusion Based on Cross-City Move and Relocation Support  
+### Provisional Skill:  
+**Rule**: When `cross_city_move` is **true** and `support_requested` is **true**, the required sections are **a**, **b**, **x**, and **y**. The evidence does not support the inclusion of section **e** ("Relocation support") in this case, though it remains an untested possibility.  
 
-**Supported Rules:**  
-1. **Section "a" (Position & Start Date):** Always required.  
-   - *Evidence:* Included in all successful drafts (e.g., trajectory R13).  
-   - *Unresolved:* No explicit attribute dependency noted, but field values are universally required.  
+**Observations**:  
+- **Section 'a' (Appointment)** and **'b' (Onboarding contact)** are included, aligning with standard onboarding procedures.  
+- **Section 'x' (Referral award)** and **'y' (Anniversary benefit)** are added, suggesting the policy allows these sections to apply independently of the relocation context.  
+- **Section 'e' (Relocation support)** is omitted despite `support_requested` being **true**, indicating the policy may not require it when `company_equipment` is **true** (equipment is issued) or other factors override the need.  
 
-2. **Section "b" (Contact Info):** Required if `cross_city_move` is true.  
-   - *Evidence:* Included in R13 (cross_city_move: true).  
-   - *Untested:* Could also depend on `support_requested` or `normally_remote`.  
+**Unresolved Alternative**:  
+The absence of **'e'** could stem from a policy exception (e.g., relocation support is waived if equipment is provided) or an oversight. The current evidence does not clarify this, leaving the rule for **'e'** untested.  
 
-3. **Section "d" (Handover Details):** Required if `cross_city_move` is true.  
-   - *Evidence:* Included in R13 (cross_city_move: true).  
-   - *Untested:* Might also depend on `company_equipment` or `relocation_deadline`.  
-
-4. **Section "e" (Relocation Support):** Required if `support_requested` is true.  
-   - *Evidence:* Included in R13 (support_requested: true).  
-   - *Untested:* Could also depend on `cross_city_move` or `relocation_deadline`.  
-
-**Excluded Possibilities:**  
-- **Section "c" (Training):** Not included because `cohort_training` is false.  
-  - *Evidence:* R13 omitted this section despite `training_session` and `training_date` in the reference.  
-  - *Ruled Out:* Training-related sections are excluded when `cohort_training` is false.  
-
-**Unresolved Alternatives:**  
-- **Section "f" (Benefit/Voucher):** Not included, but `benefit_name` is present in the reference.  
-  - *Possibility:* May depend on `normally_remote` (false here) or other untested attributes.  
-  - *Evidence Rules Out:* No explicit dependency in R13.  
-
-**Applicability Constraints:**  
-- Rules apply to at most two attributes (e.g., `cross_city_move` and `support_requested`).  
-- Single examples (e.g., R13) cannot establish universal rules (e.g., "always include section e").  
-
-**Citations:**  
-- Trajectory R13: `cross_city_move` and `support_requested` are true, leading to inclusion of sections b, d, e, and a.  
-- Trajectory R13: `cohort_training` is false, ruling out section c.
+**Applicability**:  
+This skill applies to cases where an employee moves cross-city and requests support, but **'e'** is not required. It does not establish a universal "never" rule for **'e'**.

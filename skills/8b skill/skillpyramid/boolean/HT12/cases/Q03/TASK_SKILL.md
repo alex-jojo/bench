@@ -1,35 +1,32 @@
-# Hotel Selection Based on Conditions
+# Conditional Hotel Selection Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel based on the company's travel policy by evaluating conditions a→b→c in priority order.
+Selects the appropriate hotel for a business trip by evaluating conditions in priority order (a → b → c) and applying a default if no conditions are met.
 
 ## Possible Strategies
-1. Check if condition a (meeting before 09:00 on check-in day after) is true
-2. If a is false, check condition b (train intercity leg)
-3. If b is false, check condition c (3 consecutive nights)
-4. If all conditions are false, use default selection
+1. Evaluate conditions in strict priority order: a (meeting time) → b (train arrival) → c (3-night stay)
+2. Select hotel associated with the first true condition
+3. Default to Qinglan Hotel if all conditions (a-c) are false
 
 ## Retrieved Lessons
-- When condition a is true (meeting at 08:59), select Songting Hotel (HT-ht12-h20)
-- Train intercity leg (condition b) selects Songting Hotel if a is false (HT-ht12-h15)
-- 3-night stay (condition c) selects Songting Hotel if a/b are false (HT-ht12-h19)
-- First visit (condition e) with extended stay and late arrival selects non-Qinglan options (HT-ht12-h14)
+- Condition a (meeting before 09:00) takes precedence over b (train arrival) and c (3-night stay)
+- Train arrival (condition b) is true for conventional passenger trains
+- 3 consecutive nights (condition c) is confirmed by the booking duration
+- Arrival time (21:59) falls before 22:00 cutoff, making condition d false
+- First visit status (e) is false due to prior visits
+- Group size (f) is false as only the lead guest is traveling
 
 ## Execution Checklist
-- Confirm lead guest's travel status: only traveler (f=false)
-- Verify arrival method: conventional passenger train (b=true)
-- Check stay duration: 3 consecutive nights (c=true)
-- Confirm arrival time: 21:59 (d=false)
-- Verify meeting time: 08:59 (a=true)
-- Evaluate conditions in priority order: a → b → c
+- Verify meeting starts at 08:59 (condition a is true)
+- Confirm train arrival (condition b is true)
+- Check 3-night booking (condition c is true)
+- Ensure no conditions are true before applying default (Qinglan Hotel)
 
 ## Cautions
-- Strictly follow a→b→c priority order
-- Ensure condition a takes precedence even if other conditions are true
-- Verify arrival time cutoff (22:00) for condition d
-- Confirm lead guest's visit history for condition e
-- Exclude Qinglan Hotel only when specific conditions (e, c, d) are met
+- Conditions must be evaluated in fixed priority order (a → b → c)
+- Default selection (Qinglan Hotel) is only used when all primary conditions (a-c) are false
+- Hotel-specific mappings are defined in implementing skills, but conflicting mappings are resolved via priority order and feedback
 
 Current observations and environment feedback always override this skill.

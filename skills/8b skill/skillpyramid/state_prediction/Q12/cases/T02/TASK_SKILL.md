@@ -1,34 +1,24 @@
-# Predict Queue After K1 Press
+# Predict K1 Rearrangement (Split Case)
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K1 when the color B is in a split position case.
+Apply K1's rearrangement rule for SPLIT cases to predict the queue state after pressing the key.
 
 ## Possible Strategies
-1. Confirm inspection color (B) and position case (SPLIT)
-2. Locate both B cards in the queue
-3. Apply split-case rearrangement rule for K1
-4. Predict resulting queue configuration
+1. Confirm the SPLIT case for color B by checking card positions.
+2. Apply K1's predefined rule for SPLIT cases: move the left blue card to position 3.
+3. Generate the next_state by reordering the queue according to the rule.
 
 ## Retrieved Lessons
-- **Color-Position Based Rearrangement Schema**: For SPLIT cases, move the right card of the inspected color to the left half.
-- **State-Prediction-Q12-H03**: For K1 (Blue) in SPLIT, move the right Blue card to the left half (positions 1–3).
-- **State-Prediction-Q12-H13**: General rule for SPLIT is to move the right card to the left half, consistent with observed K3 (Red) behavior.
+- **rearrangement-rules-keys-k1-k2-k3**: K1 (Blue) in SPLIT case requires moving the left blue card to position 3. Example: B at positions 1 and 4 → move left B to position 3.
 
 ## Execution Checklist
-1. **Identify Color**: K1 corresponds to color B.
-2. **Determine Position Case**: B cards are at positions 2 (left half) and 6 (right half) → SPLIT.
-3. **Apply Rule**: Move the right B card (position 6: B50) to the left half. Based on general schema and observed K3 behavior, this involves swapping with a card in the left half.
-4. **Predict Result**: Swap B50 (position 6) with the card in position 3 (G9). The new queue becomes:
-   - Position 1: G26
-   - Position 2: B71
-   - Position 3: B50
-   - Position 4: G9
-   - Position 5: R25
-   - Position 6: R28
+- **State Check**: Verify the current queue is `[G26, B71, G9, R28, R25, B50]`.
+- **Action**: Press K1 (Blue) with SPLIT case (B71 at position 2, B50 at position 6).
+- **Transformation**: Move left blue card (B71 at position 2) to position 3. Resulting queue: `[G26, G9, B71, R28, R25, B50]`.
 
 ## Cautions
-- Split case rules are inferred from general schema and limited observations; untested scenarios may require additional data.
-- Action costs apply even if the queue appears unchanged.
-- Verify the rule applies consistently for K1 in SPLIT cases.
+- Assumes consistent rule application for K1-SPLIT cases.
+- Actions that leave the queue unchanged still cost one action.
+Current observations and environment feedback always override this skill.

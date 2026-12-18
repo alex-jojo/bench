@@ -1,39 +1,30 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selector for OL02
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes, ensuring correct field values from reference data and proper section inclusion according to company policy.
+Select required onboarding sections for employees with cross-city moves and relocation support requests by evaluating attributes against policy rules.
 
 ## Possible Strategies
-1. Analyze employee attributes (cross_city_move, support_requested, cohort_training) to determine required sections
-2. Always include sections a (Position/Start Date) and b (Contact Information) as mandatory
-3. Add relocation section c when cross_city_move and support_requested are true
-4. Add training section d when cohort_training is true
-5. Write sections with exact field values from reference data
-6. Submit after verifying all required sections are present with correct fields
+1. **Mandatory Sections**: Add "a" (Appointment) and "f" (Remote Access) for cross-city moves.
+2. **Training Requirement**: Add "c" (Training Schedule) if cohort training is required.
+3. **Relocation Support**: Add "e" (Relocation Support) when support is requested and equipment is not issued.
+4. **Fixed Inclusions**: Avoid "b" (Onboarding Contact) unless explicitly required by policy.
 
 ## Retrieved Lessons
-- Always include sections a and b regardless of attributes (from multi-select-ol02-r02)
-- Use attribute combinations to determine additional sections (from multi-select-ol02-r04)
-- Validate fields match reference data exactly (from multi-select-ol02-r07)
-- Ensure no duplicate sections are written (from multi-select-ol02-r03)
+- **multi-select-ol02-r03**: Relocation support ("e") is required when `support_requested = true` and `company_equipment = false`.
+- **multi-select-ol02-r02**: "a" and "f" are mandatory for cross-city moves or remote work.
+- **multi-select-ol02-r07**: "c" is required when `cohort_training = true`.
 
 ## Execution Checklist
-1. Check current attributes: cross_city_move=true, support_requested=true, cohort_training=true
-2. Write section a with position and start date from reference data
-3. Write section b with contact name/email from reference data
-4. Write section c with relocation contact/deadline when cross_city_move and support_requested are true
-5. Write section d with training session/date when cohort_training is true
-6. Verify all sections have correct field values matching reference data
-7. Ensure exactly one copy of each required section exists
-8. Call submit() when all required sections are correctly written
+1. **Add "a"** (Appointment) because `cross_city_move = true`.
+2. **Add "f"** (Remote Access) because `cross_city_move = true`.
+3. **Add "c"** (Training Schedule) because `cohort_training = true`.
+4. **Add "e"** (Relocation Support) because `support_requested = true` and `company_equipment = false`.
 
 ## Cautions
-- Do not include sections outside defined policy conditions
-- Avoid duplicate sections even if attributes suggest multiple inclusions
-- Verify field values match reference data exactly before writing
-- Reserve one call for submit() after all sections are validated
-- Current observations and environment feedback always override this skill
+- Do not include "b" (Onboarding Contact) unless explicitly required by policy.
+- Avoid adding "d" (Equipment Handover) when `company_equipment = false`.
+- Exclude "x" (Referral Award) and "y" (Anniversary Benefit) unless policy mandates them.
 
 Current observations and environment feedback always override this skill.

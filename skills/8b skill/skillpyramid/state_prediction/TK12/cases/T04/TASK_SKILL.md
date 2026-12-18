@@ -1,37 +1,47 @@
-# Valve V1 Level Prediction Skill
+# Predict Water Levels After Valve Open
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the water levels in four tanks after opening valve V1, applying comparison-based adjustments to connected tanks A and B.
+Predict the water levels in four tanks after opening a specified valve (V1, V2, or V3) with a given comparison case between connected tanks.
 
 ## Possible Strategies
-1. Identify the connected tanks for V1 (A-B)
-2. Apply adjustment rules based on the LOW comparison (A < B)
-3. Ensure all changes occur simultaneously
-4. Clamp values to non-negative integers
+1. Confirm the valve identity (V1/V2/V3) and its connected tanks
+2. Compare the levels of connected tanks to determine the comparison case (HIGH, EQUAL, LOW)
+3. Retrieve the delta vector from the valve's rule table for the identified comparison case
+4. Apply the delta vector to all four tanks simultaneously
+5. Clamp any negative values to zero
 
 ## Retrieved Lessons
-- **Adjustment Logic**: When V1 is opened, the left tank (A) is adjusted based on the A-B comparison:
-  - LOW (A < B): A increases by 1, B remains unchanged
-  - EQUAL (A = B): No change
-  - HIGH (A > B): A decreases by 1
-- **Isolation Principle**: Only the connected tanks (A-B) are modified; C and D remain unchanged
-- **Clamping Rule**: All tank levels must be ≥0 after adjustment
+- For V1 (A-B): 
+  - LOW (A < B): [-1, 0, 0, 0]
+  - EQUAL (A = B): [-1, 0, 0, 0]
+  - HIGH (A > B): [-1, 0, +1, -1]
+- For V2 (B-C): 
+  - HIGH (B > C): [1, -1, 0, -1]
+  - EQUAL (B = C): [0, 0, 0, 0]
+  - LOW (B < C): [0, 0, +1, -1]
+- For V3 (C-D): 
+  - HIGH (C > D): [0, +1, -1, 0]
+  - EQUAL (C = D): [0, 0, +1, 0]
+  - LOW (C < D): [0, 0, 0, +1]
 
 ## Execution Checklist
-- **Verify Connection**: Confirm V1 connects tanks A and B
-- **Check Comparison**: Confirm comparison is LOW (A < B)
-- **Apply Adjustment**: 
-  - Tank A: 3 + 1 = 4
-  - Tank B: 8 (unchanged)
-  - Tanks C and D: remain 6 and 6
-- **Validate Clamping**: All values are ≥0
-- **Final Output**: [4, 8, 6, 6]
+1. Verify the specified valve is V1, V2, or V3
+2. Compare connected tanks:
+   - For V1: Check if A < B (LOW), A = B (EQUAL), or A > B (HIGH)
+   - For V2: Check if B < C (LOW), B = C (EQUAL), or B > C (HIGH)
+   - For V3: Check if C < D (LOW), C = D (EQUAL), or C > D (HIGH)
+3. Retrieve the corresponding delta vector from the valve's rule table
+4. Apply the delta vector to all four tanks:
+   - next_state[i] = max(0, before[i] + delta[i])
+5. Confirm all values are non-negative
 
 ## Cautions
-- This skill assumes the observed adjustment pattern (LOW → A+1) is consistent
-- No cascading effects beyond the connected pair (A-B)
-- The comparison is pre-determined as LOW in this instance
+- Ensure the comparison case matches the initial state
+- Apply deltas to all four tanks simultaneously
+- Clamp negative values to zero
+- Verify delta vectors align with observed examples in trajectories
+- Be aware of potential data inconsistencies in trajectory anomalies
 
 Current observations and environment feedback always override this skill.

@@ -1,36 +1,37 @@
 ---
 name: multi-select-ol12-r15
 description: |
-  Onboarding Letter Section Inclusion Rules with Reused Mandatory Sections
+  Onboarding Section Selection Based on Relocation and Training Needs with Mandatory Appointment
 ---
 
-# Onboarding Letter Section Inclusion Rules
+# Onboarding Section Selection Based on Relocation and Training Needs
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, reusing mandatory sections for all employees.
+Selects required onboarding sections based on employee attributes while ensuring mandatory appointment inclusion through delegated reuse.
 
 ## When to Use
-When generating an onboarding letter for an employee with specific attributes affecting section inclusion.
+- When evaluating onboarding section requirements
+- After initiating the onboarding workflow (reuse always-appointment first)
 
 ## Inputs / Expected Context
-- Employee's position, start date, contact information
-- Attributes: support_requested, start_date, normally_remote, cross_city_move, company_equipment, cohort_training
+- Employee attributes: cohort_training, company_equipment, cross_city_move, support_requested, normally_remote
+- Onboarding workflow initiation signal
 
 ## Workflow
-[reuse skill: always-required-sections | when: any employee | provides: Position & Start Date, Contact Info]
-
-1. **Section "e" (Relocation Contact & Deadline):** Required if `support_requested` is true  
-   - Include relocation contact details and deadline when support is requested
-
-2. **Section "f" (Access Slot):** Required if `start_date` is provided  
-   - Include access slot information when a start date is specified
+[reuse skill: always-appointment | when: onboarding workflow starts | provides: mandatory appointment inclusion]
+- Automatically adds section 'a' (Appointment) to the draft
+- Evaluates equipment handover (d) requirements independently
+- Checks relocation support (x) conditions separately
 
 ## Verification
-Confirm mandatory sections are included via reuse and conditional sections match attribute values.
+- Confirm section 'a' is present in the draft
+- Validate equipment handover (d) logic is applied correctly
+- Ensure referral award (x) is included when support_requested = true
 
 ## Constraints / Guardrails
-- Must retain attribute-based conditional logic for non-mandatory sections
-- Cannot modify the structure or content of the reused mandatory sections
+- Cannot override mandatory appointment requirement
+- Equipment handover (d) must be included even if company_equipment = false
+- Relocation support (x) depends on support_requested = true
 
 ## Output
-Onboarding letter containing all required sections based on employee attributes, with foundational sections reused from a shared skill.
+- Sections 'a' (Appointment), 'd' (Equipment handover), and 'x' (Referral award) added based on conditions

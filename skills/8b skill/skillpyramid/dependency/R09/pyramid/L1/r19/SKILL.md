@@ -1,40 +1,31 @@
 ---
 name: dependency-r09-r19
 description: |
-  Provisional Skill: Dictionary Attachment and Publication Timing with Group Expansion Reuse
+  Provisional Skill: **Dictionary Attachment with Group Expansion Precondition**
 ---
 
-### Provisional Skill: Dictionary Attachment and Publication Timing
+# Provisional Skill: **Dictionary Attachment with Group Expansion Precondition**
 
-**Purpose**  
-Ensure `load_dictionary` is executed before `publish` and validate outputs via `inspect`, while reusing the `expand-group` skill for group expansion tasks.
+## Purpose
+Attach the account dictionary to the worksheet after ensuring required group expansion operations are completed, as mandated by specific deliverable workflows.
 
-**When to Use**  
-- When dictionary attachment is required for publication.  
-- When group expansion (store, period, or account) is part of the workflow.  
+## When to Use
+When the deliverable requires both group expansion and dictionary attachment (e.g., "Dictionary handoff" work orders). This skill ensures group expansion prerequisites are met before attaching the dictionary.
 
-**Inputs / Expected Context**  
-- A worksheet requiring `dictionary_attached` for publication.  
-- A need to expand a group (store, period, or account) using the `expand-*` tool.  
+## Inputs / Expected Context
+The worksheet must contain the base supplier batch and any necessary prerequisites for group expansion. The group must be the outermost remaining group before dictionary attachment.
 
-**Workflow**  
-1. **Inspect Worksheet**: Use `inspect` to confirm missing outputs like `dictionary_attached` or unexpanded groups.  
-2. **Load Dictionary**: Execute `load_dictionary` to attach the dictionary if missing.  
-3. **Expand Group (if needed)**:  
-   [reuse skill: expand-group | when: group expansion required | provides: expanded group output]  
-4. **Validate State**: Re-inspect to ensure prerequisites (e.g., `dictionary_attached`, expanded groups) are met.  
-5. **Publish**: Call `publish` only after all dependencies are satisfied.  
+## Workflow
+1. [reuse skill: expand-group | when: group expansion required | provides: expanded group output]
+2. Apply the `load_dictionary` tool to attach the dictionary to the worksheet.
 
-**Verification**  
-- Confirm `dictionary_attached` exists via `inspect`.  
-- Validate expanded group outputs (e.g., `store_expanded`, `period_expanded`, `account_expanded`) if group expansion was performed.  
-- Ensure `publish` succeeds without rejected trajectories.  
+## Verification
+Check that `dictionary_attached` appears in `available_outputs` after successfully executing the `load_dictionary` tool.
 
-**Constraints / Guardrails**  
-- `load_dictionary` is mandatory for publication; no indirect fulfillment via other tools.  
-- Group expansion must use `expand-group` instead of direct `expand-*` tools.  
-- Reuse `expand-group` only when group expansion is explicitly required.  
+## Constraints / Guardrails
+- This rule applies only to work orders requiring both group expansion and dictionary attachment.
+- The group must be the outermost remaining group before expansion.
+- The `expand-group` operation is single-use and voids the candidate if reapplied.
 
-**Output**  
-- `dictionary_attached` for publication readiness.  
-- Expanded group outputs (e.g., `store_expanded`, `period_expanded`, `account_expanded`) if applicable.
+## Output
+The `dictionary_attached` output as required by the deliverable, with group expansion prerequisites fulfilled.

@@ -1,40 +1,27 @@
 ---
 name: multi-select-ol01-r09
 description: |
-  Applies conditional section inclusion rules for onboarding letters based on employee attributes, reusing mandatory sections from position-start-date-contact-details
+  Provisional Section Inclusion Rules with appointment scheduling delegation
 ---
 
-# Provisional Skill: Section Inclusion Rules Based on Employee Attributes
+**Skill: Provisional Section Inclusion Rules**  
+Based on the trajectory (R09), the observations establish that:  
+- **Required sections**: `e` (Relocation support) and `d` (Equipment handover) are mandated when `cross_city_move` is true and `company_equipment` is true, respectively. The initial draft omitted these, leading to task failure.  
+- **Untested possibilities**: Section `a` (Appointment) and `c` (Training schedule) were added but their necessity is unresolved. While `a` might be standard for onboarding, `c` could be excluded since `cohort_training` is false.  
+- **Excluded options**: Section `f` (Remote access) was added despite `normally_remote` being false, suggesting it may not apply here. Section `y` (Anniversary benefit) lacks clear policy linkage to the request.  
 
-## Purpose
-Applies conditional section inclusion rules for onboarding letters based on employee attributes, delegating always-required sections to a reusable skill.
+**Unresolved alternatives**:  
+- Could `a` (Appointment) be required regardless of other factors?  
+- Is `c` (Training schedule) conditional on other training types (e.g., non-cohort)?  
+- Might `f` (Remote access) apply if equipment includes remote tools?  
 
-## When to Use
-- When generating an onboarding letter with attribute-dependent section rules
-- After ensuring mandatory sections are included via [reuse skill: position-start-date-contact-details | when: base structure | provides: position/start date & contact details]
+**Citation**: Trajectory R09’s failed submission highlights missing `d` and `e`, while `a`, `c`, `f`, and `y` were rewarded but not definitively required.
 
-## Inputs / Expected Context
-- Employee attributes: `cohort_training`, `company_equipment`, `cross_city_move`, `support_requested`, `normally_remote`
-- Reference data for section fields
-- Base structure from position-start-date-contact-details
+[reuse skill: appointment-scheduling | when: onboarding workflow | provides: mandatory appointment scheduling]
 
 ## Workflow
-1. [reuse skill: position-start-date-contact-details | when: base structure | provides: position/start date & contact details]
-2. If `cross_city_move` is true, include Section "d" (Handover Method and Date)
-3. If `cross_city_move` and `support_requested` are both true, include Section "e" (Relocation Contact and Deadline)
-4. If `cohort_training` is true, include Section "c" (Training Details)
-5. If `company_equipment` is true and `normally_remote` is true, include Section "f" (Equipment Details)
-
-## Verification
-- Confirm mandatory sections "a" and "b" are included via reuse
-- Validate conditional sections are added only when their attribute dependencies are met
-- Ensure field values match reference data exactly
-
-## Constraints / Guardrails
-- Always reuse position-start-date-contact-details for base structure
-- Conditional sections may only depend on up to two attributes
-- Do not modify or omit mandatory sections from the reuse
-- Fields must match reference data exactly
-
-## Output
-- A completed onboarding letter with mandatory sections "a" and "b" plus conditionally added sections based on employee attributes
+1. [reuse skill: appointment-scheduling | when: onboarding workflow | provides: mandatory appointment scheduling]
+2. Evaluate `cross_city_move` and `company_equipment` to determine if `e` (Relocation support) and `d` (Equipment handover) are required
+3. Verify `cohort_training` status to decide if `c` (Training schedule) should be included
+4. Check `normally_remote` status to assess potential need for `f` (Remote access)
+5. Maintain exclusion of `y` (Anniversary benefit) due to lack of policy linkage

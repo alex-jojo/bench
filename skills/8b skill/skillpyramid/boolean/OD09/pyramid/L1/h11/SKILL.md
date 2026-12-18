@@ -1,33 +1,33 @@
 ---
 name: od-od09-h11
 description: |
-  Applies "Double points" promotion when conditions b (membership) and d (subtotal ≥200) are true
+  Determines promotion based on condition evaluation order using a shared workflow.
 ---
 
-# Double Points Promotion
+# Promotion Decision Maker
 
 ## Purpose
-Applies the "Double points" promotion when conditions b (membership) and d (subtotal ≥ CNY 200) are true.
+Applies the correct promotion by leveraging a shared condition evaluation workflow.
 
 ## When to Use
-When evaluating promotions for orders that meet both membership status (b) and subtotal ≥ CNY 200 (d).
+When resolving promotions based on ordered conditions (a-f) with a defined priority sequence.
 
 ## Inputs / Expected Context
-- Customer membership status (b)
-- Merchandise subtotal before discounts (d)
-- Promotion mappings (e.g., b AND d → Double points)
+- Three ordered conditions (e.g., a+b, d, e) derived from facts a-f
+- A default promotion (e.g., "No promotion") if all conditions are false
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: a-f conditions are checked sequentially | provides: first-true-condition promotion logic]
-1. Determine the promotion result from the condition-evaluation-sequence.
-2. Apply the promotion result.
+1. [reuse skill: condition-order-evaluator | when: evaluating promotion conditions | provides: prioritized condition checking]
+2. Use the evaluator's output to select the promotion, which contains the first true condition's result
+3. If no conditions are met, fallback to the specified default promotion
 
 ## Verification
-Confirm "Double points" is applied when both b and d are true. Validate that other conditions (a, c, e, f) are false in this scenario.
+Confirm promotion selection matches the first true condition's outcome from the evaluator.
 
 ## Constraints / Guardrails
-- Only applies when b and d are explicitly true.
-- Does not override promotions from other conditions that may be true.
+- Relies on external condition-order-evaluator for priority logic
+- Requires proper condition mapping in the evaluator's configuration
+- Default promotion only applies when all conditions are false
 
 ## Output
-The promotion applied based on the first true condition in the evaluation sequence.
+The promotion applied based on the first true condition or the default

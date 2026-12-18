@@ -1,38 +1,35 @@
 ---
 name: ht-ht09-h15
 description: |
-  Excludes Yunbo Hotel when condition a is true, leveraging shared condition evaluation logic
+  Skill Induction for H15 with condition-to-hotel selector
 ---
 
-# Yunbo Hotel Exclusion Rule
+# Skill Induction for H15
 
 ## Purpose
-Eliminates Yunbo Hotel as a valid option when condition a is met, leveraging shared condition evaluation logic
+Selects a hotel based on sequential condition evaluation using the shared condition-to-hotel-selector logic.
 
 ## When to Use
-- Hotel selection scenarios where condition a is true
-- When feedback explicitly rules out Yunbo Hotel under condition a
-- As part of multi-condition evaluation workflows
+When conditions a, b, c must be evaluated sequentially to determine a hotel selection for H15-specific scenarios.
 
 ## Inputs / Expected Context
-- Condition a status (meeting before 09:00 post-check-in)
-- Condition evaluation results from shared logic
-- Default hotel option
+- Conditions a, b, c (boolean flags)
+- Hotel mapping rules for this skill's context
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: "hotel selection requires condition evaluation" | provides: "ordered condition checking"]
-2. If condition a is true, exclude Yunbo Hotel from possible selections
-3. Return hotel determined by shared evaluation logic
+1. [reuse skill: condition-to-hotel-selector | when: conditions a, b, c are evaluated | provides: hotel selection based on first true condition]
+2. For condition **a**, map to **Hechuan Hotel**.
+3. For condition **b**, map to **Songting Hotel**.
+4. For condition **c**, map to **Qinglan Hotel**.
+5. If all conditions are false, use the default **Yunbo Hotel**.
 
 ## Verification
-- Confirm Yunbo Hotel is excluded when condition a is true
-- Validate condition evaluation order is maintained
-- Ensure exclusion rule doesn't interfere with other condition mappings
+Confirm the selected hotel matches the first true condition's mapping or the default logic.
 
 ## Constraints / Guardrails
-- Only applicable when condition a is explicitly true
-- Must be used with complete condition-to-hotel mappings
-- Does not override default logic from shared evaluation
+- Conditions must be evaluated in the strict order: a → b → c.
+- Default logic is only used when all three conditions are false.
+- Hotel mappings are specific to this skill's context.
 
 ## Output
-- Hotel selection result with Yunbo Hotel excluded under condition a
+The hotel selected based on the first true condition or default logic.

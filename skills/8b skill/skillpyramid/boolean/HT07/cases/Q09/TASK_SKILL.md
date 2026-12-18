@@ -1,39 +1,29 @@
-# Hotel Selection Based on Travel Conditions
+# Hotel Selection Based on Travel Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel option based on the company's travel policy by evaluating conditions in strict priority order.
+Select the appropriate hotel based on the company's travel policy by evaluating conditions related to arrival time, transportation, and trip duration.
 
 ## Possible Strategies
-1. Check if condition a (meeting before 09:00) is true
-2. Check if condition b (train arrival) is true
-3. Check if condition c (three consecutive nights) is true
-4. Check if condition d (arrival after 22:00) is true
-5. Check if condition e (first visit) is true
-6. Check if condition f (multiple travelers) is true
-7. If all conditions are false, use the default option
+Evaluate the three ordered conditions (a, b, c) in sequence. If none are met, use the default selection based on remaining factors like first visit and arrival timing.
 
 ## Retrieved Lessons
-- Condition evaluation must follow strict priority order (a > b > c > d > e > f)
-- Train arrival (b = true) selects Hechuan Hotel
-- Arrival after 22:00 (d = true) overrides earlier conditions
-- First visit status (e = true) affects condition evaluation
-- Default option is used when no conditions apply
+- **Condition a (meeting before 09:00)**: Incorrectly associated with Qinglan Hotel (HT-ht07-h18). 
+- **Condition b (train arrival)**: Linked to both Songting Hotel (HT-ht07-h06) and Hechuan Hotel (HT-ht07-h14), but this scenario involves a car arrival (b = false).
+- **Condition c (three consecutive nights)**: Invalid here (trip is two nights, c = false).
+- **Default selection**: Prioritize first-time visitors (e = true) and late arrivals (d = true) when conditions a, b, c are false.
 
 ## Execution Checklist
-- Check if the first meeting starts strictly before 09:00 (condition a) ❌ False (09:10)
-- Verify the lead guest's intercity travel method (condition b) ❌ False (car)
-- Confirm the booking covers three consecutive nights (condition c) ❌ False (2 nights)
-- Compare arrival time to 22:00 cutoff (condition d) ✅ True (23:10)
-- Determine if this is the lead guest's first visit (condition e) ✅ True (first visit)
-- Check if multiple people are traveling (condition f) ❌ False (alone)
+1. **Check condition a**: Meeting starts at 09:10 (false).
+2. **Check condition b**: Arrival by car (false).
+3. **Check condition c**: Two consecutive nights (false).
+4. **Default selection**: Since all conditions are false, prioritize hotels for first-time visitors (e = true) and late arrivals (d = true). 
+5. **Select hotel**: Hechuan Hotel (associated with train travel in HT-ht07-h14) or Qinglan Hotel (ruled out by HT-ht07-h18). Based on first-time visit and late arrival, **Hechuan Hotel** is the most likely default.
 
 ## Cautions
-- Conditions must be evaluated in exact priority order
-- Default applies only if all three conditions are false
-- Arrival time cutoffs are local to destination
-- First visit status (e) affects condition evaluation
-- The lead guest's travel method determines condition b status
+- Conditions a, b, c are evaluated in order. Default selection depends on unlisted factors like first visit (e) and arrival timing (d).
+- Avoid selecting Qinglan Hotel when condition a is true (HT-ht07-h18).
+- If multiple conditions apply, prioritize the first true condition in the order a → b → c.
 
 Current observations and environment feedback always override this skill.

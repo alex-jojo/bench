@@ -1,42 +1,38 @@
 ---
 name: state-prediction-p10-h20
 description: |
-  Skill that toggles the clicked cell's value using the shared toggle operation
+  Skill for P10: Transition Rules for Glyphs g1, g2, g3 using toggle-clicked-cell
 ---
 
-# Skill: Toggle Clicked Cell with Glyph-Specific Rules
+# Skill for P10: Transition Rules for Glyphs g1, g2, g3
 
 ## Purpose
-Toggle the clicked cell's state between 0 and 1 using the shared toggle operation, regardless of glyph or pre-click state. This skill retains glyph-specific rules for neighbor interactions while delegating the core toggle operation to a reusable skill.
+Applies glyph-specific transition rules using a reusable toggle operation for clicked cells.
 
 ## When to Use
-- When a cell is clicked and needs its value flipped
-- As part of glyph-specific rules for neighbor interactions
+- When handling transition rules for glyphs g1, g2, and g3 in the P10 board
+- As a task-specific wrapper for the foundational toggle-clicked-cell operation
 
 ## Inputs / Expected Context
+- The clicked cell's glyph (g1/g2/g3)
 - The clicked cell's current value (0 or 1)
-- The cell's position on the board (for boundary checks)
-- The glyph type (g1, g2, or g3) of the clicked cell
+- The board state before the click
 
 ## Workflow
-1. [reuse skill: toggle-cell-value | when: cell is clicked | provides: toggle value]
-2. **For g1**: Apply neighbor toggling rules if applicable (no evidence observed in trajectory)
-3. **For g2**: Apply neighbor toggling rules if applicable (no evidence observed in trajectory)
-4. **For g3**: Apply neighbor toggling rules if applicable (no evidence observed in trajectory)
-5. Confirm the clicked cell's value has changed (0 ↔ 1)
-6. Ensure neighboring cells remain unaffected
+1. [reuse skill: toggle-clicked-cell | when: glyph identified | provides: cell toggle]
+2. Identify the clicked cell's glyph (g1, g2, or g3)
+3. Apply boundary handling for edge cells (A, D, G, I) with fewer neighbors
+4. Ensure no neighboring cells are modified during the toggle
 
 ## Verification
-- Confirm the clicked cell's value has changed (0 ↔ 1)
-- Ensure neighboring cells remain unaffected
-- Validate glyph-specific neighbor rules (if applicable)
+- Confirm the clicked cell's value has been inverted
+- Validate that boundary cells maintain correct neighbor counts
+- Ensure no unintended modifications to neighboring cells
 
 ## Constraints / Guardrails
-- Only affects the clicked cell
-- Does not modify neighboring cells unless specified by glyph-specific rules
-- Respects board boundaries (no wrap-around)
-- Must be applied simultaneously with other cell changes
-- Glyph-specific neighbor rules must be explicitly defined for each glyph type
+- Only uses the toggle-clicked-cell skill for value inversion
+- Maintains glyph-specific boundary handling rules
+- Does not alter neighboring cells under any circumstances
 
 ## Output
-The clicked cell's value is flipped (0 ↔ 1), with no changes to other cells unless specified by glyph-specific neighbor rules.
+The updated board state with the clicked cell's value toggled, preserving neighbor states and boundary conditions

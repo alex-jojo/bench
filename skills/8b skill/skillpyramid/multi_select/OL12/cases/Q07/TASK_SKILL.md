@@ -1,31 +1,32 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Cross-City Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates an onboarding letter with mandatory and conditional sections based on employee attributes, using reference data for field values.
+Selects required onboarding sections for cross-city moves using policy guidelines and employee attributes.
 
 ## Possible Strategies
-1. Include mandatory sections A (Position/Start Date) and B (Contact Information) via always-required-sections
-2. Add conditional Section D (Handover Details) when cross_city_move is true
-3. Verify all fields match reference data exactly
-4. Submit when all required sections are correctly included
+1. Add mandatory Appointment (a) via always-appointment skill
+2. Add Training schedule (c) when cross_city_move = true
+3. Avoid adding untested sections like x and y
+4. Check if relocation support (e) is required despite support_requested = false
 
 ## Retrieved Lessons
-- From multi-select-ol12-r10: Include Section D when cross_city_move is true
-- From multi-select-ol12-r14: Section D contains handover_method and handover_date
-- From multi-select-ol12-r08: Mandatory sections must always be present
+- Mandatory Appointment (a) is required for all cross-city moves
+- Training schedule (c) is required when cross_city_move = true
+- Relocation support (e) is only required when support_requested = true and cross_city_move = true
+- Onboarding contact (b) is conditionally required but not mandated in this scenario
 
 ## Execution Checklist
-1. Write Section A with position "Project Analyst" and start_date "2027-02-22"
-2. Write Section B with contact_name "Robin Hale" and contact_email "robin.hale@example.org"
-3. Write Section D with handover_method "desk pickup" and handover_date "2027-02-19"
-4. Submit the draft after verifying all sections are correctly populated
+- Add section "a" (Appointment) - Mandatory for all cross-city moves
+- Add section "c" (Training schedule) - Required when cross_city_move = true
+- Verify no untested sections (x, y) are included
+- Confirm no duplicates or missing sections before submission
 
 ## Cautions
-- Do not include Section E (Relocation Support) as support_requested is false
-- Ensure no duplicate sections are added
-- Verify all field values match the reference data exactly
-- Reserve one call for submission
+- Do not assume requirements based solely on section names
+- Verify all sections against policy dependencies
+- Avoid adding sections without explicit policy justification
+- Mandatory Appointment (a) cannot be excluded under any policy
 
 Current observations and environment feedback always override this skill.

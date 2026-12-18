@@ -1,42 +1,43 @@
 ---
 name: multi-select-ol02-r14
 description: |
-  Generates onboarding letter sections by delegating inclusion logic to shared atomic rules
+  Skill with reuse of atomic appointment-remote-access for mandatory sections
 ---
 
-# Multi-Select OL02 R14  
+# Skill with Reuse of Atomic Appointment-Remote-Access for Mandatory Sections
 
-## Purpose  
-Generates onboarding letter sections by reusing atomic inclusion rules for employee attributes.  
+## Purpose
+Selects mandatory sections "a" (Appointment) and "f" (Remote access) using the atomic skill, while handling optional sections x and y through separate logic.
 
-## When to Use  
-Triggered when generating onboarding letters with conditional section requirements based on employee attributes.  
+## When to Use
+- When determining mandatory sections for onboarding work orders
+- When `cross_city_move` or `normally_remote` attributes are present
 
-## Inputs / Expected Context  
-- `cross_city_move`: Boolean indicating cross-city relocation  
-- `support_requested`: Boolean indicating relocation support request  
-- `normally_remote`: Boolean indicating remote work status  
-- `cohort_training`: Boolean indicating training participation  
-- `company_equipment`: Boolean indicating equipment provision  
-- `benefit_name`: String value for benefit sections  
+## Inputs / Expected Context
+- `cross_city_move` (boolean)
+- `normally_remote` (boolean)
+- `support_requested` (boolean)
+- `company_equipment` (boolean)
+- `cohort_training` (boolean)
 
-## Workflow  
-[reuse skill: section-inclusion-rules | when: attribute-based section requirements | provides: validated section inclusion]  
-1. Execute shared section inclusion rules to determine required sections  
-2. Write sections with correct field values as specified in reference data  
-3. Ensure no duplicate sections in the draft  
+## Workflow
+1. [reuse skill: appointment-remote-access | when: cross_city_move or normally_remote | provides: a and f]
+   - This atomic skill handles mandatory "a" (Appointment) for cross_city_move and "f" (Remote access) for normally_remote
+2. Add "x" (Referral award) as an optional benefit for new hires
+3. Add "y" (Anniversary benefit) for employees reaching milestone anniversaries
+4. Exclude "e" (Relocation support) when `support_requested` is false
 
-## Verification  
-- Confirm sections are included exactly once per policy  
-- Validate fields match reference data when included  
-- Ensure no duplicate sections in the draft  
+## Verification
+- Confirm "a" is present when cross_city_move is true
+- Confirm "f" is present when normally_remote is true
+- Ensure "x" and "y" are added without direct attribute dependency
+- Verify "e" is excluded when support_requested is false
 
-## Constraints / Guardrails  
-- Must use shared section inclusion rules  
-- Cannot reimplement conditional logic locally  
-- Preserves all policy conditions from source skills  
+## Constraints / Guardrails
+- Relies on atomic skill for a and f logic
+- Handles x and y as optional, policy-driven sections
+- Does not manage conditional requirements for other sections
+- Must be used with policies for x, y, and e
 
-## Output  
-- Onboarding letter sections with correct field values  
-- No duplicate sections  
-- Compliant with inclusion rules
+## Output
+Set containing "a" and/or "f" from atomic skill, plus optional "x" and "y" based on policy

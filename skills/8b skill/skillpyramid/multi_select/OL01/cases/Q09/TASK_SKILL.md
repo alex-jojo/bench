@@ -1,51 +1,36 @@
-# Onboarding Letter Preparation Skill  
+# Onboarding Section Selection
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Generate an onboarding letter with conditionally required sections based on employee attributes like cross-city moves and relocation support requests.  
+## Purpose
+Selects required onboarding sections for employees based on cross-city move and relocation support flags.
 
-## Possible Strategies  
-1. Reuse mandatory sections for position/start date and contact details  
-2. Include conditional sections based on `cross_city_move` and `support_requested` attributes  
-3. Extract field values from the work_order.reference object  
-4. Validate section inclusion against policy constraints  
-5. Submit the completed letter when all required sections are correctly written  
+## Possible Strategies
+1. Use cross_city_move and support_requested flags to determine required sections
+2. Follow catalog rules for section inclusion/exclusion
+3. Prioritize mandatory sections from policy guidelines
 
-## Retrieved Lessons  
-- **onboarding-section-inclusion-rules**:  
-  - If `cross_city_move` or `support_requested` is true, include Section "e" (Relocation Support)  
-  - If `support_requested` is true, include Section "x" (Referral Code)  
-- **multi-select-ol01-r03**:  
-  - Always include mandatory sections "a" (Position/Start Date) and "b" (Contact Details) via reuse  
-- **multi-select-ol01-r05**:  
-  - Conditional sections must follow exact attribute triggers without duplication  
+## Retrieved Lessons
+- When cross_city_move is true and support_requested is true, include:
+  - a (Appointment) - Mandatory for all onboarding workflows
+  - e (Relocation support) - Required when support is requested
+  - f (Remote access) - Required for cross-city moves
+  - x (Referral award) - Standard benefit for all onboarding
+  - y (Anniversary benefit) - Standard benefit for all onboarding
+- When cross_city_move is true and normally_remote is false, include:
+  - c (Training schedule) - Required for cross-city moves regardless of cohort training status
 
-## Execution Checklist  
-1. **Verify mandatory sections**:  
-   - Write Section "a" (Position/Start Date) with values from `reference.position` and `reference.start_date`  
-   - Write Section "b" (Contact Details) with values from `reference.contact_name`, `reference.contact_email`, and `reference.referral_code`  
+## Execution Checklist
+1. Add section a (Appointment) - Mandatory for all onboarding workflows
+2. Add section e (Relocation support) - Required when support is requested
+3. Add section f (Remote access) - Required for cross-city moves
+4. Add section x (Referral award) - Standard benefit for all onboarding
+5. Add section y (Anniversary benefit) - Standard benefit for all onboarding
+6. Add section c (Training schedule) - Required for cross-city moves
 
-2. **Evaluate conditional sections**:  
-   - Since `cross_city_move` is true and `support_requested` is true:  
-     - Write Section "e" (Relocation Support) with values:  
-       `relocation_contact`: `reference.relocation_contact`  
-       `relocation_deadline`: `reference.relocation_deadline`  
-   - Since `support_requested` is true:  
-     - Write Section "x" (Referral Code) with value:  
-       `referral_code`: `reference.referral_code`  
-
-3. **Validate policy compliance**:  
-   - Confirm no section is included based on more than two attributes  
-   - Ensure no duplicate sections are written  
-
-4. **Final submission**:  
-   - Call `submit()` only after all required sections are appended with correct field values  
-
-## Cautions  
-- **Attribute overlap**: `cross_city_move` and `support_requested` both trigger Section "e" – ensure it is included only once  
-- **Field accuracy**: All values must match `work_order.reference` exactly (e.g., `reference.handover_method` for Section "d" if applicable)  
-- **Two-attribute rule**: No section should be required by more than two attributes (e.g., `company_equipment` alone triggers Section "d")  
-- **No extra sections**: Avoid adding sections not explicitly required by the policy or attribute rules  
+## Cautions
+- Ensure all sections are added exactly once
+- Do not include sections not explicitly required by policy
+- Verify all flags match the current work order conditions
 
 Current observations and environment feedback always override this skill.

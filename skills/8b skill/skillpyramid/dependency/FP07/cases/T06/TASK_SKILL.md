@@ -1,55 +1,36 @@
-# Door Position Resolution in Model Coordinates
+# Door Position Resolution from Metric Sheets
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates by sequentially preparing a wall network, tracing room boundaries, and applying door position resolution using calibrated metrics.
+Resolve door positions in model coordinates using calibrated drawing fragments, wall network analysis, and room boundary definitions.
 
 ## Possible Strategies
-1. Assemble fragmented sheets into a unified plan using `stitch_sheets`
-2. Extract and split wall axes to create a coherent wall network
-3. Weld endpoints and trace rooms to define structural boundaries
-4. Resolve door positions using the prepared wall network and room boundaries
+1. **Sheet Calibration and Assembly**: Stitch east/west metric sheets into an assembled plan using `stitch_sheets`.  
+2. **Wall Network Construction**: Extract wall axes, split intersections, and weld endpoints to form a continuous wall network.  
+3. **Room Boundary Identification**: Trace enclosed rooms to define spatial boundaries.  
+4. **Door Position Calculation**: Resolve door positions using wall network geometry and room boundaries.  
 
 ## Retrieved Lessons
-- **Wall Network Preparation**: Requires sequential execution of `split_intersections`, `weld_endpoints`, and `trace_rooms` to establish valid door positioning context (dependency-fp07-r03)
-- **Metric Calibration**: Must use existing `east_metric` and `west_metric` for plan alignment before resolving positions (dependency-fp07-r07)
-- **Prerequisite Dependency**: Cannot execute `resolve_door_positions` without complete wall network and room boundaries (dependency-fp07-r11)
+- **Dependency-fp07-r12**: `resolve_door_positions` requires `wall_network` and `room_boundaries` as prerequisites.  
+- **Sequential-processing-complete-model-assembly**: Wall network formation (`extract_wall_axes`, `split_intersections`, `weld_endpoints`) must precede room tracing.  
+- **Dependency-fp07-r19**: Calibration of fragments (`calibrate_east_sheet`, `calibrate_west_sheet`) ensures alignment for accurate door positioning.  
 
 ## Execution Checklist
-1. **Assemble Plan**: 
-   - Use `stitch_sheets` with `source_sheets` to create `assembled_plan`
-   - Verify `assembled_plan` appears in available_outputs
-
-2. **Extract Wall Axes**: 
-   - Execute `extract_wall_axes` on `assembled_plan`
-   - Confirm `wall_axes` is available
-
-3. **Split Intersections**: 
-   - Run `split_intersections` on `wall_axes`
-   - Ensure `split_axes` is generated
-
-4. **Weld Endpoints**: 
-   - Apply `weld_endpoints` to `split_axes`
-   - Verify `wall_network` is produced
-
-5. **Trace Rooms**: 
-   - Use `trace_rooms` on `wall_network`
-   - Confirm `room_boundaries` appears in inventory
-
-6. **Resolve Positions**: 
-   - Execute `resolve_door_positions` with `wall_network` and `room_boundaries`
-   - Validate `door_positions` is generated
-
-7. **Publish Output**: 
-   - Use `publish` when `door_positions` is confirmed in inventory
-   - Ensure all required outputs are present before submission
+- **Confirm Inputs**: Ensure `east_metric`, `west_metric`, and `source_sheets` are available in starting stock.  
+- **Assemble Plan**: Use `stitch_sheets` to produce `assembled_plan` (required for wall network extraction).  
+- **Extract Wall Axes**: Run `extract_wall_axes` to generate `wall_axes`.  
+- **Split Intersections**: Apply `split_intersections` to create `split_axes`.  
+- **Weld Endpoints**: Execute `weld_endpoints` to form `wall_network`.  
+- **Trace Rooms**: Use `trace_rooms` to produce `room_boundaries`.  
+- **Resolve Door Positions**: Call `resolve_door_positions` with `wall_network` and `room_boundaries` as inputs.  
+- **Verify Outputs**: Confirm `door_positions` is in `available_outputs` before publishing.  
+- **Submit Result**: Use `publish` to deliver `door_positions` as the final output.  
 
 ## Cautions
-- Missing any prerequisite output (wall_network, room_boundaries) will block door position resolution
-- Cannot reuse `resolve_door_positions` after it has been executed
-- Requires `east_metric` and `west_metric` for plan calibration
-- Must execute in sequential order; skipping steps voids the network
-- Final submission requires all artifacts to be in confirmed inventory
+- **Calibration Dependency**: Missing calibration steps (`calibrate_east_sheet`, `calibrate_west_sheet`) may misalign fragments, invalidating subsequent operations.  
+- **Prerequisite Order**: Skipping wall network construction or room tracing will prevent successful door position resolution.  
+- **Single-Use Rule**: Repeating `resolve_door_positions` after `door_positions` is already produced will void the workflow.  
+- **Resource Limits**: Monitor remaining calls and work units to avoid exceeding limits during multi-step processing.  
 
 Current observations and environment feedback always override this skill.

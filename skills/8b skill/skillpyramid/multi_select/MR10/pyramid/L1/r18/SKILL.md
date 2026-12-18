@@ -1,32 +1,42 @@
 ---
-name: multi-select-mr10-r18
+name: device-requirements-training-breakout
 description: |
-  Configures devices for large meetings with breakout groups, including training-specific device states
+  Provides device requirements for training sessions with breakout groups
 ---
 
-### Provisional Skill: Device Configuration for Large Meetings with Breakout Groups  
-**Supported Rule**:  
-When `large_meeting` is true and `breakout_groups` is true, the following devices are adjusted:  
-- **Turn off** device `c` (initially on).  
-- **Turn off** device `e` (initially on).  
-- **Turn on** device `d` (initially off).  
+# Device Requirements for Training Sessions with Breakout Groups
 
-**Applicability**:  
-This rule applies to the recorded conditions (`large_meeting=true`, `breakout_groups=true`) and aligns with the observed steps in trajectory **R18**. The adjustments to devices `c`, `d`, and `e` match the actions taken in the steps, with rewards confirming correctness for toggling `c` and `e` (reward=1) and no reward for `d` (possibly due to redundancy or a non-target device).  
+## Purpose
+Enables essential devices for training sessions with breakout groups, building on foundational room setup.
 
-**Unresolved Alternatives**:  
-1. **Device `a` and `b`**: The policy does not specify their state, but they remained on in the final configuration. This could imply they are always required (e.g., for lighting or basic setup), but this is not confirmed by the evidence.  
-2. **Device `d`**: The reward for turning it on was 0, suggesting it may not have been part of the target state or that its state was already correct. This contradicts the observed action, leaving ambiguity about its role.  
+## When to Use
+- For training sessions with breakout groups (breakout_groups: true)
+- When no presentation is planned (presentation: false)
+- When all attendees are in-person (remote_attendees: false)
 
-**Excluded Possibilities**:  
-- The evidence rules out the need to toggle devices `a` or `b` in this scenario, as they were left unchanged and the task failed despite their inclusion.  
-- The final state (`a`, `b`, `d`) does not match the initial on-list (`a`, `b`, `c`, `e`), confirming that adjustments were necessary for `c`, `d`, and `e`.  
-
-**Caveats**:  
-A single episode cannot establish universal rules. Further testing is required to confirm if `d` is a required device or if other devices (e.g., `a`, `b`) have implicit requirements.
+## Inputs / Expected Context
+- Training session confirmed (training: true)
+- Breakout groups required (breakout_groups: true)
+- No remote attendees (remote_attendees: false)
+- No presentation planned (presentation: false)
 
 ## Workflow
-1. [reuse skill: activate-a-b-deactivate-y | when: training and breakout_groups | provides: a and b on, y off]
-2. Turn off device **c** if it is on  
-3. Turn off device **e** if it is on  
-4. Turn on device **d** if it is off
+1. [reuse skill: main-lighting-and-door-sign | provides: basic lighting and occupancy indication]
+2. Enable Lectern amplification (e) for training sessions
+3. Confirm readiness with final check
+
+## Verification
+- Main lighting (a) and Door occupancy sign (b) are enabled via shared setup
+- Lectern amplification (e) is enabled for training
+- No unnecessary devices (d, x, y) are included
+- Breakout group requirements are met without additional devices
+
+## Constraints / Guardrails
+- Requires foundational setup from main-lighting-and-door-sign
+- Lectern amplification (e) is mandatory for training
+- Video conferencing (d) is excluded for in-person-only sessions
+- No decorative lights (y) or background music (x) required
+- Must be used in conjunction with breakout group workflows
+
+## Output
+Confirmed device configuration for training sessions with breakout groups: a, b, e

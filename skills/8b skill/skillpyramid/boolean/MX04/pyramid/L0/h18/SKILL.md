@@ -1,14 +1,13 @@
 ---
 name: MX-mx04-h18
 description: |
-  **Skill Induction**
+  The email reports a service failure (a), customer business impact (b), and no workaround (c), triggering **Condition 1: (a AND b) OR c**. Since this condition is true, the priority should be **P0**. The deadline (d) is irrelevant here because the first condition already applies. The user submitted **P1**, which is incorrect.
 ---
 
-**Skill Induction**  
-Observations establish that the email meets **a (service failure)**, **b (customer impact)**, **c (no workaround)**, and **d (deadline)**. The sender is not an executive (**e = false**) and does not explicitly request urgent action (**f = false**).  
+The email reports a service failure (a), customer business impact (b), and no workaround (c), triggering **Condition 1: (a AND b) OR c**. Since this condition is true, the priority should be **P0**. The deadline (d) is irrelevant here because the first condition already applies. The user submitted **P1**, which is incorrect. 
 
-The first true condition in the ordered evaluation is **(a AND b) OR c**, which is satisfied by **a, b, and c**. This triggers **P0** as the priority. The presence of **d (deadline)** does not override this because the first condition is met. The submitted label **P1** was incorrect, confirming that **P0** is the correct priority.  
+**Skill**: When (a AND b) OR c is true, the priority is **P0**. The presence of a deadline (d) does not override this, as the first condition is met. 
 
-**Instance-Specific Guidance**: When a service failure (a), customer impact (b), and no workaround (c) are all present, prioritize **P0** regardless of deadlines (d), as these conditions take precedence in the ordered evaluation. Unresolved alternative: If a deadline (d) is explicitly tied to urgent action (f), it might influence priority, but this case lacks such explicit urgency.  
+**Unresolved Alternative**: Could a deadline (d) elevate the priority beyond P0 if multiple conditions apply? The email meets both (a AND b) OR c and d, but the priority is determined by the first true condition, so d is not considered. 
 
-**Label**: P0
+**Instance Guidance**: Prioritize P0 for service failures with customer impact or no workaround, regardless of deadlines.

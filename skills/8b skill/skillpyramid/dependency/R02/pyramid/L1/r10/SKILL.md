@@ -1,38 +1,36 @@
 ---
 name: dependency-r02-r10
 description: |
-  Generate mapped_rows by expanding store and account groups, indexing accounts, and mapping lines.
+  Generate mapped rows and publish deliverable using shared foundational operations
 ---
 
-# Generate Mapped Rows
+### Generate Mapped Rows and Publish
 
-## Purpose
-Produce `mapped_rows` by expanding store and account groups, indexing accounts, and mapping original postings to reporting lines.
+**Purpose**  
+Create `mapped_rows` through expansion, indexing, and mapping steps, then publish the deliverable.
 
-## When to Use
-- The deliverable requires `mapped_rows` with store and account-level data unlocked.
-- The worksheet includes `period_expanded` and `dictionary_attached` in starting_stock.
-- No pre-existing `mapped_rows` is available.
+**When to Use**  
+When the worksheet requires `mapped_rows` as the deliverable, with prerequisites `store_expanded`, `account_expanded`, and `account_index`.
 
-## Inputs / Expected Context
-- A worksheet with `period_expanded` and `dictionary_attached` preloaded.
-- Sufficient work units to execute `expand_store`, `index_accounts`, `expand_account`, `map_lines`, and `publish`.
+**Inputs / Expected Context**  
+- `starting_stock` includes supplier batch and unprocessed data.  
+- No prior `dictionary_attached` or `account_index` outputs.  
+- `available_outputs` must contain `store_expanded` and `account_expanded` from prior expansions.  
 
-## Workflow
-1. [reuse skill: expand-group-to-expanded-output | when: expand store | provides: store_expanded]
-2. Index accounts (`index_accounts`) to link source accounts to supplier records.
-3. Expand the account group (`expand_account`) to access detailed account data.
-4. Map lines (`map_lines`) to assign reporting lines to original postings.
-5. Publish (`publish`) the worksheet once `mapped_rows` is available.
+**Workflow**  
+1. [reuse skill: load-dictionary-and-index-accounts | when: load dictionary and index accounts | provides: dictionary_attached and account_index]  
+2. Expand store group using `expand_store` to create `store_expanded`.  
+3. Expand account group using `expand_account` to create `account_expanded`.  
+4. Map lines to generate `mapped_rows` via `map_lines`.  
+5. Publish the deliverable using `publish` once `mapped_rows` is available.  
 
-## Verification
-- Confirm `store_expanded` and `account_expanded` are present after expansion steps.
-- Ensure `mapped_rows` is generated and `publish` completes without voiding the candidate.
+**Verification**  
+Confirm `dictionary_attached`, `account_index`, `store_expanded`, `account_expanded`, and `mapped_rows` appear in `available_outputs` after execution.  
 
-## Constraints / Guardrails
-- Requires `period_expanded` and `dictionary_attached` in starting_stock.
-- Cannot omit `index_accounts` or `expand_account` for accurate mapping.
-- If `mapped_rows` is already present, `map_lines` is redundant.
+**Constraints / Guardrails**  
+- Requires `starting_stock` to contain the supplier's batch.  
+- Fails if `load_dictionary` or `index_accounts` are already applied (redundant operations void the candidate).  
+- Must have `store_expanded` and `account_expanded` before mapping.  
 
-## Output
-The worksheet containing `mapped_rows` and the deliverable is published as-is.
+**Output**  
+Provides `mapped_rows` as the deliverable, with publication confirmed via `publish`.

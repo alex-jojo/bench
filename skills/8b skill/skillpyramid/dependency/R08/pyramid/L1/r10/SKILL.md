@@ -1,52 +1,34 @@
 ---
 name: dependency-r08-r10
 description: |
-  Reporting-Line Assignment Workflow with Group Expansion Reuse
+  Ensures source_rows are available for mapping by expanding the store group before applying map_lines.
 ---
 
-### Provisional Skill: Reporting-Line Assignment Workflow  
+### Ensure Source Rows via Store Expansion
+
 **Purpose**  
-Execute a reporting-line assignment workflow by reusing the generalized `expand-group` operation for account and store expansions, while maintaining task-specific logic for mapping and publication.
+Guarantees `source_rows` are available for mapping by first expanding the store group using a reusable group expansion skill.
 
 **When to Use**  
-- When the required output is `mapped_rows` and the worksheet contains `account_index` and `source_rows` in `starting_stock`.  
-- When period expansion is not explicitly required, and `period_expanded` is already available.  
+When `source_rows` are absent from `starting_stock` and `mapped_rows` is the required output. Assumes store expansion is the sole pathway to `source_rows` in this context.
 
 **Inputs / Expected Context**  
-- `account_index` and `source_rows` must be present in `starting_stock`.  
-- `period_expanded` must already be available (not explicitly required here).  
-- The worksheet must not contain `account_expanded` or `store_expanded` in `available_outputs`.  
+- `starting_stock` lacks `source_rows`.  
+- No prior expansion of the store group has been applied by the supplier or during this order.  
+- Prerequisite outputs (e.g., `dictionary_attached`) must be available.  
 
 **Workflow**  
-1. **Expand Account Group**:  
-   ```text  
-   [reuse skill: expand-group | when: expand_account | provides: account_expanded]  
-   ```  
-   - Verify `account_expanded` appears in `available_outputs` after expansion.  
-
-2. **Load Dictionary**:  
-   - Attach the account dictionary to link source accounts to reporting lines using `load_dictionary`.  
-
-3. **Expand Store Group**:  
-   ```text  
-   [reuse skill: expand-group | when: expand_store | provides: store_expanded]  
-   ```  
-   - Confirm `store_expanded` is added to `available_outputs` after expansion.  
-
-4. **Map Lines**:  
-   - Execute `map_lines` to assign reporting lines to original postings.  
-
-5. **Publish**:  
-   - Submit the worksheet for delivery using `publish` once `mapped_rows` is achieved.  
+1. [reuse skill: expand-group-to-materialize-key | when: store group required | provides: store_expanded]  
+2. Verify `store_expanded` appears in `available_outputs`.  
+3. Apply `map_lines` to produce `mapped_rows` using the now-available `source_rows`.  
 
 **Verification**  
-- Ensure `account_expanded` and `store_expanded` are present in `available_outputs` after expansion.  
-- Confirm `mapped_rows` is generated and publication succeeds without irreversible failures.  
+Confirm `store_expanded` is present in `available_outputs` and matches expected structure. If expansion fails, the candidate is voided.  
 
 **Constraints / Guardrails**  
-- **Outermost Group Requirement**: Expanding non-outermost groups voids the candidate. Always verify group status before expansion.  
-- **No Redundancy**: This skill does not handle aggregation; it only orchestrates group expansion and mapping.  
-- **Period Flexibility**: `expand_period` may be an alternative prerequisite if period-based grouping is required, though this trajectory does not confirm its necessity.  
+- Single-use: Reapplying store expansion voids the candidate.  
+- Prerequisites: `dictionary_attached` must be available before expansion.  
+- Irreversibility: Failed expansion permanently blocks downstream steps.  
 
 **Output**  
-- The final worksheet containing `mapped_rows` and ready for publication.
+`mapped_rows` generated from `source_rows` after store group expansion.

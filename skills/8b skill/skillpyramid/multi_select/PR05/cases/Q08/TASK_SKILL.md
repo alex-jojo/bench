@@ -3,47 +3,39 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Systematically evaluate supplier applications by determining applicable checks based on public attributes and submitting compliant reports with findings and evidence.
+Attribute-based check applicability determination and review decision making for supplier applications
 
 ## Possible Strategies
-1. Use attribute-based rules to identify applicable checks (A-F)
-2. Inspect each applicable check's material compliance
-3. Compile findings into a structured report
-4. Make approval or change request decision based on findings
+1. Analyze application attributes to identify applicable checks
+2. Inspect required checks using the inspect tool
+3. Document findings and evidence IDs
+4. Submit report with decision based on inspection results
 
 ## Retrieved Lessons
-- Use attribute relationships to determine check requirements:
-  - Check A (Entity Identity): Always required
-  - Check D (Platform Payment Authorization): Required if settlement_channel is platform
-  - Check E (Data Processing Terms): Required if data_access is personal
-- Inspect checks in any order but complete all applicable ones
-- Submit report with findings and evidence IDs from inspections
+- Use attribute-based check applicability rules from shared skills
+- Inspect all applicable checks regardless of initial findings
+- Submit report with all applicable checks and evidence
 
 ## Execution Checklist
-1. **Inspect Check A (Entity Identity)**  
-   - Verify applicant name matches credential using material handle M1
-   - Finding: consistent/subject_identity_mismatch
-   - Evidence ID: from inspect call
+1. **Identify Applicable Checks**: 
+   - Check D (Platform payment authorization) applies due to platform settlement channel
+   - Check E (Data processing terms) applies due to personal data access
 
-2. **Inspect Check D (Platform Payment Authorization)**  
-   - Validate authorizing entity and signature verification using material handle M4
-   - Finding: consistent/platform_authorization_invalid
-   - Evidence ID: from inspect call
+2. **Inspect Applicable Checks**:
+   - Call `inspect("P1", "D")` to verify platform authorization
+   - Call `inspect("P1", "E")` to check data processing terms
 
-3. **Inspect Check E (Data Processing Terms)**  
-   - Confirm purpose limitations, access controls, and deletion terms using material handle M5
-   - Finding: consistent/data_terms_missing
-   - Evidence ID: from inspect call
+3. **Document Findings**:
+   - Record `finding` and `evidence_id` from inspection results
 
-4. **Submit Report**  
-   - Include findings from all applicable checks
-   - Decision: approve (if all findings consistent) or request_changes (if defective findings exist)
+4. **Submit Report**:
+   - Include all applicable checks with findings and evidence IDs
+   - Use `approve` if all checks pass, `request_changes` if any findings are defective
 
 ## Cautions
-- Attribute dependencies may change between episodes
-- Material defects require continued inspection
-- Budget constraints limit inspection calls (12 available)
-- Always inspect all applicable checks before submitting
-- Use `request_changes` if any findings are defective
+- Ensure all applicable checks are inspected before submission
+- Verify findings match inspection results
+- Follow policy constraints of at most two attribute dependencies per check
+- Monitor tool call budget to avoid exhaustion
 
 Current observations and environment feedback always override this skill.

@@ -1,37 +1,42 @@
 
 
 ```markdown
-## Integrated Decision Procedure
+## Merged Skill for Hotel Selection
 
 **Priority Order:**  
-1. **Condition `a` (meeting before 09:00)**  
-   - **Maps to:** Hechuan Hotel (confirmed in H04, H15, H14).  
-   - **Conflict:** H09 and H19 suggest alternative mappings, but these cases may involve overriding conditions or untested scenarios.  
-
-2. **Condition `b` (train intercity arrival)**  
-   - **Maps to:** Yunbo Hotel (H16).  
-   - **Conflict:** H20 suggests Hechuan Hotel, but this may depend on additional conditions (e.g., `c`).  
-
+1. **Condition `a` (meeting before 09:00 on the day after check-in)**  
+2. **Condition `b` (train intercity leg)**  
 3. **Condition `c` (three consecutive nights)**  
-   - **Maps to:** Hechuan Hotel (H01, H06).  
-   - **Note:** Overrides `b` if `a` is false but `c` is true.  
+4. **Default (if all three are false)**  
 
-4. **Default (if `a`, `b`, `c` are false):**  
-   - **Maps to:** Yunbo Hotel (H07, H03).  
-   - **Unresolved:** H02 and H07 suggest Qinglan Hotel for `d` (arrival after 22:00), but `d` is not part of the primary conditions.  
+**Mapping Rules:**  
+- **If `a` is true:**  
+  - **Select "Hechuan Hotel"** (supported by H04, H14, H15).  
+  - **Unresolved conflict:** H09 and H12/H17 suggest "Yunbo Hotel" or "not Yunbo" for `a`, but majority evidence favors "Hechuan Hotel".  
 
-**Unresolved Alternatives:**  
-- **Condition `a` mapping:** Conflicting evidence (Hechuan vs. Yunbo).  
-- **Condition `b` mapping:** Conflicting evidence (Yunbo vs. Hechuan).  
-- **Condition `d` (arrival after 22:00):** May map to Qinglan Hotel (H02) or Yunbo Hotel (H07), but not prioritized in the primary conditions.  
+- **If `a` is false and `b` is true:**  
+  - **Select "Yunbo Hotel"** (H16) or **"Hechuan Hotel"** (H20).  
+  - **Unresolved conflict:** H08 and H11 rule out "Yunbo Hotel" for `b`, but H20 explicitly maps `b` to "Hechuan Hotel".  
+
+- **If `a` and `b` are false and `c` is true:**  
+  - **Select "Hechuan Hotel"** (H01, H06, H10).  
+  - **Unresolved:** H10 combines `c` and `e` (first visit) to map to "Hechuan Hotel".  
+
+- **If all `a`, `b`, `c` are false:**  
+  - **Default to "Yunbo Hotel"** (H07) if `d` (arrival after 22:00) is true.  
+  - **Otherwise, avoid "Qinglan Hotel"** (H03).  
+  - **Unresolved:** H03 and H07 suggest default options vary based on `d` or `f` (group size).  
 
 **Instance-Specific Guidance:**  
-- Prioritize `a` > `b` > `c` in evaluation order.  
-- If `a` is true, select **Hechuan Hotel** (H04, H15).  
-- If `a` is false but `b` is true, select **Yunbo Hotel** (H16).  
-- If `b` is false but `c` is true, select **Hechuan Hotel** (H01).  
-- If all conditions are false, default to **Yunbo Hotel** (H07).  
-- **Avoid:** Qinglan Hotel unless `d` is explicitly prioritized (untested).  
+- **Prioritize `a` over `b`/`c`** unless `a` is explicitly contradicted (e.g., H09).  
+- **If `b` is true, default to "Hechuan Hotel"** unless feedback rules it out (e.g., H08).  
+- **If `c` is true, always select "Hechuan Hotel"** due to consistent mapping.  
+- **Avoid "Qinglan Hotel"** unless `d` is true (H02) and no higher-priority conditions apply.  
+
+**Unresolved Alternatives:**  
+- **`a` mapping ambiguity:** Conflicting evidence suggests "Hechuan", "Yunbo", or "Songting" for `a`.  
+- **`b` mapping ambiguity:** "Yunbo" (H16) vs. "Hechuan" (H20) for `b`.  
+- **Default ambiguity:** "Yunbo" (H07) vs. "Hechuan" (H03) for unmet conditions.  
 ``` 
 
-**Note:** Conflicts in condition mappings (e.g., `a` and `b`) require further data to resolve. The procedure assumes `a` and `c` map to Hechuan, `b` to Yunbo, and default to Yunbo.
+This skill balances supported mappings with unresolved conflicts, prioritizing conditions with clear evidence while flagging ambiguous cases for further validation.

@@ -1,38 +1,38 @@
-# Gift Box Attribute-Driven Packing
+# Gift Box Packing Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine which items to include in a gift box based on order attributes using conditional logic. This skill ensures exactly one unit of each required item is packed and the box is sealed correctly.
+Determine which shelf items are required for the gift box based on order attributes and pack exactly one unit of each required item before sealing.
 
 ## Possible Strategies
-1. **Core Items**: Always include a (Tea) and b (Cookies) as foundational components.
-2. **Conditional Items**: Check attributes to determine if additional items are required.
-3. **Validation**: Ensure no unneeded items are packed and quantities are exact.
-4. **Sealing**: Finalize the box only when it contains precisely the required items.
+1. Analyze order attributes (birthday, member, first_order, gift_wrap, courier)
+2. Apply fixed packing policy to determine required items
+3. Pack exactly one unit of each required item
+4. Seal the box when all required items are included
 
 ## Retrieved Lessons
-- **Core Items**: a (Tea) and b (Cookies) are always required regardless of attributes.
-- **Conditional Rules**: 
-  - d (Tasting sample) is required if `first_order` is true.
-  - e (Decorative ribbon) is required if `gift_wrap` is true.
-  - f (Extra cushioning pad) is required if `courier` is true.
-  - c (Birthday card) is required if `birthday` is true.
-  - y (Coaster) is unconfirmed and should be avoided unless necessary.
-- **Validation**: Ensure no extra items are packed and all required items are included.
+- **multi-select-gb03-r07**: Items are required based on specific attribute combinations. For example:
+  - **b (Cookies)** is required when `first_order` is false
+  - **d (Tasting sample)** is required when `gift_wrap` is false
+- **multi-select-gb03-r09**: Confirms that items like `d` are packed when `gift_wrap` is false, aligning with the current profile
+- **multi-select-gb03-r12**: Demonstrates that `d` is required when `first_order` is true, but this profile has `first_order` false
 
 ## Execution Checklist
-- **Check Order Attributes**: All attributes (birthday, member, first_order, gift_wrap, courier) are false in the current profile.
-- **Pack Core Items**: 
-  - Call `pack("a")` to include Tea.
-  - Call `pack("b")` to include Cookies.
-- **Verify No Extra Items**: Confirm no other items are added to the box.
-- **Seal the Box**: Call `seal()` when the box contains exactly a and b with no extras.
+1. **Check current profile attributes**: All attributes are false (`birthday`: false, `member`: false, `first_order`: false, `gift_wrap`: false, `courier`: false)
+2. **Determine required items**:
+   - **b (Cookies)**: Required when `first_order` is false ✅
+   - **d (Tasting sample)**: Required when `gift_wrap` is false ✅
+   - Other items (a, c, e, f, x, y) are not required based on current attributes
+3. **Pack items**:
+   - Call `pack("b")`
+   - Call `pack("d")`
+4. **Seal the box**:
+   - Call `seal()` after confirming exactly one unit of each required item is present
 
 ## Cautions
-- **No Active Flags**: All attributes are false, so only core items (a, b) are required.
-- **Avoid Unconfirmed Items**: Items like y (Coaster) should not be included unless explicitly required.
-- **Exact Quantities**: Ensure exactly one unit of each required item is packed.
-- **Sealing Condition**: Only seal when the box contains precisely the required items with no extras.
-
-Current observations and environment feedback always override this skill.
+- Do not assume item requirements based solely on attribute names
+- The fixed policy may require items even when attributes are false
+- Historical records show quantity comparisons for identical order attributes
+- Ensure no extra items are included in the box
+- Reserve one call to finish (seal)

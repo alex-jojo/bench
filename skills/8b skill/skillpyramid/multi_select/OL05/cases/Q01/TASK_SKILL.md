@@ -1,41 +1,36 @@
-# Onboarding Letter Preparation
+# Conditional Section Selection Based on Employee Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter by conditionally including required sections based on employee attributes and work order data, then submit the completed letter.
+Select required onboarding sections by evaluating employee attributes and company policies through conditional logic.
 
 ## Possible Strategies
-1. Evaluate all five attributes to determine section inclusion criteria
-2. Write required sections using reference data fields
-3. Submit the letter once all required sections are correctly appended
+1. Always include section `a` (Appointment) as a mandatory baseline.
+2. Conditionally include sections based on attribute flags:
+   - `c` (Training schedule) if `cohort_training` is true
+   - `d` (Equipment handover) if `company_equipment` is true
+   - `e` (Relocation support) if `support_requested` is true
+   - `f` (Remote access) if `normally_remote` is false
+3. Exclude sections `x` (Referral award) and `y` (Anniversary benefit) due to lack of explicit policy conditions.
 
 ## Retrieved Lessons
-- Mandatory sections "a" (Position & Start Date) and "b" (Contact Info) are always required
-- Conditional sections depend on attribute values (e.g., "c" for cohort_training, "d" for company_equipment)
-- No flags are active (all boolean attributes are false), so only mandatory sections apply
-- Field values must match reference data exactly
-- Sections must be unique in the draft; duplicates are rejected
+- Always include `a` as a mandatory section
+- Use attribute flags to determine conditional inclusion
+- Exclude sections without explicit policy alignment
+- Validate selections against the evaluated attributes
 
 ## Execution Checklist
-1. **Verify attributes**: Confirm all flags are false (cohort_training=false, company_equipment=false, cross_city_move=false, support_requested=false, normally_remote=false)
-2. **Write section "a"**:
-   - Section ID: "a"
-   - Fields: 
-     - position: "Project Analyst"
-     - start_date: "2027-01-11"
-3. **Write section "b"**:
-   - Section ID: "b"
-   - Fields: 
-     - contact_name: "Sam Dale"
-     - contact_email: "sam.dale@example.org"
-4. **Submit**:
-   - Call submit() after all required sections are written
+- Check if `cohort_training` is true → add `c` if yes
+- Check if `company_equipment` is true → add `d` if yes
+- Check if `support_requested` is true → add `e` if yes
+- Check if `normally_remote` is false → add `f` if yes
+- Always add `a` (Appointment)
+- Never add `x` or `y` without explicit policy justification
 
 ## Cautions
-- No sections should be included unless explicitly required by the policy
-- Field values must match reference data exactly
-- The submit() function must be reserved for the final step
-- No additional sections (e.g., "c", "d", "e", "f") are required with all flags inactive
+- Assumes policy alignment between attributes and section requirements
+- May require adjustment if new flags are introduced
+- Ensure no conflicting rules are applied
 
 Current observations and environment feedback always override this skill.

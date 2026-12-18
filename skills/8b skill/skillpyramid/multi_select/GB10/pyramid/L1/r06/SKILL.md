@@ -1,19 +1,29 @@
 ---
 name: multi-select-gb10-r06
 description: |
-  Gift Packing Skill (Profile-24) with conditional item inclusion delegation
+  Skill: Gift Wrapping Inclusion Rules with Reuse
 ---
 
-# Gift Packing Skill (Profile-24)
+### Skill: Gift Wrapping Inclusion Rules  
+**Applicability:**  
+- **a (Tea):** Required when `gift_wrap` is true.  
+- **b (Cookies):** Required when `gift_wrap` is true.  
+- **f (Extra cushioning pad):** Required when `gift_wrap` is true.  
+- **e (Decorative ribbon):** Unresolved; no evidence in this trajectory.  
+- **c (Birthday card):** Unresolved; no evidence in this trajectory.  
+- **x (Brand sticker):** Unresolved; no evidence in this trajectory.  
+- **y (Coaster):** Unresolved; no evidence in this trajectory.  
 
-## Applicability Rules
-- **Items**: Determined by [reuse skill: conditional-item-inclusion | when: order attributes are evaluated | provides: conditional item selection]
+**Procedure:**  
+1. If `gift_wrap` is true, [reuse skill: pack-a-b-f-for-gift-wrap | when: gift_wrap is true | provides: packing a, b, f].  
+2. Seal the box only after confirming exactly these items (no extras, no omissions).  
 
-## Packing & Sealing Procedure
-1. [reuse skill: conditional-item-inclusion | when: order attributes are evaluated | provides: conditional item selection]
-2. **Pack** items based on the conditional-item-inclusion skill's output.
-3. **Seal** the box only after confirming the box contains exactly the required items.
+**Unresolved Uncertainty:**  
+- The role of `birthday`, `member`, `first_order`, or `courier` in inclusion remains untested in this trajectory.  
+- Items **e**, **c**, **x**, and **y** may depend on other attributes not observed here.  
 
-## Unresolved Uncertainty
-- **c (Birthday card)**: Could be required when `birthday` is true, but no evidence in R06 (since `birthday` was false).
-- **e, x, y**: No attributes in R06 establish their inclusion or exclusion. Alternative rules may exist but are untested.
+**Evidence:**  
+- Trajectory **R06** (step 3): `gift_wrap` = true, and the successful box contains **a**, **b**, **f**.  
+- No conflicting evidence in this single example.  
+
+**Note:** This rule applies only to the observed conditions. Other scenarios may require additional items.

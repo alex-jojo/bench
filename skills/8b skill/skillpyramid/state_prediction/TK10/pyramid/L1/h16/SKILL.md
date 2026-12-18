@@ -1,29 +1,40 @@
 ---
 name: state-prediction-tk10-h16
 description: |
-  Skill: Valve Effect Inference for Comparison Cases using shared adjustment logic
+  Applies valve-specific delta vectors for HIGH comparison cases using the shared delta-vector-application skill
 ---
 
-## Skill: Valve Effect Inference for Comparison Cases
+# Valve Rule Application for Comparison Cases
 
-### Supported Rules
-- **Valve V2 (B and C):**
-  - **HIGH (B > C):** [reuse skill: tank-comparison-adjustment | when: V2 HIGH | provides: adjustment logic]
-  - **EQUAL (B == C):** [reuse skill: tank-comparison-adjustment | when: V2 EQUAL | provides: adjustment logic]
-  - **LOW (B < C):** [reuse skill: tank-comparison-adjustment | when: V2 LOW | provides: adjustment logic]
+## Purpose
+Applies predefined delta vectors for HIGH comparison cases on valves V2 and V3 using the shared delta-vector-application skill. This skill focuses on rule selection while delegating delta application to a reusable component.
 
-- **Valve V3 (C and D):**
-  - **HIGH (C > D):** [reuse skill: tank-comparison-adjustment | when: V3 HIGH | provides: adjustment logic]
-  - **EQUAL (C == D):** [reuse skill: tank-comparison-adjustment | when: V3 EQUAL | provides: adjustment logic]
-  - **LOW (C < D):** [reuse skill: tank-comparison-adjustment | when: V3 LOW | provides: adjustment logic]
+## When to Use
+- When applying valve rules for HIGH comparison cases (B>C or C>D)
+- After determining the valve and comparison case from tank levels
 
-### Applicability
-- The rules for **V2 HIGH**, **V2 EQUAL**, **V2 LOW**, **V3 HIGH**, **V3 EQUAL**, and **V3 LOW** are validated by the trajectory (e.g., steps 1–3 and step 4). 
-- All cases now delegate to the standardized `tank-comparison-adjustment` skill for consistent behavior.
+## Inputs / Expected Context
+- Valve identifier (V2 or V3)
+- Comparison case (HIGH) derived from tank levels
+- Initial state [A, B, C, D] for delta calculation
 
-### Unresolved Cases
-- No unresolved cases remain, as all comparison types now use the shared skill for adjustment logic.
+## Workflow
+1. Identify the valve (V2 or V3) and verify HIGH comparison case (B>C or C>D)
+2. Select the appropriate delta vector:
+   - **Valve V2 HIGH:** `[+1, -1, 0, -1]`
+   - **Valve V3 HIGH:** `[0, +1, -1, 0]`
+3. [reuse skill: delta-vector-application | when: delta vector determined | provides: apply delta to tanks]
+4. Confirm the resulting state matches expected values after delta application
 
-### Evidence
-- Trajectory ID: H16, steps 1–4 confirm the **V2 HIGH** and **V3 HIGH** rules.
-- The shared skill's logic ensures consistent handling of all comparison types, including EQUAL and LOW cases.
+## Verification
+- Validate delta vector selection matches valve and comparison case
+- Confirm delta-vector-application is invoked with correct parameters
+- Ensure resulting state aligns with expected values after delta application
+
+## Constraints / Guardrails
+- Only applies to HIGH comparison cases for V2 and V3
+- Relies on delta-vector-application for parallel delta application and clamping
+- No partial updates; all deltas are applied at once via the shared skill
+
+## Output
+- New state [A', B', C', D'] with updated levels after delta application via the shared skill

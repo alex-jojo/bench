@@ -1,35 +1,34 @@
 ---
-name: OD-od12-h08
+name: od-od12-h08
 description: |
-  Determines the "Double points" promotion when the customer's first order (a) and membership status (b) are both true, using the shared condition evaluation logic for promotion eligibility.
+  Applies "Double points" promotion for first-time orders using shared condition evaluation logic.
 ---
 
-# Promotion Determination for "Double Points"
+# Promotion Decision for First Orders
 
 ## Purpose
-Evaluate if the "Double points" promotion applies when the customer's first order (a) and membership status (b) are both true, using shared condition evaluation logic.
+Apply "Double points" promotion for first-time orders using shared condition evaluation logic.
 
 ## When to Use
-When determining promotion eligibility for an order where the customer's first order (a) and membership status (b) are both true, and other conditions are irrelevant.
+When evaluating promotions for orders meeting fact **a** (first order) and other conditions in sequence.
 
 ## Inputs / Expected Context
-- Customer's first order status (`a`)
-- Membership status (`b`)
+- Facts a (first order), b (member), d (subtotal ≥200), e (store-brand), f (weekend)
+- Predefined condition order: a → b → d → e → f → default
 
 ## Workflow
-1. Check if the customer has no prior orders (`a`). If false, return "No promotion".
-2. If `a` is true, reuse the shared condition evaluation logic for `b`. If the shared logic returns true for `b`, apply "Double points".
-3. If the shared logic returns false for `b`, return "No promotion".
+[reuse skill: condition-evaluation-in-order | when: conditions a-f are known | provides: first true condition result]
+1. Pass facts a-f and condition order to the shared evaluation skill
+2. If the result is condition **a**, apply "Double points" promotion
+3. If all conditions fail, default to "No promotion"
 
 ## Verification
-Confirm "Double points" is applied when both `a` and `b` are true. Validate that other conditions (e.g., store-brand items, weekend orders) are not evaluated here.
+Confirm "Double points" is selected when **a** is true and no higher-priority condition exists.
 
 ## Constraints / Guardrails
-- This skill only handles "Double points" promotion logic based on `a` and `b`.
-- Other promotions are managed by separate skills.
-- Uses shared condition evaluation logic from `condition-evaluation-cny20off`.
+- Must use exact condition order: a → b → d → e → f → default
+- Cannot override **a** priority even if **f** (Saturday) is true
+- Requires complete facts a-f for accurate evaluation
 
 ## Output
-Promotion label: "Double points" if both `a` and `b` are true; otherwise "No promotion".
-
-[reuse skill: condition-evaluation-cny20off | when: b | provides: promotion eligibility]
+"Double points" promotion when **a** is first true, otherwise "No promotion"

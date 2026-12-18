@@ -1,34 +1,37 @@
 ---
 name: dependency-cu07-cu07-r06
 description: |
-  Provisional Skill: Glyph Installation Feasibility with Runtime-Glyph Sequence Reuse
+  Installs components with sequential prerequisite validation using a shared atomic skill
 ---
 
-### Provisional Skill: Glyph Installation Feasibility  
-**Supported Rules:**  
-1. **Glyph Installation Dependency:** Installing `glyph_ready` requires `runtime_ready` (already supplied in starting_stock). This is confirmed by the successful installation of `glyph_ready` in step 1 without additional prerequisites.  
-2. **Independent Installations:** Components like `font_ready`, `text_ready`, and `layout_ready` can be installed sequentially after `glyph_ready` without dependency conflicts, as observed in steps 2–4.  
-3. **Preview Failure Prerequisite:** The failure of `install_preview` in step 5 (due to `missing_processing_prerequisite`) rules out the possibility of installing `preview_ready` without an unobserved dependency (e.g., a missing component or resource).  
+### Provisional Skill: Dependency-Ordered Component Installation  
+**Supported Rules**:  
+1. **Prerequisite Validation**: Install components only after verifying all required prerequisites are met. Installing a component with missing dependencies voids the image and ends the order.  
+2. **Independent Installations**: Components like `font_ready`, `text_ready`, and `layout_ready` can be installed in parallel if their dependencies are satisfied, but critical paths (e.g., `preview_ready`) require explicit prerequisite checks.  
+3. **Resource Management**: Each installation consumes 1 work unit. Monitor remaining work units to avoid premature exhaustion.  
 
-**Unresolved Cases:**  
-- The exact prerequisite for `preview_ready` remains unidentified. While `runtime_ready` and other components were present, the failure suggests an unlisted dependency or a resource constraint (e.g., work units).  
-- The sequence of installing `font`, `text`, and `layout` before `preview` does not guarantee success, as the failure occurred despite these components being installed.  
+**Observations**:  
+- The trajectory successfully installed `glyph_ready`, `font_ready`, `text_ready`, and `layout_ready` without voiding the image.  
+- The failed `install_preview` step (step 5) was caused by a **missing processing prerequisite**, as the system explicitly ruled out invalid actions due to unmet dependencies.  
+- The starting stock included `runtime_ready`, which was not a prerequisite for `preview`, indicating the failure stemmed from an unlisted dependency or an untested interaction.  
 
-**Alternative Explanations:**  
-- The `preview_ready` installation might require a component not included in the available tools (e.g., `install_preview` depends on an external resource).  
-- The failure could be tied to work unit limits (e.g., `preview_install` consumes a unit, reducing remaining calls).  
+**Unresolved Cases**:  
+- The exact prerequisite for `preview_ready` is unspecified in the evidence. While the system rules out invalid actions (e.g., installing `preview` without `layout_ready`), alternative explanations (e.g., `export_ready` or `print_ready` as hidden dependencies) remain possible.  
+- The failure does not establish a universal "never" rule for `preview`, as the trajectory only demonstrates one instance.  
 
-**Applicability:** This skill applies to work orders requiring `glyph_ready` with `runtime_ready` pre-installed. It does not establish a general rule for `preview_ready` installations but highlights the need to verify prerequisites for components with undefined dependencies.
+**Applicability**: This skill applies to work orders requiring multiple component installations where dependencies are non-trivial. It emphasizes validating prerequisites before critical steps (e.g., `preview`) to avoid irreversible failures.
 
-### Workflow  
-[reuse skill: runtime-glyph-installation | when: glyph installation required | provides: runtime and glyph readiness]  
-1. Install `font_ready` using `install_font` after confirming `glyph_ready` is available.  
-2. Install `text_ready` using `install_text` after confirming `font_ready` is available.  
-3. Install `layout_ready` using `install_layout` after confirming `text_ready` is available.  
-4. Attempt `install_preview` using `install_preview` with caution due to unresolved prerequisites.  
+## Workflow
+[reuse skill: sequential-prerequisite-installation | when: dependency sequence validation | provides: glyph → font → text → layout → raster → pdf → export installation]
 
-### Constraints / Guardrails  
-- This sequence is critical for tasks requiring `glyph_ready` or `text_ready` dependencies.  
-- Installing `glyph_ready` without `runtime_ready` voids the image (per observed failures).  
-- Do not reorder steps; `runtime` must precede `glyph`.  
-- Preview installation may fail due to unlisted dependencies or work unit constraints.
+## Verification
+- Confirm that the sequence of installations is delegated to the shared skill.  
+- Ensure `export_ready` is the final output after the shared skill completes.  
+
+## Constraints / Guardrails
+- The shared skill must be called exactly once for the full sequence.  
+- Skipping or modifying the sequence voids the image and ends the order.  
+- Ensure sufficient work units are available for all installation steps.  
+
+## Output
+- The shared skill's output `export_ready` is the final result of the dependency-ordered installation process.

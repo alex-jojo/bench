@@ -1,36 +1,38 @@
 ---
 name: dependency-cu03-cu03-r07
 description: |
-  Sequential Component Installation for Layout Readiness with Shared Prerequisites
+  Installs layout component with validated prerequisites using shared installation pattern
 ---
 
-### Provisional Skill: Sequential Component Installation for Layout Readiness with Shared Prerequisites  
-**Supported Rules**:  
-1. [reuse skill: install-runtime-and-glyph | when: runtime_required | provides: runtime_ready and glyph_ready]  
-2. Install `font_ready`, `text_ready`, and finally `layout_ready` in sequence.  
-3. Install only missing components; avoid redundant installations.  
-4. Submit only when `layout_ready` is among available outputs, confirmed by the terminal observation of `publication_accepted`.  
+# Layout Installation Dependency Chain
 
-**Applicability**:  
-- Valid for work orders requiring `layout_ready` as the sole target output.  
-- Assumes no prior components in `starting_stock` (as in this case).  
+## Purpose  
+Installs the layout component while validating prerequisites through a shared validation skill, ensuring no irreversible failures due to missing dependencies.
 
-**Unresolved Cases**:  
-- **Alternative Orders**: The evidence does not rule out independent reordering (e.g., installing `font_ready` before `glyph_ready`).  
-- **Prerequisite Ambiguity**: The trajectory does not explicitly confirm dependency chains (e.g., whether `text_ready` is strictly required for `layout_ready`).  
+## When to Use  
+Use this skill when installing the layout component, which requires validated prerequisites from `runtime_ready`, `glyph_ready`, `font_ready`, and `text_ready`. It applies to workflows where sequential dependency installation is necessary for `layout_ready`.
 
-**Observations**:  
-- Each installation step incrementally expanded `available_outputs`, culminating in `layout_ready`.  
-- No irreversible failures occurred, and the final submission was accepted.  
+## Inputs / Expected Context  
+- `available_outputs`: List of pre-installed components from `starting_stock` or prior installations.  
+- `install_tools`: Tools for installing `runtime`, `glyph`, `font`, `text`, and `layout` components.  
+- `process_score`: Incremental progress metric confirming successful installation steps.  
 
-**Untested Possibility**:  
-- A different sequence (e.g., `install_font` before `install_glyph`) might still succeed if components are independent.  
-- A single example (this trajectory) cannot confirm or deny such alternatives.  
+## Workflow  
+1. [reuse skill: component-installation-prerequisite-validation | when: install layout | provides: validated component installation]  
+2. Install `runtime` using `install_runtime` to produce `runtime_ready`  
+3. Install `glyph` using `install_glyph` to produce `glyph_ready`  
+4. Install `font` using `install_font` to produce `font_ready`  
+5. Install `text` using `install_text` to produce `text_ready`  
+6. Install `layout` using `install_layout` to produce `layout_ready`  
+7. Submit installation with `submit_installation`  
 
-**Evidence Rules Out**:  
-- Installing `layout_ready` before `text_ready` or other components would void the image (as seen in the irreversible failure rule).  
-- Skipping any step in the observed sequence would leave prerequisites unmet, preventing submission.  
+## Verification  
+- Confirm `layout_ready` is in `available_outputs` after successful installation  
+- Ensure all prerequisites (`runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`) are present  
+- Validate no prerequisite violations occurred during installation  
 
-**Preserved Alternatives**:  
-- Other component orders may work if dependencies are met.  
-- Work unit constraints or resource availability could alter the optimal sequence.
+## Constraints / Guardrails  
+- **Single-Use Rule**: Installing a component with missing prerequisites voids the image and ends the order  
+- **Prerequisite Validation**: Always inspect `available_outputs` before installation to avoid irreversible failures  
+- **Dependency Order**: Must install `runtime`, `glyph`, `font`, and `text` before `layout`  
+- **No Redundant Installations**: Only install components explicitly required for `layout_ready`

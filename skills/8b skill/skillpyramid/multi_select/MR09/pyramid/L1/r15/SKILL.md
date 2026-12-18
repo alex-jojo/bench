@@ -1,54 +1,50 @@
 ---
 name: multi-select-mr09-r15
 description: |
-  Provisional Skill: Device Configuration for Training with Remote Attendees and Breakout Groups
+  Provisional Skill: Device Requirements for Training with Breakout Groups (with large meeting foundational devices)
 ---
 
-### Provisional Skill: Device Configuration for Training with Remote Attendees and Breakout Groups
+### Provisional Skill: Device Requirements for Training with Breakout Groups (with large meeting foundational devices)
 
-**Supported Rules:**  
-1. **Remote Attendees (remote_attendees = true):** Requires video conferencing devices (e.g., `f`, `x`) to be on.  
-2. **Training (training = true):** Requires presentation or interactive devices (e.g., `a`, `b`) to be on.  
-3. **Breakout Groups (breakout_groups = true):** May require additional devices (e.g., `d`) for group work.  
+**Purpose**  
+Provision device requirements for training sessions with breakout groups, incorporating foundational infrastructure for large meetings.
 
-**Applicability:**  
-- Devices `a` and `b` were turned on, aligning with training needs.  
-- Devices `f` and `x` were initially on but were turned off, which may conflict with remote attendee requirements.  
-- Device `d` remained on, possibly supporting breakout groups.  
+**When to Use**  
+- When `training = true` and `breakout_groups = true`  
+- As a composite skill that reuses large meeting foundational devices when `large_meeting = true`
 
-**Unresolved Alternatives:**  
-- **Device `f`/`x` necessity:** The policy may require these for remote attendees, but the failure could also stem from other untested factors (e.g., incorrect device mapping).  
-- **Breakout group device `d`:** Its state was correct, but its role in the setup remains ambiguous.  
-
-**Evidence:**  
-- **Excluded:** Turning off `f` and `x` likely violated remote attendee requirements (reward 0 for those steps).  
-- **Unconfirmed:** Whether `a` and `b` were necessary for training (no explicit policy violation).  
-
-**Caveat:** This skill is provisional and applies to the given attributes. A single episode cannot confirm or deny broader rules.
-
-[reuse skill: device-x-off-breakout-groups | when: breakout_groups = true | provides: ensures device x is off]
+**Inputs / Expected Context**  
+- `training = true`  
+- `breakout_groups = true`  
+- May include `large_meeting = true` (triggers foundational infrastructure)  
+- `remote_attendees` and `presentation` attributes may influence additional requirements
 
 **Workflow**  
-1. Check if `remote_attendees` is true. If yes, ensure devices `f` and `x` are on.  
-2. Check if `training` is true. If yes, ensure devices `a` and `b` are on.  
-3. Check if `breakout_groups` is true. If yes:  
-   a. Ensure device `d` is on for group work.  
-   b. [reuse skill: device-x-off-breakout-groups] to enforce device x is off.  
-4. Verify all devices align with the final on-list.  
+1. [reuse skill: large-meeting-foundational-devices | when: large_meeting = true | provides: a, b]  
+   - Enables **Main lighting (a)** and **Door occupancy sign (b)** for large meetings  
+2. If `breakout_groups = true`:  
+   - Enable **Shared whiteboard link (f)** for collaborative breakout sessions  
+3. If `training = true`:  
+   - Enable **Lectern amplification (e)** for training sessions  
+4. If `remote_attendees = true`:  
+   - Enable **Video conferencing terminal (d)** for remote participation  
+5. Avoid enabling **Projector (c)**, **Decorative lights (y)**, or **Background music (x)** unless explicitly required by other attributes  
 
 **Verification**  
-- Confirm devices `a` and `b` are on for training.  
-- Confirm devices `f` and `x` are on for remote attendees (unless overridden by breakout_groups).  
-- Confirm device `d` is on for breakout groups.  
-- Confirm device `x` is off when `breakout_groups` is true.  
+- Confirm `a` and `b` are enabled when `large_meeting = true`  
+- Ensure `f` is enabled for `breakout_groups = true`  
+- Validate `e` is enabled for `training = true`  
+- Check `d` is only enabled when `remote_attendees = true`  
 
 **Constraints / Guardrails**  
-- Only applies to the specified attributes (`remote_attendees`, `training`, `breakout_groups`).  
-- Delegates device x management to `device-x-off-breakout-groups` when `breakout_groups` is true.  
-- Assumes device catalog includes `a`, `b`, `d`, `f`, and `x`.  
+- Only applies when `training = true` and `breakout_groups = true`  
+- Reuses `large-meeting-foundational-devices` for large meeting infrastructure without duplicating device enables  
+- Does not enable non-essential devices (`c`, `y`, `x`) unless explicitly required  
+- Maintains exclusive control over attribute-specific device enables (d, f, e)  
+- Ensures no conflicts with base infrastructure from `large-meeting-foundational-devices`  
 
 **Output**  
-- Devices `a` and `b` are on for training.  
-- Devices `f` and `x` are on for remote attendees (unless `breakout_groups` overrides `x`).  
-- Device `d` is on for breakout groups.  
-- Device `x` is off when `breakout_groups` is true.
+- `a` (Main lighting) and `b` (Door occupancy sign) enabled for large meetings  
+- `f` (Shared whiteboard link) enabled for breakout groups  
+- `e` (Lectern amplification) enabled for training  
+- `d` (Video conferencing terminal) enabled for remote attendees

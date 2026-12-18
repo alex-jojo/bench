@@ -1,37 +1,38 @@
 ---
 name: state-prediction-p08-h05
 description: |
-  Applies the fundamental cell toggle operation to any glyph-based rule
+  Skill: Button Transition Rules for Glyphs g1, g2, g3 with base toggle reuse
 ---
 
-# Skill: Glyph-Neutral Cell Toggle Application
+# Skill: Button Transition Rules for Glyphs g1, g2, g3
 
 ## Purpose
-Execute the base "toggle cell value" operation as the foundation for all glyph-specific transition rules.
+Applies glyph-specific neighbor toggles after using a reusable base toggle operation for the clicked cell.
 
 ## When to Use
-- When applying toggle rules to cells with any glyph (g1/g2/g3)
-- As the implementation layer for glyph-specific transition logic
+- When handling transitions for glyphs g1, g2, or g3
+- After performing the base cell toggle operation
 
 ## Inputs / Expected Context
-- The cell's current value (0 or 1) before the click
-- The cell's position on the 3x3 grid
-- The glyph type (g1/g2/g3) for contextual rule application
+- The clicked cell's current value (0 or 1)
+- The cell's glyph (g1, g2, or g3)
+- The board state before the click
 
 ## Workflow
-1. **Identify Glyph**: Determine the glyph of the clicked cell (g1/g2/g3)
-2. **[reuse skill: toggle-cell-value | when: cell is clicked | provides: value inversion]**
+1. [reuse skill: toggle-cell-value | when: clicked cell is toggled | provides: toggled cell value]
+2. For g1: Toggle the cell to its right.
+3. For g2: Toggle the cell directly below it.
+4. For g3: Toggle the cell to its left (if within bounds).
 
 ## Verification
-- Confirm the clicked cell's value has flipped
-- Ensure no other cells were modified
-- Validate that boundary clipping constraints were respected
+- Confirm the clicked cell's value has changed via base toggle
+- Ensure neighboring cells are toggled as per glyph-specific rules
+- Verify no unintended side effects from reused base operation
 
 ## Constraints / Guardrails
-- Requires prior confirmation of cell value state
-- Maintains neighbor isolation as per observed behavior
-- Clips at board boundaries (no action taken for out-of-bounds cells)
-- Does not trigger chained clicks
+- Only affects the clicked cell and its specified neighbors
+- Respects board boundaries for neighbor operations
+- Depends on the toggle-cell-value skill for base toggle logic
 
 ## Output
-The clicked cell's value is inverted (0 ↔ 1) while maintaining all other grid state integrity
+- The updated board state with cell and neighbor toggles applied

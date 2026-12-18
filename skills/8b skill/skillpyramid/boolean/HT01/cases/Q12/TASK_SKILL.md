@@ -1,27 +1,33 @@
-# Hotel Selection Based on Travel Policy Conditions
+# Hotel Selection by Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel by evaluating conditions a (meeting time), b (train arrival), c (stay duration), d (arrival time cutoff), e (first visit), and f (group size) in priority order. If all are false, use the default hotel.
+Select a hotel based on trip conditions and company policy when multiple hotels are available.
 
 ## Possible Strategies
-1. **Check condition a**: The first meeting is at 14:00, which is after 09:00 → **false**.
-2. **Check condition b**: Lead guest arrives via high-speed train (final intercity leg) → **true**. Select **Qinglan Hotel** (as per retrieved skills).
-3. **Check condition c**: Trip covers one night → **false**.
-4. **Check condition d**: Arrival at 20:40 (before 22:00) → **false**.
-5. **Check condition e**: First visit → **true**, but condition b already applies.
-6. **Check condition f**: 3 travelers → **true**, but condition b already applies.
+Evaluate conditions a (meeting before 09:00), b (train arrival), and c (three consecutive nights) in priority order. If none apply, use the default option.
+
+## Retrieved Lessons
+- **condition-order-hotel-mapping**: Conditions are evaluated in order: a → b → c → default. Each condition maps to a specific hotel:
+  - a (meeting before 09:00) → Qinglan Hotel
+  - b (train arrival) → Yunbo Hotel
+  - c (three consecutive nights) → Hechuan Hotel
+  - Default → Qinglan Hotel
 
 ## Execution Checklist
-- **Condition a**: Confirm meeting time (14:00) is after 09:00 → false.
-- **Condition b**: Verify train arrival (high-speed train) → true. Select **Qinglan Hotel**.
-- **Conditions c–f**: These are false or irrelevant due to earlier true conditions.
-- **Default**: Not needed since condition b is true.
+1. **Check meeting time (a)**: Is the first meeting strictly before 09:00?  
+   - The meeting is at 14:00 → **False**.
+2. **Analyze intercity transport (b)**: Is the lead guest's final intercity leg a train?  
+   - High-speed train followed by metro → **True** (ignore local transfers).
+3. **Verify stay duration (c)**: Is the booking for at least three consecutive nights?  
+   - Request covers one night → **False**.
+4. **Apply default**: If all conditions are false, select Qinglan Hotel.  
+   - Since b is true, skip default.
 
 ## Cautions
-- Strictly prioritize conditions in order (a > b > c > d). Do not skip steps.
-- Ensure accurate parsing of arrival times (e.g., 20:40 vs. 22:00 cutoff).
-- Train arrival (b) overrides lower-priority conditions like e or f.
+- Conditions must be evaluated in the fixed order: **a → b → c → default**.
+- The default selection is **Qinglan Hotel** unless overridden by a higher-priority condition.
+- Ensure accurate time/transport analysis for conditions a and b.
 
 Current observations and environment feedback always override this skill.

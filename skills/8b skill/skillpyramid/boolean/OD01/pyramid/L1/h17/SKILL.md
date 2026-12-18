@@ -1,36 +1,33 @@
 ---
 name: od-od01-h17
 description: |
-  Determines "CNY 20 off" promotion eligibility by checking order conditions and delegating to the CNY 20 off condition evaluation skill.
+  Applies "CNY 20 off" promotion when subtotal ≥ CNY 200 (d) and other conditions are false, using shared condition evaluation logic.
 ---
 
-# CNY 20 Off Promotion Check (Legacy)
+# OD-od01-h17: Promotion Decision for Subtotal Condition
 
 ## Purpose
-Applies the "CNY 20 off" promotion when the merchandise subtotal (fact d) is ≥ CNY 200 and all other conditions (a, b, c, e, f) are false. Delegates to the cny-20-off-promotion-condition-check skill for condition evaluation.
+Applies "CNY 20 off" promotion when subtotal ≥ CNY 200 (d) and other conditions are false, using shared condition evaluation logic.
 
 ## When to Use
-- When evaluating promotions for orders with a subtotal ≥ CNY 200 (fact d).
-- When all other conditions (a, b, c, e, f) are explicitly false.
+When determining promotions for orders with subtotal ≥ CNY 200 (d) and no store-brand (e) or weekend (f) factors.
 
 ## Inputs / Expected Context
-- Order facts: `a` (first order), `b` (membership), `c` (app channel), `d` (subtotal ≥ CNY 200), `e` (store-brand item), `f` (weekend).
-- Condition evaluation order: `e` → `d` → `f` (via cny-20-off-promotion-condition-check).
+- Fact d: Merchandise subtotal before discounts and shipping ≥ CNY 200
+- Fact e: Order includes store-brand item
+- Fact f: Order placed on Saturday or Sunday
+- Condition order: d → e → f
 
 ## Workflow
-1. Check if `a`, `b`, and `c` are false. If any is true, return "No promotion".
-2. [reuse skill: cny-20-off-promotion-condition-check | when: e, d, f are evaluated in order | provides: promotion outcome]
-3. If the reuse returns "CNY 20 off", apply the promotion.
-4. If the reuse returns "No promotion", default to no discount.
+1. [reuse skill: evaluate-promotion-conditions | when: d, e, f | provides: promotion label]
 
 ## Verification
-- Confirm "CNY 20 off" is applied when fact d is true and all other conditions (a, b, c, e, f) are false.
-- Ensure delegation to cny-20-off-promotion-condition-check handles condition order and defaults.
+Confirm the first true condition in the evaluation sequence triggers the corresponding promotion. Validate default applies when all conditions are false.
 
 ## Constraints / Guardrails
-- Only valid when fact d is true and all other conditions (a, b, c, e, f) are explicitly false.
-- Relies on cny-20-off-promotion-condition-check for condition order and logic.
+- Conditions must be evaluated in the specified order
+- Cannot be used independently of promotion mapping rules
+- Assumes shared evaluation logic from evaluate-promotion-conditions
 
 ## Output
-- "CNY 20 off" if fact d is true and all other conditions (a, b, c, e, f) are false.
-- "No promotion" if any of a, b, c are true or all conditions (e, d, f) are false.
+The promotion label determined by the first true condition in the evaluation sequence, or the default if none apply.

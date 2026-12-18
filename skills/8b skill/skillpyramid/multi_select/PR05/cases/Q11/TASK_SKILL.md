@@ -1,47 +1,47 @@
 # Supplier Application Review Skill
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill provides a systematic approach to evaluate supplier applications by determining applicable checks based on attribute combinations and submitting a review decision.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on attribute combinations and submitting compliant reports with findings and evidence.
+Review supplier applications by identifying applicable checks using attribute-based rules, inspecting required evidence, and submitting a decision to approve or request changes.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute combinations
-2. Inspect required documentation for applicable checks
-3. Compile findings and submit a decision using the submit_report tool
+1. Evaluate applicability of checks using attribute combinations (max 2 attributes per check)
+2. Inspect all applicable checks to gather findings and evidence
+3. Submit a report with findings and decision based on inspection results
 
 ## Retrieved Lessons
-- Checks are Boolean functions of up to two attributes
-- Check C (Direct Settlement Documents) applies when settlement_channel is direct
-- Check A (Entity Identity) is always required
-- Check E (Data Processing Terms) applies only to personal data access
-- Check F (Onsite Staff Credentials) applies only to onsite services
+- Attribute-based checks require evaluating up to two attributes per check
+- Direct settlement (check C) requires verification of documents when channel is direct
+- Data access (check E) requires validation of processing terms based on access type
+- Onsite service (check F) depends on service type attribute
 
 ## Execution Checklist
-1. **Inspect Check A (Entity Identity)**  
-   - Call: inspect("P1", "A")  
-   - Verifies applicant name matches credential  
-   - Expected finding: consistent  
+1. **Determine Applicability**  
+   - Check C (Direct settlement documents): settlement_channel is direct ✅  
+   - Check E (Data processing terms): data_access is anonymous ✅  
+   - Check A (Entity identity): no credential name provided ❌  
+   - Check B (Account ownership): no entity ID comparison possible ❌  
+   - Check D (Platform authorization): settlement_channel is direct ❌  
+   - Check F (Onsite credentials): onsite_service is false ❌  
 
-2. **Inspect Check C (Direct Settlement Documents)**  
-   - Call: inspect("P1", "C")  
-   - Validates document number, issuer verification, and validity  
-   - Expected finding: direct_settlement_material_invalid (if defective)  
+2. **Inspect Applicable Checks**  
+   - Inspect C: Verify document validity, issuer records, and application date  
+   - Inspect E: Confirm purpose limitations, access controls, and deletion terms  
 
-3. **Submit Report**  
-   - Call: submit_report("P1", {  
-       "checks": [  
-         {"check_id": "A", "finding": "consistent", "evidence_id": "M1"},  
-         {"check_id": "C", "finding": "direct_settlement_material_invalid", "evidence_id": "M3"}  
-       ],  
-       "decision": "request_changes"  
-     })  
-   - Submits findings and decision based on inspection results  
+3. **Analyze Findings**  
+   - If any check has defective material, use request_changes  
+   - If all applicable checks pass, submit approve decision  
+
+4. **Submit Report**  
+   - Include findings for all inspected checks  
+   - Attach evidence IDs from inspections  
+   - Make decision based on material validity  
 
 ## Cautions
-- Some attribute dependencies (e.g., Check B for premium tiers) may require further testing  
-- Monitor tool_call_budget (12 calls max)  
-- Defective findings in any applicable check require request_changes decision  
-- Always inspect all applicable checks before submission  
+- Some checks (A, B, D, F) may not apply due to missing attribute data
+- Ensure all applicable checks are inspected before submission
+- Decision depends on material validity, not just attribute matches
+- Reserve one call for final submission
 
 Current observations and environment feedback always override this skill.

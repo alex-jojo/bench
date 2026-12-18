@@ -1,33 +1,41 @@
-# Resolve Door Positions for Publication  
+# Resolve Door Positions from Wall Network
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Generate door positions in model coordinates using existing wall network and split axes data, then finalize with publication.  
+## Purpose
+Generate door positions in model coordinates using existing wall network and plan metrics.
 
-## Possible Strategies  
-1. **Verify Inputs**: Confirm availability of `assembled_plan`, `split_axes`, and `wall_network` from starting stock.  
-2. **Resolve Door Positions**: Execute `resolve_door_positions` to generate `door_positions` directly from wall network and split axes.  
-3. **Publish Deliverable**: Use `publish` once `door_positions` is confirmed in inventory.  
+## Possible Strategies
+1. Extrude wall network to create 3D wall solids
+2. Resolve door positions using metric calibration
+3. Verify all required outputs before submission
 
-## Retrieved Lessons  
-- **Sequential Workflow**: From `sequential-processing-complete-floor-plan`, door resolution follows wall network construction.  
-- **Dependency Prioritization**: `dependency-fp08-r19` confirms `resolve_door_positions` requires wall network and split axes, which are present in starting stock.  
-- **Publication Prerequisites**: `dependency-fp08-r03` emphasizes `door_positions` as a standalone deliverable, avoiding unnecessary steps like floor slab construction.  
+## Retrieved Lessons
+- **Wall Solids Requirement**: `resolve_door_positions` requires `wall_solids` as input (inferred from dependency-fp08-r07)
+- **Sequential Dependency**: `extrude_walls` must precede `resolve_door_positions` (from dependency-fp08-r16)
+- **Metric Calibration**: Use `metric_mosaic` for coordinate alignment (from complete-model-assembly-chain)
 
-## Execution Checklist  
-1. **Inspect Inventory**:  
-   - Use `inspect` to confirm `assembled_plan`, `split_axes`, and `wall_network` are available.  
-2. **Resolve Door Positions**:  
-   - Execute `resolve_door_positions` (no missing inputs).  
-3. **Validate Output**:  
-   - Check inventory for `door_positions` after resolution.  
-4. **Publish Deliverable**:  
-   - Call `publish` only if `door_positions` is confirmed.  
+## Execution Checklist
+1. **Confirm Prerequisites**: 
+   - Check inventory contains `wall_network` and `metric_mosaic`
+   - Ensure no prior `resolve_door_positions` has been executed
 
-## Cautions  
-- **Input Dependency**: Requires `split_axes` and `wall_network` from starting stock; missing these invalidates the workflow.  
-- **No Calibration Needed**: Avoid redundant steps like `calibrate_mosaic` or `stitch_sheets` since `assembled_plan` and `metric_mosaic` are already provided.  
-- **Single-Use Tools**: Ensure `resolve_door_positions` is called once; repeating it wastes calls.  
+2. **Extrude Walls**: 
+   - Execute `extrude_walls` to generate `wall_solids`
+   - Verify `wall_solids` appears in available_outputs
+
+3. **Resolve Door Positions**: 
+   - Execute `resolve_door_positions` using `wall_solids` as input
+   - Confirm `door_positions` appears in available_outputs
+
+4. **Final Publication**: 
+   - Use `publish` when `door_positions` is confirmed in inventory
+   - Ensure no missing required outputs (only `door_positions` is needed for this task)
+
+## Cautions
+- **Critical Dependency**: Missing `wall_solids` will prevent successful door position resolution
+- **Single Use**: `extrude_walls` and `resolve_door_positions` cannot be reused after completion
+- **No Parallel Processing**: Must complete wall extrusion before door resolution
+- **Inventory Check**: Always verify available_outputs before executing each step
 
 Current observations and environment feedback always override this skill.

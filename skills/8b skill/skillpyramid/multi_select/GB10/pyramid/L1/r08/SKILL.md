@@ -1,35 +1,27 @@
 ---
 name: multi-select-gb10-r08
 description: |
-  Gift Packing Skill (Profile-22) with conditional item inclusion
+  Gift-Packing Skill for Profile-22 with gift_wrap integration
 ---
 
-# Gift Packing Skill (Profile-22)
+## Gift-Packing Skill for Profile-22
 
-## Applicability Rules
-- **a (Tea)**: Required if `first_order` is true.  
-  *Evidence*: Packed in R08 (first_order: true).  
-- **b (Cookies)**: Required if `member` and `first_order` are both true.  
-  *Evidence*: Packed in R08 (member: true, first_order: true).  
-- **d (Tasting sample)**: Required if `first_order` is true.  
-  *Evidence*: Packed in R08 (first_order: true).  
-- **f (Extra cushioning pad)**: Required if `courier` is true.  
-  *Evidence*: Packed in R08 (courier: true).  
-- **e (Decorative ribbon)**: Not required when `gift_wrap` is false.  
-  *Evidence*: Not packed in R08 (gift_wrap: false).  
-- **c (Birthday card)**: Not required when `birthday` is false.  
-  *Evidence*: Not packed in R08 (birthday: false).  
-- **x (Brand sticker)**: Unresolved.  
-  *Uncertainty*: No evidence in R08.  
-- **y (Coaster)**: Unresolved.  
-  *Uncertainty*: No evidence in R08.  
+### Applicability Rules
+- **Item 'b' (Cookies)**: Required when `first_order` is true.  
+- **Item 'a' (Tea)**: Required when `member` is true.  
+- **Item 'f' (Extra cushioning pad)**: Required when `courier` is true.  
+- **Item 'd' (Tasting sample)**: Required when `first_order` is true.  
+- **Items 'c' (Birthday card), 'e' (Decorative ribbon), 'x' (Brand sticker), 'y' (Coaster)**: No clear rule established. Unresolved alternatives include potential dependency on `gift_wrap` (false in R08) or other unobserved attributes.
 
-## Packing & Sealing Procedure
-1. [reuse skill: conditional-item-inclusion | when: order attributes are evaluated | provides: conditional item selection]
-2. Use the output from `conditional-item-inclusion` to determine required items.
-3. Seal only after confirming all required items are included and no extras.  
+### Packing Procedure
+1. [reuse skill: pack-a-b-f-for-gift-wrap | when: `gift_wrap` is true | provides: core gift-wrap items]  
+2. **Pack 'b' (Cookies)** if `first_order` is true.  
+3. **Pack 'a' (Tea)** if `member` is true.  
+4. **Pack 'f' (Extra cushioning pad)** if `courier` is true.  
+5. **Pack 'd' (Tasting sample)** if `first_order` is true.  
+6. **Seal** the box after adding all required items (no extra units).  
 
-## Unresolved Cases
-- **x (Brand sticker)**: May depend on `member` or `first_order`, but no data in R08.  
-- **y (Coaster)**: Could relate to `gift_wrap` or `courier`, but no evidence in R08.  
-- **e (Ribbon)**: Required only if `gift_wrap` is true (ruled out in R08).
+### Unresolved Uncertainty
+- The absence of `gift_wrap` (false in R08) does not rule out the possibility that `gift_wrap` could influence inclusion of 'c', 'e', 'x', or 'y' in other profiles.  
+- The inclusion of 'd' (Tasting sample) may depend on `first_order` alone, but this cannot be generalized without additional examples.  
+- No evidence confirms or denies the necessity of 'c', 'e', 'x', or 'y' in this profile.

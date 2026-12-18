@@ -1,36 +1,38 @@
 ---
 name: dependency-r10-r10
 description: |
-  Mapping Requires Prerequisites with Reused Group Expansion
+  Sequential Processing for Mapped Rows with Reused Group Expansion
 ---
 
-### Mapping Requires Prerequisites  
+### Sequential Processing for Mapped Rows with Reused Group Expansion  
 **Purpose**  
-Produce `mapped_rows` by sequentially expanding required groups, building an account index, and mapping lines.  
+Produce `mapped_rows` for a reporting-line detail task by reusing a shared group expansion and publication operation, followed by mapping and final submission.
 
 **When to Use**  
-- When the deliverable requires `mapped_rows` with `store_expanded` and `dictionary_attached` as preconditions.  
-- When no aggregation or standalone expansion is needed.  
+When the deliverable requires expanding a grouping key (`store`, `period`, or `account`), mapping lines to reporting structures, and submitting the final result. This skill assumes the shared group expansion operation is already available via `expand-group-and-publish`.
 
 **Inputs / Expected Context**  
-- The worksheet must contain `dictionary_attached` for account expansion.  
-- `store_expanded` must be pre-existing for the deliverable.  
+- A preloaded `base_worksheet` from `starting_stock`  
+- A specific grouping key (store, period, or account) to expand  
+- No prerequisites like `mapped_rows` or `account_index` required for this atomic step  
 
 **Workflow**  
-1. [reuse skill: expand-group | when: expand period | provides: period_expanded]  
-2. [reuse skill: expand-group | when: expand account | provides: account_expanded]  
-3. Build the account index (`index_accounts`).  
-4. Map lines to assign reporting lines (`map_lines`).  
-5. Publish once `mapped_rows` is available.  
+1. **Expand and publish the specified group**:  
+   - [reuse skill: expand-group-and-publish | when: expand_group | provides: group_expanded]  
+2. **Index accounts**:  
+   - Use `index_accounts` to create `account_index` for mapping.  
+3. **Map lines**:  
+   - Apply `map_lines` to assign reporting lines using `account_index` and expanded group outputs.  
+4. **Final submission**:  
+   - Use `publish` to submit the completed `mapped_rows` deliverable.  
 
 **Verification**  
-- Confirm `period_expanded` and `account_expanded` are present in `available_outputs`.  
-- Ensure publication succeeds after `mapped_rows` is generated.  
+Confirm the expanded group outputs (`group_expanded`) are available before mapping. Ensure `mapped_rows` is generated and published successfully.  
 
 **Constraints / Guardrails**  
-- Irreversible: Applying an operation already performed voids the candidate.  
-- Group expansion requires the target group to be the outermost remaining group.  
-- Cannot be used for aggregated outputs (`store_totals`) or standalone expansions.  
+- **Single Expansion Only**: This operation is strictly for expanding one group. Multiple expansions or additional steps (e.g., `aggregate`) must be handled in separate skills.  
+- **No Reusability**: Cannot be applied to workflows requiring intermediate outputs like `store_totals`.  
+- **Irreversible**: Publication ends the order; no further processing is allowed after this step.  
 
 **Output**  
-- The `mapped_rows` output satisfies the deliverable when all prerequisites are met.
+The `mapped_rows` deliverable and a finalized worksheet ready for submission.

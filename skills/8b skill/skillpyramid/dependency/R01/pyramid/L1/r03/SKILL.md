@@ -1,36 +1,38 @@
 ---
 name: dependency-r01-r03
 description: |
-  Provisional Skill: **Account Expansion for Required Output**
+  Materialize account group details via reusable group expansion.
 ---
 
-### Provisional Skill: **Account Expansion for Required Output**
+### Provisional Skill:  
+**Rule**: When the target output is `account_expanded` and the deliverable involves materializing original source account codes, delegate to the `expand-group` skill with `account` as the group type.  
+**Applicability**: This rule applies when the worksheet lacks `account_expanded` and the task requires exposing account group details without dependencies on other expansions (e.g., `period_expanded` or `store_expanded`).  
+**Unresolved Cases**:  
+- **Untested Possibility**: Could `index_accounts` or `map_lines` indirectly enable `account_expanded` in alternative workflows?  
+- **Evidence Rules Out**: No tool other than `expand_account` produces `account_expanded` (per tool descriptions), and the trajectory confirms `expand_account` suffices here.  
 
-**Purpose**  
-Delegate account group expansion and publication to a reusable atomic skill, ensuring consistency with shared group expansion workflows.
+## Purpose
+Materialize account group details via the reusable `expand-group` skill.
 
-**When to Use**  
-Use this skill when the deliverable explicitly requires `account_expanded` as the sole output, with no dependencies on other group expansions (e.g., `period_expanded` or `store_expanded`).  
+## When to Use
+When the deliverable requires exposing `account_expanded` without dependencies on other group expansions.
 
-**Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch (`base_worksheet`).  
-- The group to expand is explicitly `account`.  
-- No additional grouping or mapping steps are required for the deliverable.  
+## Inputs / Expected Context
+- Group type: `account` (explicitly specified in this skill)
+- `available_outputs` must not include `account_expanded`
 
-**Workflow**  
-1. **Reuse Shared Operation**:  
-   [reuse skill: expand-group-publish | when: account expansion required | provides: account_expanded]  
-   This delegates to the shared skill for group expansion and publication, ensuring atomic consistency.  
+## Workflow
+1. **Invoke Expand-Group**: [reuse skill: expand-group | when: group=account | provides: account_expanded]  
+2. **Verify Availability**: Confirm `account_expanded` appears in `available_outputs` via `inspect`  
+3. **Publish**: If the deliverable requires only `account_expanded`, publish immediately after expansion
 
-**Verification**  
-- Confirm `account_expanded` is available in `available_outputs`.  
-- Validate publication success with `task_success`: `true` and `publication_accepted`: `true`.  
+## Verification
+Check that `account_expanded` is present in `available_outputs` and matches the deliverable requirements.
 
-**Constraints / Guardrails**  
-- **Group Specificity**: Only `account` group is supported. Other groups are invalid.  
-- **No Redundancy**: This skill must be used only when `account_expanded` is the sole required output.  
-- **Prerequisite Check**: Ensure the group is not already expanded in `available_outputs` to avoid redundant operations.  
+## Constraints / Guardrails
+- **Single Group Expansion**: Only one group can be expanded per call (this skill exclusively handles `account`)  
+- **Prerequisite Check**: Ensure the base worksheet contains required inputs (e.g., `base_worksheet`, `account_index`) before expansion  
+- **No Redundancy**: Reapplying `expand_*` on an already expanded group voids the candidate  
 
-**Output**  
-- The `account_expanded` group key is available in `available_outputs`.  
-- The worksheet is published, fulfilling the deliverable.
+## Output
+The `account_expanded` group as a standalone output, generated via the `expand-group` skill

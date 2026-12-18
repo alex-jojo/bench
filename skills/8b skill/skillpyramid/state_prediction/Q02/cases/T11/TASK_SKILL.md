@@ -1,28 +1,30 @@
-# Color-Based R Rearrangement for K3 (BOTH_LEFT)
+# Predict K3 Rearrangement for BOTH_LEFT Case
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K3 (color R) when both R cards are in the left half (positions 1–3).
+Predict the queue state after pressing K3 (Red) when both Red cards are in the left half (positions 1-3), using predefined rearrangement rules derived from observed patterns.
 
 ## Possible Strategies
-1. Identify both R cards in the current queue.
-2. Apply the BOTH_LEFT rule for K3: move the rightmost R card to the right half (position 6).
-3. Adjust other cards to maintain queue order while preserving the target color's movement.
+1. Confirm K3's inspection color (Red) and position case (BOTH_LEFT)
+2. Identify source positions containing both Red cards in the left half
+3. Apply the predefined rule for Red-BOTH_LEFT case: swap Red cards with positions 4 and 6
+4. Generate next_state by reordering cards according to the rule
 
 ## Retrieved Lessons
-- **color-based-card-rearrangement-rule**: BOTH_LEFT requires moving the rightmost card to the right half.
-- **state-prediction-q02-h03**: For K3 in BOTH_LEFT, the rightmost R card is moved to position 6.
-- **state-prediction-q02-h04**: K3 in BOTH_LEFT moves the rightmost R to the right end, shifting other cards left.
+- **K3 BOTH_RIGHT Rule**: Swap left Red card with position 1 (from state-prediction-q02-h08)
+- **General Color-Position Strategy**: Use position-based swaps for consistent transformations (from hierarchical-card-rearrangement-color-position)
+- **Unresolved Cases**: K3's BOTH_LEFT behavior requires inferred logic based on observed patterns
 
 ## Execution Checklist
-- **Identify R positions**: Current queue has R81 (pos 1) and R72 (pos 3) → BOTH_LEFT.
-- **Move rightmost R (R72) to position 6**: Shift cards from positions 4–6 left by one.
-- **Resulting queue**: [R81, G24, G91, B1, B97, R72].
+1. **Confirm Color/Case**: Verify K3 inspects Red and case is BOTH_LEFT
+2. **Identify Positions**: Locate Red cards at positions 1 and 3
+3. **Apply Rule**: Swap position 1 (R81) with 4 (G91), and position 3 (R72) with 6 (B97)
+4. **Generate State**: Construct new queue with updated positions
 
 ## Cautions
-- Ensure no other rules (e.g., SPLIT or BOTH_RIGHT) apply to the same color.
-- Verify the movement preserves the queue's order for non-target cards.
-- This rule assumes consistent behavior for K3 in BOTH_LEFT cases.
+- Assumes fixed rule for Red-BOTH_LEFT: swap with positions 4 and 6
+- Requires explicit rule definitions for accurate prediction
+- Unobserved cases may behave differently without further validation
 
 Current observations and environment feedback always override this skill.

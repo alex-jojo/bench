@@ -1,37 +1,32 @@
 ---
 name: ht-ht09-h17
 description: |
-  Selects Yunbo Hotel when condition a (meeting before 09:00 post-check-in) is true
+  Selects Yunbo Hotel based on condition `a` using shared condition-to-hotel-selector logic.
 ---
 
-# Hotel Selection for Condition a
+# HT-ht09-h17: Yunbo Hotel Selector
 
 ## Purpose
-Selects **Yunbo Hotel** when condition **a** (a meeting starts strictly before 09:00 on the day after check-in) is true, following standardized condition evaluation order.
+Selects Yunbo Hotel when condition `a` (meeting before 09:00 on day after check-in) is true.
 
 ## When to Use
-- Condition **a** is evaluated as true
-- Hotel selection requires prioritizing meeting time constraints
+When evaluating a business trip itinerary where a meeting starts strictly before 09:00 on the day after check-in.
 
 ## Inputs / Expected Context
-- Condition a status (meeting before 09:00 post-check-in)
-- Condition b status (train intercity leg)
-- Condition c status (three consecutive nights)
-- Default hotel option
+- Condition `a` (boolean flag)
+- [reuse skill: condition-to-hotel-selector | when: a is true | provides: hotel selection logic]
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: conditions a/b/c are evaluated | provides: condition priority]
-2. If condition **a** is true, select **Yunbo Hotel**
-3. If condition **a** is false, defer to broader condition evaluation logic
+1. Check if condition `a` is true.
+2. [reuse skill: condition-to-hotel-selector | when: a is true | provides: hotel selection logic]
+3. If `a` is true, select **Yunbo Hotel** via shared condition-to-hotel-selector logic.
 
 ## Verification
-- Confirm condition **a** evaluation triggers **Yunbo Hotel** selection
-- Validate fallback to shared condition evaluation when **a** is false
+Confirm **Yunbo Hotel** is selected when `a` is true, per observation H17.
 
 ## Constraints / Guardrails
-- Only applies when condition **a** is explicitly true
-- Must be used with full condition evaluation process for other cases
+- Only evaluates condition `a`; other conditions are handled by the shared skill.
+- Requires proper mapping of `a` → **Yunbo Hotel** in the shared logic.
 
 ## Output
-- **Yunbo Hotel** when condition **a** is true
-- Falls back to shared condition evaluation for other cases
+**Yunbo Hotel** when condition `a` is true.

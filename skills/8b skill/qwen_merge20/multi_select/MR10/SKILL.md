@@ -1,94 +1,78 @@
 
 
-# Skill: Device Enablement for Meeting Configurations
+```markdown
+# Skill: Device Enablement for MR10 Benchmark
 
 ## Application Procedure
-1. **Analyze attributes**: Evaluate `large_meeting`, `remote_attendees`, `training`, `breakout_groups`, and `presentation` values.
-2. **Enable devices**: Use the conditional rules below to determine required devices.
-3. **Confirm readiness**: Call `ready()` once all required devices are enabled. A successful final on-list confirms correctness.
+1. **Enable Devices**: Use `enable_device(device)` to activate required devices one at a time. 
+2. **Confirm Readiness**: After enabling all required devices, call `ready()` to finalize the setup. 
+3. **Validation**: The on-list must contain **exactly** the required devices for the task to succeed. Missing or extra devices cause failure.
 
 ---
 
 ## Conditional Rules
+### **Required Devices by Attribute**
+- **Video Conferencing Terminal (d)**  
+  - Required **if** `remote_attendees = true`.  
+  - Always required for **training + remote_attendees** (R13, R15, R16).  
+  - **Excluded if** `remote_attendees = false` (R14, R18).  
 
-### **Main Lighting (a)**  
-- **Always required** for:
-  - `training = true` (R02, R12, R15, R16, R18)
-  - `large_meeting = true` (R01, R04, R06, R09, R10, R13, R17)
-  - `presentation = true` (R11, R16, R17)
-- **Exception**: May be excluded in small meetings without training or presentations (R05, R14).
+- **Main Lighting (a)**  
+  - Required **if**:  
+    - `large_meeting = true` (R01, R06, R08, R10, R13, R15, R16).  
+    - `training = true` (R02, R07, R12, R13, R16, R17).  
+    - `presentation = true` (R11, R16).  
 
-### **Door Occupancy Sign (b)**  
-- **Required when**:
-  - `large_meeting = true` (R01, R04, R06, R09, R10, R13, R17)
-  - `training = true` (R02, R12, R15, R16, R18)
-  - `remote_attendees = true` (R02, R03, R07, R11, R15, R16, R17)
-- **Exception**: Not required for small meetings without remote attendees (R05, R14).
+- **Door Occupancy Sign (b)**  
+  - Required **if**:  
+    - `large_meeting = true` (R01, R04, R06, R08, R10, R13, R15, R16).  
+    - `training = true` (R12, R13, R15, R16, R18).  
+    - `remote_attendees = true` (R01, R02, R03, R04, R07, R10, R11, R13).  
+  - **Excluded if** `remote_attendees = false` and `large_meeting = false` (R14, R18).  
 
-### **Video Conferencing Terminal (d)**  
-- **Required when**:
-  - `remote_attendees = true` (R01, R02, R03, R07, R11, R15, R16, R17)
-  - `training = true` and `presentation = true` (R13, R16)
-  - `large_meeting = true` and `breakout_groups = true` (R10)
-- **Exception**: Not required for in-person-only meetings (R04, R14, R18).
+- **Lectern Amplification (e)**  
+  - Required **if**:  
+    - `training = true` (R02, R12, R13, R15, R16, R17).  
+    - `presentation = true` (R12, R13, R16, R20).  
+  - **Excluded if** `training = false` and `presentation = false` (R05, R09, R14).  
 
-### **Projector (c)**  
-- **Required when**:
-  - `presentation = true` (R03, R11, R13, R16, R20)
-  - `training = true` and `presentation = true` (R13, R16)
-- **Exception**: Not required for meetings without presentations (R01, R04, R05, R14, R18).
+- **Projector (c)**  
+  - Required **if** `presentation = true` (R03, R04, R06, R11, R16, R20).  
+  - **Excluded if** `presentation = false` (R02, R05, R09, R14).  
 
-### **Lectern Amplification (e)**  
-- **Required when**:
-  - `training = true` (R02, R12, R15, R16, R17)
-  - `presentation = true` (R13, R16)
-- **Exception**: Not required for meetings without training or presentations (R01, R04, R05, R14).
+- **Shared Whiteboard Link (f)**  
+  - Required **if**:  
+    - `breakout_groups = true` (R02, R05, R09, R10, R13, R15, R18, R20).  
+    - `training = true` (R02, R13, R16, R18).  
+  - **Excluded if** `breakout_groups = false` and `training = false` (R01, R04, R07, R14).  
 
-### **Shared Whiteboard Link (f)**  
-- **Required when**:
-  - `breakout_groups = true` (R02, R05, R09, R10, R13, R18, R19)
-  - `training = true` and `breakout_groups = true` (R02, R13)
-- **Exception**: Not required for meetings without breakout groups (R01, R03, R04, R06, R14).
-
-### **Background Music (x)** and **Decorative Lights (y)**  
-- **Never required** in any observed case. Excluded in all trajectories (R03, R04, R05, R08, R14, R16, R19).
+- **Background Music (x)** and **Decorative Lights (y)**  
+  - **Never required** (R03, R05, R09, R14, R16, R18, R20).  
 
 ---
 
 ## Unresolved Cases
+1. **Door Occupancy Sign (b)**:  
+   - Required for `training = true` when `remote_attendees = false` (R15, R18).  
+   - Policy ambiguity: Could depend on room occupancy status or be a default for all training sessions.  
 
-### **Device b (Door Occupancy Sign)**  
-- **Conflict**: Enabled in R04 (large_meeting = true, remote_attendees = false) but not required, suggesting context-dependent rules.  
-- **Uncertainty**: Whether `b` is always required for large meetings or only under specific conditions (e.g., training).
+2. **Lectern Amplification (e)**:  
+   - Required for `presentation = true` in some cases (R12, R13, R16, R20), but not explicitly tied to `training = true` in all scenarios (R03, R04).  
 
-### **Device d (Video Conferencing Terminal)**  
-- **Conflict**: Enabled in R04 (remote_attendees = false) but not required, contradicting its dependency on `remote_attendees`.  
-- **Uncertainty**: Whether `d` is required for training sessions regardless of remote attendance (R13, R16).
+3. **Main Lighting (a)**:  
+   - Required for `large_meeting = true` and `training = true`, but its necessity for `presentation = true` is inferred (R11, R16).  
 
-### **Device c (Projector)**  
-- **Conflict**: Enabled in R04 (presentation = true) but not required, suggesting it may be optional for presentations.  
-- **Uncertainty**: Whether `c` is always required for presentations or depends on other factors (e.g., `training`).
+4. **Shared Whiteboard Link (f)**:  
+   - Required for `training = true` in some cases (R02, R13, R16, R18), but not universally confirmed.  
 
-### **Device f (Shared Whiteboard Link)**  
-- **Conflict**: Enabled in R19 (breakout_groups = true) but not required, suggesting it may be optional for breakout groups.  
-- **Uncertainty**: Whether `f` is always required for breakout groups or depends on other attributes (e.g., `training`).
-
----
-
-## Excluded Possibilities
-
-- **Device x (Background Music)** and **y (Decorative Lights)**: Never required in any scenario.  
-- **Device e (Lectern Amplification)**: Not required for small meetings without training or presentations (R05, R14).  
-- **Device d (Video Conferencing Terminal)**: Not required for in-person-only meetings (R04, R14, R18).  
+5. **Video Conferencing Terminal (d)**:  
+   - Enabled in `training = true` scenarios with `remote_attendees = false` (R15), suggesting potential policy ambiguity.  
 
 ---
 
-## Notes
-
-- **Policy**: Devices are required based on attributes, not names.  
-- **Generalization**: Rules apply to specific attribute combinations. Avoid assuming requirements based on device names alone.  
-- **Exceptions**: Historical records show that enabling unnecessary devices (e.g., `x`, `y`) causes task failure.  
-
---- 
-
-This skill synthesizes all source rules into executable conditions while preserving exceptions and unresolved conflicts.
+## Policy Notes
+- **Device Dependencies**: Some devices (e.g., `d`, `f`, `e`) may be required by **multiple attributes** (e.g., `training + remote_attendees`).  
+- **Exclusions**: Devices like `x` and `y` are **never required** in any observed case.  
+- **Conflict Resolution**: If two rules appear to conflict, check if they apply under different conditions. For example, `d` is required for `remote_attendees = true`, but not for `remote_attendees = false`.  
+- **Historical Evidence**: A failed submission only invalidates the outcome for the observed case. Use only confirmed rewards (e.g., `reward = 1`) to validate device necessity.  
+```

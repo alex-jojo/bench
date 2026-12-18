@@ -1,30 +1,49 @@
-# Valve Operation and Tank Level Prediction
+# Valve State Prediction TK06
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the resulting levels of four tanks after opening a specified valve (V1, V2, or V3) based on pre-operation tank comparisons and fixed adjustment rules.
+Predict tank levels after opening a valve (V1, V2, or V3) by determining the comparison case between connected tanks and applying standardized delta vectors via a shared operation.
 
 ## Possible Strategies
-1. **Verify Comparison State:** Confirm the relationship between connected tanks (A-B for V1) before opening the valve.
-2. **Apply Valve Rules:** Use valve-specific rules for the comparison type (EQUAL in this case) to calculate changes.
-3. **Simultaneous Adjustments:** Apply all calculated changes to the tanks at once.
-4. **Clamp Levels:** Ensure no tank level drops below zero.
+1. Identify the specified valve (V1, V2, or V3)
+2. Compare the two tanks connected to the valve to determine comparison_case (HIGH/EQUAL/LOW)
+3. Retrieve the delta vector for the valve and comparison_case from predefined rules
+4. Apply the delta vector to all four tanks simultaneously
+5. Clamp any negative values to zero
 
 ## Retrieved Lessons
-- **Valve V1 (A & B):** When A equals B, B decreases by 1 (per state-prediction-tk06-h11 and state-prediction-tk06-h02). This is consistent with observed examples where equal comparisons trigger B's reduction.
-- **No Indirect Effects:** Only tanks directly connected to the valve (A and B for V1) are affected. Other tanks (C and D) remain unchanged unless specified by other rules (not applicable here).
-- **Zero-Bound Enforcement:** If any tank's level would drop below zero, it is set to zero. Not applicable in this case.
+- **Valve V1 (A ↔ B)**: 
+  - **EQUAL**: Delta = `[0, 0, 0, 0]` (no change)
+  - **HIGH**: Delta = `[+1, 0, -1, +1]`
+  - **LOW**: Delta = `[-1, 0, 0, 0]`
+- **Valve V2 (B ↔ C)**:
+  - **EQUAL**: Delta = `[0, 0, 0, 0]`
+  - **HIGH**: Delta = `[0, 0, 0, 0]`
+  - **LOW**: Delta = `[0, 0, 0, 0]`
+- **Valve V3 (C ↔ D)**:
+  - **EQUAL**: Delta = `[0, 0, 0, 0]`
+  - **HIGH**: Delta = `[0, +1, -1, +1]`
+  - **LOW**: Delta = `[0, +1, 0, -1]`
 
 ## Execution Checklist
-- **Input Validation:** Ensure the initial levels are [9, 9, 5, 3] and the comparison is EQUAL.
-- **Comparison Check:** Confirm A (9) equals B (9) before opening V1.
-- **Apply Rule:** Decrease B by 1 (from 9 to 8). A remains unchanged.
-- **Final Levels:** [9, 8, 5, 3]. No clamping needed as all values are non-negative.
+1. **Identify Valve**: Confirm action is V1
+2. **Determine Comparison Case**: 
+   - Compare A (9) and B (9) → EQUAL
+3. **Retrieve Delta Vector**: 
+   - V1 EQUAL → `[0, 0, 0, 0]`
+4. **Apply Delta Vector**:
+   - A: max(0, 9 + 0) = 9
+   - B: max(0, 9 + 0) = 9
+   - C: max(0, 5 + 0) = 5
+   - D: max(0, 3 + 0) = 3
+5. **Final Levels**: [9, 9, 5, 3]
 
 ## Cautions
-- **Rule Specificity:** Only apply rules explicitly defined for the valve and comparison type. Avoid extrapolating from unrelated scenarios.
-- **No Indirect Changes:** Do not assume changes to non-connected tanks (e.g., C or D) unless explicitly stated in the valve's rules.
-- **Data Consistency:** Prioritize rules validated by multiple sources (e.g., state-prediction-tk06-h11 and state-prediction-tk06-h02) to ensure accuracy.
+- Ensure comparison uses original before state values
+- Delta vectors are valve-specific and comparison-case-specific
+- All four tanks require simultaneous updates
+- Resulting levels must be clamped to minimum 0
+- EQUAL cases for all valves default to no change if rules are missing
 
 Current observations and environment feedback always override this skill.

@@ -1,35 +1,37 @@
 ---
-name: room-setup-training-breakout-groups
+name: multi-select-mr04-r07
 description: |
-  Configure room devices for training sessions with breakout groups using attribute-based rules
+  Manages device requirements for training sessions with large groups and remote attendees, reusing main lighting capability
 ---
 
-**Skill: Room Setup for Training with Breakout Groups**  
-**Rules:**  
-1. **Delegate Device Logic:** Use [reuse skill: set-device-states-by-attributes | when: training and breakout_groups | provides: attribute-driven device states] to handle core device state determination.  
-2. **Adjust Initial State:** Explicitly turn off device `e` if it was initially on (observed in trajectories as an incorrect state).  
-3. **Exclude Unrelated Devices:** Avoid setting device `y` to on, as its activation did not earn a reward, indicating it is not required for this configuration.  
+### Skill: Device Requirements for Training Sessions with Large Groups and Remote Attendees
 
-**Applicability:**  
-- Applies to bookings with `training: true` and `breakout_groups: true`.  
-- Validates against the initial state (`d`, `e`, `f`) and adjusts based on observed rewards.  
+**Purpose**  
+Handles device requirements for training sessions with large groups and remote attendees, reusing the universal main lighting capability.
 
-**Unresolved Alternatives:**  
-- **Device `d`:** Retained in final setup (with `f`) may depend on untested conditions.  
+**When to Use**  
+When `training = true`, `large_meeting = true`, `remote_attendees = true`, and `presentation = true`.
 
-**Workflow:**  
-1. Call [reuse skill: set-device-states-by-attributes] to apply attribute-based device rules.  
-2. Check initial state of device `e`: if on, call `set_device("e", false)`.  
-3. Confirm completion by calling `ready()` when all required devices match the target state.  
+**Inputs / Expected Context**  
+No specific inputs; this skill is triggered by the combination of training, large meeting, remote attendees, and presentation attributes.
 
-**Verification:**  
-- Confirm devices match the final on-list after applying attribute-based rules and adjustments.  
-- Ensure device `e` is off if initially on.  
+**Workflow**  
+1. [reuse skill: main-lighting-enabling | when: any meeting setup | provides: main lighting]  
+2. Enable device `b` (Door occupancy sign) to indicate the room is in use.  
+3. Enable device `c` (Projector) for presentation needs.  
+4. Enable device `d` (Video conferencing terminal) to accommodate remote attendees.  
+5. Enable device `e` (Lectern amplification) for audio support.  
+6. Confirm room readiness with `ready()`.
 
-**Constraints / Guardrails:**  
-- Only use attributes explicitly defined in the booking context (`training`, `breakout_groups`).  
-- Avoid modifying devices not covered by the attribute rules (e.g., `y`).  
-- If multiple rules apply to a device, prioritize the most specific attribute combination.  
+**Verification**  
+- The on-list must include devices `b`, `c`, `d`, and `e` after step 5.  
+- Device `a` (Main lighting) is guaranteed by the reused skill and must be present implicitly.  
+- No extraneous devices (e.g., `y`) should appear in the final on-list.
 
-**Output:**  
-- A list of devices in the correct state based on booking attributes and explicit adjustments.
+**Constraints / Guardrails**  
+- This skill assumes the reused main lighting skill is always active.  
+- Cannot be applied to sessions without remote attendees or presentations.  
+- Device `f` (Shared whiteboard link) is excluded due to `breakout_groups = false`.  
+
+**Output**  
+The on-list contains devices `b`, `c`, `d`, and `e`, with `a` implicitly enabled via the reused skill, confirming readiness for training sessions with large groups and remote attendees.

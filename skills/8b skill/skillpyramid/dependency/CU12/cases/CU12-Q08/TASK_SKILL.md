@@ -3,29 +3,26 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Export and Print components to meet the required outputs (`export_ready` and `print_ready`) while validating prerequisites and ensuring submission only when both are ready.
+Install the Export and Print components to meet the target output requirements when they are not already present in the starting stock.
 
 ## Possible Strategies
-1. **Initial Inspection**: Confirm available outputs and resources using `inspect` to ensure `export_ready` and `print_ready` are not already present.
-2. **Prerequisite Validation**: Verify that no missing prerequisites exist for `install_export` or `install_print` (no dependencies required for these components).
-3. **Component Installation**: Install `install_export` and `install_print` to produce `export_ready` and `print_ready`.
-4. **Submission**: Call `submit_installation` only when both required outputs are explicitly in `available_outputs`.
+Install the Export and Print components in parallel since they have no explicit dependencies listed in the task instruction. Verify their absence first, then proceed with installation.
 
 ## Retrieved Lessons
-- **Print Installation**: Directly install `install_print` to produce `print_ready` (no dependencies required, as confirmed by `dependency-cu12-cu12-r13`).
-- **Dependency Checks**: Use `inspect` to validate prerequisites before installation (no prerequisites for Export or Print, as per `component-installation-dependency-verification`).
-- **Failure Prevention**: Avoid redundant installations or missing prerequisites to prevent image voidance (as outlined in `install-component-with-dependency-verification`).
+- **Prerequisite Validation**: Ensure components are only installed if not already present (as per common_instructions). 
+- **Independent Installations**: Reorder installations as independent legal installations may be reordered (from common_instructions).
+- **Single-Use Constraint**: Avoid installing components that are already ready to prevent voiding the image (from common_instructions).
 
 ## Execution Checklist
-- **Step 1**: `inspect` to confirm `export_ready` and `print_ready` are not in `available_outputs` and resources are sufficient (11 work units, 13 calls).
-- **Step 2**: Install `install_export` if `export_ready` is missing.
-- **Step 3**: Install `install_print` if `print_ready` is missing.
-- **Step 4**: `submit_installation` only when both `export_ready` and `print_ready` are in `available_outputs`.
+1. **Verify Absence**: Use `inspect` to confirm `export_ready` and `print_ready` are not in `available_outputs`.  
+2. **Install Export**: Execute `install_export` to produce `export_ready`.  
+3. **Install Print**: Execute `install_print` to produce `print_ready`.  
+4. **Submit**: Call `submit_installation` once both `export_ready` and `print_ready` are in `available_outputs`.  
 
 ## Cautions
-- **Work Unit Limits**: Installing both components consumes 2 work units (11 available, leaving 9).
-- **Call Limits**: 13 remaining calls allow for installation and submission without exceeding limits.
-- **Irreversible Failures**: Installing `export` or `print` with missing prerequisites (none required) will void the image. Ensure no prerequisites are missing.
-- **Submission Validity**: Submit only when both required outputs are explicitly available to avoid invalid submissions.
+- **Work Unit Availability**: 11 work units are available for 2 installations, ensuring no exhaustion risk.  
+- **No Pre-Existing Components**: Starting stock does not include `export_ready` or `print_ready`, so installations are safe.  
+- **Independent Reordering**: Installations can be reordered, but parallel execution is optimal.  
+- **No Implicit Dependencies**: Task instruction does not list dependencies for `export_ready` or `print_ready`, so no prerequisite checks are required.  
 
 Current observations and environment feedback always override this skill.

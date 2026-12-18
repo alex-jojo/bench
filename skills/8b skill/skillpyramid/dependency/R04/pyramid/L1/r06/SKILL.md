@@ -1,36 +1,38 @@
 ---
 name: dependency-r04-r06
 description: |
-  Assign reporting lines using shared store expansion and dictionary loading
+  Map reporting lines to source postings by expanding account groups and leveraging shared group expansion capabilities.
 ---
 
-### Reporting Line Assignment with Store Expansion
+### Provisional Skill: **Reporting-Line Mapping Dependency Chain with Group Expansion**
 
 **Purpose**  
-Assign reporting lines to original postings by leveraging shared store expansion and dictionary loading operations.
+Map reporting lines to source postings by first expanding an account group, then indexing accounts, loading the dictionary, and mapping lines for publication.
 
 **When to Use**  
-Use this skill when the target deliverable is `mapped_rows` and the base worksheet contains `source_rows`. Assumes `account_expanded` and `period_expanded` are already available in `starting_stock`.
+- When the deliverable requires `mapped_rows` and the worksheet includes `source_rows` with an expandable account group.  
+- When `account_expanded` is a prerequisite for `index_accounts`.  
 
 **Inputs / Expected Context**  
-- Base worksheet must be present in `starting_stock`.  
-- `account_expanded` and `period_expanded` must be available in `starting_stock`.  
-- `expand-store` must be available for reuse as a prerequisite.
+- A worksheet containing `source_rows` and the base batch.  
+- The `dictionary_attached` output for accurate line assignment.  
+- An expandable account group (e.g., `account_expanded`) to enable indexing.  
 
 **Workflow**  
-1. Execute `index_accounts` to build the account index.  
-2. [reuse skill: expand-store | when: index_accounts | provides: store_expanded]  
-3. Execute `load_dictionary` to attach the account dictionary.  
-4. Execute `map_lines` to assign reporting lines to postings.  
-5. Publish the worksheet once `mapped_rows` is available.  
+1. **Expand the account group** using `[reuse skill: expand-group | when: account expansion needed | provides: account_expanded]`.  
+2. **Index accounts** with `index_accounts` to generate `account_index`, linking postings to supplier keys.  
+3. **Load the dictionary** with `load_dictionary` to attach the account dictionary.  
+4. **Map lines** using `map_lines` to assign reporting lines to postings.  
+5. **Publish** the worksheet once `mapped_rows` is confirmed.  
 
 **Verification**  
-Confirm `mapped_rows` appears in `available_outputs` after `map_lines` completes. Use `inspect` to validate the output before publication.  
+- Confirm `account_expanded` is available before `index_accounts`.  
+- Validate `mapped_rows` is generated and meets the deliverable criteria.  
 
 **Constraints / Guardrails**  
-- Requires `account_expanded` and `period_expanded` to be pre-expanded in `starting_stock`.  
-- Cannot be used if `store_expanded` is required alongside other groupings.  
-- Processing is single-use: Reapplying steps voids the candidate.  
+- **Group expansion prerequisite**: Requires `account_expanded` to proceed with `index_accounts`.  
+- **Irreversible failure**: Missing `account_expanded` or `dictionary_attached` voids the workflow.  
+- **Single-step reuse**: The `expand-group` skill is atomic and cannot be combined with other steps.  
 
 **Output**  
-The `mapped_rows` output, ready for publication if it matches the deliverable requirement.
+- The `mapped_rows` output directly satisfies the reporting-line detail deliverable.

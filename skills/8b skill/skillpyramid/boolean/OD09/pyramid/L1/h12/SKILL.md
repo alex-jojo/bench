@@ -1,32 +1,34 @@
 ---
 name: od-od09-h12
 description: |
-  Applies "No promotion" default when all conditions fail sequential evaluation
+  Determines promotion by delegating condition evaluation to a shared workflow, ensuring first true condition determines outcome.
 ---
 
-# Default Promotion Application
+# Promotion Decision Validator
 
 ## Purpose
-Applies the "No promotion" default when all conditions in the evaluation sequence are false.
+Confirms promotion selection by leveraging a shared condition evaluation workflow, ensuring correct default application when all conditions fail.
 
 ## When to Use
-When sequential condition checks (a-f) fail to trigger any promotion, resulting in the default.
+When verifying promotion labels based on condition priority, with three ordered conditions and a default fallback.
 
 ## Inputs / Expected Context
-- Conditions a-f (first order, membership, app, subtotal ≥200, store-brand item, Saturday/Sunday)
-- Promotion mappings (e.g., a → Double points, c AND d → CNY 20 off)
+- Three conditions (e.g., a+b, d, e) derived from facts a-f
+- A default promotion (e.g., "No promotion") for when all conditions are false
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: conditions a-f are checked sequentially | provides: first-true-condition promotion logic]
-If the evaluation sequence returns no true conditions, apply "No promotion" as the default.
+[reuse skill: condition-order-evaluator | when: conditions a-f are evaluated in sequence | provides: first true condition's promotion]
+1. Delegates condition evaluation to the shared workflow
+2. Applies the first true condition's promotion
+3. Uses default "No promotion" if all conditions are false
 
 ## Verification
-Confirm the promotion is "No promotion" when all conditions are false. Validate that the condition-evaluation-sequence skill was invoked.
+Confirm promotion matches the first true condition's label or defaults to "No promotion" when all conditions fail.
 
 ## Constraints / Guardrails
-- Relies on condition-evaluation-sequence skill for condition ordering and logic
-- Requires proper input context for all conditions
-- Default only applies when all conditions are explicitly false
+- Relies on condition-order-evaluator for sequential condition checking
+- Assumes proper condition selection from facts a-f
+- Does not handle promotion-to-condition mapping itself
 
 ## Output
-"No promotion"
+The promotion applied based on the first true condition or the default

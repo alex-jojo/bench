@@ -1,37 +1,39 @@
 ---
 name: multi-select-mr10-r19
 description: |
-  Provisional Skill: Device Configuration for Remote Training with Breakout Groups
+  Manages device setup for large meetings with breakout groups, reusing universal room readiness components
 ---
 
-### Provisional Skill: Device Configuration for Remote Training with Breakout Groups
+# Multi-Select MR10 R19
 
-**Purpose**  
-Provisional skill for configuring devices in remote training sessions with breakout groups, leveraging shared activation/deactivation logic.
+## Purpose
+Configures room devices for large meetings with breakout groups, leveraging shared setup components.
 
-**When to Use**  
-- `remote_attendees = true`  
-- `training = true`  
-- `breakout_groups = true`  
+## When to Use
+- When organizing large meetings (large_meeting = true)
+- When splitting attendees into breakout groups (breakout_groups = true)
+- Regardless of remote attendance (remote_attendees = true or false)
+- For both training and regular meetings
 
-**Inputs / Expected Context**  
-- Booking attributes: `remote_attendees: true`, `training: true`, `breakout_groups: true`  
-- Initial device states may vary  
+## Inputs / Expected Context
+- Booking request specifying large_meeting = true and breakout_groups = true
+- No specific device constraints beyond standard room readiness
 
-**Workflow**  
-1. [reuse skill: activate-a-b-deactivate-y | when: training = true and breakout_groups = true | provides: a and b on, y off]  
-2. If `remote_attendees = true`:  
-   - Ensure devices `d`, `f`, and `x` are on  
-   - Verify no other devices are active  
+## Workflow
+1. [reuse skill: main-lighting-and-door-sign | when: room readiness | provides: basic lighting and occupancy indication]
+2. Enable Shared whiteboard link (f) for breakout group collaboration
+3. Confirm final setup with readiness check
 
-**Verification**  
-- Confirm `a` and `b` are on (via reused skill)  
-- Confirm `y` is off (via reused skill)  
-- Confirm `d`, `f`, and `x` are on  
-- Ensure no additional devices are active  
+## Verification
+- Main lighting (a) and door occupancy sign (b) are enabled via shared skill
+- Shared whiteboard link (f) is enabled for breakout groups
+- No extraneous devices in final configuration
 
-**Constraints / Guardrails**  
-- Only applies when `remote_attendees = true`, `training = true`, and `breakout_groups = true`  
-- Preserves original logic for devices `d`, `f`, and `x`  
-- Does not interfere with other attribute combinations  
-- Fails if task_success = false due to misconfigured devices
+## Constraints / Guardrails
+- Always requires shared room readiness components (a, b)
+- Must enable Shared whiteboard link (f) for breakout functionality
+- Excludes Projector (c) when presentation = false
+- Cannot be used for non-large meetings or without breakout groups
+
+## Output
+Confirmed setup with essential lighting, occupancy indication, and breakout collaboration tools

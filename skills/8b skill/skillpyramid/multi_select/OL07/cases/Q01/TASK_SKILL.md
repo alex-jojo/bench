@@ -1,33 +1,28 @@
-# Onboarding Letter Preparation Policy
+# Onboarding Section Selection Without Flags
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes and reference data when no active flags are set.
+Select onboarding sections when all flags are false, following default policies and catalog entry requirements.
 
 ## Possible Strategies
-1. Always include sections A (Position/Start Date) and B (Contact Details) as required by policy
-2. Check attribute values to determine conditional section requirements
-3. Use reference data to populate section fields
-4. Submit the completed letter draft
+1. Always include mandatory appointment section "a" via appointment-required skill
+2. Exclude all conditional sections since no flags are active
+3. Verify no sections depend on false flags through policy guidelines
 
 ## Retrieved Lessons
-- Sections A and B are always required regardless of attributes
-- Conditional sections (C, D, E, F) depend on specific flag combinations
-- No flags are active in this scenario (all false)
-- Reference data contains required field values for sections A and B
+- onboarding-mandatory-appointment: Always include section "a" (Appointment) for new hires
+- onboarding-section-selection-with-appointment: Conditional sections depend on specific attribute values
+- onboarding-section-selection-r12: Mandatory appointment is required in all workflows
 
 ## Execution Checklist
-1. Verify all flags are false (cohort_training, company_equipment, cross_city_move, support_requested, normally_remote)
-2. Write section A with position and start_date from reference data
-3. Write section B with contact_name and contact_email from reference data
-4. Confirm no conditional sections are required (all flags are false)
-5. Call submit() to finalize the draft
+1. Add section "a" (Appointment) using appointment-required skill
+2. Verify no other sections are added since all flags are false
+3. Submit when draft contains exactly section "a"
 
 ## Cautions
-- No flags are active, so only default sections A and B are required
-- Ensure field values from reference data are correctly mapped to section fields
-- No additional sections should be included due to inactive flags
-- Verify section fields match exactly with reference data values
+- Assumes no flags are active; adjust if flags change
+- No sections depend on false flags
+- Mandatory appointment is always required
 
 Current observations and environment feedback always override this skill.

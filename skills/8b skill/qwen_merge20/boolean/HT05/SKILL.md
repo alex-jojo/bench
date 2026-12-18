@@ -1,33 +1,48 @@
 
 
 ```markdown
-## Integrated Decision Procedure for Hotel Selection
+## Decision Procedure for Hotel Selection
 
-### Condition Priority Order
-1. **Condition c** (three consecutive nights) → **Hechuan Hotel**
-2. **Condition d** (arrival ≥ 22:00) or **Condition b** (train arrival) → **Yunbo Hotel**
-3. **Condition a** (meeting before 09:00) → **Yunbo Hotel**
-4. **Condition e** (first visit) → **Hechuan Hotel**
-5. **Default** (all conditions false) → **Qinglan Hotel**
+### **Priority Order of Conditions**
+1. **Condition a (Meeting before 09:00)**:  
+   - If true, **select Yunbo Hotel** (confirmed in H17, H09, and H15).  
+   - *Exception*: If **condition c** (three consecutive nights) is also true, prioritize **Hechuan Hotel** (H10, H19).  
 
-### Mapping Logic
-- **If c is true**: Always select **Hechuan Hotel** (confirmed in H10, H19).
-- **If d or b is true**: Select **Yunbo Hotel** (H07, H16, H14). 
-- **If a is true**: Select **Yunbo Hotel** (H17, H02, H20). 
-- **If e is true**: Select **Hechuan Hotel** (H05).
-- **If all conditions (a, b, c) are false**: Select **Qinglan Hotel** (default, H19).
+2. **Condition b (Train arrival)**:  
+   - If true, evaluate sub-conditions:  
+     - **If condition d (arrival ≥22:00)** is true → **Yunbo Hotel** (H07, H12).  
+     - **Else if condition e (first visit)** is true → **Hechuan Hotel** (H05).  
+     - **Else** → **Yunbo Hotel** (H12, H16).  
 
-### Conflicts & Resolutions
-- **a → Qinglan/Songting/Yunbo**: Prioritize **Yunbo Hotel** due to higher frequency in H17 and H02/H20 (with exceptions resolved via default).
-- **b → Qinglan/Yunbo/Hechuan**: Prioritize **Yunbo Hotel** for train arrivals (H07, H16), with **Hechuan** as fallback for first visits (H05).
-- **e → Hechuan**: Confirmed in H05, overrides default if e is true.
+3. **Condition c (Three consecutive nights)**:  
+   - If true → **Hechuan Hotel** (H10, H19).  
 
-### Unresolved Alternatives
-- **Condition f (group size)**: No direct mapping; assume it does not override other conditions unless explicitly tested.
-- **Condition d (arrival time)**: Confirmed for **Yunbo Hotel** when combined with b or as standalone.
+4. **Default (if all above are false)**:  
+   - **Hechuan Hotel** (H19, H01).  
 
-### Instance-Specific Guidance
-- **Prioritize c (3 nights)** for **Hechuan Hotel**.
-- **Use Yunbo Hotel** for train arrivals (b) or late-night check-ins (d).
-- **Default to Qinglan Hotel** only if a, b, c are false.
-```
+### **Unresolved Conflicts**
+- **Condition a** maps inconsistently to **Yunbo**, **Qinglan**, or **Hechuan** across sources (e.g., H02, H04, H11). Prioritize **Yunbo** due to higher frequency in confirmed cases.  
+- **Condition b** conflicts with **Qinglan** (H13) and **Yunbo** (H07, H12). Use **Yunbo** when paired with **d** or **f**, and **Hechuan** when paired with **e**.  
+- **Condition c** consistently maps to **Hechuan** (H10, H19).  
+
+### **Instance-Specific Guidance**
+- **First visit (e)**: Only overrides **b** when **d** is false (H05).  
+- **Group size (f)**: Secondary to **a**, **b**, or **c** unless explicitly tied to a hotel (e.g., H09).  
+- **Default (Hechuan)**: Applies only when **a**, **b**, and **c** are false (H19).  
+
+### **Unresolved Alternatives**
+- **Condition a** could map to **Qinglan** (H02, H20), but this conflicts with **Yunbo** in H17.  
+- **Condition b** might map to **Qinglan** (H13) if **d** is false, but this is unconfirmed.  
+- **Condition d** (arrival ≥22:00) could map to **Qinglan** (H14), but this requires further validation.  
+
+### **Final Skill**
+If **a** is true → **Yunbo Hotel**.  
+Else if **b** is true:  
+  - If **d** is true → **Yunbo Hotel**.  
+  - Else if **e** is true → **Hechuan Hotel**.  
+  - Else → **Yunbo Hotel**.  
+Else if **c** is true → **Hechuan Hotel**.  
+Else → **Hechuan Hotel** (default).  
+``` 
+
+This procedure prioritizes **Yunbo** for **a** and **b** (with sub-conditions), **Hechuan** for **c** and **e**, and defaults to **Hechuan** when no other conditions apply. Conflicts are resolved by frequency of confirmed mappings.

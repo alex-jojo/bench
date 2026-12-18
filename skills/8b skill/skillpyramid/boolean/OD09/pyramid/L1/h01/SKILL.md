@@ -1,33 +1,32 @@
 ---
 name: od-od09-h01
 description: |
-  Determines promotion for orders with store-brand item (e), app placement (c), subtotal ≥ CNY 200 (d), and Saturday (f) using shared condition evaluation logic
+  Determines promotion by reusing the shared condition evaluation workflow for sequential condition checking.
 ---
 
-# Order Promotion Evaluation
+# Promotion Decision Maker
 
 ## Purpose
-Applies the correct promotion based on sequential condition checks using shared evaluation logic for specific order characteristics.
+Selects the applicable promotion by leveraging the shared condition evaluation workflow to prioritize conditions.
 
 ## When to Use
-When evaluating promotions for orders containing a store-brand item, placed via app, with subtotal ≥ CNY 200, and on Saturday.
+When resolving promotions based on condition priority, with three ordered conditions derived from facts a-f.
 
 ## Inputs / Expected Context
-- Conditions a-f (first order, membership, app, subtotal ≥200, store-brand item, Saturday/Sunday)
-- Promotion mappings (e.g., a → Double points, c AND d → CNY 20 off)
-- Feedback about submitted labels
+- Three conditions (e.g., a+b, d, e) selected from facts a-f.
+- A default promotion (e.g., "No promotion") if all conditions are false.
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: conditions a-f are checked sequentially | provides: first-true-condition promotion logic]
-Pass conditions e (store-brand item), c (app), d (subtotal ≥200), and f (Saturday) to the shared condition evaluation sequence. The sequence will check conditions in order and return the first true condition's promotion.
+1. [reuse skill: condition-order-evaluator | when: conditions are evaluated | provides: first true condition's promotion]
+2. Returns the promotion determined by the evaluator's logic.
 
 ## Verification
-Confirm the promotion matches the first true condition in the evaluation sequence. Validate that conditions are checked in the specified order and that the correct label is selected based on feedback.
+Confirm the evaluator's output matches the first true condition's mapped promotion, with the default used if no conditions are true.
 
 ## Constraints / Guardrails
-- Must use the exact condition evaluation order from the shared skill
-- Cannot override the shared skill's logic
-- Feedback about incorrect labels must be respected
+- Conditions must follow the evaluator's specified order.
+- The default promotion is only used when all conditions are false.
+- Assumes external rules map conditions to promotions.
 
 ## Output
-The promotion applied based on the first true condition in the evaluation sequence, considering the instance's specific conditions (e, c, d, f)
+The promotion applied based on the first true condition or the default.

@@ -1,53 +1,48 @@
 
 
-## Skill: Determining Team Ownership Based on Path Structure
+### Skill for Team Ownership Determination
 
-### **Decision Procedure**
-Evaluate the path in the following order of priority:
+**Decision Procedure**:  
+Evaluate the path against the following conditions in order. The first true condition determines the team. If none apply, use the default team `@example/quality`.
 
-1. **Condition b (Path starts with `sdk/tests/`)**  
-   - If true, assign to `@example/quality`.  
-   - **Exception**: If the path contains a directory named `models` (condition e) or `generated` (condition c), override to `@example/payments`.  
+1. **Condition e (models directory)**:  
+   If the path contains a directory named `models` at any depth, assign to `@example/payments`.  
+   *Example*: `sdk/tests/orders/v1/models/test.py` → `@example/payments`.  
+   *Unresolved*: Conflicts with `sdk/src/payments/` paths (e.g., H20) where `models` may not override `payments` if nested under `generated`.
 
-2. **Condition a (Directory after `sdk/src/` or `sdk/tests/` is `payments`)**  
-   - If true, assign to `@example/payments`.  
-   - **Exception**: If the path contains `generated` (condition c), `v2` (condition d), or `models` (condition e), override to `@example/payments`.  
+2. **Condition b (sdk/tests prefix)**:  
+   If the path starts with `sdk/tests/`, assign to `@example/quality`.  
+   *Example*: `sdk/tests/orders/v1/test.py` → `@example/quality`.  
+   *Unresolved*: Overrides `models` in `sdk/tests/` (H03), but `payments` under `sdk/tests/` (H17) may require explicit `payments` directory checks.
 
-3. **Condition c (Directory contains `generated`)**  
-   - If true, assign to `@example/payments`.  
+3. **Condition a (payments directory)**:  
+   If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, assign to `@example/payments`.  
+   *Example*: `sdk/src/payments/v1/refund.py` → `@example/payments`.  
+   *Unresolved*: Conflicts with H20, where `sdk/src/payments/` maps to `@example/core`. Prioritize `models` or `generated` in such cases.
 
-4. **Condition d (Directory contains `v2`)**  
-   - If true, assign to `@example/payments`.  
+4. **Condition c (generated directory)**:  
+   If the path contains a directory named `generated` at any depth, assign to `@example/payments`.  
+   *Example*: `sdk/src/orders/v1/generated/refund.py` → `@example/payments`.  
+   *Unresolved*: May overlap with `sdk/tests/` paths (H08), but `sdk/tests/` takes precedence.
 
-5. **Condition e (Directory contains `models`)**  
-   - If true, assign to `@example/payments`.  
+5. **Condition d (v2 directory)**:  
+   If the path contains a directory named `v2` at any depth, assign to `@example/payments`.  
+   *Example*: `sdk/src/orders/v2/refund.py` → `@example/payments`.  
+   *Unresolved*: Conflicts with `sdk/tests/` paths (H08), but `sdk/tests/` overrides.
 
-6. **Default (None of the above)**  
-   - Assign to `@example/quality`.  
-
----
-
-### **Guidance**
-- **Priority Order**: Condition b > Condition a > Conditions c/d/e.  
-- **Exceptions**: Overriding conditions (e.g., `models` or `generated`) apply only when explicitly stated in the rules.  
-- **Unresolved Conflicts**:  
-  - **Condition a vs. Condition b**: If a path satisfies both (e.g., `sdk/tests/payments/...`), condition b takes precedence.  
-  - **Generated Directories**: While `generated` maps to `@example/payments` in some cases, its role in deeper nesting (e.g., `sdk/tests/payments/generated/...`) remains ambiguous.  
-  - **Models and v2**: These conditions may override other rules, but their exact scope (e.g., nested directories) requires further validation.  
-
----
-
-### **Example Applications**
-- `sdk/tests/payments/v1/custom/models/refund.test.ts` → `@example/payments` (Condition b + e).  
-- `sdk/src/payments/v1/generated/models/refund.py` → `@example/payments` (Condition a + c).  
-- `sdk/tests/orders/v2/custom/codecs/dispatch_codec.test.ts` → `@example/quality` (Condition b).  
-- `sdk/src/orders/v2/generated/models/dispatch.ts` → `@example/payments` (Condition d + e).  
+6. **Default**:  
+   If none of the above conditions apply, assign to `@example/quality`.  
+   *Example*: `sdk/src/orders/v1/refund.py` → `@example/quality`.
 
 ---
 
-### **Unresolved Alternatives**
-- **Condition a Override**: Could `sdk/tests/payments/...` paths be mapped to `@example/core` in some contexts?  
-- **Generated Directories**: Does `generated` always map to `@example/payments`, or are there exceptions (e.g., `@example/sdk-tooling`)?  
-- **Nested Conditions**: How do overlapping conditions (e.g., `v2` + `models`) interact in paths like `sdk/tests/payments/v2/models/...`?  
+### **Instance-Specific Guidance**  
+- **Priority Order**: `models` > `sdk/tests/` > `payments` > `generated` > `v2`.  
+- **Conflicts**:  
+  - `sdk/src/payments/` (condition a) may map to `@example/payments` or `@example/core` (H20). Resolve by checking nested directories (e.g., `models`, `generated`).  
+  - `models` in `sdk/tests/` (H03) overrides `sdk/tests/` but not `payments` in `sdk/src/` (H17).  
+- **Unresolved Alternatives**:  
+  - `generated` in `sdk/src/payments/` may map to `@example/sdk-tooling` (H18), but `@example/payments` is default unless explicitly overridden.  
+  - `v2` in `sdk/tests/` (H08) may suggest `@example/core` (H11), but `@example/quality` is default.  
 
-This skill prioritizes explicit rules while acknowledging ambiguities in edge cases. Further observations are needed to resolve conflicts.
+**Final Note**: This skill prioritizes `models` and `payments` directories over `sdk/tests/`, but exceptions exist. Validate edge cases with additional examples.

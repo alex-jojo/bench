@@ -1,31 +1,43 @@
 ---
 name: multi-select-gb11-r13
 description: |
-  Gift Packing Skill with conditional item inclusion based on order attributes
+  Skill: Gift Box Packing Rules Based on Order Attributes with Conditional Inclusion
 ---
 
-## Gift Packing Skill with Conditional Item Inclusion
+# Gift Box Packing Rules Based on Order Attributes
 
-### Applicability Rules
-- **a (Tea)**: Required if `first_order` is true (explicit rule)
-- **b (Cookies)**: Required if `first_order` is true (via shared skill)
-- **d (Tasting sample)**: Required if `first_order` is true (via shared skill)
-- **f (Extra cushioning pad)**: Required if `courier` is true (via shared skill)
-- **e (Decorative ribbon)**: Not required here (`gift_wrap` is false)
-- **x (Brand sticker)** and **y (Coaster)**: Not required in this case
+## Purpose
+Apply conditional item inclusion logic to pack gift boxes based on order attributes like first_order, courier, gift_wrap, etc.
 
-### Packing and Sealing Procedure
-1. [reuse skill: conditional-item-inclusion | when: first_order is true | provides: b, d]
-2. If `first_order` is true, pack **a** (Tea)
-3. [reuse skill: conditional-item-inclusion | when: courier is true | provides: f]
-4. Seal the box only after confirming all required items are included and no extras are present
+## When to Use
+- When packing gift boxes with conditional item requirements
+- When order attributes determine item inclusion/exclusion
 
-### Verification
-- Confirm **a** is included when `first_order` is true
-- Ensure **b**, **d**, and **f** are included via shared skill logic
-- Verify no unneeded items (like **e**, **x**, or **y**) are packed
+## Inputs / Expected Context
+- Order slip attributes: first_order, courier, gift_wrap, birthday, member
+- Shelf item IDs: a, b, c, d, e, f, x, y
 
-### Constraints / Guardrails
-- Explicitly handles **a** as a first_order-specific item outside shared skill
-- Relies on shared skill for **b**, **d**, and **f** logic
-- Assumes no overlap between `first_order` and other attributes unless explicitly stated
+## Workflow
+1. [reuse skill: conditional-item-inclusion | when: first_order is true | provides: a] for Tea (a)
+2. [reuse skill: conditional-item-inclusion | when: first_order is true | provides: b] for Cookies (b)
+3. [reuse skill: conditional-item-inclusion | when: first_order is true | provides: d] for Tasting sample (d)
+4. [reuse skill: conditional-item-inclusion | when: courier is true | provides: f] for Extra cushioning pad (f)
+5. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: e] for Decorative ribbon (e)
+6. [reuse skill: conditional-item-inclusion | when: birthday is true | provides: c] for Birthday card (c)
+7. [reuse skill: conditional-item-inclusion | when: member is true | provides: x] for Brand sticker (x)
+8. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: y] for Coaster (y)
+
+9. After packing, call seal() to finalize the box
+
+## Verification
+- Confirm all required items are included exactly once
+- Ensure no unneeded items are present
+- Validate that conditional logic matches attribute values
+
+## Constraints / Guardrails
+- Only applies to items explicitly defined in the skill
+- Requires proper attribute values to trigger inclusion
+- Must be used with the conditional-item-inclusion skill
+
+## Output
+- Sealed box containing exactly the required items based on order attributes

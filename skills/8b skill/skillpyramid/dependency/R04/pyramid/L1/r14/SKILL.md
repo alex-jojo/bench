@@ -1,36 +1,37 @@
 ---
 name: dependency-r04-r14
 description: |
-  Index accounts using dictionary and ensure store expansion is completed before proceeding
+  Prevent redundant operations by reusing the expand-group skill for group expansion
 ---
 
-### Index Accounts with Dictionary and Store Expansion
+### Provisional Skill: Avoid Redundant Operations on Preexisting Outputs
 
 **Purpose**  
-Index accounts by leveraging the attached dictionary and ensuring store expansion is completed before proceeding.
+Prevent redundant operations by reusing the `expand-group` skill for group expansion, ensuring atomic workflows without unnecessary steps.
 
 **When to Use**  
-Use this skill when indexing accounts requires an attached dictionary and an expanded store group. Ensure the base worksheet is available in `starting_stock` and that no redundant indexing operations are present.
+- When the target output (e.g., `store_expanded`, `account_expanded`, `period_expanded`) is already present in `available_outputs`.  
+- When expanding a group is required but no further processing (e.g., `map_lines`, `aggregate`) is needed.  
 
 **Inputs / Expected Context**  
-- Base worksheet must be present in `starting_stock`.  
-- `dictionary_attached` output must be available.  
-- `store_expanded` output must be available (via `expand-store`).  
+- A worksheet containing the base data and any prerequisite outputs (e.g., `base_worksheet`, `dictionary_attached`).  
+- The specific group to expand (`store`, `account`, or `period`).  
 
 **Workflow**  
-1. [reuse skill: expand-store | when: store expansion required | provides: store_expanded]  
-2. Verify `store_expanded` is available in `available_outputs`.  
-3. Confirm `dictionary_attached` exists in `available_outputs`.  
-4. Apply `index_accounts` to generate `account_index` if not already present.  
-5. Validate `account_index` is available before proceeding to publication.  
+1. **Check for preexisting outputs**: Verify if `store_expanded`, `account_expanded`, or `period_expanded` is already in `available_outputs`.  
+2. **Reuse `expand-group`**: If the output is missing, apply the `expand-group` skill to expand the required group.  
+3. **Publish directly**: If the output meets the deliverable criteria, publish the worksheet immediately.  
 
 **Verification**  
-Check that `store_expanded` and `dictionary_attached` are in `available_outputs` before applying `index_accounts`. Use `inspect` to confirm `account_index` is generated without redundancy.  
+- Confirm the expanded group output (e.g., `store_expanded`) is present in `available_outputs` without redundant operations.  
+- Ensure no additional steps (e.g., `map_lines`, `aggregate`) are required for the deliverable.  
 
 **Constraints / Guardrails**  
-- Processing is single-use: Reapplying `index_accounts` voids the candidate.  
-- Requires `starting_stock` to contain the base worksheet.  
-- Cannot be used if `account_index` is already present in `starting_stock`.  
+- **Single-step requirement**: This operation is atomic and cannot be combined with other steps (e.g., `map_lines`) in the same workflow.  
+- **Prerequisite dependency**: The group must be expandable in isolation; nested expansions or additional prerequisites (e.g., `dictionary_attached`) are not required for this operation.  
+- **Irreversible failure**: Applying this tool to an unexpandable group or missing prerequisites voids the candidate.  
 
 **Output**  
-The `account_index` output, ready for publication if it matches the deliverable requirement.
+- The expanded group output (e.g., `store_expanded`, `account_expanded`, or `period_expanded`) directly satisfies the deliverable.  
+
+[reuse skill: expand-group | when: group expansion required | provides: expand_store, expand_account, expand_period]

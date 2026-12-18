@@ -1,39 +1,35 @@
-# Meeting Room Setup by Attributes
+# Device Setup for Meeting Room with Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices according to booking attributes (training, breakout groups, large meeting, remote attendees, presentation) using a fixed setup policy.
+Configure room devices based on meeting attributes: breakout groups, large meeting, presentation, remote attendees, and training.
 
 ## Possible Strategies
-1. Evaluate all booking attributes to determine required device states
-2. Adjust switches one at a time using set_device tool
-3. Confirm final state with ready() call
+1. Enable **Video conferencing terminal (d)** for remote attendees and training
+2. Enable **Shared whiteboard link (f)** for breakout groups and training
+3. Enable **Projector (c)** for presentation
+4. Enable **Main lighting (a)** for large meetings
+5. Enable **Door occupancy sign (b)** for training sessions
+6. Confirm room readiness with `ready()`
 
 ## Retrieved Lessons
-- Device 'a' is always on for large meetings and presentations
-- Device 'b' is always on for training, breakout groups, and large meetings
-- Device 'c' is on for presentation or training
-- Device 'd' is on only if breakout groups are true and large meeting is false
-- Device 'e' is on for breakout groups or large meetings
-- Device 'f' is on for training or breakout groups
-- Devices 'x' and 'y' are off when remote attendees or large meeting is true (with large meeting overriding remote attendees for 'y')
+- Training sessions require **d** (Video conferencing terminal) and **f** (Shared whiteboard link) for remote attendees and breakout groups
+- Large meetings necessitate **a** (Main lighting) and **b** (Door occupancy sign)
+- Presentations require **c** (Projector)
+- **e** (Lectern amplification) and **x** (Background music) are not required for these conditions
 
 ## Execution Checklist
-- Check if 'a' is on (required for large meeting/presentation)
-- Check if 'b' is on (required for training/breakout/large meeting)
-- Check if 'c' is on (presentation or training)
-- Check if 'd' is off (large meeting is true)
-- Check if 'e' is on (breakout groups or large meeting)
-- Check if 'f' is on (training or breakout groups)
-- Check if 'x' is off (remote attendees or large meeting)
-- Check if 'y' is off (large meeting overrides remote attendees)
-- Call ready() when all required devices are properly configured
+1. Call `enable_device("d")` for remote attendees and training
+2. Call `enable_device("f")` for breakout groups and training
+3. Call `enable_device("c")` for presentation
+4. Call `enable_device("a")` for large meeting
+5. Call `enable_device("b")` for training sessions
+6. Call `ready()` to confirm room readiness
 
 ## Cautions
-- Large meeting attribute overrides remote attendees for device 'y'
-- Always-on devices (a, b) should not be turned off unless explicitly required
-- Conflicts between attributes must follow priority rules in the policy
-- Initial device states (x, y) must be validated against target configuration
+- Avoid enabling **e** (Lectern amplification) or **x** (Background music) unless explicitly required
+- Verify all devices are enabled before calling `ready()`
+- Do not assume device requirements based on attribute names alone
 
 Current observations and environment feedback always override this skill.

@@ -1,38 +1,51 @@
 ---
 name: dependency-cu11-cu11-r15
 description: |
-  Installs raster_ready with runtime prerequisites
+  Provisional Skill: Sequential Component Installation for Raster Readiness with Shared Foundation
 ---
 
-### Provisional Skill: Raster Installation Sequence with Runtime Prerequisite  
+### Provisional Skill: Sequential Component Installation for Raster Readiness with Shared Foundation  
 **Supported Rules:**  
-1. **Component Independence:** Install components in any order as long as they are missing, provided no prerequisites are violated. The trajectory demonstrates that installing `runtime`, `glyph`, `font`, `text`, and `raster` sequentially (without prior failures) achieves the goal.  
-2. **Submission Condition:** Submit only after all required outputs (`raster_ready`) are installed. The trajectory confirms that submission succeeds when `raster_ready` is available.  
-
-**Observations:**  
-- The trajectory installs `runtime`, `glyph`, `font`, `text`, and `raster` sequentially, with no irreversible failures. This suggests that these components do not have mandatory dependencies on each other in this context.  
-- The starting stock had no pre-installed components, and each installation step added a new output to `available_outputs`.  
+1. **Component Installation Order:** Installs foundational components via shared sequence, then adds task-specific components.  
+2. **Resource Management:** Prioritizes work unit efficiency by leveraging the shared sequence's fixed cost.  
+3. **Submission Timing:** Submits only after all required outputs (`raster_ready`) are achieved.  
 
 **Unresolved Cases:**  
-- **Prerequisite Ambiguity:** While the example succeeds without explicit dependencies, other sequences (e.g., installing `raster` before `text`) might fail if unobserved prerequisites exist. The evidence does not rule out such possibilities.  
-- **Order Irrelevance:** The trajectory does not test whether installing `raster` first would succeed. Thus, the skill cannot confirm whether `raster` requires prior components.  
+- **Alternative Sequences:** Not applicable, as the foundational sequence is now abstracted.  
+- **Prerequisite Conflicts:** The shared sequence ensures no conflicts, as validated by its standalone implementation.  
 
-**Alternative Explanations:**  
-- The success could stem from the absence of dependencies in this specific case, not a general rule.  
-- The `submit_installation` tool may accept partial installations if the required output (`raster_ready`) is met, even if other components are incomplete.  
+**Observations:**  
+- The shared sequence guarantees runtime_ready, glyph_ready, and font_ready.  
+- Final submission confirms raster_ready and text_ready completion.  
 
-**Applicability:** Valid for work orders requiring `raster_ready` when no dependencies are explicitly defined. Avoid in scenarios where component interdependencies are suspected.
+## Purpose
+Installs raster readiness by combining a shared foundational sequence with task-specific text processing.
 
-### Workflow
-1. [reuse skill: install-runtime | when: runtime prerequisites | provides: runtime_ready]  
-2. Use the `install_glyph` tool to install the locked Glyph component on the work image.  
-3. Use the `install_font` tool to install the locked Font component on the work image.  
-4. Use the `install_text` tool to install the locked Text component on the work image.  
-5. Use the `install_raster` tool to install the locked Raster component on the work image.  
-6. Confirm `raster_ready` is added to `available_outputs` via inspection.  
+## When to Use
+- When requiring raster workflows with text processing
+- When starting with empty starting_stock or needing to reset component state
 
-### Constraints / Guardrails
-- **Single-Use:** Installing any component when its prerequisite is missing voids the image.  
-- **Runtime Dependency:** `runtime_ready` must be installed before `glyph_ready`, `font_ready`, `text_ready`, or `raster_ready` to avoid irreversible failures.  
-- **No Overlap:** This skill is strictly for installing `raster_ready` and does not include dependencies on other components (e.g., `glyph_ready` or `font_ready`).  
-- **Prerequisite Enforcement:** Must be installed after `runtime_ready` to ensure compatibility with downstream components.
+## Inputs / Expected Context
+- Available work units (minimum 3 units required for shared sequence + additional for text/raster)
+- No pre-installed components in starting_stock
+- Legal installation order constraints must be respected
+
+## Workflow
+1. [reuse skill: install-runtime-glyph-font-sequence | when: runtime/glyph/font required | provides: foundational sequence]
+2. [install_text | when: text required | provides: text processing]
+3. [install_raster | when: raster required | provides: raster readiness]
+
+## Verification
+- Confirm runtime_ready, glyph_ready, font_ready from reused skill
+- Ensure text_ready and raster_ready in available_outputs
+- Validate work unit consumption (3 units for sequence, additional for text/raster)
+
+## Constraints / Guardrails
+- Must follow shared sequence: runtime → glyph → font → text → raster
+- Missing any component voids the image
+- Each installation consumes 1 work unit
+- Cannot install components out of sequence
+- Requires minimum 3 work units for foundational sequence
+
+## Output
+Available_outputs containing runtime_ready, glyph_ready, font_ready, text_ready, and raster_ready

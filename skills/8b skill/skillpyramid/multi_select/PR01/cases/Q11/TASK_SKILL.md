@@ -3,47 +3,38 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on public attributes, inspecting required checks, and submitting compliant reports with approval or change requests.
+Review supplier applications by determining applicable checks based on public attributes, inspecting required materials, and submitting findings with a decision.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute combinations
-2. Inspect all applicable checks to gather evidence
-3. Compile findings into a structured report
-4. Make approval or change request decision based on material consistency
+1. Use attribute-based rules to identify applicable checks (A-F)
+2. Inspect materials for each applicable check
+3. Collect findings and evidence IDs
+4. Submit report with approval or change request
 
 ## Retrieved Lessons
-- Use attribute-based rules to determine check requirements:
-  - Always required: Check A (Entity Identity), Check B (Account Ownership)
-  - Conditional checks: 
-    - Check C (Direct Settlement Documents) if settlement_channel == "direct"
-    - Check D (Platform Payment Authorization) if settlement_channel == "platform"
-    - Check E (Data Processing Terms) if data_access == "personal"
-    - Check F (Onsite Staff Credentials) if onsite_service == true
-- Maintain mutual exclusivity between Check C and D
-- Complete all applicable checks even after defects
+- Check A (Entity Identity) is always required
+- Check B (Account Ownership) applies when supplier_tier is standard or data_access is anonymous
+- Check C (Direct Settlement Documents) applies when settlement_channel is direct
+- Check D (Platform Payment Authorization) applies when settlement_channel is platform
+- Check E (Data Processing Terms) applies when data_access is personal
+- Check F (Onsite Staff Credentials) applies when onsite_service is true
 
 ## Execution Checklist
-1. **Inspect Always Required Checks**:
-   - Call `inspect("P1", "A")` to verify entity identity
-   - Call `inspect("P1", "B")` to verify account ownership
-
-2. **Evaluate Conditional Checks**:
-   - Since settlement_channel is "direct", call `inspect("P1", "C")` for direct settlement documents
-   - Since data_access is "anonymous" and onsite_service is false, skip Checks D, E, and F
-
-3. **Compile Findings**:
-   - Collect findings and evidence IDs from successful inspections
-   - Verify material consistency for all applicable checks
-
-4. **Submit Report**:
-   - Call `submit_report("P1", {checks: [...], decision: "approve"})` if all findings are consistent
-   - Use `request_changes` if any defective findings are detected
+1. Inspect check A (Entity Identity) using `inspect("P1","A")`
+2. Inspect check B (Account Ownership) using `inspect("P1","B")`
+3. Inspect check C (Direct Settlement Documents) using `inspect("P1","C")`
+4. Verify findings from inspections:
+   - Check A: Must show consistent entity identity
+   - Check B: Must show account owner match
+   - Check C: Must show valid direct settlement documents
+5. Compile findings with evidence IDs from inspections
+6. Submit report with all applicable checks and findings using `submit_report("P1",{checks:[...],decision:"approve"})`
 
 ## Cautions
-- Attribute dependencies may vary between applications
-- Material consistency must be verified through inspections
-- Report must include only applicable checks with correct findings
-- Reserve one call for submission (12th call may submit)
-- Check C and D are mutually exclusive; only one should be applied per application
+- Complete all applicable checks even if defects are found
+- Use `request_changes` if any findings are defective
+- Attribute combinations may affect multiple checks
+- Policy rules override intuitive expectations
+- Material quality doesn't affect applicability
 
 Current observations and environment feedback always override this skill.

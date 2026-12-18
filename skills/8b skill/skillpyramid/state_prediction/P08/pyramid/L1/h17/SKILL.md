@@ -1,41 +1,43 @@
 ---
 name: state-prediction-p08-h17
 description: |
-  Skill for Transition Rules of Glyphs g1, g2, g3 with base toggle operation
+  Skill for P08: Transition Rules for Glyphs g1, g2, g3 with core toggle operation
 ---
 
-# Skill for Transition Rules of Glyphs g1, g2, g3
+# Skill for P08: Transition Rules for Glyphs g1, g2, g3
 
 ## Purpose
-Apply glyph-specific transition rules based on the fundamental cell toggle operation.
+Applies glyph-specific transition rules for P08, using a core toggle operation for all glyphs.
 
 ## When to Use
-- When handling transition rules for glyphs g1, g2, and g3
-- As a specialized layer over the base cell toggle operation
+- When handling glyph-specific transition rules for P08
+- As a specialized skill for g1, g2, and g3 interactions
 
 ## Inputs / Expected Context
-- The cell's current value (0 or 1) before the click
-- The cell's position on the 3x3 grid
-- The glyph type (g1, g2, or g3)
+- The clicked cell's current value (0 or 1)
+- The cell's glyph (g1, g2, or g3)
+- The board state before the click
+- [reuse skill: toggle-cell-value | when: clicked cell | provides: toggle]
 
 ## Workflow
-1. [reuse skill: toggle-cell-value | when: clicking any cell | provides: base toggle operation]
-2. **For glyph g1**:
-   - Toggle the cell directly below the clicked cell (if within bounds)
-3. **For glyph g2**:
-   - No additional operations required
-4. **For glyph g3**:
-   - No additional operations required
+1. **Identify Glyph**: Determine the glyph of the clicked button (g1, g2, or g3).  
+2. **Apply Core Toggle**: [reuse skill: toggle-cell-value | when: clicked cell | provides: toggle] to flip the clicked cell's value.  
+3. **Handle Glyph-Specific Effects**:  
+   - For **g1**: Flip the clicked cell and its **down neighbor** (e.g., B → E).  
+   - For **g2** or **g3**: No additional effects beyond the core toggle.  
+4. **Boundary Handling**: If the clicked cell is on an edge, the down neighbor (for g1) or other neighbors (for other glyphs) are ignored if out of bounds.  
+5. **Simultaneous Updates**: Apply all changes using the **original board state** before the click.  
 
 ## Verification
-- Confirm the clicked cell's value has flipped
-- Verify additional toggles for g1 cells (if applicable)
-- Ensure no other cells were modified
+- Confirm the clicked cell's value has changed  
+- Ensure neighboring cells remain unaffected unless specified by glyph rules  
+- Validate boundary behavior for edge cells  
 
 ## Constraints / Guardrails
-- Maintains the original boundary clipping behavior
-- Does not trigger chained clicks
-- Preserves glyph-specific behavior beyond base toggle
+- Only affects the clicked cell and its specified neighbors  
+- Does not modify neighboring cells unless explicitly required by glyph rules  
+- Applies regardless of glyph type  
+- Respects board boundaries (no changes for out-of-bounds neighbors)  
 
 ## Output
-The clicked cell's value is inverted (0 ↔ 1) with glyph-specific modifications for g1
+- The updated board state with the clicked cell's value flipped and glyph-specific effects applied

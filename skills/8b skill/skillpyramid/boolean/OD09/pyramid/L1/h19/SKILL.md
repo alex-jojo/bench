@@ -1,33 +1,34 @@
 ---
 name: od-od09-h19
 description: |
-  Skill for Instance H19 with condition evaluation delegation
+  Determines promotion based on condition order evaluation using a shared condition-checking workflow.
 ---
 
-# Skill for Instance H19
+# Promotion Decision Maker
 
 ## Purpose
-Applies the "Double points" promotion when fact d (subtotal ≥200) is the first true condition in the evaluation sequence.
+Applies the correct promotion by evaluating conditions in sequence using a shared condition-checking workflow.
 
 ## When to Use
-When evaluating promotions for instance H19, where fact d directly triggers "Double points" if it is the first true condition.
+When determining promotions based on condition priority, with three ordered conditions derived from facts a-f.
 
 ## Inputs / Expected Context
-- Conditions a-f (first order, membership, app, subtotal ≥200, store-brand item, weekend order)
-- Promotion mappings: d → "Double points"
+- Three conditions (e.g., a+b, d, e) selected from facts a-f.
+- A default promotion (e.g., "No promotion") if all conditions are false.
+- [reuse skill: condition-order-evaluator | when: conditions are evaluated | provides: first true condition's promotion]
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: conditions a-f | provides: sequential promotion check]
-1. The shared sequence evaluates conditions a-f in order and identifies the first true condition.
-2. If condition d is the first true condition, apply "Double points" promotion.
-3. If all conditions are false, apply the default "No promotion".
+1. Pass the three conditions and default promotion to the condition-order-evaluator.
+2. Use its output to select the applicable promotion.
+3. Return the promotion result based on the evaluator's determination.
 
 ## Verification
-Confirm "Double points" is applied when fact d is the first true condition, and "No promotion" when all conditions are false.
+Confirm the condition-order-evaluator's output is used to select the promotion, with the default used if no conditions are true.
 
 ## Constraints / Guardrails
-- Only applies to instance H19's specific promotion mapping (d → "Double points").
-- Relies on shared condition evaluation order (a-f).
+- Relies on condition-order-evaluator to handle condition priority logic.
+- Assumes external rules define promotion-to-condition mappings.
+- Does not manage condition evaluation order itself.
 
 ## Output
-The promotion applied based on the first true condition in the evaluation sequence, with d → "Double points".
+The promotion applied based on the first true condition or the default.

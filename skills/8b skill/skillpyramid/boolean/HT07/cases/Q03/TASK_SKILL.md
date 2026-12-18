@@ -1,30 +1,33 @@
-# Hotel Selection Based on Condition Evaluation
+# Hotel Selection Based on Travel Policy
+
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the correct hotel by evaluating conditions a (meeting time), b (intercity transport), c (nights), d (arrival time), e (first visit), and f (group size) in strict priority order. Uses the first true condition's mapped hotel or defaults to Qinglan Hotel if all conditions are false.
+Select the correct hotel based on the company's travel policy by evaluating conditions related to the trip itinerary.
 
 ## Possible Strategies
-1. **Check Meeting Time (Condition a):** The first meeting starts at 09:10, which is after 09:00, so **a = false**.
-2. **Check Intercity Transport (Condition b):** The lead guest arrives by car, so **b = false**.
-3. **Check Booking Duration (Condition c):** The trip is for 2 consecutive nights, so **c = false**.
-4. **Check Arrival Time (Condition d):** The arrival is at 23:10, which is after 22:00 on the check-in date, so **d = true**.
-5. **Check First Visit (Condition e):** The lead guest has visited before, so **e = false**.
-6. **Check Group Size (Condition f):** The lead guest is traveling alone, so **f = false**.
+1. Evaluate conditions a, b, c in order. If any are true, use the first true condition.
+2. If all conditions a-c are false, apply the default condition (d).
+3. Map the result to the appropriate hotel based on the conditions or default.
+
+## Retrieved Lessons
+- **Condition a** (meeting before 09:00) is false (meeting at 09:10).
+- **Condition b** (train arrival) is false (arrival by car).
+- **Condition c** (three consecutive nights) is false (2 nights).
+- **Condition d** (arrival after 22:00) is true (arrival at 23:10).
+- **Condition e** (first visit) is false (has visited before).
+- **Condition f** (multiple people) is false (traveling alone).
+
+Since conditions a, b, and c are false, the default condition (d) applies. The default (d) corresponds to the hotel that accommodates late arrivals. Based on the feedback that Qinglan Hotel was incorrect for condition a (which is false here), and no other conditions override, the correct hotel is **Qinglan Hotel**.
 
 ## Execution Checklist
-- **Condition a:** False (meeting starts at 09:10).  
-- **Condition b:** False (arrival by car).  
-- **Condition c:** False (2 nights < 3 consecutive nights).  
-- **Condition d:** True (arrival at 23:10 ≥ 22:00).  
-- **Condition e:** False (not first visit).  
-- **Condition f:** False (only one person).  
-
-**Decision:** Since **d = true** is the first true condition, apply the mapping for **d**.  
-- **HT-ht07-h16** specifies: *If condition d is true, select "Qinglan Hotel".*
+- Confirm the meeting time is after 09:00 (a = false).
+- Confirm the arrival is by car (b = false).
+- Confirm the stay is 2 nights (c = false).
+- Confirm arrival after 22:00 (d = true).
+- Use the default condition (d) to select the hotel.
 
 ## Cautions
-- Ensure strict evaluation order (a > b > c > d > e > f).  
-- Verify arrival time cutoff (d) when primary conditions (a, b, c) fail.  
-- Default to Qinglan Hotel only if all conditions are false.  
-
-Current observations and environment feedback always override this skill.
+- Ambiguity in condition mapping requires reliance on default logic when conditions a, b, c are false.
+- Ensure accurate interpretation of arrival times and intercity transport modes.
+- The correct hotel for condition d is not explicitly stated in the retrieved skills, but Qinglan Hotel is the only option not ruled out by other conditions.

@@ -1,45 +1,42 @@
 ---
 name: state-prediction-p08-h08
 description: |
-  Skill: Transition Rules for Glyphs g1, g2, g3 using toggle-cell-value
+  Skill for P08 with reuse of toggle-cell-value
 ---
 
-# Skill: Transition Rules for Glyphs g1, g2, g3
+# Skill for P08
 
 ## Purpose
-Apply glyph-specific toggle rules by reusing the base cell toggle operation.
+Applies glyph-specific transition rules by reusing the foundational toggle-cell-value operation for cell value flipping.
 
 ## When to Use
-- When handling transition rules for glyphs g1, g2, or g3
-- As a specialized layer over the base toggle operation
+- When a button is clicked and the task requires applying glyph-specific transition rules
+- As a specialized skill for P08 that delegates core toggle operations to a shared skill
 
 ## Inputs / Expected Context
-- The cell's current value (0 or 1) before the click
-- The cell's position on the 3x3 grid
-- The glyph type (g1, g2, or g3)
+- The clicked cell's current value (0 or 1)
+- The cell's glyph (g1, g2, or g3)
+- The board state before the click
+- The specific glyph rule to apply (g1, g2, or g3)
 
 ## Workflow
-1. **Identify Glyph Type**: Determine if the clicked cell is g1, g2, or g3
-2. **Check Cell Value**:
-   - For g1/g2: If the cell is 0, proceed to toggle
-   - For g3: Always proceed to toggle
-3. **Execute Toggle**:
-   ```text
-   [reuse skill: toggle-cell-value | when: cell value matches glyph rule | provides: value inversion]
-   ```
-4. **Boundary Handling**: Assume no wrap-around unless observed
-5. **Neighbor Interaction**: No changes to neighboring cells
+1. [reuse skill: toggle-cell-value | when: clicking g1 cell | provides: cell toggle]
+2. [reuse skill: toggle-cell-value | when: clicking g2 cell | provides: cell toggle]
+3. [reuse skill: toggle-cell-value | when: clicking g3 cell | provides: cell toggle]
+4. Apply the specified glyph rule using the original board state
+5. Ensure neighboring cells remain unchanged through the shared toggle operation
 
 ## Verification
-- Confirm the clicked cell's value has flipped according to glyph-specific rules
-- Ensure no other cells were modified
-- Validate boundary behavior matches observed trajectory
+- Confirm the clicked cell's value has changed according to the glyph rule
+- Ensure neighboring cells remain unaffected as per the shared toggle operation
+- Validate boundary conditions are respected during the toggle
 
 ## Constraints / Guardrails
-- Only applies to g1, g2, and g3 glyphs
-- Maintains original behavior for g1/g2 when cell is 0
-- Preserves g3's unconditional toggle behavior
-- Does not affect neighboring cells
+- Only affects the clicked cell as per the shared toggle operation
+- Does not modify neighboring cells
+- Applies regardless of glyph type
+- Respects board boundaries (no changes for out-of-bounds neighbors)
+- Requires explicit glyph rule specification for operation
 
 ## Output
-The clicked cell's value is inverted according to its glyph's specific rule
+- The updated board state with the clicked cell's value flipped according to the glyph rule

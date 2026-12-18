@@ -1,33 +1,37 @@
-# Codeowners Team Determination
+# File Team Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign team ownership based on file path analysis using CODEOWNERS policy conditions
+Classify file ownership by evaluating directory structure patterns and filename conventions against predefined team ownership rules.
 
 ## Possible Strategies
-1. Split the path into components and evaluate conditions in order
-2. Check for payments directory immediately after sdk/src or sdk/tests
-3. Verify if path starts with sdk/tests
-4. Detect presence of generated/v2/models directories at any depth
-5. Use filename extension as default condition
+1. Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a)
+   - If yes, assign to @example/payments
+2. If not, check for directory component `v2` (condition d)
+   - If found, assign to @example/payments
+3. If not, check for directory component `models` (condition e)
+   - If found, assign to @example/quality
+4. If not, check for directory component `generated` (condition c)
+   - If found, assign to @example/sdk-tooling
+5. If not, check if the path starts with `sdk/tests/` (condition b)
+   - If yes, assign to @example/quality
+6. Default to @example/core if none of the above conditions match
 
 ## Retrieved Lessons
-- Prioritize payments directory detection for paths under sdk/src/payments/ or sdk/tests/payments/
-- Conditions must be evaluated in strict order (a → b → c/d/e → f)
+- Use strict condition ordering: payments directory check (a) overrides all other conditions
+- v2 directories override default behavior for payments team
+- models directories map to quality team
+- generated directories map to sdk-tooling team
+- sdk/tests paths map to quality team
+- .py filenames only affect default case
 
 ## Execution Checklist
-- Split path into components: ["sdk", "src", "payments", "v1", "custom", "codecs", "refund_codec.py"]
-- Check if directory immediately after sdk/src or sdk/tests is exactly "payments" (condition a) → True
-- Confirm path does not start with sdk/tests (condition b) → False
-- Verify no generated/v2/models directories at any depth (conditions c/d/e) → False
-- Check filename extension (condition f) → False
-- Apply default team (@example/core) → Overridden by condition a
-
-## Cautions
-- Ensure path splitting correctly handles slashes and components
-- Conditions must be evaluated in strict order; do not skip or reorder
-- Verify that "payments" directory is immediately after sdk/src or sdk/tests
-- Avoid overriding condition a with other directory checks
+- Verify path starts with `sdk/src/payments/` or `sdk/tests/payments/` → if yes, select @example/payments
+- Check for `v2` directory at any depth → if found, select @example/payments
+- Check for `models` directory at any depth → if found, select @example/quality
+- Check for `generated` directory at any depth → if found, select @example/sdk-tooling
+- Verify path starts with `sdk/tests/` → if yes, select @example/quality
+- If none match, select @example/core
 
 Current observations and environment feedback always override this skill.

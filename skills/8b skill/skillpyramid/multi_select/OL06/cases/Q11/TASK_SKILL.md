@@ -1,33 +1,33 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selection Based on Facts
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates an onboarding letter with required sections based on employee attributes, ensuring correct field values from the work order reference.
+Selects required onboarding sections using fact-driven rules for new hires.
 
 ## Possible Strategies
-1. Identify required sections using attribute-based rules from retrieved skills
-2. Extract field values from work_order.reference
-3. Write sections with correct field values
-4. Submit the completed draft
+1. Always include sections a (Appointment) and b (Onboarding contact) as mandatory components.
+2. Add section d (Equipment handover) due to `company_equipment` being true.
+3. Add section e (Relocation support) because `cross_city_move` is true, even though `support_requested` is false.
+4. Add section f (Remote access) because `normally_remote` is true.
+5. Always include section x (Referral award) as a default benefit.
 
 ## Retrieved Lessons
-- **Section "a" (Position & Start Date)**: Always required (from multi-select-ol06-r09)
-- **Section "b" (Contact Information)**: Always required (from multi-select-ol06-r09)
-- **Section "d" (Handover Method & Date)**: Required when company_equipment is true (from multi-select-ol06-r09)
-- **Section "f" (Access Slot)**: Required when normally_remote is true (from multi-select-ol06-r09)
+- **onboarding-section-selection-based-on-facts**: Use fact-based policy rules to determine required sections.
+- **multi-select-ol06-r03**: Apply selection rules based on employee attributes, including cross-city moves triggering relocation support.
+- **multi-select-ol06-r16**: Prioritize sections dependent on equipment and remote work status, even if some conditions are ambiguous.
 
 ## Execution Checklist
-1. **Write Section "a"** with position and start_date from reference
-2. **Write Section "b"** with contact_name and contact_email from reference
-3. **Write Section "d"** with handover_method and handover_date from reference
-4. **Write Section "f"** with access_slot from reference
-5. **Submit** the draft after all required sections are written
+- **Add section a (Appointment)**: Always required for onboarding workflows.
+- **Add section b (Onboarding contact)**: Mandatory to establish initial communication.
+- **Add section d (Equipment handover)**: Company issues equipment (`company_equipment = true`).
+- **Add section e (Relocation support)**: Employee is moving cross-city (`cross_city_move = true`), even without explicit support request.
+- **Add section f (Remote access)**: Employee usually works remotely (`normally_remote = true`).
+- **Add section x (Referral award)**: Always included as a default benefit.
 
 ## Cautions
-- Ensure exact section IDs and field names match the catalog
-- Do not include sections not required by attribute rules
-- Verify all field values come from the work_order.reference
-- Submit only after all required sections are correctly written
+- **Avoid adding section c (Training schedule)**: `cohort_training` is false, so it is not required.
+- **Exclude section y (Anniversary benefit)**: No evidence of eligibility criteria in the facts.
+- **Verify policy dependencies**: Ensure no duplicate sections are added and align with the specified conditions in the employee's attributes.
 
 Current observations and environment feedback always override this skill.

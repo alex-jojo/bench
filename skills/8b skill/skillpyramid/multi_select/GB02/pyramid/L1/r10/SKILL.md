@@ -1,31 +1,30 @@
 ---
 name: multi-select-gb02-r10
 description: |
-  Gift Packing Skill (Provisional) with Tea and Cookies Base
+  Gift Packing Skill (Profile-21) with reuse of conditional-item-inclusion
 ---
 
-# Gift Packing Skill (Provisional)
+## Gift Packing Skill (Profile-21)
 
-## Applicability Rules
-- **c (Birthday card)**: Required **if** `birthday` is true.  
-  *Evidence*: Trajectory R10 failed due to absence of `c` when `birthday` was true.  
+### Applicability Rules
+- **a (Tea)** and **b (Cookies)**: Always included regardless of attributes.  
+- **c (Birthday card)**: Required **if** `birthday` is true (handled by shared skill).  
 - **f (Extra cushioning pad)**: Required **if** `courier` is true.  
-  *Evidence*: Trajectory R10 included `f` when `courier` was true.  
-- **y (Coaster)**: Required **if** `courier` is true **or** `first_order` is true.  
-  *Evidence*: Trajectory R10 included `y` when both `courier` and `first_order` were true.  
+- **e (Decorative ribbon)**: Not required **if** `gift_wrap` is false (handled by shared skill).  
 
-## Packing & Sealing Procedure
-1. [reuse skill: always-pack-tea-and-cookies | when: base requirement | provides: Tea (a) and Cookies (b)]  
-2. **Pack** `c` if `birthday` is true.  
-3. **Pack** `f` if `courier` is true.  
-4. **Pack** `y` if `courier` or `first_order` is true.  
-5. **Seal** only after confirming all required items are included (no extras, no omissions).  
+### Packing Procedure
+1. Always include `a` (Tea) and `b` (Cookies) regardless of attributes.  
+2. [reuse skill: conditional-item-inclusion | when: gift_wrap or birthday | provides: e/c inclusion]  
+3. Include `f` when `courier` is true.  
+4. Exclude `e` when `gift_wrap` is false (handled by shared skill).  
+5. Do not include `y` (Coaster) unless explicitly required by other rules.  
 
-## Unresolved Uncertainty
-- **e**, **d**, **x**: No clear pattern in R10.  
-- **Untested Possibility**: `gift_wrap` might influence inclusion of `e` (ribbon) or `x` (brand sticker).  
-- **Evidence Rules Out**: `gift_wrap` false in R10, so `e` and `x` were not required in this case.  
+### Verification
+- Confirm `a` and `b` are always included.  
+- Verify conditional items (`c`, `e`) are added only when `birthday` or `gift_wrap` is true.  
+- Ensure `f` is added only when `courier` is true.  
 
-## Cited Observations
-- **R10**: Task failed due to missing `c` (Birthday card) despite `birthday` being true.  
-- **R10**: `f` and `y` were included when `courier` and `first_order` were true.
+### Constraints / Guardrails
+- Always include `a` and `b` unconditionally.  
+- Rely on shared skill for conditional logic (`c`, `e`).  
+- Exclude `y` unless additional rules are defined.

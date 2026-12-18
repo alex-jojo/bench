@@ -1,34 +1,47 @@
-# Product Nova Assembly Skill
+# Product Nova Assembly Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a product-nova by executing direct single-output processing for required operations using pre-existing treated core, activated joint, and formed core from starting stock. Ensure all required outputs are completed before submission.
+Assemble a qualified product-nova using pre-existing treated core, activated joint, and formed core components through sequential processing, tuning, and submission.
 
 ## Possible Strategies
-1. Execute direct processing for shape_joint (requires activated joint from starting stock)
-2. Run assemble_unit to combine core and joint components
-3. Perform tune_unit for final calibration
-4. Verify all required outputs are available via inspection
-5. Submit finished product-nova using finish_work_order
+1. Execute missing processing steps in this order: calibrate_bench → shape_joint → assemble_unit → tune_unit
+2. Verify prerequisites before each operation using inspect
+3. Submit final product-nova via finish_work_order after all required outputs are available
 
 ## Retrieved Lessons
-- Use direct-single-output-processing for shape_joint, assemble_unit, and tune_unit when prerequisites are met
-- Leverage existing starting stock (treated core, activated joint, formed core) to avoid redundant processing
-- Ensure all required outputs are available before submission to prevent irreversible failures
+- **Core and joint processing sequence** (dependency-w01-r19): Requires calibrate_bench before assemble_unit
+- **Mandatory tuning step** (dependency-w01-r07): tune_unit is required after assembly
+- **Direct shaping from activated joint** (dependency-w01-r04): shape_joint can be executed directly when activate_joint is present
 
 ## Execution Checklist
-1. Confirm starting stock contains: treated_core, activated_joint, formed_core
-2. Execute shape_joint (no prerequisites needed) 
-3. Run assemble_unit to produce assembly-station output
-4. Perform tune_unit for final calibration
-5. Inspect available_outputs to verify all required outputs are present
-6. Submit using finish_work_order after confirming completion
+1. **Verify prerequisites**: 
+   - Confirm treat_core, activate_joint, and form_core are available via inspect
+   - Ensure no missing prerequisites for calibrate_bench
+
+2. **Calibrate fixture**: 
+   - Execute `calibrate_bench` to produce calibrated fixture output
+   - Check available_outputs after completion
+
+3. **Shape joint**: 
+   - Run `shape_joint` using pre-existing activate_joint
+   - Verify shaped_joint output is available
+
+4. **Assemble unit**: 
+   - Execute `assemble_unit` with shaped_joint and form_core
+   - Confirm assembly-station output is available
+
+5. **Tune unit**: 
+   - Run `tune_unit` on assembled unit
+   - Ensure tuning-station output is available
+
+6. **Submit product**: 
+   - Use `finish_work_order` to submit completed product-nova
+   - Confirm submission tool is correctly specified (finish_work_order)
 
 ## Cautions
-- Do not repeat completed operations or process with missing prerequisites
-- Monitor remaining work units (24 available) and calls (32 remaining)
-- Verify product-nova acceptance rules are fully satisfied before submission
-- Avoid using calibrate_bench or package_unit unless explicitly required by acceptance rules
-
-Current observations and environment feedback always override this skill.
+- Do not skip calibrate_bench as it is a prerequisite for assemble_unit
+- Avoid repeating any completed operation to prevent workpiece scrap
+- Ensure all required outputs (from calibrate_bench, shape_joint, assemble_unit, tune_unit) are available before submission
+- Monitor remaining work_units (24 available) and remaining_calls (32) to optimize resource usage

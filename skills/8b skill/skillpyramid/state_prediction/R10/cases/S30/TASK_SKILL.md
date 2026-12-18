@@ -1,28 +1,31 @@
-# Track Toggle Classification
+# Button Press Track Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify station pairs as direct, indirect, or disconnected before a button press based on track presence/absence and inspection pair assignments.
+Predicts the track map configuration after pressing a button (K3) by analyzing the inspection pair relationship (BE) and applying toggle rules based on track presence.
 
 ## Possible Strategies
-1. Identify the inspection pair assigned to the button (K3 → BE)
-2. Check if the direct track between the pair exists in the current map state
-3. Classify as "direct" if the track exists, "disconnected" if it doesn't (ignoring indirect routes)
+1. Check if the inspection pair track (BE) exists in the current map state
+2. Classify the pre-press relationship as "direct" (track present) or "disconnected" (track absent)
+3. Apply toggle rule for K3: remove BE if direct, add BE if disconnected
+4. Update the track map by removing BE
 
 ## Retrieved Lessons
-- Use track presence/absence to determine connectivity state before toggle
-- Only apply to tracks in inspection_pairs
-- Assume deterministic toggle behavior for K3 (BE)
+- From track-toggle-via-inspection-pairs: Toggle logic depends on pre-press relationship classification
+- From state-prediction-r10-h08: K3 toggles BE based on direct/disconnected classification
+- From track-toggle-r10-h04: K3 removes BE if direct, adds BE if disconnected
 
 ## Execution Checklist
-- Verify current tracks include BE (yes, per initial observation)
-- Confirm no indirect routes are considered for classification
-- Output "direct" since BE track exists pre-press
+- Verify current tracks include BE (yes, BE is present)
+- Classify BE as "direct" connection (track exists)
+- Apply K3 rule: remove BE track
+- Update track map by removing BE
+- Confirm final tracks: AB, AE, BC, BD, CD, CE, DE
 
 ## Cautions
-- Does not account for indirect connections formed by other tracks
-- Assumes button press will toggle the inspection pair's track
-- Current observations override all precomputed states
+- Ensure no indirect connections affect BE's classification
+- Verify toggle operation only affects the inspection pair's target track
+- Confirm no other tracks are modified beyond the specified edit
 
 Current observations and environment feedback always override this skill.

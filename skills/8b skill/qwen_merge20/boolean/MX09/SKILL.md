@@ -1,39 +1,33 @@
 
 
 ```markdown
-## Skill: Priority Assignment Based on Email Conditions
+## Skill: Priority Determination Based on Email Conditions
 
-**Conditions and Priority Mapping:**
+**Decision Procedure:**  
+1. **Check if the sender is an executive (e):**  
+   - If **true**, assign **P0** (executive communications override all other conditions).  
+   - **Unresolved Conflict:** Some sources suggest urgent requests (f) or deadlines (d) might override e, but H01 and H08 confirm executives always trigger **P0**.  
 
-1. **Condition 1:** `(e)` → **P0**  
-   - **Executive sender (e)** triggers the highest priority, overriding all other conditions.  
-   - *Example:* Emails from executives (e.g., COO) are always **P0** regardless of deadlines or urgency.
+2. **If no executive (e is false), check for service failure (a), customer impact (b), or no workaround (c):**  
+   - If **any of a, b, or c is true**, assign **P0**.  
+   - **Unresolved Conflict:** H09 contradicts this by labeling a service failure (a) and no workaround (c) as **P3**, but this is likely due to missing conditions (e.g., d, e, or f not being true).  
 
-2. **Condition 2:** `(a OR b OR c)` → **P0**  
-   - **Service failure (a), customer impact (b), or no workaround (c)** directly trigger **P0**.  
-   - *Example:* A service failure (a) or customer blockage (b) with no workaround (c) warrants **P0**.  
-   - *Conflict Resolution:* If both **e** and **a/b/c** are true, **e** takes precedence (Condition 1).
+3. **If no service failure, customer impact, or no workaround (a, b, c all false), check for a deadline (d):**  
+   - If **true**, assign **P1**.  
+   - **Unresolved Conflict:** H10 and H13 show deadlines (d) trigger **P1** even with urgent requests (f), but H17 suggests d might override e or f in some cases.  
 
-3. **Condition 3:** `(d OR f)` → **P1**  
-   - **Deadline (d)** or **urgent request (f)** triggers **P1**.  
-   - *Example:* A stated deadline (d) or explicit urgent request (f) elevates priority to **P1**.  
-   - *Conflict Resolution:* If **d** and **f** co-occur, **P1** is assigned, as per condition order.
+4. **If no deadline (d is false), check for an urgent request (f):**  
+   - If **true**, assign **P2**.  
+   - **Unresolved Conflict:** H03 and H17 suggest f might trigger **P2** even with e or d, but H01 and H08 confirm e overrides f.  
 
-**Default:** **P3**  
-- If none of the conditions are met, the email is prioritized as **P3** (least urgent).
+5. **Default:** If none of the above conditions are met, assign **P3**.  
 
----
-
-### **Instance-Specific Guidance**
-
-- **Always prioritize emails from executives (e) as P0** unless explicitly stated otherwise.  
-- **Service failures (a), customer impact (b), or no workaround (c)** are critical and trigger **P0**, even without deadlines or urgency.  
-- **Deadlines (d)** or **urgent requests (f)** elevate priority to **P1**, overriding **P2** (unless **e** is true).  
-- **Avoid defaulting to P3** when deadlines (d) or urgent requests (f) are present, as these require higher attention.  
-- **Unresolved Alternatives:**  
-  - If **e** and **f** co-occur, **P0** is assigned (Condition 1 overrides Condition 3).  
-  - If **a/b/c** and **d/f** co-occur, **P0** is prioritized (Condition 1 or 2 overrides Condition 3).  
-  - Conflicts between **d** and **f** (e.g., both true) are resolved by condition order, favoring **P1**.  
-
-**Label:** Use the first true condition in order (e → a/b/c → d/f) to determine priority. Default to **P3** if none apply.
+**Instance-Specific Guidance:**  
+- **Always prioritize executives (e) as P0** unless explicitly stated otherwise.  
+- **Service failures (a), customer impact (b), or no workaround (c)** trigger **P0** if e is false.  
+- **Deadlines (d)** and **urgent requests (f)** are secondary, with d taking precedence over f.  
+- **Unresolved Conflicts:**  
+  - If **e and f** are both true, **P0** overrides **P2** (H01, H08).  
+  - If **a, b, c, d, e, f** are all false, **P3** is the default.  
+  - **H09** and **H11** suggest exceptions when conditions are incomplete or misaligned.  
 ```

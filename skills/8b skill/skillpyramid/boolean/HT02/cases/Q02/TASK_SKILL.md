@@ -1,37 +1,32 @@
-# Hotel Selection by Conditions
+# Hotel Selection Based on Condition Priority
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate hotel based on evaluated conditions in priority order (a → b → c) and default logic for business trip itineraries.
+Selects the appropriate hotel by evaluating conditions a (meeting time), b (arrival mode), and c (nights) in priority order. Applies the first true condition's mapping. If all are false, uses the default based on d, e, f.
 
 ## Possible Strategies
-1. Check if the first meeting starts strictly before 09:00 on the day after check-in (condition a)
-2. Verify if the lead guest arrived by train (condition b)
-3. Confirm if the booking covers three consecutive nights (condition c)
-4. If all above are false, check arrival time relative to 22:00 cutoff (condition d)
-5. Evaluate if this is the lead guest's first visit (condition e)
-6. Confirm group size (condition f)
+1. Evaluate condition a: Check if meeting starts strictly before 09:00 on check-in day
+2. Evaluate condition b: Verify if lead guest arrived via train (intercity leg)
+3. Evaluate condition c: Confirm 3 consecutive nights booking
+4. If all conditions false, apply default selection based on first-time visit (e) and group size (f)
 
 ## Retrieved Lessons
-- Conditions are evaluated in strict priority order (a → b → c)
-- Arrival time (d) only influences default logic
-- Group size (f) only influences default logic
-- First visit (e) only influences default logic
+- When condition c (3 consecutive nights) is the first true condition, select Hechuan Hotel
+- Train arrivals (condition b) also map to Hechuan Hotel but only if evaluated before other conditions
+- First-time group visits (e=true and f=true) default to Hechuan Hotel when all conditions are false
 
 ## Execution Checklist
-- Check if meeting starts before 09:00 (condition a): False (starts at 09:00)
-- Check if lead guest arrived by train (condition b): False (arrived by coach)
-- Check if booking covers three consecutive nights (condition c): True (3 nights booked)
-- Select hotel based on first true condition: Hechuan Hotel (condition c)
-- If all conditions false: Check arrival time (d): True (arrives at 22:00)
-- If first visit (e): True (lead guest's first visit)
-- If group size ≥2 (f): True (2 travelers)
+1. Verify meeting starts at 09:00 (condition a is false)
+2. Confirm arrival by intercity coach (condition b is false)
+3. Check 3-night booking (condition c is true)
+4. Since condition c is first true, select Hechuan Hotel
+5. Validate no other conditions override this selection
 
 ## Cautions
-- Conditions must be evaluated in strict sequence (a → b → c)
-- Transportation type affects condition b evaluation
-- Arrival time cutoff is strictly 22:00 local time
-- Default logic only applies if all priority conditions (a-c) are false
+- Strictly follow a → b → c evaluation order
+- Coach arrivals (condition b=false) do not trigger train-specific mappings
+- Ensure 3-night stays (condition c=true) are confirmed before defaulting
+- First-time visit (e=true) and group size (f=true) only apply when all conditions are false
 
 Current observations and environment feedback always override this skill.

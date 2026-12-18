@@ -1,43 +1,52 @@
 ---
 name: state-prediction-r03-h14
 description: |
-  Evaluates station connectivity classifications after button press using track toggle mechanism
+  Skill: Button Action and Relationship Classification with Track Presence Check
 ---
 
-### Skill: Button Press Connectivity Analysis
+### Skill: Button Action and Relationship Classification with Track Presence Check
 
-**Purpose**  
-Determines the connectivity classification (direct/indirect/disconnected) between station pairs after applying track toggle operations from button presses.
+#### Purpose  
+Classify the pre-press relationship (direct/indirect/disconnected) of an inspection pair using the `track-presence-check` skill, then apply fixed track edits based on the button press.
 
-**When to Use**  
-- After a button press (K1, K2, or K3) to assess how the toggled track affects station connectivity.  
-- When evaluating the impact of track additions/removals on route availability between station pairs.  
+#### When to Use  
+- When analyzing the effect of a single button press on the track map.  
+- When determining the initial relationship state of an inspection pair before applying an edit.  
 
-**Inputs / Expected Context**  
-- The button press action (K1, K2, or K3).  
-- The current track state (presence/absence of AB, CD, BE).  
-- The inspection_pairs mapping (K1: AB, K2: CD, K3: BE).  
+#### Inputs / Expected Context  
+- The current track map (set of present tracks).  
+- The inspection pair (e.g., AB, CD, BE).  
+- The button action (e.g., K1, K2, K3).  
 
-**Workflow**  
-1. [reuse skill: track-toggle-mechanism | when: button press | provides: track toggle]  
-   - Toggle the track assigned to the pressed button (AB for K1, CD for K2, BE for K3).  
-2. Analyze the updated track state to classify the station pair:  
-   - **Direct**: Track exists and connects the pair.  
-   - **Indirect**: No direct track, but paths exist through other stations.  
-   - **Disconnected**: No route connects the pair.  
-3. Document discrepancies where button presses affect tracks outside the inspection pair (e.g., K1 affecting AD, K3 affecting BC).  
+#### Workflow  
+1. **Classify Pre-Press Relationship:**  
+   - Use [reuse skill: track-presence-check | when: <inspection pair> | provides: direct/indirect/disconnected] to determine the initial relationship state of the inspection pair.  
+2. **Apply Button Edit:**  
+   - Execute the fixed track edit associated with the button (e.g., K1 removes AD, K3 removes BC, K2 adds AE).  
+3. **Update Track Map:**  
+   - Modify the track map by adding or removing the specified track.  
 
-**Verification**  
-- Confirm the toggle operation was applied to the correct track via `track-toggle-mechanism`.  
-- Validate connectivity classification matches the updated map state.  
-- Note any anomalies where button presses alter tracks outside the inspection pair.  
+#### Verification  
+- Confirm the pre-press relationship classification matches the current track map.  
+- Validate that the button's edit correctly modifies the track map (e.g., AD removed for K1).  
 
-**Constraints / Guardrails**  
-- Relies on `track-toggle-mechanism` for deterministic track state updates.  
-- Does not handle indirect path calculations; assumes map state is fully known.  
-- Cannot resolve conflicts where button presses affect unassigned tracks.  
+#### Constraints / Guardrails  
+- Assumes the inspection pair's relationship is determined solely by the track-presence-check skill.  
+- Edits are fixed per button and do not depend on the inspection pair's relationship.  
 
-**Output**  
-- Updated track state after toggle.  
-- Connectivity classification (direct/indirect/disconnected) for the inspected pair.  
-- Notes on unresolved anomalies (e.g., K1 affecting AD, K3 affecting BC).
+#### Rule Table  
+| Button | Edit Target | Pre-Press Relationship Check |  
+|--------|-------------|-------------------------------|  
+| K1     | Remove AD   | [reuse skill: track-presence-check | when: AB | provides: direct/indirect/disconnected] |  
+| K3     | Remove BC   | [reuse skill: track-presence-check | when: BE | provides: direct/indirect/disconnected] |  
+| K2     | Add AE      | [reuse skill: track-presence-check | when: CD | provides: direct/indirect/disconnected] |  
+
+#### Example  
+- **Trajectory H14, Step 1:**  
+  - **Before:** AB is present → [reuse skill: track-presence-check | when: AB | provides: direct]  
+  - **Action:** K1 removes AD (not AB).  
+  - **After:** AD is removed.  
+
+#### Output  
+- Updated track map after the button press.  
+- Classification of the inspection pair's pre-press relationship.

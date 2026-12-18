@@ -1,35 +1,40 @@
 ---
-name: check-entity-identity
+name: multi-select-pr04-r15
 description: |
-  Verify applicant's name matches credential for entity identity
+  Supplier Application Check Applicability Rules with Reuse
 ---
 
-# Check Entity Identity
+# Supplier Application Check Applicability Rules with Reuse
 
 ## Purpose
-Confirm the applicant's name matches the credential name to verify entity identity.
+Determine applicable checks for supplier applications using attribute-based rules while maintaining task-specific workflows.
 
 ## When to Use
-[reuse skill: check-entity-identity | when: always required | provides: entity identity verification]
-Always required, regardless of supplier tier or other attributes.
+- When evaluating check applicability for a supplier application
+- When determining which checks to inspect based on attribute values
 
 ## Inputs / Expected Context
-- Applicant's name from application
-- Credential name from verification records
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region
 
 ## Workflow
-1. Compare applicant's name with credential name
-2. [reuse skill: check-entity-identity | when: name verification | provides: entity match confirmation]
-3. Verify match through inspection
-4. Record finding and evidence ID from inspection
+1. [reuse skill: check-applicability-attribute-rules | when: evaluating check applicability | provides: attribute-based check rules]
+2. Inspect **A** (Entity identity) - always required.
+3. Inspect **B** (Account ownership) if `supplier_tier == "premium"`.
+4. Inspect **C** (Direct settlement documents) if `settlement_channel == "direct"`.
+5. Inspect **E** (Data processing terms) if `data_access == "personal"`.
+6. Complete remaining checks (D, F) even if defects are found.
+7. Submit report with applicable checks and findings.
 
 ## Verification
-Check if finding indicates "consistent" match between applicant and credential names.
+- Confirm attribute values match defined conditions
+- Validate that only applicable checks are inspected
+- Ensure findings align with attribute-based rules
 
 ## Constraints / Guardrails
-- Must be inspected for all applications
-- No attribute dependencies (always required)
-- Defective material does not affect applicability
+- Each check depends on at most two attributes
+- No attribute dependencies for Check A
+- Rules are derived from observed rewards (1 = applies, 0 = does not apply)
 
 ## Output
-Evidence ID from successful inspection of entity identity verification
+- List of applicable checks with evidence IDs
+- Findings for each applicable check

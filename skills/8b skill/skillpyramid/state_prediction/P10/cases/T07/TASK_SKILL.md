@@ -1,33 +1,36 @@
-# Skill: Predict Board State After G3 Click (Pre-Click Value 0)  
+# Predict Board State After G3 Click
 
-## Purpose  
-Predict the board state after clicking a g3 glyph cell with a pre-click value of 0, applying glyph-specific transition rules and simultaneous state updates.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Possible Strategies  
-1. **Verify Pre-Click Value**: Confirm the clicked cell (I) has a pre-click value of 0.  
-2. **Apply G3 Rules**: Since the cell is on the right edge (column 3), toggle only the clicked cell.  
-3. **Simultaneous Update**: Apply the change to the original board state without affecting neighbors.  
+## Purpose
+Predict the board state after clicking a g3 glyph button when the clicked cell is 0, applying glyph-specific transition rules using the original board state.
 
-## Retrieved Lessons  
-- **toggle-cell-value**: Base operation to flip cell values (0 ↔ 1).  
-- **state-prediction-p10-h18**: G3 rule: On right edge → toggle only the cell.  
-- **state-prediction-p10-h11**: Glyph-specific rules use the base toggle operation.  
+## Possible Strategies
+1. Identify the clicked cell's glyph (g3) and value (0)
+2. Determine the neighbor stencil for g3 glyph (left and up neighbors for button I)
+3. Calculate new values using neighbor_table_00_01_10_11 based on original values
+4. Apply all changes simultaneously using the original board state
 
-## Execution Checklist  
-1. **Confirm Pre-Click Value**:  
-   - Verify cell I (row 3, column 3) is 0 in the original board state "001110110".  
-2. **Determine Glyph and Position**:  
-   - Identify cell I as g3 and confirm it is on the right edge (column 3).  
-3. **Apply Transition Rule**:  
-   - Toggle cell I (0 → 1) since it is a g3 on the right edge.  
-4. **Simultaneous Update**:  
-   - Apply the change to the original board state, leaving other cells unchanged.  
-5. **Generate Post-Click State**:  
-   - Resulting board state: "001110111" (only cell I changes from 0 to 1).  
+## Retrieved Lessons
+- Use the toggle-clicked-cell skill to invert the clicked cell's value (0 → 1)
+- Apply boundary handling for edge cells (button I has neighbors H and F)
+- Maintain neighbor-agnostic behavior while applying glyph-specific rules
+- Clip at board boundaries for neighbor calculations
 
-## Cautions  
-- **Rule Assumption**: Assumes g3 on the right edge only toggles the cell (no neighbor effects).  
-- **Pre-Click Accuracy**: Requires correct verification of the initial value (0) for cell I.  
-- **No Action Commands**: This skill provides state prediction logic; no executable commands are available.  
+## Execution Checklist
+- Confirm clicked cell is I (row 3, column 3) with glyph g3
+- Verify initial board state is 001110110 (A=0, B=0, C=1, D=1, E=1, F=0, G=1, H=1, I=0)
+- Identify neighbors for I: H (left) and F (up)
+- Apply g3 rule for clicked=0: 
+  - Clicked cell (I) becomes 1
+  - Neighbor H (1) becomes 0
+  - Neighbor F (0) becomes 1
+- Apply changes simultaneously using original state
+- Output new board state: 001111101
 
+## Cautions
+- Ensure all changes are applied simultaneously using original state
+- Clip at board boundaries for neighbor calculations
+- Different glyph rules apply based on clicked cell value (0 vs 1)
+- Do not trigger chained updates or neighbor-dependent rules
 Current observations and environment feedback always override this skill.

@@ -1,38 +1,40 @@
-# Product Delivery Workflow
+# Product Delivery Sequence with Direct Tool Execution
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Execute sequential processing steps to produce and deliver a qualified product using available starting stock and required tools.
+Execute required processing steps in optimal order using direct tool calls, validate outputs through inspection, and submit when all acceptance criteria are met.
 
 ## Possible Strategies
-1. **Core Formation**: Run `form_core` to produce the formed core (required for subsequent steps).
-2. **Joint Shaping**: Use the activated joint (already present in starting stock) to produce the shaped joint.
-3. **Assembly**: Combine formed core and shaped joint to create the assembled unit.
-4. **Calibration**: Ensure tuning station readiness with `calibrate_bench`.
-5. **Tuning**: Refine the assembled unit using `tune_unit`.
-6. **Packaging**: Prepare the final product for delivery with `package_unit`.
-7. **Delivery**: Submit the packaged product via `deliver`.
+1. Use the activated joint from starting stock to directly shape the joint
+2. Treat the core to produce treated_core output
+3. Form the core using treated_core output
+4. Assemble the unit using shaped joint and formed core
+5. Calibrate the bench before tuning the unit
+6. Package the final product
+7. Verify all outputs through inspection before delivery
 
 ## Retrieved Lessons
-- **Direct Tool Application**: Use `activate_joint` and `shape_joint` directly when their inputs are confirmed in `starting_stock` (e.g., activated joint is already present).
-- **Sequential Dependencies**: `form_core` must precede `shape_joint` and `assemble_unit`; `calibrate_bench` is required before `tune_unit`.
-- **Packaging Final Step**: `package_unit` must occur before `deliver` to meet delivery acceptance rules.
+- **dependency-w10-r04**: Directly shape joint from activated joint in starting stock
+- **direct-core-formation**: Use treat_core tool to create treated_core prerequisite for form_core
+- **dependency-w10-r19**: Validate all required outputs before submission
 
 ## Execution Checklist
-1. **Inspect** to confirm `activate_joint` is in `starting_stock` (already present).  
-2. **Run `form_core`** to produce the formed core.  
-3. **Run `shape_joint`** using the activated joint (no additional input required).  
-4. **Run `assemble_unit`** with `form_core` and `shape_joint` outputs.  
-5. **Run `calibrate_bench`** to ensure tuning station readiness.  
-6. **Run `tune_unit`** using `assemble_unit` output and calibration.  
-7. **Run `package_unit`** to prepare for delivery.  
-8. **Deliver** the packaged unit via `deliver` or `finish_work_order` for local targets.  
+1. **treat_core** (requires 1 work unit) - Create treated_core from starting stock
+2. **form_core** (requires 1 work unit) - Use treated_core output from previous step
+3. **shape_joint** (no work units needed) - Use existing activated joint from starting stock
+4. **assemble_unit** (requires 1 work unit) - Combine shaped joint and formed core
+5. **calibrate_bench** (requires 1 work unit) - Prepare fixture for tuning
+6. **tune_unit** (requires 1 work unit) - Finalize product adjustments
+7. **package_unit** (requires 1 work unit) - Prepare product for delivery
+8. **inspect** (no work units needed) - Verify all outputs are available
+9. **deliver** (no work units needed) - Submit final product for delivery
 
 ## Cautions
-- **Resource Limits**: Use 24 work units and 32 calls efficiently; avoid redundant steps.  
-- **Single-Use Constraints**: Repeating any operation after success scrapes the workpiece.  
-- **Prerequisite Checks**: Ensure all inputs (e.g., `form_core` for `assemble_unit`, `calibrate_bench` for `tune_unit`) are completed before proceeding.  
-- **Starting Stock**: Only `activate_joint` is pre-supplied; other components (e.g., `treat_core`) must be produced if required.  
+- Monitor work units (24 available) and remaining calls (32)
+- Ensure all prerequisite outputs are available before executing each tool
+- Validate outputs through inspection after each processing step
+- Do not skip calibration step before tuning
+- Confirm all required outputs are present before using deliver tool
 
 Current observations and environment feedback always override this skill.

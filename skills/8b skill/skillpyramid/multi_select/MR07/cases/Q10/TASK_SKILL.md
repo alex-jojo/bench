@@ -1,33 +1,38 @@
-# Meeting Room Setup with Breakout Groups, Presentation, and Remote Attendees
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the room for a meeting with breakout groups, presentation, and remote attendees by ensuring the correct devices are on or off based on the booking attributes.
+Configure devices for a training session with breakout groups, large attendance, remote participants, and no presentation.
 
 ## Possible Strategies
-1. **Confirm Breakout Groups Requirement**: Ensure devices `a` and `b` are on (already on in this case).
-2. **Handle Presentation and Remote Attendees**: 
-   - Ensure devices `c` and `d` are on (already on).
-   - Turn off device `f` if it is on (as per policy for presentation and remote attendees).
-3. **Verify Final State**: Confirm all required devices are on, and others are off before calling `ready()`.
+1. Enable main lighting (a) as it's required for all bookings
+2. Activate door occupancy sign (b) for large meetings
+3. Enable video conferencing terminal (d) for remote attendees
+4. Activate lectern amplification (e) for training sessions
+5. Enable shared whiteboard link (f) for breakout groups
+6. Confirm room readiness with final check
 
 ## Retrieved Lessons
-- **Breakout Groups**: Devices `a` and `b` must be on when `breakout_groups` is true (already satisfied).
-- **Presentation and Remote Attendees**: Devices `a`, `b`, `c`, and `d` must be on, while `f` and `x` must be off (based on historical success in R16).
-- **Device Overrides**: Explicitly turn off `f` if it is on to align with the target state.
+- For training sessions with breakout groups and large meetings, devices f (whiteboard link), e (lectern), b (door sign), and a (lighting) are required
+- Remote attendees necessitate the video conferencing terminal (d)
+- Training sessions require audio/visual support (devices c and e) even without presentations
+- Large meetings require door occupancy signs (b)
+- Breakout groups require shared whiteboard links (f)
 
 ## Execution Checklist
-- **Step 1**: Verify `breakout_groups` is true (already satisfied).
-- **Step 2**: Confirm devices `a` and `b` are on (already on, no action needed).
-- **Step 3**: Check if device `f` is on. If yes, call `set_device("f", false)`.
-- **Step 4**: Confirm devices `c` and `d` are on (already on, no action needed).
-- **Step 5**: Ensure all other devices (e.g., `e`, `x`) are off (no action needed if already off).
-- **Step 6**: Call `ready()` when all required devices are on and others are off.
+1. Enable device a (Main lighting)
+2. Enable device b (Door occupancy sign)
+3. Enable device d (Video conferencing terminal)
+4. Enable device e (Lectern amplification)
+5. Enable device f (Shared whiteboard link)
+6. Call ready() to confirm room readiness
 
 ## Cautions
-- **Device Conflicts**: If `f` is already off, no action is needed, but verify other devices are in the correct state.
-- **Policy Compliance**: Ensure no additional devices are toggled unless explicitly required by attributes.
-- **Call Limit**: Reserve one call for `ready()` to meet the completion requirement.
+- Do not enable devices not explicitly required by attributes
+- Verify each device's necessity against policy constraints
+- Avoid enabling devices like c (Projector) when presentations are false
+- Ensure all required devices are enabled before final confirmation
+- Monitor remaining calls (12 available)
 
 Current observations and environment feedback always override this skill.

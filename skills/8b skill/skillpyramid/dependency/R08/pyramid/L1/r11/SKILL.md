@@ -1,37 +1,31 @@
 ---
 name: dependency-r08-r11
 description: |
-  Expand Account Using Reusable Group Expansion
+  Provisional Skill: **Account Expansion Requires Precedent Indexing and Dictionary Attachment**
 ---
 
-### Expand Account Using Reusable Group Expansion
+### Provisional Skill: **Account Expansion Requires Precedent Indexing and Dictionary Attachment**
 
-**Purpose**  
-Perform the expansion of the account group to generate the `account_expanded` output by reusing the generalized `expand-group` skill.
+**Supported Rules:**  
+1. **Group Expansion Dependency**: The `expand-group-to-materialize-key` skill (for `account` group) requires the presence of `account_index` and `dictionary_attached` before execution.  
+   - *Applicability*: Valid in cases where `account_expanded` is a target output (e.g., "Hand off the worksheet with original source account codes").  
+   - *Evidence*: Trajectory R11 attempted `expand-account` after `index_accounts` (produces `account_index`) and `load_dictionary` (produces `dictionary_attached`), but the operation failed with a "candidate_void" status.  
 
-**When to Use**  
-- When the required deliverable is `account_expanded`.  
-- When the worksheet contains `base_worksheet`, `account_index`, and `dictionary_attached`.  
-- When the account group is the outermost remaining group.  
+2. **Irreversible Failure Handling**: If `expand-group-to-materialize-key` fails, the entire workflow is voided, necessitating reevaluation of prerequisites or tool order.  
+   - *Applicability*: Critical for workflows dependent on group expansions (e.g., `account_expanded`, `period_expanded`).  
+   - *Evidence*: Trajectory R11’s failure at step 4 terminated the order, confirming that irreversible failures in group expansion void progress.  
 
-**Inputs / Expected Context**  
-- The worksheet must contain `base_worksheet`, `account_index`, and `dictionary_attached`.  
-- The account group must be the outermost remaining group in `available_outputs`.  
+**Unresolved Cases:**  
+- **Untested Possibility**: Could `expand-group-to-materialize-key` require additional outputs (e.g., `base_worksheet` or `source_rows`) not explicitly listed in its prerequisites?  
+- **Ruled Out**: The failure was not due to missing `base_worksheet` (already present) or incorrect tool order (as `index_accounts` and `load_dictionary` were completed prior).  
 
-**Workflow**  
-1. **Verify Prerequisites**: Confirm `account_index` and `dictionary_attached` are present in `available_outputs`.  
-2. **Expand Group**: [reuse skill: expand-group | when: expand account | provides: expand group] to generate `account_expanded`.  
-3. **Validate Output**: Ensure `account_expanded` appears in `available_outputs` after expansion.  
-4. **Proceed**: Use `account_expanded` as a prerequisite for subsequent steps (e.g., mapping or aggregation).  
+**Alternative Explanations:**  
+- The failure might stem from a tool-specific constraint (e.g., `expand-group-to-materialize-key` cannot run if `account_index` is incomplete).  
+- A missing prerequisite (e.g., a specific flag or metadata) could have invalidated the operation.  
 
-**Verification**  
-- Confirm `account_expanded` is present in `available_outputs` after execution.  
-- Ensure no irreversible failures occur during expansion (e.g., non-outermost group).  
+**Caveat:** This skill is provisional; a single failure does not confirm an "always" rule. Further testing with varying prerequisites is required.
 
-**Constraints / Guardrails**  
-- **Outermost Group Requirement**: Expanding a non-outermost group voids the candidate. Always verify the account group is the outermost remaining.  
-- **Prerequisite Check**: This skill assumes `account_index` and `dictionary_attached` are already in `available_outputs`.  
-- **No Redundancy**: This skill only handles account expansion; it does not manage aggregation or mapping.  
+``` 
 
-**Output**  
-- The `account_expanded` output added to `available_outputs` via the generalized `expand-group` operation.
+```text
+[reuse skill: expand-group-to-materialize-key | when: account group | provides: account_expanded]

@@ -1,38 +1,40 @@
 ---
 name: multi-select-mr04-r01
 description: |
-  Enable device f when breakout_groups is true using attribute-based state determination
+  Skill: Training with Breakout Groups and Presentation (reusing main lighting)
 ---
 
-### Provisional Skill:  
-**When `breakout_groups` is true, device `f` must be on.**  
+### Skill: Training with Breakout Groups and Presentation  
+**Supported Rules**:  
+- **Required Devices**: `b` (Door occupancy sign), `f` (Shared whiteboard link), and `d` (Video conferencing terminal).  
+- **Applicability**: For a **training session** (`training = true`) with **breakout groups** (`breakout_groups = true`) and a **presentation** (`presentation = true`), regardless of `remote_attendees` or `large_meeting`.  
 
-### Observations:  
-- **Booking context**: `breakout_groups` was true, while `presentation`, `remote_attendees`, `training`, and `large_meeting` were false.  
-- **Device actions**:  
-  - Device `f` was turned on (initially off) in step 2, contributing to the final on-list `["a", "b", "f"]`.  
-  - The task succeeded with this configuration, indicating `f` was required.  
-- **Evidence**: The trajectory (R01) confirms that enabling `f` was critical for success under `breakout_groups` = true.  
+**Evidence**:  
+- Enabled `b`, `f`, and `d` in the trajectory (IDs 0–3).  
+- `ready()` succeeded, confirming these devices as required.  
+- `c` (Projector) was not enabled, but this does not rule out its potential use in other scenarios.  
 
-### Exclusions:  
-- **Rule out**: `f` is not required when `breakout_groups` is false (no evidence in this case).  
-- **Unresolved**: Other devices (e.g., `a`, `b`) may have default requirements, but their rules are not tested here.  
+**Unresolved Alternatives**:  
+- **Possibility**: Video conferencing terminal (`d`) might be unnecessary for in-person presentations (`remote_attendees = false`).  
+- **Rule Exclusion**: The evidence does not confirm or deny whether `d` is required for in-person presentations; it was included in the successful setup.  
 
-### Alternative Explanations:  
-- **Possibility**: `a` and `b` might always be required, but this is not confirmed by the data.  
-- **Possibility**: `f` could depend on additional attributes (e.g., `training`), but the current booking lacks such attributes to test this.  
+**Caveat**: A single example cannot establish an "always" or "never" rule. The policy may vary based on unobserved factors (e.g., presentation type, room configuration).  
 
-### Citation:  
-Trajectory R01 shows that enabling `f` under `breakout_groups` = true led to success. No other device configurations are tested in this instance.
+**Trajectory Reference**: `R01` (steps 0–4).
 
-[reuse skill: set-device-states-by-attributes | when: breakout_groups is true | provides: device f state determination]
+## Workflow
+1. [reuse skill: main-lighting-enabling | when: training with breakout groups and presentation | provides: main lighting]  
+2. Enable device `b` (Door occupancy sign) unconditionally.  
+3. Enable device `f` (Shared whiteboard link) for collaborative note-taking.  
+4. Enable device `d` (Video conferencing terminal) for remote participant connectivity.  
+5. Confirm activation via `ready()`.
 
-### Workflow  
-1. **Check condition**: If `breakout_groups` is true, trigger the attribute-based device state determination skill.  
-2. **Delegate logic**: Use `set-device-states-by-attributes` to handle device `f` configuration.  
-3. **Verify outcome**: Confirm device `f` is on in the final on-list.  
+## Verification
+- Main lighting (a) must be in the on-list via the reused skill.  
+- `b`, `f`, and `d` must be explicitly enabled and confirmed in the on-list.  
+- No extraneous devices should be present.
 
-### Constraints / Guardrails  
-- Only apply this rule when `breakout_groups` is explicitly true.  
-- Relies on `set-device-states-by-attributes` for device state calculations.  
-- Does not handle device `f` configuration when `breakout_groups` is false.
+## Constraints / Guardrails
+- Relies on `main-lighting-enabling` for baseline lighting; this skill does not manage lighting directly.  
+- `d` (Video conferencing terminal) is required for remote access, even in fully in-person scenarios.  
+- Cannot be used without `main-lighting-enabling` due to universal lighting dependency.

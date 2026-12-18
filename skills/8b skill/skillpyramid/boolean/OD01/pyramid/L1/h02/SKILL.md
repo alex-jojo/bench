@@ -1,35 +1,34 @@
 ---
 name: od-od01-h02
 description: |
-  Applies the "CNY 20 off" promotion when the order includes a store-brand item (e), using the cny-20-off-promotion-condition-check skill for condition evaluation.
+  Applies "CNY 20 off" promotion when shared condition evaluation returns this label.
 ---
 
-# Store-Brand Item Promotion Check
+# Apply CNY 20 Off Promotion
 
 ## Purpose
-Applies the "CNY 20 off" promotion when the order includes a store-brand item (fact e), using the cny-20-off-promotion-condition-check skill to evaluate promotion eligibility.
+Applies the "CNY 20 off" promotion when the shared condition evaluation logic returns this label.
 
 ## When to Use
-- When evaluating promotions for orders containing store-brand items (e).
-- When the first true condition among e, d (subtotal ≥ CNY 200), or f (weekend) determines the promotion.
+When determining promotions for orders that meet the conditions defined in evaluate-promotion-conditions.
 
 ## Inputs / Expected Context
-- Order facts: `e` (store-brand item), `d` (subtotal ≥ CNY 200), `f` (Saturday/Sunday).
-- Condition evaluation order: `e` (first), then `d`, then `f`.
+- Fact d: Merchandise subtotal before discounts and shipping ≥ CNY 200
+- Fact e: Order includes store-brand item
+- Fact f: Order placed on Saturday or Sunday
+- Reuse shared condition evaluation logic from evaluate-promotion-conditions
 
 ## Workflow
-1. Check if `e` (store-brand item) is true.
-2. [reuse skill: cny-20-off-promotion-condition-check | when: e is true | provides: condition evaluation]
-   - The condition-check skill evaluates e → d → f sequence and returns "CNY 20 off" if any condition is met in order.
+[reuse skill: evaluate-promotion-conditions | when: d, e, f conditions are evaluated | provides: promotion decision]
+If the shared evaluation returns "CNY 20 off", apply this promotion.
 
 ## Verification
-- Confirm "CNY 20 off" is applied when e is true and no higher-priority condition overrides it.
-- Ensure the condition-check skill's full condition logic is used for consistent promotion evaluation.
+Confirm "CNY 20 off" is applied when the shared evaluation logic identifies this as the first true condition.
 
 ## Constraints / Guardrails
-- Relies on the cny-20-off-promotion-condition-check skill for condition evaluation.
-- Does not handle condition order overrides outside the defined sequence.
+- Must reuse shared condition evaluation logic
+- Cannot override promotion mapping rules
+- Only applies when shared logic returns "CNY 20 off"
 
 ## Output
-- "CNY 20 off" if e is true and the condition-check skill returns a valid promotion.
-- "No promotion" if e is false or overridden by higher-priority conditions.
+"CNY 20 off" promotion label when shared evaluation returns this result, or default if conditions are false

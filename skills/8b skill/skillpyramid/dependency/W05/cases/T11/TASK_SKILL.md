@@ -1,38 +1,32 @@
-# Product Delivery Sequence
+# Product Delivery with Core Assembly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce and deliver a qualified product by executing core preparation, joint activation, assembly, calibration, tuning, and packaging in sequence to meet delivery requirements.
+Produce and deliver a qualified product using pre-existing treated and formed cores, following required processing steps.
 
 ## Possible Strategies
-1. Use pre-existing `form_core` and `treat_core` from starting stock
-2. Execute sequential processing: `activate_joint` → `shape_joint` → `assemble_unit` → `calibrate_bench` → `tune_unit` → `package_unit` → `deliver`
-3. Verify all required outputs are available before final submission
+1. Confirm core prerequisites (treated_core, formed_core) are already available
+2. Generate required outputs in sequence: activate_joint → shape_joint → assemble_unit → calibrate_bench → tune_unit → package_unit → deliver
 
 ## Retrieved Lessons
-- **Core Formation**: `form_core` requires `treat_core` from starting stock (already available)
-- **Joint Activation**: `activate_joint` must be executed before `shape_joint`
-- **Assembly Flow**: `assemble_unit` depends on both `form_core` and `shape_joint`
-- **Calibration Dependency**: `calibrate_bench` is required before `tune_unit`
-- **Final Submission**: `deliver` requires all intermediate outputs to be available
+- **dependency-w05-r08**: Core formation sequence requires treat_core (already present), shape_joint, assemble_unit, calibrate_bench, tune_unit, package_unit, and deliver.
+- **treat-core-formation**: Treated core is already in starting stock, so skip treat_core step.
+- **dependency-w05-r11**: Formed core is already present, so skip form_core step.
+- **dependency-w05-r09**: Packaging (package_unit) is required before delivery.
 
 ## Execution Checklist
-1. **Confirm Starting Stock**: Verify `form_core` and `treat_core` are available
-2. **Activate Joint**: Run `activate_joint` to produce `output:activate_joint`
-3. **Shape Joint**: Run `shape_joint` to generate `output:shape_joint` (requires `activate_joint`)
-4. **Assemble Unit**: Apply `assemble_unit` to create `output:assemble_unit` (requires `form_core` and `shape_joint`)
-5. **Calibrate Bench**: Use `calibrate_bench` to produce `output:calibrate_bench`
-6. **Tune Unit**: Execute `tune_unit` to generate `output:tune_unit` (requires `assemble_unit` and `calibrate_bench`)
-7. **Package Unit**: Run `package_unit` to create `output:package_unit` (requires all prior outputs)
-8. **Submit Delivery**: Use `deliver` to complete the product delivery task (requires all outputs)
+1. **Check Prerequisites**: Confirm `output:treat_core` and `output:form_core` are available from starting stock.
+2. **Activate Joint**: Run `activate_joint` (1 work unit) to produce `output:activate_joint`.
+3. **Shape Joint**: Run `shape_joint` (1 work unit) to produce `output:shape_joint`.
+4. **Assemble Unit**: Run `assemble_unit` (1 work unit) requiring `output:shape_joint` and `output:activate_joint`.
+5. **Calibrate Bench**: Run `calibrate_bench` (1 work unit) with no additional prerequisites.
+6. **Tune Unit**: Run `tune_unit` (1 work unit) requiring `output:assemble_unit` and `output:calibrate_bench`.
+7. **Package Unit**: Run `package_unit` (1 work unit) requiring all prior outputs.
+8. **Deliver**: Run `deliver` (0 work units) after all outputs are available.
 
 ## Cautions
-- Starting stock already includes `form_core` and `treat_core` - do not reprocess
-- Ensure all required outputs are available before submission
-- Resource limits (24 work units) may affect processing order
-- Repeating completed operations will permanently scrap the workpiece
-- Omitting any step (e.g., `calibrate_bench`) prevents delivery
-- Verify `inspect` reports all required outputs before final submission
-
-Current observations and environment feedback always override this skill.
+- Ensure all processing steps are completed before submission; missing prerequisites will fail operations.
+- Work units are limited (24 available), so prioritize critical steps first.
+- If any step fails, inspect available_outputs and retry missing prerequisites.
+- The `deliver` tool requires all outputs except `treat_core` and `form_core` (already present).

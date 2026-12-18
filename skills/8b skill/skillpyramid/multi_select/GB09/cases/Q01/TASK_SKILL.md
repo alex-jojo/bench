@@ -1,35 +1,32 @@
-# Gift Box Packing Rules
+# Gift Box Packing Decision Guide
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine which shelf items are required based on order attributes, pack exactly one unit of each required item, and seal the box correctly.
+Determine which shelf items are required for a gift box based on order attributes and pack exactly one unit of each required item before sealing.
 
 ## Possible Strategies
-1. Evaluate order attributes (birthday, member, first_order, gift_wrap, courier)
-2. Apply attribute-based rules to determine required items
-3. Pack exactly one unit of each required item
-4. Seal the box when all required items are packed
+1. Analyze order attributes to identify required items
+2. Pack one unit of each required item using `pack(item)`
+3. Seal the box with `seal()` when all required items are included and no extras exist
 
 ## Retrieved Lessons
-- **pack-f-if-courier**: Pack item `f` (Extra cushioning pad) only when `courier` is true
-- **multi-select-gb09-r11**: Items are required based on attribute combinations (e.g., `first_order`, `member`, `gift_wrap`)
-- **multi-select-gb09-r02**: Profile-specific rules for courier handling and first_order
-- **multi-select-gb09-r16**: Items like `e` (Decorative ribbon) may be required under specific conditions
+- **Birthday card (c):** Required only if `birthday` is true (current value: false)
+- **Decorative ribbon (e) & Coaster (y):** Required only if `gift_wrap` is true (current value: false)
+- **Extra cushioning pad (f):** Required only if `courier` is true (current value: false)
+- **Cookies (b) & Tea (a):** Required only if `first_order` is true (current value: false)
+- **Brand sticker (x):** Required only if `member` is true (current value: false)
+- **Tasting sample (d):** Conditional requirement tied to `gift_wrap` (current value: false)
 
 ## Execution Checklist
-1. **Check order attributes**: All attributes (birthday, member, first_order, gift_wrap, courier) are false in the current profile
-2. **Determine required items**:
-   - No attributes are true, so items required by attribute conditions are not needed
-   - Items marked as "never required" (e.g., `x` Brand sticker) should not be packed
-   - No items are explicitly required when all attributes are false
-3. **Pack items**: No items need to be packed since no attributes are true and no items are always required
-4. **Seal the box**: Call `seal()` when the box contains exactly the required items (none in this case)
+- **Verify order attributes:** All flags are false (`birthday`: false, `gift_wrap`: false, `courier`: false, `first_order`: false, `member`: false)
+- **Confirm requirements:** No items are required due to false attributes
+- **Final action:** Call `seal()` with empty box (0 items packed)
 
 ## Cautions
-- Current profile has no active flags, so attribute-dependent rules may not apply
-- Ensure no items are packed that are not explicitly required by the policy
-- Sealing requires the box to contain exactly the required items (none in this case)
-- Avoid packing items that are marked as "never required" (e.g., `x` Brand sticker)
+- Do not pack items when their required conditions are not met
+- Always verify attribute values before item selection
+- Sealing with an empty box is valid when no items are required
+- No extra calls needed since the box is already empty
 
 Current observations and environment feedback always override this skill.

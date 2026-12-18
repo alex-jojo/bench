@@ -1,30 +1,28 @@
-# Color-Positional Rearrangement for K1/R Press
+# Predict Queue After K1 Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K1 (Red inspection) with a BOTH_RIGHT position case, applying consistent color-position rules.
+Predict the queue state after pressing K1 (Red) with a BOTH_RIGHT position case, applying consistent rearrangement rules for color-key associations.
 
 ## Possible Strategies
-1. **Identify R card positions**: Locate both Red cards in the current queue.
-2. **Apply BOTH_RIGHT rule**: Move both R cards to the left half (positions 1–3) while maintaining their original order.
-3. **Reconstruct queue**: Shift original left-half cards to the right to accommodate the moved R cards.
+1. Identify the positions of both Red cards in the current queue.
+2. Apply the BOTH_RIGHT rule for K1/R: move the rightmost Red card to position 2, swapping it with the card currently in position 2.
+3. Generate the next_state by reordering the queue according to the rule.
 
 ## Retrieved Lessons
-- **Color-Position Swap**: Use the atomic skill to move cards between halves based on color and state (BOTH_LEFT/BOTH_RIGHT/SPLIT).
-- **K1/R Behavior**: For BOTH_RIGHT, move both R cards to the left half (positions 1–3) while preserving their relative order. Original left-half cards shift right to maintain six-card count.
+- **K1/R in BOTH_RIGHT**: Move the rightmost Red card to position 2 (as observed in state-prediction-q11-h05).
+- **Consistency Check**: Ensure the same key and case always use the same transformation (as per position-based-card-rearrangement-q11).
 
 ## Execution Checklist
-- **Current Queue**: G55 (1), G42 (2), B65 (3), R75 (4), B86 (5), R91 (6)
-- **R Card Positions**: R75 (position 4), R91 (position 6) → BOTH_RIGHT
-- **Action**: Press K1 to trigger rearrangement
-- **Post-Press Queue**:
-  - Left half (positions 1–3): R75 (from 4), R91 (from 6), B65 (original position 3)
-  - Right half (positions 4–6): G55 (original 1), G42 (original 2), B86 (original 5)
+- **Current Queue**: G55 G42 B65 R75 B86 R91
+- **Step 1**: Identify Red cards at positions 4 (R75) and 6 (R91).
+- **Step 2**: Apply BOTH_RIGHT rule: Swap R91 (position 6) with position 2 (G42).
+- **Resulting Queue**: G55 R91 B65 R75 B86 G42
 
 ## Cautions
-- **No concrete commands**: Relies on inferred rearrangement logic from retrieved skills.
-- **State consistency**: Ensure the BOTH_RIGHT case applies before execution.
-- **Order preservation**: Verify R cards maintain their original sequence (R75 before R91) in the new left half.
+- Assumes the rule for K1/R in BOTH_RIGHT is to swap the rightmost Red card with position 2.
+- Verify the rule applies consistently across all steps in the trajectory.
+- If the queue remains unchanged, the action still costs one budget unit.
 
 Current observations and environment feedback always override this skill.

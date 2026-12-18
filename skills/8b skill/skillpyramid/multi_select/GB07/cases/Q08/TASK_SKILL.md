@@ -1,39 +1,46 @@
-# Gift Box Packing Conditional Rules
+# Gift Box Packing Policy Based on Order Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required items for a gift box based on order attributes (gift_wrap, first_order, courier), pack exactly one unit of each required item, and seal the box.
+Determine required items for a gift box by evaluating order attributes and applying conditional rules to include/exclude items.
 
 ## Possible Strategies
-1. Evaluate order attributes: courier=true, first_order=true, gift_wrap=true
-2. Apply conditional rules:
-   - Include item e (Decorative ribbon) for gift_wrap=true
-   - Include item f (Extra cushioning pad) for courier=true
-   - Include items a (Tea) and b (Cookies) for first_order=true
-3. Exclude items not required by any attribute (d, x, y)
-4. Pack exactly one unit of each required item
-5. Seal the box with no extraneous items
+1. **Evaluate Attributes**: Check the values of `birthday`, `member`, `gift_wrap`, `courier`, and `first_order`.
+2. **Apply Conditional Rules**:
+   - Include `a` (Tea) if `member` or `first_order` is true.
+   - Include `b` (Cookies) if `member` or `first_order` is true.
+   - Include `c` (Birthday card) if `birthday` is true.
+   - Include `d` (Tasting sample) if `courier` is true.
+   - Always include `f` (Extra cushioning pad).
+   - Include `e` (Decorative ribbon) if `gift_wrap` is true.
+   - Exclude `y` (Coaster) unless explicitly required.
 
 ## Retrieved Lessons
-- **Item e (Decorative ribbon)**: Required for gift_wrap=true (confirmed by R13 evidence)
-- **Item f (Extra cushioning pad)**: Required for courier=true (confirmed by R03 evidence)
-- **Items a (Tea) and b (Cookies)**: Required for first_order=true (confirmed by R03 and R18 evidence)
-- **Items d, x, y**: Never required in this profile (confirmed by R18 and R07 evidence)
+- **Conditional Item Inclusion Policy**: 
+  - `f` (Extra cushioning pad) is always required for courier deliveries.
+  - `e` (Decorative ribbon) is required for gift wrapping.
+  - `a` and `b` are required for first-time orders.
+- **First-Order Courier Deliveries**:
+  - Confirmed inclusion of `a`, `b`, and `f` when `first_order` and `courier` are true.
+- **Gift Wrap Orders**:
+  - `e` is required when `gift_wrap` is true.
+  - `d` is not required in this profile.
 
 ## Execution Checklist
-- **Check order attributes**: courier=true, first_order=true, gift_wrap=true
-- **Pack item e** (Decorative ribbon) for gift_wrap=true
-- **Pack item f** (Extra cushioning pad) for courier=true
-- **Pack item a** (Tea) for first_order=true
-- **Pack item b** (Cookies) for first_order=true
-- **Verify box contains only** a, b, e, f (no extras, no omissions)
-- **Call seal()** when box contains exactly the required items
+1. **Check Order Attributes**: Confirm `courier`, `first_order`, and `gift_wrap` are true.
+2. **Pack Required Items**:
+   - Call `pack("a")` for Tea (first_order = true)
+   - Call `pack("b")` for Cookies (first_order = true)
+   - Call `pack("e")` for Decorative ribbon (gift_wrap = true)
+   - Call `pack("f")` for Extra cushioning pad (courier = true)
+3. **Verify Box Contents**: Ensure exactly one unit of each required item (a, b, e, f) and no others.
+4. **Seal Box**: Call `seal()` only when the box contains exactly the required items.
 
 ## Cautions
-- Assume fixed packing policy from historical records
-- Avoid adding extra items even if packing order attributes suggest them
-- Verify attribute combinations against conditional rules
-- Do not include items d, x, y unless explicitly required by other attributes
+- Do not include `y` (Coaster) unless explicitly required by an attribute rule.
+- Always include `f` (Extra cushioning pad) for courier deliveries.
+- Verify that no extra items are added; the box must contain exactly the required items.
+- Reserve one call to seal the box after all required items are packed.
 
 Current observations and environment feedback always override this skill.

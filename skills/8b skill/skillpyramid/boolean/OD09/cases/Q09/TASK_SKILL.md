@@ -1,30 +1,31 @@
-# Promotion Evaluation Sequence
+# Promotion Evaluator
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Applies the correct promotion based on sequential condition checks using shared evaluation logic for specific order characteristics.
+Selects the applicable promotion based on the first true condition from an ordered evaluation of order facts.
 
 ## Possible Strategies
-Evaluate conditions in sequence: first check if the order includes a store-brand item (e), then check if placed via app (c), then check if placed on Saturday (f). The first true condition determines the promotion. If all conditions fail, default to "No promotion".
+1. Evaluate conditions in sequence using the condition-order-evaluator.
+2. Apply the promotion associated with the first true condition.
+3. Default to "No promotion" if all conditions are false.
 
 ## Retrieved Lessons
-- **od-od09-h06**: "Double points" applies when both app (c) and store-brand (e) are true.
-- **od-od09-h13**: "CNY 20 off" applies when store-brand (e) is the first true condition.
-- **od-od09-h08**: "CNY 20 off" applies when app (c) and subtotal ≥200 (d) are true (but d is false here).
+- **od-od09-h13**: Prioritize store-brand (e) or weekend (f) conditions for "CNY 20 off".
+- **od-od09-h06**: Use app (c) and store-brand (e) for "Double points".
+- **od-od09-h16**: Evaluate conditions with prioritized order checking.
 
 ## Execution Checklist
-1. **Check store-brand item (e)**: True (order includes store-brand item).  
-   - If true, apply "CNY 20 off" (from od-od09-h13).  
-2. **Check app placement (c)**: True (order placed via app).  
-   - If e was already true, skip. If e was false, apply "Double points" (from od-od09-h06).  
-3. **Check Saturday order (f)**: True (order placed on Saturday).  
-   - If previous conditions failed, apply "CNY 20 off" (from od-od09-h13).  
-4. **Default**: If all conditions fail, apply "No promotion".
+1. **Check if the order is a first-time purchase (a)**: 
+   - If true, proceed to next condition.
+2. **Verify store-brand item inclusion (e) or weekend placement (f)**:
+   - If true, apply "CNY 20 off".
+3. **Confirm app-based order (c) or subtotal threshold (d)**:
+   - If true, apply "Double points" or "Free shipping" based on priority.
+4. **Default to "No promotion"** if all conditions are false.
 
 ## Cautions
-- Conditions must be evaluated in the exact order: e → c → f.  
-- "Double points" only applies if both c and e are true **and** e is not the first true condition.  
-- "CNY 20 off" applies if e is the first true condition or if c and d are true (but d is false here).  
-- "No promotion" is the default if all conditions fail.  
-Current observations and environment feedback always override this skill.
+- Conditions must be evaluated in exact order (a → e/f → c/d).
+- "Free shipping" is only valid if no earlier conditions apply.
+- Ensure the condition-order-evaluator is properly configured with the correct priority sequence.
+- The default "No promotion" applies only if all three conditions are false.

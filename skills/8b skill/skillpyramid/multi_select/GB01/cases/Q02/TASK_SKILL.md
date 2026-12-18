@@ -1,41 +1,40 @@
-# Gift Box Packing Based on Order Attributes
+# Gift Box Conditional Packing Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine which items to include in a gift box using conditional rules tied to order attributes like birthday, gift wrapping, and customer status.
+Determine required shelf items based on order attributes and pack exactly one unit of each required item into a gift box, then seal it.
 
 ## Possible Strategies
-1. Evaluate order attributes: birthday=true, first_order=true, gift_wrap=false, courier=false
-2. Apply conditional rules from historical patterns:
-   - Pack `c` (Birthday card) if birthday=true
-   - Pack `a`/`b` (Tea/Cookies) if first_order=true
-   - Pack `d` (Tasting sample) as a standard inclusion
-   - Avoid `e`/`f` (Ribbon/Padding) when gift_wrap=false
-   - Skip `x`/`y` (Sticker/Coaster) as no clear rules apply
+1. Analyze order attributes to identify required items
+2. Pack one unit of each required item using pack() calls
+3. Seal the box with seal() after confirming all required items are included
 
 ## Retrieved Lessons
-- **Birthday requirement**: Confirmed by multiple trajectories (R06, R08, R17) that pack `c` when birthday=true
-- **First order requirement**: Historical data (R11, R15) shows `a` and `b` are included when first_order=true
-- **Tasting sample**: Always included in successful boxes (R06, R11) despite conflicting evidence
-- **Gift wrap exclusion**: `e` and `f` are omitted when gift_wrap=false (R06, R15)
-- **Courier exclusion**: `f` is not required when courier=false (R11, R15)
+- **conditional-item-inclusion**: Items c (Birthday card), e (Decorative ribbon), and f (Extra cushioning pad) are included when their corresponding attributes (birthday, gift_wrap, courier) are true.
+- **multi-select-gb01-r02**: Items a (Tea) and b (Cookies) are required when member is false or first_order is true, and when first_order is true with gift_wrap false respectively.
+- **multi-select-gb01-r05**: Item d (Tasting sample) is required when first_order is true.
 
 ## Execution Checklist
-1. **Check attributes**: birthday=true, first_order=true, gift_wrap=false, courier=false
+1. **Check order attributes**:
+   - birthday: true → include item c
+   - first_order: true → include items a, b, d
+   - gift_wrap: false → exclude item e
+   - courier: false → exclude item f
 2. **Pack required items**:
-   - `pack("c")` for birthday
-   - `pack("a")` and `pack("b")` for first_order
-   - `pack("d")` as standard inclusion
-3. **Avoid unneeded items**:
-   - Skip `e`, `f`, `x`, and `y` due to attribute conditions
-4. **Verify count**: Ensure exactly one unit of each required item (a, b, c, d)
-5. **Seal** when box contains only required items
+   - Pack `a` (Tea) - required due to member=false and first_order=true
+   - Pack `b` (Cookies) - required due to first_order=true and gift_wrap=false
+   - Pack `c` (Birthday card) - required due to birthday=true
+   - Pack `d` (Tasting sample) - required due to first_order=true
+3. **Verify no extra items**:
+   - Ensure items x (Brand sticker) and y (Coaster) are not included
+4. **Seal the box**:
+   - Call seal() only after confirming all required items are present and no extras exist
 
 ## Cautions
-- **Attribute conflicts**: Some items (a, b) show conflicting evidence in historical records
-- **Unresolved items**: `x` and `y` have no confirmed rules for this profile
-- **Conditional rules**: Always verify item counts match required rules before sealing
-- **Profile-specific**: This strategy applies only to birthday=true, first_order=true profiles
+- **Attribute conflicts**: Ensure no overlapping conditions from different skills are misinterpreted
+- **Unlisted items**: Avoid including items not specified in the required list (a, b, c, d)
+- **Attribute changes**: If any attribute values change during execution, re-evaluate required items immediately
+- **Sealing timing**: Do not seal until all required items are confirmed in the box
 
 Current observations and environment feedback always override this skill.

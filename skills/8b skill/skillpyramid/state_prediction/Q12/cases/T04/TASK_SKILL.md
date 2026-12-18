@@ -3,25 +3,27 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K3 (color R) with a BOTH_LEFT position case.
+Predict the queue state after pressing K3 when both Red cards are in the left half (positions 1-3) based on established rearrangement rules.
 
 ## Possible Strategies
-1. Confirm K3's assigned color (R) and position case (BOTH_LEFT).
-2. Identify both R cards in the queue.
-3. Apply the rearrangement rule for BOTH_LEFT case with color R.
-4. Validate the new queue configuration.
+1. Identify Red card positions in the current queue
+2. Apply K3's BOTH_LEFT rule (swap Red cards)
+3. Generate the new queue order
 
 ## Retrieved Lessons
-- **color-position-rearrangement-schema**: For BOTH_LEFT, move both cards to the right half (positions 4–6).
-- **state-prediction-q12-h03**: K3 (Red) in BOTH_LEFT case moves both cards to the right half, swapping with the first two cards in the right half.
-- **state-prediction-q12-h01**: K3 (Red) in SPLIT case moves the right card to the left half, but this does not apply here.
+- K3 (Red) BOTH_LEFT rule: Swap the two Red cards in the left half
+- Red cards are always at positions 1-3 for BOTH_LEFT case
+- Queue positions are numbered 1 (front) through 6 (back)
 
 ## Execution Checklist
-1. **Identify R cards**: Current queue has R16 (position 2) and R17 (position 3).
-2. **Position case**: Both R cards are in positions 1–3 (BOTH_LEFT).
-3. **Apply rule**: Move both R cards to the right half (positions 4–6). Swap R16 (position 2) with B25 (position 4), and R17 (position 3) with G73 (position 5).
-4. **Resulting queue**: [G78, B25, G73, R16, R17, B88].
+- Verify Red cards are in positions 1-3 (current positions 2 and 3)
+- Swap Red cards at positions 2 and 3
+- Maintain other cards in original order
+- Confirm action costs 1 press regardless of change
 
 ## Cautions
-- Ensure the action cost is accounted for even if the queue appears unchanged.
-- Verify position case validity before applying rules. If the position case changes, adjust the strategy accordingly.
+- Assumes consistent application of K3's BOTH_LEFT rule
+- No effect on cards outside the left half
+- Requires accurate initial observation of card positions
+
+Current observations and environment feedback always override this skill.

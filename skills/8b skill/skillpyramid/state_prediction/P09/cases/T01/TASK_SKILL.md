@@ -1,37 +1,26 @@
-# Glyph-Specific Toggle Rules for g2 Clicks  
+# Predict Board State for P09 (g2 Clicked as 1)
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Predict the post-click board state when interacting with a 3x3 grid containing glyph g2, applying value-dependent adjacency toggles and boundary constraints.  
+## Purpose
+Predict the board state after clicking a g2 cell with value 1 in a 3x3 grid following transition rules.
 
-## Possible Strategies  
-1. Verify the clicked cell's value (0/1) from the initial board state  
-2. Apply g2's state-dependent toggle rules:  
-   - If value is 1: Toggle itself and the down neighbor (if within bounds)  
-3. Maintain simultaneous state updates using the original board configuration  
-4. Clip toggles at board boundaries (e.g., no down neighbor for row 3)  
+## Possible Strategies
+1. Identify the clicked cell's glyph (g2) and value (1).
+2. Apply g2's transition rule: flip the clicked cell only.
+3. Preserve all other cells using the original board state.
 
-## Retrieved Lessons  
-- **state-prediction-p09-glyph-toggle**: Unified rules for g1/g2/g3 with state-based adjacency logic. Specifically:  
-  - g2 value 1 → toggle itself and down neighbor  
-  - All toggles apply to the original board state  
-  - Boundary cells ignore non-existent neighbors  
+## Retrieved Lessons
+- **glyph-transition-rules-p09** confirms g2's rule: clicking a 1 flips only the clicked cell. No neighbor interactions occur.
 
-## Execution Checklist  
-- **Input Validation**: Confirm initial board state is 9-character string (e.g., "110101011")  
-- **Cell Identification**: Locate clicked cell (F = row 2, column 3)  
-- **Value Check**: Verify clicked cell value is 1 (as specified)  
-- **Toggle Application**:  
-  - Toggle cell F (value 1 → 0)  
-  - Toggle down neighbor I (value 1 → 0)  
-- **Boundary Handling**: No additional neighbors for cell I (row 3, column 3)  
-- **State Update**: Keep all other cells unchanged (A=1, B=1, C=0, D=1, E=0, G=0, H=1)  
+## Execution Checklist
+- **Verify**: Clicked cell is F (g2) with value 1.
+- **Action**: Flip F from 1 → 0.
+- **Preserve**: All other cells (A-I excluding F) remain unchanged.
+- **Output**: New board state is 110100011.
 
-## Cautions  
-- Requires exact initial board state input (9-character string)  
-- Assumes transition rules apply to the original state, not intermediate changes  
-- No executable actions available in current context  
-- Corner cells (like I) toggle fewer neighbors due to boundary constraints  
+## Cautions
+- Ensure no neighbor interactions occur (g2's rule for 1 only affects the clicked cell).
+- Confirm all updates use the original board state (no chained effects).
 
 Current observations and environment feedback always override this skill.

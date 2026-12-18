@@ -1,36 +1,37 @@
-# Store Totals Generation
+# Store Totals Aggregation Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate store totals by expanding period and store groups, indexing accounts, mapping lines, and aggregating data to meet deliverable requirements for signed totals per period, store, and reporting line.
+Generate store-level financial totals grouped by period and reporting line, then submit the final output for delivery.
 
 ## Possible Strategies
-1. Expand period and store groups to unlock necessary grouping keys.
-2. Index accounts to link source accounts to supplier records.
-3. Map source rows to reporting lines using the dictionary.
-4. Aggregate totals by store and period using the mapped data.
-5. Publish the worksheet once store_totals is available.
+1. Attach the account dictionary to enable account mapping
+2. Expand the store group to access source data
+3. Build account indexes to link accounts to records
+4. Map reporting lines to original postings
+5. Aggregate totals using the mapped data
+6. Publish the final worksheet with signed totals
 
 ## Retrieved Lessons
-- **Group Expansion**: Expand period and store groups first to enable aggregation (from `dependency-r06-r02`, `dependency-r06-r18`).
-- **Indexing and Mapping**: Index accounts and map lines to ensure prerequisites for aggregation (from `dependency-r06-r07`, `dependency-r06-r10`).
-- **Sequential Processing**: Aggregate only after all grouping and mapping steps are complete (from `dependency-r06-r07`).
+- **Dictionary Attachment**: `load_dictionary` is required before account indexing (dependency-r06-r06)
+- **Group Expansion**: `expand_store` must precede mapping operations (dependency-r06-r05)
+- **Prerequisite Order**: Indexing must occur before mapping, which must occur before aggregation (dependency-r06-r07)
+- **Resource Management**: 7 work units are available for processing steps
 
 ## Execution Checklist
-1. **Check Available Outputs**: Confirm `base_worksheet` is present and `dictionary_attached` is loaded (if required).  
-2. **Expand Groups**:  
-   - Apply `expand_period` to generate `period_expanded`.  
-   - Apply `expand_store` to generate `store_expanded`.  
-3. **Index Accounts**: Use `index_accounts` to produce `account_index`.  
-4. **Map Lines**: Execute `map_lines` to assign reporting lines to source rows.  
-5. **Aggregate Totals**: Run `aggregate` to generate `store_totals` grouped by period, store, and reporting line.  
-6. **Publish**: Call `publish` if `store_totals` is available in `available_outputs` and all prerequisites are met.  
+1. **Check Dictionary Status**: Use `inspect` to confirm `dictionary_attached` is available
+2. **Expand Store Group**: Execute `expand_store` to produce `store_expanded` (required for mapping)
+3. **Index Accounts**: Run `index_accounts` to create `account_index` (prerequisite for mapping)
+4. **Map Reporting Lines**: Apply `map_lines` to generate `mapped_rows` (requires both `store_expanded` and `account_index`)
+5. **Aggregate Totals**: Use `aggregate` to produce `store_totals` (requires `mapped_rows`)
+6. **Publish Output**: Execute `publish` when `store_totals` is available and all prerequisites are met
 
 ## Cautions
-- **Single-Use Tools**: Reapplying expansion tools after outputs are available voids the candidate.  
-- **Prerequisites**: Ensure `dictionary_attached` and expanded groups are present before mapping.  
-- **Work Units**: Monitor remaining work units; aggregation costs 1 unit.  
-- **Order Dependency**: Aggregate only after all grouping and mapping steps are complete.  
+- **Prerequisite Sensitivity**: Failure to complete steps in order will void the worksheet
+- **Resource Limits**: 7 work units limit the number of processing steps that can be executed
+- **Single-Use Rules**: Each tool can only be applied once per order
+- **Inspection Requirement**: Always verify available outputs before proceeding with dependent operations
+- **Call Limit**: 9 remaining calls allow for 5 processing steps plus inspection/publish
 
 Current observations and environment feedback always override this skill.

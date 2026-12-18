@@ -1,32 +1,39 @@
 ---
 name: dependency-cu07-cu07-r12
 description: |
-  Provisional Skill: Preview Installation Prerequisites with Runtime-Glyph Sequence
+  Skill: Preview Installation Prerequisites
 ---
 
-### Provisional Skill: Preview Installation Prerequisites with Runtime-Glyph Sequence  
-**Purpose**  
-Installs the `preview_ready` component after ensuring `runtime_ready` and `glyph_ready` are available through a reusable sequence.  
+### Skill: Preview Installation Prerequisites  
+**Supported Rules**:  
+1. **Dependency Check**: Installing `preview_ready` requires prerequisite components not explicitly listed in the starting stock or earlier steps.  
+2. **Prerequisite Failure**: The attempt to install `preview_ready` failed due to a missing processing prerequisite, indicating a dependency not met (e.g., `layout_ready`, `export_ready`, or another unobserved component).  
+3. **Order of Operations**: Independent installations may be reordered, but critical dependencies must be fulfilled before attempting `preview_ready`.  
 
-**When to Use**  
-Use this sequence when installing `preview_ready` requires prior `runtime_ready` and `glyph_ready` installation, as observed in tasks involving preview dependencies.  
+**Observations**:  
+- After installing `glyph_ready`, `font_ready`, and `text_ready`, the system lacked required prerequisites for `preview_ready`.  
+- The failure occurred during step 4, with the error `missing_processing_prerequisite`, ruling out the possibility of installing `preview_ready` without additional components.  
 
-**Inputs / Expected Context**  
-- `runtime-glyph-installation` must be completed to provide `runtime_ready` and `glyph_ready`.  
-- No other components are required for this atomic sequence.  
+**Unresolved Cases**:  
+- The specific missing prerequisite(s) for `preview_ready` remain unidentified (e.g., could be `layout_ready`, `export_ready`, or an unlisted component).  
+- The starting stock only included `runtime_ready`, but `preview_ready` may depend on other components not inferred from the trajectory.  
 
-**Workflow**  
-1. [reuse skill: runtime-glyph-installation | when: installing preview prerequisites | provides: runtime and glyph]  
-2. Install `preview_ready` using `install_preview` after confirming `runtime_ready` and `glyph_ready` are available.  
+**Alternative Explanations**:  
+- A missing prerequisite could be a component not installed (e.g., `layout_ready`).  
+- The system might require a specific sequence (e.g., `layout` before `preview`).  
+- The failure could stem from an unobserved rule (e.g., resource constraints or work unit limits).  
+
+**Applicability**: This skill applies to work orders requiring `preview_ready` where prerequisites are not explicitly listed or verified. Always inspect available outputs before installing `preview_ready`.
+
+### Workflow  
+1. [reuse skill: sequential-prerequisite-installation | when: installing preview-ready prerequisites | provides: glyph → font → text → layout → raster → pdf → export sequence]  
+2. Install `preview` to produce `preview_ready` after confirming all prerequisites are met.  
 
 **Verification**  
-- Confirm `runtime_ready` and `glyph_ready` are both present in `available_outputs` (via shared skill completion).  
-- Ensure `preview_ready` is successfully installed without irreversible failures.  
+- Confirm that the sequential-prerequisite-installation completes successfully before attempting `preview_ready`.  
+- Ensure `preview_ready` is the final output after all dependencies are satisfied.  
 
 **Constraints / Guardrails**  
-- This sequence is critical for tasks requiring `preview_ready` dependencies.  
-- Installing `preview_ready` without `runtime_ready` or `glyph_ready` voids the image (per observed failures).  
-- Do not reorder steps; `runtime` and `glyph` must precede `preview`.  
-
-**Output**  
-Provides `preview_ready` for use in higher-level tasks after fulfilling runtime and glyph prerequisites.
+- The sequential-prerequisite-installation must complete fully before attempting `preview_ready`.  
+- Skipping any step or reordering components voids the image and ends the order.  
+- Ensure sufficient work units are available for all installation steps.

@@ -1,40 +1,33 @@
 ---
 name: od-od11-h17
 description: |
-  Applies "CNY 20 off" promotion when subtotal meets condition d, using shared prioritization logic
+  Applies "CNY 20 off" promotion when condition d (subtotal ≥200) is the first true condition in the evaluation sequence
 ---
 
-# OD-od11-h17 Promotion Rule
+# Promotion Application for Subtotal ≥200
 
 ## Purpose
-Applies the "CNY 20 off" promotion when the merchandise subtotal meets the CNY 200 threshold.
+Applies the "CNY 20 off" promotion when the merchandise subtotal meets the minimum requirement and is the first true condition in the evaluation sequence.
 
 ## When to Use
-- Subtotal condition (d) is the highest-priority applicable condition
-- Other conditions (a, b, c, e, f) are irrelevant or unmet
-- Default promotion should only apply if all conditions fail
+When evaluating promotions and condition d (subtotal ≥200) is the first true condition in the ordered check.
 
 ## Inputs / Expected Context
-- Observations: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend)
-- Condition order: d > [other conditions]
-- Promotion mapping: d → "CNY 20 off"
+- Conditions a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (Saturday)
+- Promotion options: "Double points", "CNY 20 off", "Free shipping", "No promotion"
 
 ## Workflow
-[reuse skill: condition-order-prioritization-schema | when: d is true | provides: "CNY 20 off"]
-Evaluate conditions in specified order
-Apply first true condition's mapped promotion
-If all conditions false, use default promotion
-Validate against feedback to confirm correctness
+1. [reuse skill: condition-evaluation-logic | when: conditions a-f are evaluated | provides: first true condition]
+2. If the first true condition is d, apply "CNY 20 off" promotion
+3. If no conditions are met, default to "No promotion"
 
 ## Verification
-- Confirm "CNY 20 off" is selected when d is true
-- Ensure no other conditions override this promotion
-- Validate default behavior when d is false
+Confirm that "CNY 20 off" is applied when d is the first true condition, and "No promotion" is used when all conditions are false.
 
 ## Constraints / Guardrails
-- Only applies when d is the first true condition
-- Requires condition-order-prioritization-schema to handle fallbacks
-- Cannot override promotion mappings defined in the schema
+- Only applies to condition d (subtotal ≥200)
+- Relies on correct evaluation order from condition-evaluation-logic
+- Does not handle other promotions like "Double points" or "Free shipping"
 
 ## Output
-"CNY 20 off" promotion when subtotal ≥200, otherwise follows schema default
+The promotion label "CNY 20 off" when condition d is the first true condition, or "No promotion" as default

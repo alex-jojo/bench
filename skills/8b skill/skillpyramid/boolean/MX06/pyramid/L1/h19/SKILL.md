@@ -1,42 +1,34 @@
 ---
 name: mx-mx06-h19
 description: |
-  Prioritizes emails based on condition evaluation logic using shared workflow
+  Determine priority for emails with no workaround when other priority conditions are unmet.
 ---
 
-# Email Priority Determination
+# Priority Assignment for No Workaround Scenario
 
 ## Purpose
-Assigns email priority (P0-P3) using shared condition evaluation logic for consistent priority determination
+Determine email priority by delegating to shared priority logic for service failure (a) or customer impact with no workaround (b AND c). Handles cases where only fact c is present.
 
 ## When to Use
-- When determining email priority according to organizational policy
-- When conditions a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request) are present
+- Emails mentioning "no workaround available" (fact c) without other priority conditions (a, b, d, e, f)
 
 ## Inputs / Expected Context
-- a: Service failure reported
-- b: Customer business affected
-- c: No workaround available
-- d: Stated deadline
-- e: Executive sender
-- f: Explicit urgent request
+- Email content indicating no workaround (c) is available
+- No explicit service failure (a), customer impact (b), deadline (d), executive sender (e), or urgent request (f)
 
 ## Workflow
-[reuse skill: condition-evaluation-logic | when: priority evaluation | provides: condition-based prioritization]
-
-1. Evaluate conditions using the shared priority logic
-2. Follow the sequential condition-checking workflow from the referenced skill
-3. Use P0-P3 based on first true condition as defined in the shared skill
+1. [reuse skill: priority-assignment-service-failure | when: service failure or (b AND c) | provides: P0 assignment]
+2. If shared logic does not apply (no a or b AND c), evaluate standalone fact c:
+   - Assign P0 if no workaround (c) is explicitly stated
+   - Default to P3 if no clear priority conditions are met
 
 ## Verification
-- Confirm priority level matches first true condition from the shared logic
-- Validate that conditions are evaluated in sequence as defined
-- Ensure default P3 is used when all conditions are false
+Confirm email explicitly states "no workaround available" (c) without meeting conditions for P0 (a or b AND c). Check for absence of other priority triggers (d, e, f).
 
 ## Constraints / Guardrails
-- Must use the shared condition-evaluation-logic skill for priority determination
-- Cannot override the sequential condition-checking workflow
-- Priority mapping: P0 > P1 > P2 > P3
+- Only apply standalone c logic when shared skill's conditions (a or b AND c) are unmet
+- Do not assign P0 for implied no workaround without explicit statement
+- Maintain default P3 if no priority conditions are satisfied
 
 ## Output
-- Priority level (P0-P3) based on first true condition
+Priority P0 for emails with explicit no workaround (c) when other priority conditions (a, b, d, e, f) are not met

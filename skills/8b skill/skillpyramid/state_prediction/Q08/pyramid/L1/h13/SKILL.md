@@ -1,33 +1,35 @@
 ---
 name: state-prediction-q08-h13
 description: |
-  Applies color-based card rearrangement rules using position-case detection with shared movement logic
+  Skill: Key-Specific Rearrangement Rules with Position-Based Logic
 ---
 
-## Provisional Skill for Instance Q08
+### Skill: Key-Specific Rearrangement Rules with Position-Based Logic
 
 **Supported Rules:**
-1. **K2 (R) with BOTH_LEFT case:**  
-   - **Trigger:** Press K2 when both R cards are in positions 1–3.  
-   - **Action:** [reuse skill: detect-position-case-and-move | when: K2 pressed | provides: position-case movement]  
-   - **Observation:** In step 1, R cards moved to positions 2 and 4 after pressing K2.  
 
-2. **K3 (B) with SPLIT case:**  
-   - **Trigger:** Press K3 when B cards are split between left and right halves.  
-   - **Action:** [reuse skill: detect-position-case-and-move | when: K3 pressed | provides: position-case movement]  
-   - **Observation:** In step 2, B cards moved to positions 4 and 6 after pressing K3.  
+1. **Key K2 (Red):**
+   - **Case: BOTH_LEFT** (both red cards in positions 1–3)  
+     - **Rule:** [reuse skill: card-position-based-rearrangement | when: both-left | provides: right-shift]  
+     - **Example:** In trajectory H13, initial red cards at positions 1 (R37) and 3 (R68) shifted to positions 2 and 4 after pressing K2.
 
-**Unresolved Cases:**  
-- **K3 (B) with BOTH_RIGHT case:**  
-  - **Observation:** Pressing K3 while both B cards were in the right half (positions 4 and 6) caused indirect rearrangements of non-B cards.  
-  - **Possibility:** The action may affect non-B cards in the left half, but the exact rule is unclear.  
+2. **Key K3 (Blue):**
+   - **Case: SPLIT** (one blue card in positions 1–3, one in 4–6)  
+     - **Rule:** [reuse skill: card-position-based-rearrangement | when: split | provides: left-right-shift]  
+     - **Example:** In trajectory H13, blue cards at positions 3 (B45) and 5 (B24) shifted to positions 4 and 6 after pressing K3.  
+   - **Case: BOTH_RIGHT** (both blue cards in positions 4–6)  
+     - **Rule:** [reuse skill: card-position-based-rearrangement | when: both-right | provides: left-rotate]  
+     - **Example:** In trajectory H13, pressing K3 with blue cards at positions 4 (B45) and 6 (B24) rotated the first three elements left, transforming [G35, G46, R37] → [R37, G35, G46].
 
-**Terminal Outcome:**  
-- The sequence of steps (K2 → K3 → K3 → K3) achieved the goal within the budget, confirming the effectiveness of the observed rules for K2 (BOTH_LEFT) and K3 (SPLIT).  
+**Unresolved Cases:**
+- **Key K3 (Blue):** No evidence for **BOTH_LEFT** (both blue cards in positions 1–3).  
+- **Key K2 (Red):** No evidence for **SPLIT** or **BOTH_RIGHT** scenarios.  
 
-**Caveats:**  
-- The behavior of K3 in BOTH_RIGHT cases remains untested and could vary. Further trajectories are needed to validate or refine this rule.  
-- Assumes consistent rearrangement rules for the same key and case, as per problem constraints.  
+**Observations:**
+- The rules are consistent with the trajectory's steps and terminal success (goal reached).  
+- Pressing K3 with **BOTH_RIGHT** repeatedly rotated the first three positions left, confirming the rule.  
+- The rules apply only to the observed cases and cannot be generalized without further data.  
 
-**Example Trajectory:**  
-- **H13:** Steps 1–4 demonstrate the validity of the above rules for K2 (BOTH_LEFT) and K3 (SPLIT). The terminal reward confirms the rules' success in achieving the goal.
+**Citations:**
+- Trajectory H13: Steps 1–4 demonstrate the rules for K2 (BOTH_LEFT) and K3 (SPLIT, BOTH_RIGHT).  
+- Terminal reward of 1 confirms the goal was achieved via these rules.

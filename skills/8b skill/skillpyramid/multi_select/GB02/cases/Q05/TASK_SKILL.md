@@ -1,32 +1,49 @@
-# Gift Box Packing Policy
+# Gift Box Conditional Packing Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required shelf items for gift wrapping based on order attributes, pack exactly one unit of each required item, and seal the box when requirements are met.
+Apply conditional item inclusion rules based on order attributes to pack exactly one unit of each required shelf item and seal the box.
 
 ## Possible Strategies
-1. Use the always-pack-tea-and-cookies skill to include mandatory items (a, b)
-2. Check order attributes to determine conditional requirements
-3. Pack exactly one unit of each required item
-4. Seal the box only when it contains exactly the required items
+1. Evaluate order attributes (birthday, gift_wrap, first_order, member, courier)
+2. Use conditional rules from `conditional-item-inclusion` to determine required items
+3. Pack exactly one unit of each required item using `pack(item)`
+4. Seal the box when it contains exactly the required items and no extras
 
 ## Retrieved Lessons
-- Tea (a) and Cookies (b) are always required (from multi-select-gb02-r09, multi-select-gb02-r17)
-- Conditional items (e, c, f, x, y) are only required when specific attributes are true (from multi-select-gb02-r04, multi-select-gb02-r06)
-- Must verify no unneeded items are included (from multi-select-gb02-r16)
+- **conditional-item-inclusion**: 
+  - If `gift_wrap` is true, pack `e` (Decorative ribbon)
+  - If `birthday` is true, pack `c` (Birthday card)
+  - If `first_order` or `member` is true, pack `a` (Tea) and `b` (Cookies)
+  - Avoid packing items not explicitly required by these conditions
+- **multi-select-gb02-r15**: 
+  - When `gift_wrap` is false, exclude items like `x`, `y`, `c`, `d`
+  - Confirm only items required by active attributes are included
+- **multi-select-gb02-r05**: 
+  - If `courier` is true, pack `f` (Extra cushioning pad) as a courier-specific rule
 
 ## Execution Checklist
-1. Confirm order attributes: birthday=false, member=false, first_order=false, gift_wrap=false, courier=false
-2. Pack "a" (Tea) - always required
-3. Pack "b" (Cookies) - always required
-4. Verify box contains exactly ["a", "b"] (no extra items)
-5. Call seal() when box contains exactly one unit of each required item
+1. **Check order attributes**: 
+   - `birthday`: false
+   - `gift_wrap`: false
+   - `first_order`: false
+   - `member`: false
+   - `courier`: false
+2. **Determine required items**: 
+   - No attributes are true, so no conditional items are required
+   - No default items are specified in the policy
+3. **Pack items**: 
+   - No items need to be packed (all conditions are false)
+4. **Seal the box**: 
+   - Call `seal()` when the box is empty and contains exactly zero required items
+   - Reserve one call for sealing (12 calls available)
 
 ## Cautions
-- Do not add conditional items when their corresponding attributes are false
-- Ensure no additional items are packed beyond the always-required ones
-- Reserve one call to seal() after confirming requirements are met
-- This policy assumes no active order flags when no attributes are specified
+- No active flags imply no conditional requirements
+- Avoid packing items not explicitly required by the policy
+- Ensure the box is empty before sealing
+- Do not assume default items when no attributes are true
+- Verify that no unneeded items (e.g., `x`, `y`, `c`, `d`, `f`) are included
 
 Current observations and environment feedback always override this skill.

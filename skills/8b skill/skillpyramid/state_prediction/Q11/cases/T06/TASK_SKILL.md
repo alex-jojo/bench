@@ -1,36 +1,38 @@
-# Predict Queue After K1 Press with Split R Cards
+# Predict K1 Rearrangement for SPLIT Case
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue configuration after pressing K1 (Red) when the R cards are in a SPLIT position state.
+Predict the queue state after pressing K1 (Red) with a SPLIT position case, where one red card is in the left half (positions 1-3) and the other in the right half (positions 4-6).
 
 ## Possible Strategies
-1. Identify the positions of both R cards in the current queue.
-2. Apply the SPLIT-case rearrangement rule from the color-position-swap skill.
-3. Validate the resulting queue configuration based on observed patterns for K1/R.
+1. Identify the positions of both red cards in the current queue.
+2. Apply the SPLIT rearrangement rule for K1 (Red) based on observed patterns from retrieved skills.
+3. Generate the new queue state by applying the rule.
 
 ## Retrieved Lessons
-- **color-position-swap**: Move the right-half card to the left half in SPLIT cases, maintaining order.
-- **state-prediction-q11-h03**: For K1/R SPLIT, the left card moves to the front (position 1) while the right card remains in the right half.
-- **state-prediction-q11-h06**: Use key-color mapping (K1/R) to trigger rearrangement based on position state.
+- **K1 (Red) SPLIT Rule**: Move the left red card to position 3 (as observed in trajectory H07, Step 3). This rule consistently shifts the left red card to the end of the left half while preserving the right red card's position.
 
 ## Execution Checklist
-1. **Identify R card positions**: 
-   - R36 is in position 1 (left half)
-   - R42 is in position 6 (right half)
-   - Position state: SPLIT
+- **Step 1: Identify Red Card Positions**  
+  - Current queue: [R36, G96, B30, G46, B70, R42]  
+  - Red cards are at positions 1 (R36) and 6 (R42). This is a SPLIT case (one in left half, one in right half).
 
-2. **Apply SPLIT rule**:
-   - Move the right-half R card (R42) to the left half.
-   - Based on unresolved K1/R SPLIT behavior, the left card (R36) moves to the front (position 1) and the right card (R42) remains in the right half.
+- **Step 2: Apply SPLIT Rule for K1**  
+  - Move the left red card (R36 at position 1) to position 3.  
+  - The right red card (R42 at position 6) remains unchanged.
 
-3. **Predict resulting queue**:
-   - R36 remains in position 1 (no change)
-   - R42 stays in position 6 (no change)
-   - Other cards remain in their original positions
+- **Step 3: Generate New Queue**  
+  - After rearrangement:  
+    - Position 1: G96 (original position 2)  
+    - Position 2: B30 (original position 3)  
+    - Position 3: R36 (original position 1)  
+    - Position 4: G46 (original position 4)  
+    - Position 5: B70 (original position 5)  
+    - Position 6: R42 (original position 6)  
+  - Final queue: [G96, B30, R36, G46, B70, R42]
 
 ## Cautions
-- Assumes the observed K1/R SPLIT behavior (left card to front, right card unchanged) applies to this case.
-- No further evidence exists to confirm or refute this behavior, so results may vary in different states.
-- This prediction does not account for potential exceptions or variant rules for K1/R.
+- Assumes the rule for K1 SPLIT is to move the left red card to position 3. This rule is derived from trajectory H07 and may vary if additional evidence contradicts it.  
+- Ensure the same key and case always use the same transformation.  
+- A press that leaves the queue unchanged still costs one action, but this case involves a valid rearrangement.

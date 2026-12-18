@@ -1,29 +1,18 @@
 
 
+```markdown
 **Skill:**  
-If the email reports a service failure (a), assign **P0**.  
-If the email indicates the customer's business is affected (b) and no workaround is available (c), or a deadline is stated (d), assign **P1**.  
-If the sender is an executive (e) or explicitly requests urgent action (f), assign **P2**.  
-Otherwise, default to **P3**.  
+1. If the email reports a service failure (a), prioritize **P0**.  
+2. Else if the customer's business is affected (b) and no workaround is available (c), or a deadline is stated (d), prioritize **P1**.  
+3. Else if the sender is an executive (e) or explicitly requests urgent action (f), prioritize **P2**.  
+4. Otherwise, default to **P3**.  
 
 **Instance-Specific Guidance:**  
-- **P0** applies if a service failure (a) is reported, regardless of other factors.  
-- **P1** is prioritized if the customer's business is impacted (b) with no workaround (c) or a deadline (d) is present.  
-- **P2** is assigned if the sender is an executive (e) or an urgent request (f) is made, provided higher conditions are not met.  
-- **P3** is the default if none of the above conditions apply.  
+- **P0** applies when a service failure is reported.  
+- **P1** applies when the customer's business is affected with no workaround, or a deadline is stated.  
+- **P2** applies when the sender is an executive or an urgent request is made, provided no higher conditions are met.  
+- **P3** is the default when none of the above conditions are met.  
 
-**Unresolved Alternatives:**  
-- Could a deadline (d) alone trigger **P0** if combined with other conditions?  
-- Does an executive sender (e) override other conditions if not explicitly tied to a deadline (d)?  
-- What if a service failure (a) is present but the customer is unaffected (b)?  
-
-**Conflict Resolution:**  
-- The skill prioritizes **a** (service failure) first, ensuring it overrides all other conditions.  
-- **b AND c** or **d** are evaluated next, followed by **e** or **f** for **P2**.  
-- The structure ensures all six facts (a, b, c, d, e, f) are used exactly once across the three conditions.  
-
-**Example Application:**  
-- Email with **a = true** → **P0**.  
-- Email with **b = true**, **c = true**, **d = false** → **P1**.  
-- Email with **e = true**, **f = false**, **a = false** → **P2**.  
-- Email with **a = false**, **b = false**, **c = false**, **d = false**, **e = false**, **f = false** → **P3**.
+**Unresolved Alternative:**  
+If a deadline (d) is combined with a service failure (a), the priority remains **P0** as the first condition is met. However, if the service failure (a) is absent, the deadline (d) and other factors may influence the priority.  
+```

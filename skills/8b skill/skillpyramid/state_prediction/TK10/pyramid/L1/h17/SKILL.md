@@ -1,48 +1,43 @@
 ---
 name: state-prediction-tk10-h17
 description: |
-  Apply valve-specific adjustments using shared tank-comparison-adjustment logic
+  Skill: Valve Delta Rules for Comparison Cases with Delta Vector Reuse
 ---
 
-### Skill: Valve Effect Rules Based on Tank Comparisons
+### Skill: Valve Delta Rules for Comparison Cases
 
-**Purpose**  
-Apply valve-specific adjustments to tank levels using the shared tank-comparison-adjustment logic for consistent comparison and adjustment handling.
+**Supported Rules:**
+1. **Valve V3 (C & D):**
+   - **LOW (C < D):** Delta vector `[0, 0, 0, -1]` (only D decreases by 1).
+   - *Example:* Trajectory H17, Step 1: C=7, D=10 → D becomes 9.
 
-**When to Use**  
-When a valve is opened, determine the comparison type (HIGH/EQUAL/LOW) between its connected tanks and apply the corresponding adjustment rules via the shared skill.
+2. **Valve V1 (A & B):**
+   - **LOW (A < B):** Delta vector `[0, -1, 0, 0]` (only B decreases by 1).
+   - *Example:* Trajectory H17, Step 3: A=8, B=10 → B becomes 9.
 
-**Inputs / Expected Context**  
-- Current levels of the four tanks in [A, B, C, D] order.  
-- The valve being opened (V1, V2, or V3).  
+3. **Valve V2 (B & C):**
+   - **HIGH (B > C):** Delta vector `[1, -1, 0, -1]` (A increases by 1, B decreases by 1, D decreases by 1).
+   - *Example:* Trajectory H17, Step 4: B=9, C=7 → A=9, B=8, D=8.
 
-**Workflow**  
-1. **Identify Valve and Tanks**: Determine which valve is being opened and its connected tanks (V1: A-B, V2: B-C, V3: C-D).  
-2. **Delegate to Shared Skill**:  
-   ```text
-   [reuse skill: tank-comparison-adjustment | when: valve opened | provides: tank level adjustments]
-   ```  
-3. **Apply Adjustments**: Use the shared skill's output to update all four tank levels simultaneously. Clamp levels below zero to zero.  
+**Unresolved Cases:**
+- **Valve V3:** No evidence for `EQUAL (C == D)` or `HIGH (C > D)` cases.
+- **Valve V1:** No evidence for `EQUAL (A == B)` or `HIGH (A > B)` cases.
+- **Valve V2:** No evidence for `EQUAL (B == C)` or `LOW (B < C)` cases.
 
-**Verification**  
-- Confirm the comparison type matches the observed tank levels.  
-- Validate that adjustments align with the valve's rules for the comparison.  
-- Ensure all changes are applied simultaneously and clamped to zero if necessary.  
+**Applicability:**  
+These rules apply only to the observed comparison cases in the trajectory. Other scenarios remain untested and require additional data.
 
-**Constraints / Guardrails**  
-- Only the specified valve is active; others remain unchanged.  
-- Adjustments are limited to -1, 0, or +1 per tank.  
-- Clamping to zero prevents negative levels.  
+## Workflow
+1. Identify the specified valve (V1, V2, V3) and comparison case (HIGH/EQUAL/LOW) from the before state.
+2. [reuse skill: delta-vector-application | when: valve and comparison case determined | provides: parallel delta application to all tanks]
+3. Use the retrieved delta vector to update all four tanks simultaneously with clamping.
 
-**Output**  
-- Updated levels of all four tanks after applying the valve's adjustment.  
+## Verification
+- Confirm delta-vector-application is invoked with correct valve and comparison case.
+- Verify all four tanks are updated with the delta vector.
+- Ensure levels are clamped to zero if negative.
 
-**Unresolved Cases**  
-- The fifth step (V2 opened with B=8 > C=7 → B↓1) shows unexpected changes in A and D. This may indicate an error in the trajectory or an untested rule (e.g., A increases by 1 when B > C). However, the evidence rules out any changes to A or D based on the valve's assigned tanks.  
-
-**Evidence**  
-- Trajectory H17 confirms the rules for V1, V2, and V3 in the first four steps.  
-- The fifth step's outcome (A↑1, D↓1) remains unexplained, suggesting alternative explanations (e.g., external factors or incorrect data).  
-
-**Conclusion**  
-The rules are consistent with the observed data, but the fifth step introduces ambiguity. Future tests should verify whether additional tank interactions exist or if the trajectory contains errors.
+## Constraints / Guardrails
+- Delta vectors must be explicitly defined for each valve-comparison pair.
+- Applies to all four tanks regardless of valve connections.
+- No partial updates; all deltas are applied at once.

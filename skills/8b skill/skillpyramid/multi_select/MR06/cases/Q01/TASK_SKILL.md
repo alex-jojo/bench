@@ -1,31 +1,32 @@
-# Room Setup Policy Verification
+# Meeting Room Setup for No Active Flags
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill provides a structured approach to configuring a meeting room when no special features or requirements are indicated (all flags are false). It ensures compliance with the venue's fixed setup policy while minimizing unnecessary device activation.
 
 ## Purpose
-Configure room devices based on booking attributes when no special requirements (presentation, training, breakout groups, etc.) are indicated. Ensures all required devices are on and others are off.
+Identify and enable the minimal set of devices required for a standard small in-person meeting without presentations, remote attendees, training, or breakout groups. Confirm room readiness through the `ready()` call.
 
 ## Possible Strategies
-1. **Analyze booking attributes**: All attributes (presentation, remote_attendees, training, large_meeting, breakout_groups) are false for a standard meeting.
-2. **Apply policy rules**:
-   - **Device `e`**: Must be off when `large_meeting` is false (confirmed by historical records).
-   - **Devices `a`, `b`, `d`**: Remain on if not explicitly required to be off (no conflicting attributes).
-3. **Adjust devices**: Turn off `e` if it's on, leave others as-is unless policy requires changes.
-4. **Confirm readiness**: Call `ready()` when all required devices are on and others are off.
+1. **Enable Main Lighting (a)**: Always required for basic room functionality.
+2. **Enable Door Occupancy Sign (b)**: Indicates in-person attendance for the room.
+3. **Avoid Non-Essential Devices**: Exclude projectors, video conferencing terminals, and other peripherals not tied to active flags.
+4. **Confirm Readiness**: Use `ready()` after enabling required devices.
 
 ## Retrieved Lessons
-- **multi-select-mr06-r03**: For standard meetings, `e`, `f`, `y` are off. This confirms `e` must be turned off.
-- **device-setup-for-training-and-breakout-groups**: Defaults to keeping `a`, `b`, `d` on when no training or breakout groups are active.
-- **multi-select-mr06-r06**: Confirms `e` is off for small meetings (`large_meeting: false`).
+- **Main Lighting (a)**: Always required for room readiness (confirmed by multiple trajectories).
+- **Door Occupancy Sign (b)**: Required for in-person meetings (confirmed by successful setups).
+- **Shared Whiteboard Link (f)**: Excluded due to `breakout_groups = false`.
+- **Video Conferencing Terminal (d)**: Excluded due to `remote_attendees = false`.
+- **Projector (c)**: Excluded due to `presentation = false` and `training = false`.
 
 ## Execution Checklist
-- **Check device `e`**: If on, turn it off using `set_device("e", false)`.
-- **Verify other devices**: Ensure `a`, `b`, `d` remain on unless policy requires otherwise.
-- **Call `ready()`**: After adjustments, confirm all required devices are on and others are off.
+1. **Enable Main Lighting (a)**: Use `enable_device("a")` to activate basic room lighting.
+2. **Enable Door Occupancy Sign (b)**: Use `enable_device("b")` to signal in-person attendance.
+3. **Verify Device Status**: Ensure only `a` and `b` are enabled (no extra devices).
+4. **Confirm Readiness**: Call `ready()` to finalize the setup.
 
 ## Cautions
-- **Unresolved dependencies**: If `a`, `b`, or `d` are not required, they should be turned off. However, historical data lacks explicit rules for this scenario.
-- **Policy gaps**: The skill assumes `e` is the only device needing adjustment. Other devices may require changes if attributes are misinterpreted.
-- **Task failure**: If `e` remains on or other devices are incorrectly adjusted, the final `task_success` may fail. Double-check policy alignment.
+- **No Assumptions**: Avoid enabling devices based solely on their names; follow policy-defined requirements.
+- **Minimalist Approach**: Only activate devices explicitly required by the policy for small in-person meetings.
+- **No Extra Devices**: Ensure the final on-list contains only `a` and `b` to avoid setup failure.
 
 Current observations and environment feedback always override this skill.

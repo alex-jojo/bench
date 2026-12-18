@@ -1,40 +1,43 @@
 ---
 name: multi-select-ol02-r11
 description: |
-  Onboarding Letter Section Inclusion with Reuse of Atomic Rules
+  Skill with reuse of appointment-remote-access for mandatory sections
 ---
 
-### Onboarding Letter Section Inclusion with Reuse of Atomic Rules  
-**Purpose**  
-Determines required onboarding letter sections by reusing atomic inclusion rules from `section-inclusion-rules`.  
+# Multi-Select Onboarding Rule 11
 
-**When to Use**  
-Triggered when generating an onboarding letter and needing to determine which sections to include based on employee attributes.  
+## Purpose
+Determines required sections using shared atomic skills for appointments and remote access, with additional referral award for cross-city moves.
 
-**Inputs / Expected Context**  
-- `cross_city_move`: Boolean for cross-city relocation  
-- `support_requested`: Boolean for relocation support request  
-- `normally_remote`: Boolean for remote work status  
-- `cohort_training`: Boolean for training participation  
-- `company_equipment`: Boolean for equipment provision  
-- `benefit_name`: String for benefit sections  
+## When to Use
+- When `cross_city_move = true` (triggers "a" via shared skill)
+- When `normally_remote = true` (triggers "f" via shared skill)
+- When `cohort_training = true` (triggers "x" referral award)
 
-**Workflow**  
-1. [reuse skill: section-inclusion-rules | when: determining section inclusion | provides: atomic rules for section requirements based on employee attributes]  
-2. Apply rules from `section-inclusion-rules` to identify required sections  
-3. Write sections with correct field values as specified in the reference data  
+## Inputs / Expected Context
+- `cross_city_move` (boolean)
+- `normally_remote` (boolean)
+- `support_requested` (boolean)
+- `company_equipment` (boolean)
+- `cohort_training` (boolean)
 
-**Verification**  
-- Confirm all required sections are included exactly once  
-- Validate fields match reference data for included sections  
-- Ensure no duplicate sections are written  
+## Workflow
+1. [reuse skill: appointment-remote-access | when: cross_city_move = true or normally_remote = true | provides: "a" and/or "f"]
+2. If `cohort_training = true` and `cross_city_move = true`, add "x" (Referral award)
+3. Exclude "d" (Equipment handover) unless `company_equipment = true` (policy exception)
+4. Exclude "e" (Relocation support) when `support_requested = false` (policy rule)
 
-**Constraints / Guardrails**  
-- Must use atomic rules from `section-inclusion-rules`  
-- Sections must be written exactly once per rule condition  
-- Always include sections `a` (Position/Start Date) and `b` (Contact Info)  
+## Verification
+Confirm "a" is present when cross_city_move is true
+Confirm "f" is present when normally_remote is true
+Check "x" appears with both cohort_training and cross_city_move
+Ensure no other sections are included
 
-**Output**  
-- List of required sections with correct field values  
-- No duplicate sections  
-- Compliance with section inclusion policy based on employee attributes
+## Constraints / Guardrails
+- Relies on appointment-remote-access for core mandatory sections
+- "x" is an exception requiring both cohort training and cross-city move
+- Does not handle equipment or relocation support policies
+- Must be used with other section rules for complete onboarding
+
+## Output
+Set containing "a" and/or "f" from shared skill, plus "x" when applicable

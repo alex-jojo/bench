@@ -1,32 +1,30 @@
-# Predict Board State After Click
+# Predict Board State After g2 Click (Value 0)
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts the board state after clicking a cell with a specific glyph and initial value, applying glyph-specific transition rules to neighbors using the original board state.
+Predict the board state after clicking a g2 cell with value 0 in the P07 benchmark, applying glyph-specific transition rules.
 
 ## Possible Strategies
-1. Verify the clicked cell's initial value (0/1) using the provided board state
-2. Toggle the clicked cell's state using the toggle-cell-state skill
-3. Apply glyph-specific transition rules to affected neighbors based on the glyph type and initial value
-4. Maintain unchanged cells outside the transition scope
+1. Confirm the clicked cell (H) has glyph g2 and value 0.
+2. Apply transition rules for g2 when clicked value is 0.
+3. Calculate the new board state using the original pre-click values.
 
 ## Retrieved Lessons
-- **toggle-cell-state**: Flips the clicked cell's value (0 ↔ 1) without affecting neighbors
-- **state-prediction-p07-h08**: Applies glyph-specific rules for g1/g2/g3 cells
-- **state-prediction-p07-h06**: Defines g2 transition rules for value 0 (toggle right neighbor) and value 1 (toggle right and down neighbors)
+- **state-prediction-p07-basic-flip**: Toggles the clicked g2 cell without modifying neighbors.
+- **state-prediction-p07-h10**: For g2, use basic-flip for universal cell flipping when value is 0.
+- **state-prediction-p07-h19**: Glyph-specific rules for g2 require neighbor interactions based on value.
 
 ## Execution Checklist
-- **Verify Initial Value**: Confirm clicked cell H has value 0 (from board state 000011101)
-- **Toggle Clicked Cell**: Apply toggle-cell-state to H (0 → 1)
-- **Apply Glyph Rules**: Since H is g2 with value 0, toggle the cell to the right (I) from 1 → 0
-- **Maintain Other Cells**: Keep A-D, E-F-G unchanged
-- **Simultaneous Update**: Apply all changes based on original board state before the click
+1. **Confirm Glyph**: Button H has glyph g2 (row 3, column 2).
+2. **Check Value**: Pre-click value of H is 0.
+3. **Apply Rule**: For g2 with value 0, flip the clicked cell using basic-flip (0 → 1).
+4. **Boundary Handling**: H is in the bottom row (row 3), so no down neighbors. Only flip H itself.
+5. **Simultaneous Update**: Apply changes using the original board state (000011101).
 
 ## Cautions
-- Transition rules depend on glyph type and initial cell value
-- Changes apply to the original board state only
-- Ensure boundary clipping for out-of-bounds neighbors (e.g., no cell to the right of I)
-- Do not trigger chained clicks or intermediate rewards
+- Assumes no additional neighbor interactions for g2 when value is 0.
+- Verify the clicked cell is within bounds and follows basic-flip constraints.
+- No chained effects or delayed updates; all changes are applied simultaneously.
 
 Current observations and environment feedback always override this skill.

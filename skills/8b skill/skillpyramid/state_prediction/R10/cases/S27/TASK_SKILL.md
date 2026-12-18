@@ -1,30 +1,32 @@
-# Track Toggle Classification
+# Button Press Track Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify station pairs as **direct** (track exists) or **disconnected** (track absent) before a button press, based on the toggle operation's effect.
+Predicts the track map after pressing a button, classifying the inspection pair's relationship before the press.
 
 ## Possible Strategies
-1. Verify initial track presence for the assigned pair using the current map state
-2. Apply the toggle operation to the target track (add/remove)
-3. Assess connectivity state post-toggle by checking direct track presence
+1. Identify the inspection pair's pre-press relationship (direct/indirect/disconnected) using track presence checks.
+2. Apply the button's toggle effect based on the relationship classification.
+3. Update the track map by adding/removing the target track.
 
 ## Retrieved Lessons
-- The button press toggles the track's presence: if AB exists before K1 press, it will be removed afterward
-- Direct classification depends solely on the presence of the direct track, not indirect routes
-- The current map includes AB, AC, AD, AE, BC, BD, BE, CD tracks
+- **state-prediction-r10-h05**: K1 toggles AB based on presence. If AB is present (direct), remove it; if absent (disconnected), add it.
+- **track-toggle-via-inspection-pairs**: Relationship classification determines toggle operation. Disconnected → add track, direct → remove track.
+- **state-prediction-r10-h02**: Track presence checks validate initial state. AB is present in the initial tracks, so pre-press relationship is **direct**.
 
 ## Execution Checklist
-- Confirm AB track exists in the current map state (it does)
-- Apply K1 button press to toggle AB track (removal)
-- Post-toggle, AB track will be absent
-- Before toggle, AB track exists → classification is **direct**
+1. **Check Initial Track State**: Confirm AB is present in the initial tracks (`before` contains "AB").
+2. **Classify Pre-Press Relationship**: 
+   - Since AB exists, classify as **direct**.
+3. **Apply K1 Action**: 
+   - Remove AB track (toggles direct → disconnected).
+4. **Predict Post-Press Map**: 
+   - Remove AB from the initial tracks. Resulting tracks: AC, AD, AE, BC, BD, BE, CD.
 
 ## Cautions
-- This classification only applies to the direct track between stations
-- Indirect connections through other tracks (e.g., A-B via C/D) are not considered for classification
-- Button presses deterministically add/remove tracks, but may affect overall connectivity
-- Always verify the current track state before applying any toggle operations
+- Assumes consistent button behavior across states. If AB were absent, K1 would add it.
+- Relies on accurate initial track state observation. If AB is missing, classification changes.
+- Does not account for indirect connections or dynamic state changes beyond single button press.
 
 Current observations and environment feedback always override this skill.

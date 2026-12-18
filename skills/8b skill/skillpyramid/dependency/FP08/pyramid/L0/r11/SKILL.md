@@ -1,21 +1,18 @@
 ---
 name: dependency-fp08-r11
 description: |
-  Skill: Resolving Door Positions Requires Prior Wall Openings
+  Skill: Resolving Door Positions Requires Walls with Openings
 ---
 
-### Skill: Resolving Door Positions Requires Prior Wall Openings
+### Skill: Resolving Door Positions Requires Walls with Openings  
+**Supported Rule**: The `resolve_door_positions` tool requires the `walls_with_openings` output to function successfully. This dependency is inferred from the failure of `resolve_door_positions` in trajectory R11, where `walls_with_openings` was absent from the inventory.  
 
-**Supported Rule:**  
-To successfully resolve door positions (`resolve_door_positions`), the intermediate output `walls_with_openings` must be present. This is inferred from the failure of `resolve_door_positions` in trajectory R11, where the action was voided despite having `wall_solids` but no `walls_with_openings`. The absence of openings data directly correlates with the irreparable failure, establishing a dependency.
+**Applicability**: This rule applies when the target deliverable is `door_positions`, and the workflow includes `resolve_door_positions` as a step. It mandates that `cut_openings` must be executed prior to `resolve_door_positions` to generate `walls_with_openings`.  
 
-**Applicability:**  
-This rule applies when the target output is `door_positions` and the inventory lacks `walls_with_openings`. It is specific to instances where wall openings are required for positional calibration.
+**Unresolved Cases**:  
+- **Untested Possibility**: Could `resolve_door_positions` operate with alternative inputs (e.g., `wall_solids` and `split_axes`)? The evidence rules this out in this instance, as the failure occurred despite these outputs being present.  
+- **Alternative Explanation**: If `walls_with_openings` is not explicitly required, the failure might stem from missing intermediate steps (e.g., `trace_rooms` or `extract_wall_axes`). However, the trajectory’s failure directly correlates with the absence of `walls_with_openings`, making this the most plausible explanation.  
 
-**Unresolved Cases:**  
-- **Alternative Path:** If `walls_with_openings` is not explicitly generated (e.g., via `cut_openings`), could `resolve_door_positions` still succeed through other means? The evidence does not confirm or deny this, as the trajectory terminates on failure.  
-- **Tool Dependencies:** The tool `cut_openings` is not explicitly used in R11, but its output is critical. Future instances may require testing whether `cut_openings` is mandatory or if openings can be inferred from other outputs like `wall_solids`.
+**Citation**: Trajectory R11 (step 4) shows `resolve_door_positions` failing with `candidate_void` when `walls_with_openings` was not in the inventory. This establishes the necessity of `walls_with_openings` for the tool’s success.  
 
-**Citations:**  
-- Trajectory R11: `resolve_door_positions` failed due to missing `walls_with_openings` (step 4).  
-- Tool `cut_openings` produces `walls_with_openings`, which is not present in the starting stock or intermediate steps of R11.
+**Note**: This rule is provisional and applies to the instance’s context. Other workflows may require different dependencies.

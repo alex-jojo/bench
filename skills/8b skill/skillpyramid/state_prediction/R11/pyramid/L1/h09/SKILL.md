@@ -1,53 +1,38 @@
 ---
-name: track-relationship-classification
+name: state-prediction-r11-h09
 description: |
-  Classifies track relationships as direct, indirect, or disconnected based on current map state
+  Determines the effect of pressing K3 (BE) by evaluating pre-press connectivity and applying the appropriate track toggle.
 ---
 
-### Skill: Track Relationship Classification Based on Presence and Connectivity
+## Purpose
+Determines the effect of pressing K3 (BE) by evaluating pre-press connectivity and applying the appropriate track toggle.
 
-**Rules:**  
-1. **Direct**: If the track between the pair exists in the current map.  
-2. **Indirect**: If the track does not exist, but the stations are connected through other tracks.  
-3. **Disconnected**: If the track does not exist and no path exists through other tracks.  
+## When to Use
+- When evaluating the impact of pressing K3 (BE) on the map state.
+- When determining whether the BE track should be added or removed based on connectivity.
 
-**Applicability:**  
-- Applies to any button press in the instance, using the inspection_pairs.  
-- Requires analyzing the current map's track set to determine connectivity.  
+## Inputs / Expected Context
+- Current track configuration (explicit tracks present).
+- Inspection pair "BE".
+- Map state (stations and existing tracks).
 
-**Unresolved Cases:**  
-- If the map's connectivity is ambiguous (e.g., multiple paths or overlapping routes), the classification may depend on specific track configurations.  
-- The presence of a track may not always be the sole determinant of directness (e.g., redundant paths).  
+## Workflow
+1. [reuse skill: track-relationship-classifier | when: evaluating B-E connectivity | provides: direct/indirect/disconnected classification]
+2. Based on the classification:
+   - **Indirect**: Toggle BE (remove, no change to connectivity).
+   - **Disconnected**: Toggle BE (add, creates direct connection).
+   - **Direct**: Toggle BE (remove, breaks direct connection).
 
-**Evidence from Trajectory H09:**  
-- **K3 (BE)** in the initial map: No direct track, but B and E are connected via C (BC and CE). Thus, **indirect**.  
-- **K2 (CD)** in the initial map: No direct track, and no path exists between C and D. Thus, **disconnected**.  
-- **K3 (BE)** after adding CD: Track BE is absent, but B and E remain connected via C. Thus, **indirect**.  
+## Verification
+- Confirm the classification matches the current map state.
+- Validate that the toggle action aligns with the classification (add/remove BE appropriately).
 
-**Conclusion:**  
-The skill leverages the map's existing tracks to infer connectivity, distinguishing between direct, indirect, and disconnected states based on track presence and path availability.
+## Constraints / Guardrails
+- Relies on the accuracy of the track-relationship-classifier for connectivity analysis.
+- Assumes undirected tracks (BE = EB).
+- Does not account for future track changes (only pre-press state).
 
-[reuse skill: toggle-track-between-stations | when: checking track presence | provides: track state]
-
-**Workflow**  
-1. Identify the button press and its assigned station pair (e.g., K1 → AB).  
-2. Check if the track between the pair exists in the current map using the toggle skill's state verification.  
-3. Analyze connectivity between the stations:  
-   - If the track exists → **direct**.  
-   - If the track does not exist, check for alternative paths through other tracks.  
-   - If no alternative paths exist → **disconnected**.  
-   - If alternative paths exist → **indirect**.  
-4. Return the classification result.  
-
-**Verification**  
-- Confirm the classification matches the current track state and connectivity.  
-- Ensure no changes to tracks outside the inspection_pair assignment.  
-
-**Constraints / Guardrails**  
-- Only the track specified in `inspection_pairs` is considered for classification.  
-- The classification is deterministic based on the current map state.  
-- The same button always refers to the same inspection_pair.  
-
-**Output**  
-- Classification result: "direct", "indirect", or "disconnected".  
-- No changes to tracks outside the inspection_pair assignment.
+## Output
+- "direct" if BE track exists.
+- "indirect" if B and E are connected via other tracks.
+- "disconnected" if no path exists between B and E.

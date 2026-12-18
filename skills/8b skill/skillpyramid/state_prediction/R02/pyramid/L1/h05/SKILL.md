@@ -1,26 +1,26 @@
 ---
 name: state-prediction-r02-h05
 description: |
-  Skill Output with reused track toggle and connectivity classification logic
+  Skill: Button Edit Rules with Reuse of Track Toggle Logic
 ---
 
-### Skill Output
+[reuse skill: button-toggle-inspection-track | when: inspection pair track state evaluation | provides: toggle logic and pre-press relationship classification]
 
-**Skill:**  
-[reuse skill: track-toggle-and-connectivity-classification | when: button press on inspection pair | provides: track toggle + connectivity classification]
+**Applicability**:  
+This skill applies to the given instance with inspection_pairs `{"K1": "AB", "K2": "CD", "K3": "BE"}`. It delegates the core toggle logic and relationship classification to `button-toggle-inspection-track`, focusing on the specific inspection pairs and their initial states.
 
-**Applicability:**  
-- **K1 (AB):** In the initial state, AB is absent → **disconnected**. Pressing K1 toggles AB → **direct**.  
-- **K3 (BE):** Before step 2, BE is absent → **disconnected**. Pressing K3 toggles BE → **direct**.  
-- **K2 (CD):** Before step 3, CD is present → **direct**. Pressing K2 toggles CD → **disconnected**.  
+**Pre-Press Relationship for Inspection Pairs**:  
+- **K1 (AB)**: Disconnected (initially absent).  
+- **K2 (CD)**: Direct (initially present).  
+- **K3 (BE)**: Disconnected (initially absent).  
 
-**Unresolved Cases:**  
-- The first step's toggle of AB (removing it despite absence) contradicts the expected behavior, suggesting either an error in the trajectory data or an untested rule (e.g., multiple toggles affecting unrelated tracks).  
-- The fifth step's inconsistency (BE remains present after K3 press) highlights potential errors in the trajectory or unaccounted interactions.  
+**Unresolved Cases**:  
+- **K1's Edit Conflicts**: The trajectory shows inconsistent effects (e.g., step 1 removes **CE**, step 5 adds **AB**, step 8 adds **CD**). However, the problem states that the same button and relationship always select the same edit. This discrepancy suggests that the actual edit for **K1** may involve toggling **AB**, while other steps might involve side effects (e.g., removing **CE** due to indirect dependencies).  
+- **Indirect Connections**: The terminal goal includes **AB**, **BC**, and **BE**, which may require indirect routes (e.g., **A→C→B** for **AB**).  
 
-**Evidence:**  
-- Trajectory H05 confirms that toggling a track (e.g., K2 on CD) reliably switches its presence/absence.  
-- The rule holds in most cases, but exceptions like step 1 and step 5 suggest unresolved ambiguities in the system's behavior.  
+**Evidence**:  
+- **Trajectory H05** confirms that pressing **K1** adds **AB** (step 5) and **CD** (step 8), suggesting **K1** toggles **AB** and **K2** toggles **CD**.  
+- **Pre-press Relationship for AB**: In the initial state, **AB** is absent → **disconnected**.  
 
-**Conclusion:**  
-The skill is supported by majority of observations but requires further validation for edge cases.
+**Conclusion**:  
+The edit for **K1** toggles **AB**, and its pre-press relationship is **disconnected**. Other buttons follow similar logic. Unresolved cases involve potential side effects or indirect dependencies in the edit rules.

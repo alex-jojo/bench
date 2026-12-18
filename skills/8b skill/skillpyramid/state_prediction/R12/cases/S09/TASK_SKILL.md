@@ -1,29 +1,30 @@
-# Predict Track Classification for K3 Button Press
+# Button Press Track Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the connectivity classification (direct/indirect/disconnected) of station pair BE before pressing K3 button
+Predict the track map after pressing a button and classify the connectivity of its inspection pair.
 
 ## Possible Strategies
-1. Check if BE track exists in current tracks
-2. If not, verify indirect connections through other stations
-3. Use relationship checker logic to classify connectivity
+1. Identify the inspection pair relationship from the button
+2. Check if the target track exists in the current map
+3. Apply the track toggle operation (add/remove)
+4. Analyze connectivity before and after the change
 
 ## Retrieved Lessons
-- Leverage track-relationship-checker for connectivity analysis (state-prediction-r12-h16)
-- Evaluate button effects on station relationships (state-prediction-r12-h15)
-- Reuse connectivity analysis patterns (state-prediction-r12-h01)
+- Button presses toggle tracks related to their inspection pairs (state-prediction-r12-h12)
+- Edits target the specific track defined by the inspection pair (state-prediction-r12-h07)
+- Connectivity classification depends on existing routes (state-prediction-r12-h03)
 
 ## Execution Checklist
-- Confirm current tracks: AB, AD, BC, BD, CE, DE
-- Verify BE track absence
-- Check indirect connections: B-D-E path exists
-- Classify as indirect connection
+- Verify current track state contains the inspection pair track
+- Determine if the track exists (present/absent)
+- Apply toggle operation (add if absent, remove if present)
+- Analyze pre-press connectivity for the inspection pair
+- Check for direct/indirect/disconnected relationships based on existing tracks
 
 ## Cautions
-- Assumes consistent button behavior for K3
-- Requires accurate initial track observation
-- Does not account for potential track changes during execution
-
+- Assumes consistent button behavior across states
+- Requires accurate initial track state verification
+- Connectivity analysis must consider all existing tracks
 Current observations and environment feedback always override this skill.

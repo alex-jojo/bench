@@ -1,33 +1,30 @@
-# Glyph Transition Rule Application for P04
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Predict Board State After G2 Click
 
 ## Purpose
-Predict the next board state after clicking a g2 glyph cell with value 0 using state-dependent neighbor toggling and boundary clipping rules.
+Predicts the board state changes when clicking a g2 glyph cell with value 0 in the P04 3x3 grid benchmark, applying glyph-specific transition rules.
 
 ## Possible Strategies
-1. Verify the clicked cell's glyph (g2) and value (0) from the board state
-2. Apply g2 transition rule for 0 value: toggle cell and left neighbor
-3. Calculate neighbor positions considering board boundaries
-4. Simultaneously update cells using original board state values
+1. Identify the clicked cell's glyph (g2) and original value (0)
+2. Apply the g2 transition rule: flip the clicked cell and its right neighbor
+3. Calculate the new values using the original board state
+4. Generate the predicted board state
 
 ## Retrieved Lessons
-- Use unified transition rules for glyphs g1/g2/g3 with state-dependent neighbor toggling and boundary clipping
-- Apply rules strictly based on cell value before clicking
-- Clip updates at board boundaries when neighbors are out of bounds
-- Maintain simultaneous state updates using original board values
+- **g2 Transition Rule**: Clicking a g2 cell flips the cell itself and the cell to its right (confirmed by multiple observations of B and H clicks)
+- **Simultaneous Updates**: All changes are applied using the original board state before the click
+- **Boundary Handling**: Right neighbor is only flipped if it exists (no out-of-bounds modifications)
 
 ## Execution Checklist
-- Confirm clicked cell (B) has glyph g2 and value 0
-- Calculate left neighbor (A) for g2 value 0 rule
-- Toggle cell B (0 → 1) and left neighbor A (1 → 0) using original values
-- Verify boundary validity for neighbor A (within bounds)
-- Apply changes simultaneously to all cells
-- Output updated board state: 011101010
+1. **Verify Clicked Cell**: Confirm button B (row 1, column 2) has glyph g2 and value 0
+2. **Apply Rule**:
+   - Clicked cell (B) value 0 → flip to 1
+   - Right neighbor (C) value 1 → flip to 0
+3. **Preserve Other Cells**: Keep A, D, E, F, G, H, I unchanged
+4. **Generate Output**: New state is 110101010
 
 ## Cautions
-- Ensure strict adherence to value-dependent rules for g2
-- Validate neighbor positions against board boundaries
-- Maintain simultaneous updates using original state values
-- Do not apply chained clicks or additional rules
+- Assumes the g2 rule applies consistently (flips self and right neighbor)
+- Requires using original values for all calculations
+- No other neighbor interactions are triggered for g2 cells
+
 Current observations and environment feedback always override this skill.

@@ -1,42 +1,43 @@
 ---
 name: od-od10-h12
 description: |
-  Determine promotion for first-time members using sequential condition evaluation
+  Determines promotion for first-time customers using shared condition evaluator
 ---
 
-# Promotion Selection for First-Time Members
+# Promotion Determiner for First Orders
 
 ## Purpose
-Identify the applicable promotion for customers who place their first order as members.
+Identify promotions for first-time customers by leveraging shared condition evaluation logic with fallback to membership check.
 
 ## When to Use
-When evaluating promotions for first-time orders from members, prioritizing the "Double points" promotion.
+- When determining promotions for customers with no prior orders
+- When first-order status takes precedence over other conditions
+- When membership status serves as a secondary check
 
 ## Inputs / Expected Context
-- Customer is a first-time order (a)
-- Customer is a member (b)
-- Three ordered conditions: 
-  1. a AND b
-  2. c OR e
-  3. d OR f
+- Customer order facts: a (first order), b (membership), d (subtotal ≥ CNY 200)
+- Promotion options: "Double points", "CNY 20 off", "Free shipping"
 - Default promotion: "No promotion"
 
 ## Workflow
-[reuse skill: evaluate-conditions-sequentially | when: a AND b, c OR e, d OR f | provides: Double points, CNY 20 off, Free shipping, No promotion]
-1. Evaluate conditions in sequence using the shared condition evaluation process
-2. Apply "Double points" if a AND b is true
-3. Use fallback promotions if earlier conditions fail
-4. Default to "No promotion" if all conditions fail
+1. [reuse skill: sequential-condition-evaluator | when: first-order check | provides: ordered condition evaluation]
+   - Conditions: 
+     - a (first order) → "Double points"
+     - b (membership) → "CNY 20 off"
+     - d (subtotal ≥ CNY 200) → "Free shipping"
+   - Default: "No promotion"
+2. Return the promotion determined by the first true condition
 
 ## Verification
-- Confirm "Double points" is applied when a AND b is true
-- Validate fallback promotions for other condition combinations
+- Confirm "Double points" is applied when a is true
+- Validate fallback to "CNY 20 off" when a is false but b is true
 - Ensure "No promotion" is used when all conditions fail
 
 ## Constraints / Guardrails
 - Requires explicit condition ordering
-- Conditions must map to unique promotions
-- Default must be specified for all scenarios
+- Cannot handle conditions with overlapping fact usage
+- Default must be specified for all condition combinations
+- Conditions must use distinct facts as per shared evaluator requirements
 
 ## Output
-Promotion label determined by the first true condition or the default
+The promotion label determined by the first true condition or the default

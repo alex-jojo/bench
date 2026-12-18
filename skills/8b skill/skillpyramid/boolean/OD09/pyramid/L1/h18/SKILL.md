@@ -1,32 +1,33 @@
 ---
 name: od-od09-h18
 description: |
-  Applies "CNY 20 off" promotion when conditions c (app) or d (subtotal ≥200) are met via sequential evaluation
+  Determines promotion based on condition evaluation order using a shared atomic skill.
 ---
 
-# Promotion Application for CNY 20 off
+# Promotion Decision Maker
 
 ## Purpose
-Applies the "CNY 20 off" promotion when specific conditions are met through a standardized sequential evaluation process.
+Applies the correct promotion by leveraging a shared condition evaluation workflow.
 
 ## When to Use
-When determining promotions based on sequential condition checks (a-f) with the first true condition determining the outcome, specifically for "CNY 20 off" promotions.
+When selecting promotions based on ordered condition checks with a default fallback.
 
 ## Inputs / Expected Context
-- Conditions a-f (first order, membership, app, subtotal ≥200, store-brand item, Saturday/Sunday)
-- Promotion mappings (e.g., c OR d → CNY 20 off)
+- Three ordered conditions (e.g., a+b, d, e) derived from facts a-f
+- A default promotion (e.g., "No promotion") if all conditions fail
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: conditions a-f are checked sequentially | provides: first-true-condition promotion logic]
-If the evaluation sequence identifies condition c (app) or d (subtotal ≥200) as the first true condition, apply "CNY 20 off". Other conditions are evaluated in sequence per the shared logic.
+1. [reuse skill: condition-order-evaluator | when: conditions are evaluated | provides: first true condition's promotion]
+2. The evaluator checks conditions in sequence, returning the first true condition's mapped promotion
+3. If no conditions are true, the default promotion is applied
 
 ## Verification
-Confirm the promotion is "CNY 20 off" when condition c or d is the first true condition in the evaluation sequence, and no earlier conditions override this result.
+Confirm the promotion matches the first true condition's outcome or the default
 
 ## Constraints / Guardrails
-- Relies on the condition-evaluation-sequence skill for correct condition ordering
-- Only applies "CNY 20 off" when conditions c or d are the first true condition
-- Does not handle promotions other than "CNY 20 off"
+- Relies on external condition-to-promotion mapping
+- Conditions must be ordered correctly in the evaluator
+- Default is only used when all conditions fail
 
 ## Output
-"CNY 20 off" promotion when conditions c (app) or d (subtotal ≥200) are the first true condition in the sequential evaluation
+The promotion applied based on the first true condition or default

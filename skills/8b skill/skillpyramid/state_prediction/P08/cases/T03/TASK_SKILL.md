@@ -1,32 +1,29 @@
-# Predict Board State After g3 Click
+# Predict Board State After G3 Click
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the resulting board state after clicking a glyph g3 cell with value 1, applying glyph-specific transition rules and simultaneous updates.
+Predict the board state changes when clicking a g3 glyph button with a known pre-click value of 1.
 
 ## Possible Strategies
-1. Verify the clicked cell (A) has value 1 before the click
-2. Apply g3 transition rule for value 1: toggle clicked cell and adjacent cells
-3. Simultaneously update all affected cells using the original board state
+1. Identify the clicked cell's glyph (g3) and value (1)
+2. Apply the glyph-specific transition rule for g3 when value is 1
+3. Calculate the new state using the original board values
 
 ## Retrieved Lessons
-- For glyph g3, clicking a cell with value 1 toggles the clicked cell and adjacent cells (up, down, left, right)
-- Changes must use the original board state for simultaneous updates
-- Neighboring cells are only modified when the original cell value was 1
-- Boundary cells only affect valid adjacent cells within the 3x3 grid
+- For g3 glyphs, clicking a cell with value 1 toggles the cell itself without affecting neighbors (as seen in the example where clicking A (g3) with value 1 resulted in A changing to 0 while B and D remained unchanged)
+- All changes must be applied simultaneously using the original board state
+- Neighbors are only affected if specified by the glyph's transition rule
 
 ## Execution Checklist
-- Confirm clicked cell (A) has value 1 before the click
-- Toggle clicked cell (A) from 1 → 0
-- Toggle adjacent cells (B and D) from their original values (1 → 0 and 1 → 0)
-- Leave all other cells unchanged (C, E, F, G, H, I remain as 0, 1, 1, 0, 0, 0)
-- Apply all changes simultaneously using the original board state
+1. Confirm the clicked cell is A (g3) with pre-click value 1
+2. Toggle the clicked cell's value (1 → 0)
+3. Leave all neighboring cells unchanged
+4. Apply the change simultaneously to the original board state
 
 ## Cautions
-- Transition rules for same glyphs differ between 0/1 values
-- Always use the original board state for simultaneous updates
-- Adjacent cells are only modified when the original cell value was 1
-- Edge cells (like A) only affect valid adjacent cells within the grid
+- The rule for g3 glyphs depends on the original value (0 or 1)
+- Neighbors are only updated if explicitly specified by the glyph's transition rule
+- Always use the original board state for calculations
 
 Current observations and environment feedback always override this skill.

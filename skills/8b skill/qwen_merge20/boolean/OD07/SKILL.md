@@ -1,23 +1,21 @@
 
 
-```markdown
 **Skill:**  
-Evaluate conditions in the following order:  
-1. **If (b OR e)** is true → **"CNY 20 off"** (supported by H01, H04, H09, H19).  
-2. **If (d)** is true → **"CNY 20 off"** (supported by H02, H20).  
-3. **If (a AND b)** is true → **"Double points"** (supported by H10, H12).  
-4. **If (f)** is true → **"Free shipping"** (supported by H09, H19).  
-5. **Default** → **"No promotion"** (supported by H05, H07, H15).  
+Evaluate conditions in the following priority order:  
+1. **If the customer is a member (b) or the order includes a store-brand item (e)** → Apply **"CNY 20 off"**.  
+2. **If the subtotal ≥ CNY 200 (d)** → Apply **"CNY 20 off"**.  
+3. **If the order is placed on Saturday/Sunday (f)** → Apply **"Free shipping"**.  
+4. **Default**: If all conditions are false, apply **"No promotion"**.  
 
 **Instance-Specific Guidance:**  
-- Prioritize **b OR e** (membership or store-brand item) as the highest-priority condition for "CNY 20 off".  
-- If **d** (subtotal ≥200) is true but **b OR e** is false, apply "CNY 20 off" (H20).  
-- If **a AND b** is true (first order and member), apply "Double points" (H10, H12).  
-- If **f** (weekend) is true and no prior conditions apply, apply "Free shipping" (H19).  
-- If all conditions are false, default to "No promotion" (H05, H15).  
+- **Prioritize** membership (b) and store-brand items (e) over other conditions for "CNY 20 off" (supported by H01, H04, H09).  
+- **Subtotal ≥ CNY 200 (d)** triggers "CNY 20 off" or "Free shipping" depending on condition order (H02, H06, H20).  
+- **Saturday orders (f)** may trigger "Free shipping" (H14, H19) or "CNY 20 off" (H09) based on precedence.  
+- **First-order (a)** maps to "Double points" if no higher-priority conditions apply (H10, H11, H12).  
 
 **Unresolved Alternatives:**  
-- Conflicts arise when **a** (first order) alone triggers "CNY 20 off" (H17) versus "Double points" (H10, H12). This depends on whether **a** is evaluated before or after **b OR e**.  
-- The mapping of **d** to "Free shipping" (H18) vs. "CNY 20 off" (H20) remains ambiguous without explicit condition structure.  
-- The role of **c** (app) and **f** (weekend) in triggering promotions is partially inferred but not definitively resolved.  
-```
+- Conflicts exist between **e/f** and "CNY 20 off" vs. "Free shipping" (e.g., H09 vs. H19).  
+- Condition order for **d AND c** (H06) or **e OR f** (H14) remains ambiguous.  
+- "Double points" (a) may override other promotions if evaluated first.  
+
+**Note:** This skill assumes conditions are ordered as above, but conflicts in mapping (e.g., e/f to "CNY 20 off" vs. "Free shipping") require further data to resolve.

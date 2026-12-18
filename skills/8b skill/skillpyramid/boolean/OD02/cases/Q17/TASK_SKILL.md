@@ -1,27 +1,34 @@
-# Promotion Evaluation Conditions
+# Promotion Selection Logic
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Applies the correct promotion by evaluating conditions in the specified order and applying instance-specific rules.
+Select the appropriate promotion based on order conditions using a structured evaluation of facts.
 
 ## Possible Strategies
-Evaluate conditions in the order d > e > f > a > b > c. If d (subtotal ≥ CNY 200) is true and app channel (c) is also true, apply "Double points". If d is true but c is false, apply "CNY 20 off". If f (weekend) is true and higher-priority conditions (d/e) are false, apply "Free shipping". Default to "No promotion" if all conditions fail.
+1. Check if the order contains a store-brand item (e) or was placed on a weekend (f).
+2. If either e or f is true, apply "Free shipping".
+3. If not, check if the subtotal meets the threshold (d) or the customer is a member (b).
+4. If either d or b is true, apply "CNY 20 off".
+5. If none of the above, check if it's a first order (a) and placed via app (c).
+6. If both a and c are true, apply "Double points".
+7. If all conditions fail, default to "No promotion".
 
 ## Retrieved Lessons
-- **od-od02-h09**: "Double points" applies when app channel (c) and subtotal ≥ CNY 200 (d) are both true.
-- **od-od02-h12**: "Free shipping" applies if weekend (f) is the first true condition after evaluating d/e.
-- **od-od02-h07**: Condition evaluation order (d > e > f > a > b > c) determines promotion.
+- **OD-od02-h12**: Prioritize "Free shipping" for store-brand items or weekend orders.
+- **Promotion-CNY20off-Conditions**: Apply "CNY 20 off" if the customer is a member (b) or the subtotal meets the threshold (d).
+- **OD-od02-h19**: Apply "Double points" for first-order app customers with membership.
 
 ## Execution Checklist
-1. **Check condition d**: Subtotal ≥ CNY 200 (218 CNY is true).
-2. **Check condition c**: App channel (true).
-3. If both d and c are true, apply **"Double points"**.
-4. If d is true but c is false, apply **"CNY 20 off"**.
-5. If d/e are false but f is true, apply **"Free shipping"**.
-6. If all conditions fail, apply **"No promotion"**.
+- **Check store-brand item (e) or weekend placement (f)**: If true, select "Free shipping".
+- **Else, check member status (b) or subtotal (d)**: If true, select "CNY 20 off".
+- **Else, check first order (a) and app placement (c)**: If both true, select "Double points".
+- **Default to "No promotion"** if none of the conditions are met.
 
 ## Cautions
-- Assumes condition evaluation order matches d > e > f > a > b > c.
-- Requires exact condition syntax matching.
-- "Free shipping" is explicitly ruled out by feedback if d/c are true.
+- Ensure conditions are evaluated in the specified order to avoid incorrect promotions.
+- Verify that all six facts (a, b, c, d, e, f) are used exactly once across the three conditions.
+- Avoid assuming "Free shipping" applies if other conditions (like d or b) are met, as they may override it.
+- If feedback rules out a promotion, exclude it from further consideration.
+
+Current observations and environment feedback always override this skill.

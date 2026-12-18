@@ -1,36 +1,32 @@
 ---
 name: dependency-cu08-cu08-r14
 description: |
-  Provisional Skill: **Dependency on Layout for Print Installation with Text Readiness**
+  Installs `print_ready` only after all foundational components are installed via a shared sequence
 ---
 
-### Provisional Skill: **Dependency on Layout for Print Installation with Text Readiness**
-
+### Provisional Skill: Print Installation Dependency  
 **Purpose**  
-Ensures `print_ready` installation requires `layout_ready` after establishing `text_ready` through a reusable sequence.
+Installs `print_ready` only after all foundational components are installed via a shared sequence.
 
 **When to Use**  
-- When `print_ready` is required as a target output  
-- When `text_ready` is needed as a prerequisite for `layout_ready` or other downstream components  
+When `print_ready` is required and all shared components (`runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, `layout_ready`, `raster_ready`, `pdf_ready`) must be installed first.
 
 **Inputs / Expected Context**  
-- `runtime_ready` from `starting_stock`  
-- No prior `glyph_ready`, `font_ready`, or `text_ready` components  
-- No `layout_ready` or `print_ready` components  
+- Starting stock with no pre-installed components  
+- Available work units for installation steps  
+- No prior installation of the seven shared components  
 
 **Workflow**  
-1. [reuse skill: runtime-glyph-font-text-installation | when: text_ready | provides: text_ready]  
-2. [reuse skill: install_layout | when: layout_ready | provides: layout_ready]  
-3. [reuse skill: install_print | when: print_ready | provides: print_ready]  
+1. [reuse skill: sequential-component-installation | when: print installation | provides: runtime, glyph, font, text, layout, raster, pdf]  
+2. Install `print_ready` using `install_print`  
 
 **Verification**  
-- Confirm `text_ready`, `layout_ready`, and `print_ready` are in `available_outputs`  
-- Ensure no irreversible failures occurred during installation  
+Confirm all seven shared components and `print_ready` are in `available_outputs` before submission.  
 
 **Constraints / Guardrails**  
-- Must install `text_ready` via the shared sequence before `layout_ready`  
-- Missing any step voids the image and ends the order  
-- Cannot install `print_ready` without `layout_ready`  
+- Strict dependency: shared components must be installed first  
+- Missing any shared component voids the image  
+- `install_print` fails without `layout_ready` (ensured by shared sequence)  
 
 **Output**  
-- `print_ready` as the final output of the sequence
+`print_ready` available for use, with all prerequisite components installed

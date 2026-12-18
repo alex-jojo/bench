@@ -1,30 +1,26 @@
-# Predict Queue After K1 Press (BOTH_LEFT Case)
+# Predict Queue After K1 Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue configuration after pressing K1 (Red) when both red cards are in the left half (positions 1–3), based on color-specific positional rearrangement rules.
+Predict the queue state after pressing K1 when both inspected red cards are in the left half (positions 1-3) using standardized rearrangement rules.
 
 ## Possible Strategies
-1. Confirm K1 inspects red cards (via `inspection_colors`).  
-2. Verify both red cards are in positions 1–3 (BOTH_LEFT case).  
-3. Apply the rearrangement rule for BOTH_LEFT: move the **rightmost red card** to the end of the queue (position 6), while keeping the **leftmost red card** in its original position.  
-4. Predict the resulting queue configuration.
+1. Confirm both R cards are in positions 1-3
+2. Apply K1's BOTH_LEFT rule (swap the two R cards)
+3. Compute the resulting queue configuration
 
 ## Retrieved Lessons
-- **state-prediction-q01-h13**: For BOTH_LEFT cases, pressing the key moves the right card to the end (position 6), leaving the left card in place.  
-- **color-positioned-card-rearrangement**: Positional context (BOTH_LEFT) determines the rearrangement rule.  
-- **state-prediction-q01-h06**: Pressing a key swaps the two cards of its color, but this rule is explicitly overridden for BOTH_LEFT cases in state-prediction-q01-h13.
+- From rearrangement-rules-for-keys-k1-k2-k3: K1's BOTH_LEFT case requires swapping the two R cards in the left half
 
 ## Execution Checklist
-- **Confirm K1 inspects red**: `inspection_colors["K1"] == "R"`.  
-- **Verify BOTH_LEFT**: Red cards are at positions 1 and 3.  
-- **Apply rule**: Move the right red card (position 3) to position 6. Shift cards from positions 4–6 leftward.  
-- **Predict result**: New queue = `[R78, B27, G83, B43, G55, R5]`.
+- Verify both R cards are in positions 1-3: R78 (pos1), R5 (pos3)
+- Apply swap operation: exchange positions 1 and 3
+- Resulting queue: [R5, B27, R78, G83, B43, G55]
 
 ## Cautions
-- Assumes consistent rearrangement rules for the same key and case (BOTH_LEFT).  
-- No evidence exists for K1 in BOTH_LEFT beyond this case; avoid generalizing to other colors.  
-- If the queue remains unchanged, recheck positional verification or consider alternative rules.  
+- Assumes rule consistency for K1's BOTH_LEFT case
+- Requires exact rule definition for reliable prediction
+- No other actions needed as swap is the only operation specified
 
 Current observations and environment feedback always override this skill.

@@ -1,79 +1,89 @@
 
 
-# Markdown Skill: **Optimized Work Order Processing for Deliverable Requirements**
+# Markdown Skill: Task Processing Workflow for Deliverable Generation
 
-## Application Procedure  
-1. **Inspect** the worksheet to determine the required deliverable and available outputs.  
-2. **Check prerequisites** for the deliverable (e.g., `dictionary_attached`, `account_index`, `source_rows`).  
-3. **Execute tool calls** in the order dictated by the deliverable's dependencies, prioritizing minimal steps.  
-4. **Publish** only when the deliverable is fully met (e.g., `mapped_rows`, `store_totals`, `account_expanded`).  
-5. **Avoid redundant operations** (e.g., `load_dictionary` if `dictionary_attached` is already present).  
+## Application Procedure
+1. **Identify Deliverable**: Determine the required output (e.g., `account_expanded`, `mapped_rows`, `store_totals`).  
+2. **Check Starting Stock**: Verify available outputs in `starting_stock` and `available_outputs` via `inspect`.  
+3. **Apply Conditional Rules**: Execute steps based on the deliverable type and prerequisites.  
+4. **Publish**: Once the deliverable is met, call `publish`.  
 
 ---
 
-## Conditional Rules  
-### **Direct Expansion for Specific Deliverables**  
+## Conditional Rules
+
+### **Rule 1: Direct Group Expansion**  
 - **If** the deliverable is `account_expanded`, `store_expanded`, or `period_expanded`:  
-  - Execute `expand_account`, `expand_store`, or `expand_period` directly.  
-  - **Publish** immediately after expansion (no intermediate steps required).  
-  - **Exception**: If the deliverable requires downstream processing (e.g., `aggregate`), skip this rule.  
+  - **Do**: Call `expand_account`, `expand_store`, or `expand_period` directly.  
+  - **Why**: These tools produce the required outputs without prerequisites (as seen in R01, R02, R03).  
+  - **Exception**: If the deliverable requires downstream steps (e.g., `aggregate`), this rule does not apply.  
 
-### **Mapping Workflow for `mapped_rows`**  
+### **Rule 2: Mapping Workflow**  
 - **If** the deliverable is `mapped_rows`:  
-  - **Prerequisites**: `dictionary_attached`, `account_index`, and `source_rows` must exist.  
-  - **Sequence**:  
-    1. `index_accounts` → `account_index`.  
-    2. `expand_period` → `period_expanded` (if `source_rows` depends on period).  
-    3. `map_lines` → `mapped_rows`.  
-    4. **Publish** after `mapped_rows` is generated.  
-  - **Exception**: Skip `expand_period` if `source_rows` is already available.  
+  - **Do**:  
+    1. Call `load_dictionary` (if not already in `starting_stock`).  
+    2. Call `index_accounts` to generate `account_index`.  
+    3. Call `expand_period` and `expand_store` (if not already expanded).  
+    4. Call `map_lines` to produce `mapped_rows`.  
+  - **Why**: Prerequisites like `account_index` and expanded groups are critical (R05, R06, R10).  
+  - **Exception**: If `source_rows` is already available, skip `expand_period` (R08).  
 
-### **Aggregation for `store_totals`**  
+### **Rule 3: Aggregation Workflow**  
 - **If** the deliverable is `store_totals`:  
-  - **Prerequisites**: `mapped_rows` and `account_index` must exist.  
-  - **Sequence**:  
-    1. `map_lines` → `mapped_rows`.  
-    2. `aggregate` → `store_totals`.  
-    3. **Publish** after `store_totals` is generated.  
+  - **Do**:  
+    1. Call `index_accounts` and `map_lines` to generate `account_index` and `mapped_rows`.  
+    2. Call `aggregate` to produce `store_totals`.  
+  - **Why**: Aggregation depends on mapped data (R07).  
+  - **Exception**: If `store_expanded` is already present, skip `expand_store` (R08).  
 
-### **Dictionary Attachment**  
+### **Rule 4: Dictionary Attachment**  
 - **If** the deliverable requires `dictionary_attached`:  
-  - Execute `load_dictionary` only if `dictionary_attached` is not already present in `starting_stock` or `available_outputs`.  
-  - **Exception**: Redundant calls (e.g., `load_dictionary` after `dictionary_attached` exists) void the candidate.  
+  - **Do**: Call `load_dictionary` (if not already in `starting_stock`).  
+  - **Why**: Directly produces the required output (R09).  
+  - **Exception**: If `dictionary_attached` is preloaded, skip this step (R14).  
 
-### **Critical Prerequisites**  
-- **If** a tool requires unmet prerequisites (e.g., `map_lines` without `account_index`):  
-  - The candidate is voided.  
-  - **Action**: Reorder or add missing steps (e.g., `index_accounts`).  
+### **Rule 5: Prerequisite Validation**  
+- **If** a tool requires unmet prerequisites (e.g., `map_lines` needs `account_index`):  
+  - **Do**: Ensure all prerequisites are in `available_outputs` before calling the tool.  
+  - **Why**: Missing prerequisites void the candidate (R15, R16).  
+  - **Exception**: If the supplier already provided the prerequisite, skip it (R01).  
 
-### **Publication Conditions**  
-- **Only publish** if the deliverable is explicitly met (e.g., `mapped_rows`, `store_totals`, `account_expanded`).  
-- **Do not publish** if intermediate outputs (e.g., `source_rows`, `mapped_rows`) are incomplete or missing.  
+### **Rule 6: Avoid Redundant Steps**  
+- **If** an output is already in `starting_stock` or `available_outputs`:  
+  - **Do**: Skip calling tools that produce it (e.g., skip `expand_account` if `account_expanded` is preloaded).  
+  - **Why**: Redundant steps void the candidate (R14).  
+
+### **Rule 7: Publication Conditions**  
+- **If** the deliverable is met:  
+  - **Do**: Call `publish`.  
+  - **Why**: Publication ends the order (R01, R02, R07).  
+  - **Exception**: If the deliverable requires further steps (e.g., `aggregate`), delay publication.  
 
 ---
 
-## Unresolved Cases  
-1. **Ambiguity in Group Expansions**:  
-   - Expanding non-target groups (e.g., `account_expanded` when `period_expanded` is required) may not void the candidate, but this is untested.  
-   - Example: Trajectory R18 failed due to missing `period_expanded`, but expanding `account`/`store` alone was insufficient.  
+## Unresolved Cases
 
-2. **Redundant Tool Calls**:  
-   - `load_dictionary` or `map_lines` may be redundant if outputs are already present, but this is context-dependent.  
-   - Example: Trajectory R14 failed due to redundant `load_dictionary` when `dictionary_attached` was already in `starting_stock`.  
+1. **Group Expansion Order**:  
+   - **Uncertainty**: Whether reordering `expand_account`, `expand_store`, and `expand_period` affects success (R08, R13).  
 
-3. **Tool Output Ambiguity**:  
-   - `source_rows` is not explicitly generated by any tool, but appears in `available_outputs` in some trajectories (e.g., R20).  
-   - This may indicate unlisted tools or misalignment between deliverables (e.g., `mapped_rows` vs. `source_rows`).  
+2. **External Dependencies**:  
+   - **Uncertainty**: If `source_rows` is generated by unlisted tools or external processes (R20).  
 
-4. **Prerequisite Dependencies**:  
-   - The exact prerequisites for `expand_period` (e.g., `account_expanded` or `store_expanded`) are unclear.  
-   - Example: Trajectory R13 failed to expand `period` after `account` expansion, suggesting dependency on group hierarchy.  
+3. **Redundant Operations**:  
+   - **Uncertainty**: Whether skipping `expand_period` is valid if `source_rows` is already available (R08 vs. R10).  
+
+4. **Tool Conflicts**:  
+   - **Uncertainty**: If `aggregate` can be used for `mapped_rows` (R17).  
+
+5. **Prerequisite Ambiguity**:  
+   - **Uncertainty**: Whether `dictionary_attached` is always required for `map_lines` (R16 vs. R05).  
 
 ---
 
 ## Notes  
-- **Avoid assumptions**: Do not generalize rules from single trajectories (e.g., R01’s `expand_account` alone may not apply to all `account_expanded` cases).  
-- **Prioritize efficiency**: Use minimal steps (e.g., direct expansion) unless prerequisites or deliverables require additional processing.  
-- **Handle failures**: A failed submission only invalidates the current case; reattempt with adjusted steps if needed.  
+- **Conflicting Rules**: If two rules apply, check their conditions. For example, `expand_account` (Rule 1) and `map_lines` (Rule 2) are distinct and do not conflict.  
+- **Failed Submissions**: A failed step (e.g., R11) invalidates that specific path but does not disprove the tool’s general utility.  
+- **Generalization**: This skill applies to the observed conditions in the sources but does not guarantee universal validity.  
 
-This skill synthesizes all observed patterns, prioritizes minimal steps, and preserves exceptions where evidence is incomplete.
+---  
+**End of Skill**

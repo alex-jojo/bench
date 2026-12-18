@@ -1,18 +1,26 @@
 ---
 name: dependency-r01-r05
 description: |
-  Provisional Skill: Reporting-Line Assignment Workflow with Group Expansion Reuse
+  Provisional Skill: Reporting-Line Mapping Workflow with Group Expansion Reuse
 ---
 
-### Provisional Skill: Reporting-Line Assignment Workflow with Group Expansion Reuse  
-**Supported Rule**: When the target is to deliver original postings with reporting lines assigned to source accounts, the sequence `load_dictionary → [reuse expand-group-publish | when: account | provides: account_expanded] → map_lines → publish` is valid if the starting_stock includes `base_worksheet`, `period_expanded`, `store_expanded`, and `account_index`. This sequence ensures the required output `mapped_rows` is generated before publication.  
+### Provisional Skill: Reporting-Line Mapping Workflow with Group Expansion Reuse  
+**Supported Rules**:  
+1. **Dictionary Attachment**: `load_dictionary` must be executed first to attach the account dictionary, ensuring mapping tools have access to account definitions.  
+2. **Group Expansion**: [reuse skill: expand-group | when: account expansion required | provides: account_expanded] is required to expose source rows (`source_rows`) needed for `map_lines`. This step is critical when `source_rows` are initially missing.  
+3. **Mapping Dependency**: `map_lines` depends on both `account_index` (supplied in `starting_stock`) and `source_rows` (uncovered by group expansion).  
+4. **Publication Timing**: `publish` can be executed immediately after `map_lines` if `mapped_rows` is the sole required output, avoiding unnecessary intermediate steps.  
 
 **Applicability**:  
-- **Confirmed**: The trajectory (R05) demonstrates that loading the dictionary (`load_dictionary`) and expanding the account via the shared skill (`expand-group-publish`) are prerequisites for `map_lines`, which produces `mapped_rows`. Publishing follows directly once the required output is available.  
-- **Unresolved**: The absence of `source_rows` in the initial state (but its presence in step 2) suggests ambiguity about whether `source_rows` is a required input or a byproduct of earlier steps. This could imply alternative workflows if `source_rows` is missing in other contexts.  
+- Valid for workflows requiring `mapped_rows` as the final output, where `source_rows` are not preloaded.  
+- Assumes `account_index` is already available in `starting_stock`.  
 
-**Excluded Possibilities**:  
-- The evidence rules out executing `map_lines` before `expand_account` or `load_dictionary`, as the trajectory’s success depends on these steps being completed first.  
-- Publishing cannot occur without `mapped_rows`, as seen in the terminal outcome where publication was accepted only after `mapped_rows` was available.  
+**Unresolved Cases**:  
+- **Alternative Path**: Could `map_lines` be executed without group expansion if `source_rows` were already present? This remains untested.  
+- **Order Flexibility**: Might other group types (e.g., `period`, `store`) require substitutions? The evidence does not rule this out.  
 
-**Caveat**: This rule is derived from a single successful trajectory and does not account for variations in starting_stock or tool availability in other instances.
+**Citations**:  
+- Trajectory **R05** demonstrates success with `load_dictionary → [reuse skill: expand-group] → map_lines → publish`.  
+- Observations confirm `source_rows` became available after group expansion, validating its necessity in this case.  
+
+**Note**: This skill is context-specific to the "Reporting-line detail" task and does not generalize to all workflows.

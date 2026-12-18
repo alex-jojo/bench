@@ -1,28 +1,36 @@
-# Room Setup for Large Meetings
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the room for a large meeting by applying fixed setup policies based on booking attributes and adjusting device states accordingly.
+Configure the meeting room with the correct devices based on event attributes and venue policy, ensuring all required devices are enabled before confirming room readiness.
 
 ## Possible Strategies
-1. **Identify required devices for large_meeting=true profile** using policy rules.
-2. **Compare with current on-list** [c, e, f, y].
-3. **Adjust switches** for mismatched devices while preserving initial correct settings.
-4. **Confirm readiness** when all required devices are on and others are off.
+1. Enable foundational devices for large meetings
+2. Verify no additional devices are required based on secondary attributes
+3. Confirm room readiness with final device enablement
 
 ## Retrieved Lessons
-- **Device 'c' is likely required** for large meetings (initially on, no evidence to turn off).
-- **Devices 'e', 'f', 'y' may need to be off** based on historical patterns where they were turned off during large meetings.
-- **No explicit rules** for large_meeting alone, but inferred from related skills (e.g., multi-select-mr09-r03, room-setup-large-training-remote).
+- Large meetings always require main lighting (a) and door occupancy sign (b) as core requirements
+- Other devices like projector (c), video conferencing terminal (d), and shared whiteboard link (f) are only needed if their specific attributes are true
+- Training sessions require additional devices beyond large meeting defaults
+- Remote attendees require video conferencing terminal (d)
+- Breakout groups require shared whiteboard link (f)
+- Presentation requires projector (c) and lectern amplification (e)
+- Large meeting defaults (a, b) are applied when large_meeting = true
 
 ## Execution Checklist
-1. **Check if 'e', 'f', 'y' should be off** (based on historical patterns where they were turned off during large meetings).
-2. **Turn off 'e', 'f', 'y'** if they are on (initial state: on).
-3. **Ensure no other devices are on** (e.g., 'a', 'b', 'd' may need to be on if required by policy).
-4. **Call ready()** when all required devices are on and others are off.
+1. Check if large_meeting = true (current profile confirms this)
+2. Enable main lighting (a) for visibility in large spaces
+3. Enable door occupancy sign (b) to indicate room usage for large groups
+4. Verify no other attributes (presentation, remote_attendees, training, breakout_groups) are true
+5. Confirm no additional devices are required based on current profile
+6. Call ready() to confirm room readiness
 
 ## Cautions
-- **No explicit rules** for large_meeting alone; inferred actions may not align with all policies.
-- **Avoid turning off devices** that are explicitly required by other attributes (e.g., breakout_groups).
-- **Reserve one call** to finalize with `ready()` after adjustments.
+- Do not enable devices for attributes that are explicitly false (presentation, remote_attendees, training, breakout_groups)
+- Large meeting defaults (a, b) are always required when large_meeting = true
+- The reward system will validate device necessity through observation.rewards
+- Never assume device requirements based on name alone - follow the policy strictly
+
+Current observations and environment feedback always override this skill.

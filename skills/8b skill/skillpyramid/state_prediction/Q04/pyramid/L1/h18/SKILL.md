@@ -1,44 +1,34 @@
 ---
 name: state-prediction-q04-h18
 description: |
-  Adjusts color positions via key presses, delegating SPLIT case to specialized skill
+  Skill: Rearrangement Rules for Keys K1, K2, K3 with atomic operation reuse
 ---
 
-### Provisional Skill: Color Position Adjustment via Key Presses
+## Skill: Rearrangement Rules for Keys K1, K2, K3 with atomic operation reuse
 
-**Supported Rules:**
-1. **BOTH_LEFT → BOTH_RIGHT**: Pressing a key with a color that has both cards in the first three positions (BOTH_LEFT) moves them to the last three positions (BOTH_RIGHT).
-2. **BOTH_RIGHT → BOTH_LEFT**: Pressing a key with a color that has both cards in the last three positions (BOTH_RIGHT) moves them to the first three positions (BOTH_LEFT).
+### Supported Rules
+- **K2 (G)**:  
+  - **BOTH_LEFT** → Move both G cards to the right half, preserving their order.  
+    *Example*: Initial positions 2 and 3 → After move to 3 and 4 (H18, Step 1).  
+  - **SPLIT** → Not observed in this instance.  
 
-**Applicability:**
-- These rules apply when the key's color has two cards in the queue. The effect depends on their initial positions (BOTH_LEFT, BOTH_RIGHT).
-- The skill delegates SPLIT case handling to `split-case-right-to-left`.
+- **K3 (B)**:  
+  - **SPLIT** → Swap the two non-B cards in the second half.  
+    *Example*: Before: G39 (4), R57 (6) → After: R57 (4), G39 (6) (H18, Step 2).  
+  - **BOTH_LEFT/RIGHT** → Not observed in this instance.  
 
-**Unresolved Cases:**
-- **BOTH_RIGHT → BOTH_LEFT** has not been explicitly tested in this trajectory.
-- **K3 (B)** in step 2 (SPLIT positions) resulted in no visible change to the B cards, but other cards shifted. This could indicate an alternative effect or unobserved rule for B. However, the terminal reward confirms the goal was achieved, so this step may not invalidate the skill.
+- **K1 (R)**:  
+  - **SPLIT** → [reuse skill: move-right-card-to-left-half-in-split-cases | when: split case with target color | provides: move right card to left half]  
+  - **BOTH_LEFT** → No change to R cards; other cards in the second half are rearranged.  
+    *Example*: Before: B24 (4), G39 (5), G7 (6) → After: G39 (4), G7 (5), B24 (6) (H18, Step 4).  
 
-**Citations:**
-- Trajectory **H18** demonstrates the effectiveness of the rules for **K2** and **K1**. The **K3** case remains an untested possibility.
+### Applicability
+- Rules apply to the observed cases in the trajectory.  
+- **Unresolved Cases**:  
+  - K1's behavior when both R cards are in the right half.  
+  - K3's action when both B cards are in the same half.  
+  - K2's action for SPLIT cases.  
 
-## Workflow
-1. Identify the inspected color based on the pressed key (K1=R, K2=G, K3=B).
-2. For **BOTH_LEFT** or **BOTH_RIGHT** configurations:
-   - Execute direct reversal of card positions (BOTH_LEFT → BOTH_RIGHT or vice versa).
-3. For **SPLIT** configurations:
-   ```text
-   [reuse skill: split-case-right-to-left | when: SPLIT | provides: right card relocation]
-   ```
-   - Trigger the specialized skill to move the right card of the inspected color to the left half.
-
-## Verification
-- Check that **BOTH_LEFT → BOTH_RIGHT** or **BOTH_RIGHT → BOTH_LEFT** transformations occur for non-SPLIT cases.
-- Confirm that **SPLIT** cases invoke the specialized skill and result in the right card being relocated to the left half.
-
-## Constraints / Guardrails
-- Only applicable to **BOTH_LEFT**, **BOTH_RIGHT**, and **SPLIT** configurations.
-- Assumes consistent behavior across keys and colors as observed in trajectories.
-- Delegates **SPLIT** case handling to `split-case-right-to-left` to maintain atomicity.
-
-## Output
-- A queue where **BOTH_LEFT**/**BOTH_RIGHT** cards are reversed in position, and **SPLIT** cases have their right card relocated to the left half via specialized handling.
+### Evidence
+- Trajectory H18 demonstrates the rules for K2 (BOTH_LEFT), K3 (SPLIT), and K1 (SPLIT/BOTH_LEFT).  
+- The terminal reward confirms the goal was achieved via these rules within the budget.

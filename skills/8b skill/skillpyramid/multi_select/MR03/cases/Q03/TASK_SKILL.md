@@ -1,30 +1,32 @@
-# Configure Room for Meeting
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices based on booking attributes like breakout groups and presentation, ensuring all required devices are on and others are off.
+Identify required devices for meetings with breakout groups and presentations by leveraging attribute-based device rules.
 
 ## Possible Strategies
-1. Determine required devices using booking attributes (breakout_groups, presentation).
-2. Compare current device states with target configuration.
-3. Adjust switches to match target configuration.
-4. Confirm room readiness by calling `ready()`.
+1. Evaluate presentation and breakout_groups attributes
+2. Enable projector (c) for presentation
+3. Enable shared whiteboard link (f) for breakout groups
+4. Enable lectern amplification (e) for presentation
+5. Confirm room readiness with final check
 
 ## Retrieved Lessons
-- Use `set_device(device, on)` to toggle switches based on attribute rules.
-- Prioritize `large_meeting` over `remote_attendees` for conflicting device states.
-- Always-on devices (e.g., 'a', 'b') remain unchanged unless explicitly required by attributes.
+- When breakout_groups = true and presentation = true, enable shared whiteboard link (f) and projector (c)
+- Lectern amplification (e) is required for presentations
+- Video conferencing terminal (d) is not needed when remote_attendees = false
+- Main lighting (a) and door occupancy sign (b) are not required for small meetings without training
 
 ## Execution Checklist
-- **Check Device 'c'**: On if `presentation` is true. Current state: off → set to on.
-- **Check Device 'f'**: On if `breakout_groups` is true. Current state: off → set to on.
-- **Check Device 'x'**: On if neither `remote_attendees` nor `large_meeting` is true. Current state: off → set to on.
-- **Verify All Devices**: Ensure required devices (a, b, c, d, e, f, x) are on; others are off.
-- **Call `ready()`**: Confirm room readiness after all adjustments.
+- Enable projector (c) for presentation
+- Enable shared whiteboard link (f) for breakout groups
+- Enable lectern amplification (e) for presentation
+- Call ready() to confirm room readiness
 
 ## Cautions
-- Avoid redundant toggles: Setting a switch to its current state has no effect.
-- Reserve one call for `ready()` to finalize the setup.
-- If all switches start correct, call `ready()` immediately without adjustments.
+- Avoid enabling devices not tied to explicit attributes
+- Verify that no unnecessary devices are included
+- Confirm room readiness only after all required devices are enabled
+
 Current observations and environment feedback always override this skill.

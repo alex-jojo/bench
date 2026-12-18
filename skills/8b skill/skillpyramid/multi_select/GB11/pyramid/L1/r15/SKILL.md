@@ -1,26 +1,39 @@
 ---
 name: multi-select-gb11-r15
 description: |
-  Skill for packing gift boxes with conditional item inclusion based on order attributes
+  Gift Box Packing Rules Based on Order Attributes with Conditional Item Inclusion
 ---
 
-### Skill: Gift Box Packing for Profile-25 with Conditional Item Inclusion  
-**Applicability Rules**  
-- **Item c (Birthday card):** Required if `birthday` is true.  
-- **Item e (Decorative ribbon):** Required if `gift_wrap` is true.  
-- **Items b (Cookies), a (Tea):** Conditionally included based on `gift_wrap` (untested, per original trajectory).  
-- **Items d, f, x, y:** Not included in this case; no rule established.  
+# Gift Box Packing Rules Based on Order Attributes with Conditional Item Inclusion  
 
-**Procedure**  
-1. [reuse skill: conditional-item-inclusion | when: `birthday` or `gift_wrap` is true | provides: conditional item inclusion]  
-2. Seal when the box contains exactly the required items.  
+## Purpose
+Apply conditional item inclusion rules for gift box packing based on order attributes like `birthday`, `gift_wrap`, and others.
 
-**Unresolved Uncertainty**  
-- The inclusion of `b` (Cookies) and `a` (Tea) under `gift_wrap` remains unconfirmed by other trajectories.  
-- Items `d`, `f`, `x`, and `y` are not included in this case, but their conditions remain unresolved.  
+## When to Use
+- When packing gift boxes with conditional item requirements
+- When order attributes like `birthday` or `gift_wrap` influence item inclusion
 
-**Evidence**  
-- **Trajectory R15:** Successful box contains `b`, `e`, `a`, and `c` when `birthday` and `gift_wrap` are true.  
-- **Constraints:** No failed attempts in this trajectory to compare against.  
+## Inputs / Expected Context
+- Order attributes: `birthday` (bool), `gift_wrap` (bool), `first_order` (bool), `courier` (bool), `member` (bool)
+- Shelf item IDs: `a` (Tea), `b` (Cookies), `c` (Birthday card), `e` (Decorative ribbon)
 
-**Note:** This skill delegates conditional item inclusion to the shared skill while retaining context-specific uncertainty about `b` and `a` under `gift_wrap`.
+## Workflow
+1. [reuse skill: conditional-item-inclusion | when: birthday is true | provides: pack item c]
+2. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack item e]
+3. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack item b]
+4. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack item a (untested)]
+5. Seal the box only after including exactly the required items (no extra units or missing items).
+
+## Verification
+- Confirm items `c`, `e`, and `b` are packed when `birthday` and `gift_wrap` are true.
+- Ensure item `a` is only included when `gift_wrap` is true (untested).
+- Validate no additional items are included in the final box.
+
+## Constraints / Guardrails
+- Only applies to items explicitly defined in the skill's applicability rules.
+- Does not handle items `d`, `f`, `x`, or `y` due to lack of evidence.
+- Requires pairing with `conditional-item-inclusion` for complete logic.
+
+## Output
+- A sealed box containing items `c`, `e`, and `b` when `birthday` and `gift_wrap` are true.
+- May include item `a` if `gift_wrap` is true (untested).

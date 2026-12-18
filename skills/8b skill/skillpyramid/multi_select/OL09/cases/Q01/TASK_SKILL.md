@@ -1,37 +1,28 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates an onboarding letter by including required sections based on employee attributes, using reference data for field values, and submitting the completed draft.
+Select required onboarding sections based on employee attributes and policy rules when no active flags are set.
 
 ## Possible Strategies
-1. Include always-required sections a and b via reuse
-2. Evaluate flag states to determine conditional sections
-3. Write sections with correct field values from reference data
-4. Submit when all required sections are correctly included
+1. Add mandatory 'Appointment' section (a) as the foundational step
+2. Evaluate conditional sections based on flag values (all false in this case)
+3. Verify no additional sections are required due to policy exceptions
 
 ## Retrieved Lessons
-- Always include sections a and b for position/start date and contact information
-- Conditional sections depend on flag states (cross_city_move, support_requested, etc.)
-- Use reference data for exact field values
-- Avoid duplicates and ensure correct section inclusion based on flag combinations
+- appointment-onboarding: Always include section 'a' (Appointment) as the first required step
+- conditional-section-addition-based-on-employee-attributes: No sections should be added when all flags are false
+- multi-select-ol09-r02: Sections 'e' (Relocation support) and 'y' (Anniversary benefit) have inconsistent policy linkage
 
 ## Execution Checklist
-1. Verify all flags are false (cohort_training=false, company_equipment=false, cross_city_move=false, support_requested=false, normally_remote=false)
-2. Write section "a" (Position & Start Date) with:
-   - Position: Project Analyst
-   - Start Date: 2027-01-11
-3. Write section "b" (Contact Information) with:
-   - Contact Name: Sam Dale
-   - Contact Email: sam.dale@example.org
-4. Confirm no conditional sections are required (all flags are false)
-5. Call submit() when draft contains exactly sections a and b with correct fields
+1. Add section "a" (Appointment) using add_section("a")
+2. Verify no other sections are required based on all flags being false
+3. Submit the completed selection when all required sections are added
 
 ## Cautions
-- No conditional sections are needed with all flags false
-- Ensure reference data fields match exactly
-- Do not add extra sections when flags are false
-- Verify section a and b are included exactly once
+- Do not assume name-based requirements for sections
+- Policy may require sections independent of flag values
+- Avoid adding sections with inconsistent policy linkage
 
 Current observations and environment feedback always override this skill.

@@ -1,33 +1,46 @@
 ---
 name: state-prediction-q08-h01
 description: |
-  Card Rearrangement Rules for K1, K2, K3 with position-case detection
+  Skill: Key-Specific Rearrangement Rules for K1, K2, K3 with Position-Based Logic
 ---
 
-## Provisional Skill: Card Rearrangement Rules for K1, K2, K3
+# Key-Specific Rearrangement Rules for K1, K2, K3
 
-### Supported Rules
-1. **K1 (G) - BOTH_RIGHT**:  
-   [reuse skill: detect-position-case-and-move | when: G cards are in positions 4–6 | provides: position-case detection and movement]  
-   *Evidence*: Trajectory H01 steps 1–2 (initial G positions 4 and 6 → G55 moves to position 1 after K1 press).
+## Purpose
+Apply color-specific transformations to the queue based on card positions, using shared position-based logic for case determination.
 
-2. **K2 (R) - SPLIT**:  
-   [reuse skill: detect-position-case-and-move | when: R cards are split | provides: position-case detection and movement]  
-   *Evidence*: Trajectory H01 step 3 (R60 at position 3 and R86 at 5 → R60 moves to 2, R86 to 4 after K2 press).
+## When to Use
+- When executing actions for keys K1 (G), K2 (R), or K3 (B)
+- After determining the position case (BOTH_LEFT/BOTH_RIGHT/SPLIT) via shared logic
+- When the queue contains exactly two cards of the target color
 
-3. **K3 (B) - SPLIT**:  
-   [reuse skill: detect-position-case-and-move | when: B cards are split | provides: position-case detection and movement]  
-   *Evidence*: Trajectory H01 step 4 (B11 at 3, B94 at 6 → B94 moves to position 1 after K3 press).
+## Inputs / Expected Context
+- Current queue state (6-card sequence)
+- Target color (G, R, or B) mapped to key (K1, K2, K3)
+- Pre-determined position case (BOTH_LEFT/BOTH_RIGHT/SPLIT) from shared logic
 
-### Unresolved Cases
-- **K1 (G) - BOTH_LEFT or SPLIT**:  
-  No evidence from H01 to confirm rules for G cards in left half or split positions.  
-- **K2 (R) - BOTH_LEFT/BOTH_RIGHT**:  
-  Untested scenarios where R cards are both in the same half.  
-- **K3 (B) - BOTH_LEFT/BOTH_RIGHT**:  
-  Untested scenarios for B cards in left or right halves.  
+## Workflow
+1. **Reuse Position Logic**: [reuse skill: card-position-based-rearrangement | when: color-position-check | provides: card-position-analysis]
+2. **Apply Key-Specific Rules**:
+   - **K1 (G)**:
+     - **Both_RIGHT**: Move left G to position 1, right G remains
+     - **SPLIT**: Move left G to position 1, right G to position 6
+   - **K2 (R)**:
+     - **Both_RIGHT**: Swap R card positions
+     - **SPLIT**: Move left R to position 2, right R remains
+   - **K3 (B)**:
+     - **Both_RIGHT**: Swap B card positions
+     - **SPLIT**: Move left B to position 1, right B to position 4
 
-### Applicability
-These rules apply only to the observed conditions in H01. Other configurations (e.g., different card positions or keys) require further validation.  
-*Trajectory ID: H01*  
-*Terminal Reward: 1 (Goal achieved within budget)*
+## Verification
+- Confirm position case matches shared logic output
+- Validate key-specific transformations align with defined rules
+- Ensure queue length remains 6 cards
+
+## Constraints / Guardrails
+- Requires exactly two cards of the target color
+- Cannot be used without pre-determined position case
+- Key-specific rules override shared logic transformations
+
+## Output
+- Modified queue state after applying key-specific transformations

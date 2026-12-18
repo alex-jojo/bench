@@ -1,41 +1,34 @@
 ---
-name: od-od02-h18
+name: OD-od02-h18
 description: |
-  Determines promotion based on condition evaluation order using shared atomic capability
+  Determines promotion for an order meeting conditions d (subtotal ≥200), e (store-brand item), and a (first order) using shared condition evaluation logic.
 ---
 
-# Promotion Decision Based on Condition Order
+# Promotion Decision for Order with Subtotal and Store-Brand Items
 
 ## Purpose
-Applies promotions by evaluating conditions in a fixed priority sequence to determine the correct promotion label.
+Applies promotion logic to an order that meets specific conditions using shared evaluation rules.
 
 ## When to Use
-When resolving promotions for orders that meet multiple conditions, prioritizing based on the shared evaluation order.
+When an order has a subtotal ≥200 (d), includes a store-brand item (e), and is a first order (a), requiring promotion selection based on condition priority.
 
 ## Inputs / Expected Context
-- a: First order status
-- b: Membership status
-- c: App channel usage
-- d: Subtotal ≥ CNY 200
-- e: Store-brand item inclusion
-- f: Weekend order placement
+- Order facts: a (first order), d (subtotal ≥200), e (store-brand item)
+- Promotion options: "CNY 20 off", "Free shipping", "No promotion"
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: conditions d > e > f > a > b > c | provides: condition priority check]
-2. Use the first true condition from the evaluation to determine promotion:
-   - If d (subtotal ≥ CNY 200) is true → "CNY 20 off"
-   - If e (store-brand item) is true → "Double points"
-   - If f (weekend) is true → "Free shipping"
-   - If a (first order) is true → "Double points"
-   - If b (membership) is true → "Double points"
-   - If c (app channel) is true → "Double points"
-   - Default to "No promotion" if all conditions fail
+1. [reuse skill: Condition-Evaluation-Logic | when: conditions d and e are true | provides: promotion selection]
+2. If the first true condition among d, e, and a is met, apply the corresponding promotion.
+3. If no conditions apply, default to "No promotion".
+4. Validate promotion against feedback to exclude invalid options like "Free shipping".
 
 ## Verification
-Confirm promotion matches the first true condition from the shared evaluation order. Validate that "Free shipping" is excluded when d or e are true.
+Confirm promotion selection by checking condition evaluation order and feedback validation. Ensure "Free shipping" is excluded as per incorrect submission.
 
 ## Constraints / Guardrails
-- Strictly follows d > e > f > a > b > c evaluation order
-- Cannot override condition prioritization
-- Requires all six facts for complete evaluation
-- "Double points" applies to multiple conditions (a, b, c)
+- Relies on shared condition evaluation order from Condition-Evaluation-Logic.
+- Cannot override condition priority rules defined in the shared skill.
+- Assumes feedback correctly rules out invalid promotions like "Free shipping".
+
+## Output
+Promotion label: "CNY 20 off" (preferred), "Free shipping" (ruled out), or "No promotion" based on condition evaluation.

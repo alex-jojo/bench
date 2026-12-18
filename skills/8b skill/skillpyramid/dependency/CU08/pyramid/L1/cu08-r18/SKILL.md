@@ -1,33 +1,35 @@
 ---
 name: dependency-cu08-cu08-r18
 description: |
-  Ensures screen_ready installation succeeds by first establishing text readiness through delegated installation
+  Validates component dependencies using sequential installation
 ---
 
-### Provisional Skill: Screen Installation Prerequisites with Text Readiness  
+### Dependency Validation with Sequential Installation
+
 **Purpose**  
-Ensures `screen_ready` installation succeeds by first establishing the required text readiness chain through delegated installation.
+Ensures critical components are installed in the correct order before attempting dependent installations, using a shared atomic sequence.
 
 **When to Use**  
-- When `screen_ready` requires implicit dependencies on text processing components  
-- When starting_stock includes `runtime_ready` but lacks sequential components  
+Before installing components with prerequisites (e.g., `screen_ready`, `export_ready`) that depend on the shared component sequence.
 
 **Inputs / Expected Context**  
-- `runtime_ready` from `starting_stock`  
-- No prior `glyph_ready`, `font_ready`, or `text_ready` components  
+- Available work units for installation steps  
+- No prior installation of the seven shared components  
+- Access to the sequential installation skill for dependency validation  
 
 **Workflow**  
-1. [reuse skill: runtime-glyph-font-text-installation | when: runtime_ready | provides: text_ready]  
-2. [reuse skill: install_screen | when: screen_ready | provides: screen_ready]  
+1. [reuse skill: sequential-component-installation | when: validate core dependencies | provides: runtime-ready to pdf-ready]  
+2. Confirm all seven components are in `available_outputs` via `inspect`  
+3. Proceed to install dependent components (e.g., `screen_ready`, `export_ready`) only after verifying the sequence is complete  
 
 **Verification**  
-- Confirm `text_ready` is in `available_outputs` before attempting `screen_ready`  
-- Ensure no irreversible failures occurred during prerequisite installation  
+- Check `available_outputs` contains all seven shared components  
+- Confirm no missing_processing_prerequisite errors occur during dependent installations  
 
 **Constraints / Guardrails**  
-- Must install text readiness chain before `screen_ready`  
-- Missing any step voids the image and ends the order  
-- Cannot install non-sequential components (e.g., `layout` or `pdf`) without voiding the image  
+- Strict installation order enforced by the reused skill  
+- Missing prerequisites at any step causes irreversible failure  
+- Cannot install dependent components without completing the shared sequence  
 
 **Output**  
-- `screen_ready` as final output after validated text readiness chain
+Validated dependency chain with all core components installed, enabling safe installation of higher-level components

@@ -1,36 +1,33 @@
 ---
 name: od-od12-h15
 description: |
-  Evaluates promotion eligibility by reusing the "CNY 20 off" condition evaluation logic for consistent promotion application.
+  Applies "Free shipping" promotion when condition d is the first true condition in sequential evaluation.
 ---
 
-# Promotion Evaluation for OD-od12-h15
+# Promotion Decision for Free Shipping
 
 ## Purpose
-Determine the applicable promotion by reusing the standardized "CNY 20 off" condition evaluation logic to ensure consistency across order processing workflows.
+Apply "Free shipping" promotion when condition d (subtotal ≥ CNY 200) is the first true condition in the ordered evaluation.
 
 ## When to Use
-When evaluating promotions for an order, delegate to the shared "CNY 20 off" condition evaluation skill to ensure priority-based condition checking (membership > app > subtotal).
+When evaluating promotions for orders where "Free shipping" is a valid option, specifically when condition d is prioritized in the condition sequence.
 
 ## Inputs / Expected Context
-- Membership status (`b`)
-- Order placement method (`c`)
-- Merchandise subtotal (`d`)
+- A set of six facts (a-f) with boolean values.
+- A predefined order of conditions to evaluate.
 
 ## Workflow
-1. [reuse skill: condition-evaluation-cny20off | when: b, c, d are available | provides: promotion eligibility]
-2. Based on the result of the shared skill, apply the corresponding promotion label:
-   - If "CNY 20 off" is confirmed, apply it.
-   - If "No promotion" is confirmed, apply it.
-   - Other labels (e.g., "Free shipping") are not evaluated in this workflow.
+1. [reuse skill: condition-evaluation-in-order | when: conditions a-f are evaluated in order | provides: first true condition result]
+2. If the first true condition is d (subtotal ≥ CNY 200), apply "Free shipping".
+3. If no conditions are true, default to "No promotion".
 
 ## Verification
-Confirm that promotion decisions are made using the shared condition evaluation logic. Validate that the skill does not independently implement condition checks.
+Confirm that "Free shipping" is applied only when d is the first true condition in the evaluation sequence.
 
 ## Constraints / Guardrails
-- Only evaluates conditions `b`, `c`, and `d` as defined in the shared skill.
-- Does not handle store-brand items (`e`) or weekend orders (`f`).
-- Assumes the shared skill correctly implements the priority sequence (b > c > d).
+- Relies on Condition-Evaluation-In-Order to handle condition ordering and truth checking.
+- Assumes condition d is valid for "Free shipping" in this specific promotion mapping.
+- Default to "No promotion" if all conditions fail.
 
 ## Output
-Promotion label: "CNY 20 off" if any of the first three conditions are true; otherwise "No promotion".
+"Free shipping" if condition d is first true, otherwise "No promotion".

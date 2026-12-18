@@ -1,41 +1,30 @@
-# Hotel Selection Based on Trip Conditions
+# Hotel Selection Based on Travel Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the contract hotel based on the trip itinerary by evaluating conditions a (meeting time), c (trip duration), d (arrival time), e (first visit), and f (party size) in priority order. Choose the hotel mapped to the first true condition or default to Qinglan Hotel if all conditions are false.
+Select the correct hotel by evaluating conditions in order of priority: meeting timing (a), train arrival (b), consecutive nights (c). Use the first true condition to determine the hotel. If all are false, use the default.
 
 ## Possible Strategies
-1. Check if condition `a` (meeting before 09:00) is true
-2. If false, verify condition `c` (3 consecutive nights)
-3. If false, confirm condition `d` (arrival at or after 22:00)
-4. If false, check condition `e` (first visit)
-5. If false, verify condition `f` (at least two people)
-6. If all false, default to Qinglan Hotel
+1. **Check Condition a**: If the first meeting starts strictly before 09:00 (e.g., 08:59), prioritize this condition. Historical feedback (HT-ht03-h15) rules out Yunbo Hotel in such cases.
+2. **Check Condition b**: If the lead guest arrives via a conventional train (or high-speed train), select **Yunbo Hotel** (per train-arrival-hotel-selector). Historical feedback (HT-ht03-h14) confirms Qinglan Hotel is invalid here.
+3. **Check Condition c**: If the booking covers at least three consecutive nights, evaluate this after condition b. However, condition b takes precedence if true.
+4. **Default**: If all conditions are false, select **Songting Hotel** (default per framework).
 
 ## Retrieved Lessons
-- **HT-ht03-h10**: Select Songting Hotel when `e = true` (first visit) and `b = true` (train arrival)
-- **HT-ht03-h11**: Select Yunbo Hotel when `d = true` (arrival at 22:00 or later)
-- **condition-evaluation-workflow**: Prioritize conditions in order `a → c → d → e → f`
+- **Train Arrival Priority**: When condition b (train arrival) is true, **Yunbo Hotel** is selected, overriding other conditions (HT-ht03-h14, train-arrival-hotel-selector).
+- **Meeting Timing Override**: If condition a (meeting before 09:00) is true, **Yunbo Hotel** is invalid (HT-ht03-h15). However, in this case, the meeting starts at 09:00, so condition a is false.
+- **Consecutive Nights**: Condition c (≥3 nights) is true but not evaluated if condition b is true.
 
 ## Execution Checklist
-1. **Check condition `a`**: Meeting starts at 09:00 → **false** (09:00 is not strictly before 09:00)
-2. **Check condition `c`**: Booking covers 3 consecutive nights → **true**
-   - *Select hotel mapped to condition `c` (no direct mapping available)*
-3. **Check condition `d`**: Arrival at 22:00 → **true** (arrival time matches cutoff)
-   - *Select Yunbo Hotel per HT-ht03-h11*
-4. **Check condition `e`**: Lead guest's first visit → **true**
-   - *Select Songting Hotel per HT-ht03-h10*
-5. **Check condition `f`**: At least two people → **true**
-   - *Select hotel mapped to condition `f` (no direct mapping available)*
-6. **Default**: All conditions false → Select Qinglan Hotel
+- **Check Condition a**: Verify meeting time (09:00) → **False** (not strictly before 09:00).
+- **Check Condition b**: Confirm train arrival (conventional passenger train) → **True**. Select **Yunbo Hotel** immediately.
+- **Check Condition c**: Booking spans 3 nights → **True**, but irrelevant if condition b is true.
+- **Default**: Only use **Songting Hotel** if all conditions are false.
 
 ## Cautions
-- Conditions must be evaluated in strict priority order (`a → c → d → e → f`)
-- Ensure all facts (a, c, d, e, f) are validated against the itinerary
-- No direct mapping for condition `c` or `f` in retrieved skills
-- Default applies only when all conditions are false
-- Verify arrival time cutoff (22:00) is correctly enforced
-- Condition `e` and `b` (train arrival) are strong indicators for Songting Hotel
+- **Condition Order**: Always evaluate a → b → c. Incorrect feedback only rules out the submitted label, not the correct one.
+- **Train Arrival Exclusions**: When b is true, **Qinglan Hotel** is invalid (HT-ht03-h14), but **Yunbo Hotel** is valid (train-arrival-hotel-selector).
+- **Meeting Timing Conflicts**: If a were true (e.g., 08:30), **Yunbo Hotel** would be invalid (HT-ht03-h15), but this case does not apply.
 
 Current observations and environment feedback always override this skill.

@@ -1,42 +1,38 @@
 ---
 name: state-prediction-tk03-h11
 description: |
-  Skill: Valve Effect Rules Based on Comparison with Reuse
+  Skill: Valve Rule Inference from Trajectory H11 with delta vector reuse
 ---
 
-### Skill: Valve Effect Rules Based on Comparison with Reuse
+### Skill: Valve Rule Inference from Trajectory H11
 
 **Supported Rules:**
+- **V1 (A-B):**  
+  - **LOW (A < B):** [reuse skill: valve-delta-vector-application | when: V1 LOW]  
+    *Example:* Step 4 (before [2,5,4,8] → after [2,6,4,7]).  
+  - *Unresolved:* No data for HIGH (A > B) or EQUAL (A = B).  
 
-1. **Valve V2 (B and C):**
-   - **EQUAL (B = C):**  
-     [reuse skill: valve-comparison-adjustment | when: B = C | provides: B and C adjustments]  
-     *(Observed in trajectory H11, step 1.)*  
+- **V2 (B-C):**  
+  - **EQUAL (B = C):** [reuse skill: valve-delta-vector-application | when: V2 EQUAL]  
+    *Example:* Step 1 (before [4,4,4,7] → after [3,4,3,7]).  
+  - **HIGH (B > C):** [reuse skill: valve-delta-vector-application | when: V2 HIGH]  
+    *Example:* Step 2 (before [3,4,3,7] → after [3,4,3,8]).  
+  - *Unresolved:* No data for LOW (B < C).  
 
-2. **Valve V3 (C and D):**
-   - **EQUAL (C = D):**  
-     [reuse skill: valve-comparison-adjustment | when: C = D | provides: C adjustment]  
-     *(Observed in trajectory H11, step 3.)*  
-   - **LOW (C < D):**  
-     [reuse skill: valve-comparison-adjustment | when: C < D | provides: C adjustment]  
-     *(Observed in trajectory H11, step 3.)*  
-
-3. **Valve V1 (A and B):**
-   - **HIGH (A > B):**  
-     [reuse skill: valve-comparison-adjustment | when: A > B | provides: A adjustment]  
-     *(Observed in trajectory H11, step 4.)*  
-   - **LOW (A < B):**  
-     - A remains unchanged, B increases by 1, C remains unchanged, D decreases by 1.  
-     *(Observed in trajectory H11, step 4.)*  
-   - **EQUAL (A = B):**  
-     *Unresolved (no data).*
-
-**Applicability & Unresolved Cases:**  
-- The rules above are derived from the observed trajectory (H11) and apply to the specific comparison cases tested.  
-- Other comparison cases (e.g., V2's LOW, V3's HIGH, V1's EQUAL) remain untested and cannot be ruled out based on this data.  
-- The evidence confirms that valve effects are deterministic per comparison, but the full set of rules requires additional trajectories.  
+- **V3 (C-D):**  
+  - **LOW (C < D):** [reuse skill: valve-delta-vector-application | when: V3 LOW]  
+    *Example:* Step 3 (before [3,4,3,8] → after [2,5,4,8]).  
+  - *Unresolved:* No data for HIGH (C > D) or EQUAL (C = D).  
 
 **Key Observations:**  
-- Opening a valve alters all four tanks simultaneously, with changes dependent on the comparison between its connected tanks.  
-- The trajectory H11 demonstrates that the same valve can have different effects based on the comparison state (e.g., V2's EQUAL vs. LOW).  
-- No single step in the trajectory establishes a universal rule for all cases, as untested possibilities (e.g., V1's EQUAL) may behave differently.
+- Rules are derived from observed cases in trajectory H11.  
+- **Untested Possibilities:**  
+  - V1's HIGH/EQUAL cases.  
+  - V2's LOW case.  
+  - V3's HIGH/EQUAL cases.  
+- **Rules Ruled Out:**  
+  - No evidence supports alternative delta patterns for these cases.  
+- **Note:** The episode failed (reward 0), but individual steps may still contain valid rule applications.  
+
+**Applicability:**  
+Use these rules for comparison cases explicitly observed in the trajectory. For untested cases, predictions require further experimentation.

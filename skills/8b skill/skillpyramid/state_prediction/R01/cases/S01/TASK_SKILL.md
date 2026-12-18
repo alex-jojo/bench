@@ -1,28 +1,32 @@
-# Predict Track State Before Press
+# Button Press Track Prediction Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts the relationship classification between stations in the inspection pair (CD) before toggling the track, using established toggle logic.
+Predict the track map after pressing a button by analyzing inspection pair relationships and applying toggle rules.
 
 ## Possible Strategies
-1. Verify current track existence between inspection pair (CD)
-2. Determine button press effect (add/remove track)
-3. Predict post-press track configuration
+1. Identify the inspection pair assigned to the button (K2 → CD)
+2. Check pre-press track presence using the current track configuration
+3. Apply the toggle rule for the button (remove CD since it's present)
+4. Predict new track map and connectivity classifications
 
 ## Retrieved Lessons
-- **state-prediction-r01-h03** confirms that when CD is present in the initial state, stations C and D are directly connected.
-- **state-prediction-r01-h19** establishes that pressing K2 toggles the track between CD stations.
-- **state-prediction-r01-h01** provides classification logic for determining direct/indirect/disconnected relationships.
+- **K2 (CD) Toggle Rule**: Removes the CD track if present (confirmed by state-prediction-r01-h05)
+- **Pre-Press Classification**: Direct connection if track exists (state-prediction-r01-h14)
+- **Connectivity Analysis**: Requires checking alternative routes after track removal (state-prediction-r01-h02)
 
 ## Execution Checklist
-- **Current Track Check**: Confirm CD track is present in the initial state (`before` contains "CD").
-- **Classification Decision**: Since CD track exists, classify as **direct** before pressing K2.
-- **Toggle Prediction**: Pressing K2 will remove the CD track, but this analysis focuses solely on the pre-press state.
+- **Current Tracks**: AB, AC, AD, AE, BD, CD, CE
+- **Button Action**: K2 (CD toggle)
+- **Pre-Press Check**: CD is present → direct relationship
+- **Post-Press Edit**: Remove CD track
+- **New Tracks**: AB, AC, AD, AE, BD, CE
+- **Post-Press Connectivity**: C and D remain connected via A (AC-AD) → indirect relationship
 
 ## Cautions
-- Assumes consistent button behavior as per inspection_pairs mapping.
-- Requires verifying current track state before applying action.
-- Does not account for indirect paths unless explicitly tracked.
+- Assumes consistent toggle behavior for same button/relationship pair
+- Requires accurate initial track observation
+- Connectivity analysis depends on complete track configuration
 
 Current observations and environment feedback always override this skill.

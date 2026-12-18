@@ -1,43 +1,35 @@
-# Prepare Mapped Rows Output for Financial Reporting
+# Reporting-Line Assignment via Group Expansion and Mapping
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the `mapped_rows` output by expanding required groups, loading the account dictionary, and mapping original postings to reporting lines, ensuring compliance with the worksheet's state and resource constraints.
+Generate `mapped_rows` by expanding required groups, loading the account dictionary, and mapping original postings to reporting lines for financial reporting deliverables.
 
 ## Possible Strategies
-1. Expand missing groups (account) to produce `account_expanded` using `expand_account`.
-2. Load the account dictionary to produce `dictionary_attached` via `load_dictionary`.
-3. Execute `map_lines` to assign reporting lines to postings, generating `mapped_rows`.
-4. Verify `mapped_rows` meets delivery requirements before publishing.
+1. Expand the account group to unlock source rows (since `account_expanded` is missing from starting_stock)
+2. Load the account dictionary to establish mapping references
+3. Apply `map_lines` to assign reporting lines using expanded groups and dictionary data
+4. Validate `mapped_rows` availability before publication
 
 ## Retrieved Lessons
-- **Expand Group**: Use `expand_account` to generate `account_expanded` if missing (confirmed via `inspect`).  
-- **Dictionary Attachment**: Load the account dictionary with `load_dictionary` to enable `map_lines`.  
-- **Mapping Workflow**: Execute `map_lines` only after `account_expanded` and `dictionary_attached` are confirmed.  
+- **Group Expansion Priority**: Account expansion is critical as `account_expanded` is missing (initially_missing_outputs includes it)
+- **Dictionary Dependency**: `load_dictionary` must precede `map_lines` for accurate mapping (from dependency-r09-r10)
+- **Single-Use Constraints**: Reapplying `map_lines` after success voids the candidate (from dependency-r09-r17)
+- **Expansion Order**: Period/store expansions are already present in starting_stock, so focus on account expansion
 
 ## Execution Checklist
-1. **Check for `account_expanded`**:  
-   - Use `inspect` to verify `account_expanded` is missing.  
-   - If missing, apply `expand_account` to generate it.  
-
-2. **Load Account Dictionary**:  
-   - Use `load_dictionary` to attach the dictionary, producing `dictionary_attached`.  
-
-3. **Map Postings to Reporting Lines**:  
-   - Execute `map_lines` to assign reporting lines, generating `mapped_rows`.  
-
-4. **Verify Completion**:  
-   - Confirm `mapped_rows` is present via `inspect`.  
-   - Ensure no prerequisites (e.g., `account_expanded`, `dictionary_attached`) are missing.  
-
-5. **Publish Output**:  
-   - Use `publish` to submit the worksheet once `mapped_rows` is validated.  
+1. **Confirm Missing Expansions**: Verify `account_expanded` is missing from available_outputs
+2. **Expand Account Group**: Apply `expand_account` to produce `account_expanded` (cost: 1 call)
+3. **Load Dictionary**: Use `load_dictionary` to attach account dictionary (cost: 1 call)
+4. **Validate Prerequisites**: Check `account_expanded` and `dictionary_attached` are in available_outputs
+5. **Map Postings**: Execute `map_lines` to assign reporting lines (cost: 1 call, 1 work unit)
+6. **Verify Output**: Confirm `mapped_rows` appears in available_outputs
+7. **Publish Deliverable**: Use `publish` to submit `mapped_rows` (cost: 1 call)
 
 ## Cautions
-- **Prerequisite Validation**: Fail if `account_expanded` or `dictionary_attached` is missing before mapping.  
-- **Resource Limits**: Ensure remaining calls (≤6) and work units (≤4) are sufficient for all steps.  
-- **Avoid Redundancy**: Skip expansions (e.g., `period_expanded`, `store_expanded`) already in `starting_stock`.  
-- **Single Use**: Do not reuse tools like `expand_account` after they’ve been applied.  
+- Missing `account_expanded` or `dictionary_attached` will invalidate mapping
+- Limited work_units (4 total) require careful step prioritization
+- `map_lines` is single-use - reapplication voids the candidate
+- Ensure `account_expanded` is created before mapping (period/store expansions are already available)
 
 Current observations and environment feedback always override this skill.

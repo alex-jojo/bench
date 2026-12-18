@@ -3,50 +3,43 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate supplier applications by determining applicable checks based on attribute combinations, inspecting relevant checks, and submitting a structured report with findings and decision.
+Review supplier applications by determining applicable checks based on five public attributes and submit findings using the inspect and submit_report tools.
 
 ## Possible Strategies
-1. Evaluate applicability of checks A-F based on attribute combinations
-2. Inspect applicable checks in the following order: A, B, C, E
-3. Use findings from inspections to determine approval or request_changes
-4. Complete all applicable checks even if defects are found
+1. Determine applicable checks using attribute combinations from historical patterns
+2. Inspect materials for each applicable check
+3. Aggregate findings and decide approval status
 
 ## Retrieved Lessons
-- From multi-select-pr12-r14: Check C applies when settlement_channel is direct (regardless of region), Check E applies when data_access is not none
-- From supplier-application-check-applicability-schema: Checks depend on at most two attributes, always inspect A and B
-- From multi-select-pr12-r07: Check B applies when settlement_channel is direct
+- Check E (Data processing terms) applies when data_access=anonymous (from R15)
+- Check C (Direct settlement documents) applies when settlement_channel=direct (from R08)
+- Check A (Entity identity) applies for standard tier or when onsite_service=false (from R08)
+- Check B (Account ownership) applies for standard tier (from R16)
+- Check F (Onsite staff credentials) is inapplicable when onsite_service=false (from R18)
 
 ## Execution Checklist
-1. **Check A (Entity identity)**  
-   - Inspect using `inspect("P1", "A")`  
-   - Always required (no attribute dependency)  
-   - Evidence ID: M1  
+1. **Check E** - Inspect data processing terms (data_access=anonymous)
+   - Call: inspect("P1","E")
+   - Expected finding: consistent (terms present)
 
-2. **Check B (Account ownership)**  
-   - Inspect using `inspect("P1", "B")`  
-   - Required when supplier_tier is standard  
-   - Evidence ID: M2  
+2. **Check C** - Inspect direct settlement documents (settlement_channel=direct)
+   - Call: inspect("P1","C")
+   - Expected finding: consistent (valid documents)
 
-3. **Check C (Direct settlement documents)**  
-   - Inspect using `inspect("P1", "C")`  
-   - Required when settlement_channel is direct  
-   - Evidence ID: M3  
+3. **Check A** - Inspect entity identity (supplier_tier=standard, onsite_service=false)
+   - Call: inspect("P1","A")
+   - Expected finding: consistent (name matches credential)
 
-4. **Check E (Data processing terms)**  
-   - Inspect using `inspect("P1", "E")`  
-   - Required when data_access is anonymous  
-   - Evidence ID: M5  
+4. **Check B** - Inspect account ownership (supplier_tier=standard)
+   - Call: inspect("P1","B")
+   - Expected finding: consistent (entity ID matches)
 
-5. **Submit Report**  
-   - Call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`  
-   - Reserve one call for submission  
-   - Include findings and evidence IDs from inspections  
+5. **Submit Report** (reserve one call)
+   - Call: submit_report("P1",{checks:[{check_id:"E",finding:"consistent",evidence_id:"V2"},{check_id:"C",finding:"consistent",evidence_id:"V3"},{check_id:"A",finding:"consistent",evidence_id:"V4"},{check_id:"B",finding:"consistent",evidence_id:"V5"}],decision:"approve"})
 
 ## Cautions
-- Ensure checks are applied based on exactly two attributes as per policy
-- Do not inspect inapplicable checks (e.g., D and F in this case)
-- Monitor tool_call_budget (12 calls max)
-- Complete all applicable checks even after finding defects
-- Use "request_changes" if any applicable finding is defective
+- Ensure all applicable checks are inspected before submission
+- Verify findings match expected outcomes based on attribute combinations
+- Reserve one call for submission to comply with tool_call_budget constraints
 
 Current observations and environment feedback always override this skill.

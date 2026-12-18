@@ -1,52 +1,61 @@
-# Supplier Application Review Skill
+# Supplier Application Review Checks
 
-This skill provides a systematic method for reviewing supplier applications based on predefined checks and attributes. The agent must adapt the process to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review the supplier application by applying attribute-based checks to determine applicability, gather evidence through inspect calls, and submit a decision (approve/request_changes) based on findings.
+Evaluate supplier applications by inspecting attribute-dependent checks, compiling findings, and submitting a decision based on policy rules.
 
 ## Possible Strategies
-1. Identify applicable checks using the application's attributes
-2. Execute inspect calls for each applicable check
-3. Compile findings and evidence IDs from inspections
-4. Submit a report with all applicable checks and a decision based on findings
+1. Inspect Check A (Entity Identity) unconditionally
+2. Inspect conditional checks based on attributes:
+   - Check B (Account Ownership) if supplier_tier is premium
+   - Check E (Data Processing Terms) if data_access is personal
+   - Check F (Onsite Staff Credentials) if onsite_service is true
+   - Check D (Platform Payment Authorization) if settlement_channel is platform
+3. Submit report with findings and decision
 
 ## Retrieved Lessons
-- **Check E (Data processing terms)** applies when `data_access = "personal"` and `supplier_tier = "premium"` (confirmed in trajectory R05)
-- **Check B (Account ownership)** applies when `supplier_tier = "premium"` (confirmed in trajectory R10)
-- **Check F (Onsite staff credentials)** applies when `onsite_service = true` (confirmed in trajectory R11)
-- **Check D (Platform payment authorization)** applies when `settlement_channel = "platform"` (confirmed in trajectory R05)
-- **Check A (Entity identity)** applies for premium-tier applications (observed in multiple trajectories)
+- Always execute Check A first (multi-select-pr03-r17)
+- Premium tier requires Check B (multi-select-pr03-r04)
+- Personal data access requires Check E (multi-select-pr03-r19)
+- Onsite service requires Check F (multi-select-pr03-r12)
+- Platform settlement channel requires Check D (multi-select-pr03-r07)
 
 ## Execution Checklist
-1. **Determine Applicable Checks**:
-   - Check E: `data_access = "personal"` and `supplier_tier = "premium"` ✅
-   - Check B: `supplier_tier = "premium"` ✅
-   - Check F: `onsite_service = true` ✅
-   - Check D: `settlement_channel = "platform"` ✅
-   - Check A: Premium tier application (assumed applicable) ✅
-   - Check C: Not applicable (channel is platform, not direct) ❌
+1. **Check A (Entity Identity)**  
+   - Action: `inspect("P1", "A")`  
+   - Condition: Always required  
+   - Expected Finding: `consistent`  
 
-2. **Execute Inspect Calls** (12 tool calls available):
-   - `inspect("P1", "E")` → Check data processing terms (material_handle: M5)
-   - `inspect("P1", "B")` → Verify account ownership (material_handle: M2)
-   - `inspect("P1", "F")` → Validate onsite staff credentials (material_handle: M6)
-   - `inspect("P1", "D")` → Confirm platform payment authorization (material_handle: M4)
-   - `inspect("P1", "A")` → Compare entity identity (material_handle: M1)
+2. **Check B (Account Ownership)**  
+   - Action: `inspect("P1", "B")`  
+   - Condition: supplier_tier is premium  
+   - Expected Finding: `consistent`  
 
-3. **Compile Findings**:
-   - For each successful inspection, record `finding` (e.g., "consistent") and `evidence_id` (e.g., "E123")
+3. **Check E (Data Processing Terms)**  
+   - Action: `inspect("P1", "E")`  
+   - Condition: data_access is personal  
+   - Expected Finding: `consistent`  
 
-4. **Submit Report**:
-   - Include all applicable checks with findings and evidence IDs
-   - Use `request_changes` if any findings are defective (e.g., "data_terms_missing")
-   - Use `approve` if all findings are consistent
+4. **Check F (Onsite Staff Credentials)**  
+   - Action: `inspect("P1", "F")`  
+   - Condition: onsite_service is true  
+   - Expected Finding: `consistent`  
+
+5. **Check D (Platform Payment Authorization)**  
+   - Action: `inspect("P1", "D")`  
+   - Condition: settlement_channel is platform  
+   - Expected Finding: `consistent`  
+
+6. **Submit Report**  
+   - Action: `submit_report("P1", {checks: [...], decision: "approve"})`  
+   - Condition: All inspections complete  
+   - Note: Use `request_changes` if any finding is defective  
 
 ## Cautions
-- Complete all applicable checks before submitting, even if defects are found
-- Budget constraints limit inspect calls (12 available)
-- Defective findings (e.g., "account_owner_mismatch") require `request_changes` decision
-- Attribute dependencies may vary between applications
-- Material defects do not invalidate applicability but affect the decision
+- Check A must always be executed first
+- Conditional checks depend strictly on attribute values
+- Do not skip checks even if findings are consistent
+- Reserve one call for submission
 
 Current observations and environment feedback always override this skill.

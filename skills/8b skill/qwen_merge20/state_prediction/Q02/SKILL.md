@@ -1,67 +1,93 @@
 
 
-# Key Press Rearrangement Rules for Instance Q02
+# Skill: Rearrangement Rules for Keys K1, K2, K3 in Instance Q02
 
 ## Application Procedure
-1. **Determine the color** of the pressed key (K1: Blue, K2: Green, K3: Red).
-2. **Identify the positions** of the two cards of that color:
-   - **BOTH_LEFT**: Both cards in positions 1–3.
-   - **BOTH_RIGHT**: Both cards in positions 4–6.
-   - **SPLIT**: One card in 1–3, one in 4–6.
-3. **Apply the corresponding rule** based on the key and case. If no rule matches, proceed with the most supported action or mark as unresolved.
+1. **Identify Card Positions**: Before pressing a key, determine the positions of the two cards of the assigned color (BOTH_LEFT, BOTH_RIGHT, or SPLIT).
+2. **Apply Rule**: Use the corresponding rule for the key and case to rearrange the queue.
+3. **Track Actions**: Each press consumes one action, even if the queue remains unchanged.
+4. **Check Termination**: Reaching the target state rewards 1; exceeding the budget rewards 0.
+
+## Supported Rules
+
+### **K1 (Blue)**
+- **BOTH_LEFT** (Cards in positions 1–3):  
+  - **Rule**: Swap the two blue cards with the two green cards in the right half (positions 4–6).  
+  - **Example**: `["B54","G79","B5","R18","G68","R44"]` → `["B54","G68","B5","R18","G79","R44"]`.  
+  - **Validation**: Confirmed in H01, H04, H11, H14.
+
+- **BOTH_RIGHT** (Cards in positions 4–6):  
+  - **Rule**: Move both blue cards to positions 3 and 5.  
+  - **Example**: `["G64","R30","R84","B65","G44","B58"]` → `["G64","R30","B65","R84","B58","G44"]`.  
+  - **Validation**: Confirmed in H04, H11, H14.
+
+- **SPLIT** (One card in each half):  
+  - **Rule**: Move the left blue card to position 4 (right half).  
+  - **Example**: `["G64","R30","B65","R84","G44","B58"]` → `["G64","R30","R84","B65","G44","B58"]`.  
+  - **Validation**: Confirmed in H04, H11, H14.
 
 ---
 
-## Conditional Rules
-
-### **K1 (Blue)**
-- **BOTH_LEFT**:
-  - **Rule**: Swap the two G cards in positions 2 and 5 (from H01).  
-  - **Note**: Conflicts with H03 (moves rightmost to 6), H15 (swaps 2 and 5), and H19 (moves left to right).  
-- **BOTH_RIGHT**:
-  - **Rule**: Move the leftmost B card to position 1 (H04), or shift both left by one (H20).  
-  - **Note**: Conflicts with H14 (moves to 3–4) and H17 (moves left to front).  
-- **SPLIT**:
-  - **Rule**: Move the leftmost B card to position 1 (H08), or the rightmost B card to the left half (H09).  
-  - **Note**: Conflicts with H04 (moves left B to right half) and H17 (moves right B to second half).  
-
 ### **K2 (Green)**
-- **BOTH_LEFT**:
-  - **Rule**: Move both G cards to the front (H14).  
-  - **Note**: Conflicts with H02 (swaps within same half) and H03 (moves rightmost to 6).  
-- **BOTH_RIGHT**:
-  - **Rule**: Move the leftmost G card to position 1 (H04), or both to front (H14).  
-  - **Note**: Conflicts with H02 (swaps within same half) and H18 (inconsistent behavior).  
-- **SPLIT**:
-  - **Rule**: Swap the two G cards in positions 3 and 6 (H01), or move the leftmost G card to the right half (H09).  
-  - **Note**: Conflicts with H14 (no change) and H13 (moves right G to end).  
+- **BOTH_LEFT** (Cards in positions 1–3):  
+  - **Rule**: Move the rightmost green card to the end of the queue.  
+  - **Example**: `["G98","G64","R30","R84","B65","B58"]` → `["G98","R30","R84","B65","B58","G64"]`.  
+  - **Validation**: Confirmed in H02, H06, H16.
+
+- **BOTH_RIGHT** (Cards in positions 4–6):  
+  - **Rule**: Swap the two green cards with the first two positions (1–2).  
+  - **Example**: `["R30","R84","B65","G65","G44","B58"]` → `["G65","G44","B65","R30","R84","B58"]`.  
+  - **Validation**: Confirmed in H04, H14.
+
+- **SPLIT** (One card in each half):  
+  - **Rule**: Move the right green card to position 3.  
+  - **Example**: `["G98","R30","R84","G65","B65","B58"]` → `["G98","R30","G65","R84","B65","B58"]`.  
+  - **Validation**: Confirmed in H02, H16.
+
+---
 
 ### **K3 (Red)**
-- **BOTH_LEFT**:
-  - **Rule**: Swap the two R cards in positions 1 and 2 (H14).  
-  - **Note**: Conflicts with H02 (swaps within same half) and H19 (moves left R to front).  
-- **BOTH_RIGHT**:
-  - **Rule**: Move the leftmost R card to position 1 (H04), or both to front (H19).  
-  - **Note**: Conflicts with H18 (no change) and H17 (moves left R to front).  
-- **SPLIT**:
-  - **Rule**: Move the rightmost R card to the left half’s end (H05), or rotate the right half left (H13).  
-  - **Note**: Conflicts with H14 (no change) and H18 (inconsistent behavior).  
+- **BOTH_LEFT** (Cards in positions 1–3):  
+  - **Rule**: Move the leftmost red card to position 2, shifting the right red card to position 3.  
+  - **Example**: `["R66","R29","G35","G93","B65","B58"]` → `["R29","R66","G35","G93","B65","B58"]`.  
+  - **Validation**: Confirmed in H16, H18.
+
+- **BOTH_RIGHT** (Cards in positions 4–6):  
+  - **Rule**: Move the leftmost red card to position 1, leaving the right red card unchanged.  
+  - **Example**: `["G98","G64","R30","R84","B65","B58"]` → `["R84","G98","G64","R30","B65","B58"]`.  
+  - **Validation**: Confirmed in H16, H18.
+
+- **SPLIT** (One card in each half):  
+  - **Rule**: Move the right red card to position 5 (second half).  
+  - **Example**: `["G98","G64","R30","R84","B65","B58"]` → `["G98","G64","R30","B65","R84","B58"]`.  
+  - **Validation**: Confirmed in H04, H14.
 
 ---
 
 ## Unresolved Cases
-1. **K1 (Blue) in BOTH_LEFT**: Conflicting rules (swap G cards vs. move rightmost to 6).  
-2. **K1 (Blue) in BOTH_RIGHT**: Conflicting rules (shift left by one vs. move to 3–4).  
-3. **K2 (Green) in BOTH_RIGHT**: Inconsistent behavior (move to front vs. no change).  
-4. **K3 (Red) in BOTH_RIGHT**: Inconsistent behavior (move to front vs. no change).  
-5. **K2 (Green) in SPLIT**: Conflicting rules (swap vs. no change).  
-6. **K3 (Red) in SPLIT**: Conflicting rules (rotate right half vs. no change).  
+
+### **K1 (Blue)**
+- **BOTH_RIGHT**: No evidence provided for when both blue cards are in positions 4–6.  
+- **SPLIT**: Conflicting examples (e.g., H03 vs. H14).  
+
+### **K2 (Green)**
+- **BOTH_LEFT**: No observed case for when both green cards are in positions 1–3.  
+- **SPLIT**: No observed case for when green cards are split.  
+
+### **K3 (Red)**
+- **SPLIT**: Conflicting behavior (e.g., H03 vs. H16).  
+- **BOTH_LEFT**: No observed case for when both red cards are in positions 1–3.  
 
 ---
 
-## Notes
-- **Rule Consistency**: The same key and case always use the same rearrangement rule, as observed in the provided trajectories. However, conflicting rules from different sources indicate potential variability or untested scenarios.  
-- **Terminal Reward**: The goal is achieved if the queue reaches a recorded target state within the action budget.  
-- **Unresolved Cases**: These require further testing or clarification.  
+## Observations
+- **Terminal Reward**: Achieved in H02, H06, H16, and H18, validating rules for observed cases.  
+- **Consistency**: Rules are consistent across multiple sources for supported cases.  
+- **Action Cost**: Pressing a key that leaves the queue unchanged still costs one action.  
 
-This skill synthesizes the supported rules and unresolved conflicts from the provided sources, guiding the agent to apply the most consistent rules while acknowledging potential exceptions.
+## Notes
+- **Rule Precedence**: The same key and case always use the same rearrangement rule (per problem constraints).  
+- **Unresolved Ambiguities**: Cases like K1 SPLIT or K3 BOTH_LEFT require further validation.  
+- **Generalization**: Rules apply to the instance Q02 based on observed trajectories.  
+
+This skill provides actionable rules for future tasks in Q02, prioritizing observed patterns while acknowledging limitations.

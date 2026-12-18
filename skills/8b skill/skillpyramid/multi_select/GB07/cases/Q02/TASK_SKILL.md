@@ -1,37 +1,40 @@
-# Gift Box Packing Based on Order Attributes
+# Gift Box Packing Policy Based on Order Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Pack exactly one unit of each required shelf item for an order with `birthday` and `first_order` attributes set to true, then seal the box.
+Determine required items for a gift box by evaluating order attributes (birthday, first_order) and applying conditional rules to include/exclude items, then pack and seal the box.
 
 ## Possible Strategies
-1. **Identify Required Items**: 
-   - **Item c (Birthday card)**: Required when `birthday` is true (confirmed in R12 and R13).
-   - **Item b (Cookies)**: Required when `first_order` is true (observed in R03 and R18).
-   - **Item a (Tea)**: Required when `first_order` is true (observed in R03 and R18, despite `member` being false).
-   - **Items d, e, f, x, y**: Never required for this profile (confirmed in R12, R13, and R03).
-
-2. **Packing Procedure**:
-   - Use `pack(item)` for each required item (a, b, c).
-   - Reserve one call for `seal()` to ensure the box contains exactly the required items.
+1. **Evaluate Attributes**: Check `birthday: true`, `first_order: true`, `gift_wrap: false`, `courier: false`, and `member: false`.
+2. **Apply Conditional Rules**:
+   - **Birthday Card (c)**: Required when `birthday` is true.
+   - **Tea (a) and Cookies (b)**: Required for `first_order` true.
+   - **Extra Cushioning Pad (f)**: Always required.
+   - **Decorative Ribbon (e)**: Required only if `gift_wrap` is true (not needed here).
+   - **Other Items (d, x, y)**: Not required under current attributes.
+3. **Pack Items**: Use `pack(item)` for each required item.
+4. **Seal Box**: Call `seal()` after confirming exactly the required items are included.
 
 ## Retrieved Lessons
-- **Item c (Birthday card)**: Mandatory for `birthday` = true (R12, R13).
-- **Item b (Cookies)**: Mandatory for `first_order` = true (R03, R18).
-- **Item a (Tea)**: Mandatory for `first_order` = true (R03, R18).
-- **Items d, e, f, x, y**: Excluded in all tested profiles with `birthday` and `first_order` = true.
+- **Conditional Inclusion**: Items like `a`, `b`, and `c` are required based on `first_order` and `birthday` attributes.
+- **Always Include**: `f` (Extra cushioning pad) is mandatory regardless of attributes.
+- **Exclude Unneeded**: Items like `e`, `d`, `x`, and `y` are omitted unless specific conditions (e.g., `gift_wrap`) are met.
 
 ## Execution Checklist
-- **State Check 1**: Confirm `birthday` = true and `first_order` = true in the order attributes.
-- **Action 1**: Call `pack("a")` to add Tea (required for `first_order`).
-- **Action 2**: Call `pack("b")` to add Cookies (required for `first_order`).
-- **Action 3**: Call `pack("c")` to add Birthday card (required for `birthday`).
-- **Final Action**: Call `seal()` only after confirming the box contains exactly `a`, `b`, and `c` with no extras.
+- **Check Attributes**: Confirm `birthday` and `first_order` are true.
+- **Pack Required Items**: 
+  - `pack(a)` for Tea (first_order true)
+  - `pack(b)` for Cookies (first_order true)
+  - `pack(c)` for Birthday card (birthday true)
+  - `pack(f)` for Extra cushioning pad (always required)
+- **Verify Box Contents**: Ensure no extra items (e.g., `e`, `d`, `x`, `y`) are included.
+- **Seal Box**: Call `seal()` only when the box contains exactly `a`, `b`, `c`, and `f`.
 
 ## Cautions
-- **No Extra Items**: Avoid packing items d, e, f, x, y as they are never required for this profile.
-- **Call Reservation**: Ensure at least one call remains for `seal()` to validate the box contents.
-- **Attribute Dependency**: `member` and `courier` are irrelevant for this profile; focus solely on `birthday` and `first_order`.
+- **Fixed Policy**: The store uses a fixed policy; assume `f` is always required.
+- **No Assumptions**: Do not include items without explicit attribute-based rules (e.g., `e` is excluded here).
+- **Attribute Dependencies**: Some rules (e.g., `a` and `b` for `first_order`) are confirmed, but others (e.g., `d`) remain untested.
+- **Seal Only When Ready**: Ensure the box contains exactly the required items before sealing.
 
 Current observations and environment feedback always override this skill.

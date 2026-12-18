@@ -1,45 +1,39 @@
-# Reporting-Line Assignment for Financial Detail
+# Map Reporting Lines from Source
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign reporting lines to original postings to produce `mapped_rows` for financial reporting, leveraging account expansion and indexing.
+Generate `mapped_rows` by expanding required groups, loading the account dictionary, indexing accounts, and mapping source postings to reporting lines for financial reporting.
 
 ## Possible Strategies
-1. Load the account dictionary to enable account-level expansion.
-2. Index source accounts to link them to supplier record keys.
-3. Expand the account group to generate detailed account records.
-4. Map original postings to reporting lines using the indexed accounts.
-5. Publish the worksheet once `mapped_rows` is complete.
+1. Confirm `base_worksheet` and `store_expanded` are available from starting_stock
+2. Expand `account_expanded` using `expand-group-and-publish` if missing
+3. Load account dictionary with `load_dictionary` to enable mapping
+4. Create `account_index` via `index_accounts` for line assignment
+5. Execute `map_lines` to produce `mapped_rows`
+6. Validate outputs before final publication
 
 ## Retrieved Lessons
-- **`load_dictionary` is critical**: Attaching the account dictionary (`dictionary_attached`) enables account expansion and mapping (from `dependency-r10-r05`).  
-- **Sequential expansion**: Expand account groups directly using `expand_account` when `store_expanded` is already available (from `dependency-r10-r03`).  
-- **Indexing prerequisite**: `index_accounts` must precede `map_lines` to create the `account_index` needed for mapping (from `dependency-r10-r05`).  
+- **Expand-group-and-publish**: Use atomic group expansion for `account_expanded` when needed
+- **Dependency-r10-r05**: Index accounts after group expansion for proper mapping
+- **Map-lines-and-aggregate**: Map lines requires complete group expansion and dictionary attachment
 
 ## Execution Checklist
-1. **Load Dictionary**:  
-   - Use `load_dictionary` to attach the account dictionary.  
-   - Verify `dictionary_attached` appears in `available_outputs`.  
-
-2. **Index Accounts**:  
-   - Execute `index_accounts` to build the `account_index`.  
-   - Confirm `account_index` is in `available_outputs`.  
-
-3. **Expand Account Group**:  
-   - Apply `expand_account` to generate `account_expanded`.  
-   - Check `account_expanded` is present in `available_outputs`.  
-
-4. **Map Lines**:  
-   - Run `map_lines` to assign reporting lines to original postings.  
-   - Ensure `mapped_rows` is produced and available.  
-
-5. **Publish**:  
-   - Use `publish` to submit the worksheet with `mapped_rows` as the deliverable.  
+- [ ] Inspect available_outputs to confirm `base_worksheet` and `store_expanded` are present
+- [ ] If `account_expanded` is missing: 
+  - Use `expand_account` to create `account_expanded`
+  - Immediately publish after expansion (single-use operation)
+- [ ] Load dictionary with `load_dictionary` to attach account dictionary
+- [ ] Execute `index_accounts` to build `account_index` linking source accounts to supplier keys
+- [ ] Run `map_lines` to assign reporting lines to original postings (requires `account_index` and expanded groups)
+- [ ] Inspect `available_outputs` to confirm `mapped_rows` is generated
+- [ ] Publish worksheet when `mapped_rows` is complete and all prerequisites are met
 
 ## Cautions
-- **Prerequisite dependency**: Missing `dictionary_attached` or `account_index` voids mapping and publication.  
-- **Irreversible operations**: Reusing `expand_account` after `account_expanded` is available ends the order.  
-- **Resource limits**: 5 work units and 7 calls must suffice for all steps and publication.  
+- Missing `account_expanded` or `dictionary_attached` will void mapping operations
+- `publish` ends the order immediately - ensure all required outputs are available
+- Cannot reuse expanded groups from other workflows - expansions must be atomic
+- Work units and call limits are finite - optimize step order to avoid failures
+- Store expansion (`store_expanded`) is already provided in starting_stock
 
 Current observations and environment feedback always override this skill.

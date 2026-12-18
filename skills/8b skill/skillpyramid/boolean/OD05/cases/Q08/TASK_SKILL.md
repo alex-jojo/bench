@@ -1,30 +1,37 @@
-# Promotion Determination
+# Promotion Selector by Condition Priority
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the correct promotion label by evaluating three ordered conditions and a default option.
+Select the correct promotion by evaluating conditions in priority order (first order > subtotal threshold > weekend purchase) and applying the corresponding promotion. Default to "No promotion" if no conditions are met.
 
 ## Possible Strategies
-Evaluate the three conditions in sequence. The first true condition determines the promotion. If all are false, use the default "No promotion".
+1. Check if the order is the customer's first order (a)
+2. If not, verify if the subtotal meets the threshold (d)
+3. If neither, confirm if the order was placed on a weekend (f)
+4. Apply the promotion associated with the first true condition
+5. Default to "No promotion" if all conditions are false
 
 ## Retrieved Lessons
-- **OD-od05-h15**: The first true condition (e.g., a = no prior orders) triggers "Double points".
-- **OD-od05-h02**: "Double points" applies if a is true and no other conditions are met.
-- **OD-od05-h14**: Store-brand items (e) or Saturday (f) can override other conditions, but "Double points" is invalid here.
+- Use the condition-priority-evaluator to strictly enforce a → d → f evaluation order
+- First orders (a) trigger "Double points" promotion
+- Subtotal ≥ CNY 200 (d) triggers "CNY 20 off" promotion
+- Weekend purchases (f) trigger "Free shipping" promotion
+- Always default to "No promotion" when all conditions fail
 
 ## Execution Checklist
-1. **Check a (prior orders = 0)**: True in this case.
-2. **Check c (app)**: True in this case.
-3. **Check d (subtotal ≥200)**: True in this case.
-4. **Map first true condition to promotion**:
-   - If **a** is first true → "Double points".
-   - If **c** is first true → "Double points".
-   - If **d** is first true → "CNY 20 off" or "Free shipping".
-5. **Use default "No promotion"** if all conditions are false.
+- Check if `prior_completed_orders == 0` (first order)
+- If true, apply "Double points" promotion
+- If false, check if `merchandise_subtotal_cny_before_discounts_excluding_shipping >= 200`
+- If true, apply "CNY 20 off" promotion
+- If false, check if `order_day` is Saturday/Sunday
+- If true, apply "Free shipping" promotion
+- If all checks fail, apply "No promotion"
 
 ## Cautions
-- Ambiguity in condition ordering may affect results. Prioritize **a** (no prior orders) over **d** (subtotal) or **c** (app) if they are part of the three conditions.
-- Feedback rules out "CNY 20 off", so focus on "Double points" or "Free shipping" based on condition priority.
+- Strictly follow the a → d → f priority order
+- Ensure no condition overlaps or conflicts
+- Verify all numerical thresholds match exact values
+- The default applies only when all conditions are explicitly false
 
 Current observations and environment feedback always override this skill.

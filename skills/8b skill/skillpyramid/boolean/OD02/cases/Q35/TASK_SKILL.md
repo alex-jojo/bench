@@ -1,26 +1,35 @@
-# Promotion Selection by Condition Evaluation
+# Promotion Selection Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate promotion based on the evaluation of ordered conditions and the default option.
+Select the appropriate promotion based on order conditions using a structured evaluation of facts and condition priority.
 
 ## Possible Strategies
-Evaluate the conditions in the priority order: d (subtotal ≥ CNY 200) > e (store-brand item) > f (weekend order). Apply the promotion associated with the first true condition. If none are true, use the default "No promotion".
+1. Evaluate conditions in order: (a AND c), (b OR d), (e OR f)
+2. Use the first true condition to determine the promotion
+3. Default to "No promotion" if none of the conditions are met
 
 ## Retrieved Lessons
-- **od-od02-h12**: Apply "Free shipping" if the first true condition is f (weekend order) and higher-priority conditions (d/e) are false.
-- **condition-evaluation-order**: Conditions must be evaluated in the fixed priority sequence d > e > f > a > b > c.
-- **od-od02-h09**: "Double points" requires both d (subtotal ≥ CNY 200) and c (app channel) to be true, which is not applicable here.
+- Conditions must be evaluated in strict order: (a AND c) → (b OR d) → (e OR f)
+- "Free shipping" applies if (e OR f) is true
+- "CNY 20 off" applies if (b OR d) is true
+- "Double points" applies if (a AND c) is true
+- Default to "No promotion" if all conditions are false
 
 ## Execution Checklist
-1. **Check d (subtotal ≥ CNY 200)**: The subtotal is 86 CNY, which is less than 200 → **false**.
-2. **Check e (store-brand item)**: The order includes third-party brands only → **false**.
-3. **Check f (weekend order)**: The order was placed on Saturday → **true**.
-4. Since f is the first true condition and higher-priority conditions (d/e) are false, apply **"Free shipping"**.
+1. Check if (a AND c) is true (first order via app)
+   - If true, apply "Double points"
+2. If not, check if (b OR d) is true (member or subtotal ≥200)
+   - If true, apply "CNY 20 off"
+3. If not, check if (e OR f) is true (store-brand item or weekend order)
+   - If true, apply "Free shipping"
+4. If none are true, apply "No promotion"
 
 ## Cautions
-- Ensure conditions are evaluated in the exact order d > e > f > a > b > c.
-- The default "No promotion" applies only if all three conditions are false.
-- Verify that the order day is correctly identified as Saturday for f to be true.
+- Conditions must be evaluated in strict order; earlier conditions override later ones
+- Ensure facts are correctly interpreted: a = first order, b = member, c = app, d = subtotal ≥200, e = store-brand, f = weekend
+- Verify that the correct promotion is selected based on the first true condition
+- "Free shipping" is only applicable if (e OR f) is true and other conditions are false
+
 Current observations and environment feedback always override this skill.

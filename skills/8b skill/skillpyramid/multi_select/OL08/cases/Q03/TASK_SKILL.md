@@ -1,34 +1,34 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates an onboarding letter with mandatory and conditional sections based on employee attributes, then submits the completed draft.
+Select required onboarding sections based on employee attributes and company policies, ensuring compliance with fixed rules.
 
 ## Possible Strategies
-1. Reuse always-required sections for all employees (sections a and b)
-2. Add conditional sections based on true attributes:
-   - Section d (Handover Details) when company_equipment is true
-3. Verify all fields match reference data
-4. Submit the completed letter when all required sections are correctly included
+1. Evaluate the five facts: `cohort_training`, `company_equipment`, `cross_city_move`, `support_requested`, and `normally_remote`.
+2. Check each catalog entry against policy rules:
+   - **Section 'd' (Equipment handover)** is required when `company_equipment` is true.
+   - **Section 'e' (Relocation support)** is required if `support_requested` or `cross_city_move` is true.
+   - **Section 'f' (Remote access)** is required if `normally_remote` is true.
+   - **Section 'a' (Appointment)** is required by default for onboarding.
+3. Select sections that apply based on the facts.
 
 ## Retrieved Lessons
-- Always include sections a (Position & Start Date) and b (Contact Info) through reuse
-- Add section d (Handover Details) when company_equipment is true
-- Ensure no duplicate sections
-- Verify field values match reference data exactly
+- **Section 'd' (Equipment handover)** is required when `company_equipment` is true (confirmed by policy and observation).
+- **Section 'e' (Relocation support)** is not required as `support_requested` and `cross_city_move` are both false.
+- **Section 'f' (Remote access)** is not required as `normally_remote` is false.
+- **Section 'a' (Appointment)** is required by default for onboarding.
 
 ## Execution Checklist
-1. Write section "a" with position and start date from reference data
-2. Write section "b" with contact name, email, and referral code
-3. Write section "d" with handover_method and handover_date when company_equipment is true
-4. Confirm no duplicate sections in the draft
-5. Call submit() only after all required sections are correctly written
+1. **Check `company_equipment`**: True → Add section 'd'.
+2. **Check `support_requested`/`cross_city_move`**: Both false → Skip 'e'.
+3. **Check `normally_remote`**: False → Skip 'f'.
+4. **Default requirement**: Add section 'a' for onboarding.
 
 ## Cautions
-- Do not include sections for false attributes (cross_city_move, support_requested, normally_remote)
-- Verify all fields match reference data exactly
-- Reserve submit() for the final step only
-- Correct field values are critical for success
+- Do not assume requirements based on section names; strictly follow policy rules.
+- Verify each section's applicability independently using the facts.
+- Avoid adding sections not explicitly required by the policy or facts.
 
 Current observations and environment feedback always override this skill.

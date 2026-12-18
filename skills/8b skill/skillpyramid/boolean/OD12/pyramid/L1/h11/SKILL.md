@@ -1,33 +1,34 @@
 ---
-name: OD-od12-h11
+name: od-od12-h11
 description: |
-  Determines "CNY 20 off" promotion eligibility by delegating condition evaluation to a shared skill.
+  Apply "CNY 20 off" promotion when app placement (c) and weekend (f) conditions are met via sequential evaluation.
 ---
 
-# Promotion Eligibility for "CNY 20 off"
+# Apply CNY 20 off Promotion
 
 ## Purpose
-Evaluate promotion eligibility for "CNY 20 off" by reusing a shared condition evaluation skill.
+Trigger "CNY 20 off" promotion when app placement (c) and weekend (f) conditions are met in evaluation order.
 
 ## When to Use
-When determining promotion eligibility for an order, delegate condition evaluation to the shared skill.
+When evaluating promotions for orders placed through the app (fact c) on Saturday/Sunday (fact f).
 
 ## Inputs / Expected Context
-- Membership status (`b`)
-- Order placement method (`c`)
-- Merchandise subtotal (`d`)
+- Fact c: Order placed through app
+- Fact f: Order placed on weekend
+- Condition evaluation order: [c AND f, ...other conditions...]
 
 ## Workflow
-1. [reuse skill: condition-evaluation-cny20off | when: b, c, d | provides: promotion label]
-2. Return the promotion label from the shared skill.
+1. [reuse skill: condition-evaluation-in-order | when: c AND f | provides: promotion result]
+2. If "CNY 20 off" is returned from condition evaluation, apply the promotion.
+3. Otherwise, proceed to evaluate other conditions or use default.
 
 ## Verification
-Confirm the promotion label matches the shared skill's output for the given conditions.
+Confirm "CNY 20 off" is applied when both c and f are true, and no higher-priority conditions override it.
 
 ## Constraints / Guardrails
-- Delegates condition evaluation to the shared skill; does not reimplement logic.
-- Assumes inputs (`b`, `c`, `d`) are valid and correctly provided.
-- Does not handle store-brand items (`e`) or weekend orders (`f`) as these are excluded from the shared skill's scope.
+- Only applies when c AND f are true and no earlier conditions in the sequence are met.
+- Requires proper condition ordering in the evaluation sequence.
+- Depends on condition-evaluation-in-order skill for sequential condition checking.
 
 ## Output
-Promotion label: "CNY 20 off" if any of the first three conditions are true; otherwise "No promotion".
+"CNY 20 off" promotion when conditions c and f are met in evaluation order.

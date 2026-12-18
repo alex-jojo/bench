@@ -3,35 +3,34 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assigns priority (P0-P3) to emails using a hierarchical condition evaluation schema that prioritizes service failure/business impact over deadlines/executives, and urgent requests over all other conditions.
+Classify email priority (P0-P3) based on service failure, executive sender, urgent request, and other organizational policy conditions.
 
 ## Possible Strategies
-1. **Check for highest-priority conditions**:
-   - If **service failure (a)** is reported → **P0**.
-   - If **customer's business is affected (b) and no workaround (c)** → **P0**.
-   - If **deadline (d) or executive sender (e)** → **P1**.
-   - If **explicit urgent request (f)** → **P2**.
-2. **Default to P3** if none of the above conditions are met.
+1. Check for service failure (a) using the service-failure-p0-trigger skill
+2. If service failure is confirmed, assign P0 immediately
+3. If no service failure, evaluate executive sender (e) and urgent request (f)
+4. Check for business impact (b), deadlines (d), and workaround availability (c)
+5. Default to P3 if no conditions apply
 
 ## Retrieved Lessons
-- **MX-mx05-h04**: Executive sender (e) and deadline (d) elevate priority to P1 even if service failure (a) is present, but this conflicts with the framework's P0 priority for service failure. Feedback overrides this.
-- **MX-mx05-h06**: Deadline (d) without urgent request (f) and no service failure (a) defaults to P3. However, this case has a service failure (a), so it does not apply.
-- **email-priority-determination-framework**: Prioritizes service failure (a) and business impact (b) over deadlines (d) and executives (e). If a is true, P0 is assigned regardless of other factors.
+- Service failure (a) triggers P0 immediately (mx-mx05-h16, mx-priority-evaluator)
+- Executive sender (e) and urgent request (f) conditions are evaluated after service failure (mx05-h08-priority-evaluation)
+- Deadline (d) and business impact (b) conditions are secondary to service failure (mx05-h15-priority-evaluation)
+- No workaround (c) and customer impact (b) can elevate priority but only when service failure is false (mx-priority-evaluator)
 
 ## Execution Checklist
-1. **Check for service failure (a)**:
-   - The email states: "internal processing service has failed and has not yet recovered" → **a = true**.
-   - **Priority**: P0.
-2. **Verify if conditions override**:
-   - Feedback indicates **P0 is incorrect**, implying **P1** is correct despite a being true.
-   - **Deadline (d)** is stated: "delivery must be completed by 09:00 on November 10" → **d = true**.
-   - **Executive sender (e)**: Sender is Chief Operating Officer → **e = true**.
-   - **Deadline and executive** → **P1**.
-3. **Final Decision**:
-   - **Label**: P1 (overrides P0 due to feedback).
+1. Confirm service failure (a) via service-failure-p0-trigger skill
+   - If true → Assign P0
+2. If no service failure:
+   - Check if sender is executive (e) and request urgent action (f) → Assign P0
+   - Check for deadline (d) or business impact (b) → Assign P1
+   - Check for no workaround (c) → Assign P1
+   - Default to P3 if none apply
 
 ## Cautions
-- **Feedback overrides logic**: The submitted P0 is incorrect, confirming P1 as the correct priority.
-- **Service failure (a)** is the highest priority, but feedback indicates it is not applicable here.
-- **Deadline (d) and executive (e)** are sufficient to trigger P1 in this case.
+- Service failure (a) always overrides other conditions
+- Deadline (d) and business impact (b) only elevate priority when service failure is false
+- Executive sender (e) and urgent request (f) must be explicitly stated
+- Default to P3 only when all conditions (a-f) are false
+
 Current observations and environment feedback always override this skill.

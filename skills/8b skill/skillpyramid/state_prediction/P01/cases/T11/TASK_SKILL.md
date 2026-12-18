@@ -1,37 +1,35 @@
-# Predict Board State After g3 Click (Value 1)
+# Predict Board State After G3 Click
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the board state after clicking a g3 cell that has a value of 1, applying the specific transition rule for g3 cells with value 1.
+Predict the board state after clicking a glyph g3 cell, applying the transition rules based on the clicked cell's original value.
 
 ## Possible Strategies
-1. Verify the clicked cell (C) has value 1
-2. Apply g3 transition rule for value 1: toggle itself and the cell to the left
-3. Calculate new values for affected cells
-4. Generate the updated board state with simultaneous updates
+1. Identify the clicked cell (button C) and its original value (1)
+2. Apply the g3 transition rule: toggle the clicked cell and its left neighbor if the original value was 1
+3. Use the original board state for all calculations
+4. Generate the new board state with updated values
 
 ## Retrieved Lessons
-- **cell-toggle-rule**: Provides the base mechanism for toggling cell values (0 ↔ 1)
-- **state-prediction-p01-h03**: Confirms g3 value 1 rule toggles cell and left neighbor
-- **state-prediction-p01-h04**: Establishes neighbor interaction pattern for g3 cells
+- **toggle-clicked-cell**: Base operation for flipping cell values
+- **state-prediction-p01-h14**: Glyph-specific neighbor rules for g3
+- **state-prediction-p01-h10**: Transition rules for g1/g2/g3 with neighbor interactions
 
 ## Execution Checklist
-1. **Verify Clicked Cell**: Confirm cell C (row 1, column 3) has value 1
-2. **Apply Transition Rule**: 
-   - Toggle cell C (1 → 0)
-   - Toggle cell B (row 1, column 2) if it exists
-3. **Simultaneous Update**: 
-   - Apply changes using original board state "001100111"
-   - Keep all other cells unchanged
+1. **Verify Clicked Cell**: Confirm button C (glyph g3) with original value 1
+2. **Apply Base Toggle**: 
+   - Clicked cell (C) value 1 → 0
+   - Left neighbor (B) value 0 → 1 (since original clicked value was 1)
+3. **Preserve Other Cells**: 
+   - A=0, D=1, E=0, F=0, G=1, H=1, I=1 remain unchanged
 4. **Generate New State**: 
-   - A=0, B=1, C=0, D=1, E=0, F=0, G=1, H=1, I=1
-   - Resulting state: "010100111"
+   - New board state: 0 1 0 1 0 0 1 1 1 → 010100111
 
 ## Cautions
-- Assumes the observed pattern for g3 value 1 (toggle cell and left neighbor)
-- Requires exact neighbor identification (no left neighbor for column 1)
-- No chained clicks or boundary adjustments beyond specified rules
-- Valid only for 3x3 board configuration shown in the context
+- **Original State Requirement**: All calculations use the board state before the click
+- **Boundary Handling**: Button B is not on the leftmost column (column 2), so left neighbor exists
+- **No Chained Effects**: Only the clicked cell and its left neighbor are modified
+- **Glyph Specificity**: g3 rules differ from g1/g2 (no right neighbor toggles for g2)
 
 Current observations and environment feedback always override this skill.

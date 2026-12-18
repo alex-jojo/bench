@@ -1,30 +1,26 @@
-# Glyph-Specific Toggle Rules for g3
+# Predict Board State for P09
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the next board state after clicking a g3 glyph with value 0 using state-dependent toggle mechanics and boundary handling.
+Predict the board state after clicking a glyph in instance P09 by applying transition rules to the clicked cell and its neighbors.
 
 ## Possible Strategies
-1. Verify the clicked cell (G) has glyph g3 and value 0
-2. Apply g3 toggle rule for value 0: toggle itself
-3. Apply changes to all cells simultaneously using the original board state
-4. Confirm boundary handling (no neighbors to toggle for corner cells)
+1. Confirm the clicked cell's glyph and value using the original board state.
+2. Apply the glyph-specific transition rules to determine cell updates.
+3. Compute the new board state by applying changes simultaneously using the original values.
 
 ## Retrieved Lessons
-- Use the g3 toggle rule: value 0 → toggle itself
-- Apply changes based on original board state (011100010)
-- Ignore non-existent neighbors (G is at row 3, column 1)
+- **glyph-transition-rules-p09**: For glyph g3, the clicked cell is always flipped regardless of its value. No neighbor changes occur.
 
 ## Execution Checklist
-- Confirm clicked cell G has value 0 (original state: 0)
-- Toggle cell G (position 7 in A-I order)
-- Keep all other cells unchanged
-- Verify final state: 011100110
+- **Verify Clicked Cell**: Confirm button G (row 3, column 1) has glyph g3 and pre-click value 0.  
+- **Apply Rule for g3**: Flip the clicked cell (G) from 0 → 1. No neighbor changes required.  
+- **Construct New State**: Use original values for all cells except G, which updates to 1.  
 
 ## Cautions
-- Ensure no chained clicks occur
-- Verify boundary handling for corner cells
-- Use original board state for all calculations
+- All updates must use the original board state values (011100010).  
+- Neighbor interactions are only applied if explicitly specified by the glyph's rule.  
+- Ensure no chained clicks or delayed effects occur.  
 
 Current observations and environment feedback always override this skill.

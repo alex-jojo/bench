@@ -1,38 +1,46 @@
 ---
 name: multi-select-pr04-r14
 description: |
-  Supplier Review Applicability Rules with Entity Identity Check
+  Determine applicable checks using attribute-based rules from a shared skill
 ---
 
-# Supplier Review Applicability Rules with Entity Identity Check
-
 ## Purpose
-Apply conditional checks to determine supplier application eligibility after verifying entity identity through a delegated atomic skill.
+Delegate check applicability evaluation to a shared attribute-based rules skill.
 
 ## When to Use
-When reviewing supplier applications requiring verification of entity identity, account ownership, settlement documentation, payment authorization, data processing terms, and onsite staff credentials.
+- When determining applicable checks for supplier applications
+- When evaluating which checks to inspect based on attribute values
 
 ## Inputs / Expected Context
-- Application attributes: supplier_tier, settlement_channel, settlement_region, data_access, onsite_service
-- Credential records for entity verification
-- Verification evidence from inspection tools
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region
 
 ## Workflow
-1. [reuse skill: check-entity-identity | when: Always required | provides: Verify applicant's name matches credential]
-2. Check B: Account Ownership - Required when `supplier_tier` is **premium**
-3. Check C: Direct Settlement Documents - Required when `settlement_channel` is **direct**
-4. Check D: Platform Payment Authorization - Required when `settlement_channel` is **platform**
-5. Check E: Data Processing Terms - Required when `data_access` is **personal**
-6. Check F: Onsite Staff Credentials - Required when `onsite_service` is **true**
+[reuse skill: check-applicability-attribute-rules | when: attribute-based checks | provides: applicability rules]
 
 ## Verification
-Confirm all required checks are executed based on attribute conditions. Validate findings against evidence IDs from inspections.
+- Confirm attribute values trigger expected checks
+- Validate findings align with shared skill's rules
+- Ensure all required checks (A, B) are included
 
 ## Constraints / Guardrails
-- Entity identity check is mandatory for all applications
-- Conditional checks depend only on specified attributes
-- No attribute dependencies between checks (B-F)
-- Defective findings require `request_changes` decision
+- Delegates applicability logic to shared skill
+- Maintains required checks without reimplementation
+- Follows policy constraints from shared skill
 
 ## Output
-Report with applicable checks, findings, evidence IDs, and final decision (approve/request_changes)
+- List of applicable checks with evidence IDs
+- Findings for each applicable check
+- Final decision (approve/request_changes)
+
+## Procedure for New Applications
+1. **Apply Shared Rules**:  
+   - Use the shared skill to determine applicable checks based on attributes.  
+   - Always include Check A (Entity identity) and Check B (Account ownership).  
+
+2. **Submit Report**:  
+   - Include findings and evidence IDs for all applicable checks.  
+   - Use `request_changes` if any finding is defective.  
+   - Exclude unresolved checks unless additional data confirms conditions.  
+
+## Citations
+- Policy: Checks depend on at most two attributes, independent of IDs or material quality.

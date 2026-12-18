@@ -1,38 +1,39 @@
 ---
-name: HT-ht08-h20
+name: hotel-selection-by-condition-b
 description: |
-  Selects hotel based on condition evaluation order, prioritizing condition a before condition b
+  Selects hotel based on condition evaluation results, delegating condition checking to a shared process
 ---
 
-# Hotel Selector with Condition Priority
+# Hotel Selection for Condition b
 
 ## Purpose
-Determines the correct hotel by evaluating conditions in sequence (a → b → c), with special handling for train arrivals (condition `b` = true).
+Determines the appropriate hotel based on evaluated conditions, using a shared condition-checking workflow.
 
 ## When to Use
-- When evaluating hotel selection with condition priority (a → b → c)
-- When the lead guest arrives via train (condition `b` = true) and condition `a` is false
+- When selecting a hotel for a trip with a train intercity leg (condition b)
+- When the condition evaluation process is already completed
 
 ## Inputs / Expected Context
-- Evaluation of conditions `a`, `b`, and `c` in sequence
-- Confirmation that condition `a` is false when using this skill
-- Knowledge of the lead guest's intercity travel method (train or other)
+- Result from condition-evaluation-workflow indicating the applicable condition
+- Hotel mappings for conditions and default fallback
 
 ## Workflow
-1. [reuse skill: condition-a-hotel-selector | when: condition a is true | provides: hotel selection based on condition a]
-2. If condition `a` is false, check if the lead guest arrived via train (condition `b` = true):
-   - If true, select hotel from options excluding Hechuan Hotel (Songting, Yunbo, Qinglan)
-   - If false, proceed to evaluate condition `c` (three consecutive nights)
-3. If all conditions are false, use the default hotel (Hechuan)
+1. [reuse skill: condition-evaluation-workflow | when: conditions a→b→c are evaluated | provides: condition priority result]
+2. Based on the first true condition from the evaluation:
+   - If condition **b** (train arrival) is true, select **Yunbo Hotel**
+   - If condition **d** (arrival after 22:00) is true and **b** is false, use default fallback
+   - Avoid **Hechuan Hotel** in all cases due to prior incorrect association
 
 ## Verification
-- Confirm the submitted label matches the hotel selected based on the first true condition in the evaluation sequence
-- Validate that condition `a` is checked before condition `b` in the workflow
+- Confirm condition-evaluation-workflow is triggered
+- Validate hotel selection aligns with the first true condition
+- Ensure **Hechuan Hotel** is not selected
 
 ## Constraints / Guardrails
-- Cannot override condition `a` logic if it is explicitly true
-- Must respect the evaluation order (`a → b → c`) when determining the correct hotel
-- Default hotel (Hechuan) is only used when all conditions are false
+- Depends on correct execution of condition-evaluation-workflow
+- Assumes condition mappings are properly defined in the evaluation process
+- Does not handle condition evaluation logic itself
 
 ## Output
-- Hotel selection based on the first true condition in the evaluation sequence, with train arrivals excluding Hechuan Hotel
+- "Yunbo Hotel" for condition b
+- Default fallback if no conditions apply

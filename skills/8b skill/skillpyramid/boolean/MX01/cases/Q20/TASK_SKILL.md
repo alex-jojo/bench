@@ -1,32 +1,45 @@
-# Email Priority Evaluation
+# Email Priority Determination Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine email priority (P0-P3) by evaluating service failure, urgency, business impact, deadlines, and executive involvement according to organizational policies.
+Classify email priority (P0-P3) based on service failure, customer impact, deadlines, and urgency signals using a structured condition hierarchy.
 
 ## Possible Strategies
-1. Check for explicit urgent request (f) - highest priority
-2. Evaluate deadline (d) or executive sender (e) - medium priority
-3. Assess service failure (a), business impact (b), or no workaround (c) - lower priority
-4. Default to P3 if no conditions are met
+Evaluate conditions in order of priority: 
+1. Check for explicit urgency (f) or deadline (d) 
+2. Assess service failure (a) and customer impact (b) 
+3. Consider executive sender (e) and workaround availability (c)
 
 ## Retrieved Lessons
-- Use ordered condition checking: urgent request (f) > deadline/executive (d/e) > service impact (a/b/c)
-- Explicit urgent requests override deadlines and business impact
-- Service failure with business impact requires immediate attention if no workaround exists
-- Deadline-based priorities apply when no urgent request is present
+- **Priority hierarchy**: Urgency (f) > Deadline (d) > No workaround (c) > Executive (e) > Customer impact (b) > Service failure (a)
+- **Condition order**: (a AND NOT d) → P0; (e OR f) → P1; (b AND c) → P2; default P3
+- **Urgency override**: Explicit urgent requests (f) always trigger P0, even with deadlines or service failures
 
 ## Execution Checklist
-- Check if sender explicitly requests urgent/immediate action (f) → P0
-- If not, check for deadline (d) or executive sender (e) → P1
-- If neither, check for service failure (a), business impact (b), or no workaround (c) → P2
-- If none of the above, default to P3
+1. **Check for urgent request (f)**: 
+   - Look for phrases like "urgent", "immediate action", or "act now"
+   - If found → **P0**
+2. **Check for deadline (d)**: 
+   - Identify explicit timeframes or delivery requirements
+   - If found → **P0**
+3. **Check for service failure (a) and customer impact (b)**: 
+   - Confirm system outages and business disruption
+   - If both true → **P0**
+4. **Check for executive sender (e)**: 
+   - Verify sender role as executive
+   - If true → **P1**
+5. **Check for no workaround (c)**: 
+   - Confirm lack of alternative solutions
+   - If true → **P0**
+6. **Default to P3**: 
+   - If none of the above conditions apply
 
 ## Cautions
-- Ensure conditions are evaluated in exact policy order
-- Avoid assuming executive status without explicit mention
-- Deadline-based priorities only apply when no urgent request is present
-- Workaround availability affects priority only when higher conditions are false
+- **Urgency (f)** always overrides all other conditions
+- **Deadlines (d)** and **no workaround (c)** are secondary triggers when urgency is absent
+- **Executive status (e)** only applies when higher-priority conditions are false
+- **Customer impact (b)** and **service failures (a)** are tertiary considerations
+- **P3** is the default only when no conditions are met
 
 Current observations and environment feedback always override this skill.

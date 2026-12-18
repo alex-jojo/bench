@@ -1,38 +1,37 @@
 ---
 name: multi-select-ol01-r05
 description: |
-  Provisional Skill: Onboarding Letter Section Inclusion Rules with Mandatory Sections Delegation
+  Onboarding section selection with mandatory appointment scheduling
 ---
 
-# Provisional Skill: Onboarding Letter Section Inclusion Rules
+# Onboarding Section Selection
 
 ## Purpose
-Determines which sections to include in onboarding letters based on employee attributes, delegating always-required sections to a shared skill.
+Selects required onboarding sections based on employee attributes, with mandatory appointment scheduling as a foundational step.
 
 ## When to Use
-- When generating an onboarding letter with conditional section inclusion
-- After ensuring mandatory sections are handled by the shared skill
+When configuring onboarding workflows for new employees, ensuring all required sections are included based on their specific circumstances.
 
 ## Inputs / Expected Context
-- Employee attributes: `cohort_training`, `company_equipment`, `cross_city_move`, `support_requested`, `normally_remote`
-- Reference data for conditional sections (e.g., "d", "y")
+- Employee attributes: support_requested, cross_city_move, company_equipment, normally_remote
+- Onboarding coordinator contact information
+- Available time slots for appointments
 
 ## Workflow
-1. [reuse skill: position-start-date-contact-details | when: generating base letter | provides: position/start date and contact details]
-2. If `support_requested` is true, include Section "d" (Handover Method & Date)
-3. If `cross_city_move` is true and `support_requested` is true, include Section "y" (Benefit Name)
-4. If `cohort_training` is true, include Section "c" (Training Details)
-5. If `normally_remote` is true, include Section "f" (Remote Setup Guide)
+1. [reuse skill: appointment-scheduling | when: onboarding required | provides: confirmed appointment]
+2. If support_requested = true, add section e (Relocation support)
+3. If cross_city_move = true and company_equipment = true, add section d (Equipment handover)
+4. If normally_remote = true, add section f (Remote access)
+5. Always include section a (Appointment) as a mandatory first step
 
 ## Verification
-- Confirm mandatory sections "a" and "b" are included via reuse
-- Validate conditional sections are added only when their attributes are true
-- Ensure no duplicate sections are appended
+Confirm appointment record exists in HR system and required sections are included based on employee attributes.
 
 ## Constraints / Guardrails
-- Cannot modify or omit mandatory sections "a" and "b"
-- Conditional sections must follow exact attribute rules
-- Reuse reference must be the first step in workflow
+- Appointment scheduling is mandatory and must occur before any other sections
+- Relocation support (e) only required when explicitly requested
+- Equipment handover (d) only required for cross-city moves
+- Remote access (f) only required for remote workers
 
 ## Output
-- Onboarding letter with mandatory sections delegated and conditional sections added based on employee attributes
+Complete set of required onboarding sections with confirmed appointment details

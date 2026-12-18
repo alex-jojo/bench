@@ -1,34 +1,31 @@
 ---
 name: dependency-cu08-cu08-r15
 description: |
-  Sequential Component Installation for Raster Readiness with Shared Text Dependency
+  Sequential Component Installation for Raster Readiness with Reuse
 ---
 
-### Sequential Component Installation for Raster Readiness with Shared Text Dependency  
+### Sequential Component Installation for Raster Readiness  
 **Purpose**  
-Installs prerequisite components in a validated order to achieve `raster_ready`, reusing a shared text dependency sequence.  
+Installs core components required for raster readiness by reusing a shared sequence.  
 
 **When to Use**  
-- When `raster_ready` is required as a prerequisite for higher-level tasks  
-- When starting_stock includes `runtime_ready` but lacks subsequent components  
+Before installing raster-dependent components that require foundational elements.  
 
 **Inputs / Expected Context**  
-- `runtime_ready` from `starting_stock`  
-- No prior `layout_ready` or `raster_ready` components  
+- Starting stock with no pre-installed components  
+- Available work units for installation steps  
 
 **Workflow**  
-1. [reuse skill: runtime-glyph-font-text-installation | when: runtime_ready | provides: text_ready]  
-2. [reuse skill: install_layout | when: layout_ready | provides: layout_ready]  
-3. [reuse skill: install_raster | when: raster_ready | provides: raster_ready]  
+1. [reuse skill: sequential-component-installation | when: install core components | provides: runtime, glyph, font, text, layout, raster, pdf]  
+2. submit_installation  
 
 **Verification**  
-- Confirm `text_ready`, `layout_ready`, and `raster_ready` are in `available_outputs`  
-- Ensure no irreversible failures occurred during installation  
+Confirm `raster_ready` is in `available_outputs` before proceeding to higher-level installations.  
 
 **Constraints / Guardrails**  
-- Must install components in exact sequence (runtime → glyph → font → text → layout → raster)  
-- Missing any step voids the image and ends the order  
-- Cannot install non-sequential components (e.g., `pdf` or `preview`) without voiding the image  
+- Strict installation order enforced by the shared sequence  
+- Each component must be installed exactly once  
+- Missing prerequisites at any step causes irreversible failure  
 
 **Output**  
-- `raster_ready` as the final output of the sequence
+`raster_ready` ready for use in downstream tasks

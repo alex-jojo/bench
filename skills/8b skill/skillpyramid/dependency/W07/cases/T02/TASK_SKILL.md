@@ -1,31 +1,31 @@
-# Direct Form Core Production
+# Form Core Directly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the formed core output directly using the core-forming station when no prior operations are required.
+Generate the `output:form_core` directly from raw stock when no prior processing steps are needed, using the `form_core` tool and submitting via `finish_work_order`.
 
 ## Possible Strategies
-1. Execute the form_core tool directly since starting_stock indicates no prior operations are performed
-2. Verify successful production through inspection
-3. Submit the completed work order
+1. Confirm starting stock has no prior processing steps
+2. Use `inspect` to verify available work units and starting stock state
+3. Execute `form_core` to produce the required output
+4. Submit via `finish_work_order` for local order acceptance
 
 ## Retrieved Lessons
-- Use direct tool execution for form_core when prerequisites are confirmed (dependency-w07-r11)
-- Validate outputs via inspection before submission (dependency-w07-r01)
-- Avoid unnecessary calibration or assembly steps when not required (dependency-w07-r05)
+- **dependency-w07-r02**: Direct core formation from untreated stock is possible when `output:treat_core` is not required
+- **dependency-w07-r01**: Standalone output generation through direct tool invocation works when target is a terminal process
+- **product-delivery-workflow**: `form_core` is a foundational step that may precede assembly but is standalone for core-only targets
 
 ## Execution Checklist
-1. Confirm starting_stock shows "No listed processing operation has been performed" via initial observation
-2. Execute `form_core` tool to produce output:form_core
-3. Use `inspect` to verify output:form_core appears in available_outputs
-4. When confirmed, use `finish_work_order` to submit the completed work order
+- [ ] `inspect` to confirm starting_stock has no prior processing
+- [ ] Verify `work_units` ≥ 24 (minimum required for `form_core`)
+- [ ] Execute `form_core` to produce `output:form_core`
+- [ ] `inspect` again to confirm `output:form_core` is in `available_outputs`
+- [ ] Submit via `finish_work_order` when target is a local order requiring only `output:form_core`
 
 ## Cautions
-- Ensure starting_stock explicitly states no prior operations
-- Do not perform calibration or assembly steps when not required
-- Verify output:form_core is available before submission
-- Monitor remaining work units (24 available for this task)
-- Do not repeat form_core after successful execution
+- Ensure no hidden prerequisites exist (e.g., calibration steps not documented in this instance)
+- Verify `form_core` does not require implicit dependencies like `treat_core` despite starting stock absence
+- Confirm `finish_work_order` is the correct submission tool for local orders, not `deliver`
 
 Current observations and environment feedback always override this skill.

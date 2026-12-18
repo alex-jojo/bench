@@ -3,38 +3,28 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `floor_slabs` for all enclosed rooms by processing fragmented drawings, forming a wall network, and constructing slabs from room boundaries.
+Generate floor slabs for all enclosed rooms using the `build_floor_slabs` tool, following the required sequence of operations.
 
 ## Possible Strategies
-1. Calibrate fragmented drawings to create a unified coordinate system
-2. Extract and process wall axes to form a coherent network
-3. Trace enclosed rooms from the wall network
-4. Build floor slabs using room boundaries
+1. **Trace Room Boundaries**: Use `trace_rooms` to identify room boundaries from the supplied drawing.
+2. **Construct Floor Slabs**: Once room boundaries are established, invoke `build_floor_slabs` to generate the required output.
+3. **Final Submission**: Confirm `floor_slabs` is in the inventory and use `publish` to deliver the work order.
 
 ## Retrieved Lessons
-- **Calibration First**: Use `calibrate_east_sheet` and `calibrate_west_sheet` to align fragmented plans (from dependency-fp09-r06)
-- **Network Formation**: Extract wall axes (`extract_wall_axes`), split intersections (`split_intersections`), and weld endpoints (`weld_endpoints`) to create a wall network (from dependency-fp09-r11)
-- **Room Tracing**: Use `trace_rooms` on the wall network to identify room boundaries (from dependency-fp09-r20)
-- **Slab Construction**: Execute `build_floor_slabs` with room boundaries as input (from dependency-fp09-r03)
+- **Explicit Construction**: `floor_slabs` must be explicitly built using `build_floor_slabs` (dependency-fp09-r02, dependency-fp09-r13).
+- **Sequential Dependency**: `trace_rooms` produces `room_boundaries`, which is a direct input for `build_floor_slabs` (dependency-fp09-r11).
+- **Critical Output**: `floor_slabs` is a mandatory deliverable; its absence invalidates the submission (dependency-fp09-r06).
 
 ## Execution Checklist
-- **Calibrate Fragments**: Use `calibrate_east_sheet` and `calibrate_west_sheet` to produce `east_metric` and `west_metric`  
-- **Stitch Sheets**: Apply `stitch_sheets` to create `assembled_plan` from metric fragments  
-- **Extract Axes**: Execute `extract_wall_axes` to derive wall structure lines  
-- **Split Intersections**: Run `split_intersections` to break axes at crossings (produces `split_axes`)  
-- **Weld Endpoints**: Use `weld_endpoints` to form coherent `wall_network`  
-- **Process Openings**: [reuse skill: wall-openings-workflow | when: wall_network is available | provides: walls_with_openings]  
-- **Trace Rooms**: Call `trace_rooms` on `wall_network` to identify `room_boundaries`  
-- **Build Slabs**: Execute `build_floor_slabs` with `room_boundaries` to generate `floor_slabs`  
-- **Verify Outputs**: Confirm `floor_slabs` appears in `available_outputs` before using `publish`  
+1. **Inspect Inventory**: Use `inspect` to confirm `room_boundaries` is available. If not:
+   - Execute `trace_rooms` to generate `room_boundaries`.
+2. **Build Floor Slabs**: Invoke `build_floor_slabs` using `room_boundaries` as input.
+3. **Verify Output**: Confirm `floor_slabs` is in the inventory via `inspect`.
+4. **Submit Deliverable**: Use `publish` to export `floor_slabs` once all requirements are met.
 
 ## Cautions
-- Requires sequential execution: missing any intermediate output (e.g., `wall_network`) will block slab construction  
-- Cannot reuse `floor_slabs` if already produced in inventory  
-- Work units must cover calibration (2 steps), axis processing (2 steps), and slab construction (1 step)  
-- Use `inspect` after each major step to verify available_outputs and remaining resources  
+- **Calibration Assumption**: Assumes source sheets are already calibrated (starting_stock contains `source_sheets`). If not, calibrate fragments first (`calibrate_east_sheet`, `calibrate_west_sheet`).
+- **No Shortcuts**: Skipping `trace_rooms` or wall-processing steps (e.g., `extract_wall_axes`, `weld_endpoints`) may invalidate room boundaries.
+- **Single Submission**: `publish` is irreversible; ensure all required outputs (`floor_slabs`) are present before invoking.
 
 Current observations and environment feedback always override this skill.
-
-## Reuse Plan
-[reuse skill: wall-openings-workflow | when: the workflow needs wall-openings-workflow | provides: Generates walls with openings via extrusion, door positioning, and cutting]

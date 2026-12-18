@@ -1,33 +1,38 @@
-# Promotion Selection Logic
+# Promotion Selection Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate promotion based on ordered conditions using shared condition evaluation logic. The promotion is determined by the first true condition in sequence, with "No promotion" as the default if all conditions are false.
+Select the correct promotion based on order conditions and their evaluation order.
 
 ## Possible Strategies
-1. Evaluate conditions in sequence using shared logic
-2. Check for store-brand item (e) first as it has priority
-3. If e is true, apply "Free shipping"
-4. If e is false, check Saturday (f) condition
-5. If f is true, apply "Double points"
-6. If all conditions false, use default "No promotion"
+1. Identify true conditions from order data
+2. Evaluate conditions in specified order
+3. Select promotion based on first true condition
 
 ## Retrieved Lessons
-- When both app (c) and store-brand (e) are true, "Free shipping" applies (od-od06-h20)
-- Store-brand item (e) has priority over Saturday (f) and subtotal (d) conditions (od-od06-h15)
-- Conditions must be evaluated in sequence with e > f > d priority (od-od06-h14)
-- Default promotion is "No promotion" when all conditions fail (od-od06-h09)
+- Store-brand items (e) often qualify for "Free shipping" (OD-od06-h14)
+- First-time orders (a) with membership (b) trigger "Double points" (OD-od06-h11)
+- Membership (b) and subtotal (d) combinations influence "Double points" or "Free shipping" (OD-od06-h02)
+- Weekend orders (f) may influence promotion selection (OD-od06-h15)
 
 ## Execution Checklist
-- Check if store-brand item (e) is true: Yes
-- Since e is true and has priority, apply "Free shipping"
-- No need to evaluate remaining conditions
+- **Check true conditions**: 
+  - a (prior orders 0) = true
+  - b (member) = false
+  - c (app) = true
+  - d (subtotal ≥200) = false
+  - e (store-brand) = true
+  - f (Saturday) = true
+- **Evaluate conditions in order**:
+  - If first condition checks (a AND b) → "Double points" (but b is false)
+  - If second condition checks (c AND d) → "CNY 20 off" (but d is false)
+  - If third condition checks (e OR f) → "Free shipping" (both e and f are true)
+- **Select promotion**: "Free shipping" is the first true condition
 
 ## Cautions
-- Conditions must follow e > f > d priority order
-- "CNY 20 off" is explicitly excluded per feedback
-- Default promotion only applies if all conditions are false
-- Ensure conditions use facts a, b, c, d, e, f exactly once
+- Condition evaluation order is critical; default ("No promotion") applies only if all conditions are false
+- Store-brand items (e) often map to "Free shipping" but alternative mappings are possible
+- Weekend orders (f) may influence promotion selection if evaluated before other conditions
 
 Current observations and environment feedback always override this skill.

@@ -3,27 +3,39 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the `output:shape_joint` by first activating the joint and then shaping it when no prior processing is required.
+Produce the `output:shape_joint` directly when no prior processing is listed in starting_stock, ensuring all prerequisites are met.
 
 ## Possible Strategies
-1. Activate the joint using the `activate_joint` tool to ensure the necessary input is available.
-2. Shape the joint using the `shape_joint` tool to produce the required output.
-3. Submit the completed workpiece using `finish_work_order` to complete the work order.
+1. **Activate Joint First**: Since `shape_joint` requires `output:activate_joint` as input (implied by dependency-w08-r04), run `activate_joint` to generate it.
+2. **Shape Joint**: Use `shape_joint` to produce the target output after ensuring `output:activate_joint` is available.
+3. **Submit**: Use `finish_work_order` to submit the completed output once all steps are verified.
 
 ## Retrieved Lessons
-- **dependency-w08-r04**: Direct shaping of the joint requires the activated joint. If the activated joint is not available, it must be produced first.
-- **dependency-w08-r12**: Shaped joint requires activation and core treatment. However, core treatment is not required for this task as the required output is only `output:shape_joint`.
+- **dependency-w08-r04**: Direct shaping from activated joint (requires `output:activate_joint` as input).
+- **dependency-w08-r02**: Direct tool activation for target output if prerequisites are met.
+- **dependency-w08-r03**: `activate_joint` is a standalone tool for generating `output:activate_joint` without prerequisites.
 
 ## Execution Checklist
-1. **Check Starting Stock**: Confirm no prior processing has been performed on the supplied stock.
-2. **Activate Joint**: Run the `activate_joint` tool to produce `output:activate_joint`.
-3. **Shape Joint**: Run the `shape_joint` tool to produce `output:shape_joint`.
-4. **Inspect Outputs**: Use `inspect` to confirm `output:shape_joint` is present in `available_outputs`.
-5. **Submit Work Order**: Use `finish_work_order` to submit the completed workpiece and end the work order.
+1. **Verify Starting Stock**: Confirm no prior processing (as stated in `starting_stock`).
+2. **Run `activate_joint`**:
+   - Action: `activate_joint`
+   - Input: None (starting_stock has no prior processing)
+   - Output: `output:activate_joint`
+3. **Run `shape_joint`**:
+   - Action: `shape_joint`
+   - Input: `output:activate_joint` (produced in step 2)
+   - Output: `output:shape_joint`
+4. **Inspect**:
+   - Action: `inspect`
+   - Verify `output:shape_joint` is available and operations are recorded.
+5. **Submit**:
+   - Action: `finish_work_order`
+   - Confirm submission using the correct tool for local orders.
 
 ## Cautions
-- Ensure the `activate_joint` is executed before `shape_joint` to avoid missing prerequisites.
-- Do not skip the `inspect` step to verify the presence of `output:shape_joint`.
-- If `output:shape_joint` is already present, avoid repeating the `shape_joint` tool to prevent `candidate_void` failure.
+- **Prerequisite Dependency**: `shape_joint` requires `output:activate_joint`, which must be generated first. Skipping this step will fail.
+- **No Redundant Steps**: Avoid repeating `activate_joint` or omitting `inspect`, as this scrapes the workpiece.
+- **Tool Specificity**: Use `finish_work_order` for local orders; `deliver` is for delivery orders requiring additional steps (not needed here).
+- **Resource Management**: Ensure sufficient work units (24 available; 2 used for activation and shaping, leaving 22).
 
 Current observations and environment feedback always override this skill.

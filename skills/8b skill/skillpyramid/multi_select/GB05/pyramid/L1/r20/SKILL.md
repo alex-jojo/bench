@@ -1,27 +1,40 @@
 ---
 name: multi-select-gb05-r20
 description: |
-  Gift Box Packing Skill (Provisional) with conditional item inclusion
+  Gift Box Packing Policy for Profile-20 using conditional item packing framework
 ---
 
-```markdown
-# Gift Box Packing Skill (Provisional) with Conditional Item Inclusion
+# Gift Box Packing Policy for Profile-20
 
-## Applicability Rules
-- **Reuses** core conditional logic from `attribute-to-item-mapping` for item inclusion decisions.
-- **Applies** specific constraints for this profile: excludes `y` when `courier` is true, and prioritizes `d` when `first_order` and `courier` are both true.
+## Purpose
+Packs items based on order attributes using a shared conditional packing framework for gift boxes.
 
-## Packing Procedure
-1. [reuse skill: attribute-to-item-mapping | when: `first_order` is true | provides: conditional item inclusion based on order attributes]
-2. Apply profile-specific overrides:
-   - Remove `y` if `courier` is true
-   - Ensure `d` is included when both `first_order` and `courier` are true
-3. Seal the box only after confirming all required items are included (no extras, no omissions).
+## When to Use
+- When packing a gift box for Profile-20
+- When evaluating item inclusion based on order attributes
 
-## Unresolved Uncertainty
-- **d**: Potential dependency on `gift_wrap` remains untested
-- **f, x, y**: Relationships with `courier` and `first_order` require further validation
+## Inputs / Expected Context
+- Order attributes: birthday (bool), gift_wrap (bool), first_order (bool)
+- Shelf item IDs (a-f, x-y) with their names and attributes
 
-## Cited Evidence
-- **R20**: Task succeeded with box `[a, b, d]` under `first_order: true`, `gift_wrap: false`, `courier: true`. Items `c, e, f, x, y` were excluded.
-- **R03**: Confirmed `f` is required for `courier` = true
+## Workflow
+[reuse skill: conditional-item-packing-based-on-order-attributes | when: first_order, birthday, gift_wrap | provides: conditional item inclusion]
+
+1. Confirm all required items are included based on attribute evaluations
+2. Reserve seal() after verifying exact item requirements
+
+## Verification
+- Confirm items a, b, d are packed when first_order is true
+- Ensure c is excluded when birthday is false
+- Ensure e is excluded when gift_wrap is false
+- Validate no extras or omissions in the final box
+
+## Constraints / Guardrails
+- Only pack items explicitly tied to the relevant attributes
+- Follow the exact item-attribute mappings defined in this skill
+- No item is required unless explicitly linked to an attribute
+
+## Output
+- A box containing exactly one unit of every item required by the order attributes
+- No unneeded items included
+- Ready for sealing when all requirements are met

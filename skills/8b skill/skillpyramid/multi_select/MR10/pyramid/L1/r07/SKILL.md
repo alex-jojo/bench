@@ -1,44 +1,38 @@
 ---
 name: multi-select-mr10-r07
 description: |
-  Skill: Device Configuration for Training with Breakout Groups (with shared operation reuse)
+  Skill: Training with Presentation and Breakout Groups with Reused Lighting Setup
 ---
 
-### Skill: Device Configuration for Training with Breakout Groups (with shared operation reuse)
+# Training with Presentation and Breakout Groups
 
-**Supported Rules:**  
-- **When `training` is true and `breakout_groups` is true:**  
-  - Devices **a**, **b**, and **y** must be **on**.  
-  - Devices **d**, **e**, and **f** must be **off**.  
+## Purpose
+Enables video conferencing terminal for training sessions requiring presentation and breakout groups, building on foundational lighting and occupancy setup.
 
-**Applicability:**  
-This rule applies to the booking in **R07** (training: true, breakout_groups: true). The trajectory shows that devices **a**, **b**, and **y** were correctly turned on, while **e** and **f** were turned off. However, device **d** remained on, which violates the rule, leading to a failed task.  
+## When to Use
+- For training sessions (`training = true`) with presentation (`presentation = true`) and breakout groups (`breakout_groups = true`)
+- After confirming foundational setup with [reuse skill: main-lighting-and-door-sign]
 
-**Evidence:**  
-- **Correct actions:** Turning on **a**, **b**, and **y** aligns with the policy for training and breakout groups.  
-- **Incorrect action:** Leaving **d** on (initially on, not turned off) contradicts the rule, as **d** was not part of the target state.  
-- **Reward analysis:** The steps earned 1 reward for correcting **e** and **f**, but the final state failed due to **d** remaining on.  
-
-**Unresolved Alternatives:**  
-- **Alternative explanation:** If **d** was intended to stay on for other reasons (e.g., a specific breakout group setup), the rule may require exceptions. However, the trajectory does not provide evidence for this.  
-- **Untested possibility:** Could other devices (e.g., **c**) be required in this configuration? The data does not confirm or deny this.  
-
-**Conclusion:**  
-The rule is valid for **R07** but requires **d** to be off. The failure highlights the need to explicitly turn off **d** when training and breakout groups are active.
+## Inputs / Expected Context
+- Room booking request with `training = true`, `presentation = true`, and `breakout_groups = true`
+- Confirmed availability of main lighting and door occupancy sign setup
 
 ## Workflow
-1. [reuse skill: activate-a-b-deactivate-y | when: training and breakout_groups | provides: a, b on; y off]
-2. Turn off device **d** if it is on
-3. Turn off device **e** if it is on
-4. Turn off device **f** if it is on
+1. [reuse skill: main-lighting-and-door-sign | when: training with presentation and breakout groups | provides: main lighting and door occupancy sign]
+2. Enable video conferencing terminal (d) to support presentation and breakout group communication
+3. Confirm readiness with final check
 
 ## Verification
-- Confirm `a` and `b` are on  
-- Confirm `y` is off  
-- Confirm `d`, `e`, and `f` are off
+- The shared lighting/sign skill is properly reused
+- Video conferencing terminal (d) is enabled in the on-list
+- No conditional exceptions based on attributes
+- Required devices are enabled in the correct order
 
 ## Constraints / Guardrails
-- Only applies when both `training` and `breakout_groups` are true  
-- Explicitly handles device **d**, **e**, and **f** which require additional off-state enforcement  
-- Preserves existing rules for other attribute combinations  
-- Does not modify devices outside of **a**, **b**, **d**, **e**, **f**, or **y**
+- Depends on the universal lighting/sign skill being available
+- Video conferencing terminal (d) must be explicitly enabled for presentation needs
+- Must be enabled before final readiness confirmation
+- Cannot omit foundational setup steps
+
+## Output
+Confirmed room preparation with essential lighting and occupancy indication

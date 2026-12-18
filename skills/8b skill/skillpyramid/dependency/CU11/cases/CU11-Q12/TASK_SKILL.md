@@ -1,33 +1,28 @@
-# Submit Preview and Print Installation
+# Confirm Preview and Print Readiness Submission
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Verify pre-existing Preview/print readiness through inspection, then execute submission workflow for a work order requiring `preview_ready` and `print_ready`.
+Verify that `preview_ready` and `print_ready` are present in starting_stock and submit the installation without additional component installations.
 
 ## Possible Strategies
-1. Confirm `preview_ready` and `print_ready` are in `available_outputs` via inspection
-2. Execute `submit_installation` when required_output criteria are met
+1. Inspect available_outputs to confirm `preview_ready` and `print_ready` are present
+2. Validate no missing prerequisites for required_output
+3. Submit installation when all requested outputs are confirmed ready
 
 ## Retrieved Lessons
-- **Dependency Validation**: Use `inspect` to confirm component readiness (from `dependency-cu11-cu11-r06`, `dependency-cu11-cu11-r09`)
-- **State Verification**: Check `available_outputs` before submission (from `install-runtime`)
-- **Submission Safeguards**: Only submit when all required outputs are confirmed (from `dependency-cu11-cu11-r01`)
+- Use `inspect` to verify component presence in starting_stock
+- Avoid installing components already in starting_stock to prevent image voidance
+- Submission requires explicit confirmation of all requested outputs
 
 ## Execution Checklist
-1. **Inspect Current State**  
-   Use `inspect` to verify:  
-   - `preview_ready` is in `available_outputs`  
-   - `print_ready` is in `available_outputs`  
-   - No missing prerequisites for required outputs  
-
-2. **Execute Submission**  
-   If both components are confirmed ready:  
-   - Use `submit_installation` tool to finalize the work order  
+- [ ] Use `inspect` to confirm `preview_ready` and `print_ready` are in available_outputs
+- [ ] Verify no missing prerequisites for required_output (already satisfied by starting_stock)
+- [ ] Execute `submit_installation` when both outputs are confirmed ready
 
 ## Cautions
-- **Pre-Installation Assumption**: Requires `preview_ready` and `print_ready` to already be in `available_outputs` (as per starting_stock)  
-- **No Redundant Actions**: Does not install components - only submits when prerequisites are met  
-- **Failure Mode**: If either component is missing, submission will fail - requires rechecking `available_outputs`  
+- Do not install any components already present in starting_stock
+- Ensure no missing prerequisites for required_output (already satisfied)
+- Submission must occur only when both `preview_ready` and `print_ready` are confirmed
 
 Current observations and environment feedback always override this skill.

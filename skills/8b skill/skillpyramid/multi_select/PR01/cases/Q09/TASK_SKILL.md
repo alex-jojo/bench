@@ -1,59 +1,40 @@
-# Supplier Application Review Skill
+# Supplier Application Review Skill  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Review supplier applications by determining applicable checks based on attribute combinations, inspecting required checks, and submitting compliant reports with approval or change request decisions.
+## Purpose  
+Review the supplier application by determining applicable checks (A-F) based on public attributes, inspecting required validations, and submitting findings with evidence IDs.  
 
-## Possible Strategies
-1. Use attribute-based rules to determine check applicability
-2. Inspect all always-required checks (A, B) first
-3. Inspect conditional checks based on attribute values
-4. Complete all applicable checks even after defects
-5. Submit findings with evidence IDs from successful inspections
+## Possible Strategies  
+1. **Determine applicable checks** using attribute interactions:  
+   - Always inspect **Check A (Entity Identity)**.  
+   - Inspect **Check B (Account Ownership)** if `supplier_tier == "standard"` or `data_access == "anonymous"`.  
+   - Inspect **Check D (Platform Payment Authorization)** if `settlement_channel == "platform"`.  
+   - Inspect **Check E (Data Processing Terms)** if `data_access == "personal"`.  
+   - Inspect **Check F (Onsite Staff Credentials)** if `onsite_service == true`.  
+2. **Inspect each applicable check** to validate material consistency.  
+3. **Aggregate findings** and submit a report with decision (`approve` or `request_changes`).  
 
-## Retrieved Lessons
-- Use attribute relationships to determine check applicability (e.g., data_access with check E, settlement_channel with checks C/D)
-- Always inspect checks A and B regardless of attributes
-- Check C and D are mutually exclusive
-- Complete all applicable checks even after defects
+## Retrieved Lessons  
+- **Check A**: Always required (no attribute dependency).  
+- **Check B**: Required if `supplier_tier == "standard"` (current value) or `data_access == "anonymous"` (not applicable here).  
+- **Check D**: Required if `settlement_channel == "platform"` (current value).  
+- **Check E**: Required if `data_access == "personal"` (current value).  
+- **Check F**: Excluded since `onsite_service == false`.  
+- **Check C**: Excluded since `settlement_channel == "platform"` (not direct).  
 
-## Execution Checklist
-1. **Inspect Check A (Entity Identity)**:
-   - Verify applicant's name matches credential
-   - Use: `inspect("P1","A")`
-   - Finding: consistent/subject_identity_mismatch
-   - Evidence ID: M1
+## Execution Checklist  
+1. **Inspect Check A** (`application_id: "P1"`, `check_id: "A"`) to verify entity identity consistency.  
+2. **Inspect Check B** (`application_id: "P1"`, `check_id: "B"`) to compare account ownership.  
+3. **Inspect Check D** (`application_id: "P1"`, `check_id: "D"`) for platform payment authorization.  
+4. **Inspect Check E** (`application_id: "P1"`, `check_id: "E"`) to validate data processing terms.  
+5. **Collect findings** (e.g., `finding: "consistent"`, `evidence_id: "M1"`).  
+6. **Submit report** with all applicable checks, findings, and decision.  
 
-2. **Inspect Check B (Account Ownership)**:
-   - Compare account owner's entity ID with applicant's
-   - Use: `inspect("P1","B")`
-   - Finding: consistent/account_owner_mismatch
-   - Evidence ID: M2
-
-3. **Inspect Check D (Platform Payment Authorization)**:
-   - Verify authorizing entity and signature
-   - Use: `inspect("P1","D")` (required due to platform settlement channel)
-   - Finding: consistent/platform_authorization_invalid
-   - Evidence ID: M4
-
-4. **Inspect Check E (Data Processing Terms)**:
-   - Check purpose limitations, access controls, deletion terms
-   - Use: `inspect("P1","E")` (required due to personal data access)
-   - Finding: consistent/data_terms_missing
-   - Evidence ID: M5
-
-5. **Submit Report**:
-   - Include findings from all applicable checks
-   - Use: `submit_report("P1",{checks:[...],decision:"approve/request_changes"})`
-   - Reserve one call for submission
-
-## Cautions
-- Attribute values may change during inspection
-- Defective material may require reinspection
-- Check B may depend on supplier_tier (premium vs. standard)
-- Check E may depend on settlement_region or supplier_tier
-- Always complete all applicable checks even after defects
-- Check C and D are mutually exclusive
+## Cautions  
+- **Check B** may depend on untested attributes (e.g., `data_access`).  
+- Ensure findings match inspection results (e.g., `subject_identity_mismatch` requires `request_changes`).  
+- Use `submit_report` only after inspecting all applicable checks.  
+- Do not inspect non-applicable checks (e.g., Check C for `platform` channel).  
 
 Current observations and environment feedback always override this skill.

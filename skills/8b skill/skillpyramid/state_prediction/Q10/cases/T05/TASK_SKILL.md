@@ -1,34 +1,38 @@
-# K2 Split Case Rearrangement
+# Predict Queue After K2 Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Apply the K2 split case rule to rearrange blue cards in the queue when they are split between the left and right halves.
+Predicts the queue state after pressing K2 (color B) with a split position case, applying predefined rearrangement rules for B cards.
 
 ## Possible Strategies
-1. Identify both blue cards in the queue.
-2. Verify their positions meet the SPLIT criteria (one in 1-3, one in 4-6).
-3. Execute the split rearrangement rule for K2: move the left card to the right half while leaving the right card in place.
+1. Identify positions of both B cards in the current queue
+2. Confirm split case (one B in first three positions, one in last three)
+3. Apply K2's split case rearrangement rule to generate next_state
+4. Output predicted queue configuration
 
 ## Retrieved Lessons
-- **state-prediction-q10-h13**: K2 Split Rearrangement Rule using position-based logic (move left card to right half).
-- **position-based-card-rearrangement**: Atomic skill for color-specific position case handling (SPLIT case: move left card to right half).
+- **position-case-detection-and-rearrangement**: K2 (B) SPLIT case requires moving left B to position 2 and right B to position 5
+- **state-prediction-q10-h11**: Confirms K2 split case transformation logic
+- **state-prediction-q10-h07**: Validates shared logic for color-based rearrangement
 
 ## Execution Checklist
-- **Step 1: Identify Blue Cards**  
-  - Current queue: [B26, G93, R22, G47, R78, B62]  
-  - Blue cards: B26 (position 1), B62 (position 6)  
-
-- **Step 2: Verify SPLIT Case**  
-  - B26 is in the left half (positions 1–3), B62 is in the right half (positions 4–6) → Valid SPLIT case  
-
-- **Step 3: Apply K2 Split Rule**  
-  - Move left card (B26 at position 1) to the right half.  
-  - Leave right card (B62 at position 6) in place.  
-  - Resulting queue: [G93, R22, G47, B26, R78, B62]  
+1. **Identify B Positions**: Current queue has B26 (position 1) and B62 (position 6)
+2. **Confirm Split Case**: One B in positions 1-3 (B26), one in 4-6 (B62)
+3. **Apply K2 Split Rule**: 
+   - Move left B (B26) to position 2
+   - Move right B (B62) to position 5
+4. **Update Queue**: 
+   - Position 1: G93 (original position 2)
+   - Position 2: B26 (original position 1)
+   - Position 3: R22 (original position 3)
+   - Position 4: G47 (original position 4)
+   - Position 5: B62 (original position 6)
+   - Position 6: R78 (original position 5)
 
 ## Cautions
-- Assumes the split case rule applies consistently for K2.  
-- Requires confirmation of SPLIT case validity.  
-- Depends on action_space for execution (no direct commands provided).  
-- Same key-case pair (K2/SPLIT) uses consistent rearrangement logic.
+- Assumes pre-defined rearrangement rules for K2 split case
+- Requires accurate initial position detection
+- No action space commands needed for prediction
+
+Current observations and environment feedback always override this skill.

@@ -1,36 +1,25 @@
 ---
 name: multi-select-ol09-r07
 description: |
-  Section Inclusion Rules Based on Employee Attributes with Reuse of Always Required Sections
+  Provisional Skill: Onboarding Sections for Relocating Employees
 ---
 
-# Section Inclusion Rules Based on Employee Attributes
+### Provisional Skill: Onboarding Sections for Relocating Employees  
+**Supported Rules:**  
+1. **[reuse skill: appointment-onboarding | when: onboarding initiated | provides: mandatory appointment]**  
+2. **Onboarding contact (b)** is required for all onboarding workflows, regardless of specific conditions.  
+3. **Anniversary benefit (y)** is required when the employee has requested relocation support (`support_requested = true`).  
 
-## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, delegating always-required sections to a reusable skill.
+**Applicability:**  
+- **Confirmed by evidence:** The trajectory includes `cross_city_move = true` and `support_requested = true`, leading to the inclusion of sections `a`, `b`, and `y`.  
+- **Excluded:** Section `e` (Relocation support) was not added, suggesting it is not required under these conditions (e.g., company equipment issuance or policy overrides).  
 
-## When to Use
-- When generating an onboarding letter for an employee with specific attributes affecting section inclusion.
+**Unresolved Alternatives:**  
+- **Possibility:** Section `e` might be required in other scenarios (e.g., if `company_equipment = false`).  
+- **Evidence rules out:** In this case, `company_equipment = true` and `support_requested = true` do not mandate `e`.  
 
-## Inputs / Expected Context
-- Employee attributes: `cohort_training`, `cross_city_move`, `support_requested`, `company_equipment`, `normally_remote`.
-- Reference data for conditional sections (c, d, e).
+**Citation:**  
+- Trajectory `R07` (steps 1–4) confirms `a`, `b`, and `y` as required under `cross_city_move = true` and `support_requested = true`.  
+- Submission success (`task_success = true`) validates these selections as correct for the given conditions.  
 
-## Workflow
-[reuse skill: always-required-sections-a-b | when: letter generation | provides: Position & Start Date, Contact Name & Email]
-1. If `cohort_training` is true, write section "c" (Training Session, Date).
-2. If `cross_city_move` or `support_requested` is true, write section "d" (Handover Method, Date).
-3. If `cross_city_move` is true, write section "e" (Relocation Contact, Deadline).
-4. Ensure all sections appear exactly once with correct field values.
-
-## Verification
-- Confirm sections "a" and "b" are delegated via reuse, and conditional sections (c, d, e) are included based on attributes.
-- Validate no duplicates or missing sections.
-
-## Constraints / Guardrails
-- Always-required sections (a, b) must be delegated exactly once.
-- Conditional sections depend only on specified attributes; no other attributes may trigger them.
-- Field values must match reference data for correctness.
-
-## Output
-- A completed onboarding letter with mandatory sections a/b and conditional sections c/d/e as required by employee attributes.
+**Note:** This skill applies to the specific conditions in this instance and does not generalize to all cases (e.g., `company_equipment = false` might trigger different rules).

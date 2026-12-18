@@ -1,44 +1,33 @@
-# File Ownership Determination Skill
+# SDK Team Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the CODEOWNERS team for a file path by evaluating directory structure and filename patterns against predefined rules.
+Classify SDK file paths into team ownership categories based on directory structure and filename patterns.
 
 ## Possible Strategies
-1. **Check condition a**: If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, assign to `@example/payments`.
-2. **Check condition b**: If the path starts with `sdk/tests/`, assign to `@example/quality`.
-3. **Check condition c**: If any directory component is `generated`, re-evaluate team mapping (may override other conditions).
-4. **Check condition d**: If any directory component is `v2`, assign to `@example/quality` or `@example/payments` (conflicting rules require further validation).
-5. **Check condition e**: If any directory component is `models`, consider `@example/core` or `@example/sdk-tooling` (but prioritize higher conditions).
-6. **Default**: If none of the above apply, use `@example/core`.
+1. Parse the file path into directory components and filename
+2. Check for payments directory (sdk/src/payments/ or sdk/tests/payments/)
+3. Check for tests prefix (sdk/tests/)
+4. Check for tooling directories (generated/v2/models at any depth)
+5. Default to quality team if no other conditions apply
 
 ## Retrieved Lessons
-- **Condition a** (payments directory) typically maps to `@example/payments`, but exceptions exist (e.g., `models` subdirectories may override this).
-- **Condition b** (sdk/tests/) consistently maps to `@example/quality`, even in nested paths like `sdk/tests/payments/`.
-- **Condition d** (v2 directory) has conflicting mappings: some cases map to `@example/quality`, others to `@example/payments`. Prioritize `@example/quality` when `v2` appears in `sdk/src/` or `sdk/tests/`.
-- **Condition e** (models directory) may suggest `@example/core` or `@example/sdk-tooling`, but these are secondary to higher-priority conditions.
-- **Condition c** (generated directory) does not reliably map to `@example/sdk-tooling` and requires re-evaluation in context.
+- Paths under `sdk/src/payments/` or `sdk/tests/payments/` are owned by `@example/payments`
+- Paths starting with `sdk/tests/` are owned by `@example/quality`
+- Paths containing `generated`, `v2`, or `models` directories are owned by `@example/sdk-tooling`
+- All other paths default to `@example/quality`
 
 ## Execution Checklist
-1. **Parse the path**: Split into components and identify the filename.
-2. **Check condition a**: Does the path start with `sdk/src/payments/` or `sdk/tests/payments/`?  
-   - If yes → `@example/payments`.
-3. **Check condition b**: Does the path start with `sdk/tests/`?  
-   - If yes → `@example/quality`.
-4. **Check condition c**: Is `generated` a directory component anywhere in the path?  
-   - If yes → Re-evaluate team mapping (consider `@example/core` or `@example/sdk-tooling`).
-5. **Check condition d**: Is `v2` a directory component anywhere in the path?  
-   - If yes → `@example/quality` (prioritize over `@example/payments` for `sdk/src/` paths).
-6. **Check condition e**: Is `models` a directory component?  
-   - If yes → Consider `@example/core` or `@example/sdk-tooling` (but defer to higher conditions).
-7. **Default**: If none of the above apply → `@example/core`.
+- Split path into components: ["sdk", "src", "orders", "v1", "custom", "models", "dispatch.py"]
+- Check if any component equals "payments" immediately after "sdk/src/" or "sdk/tests/": ❌
+- Check if path starts with "sdk/tests/": ❌
+- Check if any component equals "generated", "v2", or "models" (found "models"): ✅
+- Apply team label: @example/sdk-tooling
 
 ## Cautions
-- **Condition a** may not always map to `@example/payments` (e.g., paths with `models` subdirectories).
-- **Condition d** has conflicting mappings; use `@example/quality` for `sdk/src/` paths and `@example/payments` for `sdk/tests/` paths.
-- **Condition c** does not reliably map to `@example/sdk-tooling`; re-evaluate based on context.
-- **Condition e** may suggest `@example/core` or `@example/sdk-tooling`, but these are secondary to higher-priority conditions.
-- **Default** (`@example/core`) is a fallback; ensure it aligns with repository policies for unclassified paths.
+- Conditions must be evaluated in strict order: payments > tests > tooling directories > default
+- Filename suffixes (e.g., .py) only apply if all directory conditions fail
+- Nested directories must be evaluated for all conditions
 
 Current observations and environment feedback always override this skill.

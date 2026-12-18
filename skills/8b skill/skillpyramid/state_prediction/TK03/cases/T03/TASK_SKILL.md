@@ -1,33 +1,35 @@
-# Valve Effect Prediction (TK03-H01)
+# Valve Delta Vector Application for V1 EQUAL
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict tank levels after opening a specified valve (V1, V2, or V3) based on pre-opening comparisons between connected tanks. Applies deterministic adjustments for resolved comparison cases.
+Apply predefined delta vectors to tank levels after opening valve V1 with an EQUAL comparison case.
 
 ## Possible Strategies
-1. Verify valve assignment (V1 affects A-B)
-2. Confirm comparison state (EQUAL between A and B)
-3. Apply V1's EQUAL comparison adjustment rules
-4. Clamp values to non-negative integers
+1. Identify valve V1 and confirm EQUAL comparison between tanks A and B.
+2. Retrieve the delta vector for V1-EQUAL case from the rule table.
+3. Apply the delta vector to all four tanks simultaneously with zero-clamping.
 
 ## Retrieved Lessons
-- **Valve-comparison-adjustment**: For V1 EQUAL, A decreases by 1 and B increases by 1
-- **State-prediction-tk03-h05**: Confirms V1's EQUAL case involves A-B adjustments
-- **State-prediction-tk03-h07**: Resolves unresolved cases by applying deterministic rules
+- **Valve Delta Vector Application**: For V1-EQUAL, the delta vector is [0, 0, 0, 0] (no change).
+- **Comparison Case Handling**: EQUAL means A and B levels are the same, so no adjustment is needed.
+- **Tank Level Adjustment Rules**: All tanks use the same delta vector, even if not directly connected.
 
 ## Execution Checklist
-1. **Verify Comparison**: Confirm A and B are equal (9 = 9)
-2. **Apply V1 EQUAL Rules**:
-   - A = 9 - 1 = 8
-   - B = 9 + 1 = 10
-   - C and D remain unchanged (9 and 6)
-3. **Clamp Values**: All values are non-negative
-4. **Final Levels**: [8, 10, 9, 6]
+1. **Identify Valve**: Confirm action is V1.
+2. **Determine Comparison Case**: 
+   - Compare A (9) and B (9). Since they are equal, comparison_case = EQUAL.
+3. **Retrieve Delta Vector**: 
+   - For V1-EQUAL, delta = [0, 0, 0, 0].
+4. **Apply Delta Vector**: 
+   - A: max(0, 9 + 0) = 9
+   - B: max(0, 9 + 0) = 9
+   - C: max(0, 9 + 0) = 9
+   - D: max(0, 6 + 0) = 6
 
 ## Cautions
-- Assumes fixed adjustment rules for V1's EQUAL case
-- Requires exact comparison state verification
-- No indirect effects on non-connected tanks (C and D remain unchanged)
+- Ensure delta vector [0, 0, 0, 0] is applied to all tanks.
+- Verify zero-clamping is applied after all updates.
+- This skill assumes no additional rules for V1-EQUAL beyond the provided delta vector.
 
 Current observations and environment feedback always override this skill.

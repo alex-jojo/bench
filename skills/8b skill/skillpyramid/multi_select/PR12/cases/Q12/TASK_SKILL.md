@@ -3,44 +3,43 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on attribute combinations, inspecting material facts, and submitting a compliant report with findings and decision.
+Systematically evaluate supplier applications by inspecting required checks based on attribute combinations and submitting compliant reports. The skill ensures all applicable checks are completed before making a decision.
 
 ## Possible Strategies
-1. Identify applicable checks using attribute-based rules
-2. Inspect all applicable checks to gather findings and evidence
-3. Submit a report with findings and decision based on inspection results
+1. **Attribute-Based Inspection**: Use the five public attributes to determine applicable checks.
+2. **Sequential Execution**: Inspect checks in any order, prioritizing those with clear applicability rules.
+3. **Defect Handling**: Complete all applicable checks even if defects are found, then decide to approve or request changes.
 
 ## Retrieved Lessons
-- Always inspect checks A (Entity identity) and B (Account ownership)
-- Check D (Platform payment authorization) applies when settlement_channel is platform
-- Check F (Onsite staff credentials) applies when onsite_service is true
-- Check C (Direct settlement documents) is not required for platform settlements
-- Check E (Data processing terms) is not required for data_access none
+- **Check Applicability**: Use attribute combinations (e.g., `settlement_channel`, `onsite_service`, `data_access`, `supplier_tier`) to determine which checks are required.
+- **Policy Compliance**: Follow the fixed review policy where each check depends on at most two attributes.
+- **Defect Tolerance**: Continue inspecting all applicable checks even if defects are found in some.
 
 ## Execution Checklist
-1. **Inspect Check A** (Entity identity) - Always required
-   - Use: `inspect("P1", "A")`
-   - Expected finding: consistent (no identity mismatch)
+1. **Inspect Check D (Platform payment authorization)**:  
+   - **Applicable when**: `settlement_channel == "platform"` (current value: platform).  
+   - Use `inspect("P1", "D")` to verify authorizing entity and signature verification.
 
-2. **Inspect Check B** (Account ownership) - Always required
-   - Use: `inspect("P1", "B")`
-   - Expected finding: consistent (no ownership mismatch)
+2. **Inspect Check F (Onsite staff credentials)**:  
+   - **Applicable when**: `onsite_service == true` (current value: true).  
+   - Use `inspect("P1", "F")` to verify staff credentials and employer.
 
-3. **Inspect Check D** (Platform payment authorization) - Required for platform settlements
-   - Use: `inspect("P1", "D")`
-   - Expected finding: consistent (valid authorization)
+3. **Inspect Check B (Account ownership)**:  
+   - **Applicable when**: `data_access == "none"` (current value: none) or `settlement_region == "domestic"` (current value: domestic).  
+   - Use `inspect("P1", "B")` to compare entity IDs.
 
-4. **Inspect Check F** (Onsite staff credentials) - Required for onsite service
-   - Use: `inspect("P1", "F")`
-   - Expected finding: consistent (valid credentials)
+4. **Inspect Check A (Entity identity)**:  
+   - **Applicable when**: `supplier_tier == "standard"` (current value: standard) or `onsite_service == false` (current value: true).  
+   - Use `inspect("P1", "A")` to compare applicant's name with credential.
 
-5. **Submit Report** - After inspecting all applicable checks
-   - Use: `submit_report("P1", {checks: [...], decision: "approve"})`
+5. **Submit Report**:  
+   - After inspecting all applicable checks, compile findings and evidence IDs.  
+   - Use `submit_report("P1", {checks: [...], decision: "approve" or "request_changes"})` based on findings.
 
 ## Cautions
-- Always complete all applicable checks before submission
-- Reserve one call for submit_report
-- Check findings for defects (e.g., mismatches) that require request_changes
-- No evidence links settlement_region or supplier_tier to check applicability
+- **Attribute Dependencies**: Ensure checks are inspected based on attribute combinations, not check names.  
+- **Defect Handling**: Continue inspecting all checks even if defects are found in some.  
+- **Budget Management**: Reserve one tool call for submission; ensure 12 calls are used efficiently.  
+- **Policy Adherence**: Follow the fixed review policy strictly, using only the five public attributes to determine applicability.
 
 Current observations and environment feedback always override this skill.

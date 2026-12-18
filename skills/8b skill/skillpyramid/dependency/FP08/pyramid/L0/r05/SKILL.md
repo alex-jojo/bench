@@ -1,23 +1,23 @@
 ---
 name: dependency-fp08-r05
 description: |
-  Skill: Sequential Processing for Walls with Openings
+  Provisional Skill: Sequential Processing for Wall Openings
 ---
 
-### Skill: Sequential Processing for Walls with Openings  
+### Provisional Skill: Sequential Processing for Wall Openings  
 **Supported Rules**:  
-1. **Dependency Chain**: To produce `walls_with_openings`, the following steps must be executed in sequence:  
+1. **Dependent Processing Order**: To produce `walls_with_openings`, the following steps must be executed in sequence:  
    - `split_intersections` → `weld_endpoints` → `build_wall_footprints` → `extrude_walls` → `trace_rooms` → `resolve_door_positions` → `cut_openings`.  
-   - Each output is a prerequisite for the next step (e.g., `split_axes` enables `wall_network`, which is required for `build_wall_footprints`).  
+   This order ensures all prerequisites (e.g., wall network, door positions) are available for `cut_openings`.  
 
-2. **Starting Stock Utilization**: The initial outputs (`assembled_plan`, `metric_mosaic`, `source_sheets`, `wall_axes`) are foundational but require additional processing (e.g., `split_intersections` on `wall_axes`) to derive intermediate artifacts.  
+2. **Inventory Completeness**: The `publish` tool requires `walls_with_openings` and all intermediate outputs (`assembled_plan`, `metric_mosaic`, etc.) from the starting stock. Missing steps (e.g., skipping `trace_rooms`) would void the candidate.  
 
 **Unresolved Cases**:  
-- **Alternative Orderings**: Could `trace_rooms` or `resolve_door_positions` be reordered without breaking dependencies? The evidence does not test this, so it remains unconfirmed.  
-- **Tool Redundancy**: Could `weld_endpoints` or `split_intersections` be omitted if `wall_network` is derived differently? The trajectory rules out this possibility, as these steps are explicitly required.  
+- **Alternative Paths**: Could `resolve_door_positions` be omitted if door placements are inferred from `wall_solids`? The trajectory rules this out, as `door_positions` is explicitly needed for `cut_openings`.  
+- **Tool Redundancy**: Is `split_intersections` always required? The trajectory’s success depends on it, but other workflows might bypass it if axes are pre-split.  
 
 **Observations**:  
-- Trajectory `R05` confirms that all steps in the chain were executed successfully, leading to `walls_with_openings` and final publication.  
-- No irreversible failures occurred, validating the sequence’s viability under the recorded conditions.  
+- Trajectory R05’s success validates the sequence but does not generalize to all cases (e.g., workflows with pre-split axes).  
+- `cut_openings` is the terminal step for the target output, confirming its position in the skill’s dependency chain.  
 
-**Applicability**: This skill applies to work orders requiring wall models with openings, provided the starting stock includes `assembled_plan`, `metric_mosaic`, `source_sheets`, and `wall_axes`.
+**Caveat**: This skill applies to the instance’s specific conditions; variations in starting stock or tool availability may require adjustments.

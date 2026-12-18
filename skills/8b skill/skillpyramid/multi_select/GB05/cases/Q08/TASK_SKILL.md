@@ -1,37 +1,37 @@
-# Gift Box Attribute-Packing Skill
+# Conditional Gift Box Packing for Birthday, First Order, and Gift Wrap
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Apply attribute-driven item inclusion logic to pack exactly one unit of each required shelf item for gift wrapping, considering birthday, first_order, and gift_wrap attributes.
+Packs exactly one unit of each required shelf item based on the order attributes: birthday, first_order, and gift_wrap. Ensures the box contains no unneeded items before sealing.
 
 ## Possible Strategies
-1. Evaluate order attributes: birthday=true, first_order=true, gift_wrap=true
-2. Use attribute-to-item-mapping for:
-   - Birthday (true) → require item c (Birthday card), e (Decorative ribbon)
-   - First_order (true) → require item d (Tasting sample)
-   - Gift_wrap (true) → confirm decorative ribbon (e) is needed
-3. Exclude items not required by any attribute combination
-4. Seal only when box contains exactly required items
+1. **Evaluate Order Attributes**: Confirm `birthday` is true, `first_order` is true, and `gift_wrap` is true.
+2. **Determine Required Items**:
+   - **Birthday card (c)**: Required when `birthday` is true.
+   - **Cookies (b)**: Required when `first_order` is true.
+   - **Tea (a)**: Required when `first_order` is true (as `courier` is false).
+   - **Decorative ribbon (e)**: Required for gift wrapping, even if not tied to other attributes.
+3. **Pack Items**: Use `pack(item)` for each required item.
+4. **Seal Box**: Call `seal()` only when the box contains exactly the required items with no extras.
 
 ## Retrieved Lessons
-- From gift-box-packing-conditional: When gift_wrap and birthday are true, include items from attribute-to-item-mapping (c, e)
-- From gift-box-packing-rules: Birthday=true requires items c and e; first_order=true requires item d
-- From gift-box-packing-profile-06: Exclude items x (Brand sticker) when member=false and y (Coaster) when gift_wrap=false
-- From gift-packing-rules-profile-24: Only include items explicitly required by attribute combinations
+- **conditional-item-packing-based-on-order-attributes**: Items are tied to at most two attributes. Confirm inclusion based on `birthday`, `first_order`, and `gift_wrap`.
+- **multi-select-gb05-r02**: For Profile-23, `c`, `b`, and `a` are required when `birthday` and `first_order` are true. `e` may be included for gift wrapping.
+- **multi-select-gb05-r18**: Gift wrap requires conditional item selection, including `e` if unconditionally required.
 
 ## Execution Checklist
-1. Confirm order attributes: birthday=true, first_order=true, gift_wrap=true
-2. Pack item c (Birthday card) - required for birthday
-3. Pack item e (Decorative ribbon) - required for birthday and gift wrapping
-4. Pack item d (Tasting sample) - required for first_order
-5. Verify box contains only items c, e, d (no extras, no omissions)
-6. Call seal() when box contains exactly one unit of each required item
+- **Confirm Attributes**: Ensure `birthday`, `first_order`, and `gift_wrap` are true.
+- **Pack Items**:
+  - Call `pack("c")` for the Birthday card.
+  - Call `pack("b")` for Cookies.
+  - Call `pack("a")` for Tea.
+  - Call `pack("e")` for Decorative ribbon (if gift_wrap requires it).
+- **Seal Box**: After packing all required items, call `seal()`.
 
 ## Cautions
-- Do not include items not explicitly required by attribute combinations
-- Reserve final seal call to ensure exact item count
-- Verify no unneeded items (like x, y, f) are included
-- Follow the 12-call limit strictly
+- **Attribute Conflicts**: Ensure no item is included unless explicitly tied to the evaluated attributes.
+- **Gift Wrap Uncertainty**: `e` may be required for gift wrapping even if not tied to other attributes. Verify based on historical patterns.
+- **No Extras**: Avoid packing items not explicitly required by the attributes to prevent incorrect final boxes.
 
 Current observations and environment feedback always override this skill.

@@ -4,87 +4,101 @@
 # Skill: W09 Work Order Execution Protocol
 
 ## Application Procedure
-1. **Initial Inspection**: Use `inspect` to verify starting_stock and available_outputs.  
-2. **Prerequisite Validation**: Confirm all required inputs for each tool are present (see conditional rules).  
-3. **Sequential Processing**: Execute tools in order of dependencies, reusing available outputs.  
-4. **Final Submission**: Use `finish_work_order` for local targets or `deliver` for product/delivery orders after meeting all acceptance rules.
+1. **Initial Inspection**: Begin by inspecting starting_stock to identify pre-existing outputs and available tools.  
+2. **Sequential Processing**: Execute tools in the required order based on dependencies, reusing pre-existing outputs where applicable.  
+3. **Validation Checks**: After each step, inspect to confirm outputs are available before proceeding.  
+4. **Submission**: Use `finish_work_order` for local targets or `deliver` for product delivery, ensuring all acceptance rule outputs are completed.
 
 ---
 
 ## Conditional Rules
 
 ### 1. **Direct Treated Core Production**  
-- **Rule**: If `output:treat_core` is in starting_stock and no downstream dependencies are required, apply `treat_core` directly.  
-- **Precedence**: Overrides other rules if the target is explicitly `output:treat_core` and no intermediate steps are mandated.  
-- **Exception**: Fails if `form_core` or `shape_joint` are required by the target's acceptance rule.
+- **If** the target is `output:treat_core` and `starting_stock` contains it, skip processing and submit via `finish_work_order`.  
+- **Else**, execute `treat_core` to produce `output:treat_core`.  
+- **Exception**: If `form_core` or `shape_joint` are required by the acceptance rule, this rule does not apply.
 
-### 2. **Form Core Dependency**  
-- **Rule**: `form_core` requires `output:treat_core` as a prerequisite.  
-- **Evidence**: Failure in R11 confirms missing `treat_core` causes `form_core` to fail.  
-- **Exception**: If `treat_core` is not in starting_stock, process it first.
+### 2. **Core Formation Dependency**  
+- **If** `output:treat_core` is present in starting_stock or previously produced, execute `form_core` to produce `output:form_core`.  
+- **Else**, fail due to missing prerequisite.  
+- **Note**: This rule is instance-specific; other orders may require additional steps.
 
-### 3. **Shape Joint Requirements**  
-- **Rule**: `shape_joint` requires `output:form_core` and `output:treat_core` (from starting_stock).  
-- **Exception**: R12 shows failure when these prerequisites are missing, even if `assemble_unit` is available.
+### 3. **Joint Activation and Shaping**  
+- **If** `output:activate_joint` is in starting_stock, skip `activate_joint` and proceed to `shape_joint`.  
+- **Else**, execute `activate_joint` first, then `shape_joint`.  
+- **Exception**: If `calibrate_bench` is required by the acceptance rule, this sequence may need adjustment.
 
 ### 4. **Assembly Prerequisites**  
-- **Rule**: `assemble_unit` requires `form_core` and `treat_core`.  
-- **Exception**: R13 confirms failure when `form_core` is missing, despite other outputs being present.
+- **If** `output:form_core` and `output:assemble_unit` are available, execute `assemble_unit`.  
+- **Else**, fail due to missing prerequisites.  
+- **Note**: `assemble_unit` must precede `tune_unit` (per R15).
 
-### 5. **Tune Unit Dependency**  
-- **Rule**: `tune_unit` requires `assemble_unit` as a prerequisite.  
-- **Exception**: R15 shows failure when `assemble_unit` is unprocessed, even if other steps are complete.
+### 5. **Calibration Requirement**  
+- **If** `output:calibrate_bench` is not in starting_stock, execute `calibrate_bench` before `assemble_unit` or `tune_unit`.  
+- **Exception**: If `shape_joint` or `tune_unit` are required, calibration may be optional (per R14).
 
-### 6. **Package Unit Dependency**  
-- **Rule**: `package_unit` requires `tune_unit` as a prerequisite.  
-- **Exception**: R17 confirms failure when `tune_unit` is missing, even if other steps are complete.
+### 6. **Tuning Dependency**  
+- **If** `output:assemble_unit` is available, execute `tune_unit` to produce `output:tune_unit`.  
+- **Else**, fail due to missing prerequisite.  
+- **Note**: `tune_unit` must precede `package_unit` (per R17).
 
-### 7. **Product-Vela Workflow**  
-- **Rule**: Requires `form_core`, `shape_joint`, `calibrate_bench`, `tune_unit`, and `package_unit` in sequence.  
-- **Exception**: R19 shows submission failure when `tune_unit` is missing.
+### 7. **Packaging Final Step**  
+- **If** `output:tune_unit` is available, execute `package_unit` to produce `output:package_unit`.  
+- **Else**, fail due to missing prerequisite.  
+- **Exception**: If delivery acceptance rules omit `package_unit`, this step may be optional (per R20).
 
-### 8. **Product-Luma Workflow**  
-- **Rule**: Requires `form_core`, `assemble_unit`, and `calibrate_bench` before submission.  
-- **Exception**: R18 shows rejection when `assemble_unit` is unprocessed.
-
-### 9. **Delivery Acceptance**  
-- **Rule**: Requires all outputs in the acceptance rule (e.g., `assemble_unit`, `calibrate_bench`, `tune_unit`, `package_unit`).  
-- **Exception**: R20 confirms failure when `package_unit` is missing.
+### 8. **Submission Tool Selection**  
+- **Use `finish_work_order`** if the target is a local order or if the acceptance rule does not require `deliver`.  
+- **Use `deliver`** if the target is a product delivery and all acceptance rule outputs (e.g., `package_unit`) are completed.  
+- **Exception**: If `inspect` confirms incomplete outputs, submission must be deferred.
 
 ---
 
 ## Unresolved Cases
 
-### 1. **Calibrate Bench Prerequisites**  
-- **Uncertainty**: Whether `shape_joint` or `tune_unit` is required for `calibrate_bench` (R14).  
-- **Evidence**: R14 failure rules out missing `shape_joint` or `tune_unit` as the cause.
+### 1. **Calibration Prerequisites**  
+- The exact prerequisites for `calibrate_bench` are unclear (per R14). It may require `shape_joint` or `tune_unit` in other contexts.
 
-### 2. **Shape Joint Hidden Dependencies**  
-- **Uncertainty**: Whether `calibrate_bench` or `tune_unit` is required for `shape_joint` (R12).  
-- **Evidence**: R12 failure rules out missing `form_core`, `treat_core`, and `assemble_unit`.
+### 2. **Tune Unit Dependencies**  
+- `tune_unit` may require additional inputs beyond `assemble_unit` (per R16), but this is untested.
 
-### 3. **Tune Unit Alternative Dependencies**  
-- **Uncertainty**: Whether `calibrate_bench` or `package_unit` is required for `tune_unit` (R16).  
-- **Evidence**: R16 failure rules out missing `assemble_unit` as the cause.
+### 3. **Package Unit Optional Status**  
+- While `package_unit` is required for delivery in this instance (per R20), its necessity for other product types remains uncertain.
 
-### 4. **Product-Vela Optional Steps**  
-- **Uncertainty**: Whether `tune_unit` is strictly required for `product-vela` (R19).  
-- **Evidence**: R19 rejection confirms `tune_unit` is mandatory.
+### 4. **Tool Redundancy**  
+- The role of `inspect` in verifying intermediate steps (e.g., `form_core`) is untested in some workflows (per R09).
 
 ---
 
-## Output Requirements
+## Evidence-Based Exceptions
 
-- **Local Orders**: Use `finish_work_order` after completing the target output.  
-- **Product/Delivery Orders**: Ensure all outputs in the acceptance rule are available before submitting via `deliver`.  
-- **Reuse Supplies**: Always prioritize using outputs from starting_stock or previously completed steps.
+- **R01**: `treat_core` alone suffices for direct output if no dependencies are required.  
+- **R02**: Reusing `treat_core` from starting_stock avoids redundant processing.  
+- **R05**: `treat_core` is not required for product-luma, but this may vary by target.  
+- **R11**: `form_core` fails without `treat_core`, confirming its prerequisite status.  
+- **R13**: `assemble_unit` requires `form_core` and `treat_core`, not `calibrate_bench` or `shape_joint`.  
+- **R15**: `tune_unit` fails without `assemble_unit`, confirming its prerequisite.  
+- **R20**: `deliver` fails without `package_unit`, confirming its necessity for delivery.
 
 ---
 
-## Notes
+## Resolved Conflicts
 
-- **Work Unit Constraints**: Monitor `work_units_spent` to avoid irreversible failures.  
-- **Inspection Overhead**: Use `inspect` after critical steps (e.g., `form_core`, `assemble_unit`) to validate progress.  
-- **Tool Order**: Some steps (e.g., `calibrate_bench` before `assemble_unit`) are instance-specific and must be followed.  
-- **Instance-Specific Rules**: This skill is tailored to W09; other instances may have different dependencies.
+- **Conflict**: `finish_work_order` vs `deliver`  
+  - **Resolution**: Use `finish_work_order` for local targets; `deliver` is required for product delivery with all acceptance rule outputs (e.g., `package_unit`).  
+
+- **Conflict**: Direct vs sequential processing  
+  - **Resolution**: Direct processing (e.g., `treat_core`) is valid if no dependencies are required; sequential processing is mandatory for complex targets (e.g., `product-vela`).  
+
+- **Conflict**: Tool redundancy (e.g., `inspect`)  
+  - **Resolution**: `inspect` is required to validate prerequisites in this instance but may be optional in others (per R09).
+
+---
+
+## Final Notes
+
+- Always inspect to confirm prerequisites before executing tools.  
+- Reuse pre-existing outputs from starting_stock to minimize processing steps.  
+- Submission is conditional on meeting all acceptance rule outputs for the target.  
+- This skill is instance-specific; generalizations may not apply to other work orders.
 ```

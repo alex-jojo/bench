@@ -1,43 +1,46 @@
 ---
-name: dependency-cu03-cu03-r17
+name: component-installation-sequence-screen
 description: |
-  Sequential Component Installation for Screen Readiness with Reused Foundation
+  Installs screen-ready components using shared prerequisite validation
 ---
 
-### Provisional Skill: Sequential Component Installation for Screen Readiness
+### Component Installation Sequence for Screen Readiness
 
-**Supported Rules:**  
-1. **Dependency Order:** To achieve `screen_ready`, install `runtime`, `glyph`, `font`, `raster` before `screen`. This sequence was observed in a successful trajectory.  
-2. **Component Reuse:** Reuse outputs from prior installations (e.g., `runtime_ready` enables subsequent steps).  
-3. **Submission Condition:** Submit only when all required outputs (`screen_ready`) are present, confirmed by `available_outputs` inclusion.  
+**Purpose**  
+Installs components in a specific sequence to achieve `screen_ready` output, leveraging shared prerequisite validation.
 
-**Applicability:**  
-- Valid for work orders requiring `screen_ready` as the sole output.  
-- Assumes no explicit dependency rules between components (e.g., `screen` may depend on `raster` or `font` implicitly).  
+**When to Use**  
+Use this skill when installing components in the order `runtime`, `glyph`, `font`, `raster`, then `screen` to achieve `screen_ready`. It applies to work orders requiring `screen_ready` with empty starting_stock and supplier-locked components.
 
-**Unresolved Cases:**  
-- **Alternative Paths:** Could `screen_ready` be achieved without `runtime`, `glyph`, or `font`? The evidence does not rule this out, as dependencies are not explicitly defined.  
-- **Order Flexibility:** The trajectory reordered installations, but success was tied to the observed sequence. Other orders may work, but this path is validated here.  
+**Inputs / Expected Context**  
+- Empty `starting_stock`  
+- Supplier-locked components: `runtime`, `glyph`, `font`, `raster`, `screen`  
+- `available_outputs` from prior installations or starting_stock  
 
-**Evidence-Ruled Out:**  
-- Installing `screen` without prior components (e.g., skipping `raster`) would void the image, as seen in the context's "single-use" rule.  
+**Workflow**  
+1. **Install Runtime**:  
+   [reuse skill: component-installation-prerequisite-validation | when: install runtime | provides: runtime_ready]  
+2. **Install Glyph**:  
+   [reuse skill: component-installation-prerequisite-validation | when: install glyph | provides: glyph_ready]  
+3. **Install Font**:  
+   [reuse skill: component-installation-prerequisite-validation | when: install font | provides: font_ready]  
+4. **Install Raster**:  
+   [reuse skill: component-installation-prerequisite-validation | when: install raster | provides: raster_ready]  
+5. **Install Screen**:  
+   [reuse skill: component-installation-prerequisite-validation | when: install screen | provides: screen_ready]  
+6. **Submit Installation**:  
+   `submit_installation` when `screen_ready` is in `available_outputs`  
 
-**Preserved Alternatives:**  
-- The trajectory’s success does not confirm dependencies; it only demonstrates one valid path. Other sequences (e.g., installing `screen` first) may fail or succeed based on hidden rules.  
+**Verification**  
+- Confirm `screen_ready` is in `available_outputs` after final installation  
+- Ensure all intermediate outputs (`runtime_ready`, `glyph_ready`, etc.) are present  
+- Validate no prerequisite violations occurred during sequence  
 
-**Note:** This skill is provisional and applies only to the observed case. Generalization requires further validation.
+**Constraints / Guardrails**  
+- **Strict Order**: Components must be installed in `runtime` → `glyph` → `font` → `raster` → `screen` sequence  
+- **Single-Use Rule**: Any missing prerequisite voids the image  
+- **No Redundant Installations**: Only install components explicitly required for `screen_ready`  
 
-## Workflow
-1. [reuse skill: install-runtime-and-glyph | when: runtime_required and glyph_required | provides: runtime_ready, glyph_ready]
-2. [reuse skill: install_font | when: font_required | provides: font_ready]
-3. [reuse skill: install_raster | when: raster_required | provides: raster_ready]
-4. [reuse skill: install_screen | when: screen_required | provides: screen_ready]
-
-## Verification
-Confirm `runtime_ready`, `glyph_ready`, `font_ready`, `raster_ready`, and `screen_ready` are in available_outputs after installation.
-
-## Constraints / Guardrails
-- Must install runtime/glyph foundation before font/raster (observed dependency order)
-- Installing any component with missing prerequisites voids the image
-- Cannot be used for components that do not require these foundational elements
-- Reuse of install-runtime-and-glyph is mandatory for this workflow
+**Output**  
+- `screen_ready` produced by final `screen` installation  
+- Complete `available_outputs` list with no missing_processing_prerequisite errors

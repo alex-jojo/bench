@@ -3,36 +3,56 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on attribute combinations, inspecting materials, and submitting a decision (approve/request_changes) based on findings.
+Attribute-based supplier application review using predefined check applicability rules and inspection procedures.
 
 ## Possible Strategies
-1. Inspect **Check A (Entity identity)** as a mandatory prerequisite
-2. Inspect **Check B (Account ownership)** if supplier_tier is premium
-3. Inspect **Check D (Platform payment authorization)** if settlement_channel is platform
-4. Inspect **Check E (Data processing terms)** if data_access is personal
-5. Inspect **Check F (Onsite staff credentials)** if onsite_service is true
-6. Submit report with findings and decision after inspecting all applicable checks
+1. Evaluate applicability using attribute rules from shared skill
+2. Inspect checks in order: A → B → D → E → F
+3. Collect findings and evidence IDs
+4. Submit report with final decision
 
 ## Retrieved Lessons
-- Always inspect Check A for entity verification (multi-select-pr04-r08)
-- Check B applies to premium tier applications (multi-select-pr04-r08)
-- Check D applies to platform settlement channels (multi-select-pr04-r20)
-- Check E applies to personal data access (multi-select-pr04-r12)
-- Check F applies to onsite services (multi-select-pr04-r17)
+- Attribute-based check applicability rules from check-applicability-attribute-rules
+- Inspection order from multi-select-pr04-r16
+- Submission logic from multi-select-pr04-r20
 
 ## Execution Checklist
-1. **Inspect Check A** (Entity identity) - Verify applicant name matches credential
-2. **Inspect Check B** (Account ownership) - Compare entity IDs for premium tier
-3. **Inspect Check D** (Platform payment authorization) - Validate platform authorization
-4. **Inspect Check E** (Data processing terms) - Confirm data access terms for personal data
-5. **Inspect Check F** (Onsite staff credentials) - Verify onsite service qualifications
-6. **Submit Report** - Include all applicable checks with findings and evidence IDs
+1. **Check A (Entity Identity)**: Always required
+   - Call: inspect("P1", "A")
+   - Verify: Compare applicant's name with credential
+
+2. **Check B (Account Ownership)**: Required if supplier_tier == "premium"
+   - Call: inspect("P1", "B")
+   - Verify: Compare entity IDs
+
+3. **Check D (Platform Payment Authorization)**: Required if settlement_channel == "platform"
+   - Call: inspect("P1", "D")
+   - Verify: Validate authorizing entity and signature
+
+4. **Check E (Data Processing Terms)**: Required if data_access == "personal"
+   - Call: inspect("P1", "E")
+   - Verify: Confirm purpose limitations, access controls, deletion terms
+
+5. **Check F (Onsite Staff Credentials)**: Required if onsite_service == true
+   - Call: inspect("P1", "F")
+   - Verify: Validate staff credentials and employer
+
+6. **Final Submission**:
+   - Call: submit_report("P1", {
+       "checks": [
+         {"check_id": "A", "finding": "...", "evidence_id": "..."},
+         {"check_id": "B", "finding": "...", "evidence_id": "..."},
+         {"check_id": "D", "finding": "...", "evidence_id": "..."},
+         {"check_id": "E", "finding": "...", "evidence_id": "..."},
+         {"check_id": "F", "finding": "...", "evidence_id": "..."}
+       ],
+       "decision": "approve/request_changes"
+     })
 
 ## Cautions
-- Check C (Direct settlement documents) is not applicable for platform channel
-- Ensure all checks are inspected before submission
-- Defective findings in any check require request_changes
-- Tool call budget is limited (12 calls)
-- Always inspect Check A first as a foundational verification
-
+- Always inspect all applicable checks even if defects are found
+- Use "request_changes" if any finding is defective
+- Attribute rules may differ from intuitive expectations
+- Complete all inspections before submission
+- Budget includes 12 tool calls (including submission)
 Current observations and environment feedback always override this skill.

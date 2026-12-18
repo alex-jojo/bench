@@ -1,34 +1,37 @@
 ---
-name: ht-ht11-h12
+name: HT-ht11-h12
 description: |
-  Hotel selection for instance H12 using shared condition evaluation logic
+  Determines hotel selection based on condition evaluation order and trip itinerary
 ---
 
-# Skill Induction for Instance H12
+# Hotel Selection Based on Condition Evaluation
 
 ## Purpose
-Selects the correct hotel by reusing the shared condition evaluation logic for trip itinerary analysis.
+Selects the appropriate hotel by evaluating conditions in a strict order (a → b → c) and applying the first true condition.
 
 ## When to Use
-- For hotel selection in trip instances with specific condition evaluations
-- When conditions a-f are part of the decision-making framework
+When selecting a hotel for a business trip with specific itinerary conditions and arrival requirements.
 
 ## Inputs / Expected Context
-- Observations about meeting times (a), intercity transport (b), stay duration (c), arrival times (d), first visit status (e), and group size (f)
-- Task-specific hotel options (Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel)
+- Trip itinerary with check-in date, meeting times, and travel details
+- Lead guest's intercity travel method and arrival time
+- Number of trip participants and stay duration
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: condition evaluation needed | provides: hotel selection based on first true condition]
-2. Use the output hotel name as the final selection
+1. [reuse skill: condition-evaluation-order | when: evaluating conditions | provides: strict a→b→c order]
+2. Check if condition `a` (meeting before 09:00) is true
+3. If `a` is false, check condition `b` (train intercity arrival)
+4. If `b` is false, check condition `c` (three consecutive nights)
+5. If all three are false, use the default hotel selection
+6. Apply the first true condition's hotel mapping rule
 
 ## Verification
-- Confirm the first true condition in the evaluation sequence
-- Validate hotel selection matches the condition's mapped option
+Confirm the hotel selection aligns with the first true condition in the evaluation sequence and trip requirements.
 
 ## Constraints / Guardrails
-- Conditions must be evaluated in strict order (a > b > c > d > e > f)
-- Only the first true condition determines the selection
-- Hotel mappings are task-specific and vary across implementations
+- Conditions must follow the strict a→b→c evaluation order
+- No condition can override the sequence or default selection logic
+- Requires accurate input about meeting times, travel methods, and stay duration
 
 ## Output
-Hotel name corresponding to the first true condition in the evaluation sequence
+The hotel selected based on the first true condition in the evaluation sequence

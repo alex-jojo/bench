@@ -1,36 +1,28 @@
-# Setup Meeting Room by Attributes
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices according to booking attributes for a large meeting, ensuring all required devices are on and others are off.
+Configure room devices based on meeting attributes and venue policy, ensuring only required devices are enabled.
 
 ## Possible Strategies
-1. Verify booking attributes (large_meeting=true)
-2. Identify required devices based on policy rules
-3. Compare current device states with target configuration
-4. Sequentially adjust switches to match target state
-5. Confirm readiness when all requirements are met
+1. Enable **Main lighting (a)** and **Door occupancy sign (b)** for large meetings.
+2. Avoid enabling devices not tied to explicit attributes (e.g., projector, video conferencing terminal).
+3. Confirm room readiness after enabling all required devices.
 
 ## Retrieved Lessons
-- Use the fixed policy rules from device-configuration-by-attributes to determine device states
-- Prioritize large_meeting attribute over other attributes when conflicts arise
-- Always-on devices (a, b) must be explicitly turned on for large meetings
-- Devices c, f, y require specific attribute checks for their states
+- **Main lighting (a)** and **Door occupancy sign (b)** are required for large meetings (large_meeting = true).
+- **Projector (c)**, **Video conferencing terminal (d)**, **Lectern amplification (e)**, and **Shared whiteboard link (f)** are excluded due to false attributes (presentation, remote_attendees, training, breakout_groups).
+- **Background music (x)** and **Decorative lights (y)** are not required as they lack explicit attribute ties.
 
 ## Execution Checklist
-- Check current device states: c, e, f, y are on
-- Turn on device 'a' (required for large meetings)
-- Turn on device 'b' (required for large meetings)
-- Turn off device 'c' (presentation/training false)
-- Turn off device 'f' (training/breakout_groups false)
-- Confirm device 'y' remains on (large_meeting true overrides remote_attendees)
-- Call ready() when all required devices are on and others are off
+1. **Enable Main lighting (a)**: Required for large meetings.
+2. **Enable Door occupancy sign (b)**: Required for large meetings.
+3. **Call ready()**: Confirm room readiness after enabling all required devices.
 
 ## Cautions
-- Follow strict attribute-based rules exactly
-- Verify device states after each adjustment
-- Reserve one call for the final ready() confirmation
-- The policy prioritizes large_meeting over other attributes for conflicting devices
+- Do not enable devices not explicitly tied to attributes (e.g., avoid enabling projector for non-presentation meetings).
+- Verify all attributes even for large meetings.
+- Track remaining calls for enable_device operations.
 
 Current observations and environment feedback always override this skill.

@@ -1,50 +1,38 @@
-# Year-End Adjustment Aggregation
+# Generate Store Totals
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Aggregate store totals per period, store, and reporting line while preserving year-end adjustment batch entries, using the provided starting_stock and available tools.
+Generate store-level totals per period and reporting line while preserving year-end adjustment entries. Requires loading the account dictionary, mapping source rows to reporting lines, and aggregating totals.
 
 ## Possible Strategies
 1. Load the account dictionary to enable mapping
-2. Index source accounts to supplier keys
-3. Assign reporting lines to postings
-4. Aggregate totals using the required grouping keys
-5. Publish the final worksheet with preserved adjustment entries
+2. Index accounts to create account_index (required for mapping)
+3. Map source rows to reporting lines using expanded groups
+4. Aggregate totals using store grouping keys
+5. Publish the final worksheet with store_totals
 
 ## Retrieved Lessons
-- **load_dictionary** is required to attach the account dictionary (retrieved from dependency-r01-r07)
-- **index_accounts** must precede **map_lines** to create the account index (from dependency-r01-r07)
-- **map_lines** produces the required **mapped_rows** output (from dependency-r01-r17)
-- **aggregate** generates the final **store_totals** output (from dependency-r01-r07)
-- **publish** finalizes the worksheet with proper validation (from expand-group-publish)
+- **Dictionary Attachment**: `load_dictionary` is required before mapping (dependency-r01-r05)
+- **Account Indexing**: `index_accounts` creates needed account_index for mapping (dependency-r01-r07)
+- **Group Expansion**: Already expanded groups (account_expanded, period_expanded, store_expanded) are available from starting_stock
+- **Mapping Workflow**: `map_lines` requires expanded groups and source_rows (dependency-r01-r05)
+- **Aggregation**: `aggregate` produces required store_totals output (dependency-r01-r20)
 
 ## Execution Checklist
-1. **Load Dictionary**: 
-   - Use `load_dictionary` to attach the account dictionary
-   - Verify `dictionary_attached` appears in `available_outputs`
-
-2. **Index Accounts**: 
-   - Execute `index_accounts` to build the batch index
-   - Confirm `account_index` is present in `available_outputs`
-
-3. **Map Lines**: 
-   - Apply `map_lines` to assign reporting lines to postings
-   - Ensure `mapped_rows` appears in `available_outputs`
-
-4. **Aggregate Totals**: 
-   - Use `aggregate` to produce store totals with required grouping
-   - Validate `store_totals` is generated with proper signing
-
-5. **Publish**: 
-   - Submit the worksheet using `publish`
-   - Confirm `publication_accepted: true` and `task_success: true`
+1. **Check Dictionary**: Use `inspect` to confirm `dictionary_attached` is missing (initially_missing_outputs includes it)
+2. **Load Dictionary**: Execute `load_dictionary` (1 call, 1 work unit)
+3. **Index Accounts**: Execute `index_accounts` (1 call, 1 work unit)
+4. **Map Lines**: Execute `map_lines` (1 call, 1 work unit)
+5. **Aggregate Totals**: Execute `aggregate` (1 call, 1 work unit)
+6. **Verify Outputs**: Use `inspect` to confirm `store_totals` appears in available_outputs
+7. **Publish**: Execute `publish` (0 work units) when worksheet meets deliverable requirements
 
 ## Cautions
-- Ensure aggregation keys match the required grouping (period, store, reporting line)
-- Verify year-end adjustments remain as separate entries in the output
-- Do not perform redundant expansions since starting_stock already includes expanded groups
-- Monitor work units (4 available) and remaining calls (6) to optimize resource use
-- Confirm all initially_missing_outputs are resolved before publishing
+- **Preserve Adjustments**: Ensure mapping doesn't alter year-end adjustment entries
+- **Work Unit Limits**: 4 work units will be consumed by 4 operations (load_dictionary, index_accounts, map_lines, aggregate)
+- **Call Limits**: 6 calls available - 4 will be used for processing, leaving 2 calls for verification
+- **Prerequisite Order**: Dictionary must be loaded before indexing accounts
+- **No Redundancy**: Already expanded groups (account_expanded, period_expanded, store_expanded) should not be re-expanded
 
 Current observations and environment feedback always override this skill.

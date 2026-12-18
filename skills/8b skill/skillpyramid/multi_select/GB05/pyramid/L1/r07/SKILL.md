@@ -1,28 +1,37 @@
 ---
-name: gift-box-packing-rules
+name: multi-select-gb05-r07
 description: |
-  Gift box packing rules based on order attributes, reusing core item inclusion logic
+  Skill for packing birthday-themed gift boxes with conditional item rules
 ---
 
-### Skill: Gift Box Packing Rules Based on Order Attributes
+# Birthday Order Gift Box Packing with Conditional Item Rules
 
-**Applicability Rules:**
-- **Item c (Birthday card):** Required when `birthday` is **true** (confirmed by R07, where `birthday: true` and item c was included).
-- **Item e (Decorative ribbon):** Required when `birthday` is **true** (confirmed by R07, where `birthday: true` and item e was included).
+## Purpose
+Packs a birthday-themed gift box by conditionally including items based on order attributes, delegating conditional logic to a shared skill.
 
-**Procedure:**
-1. [reuse skill: attribute-to-item-mapping | when: `gift_wrap`, `first_order`, `birthday`, `courier`, or `member` are evaluated | provides: conditional item inclusion rules]
-2. **Pack** all items returned by the attribute-to-item-mapping skill.
-3. **Seal** the box only after confirming all required items are included and no extras are present.
+## When to Use
+- When packing a gift box for a birthday order
+- When evaluating item inclusion based on order attributes like `birthday`
 
-**Verification:**
-- Confirm items are packed exactly when their corresponding attributes are true.
-- Ensure no unneeded items are included.
+## Inputs / Expected Context
+- Order attributes: `birthday` (bool)
+- Shelf item IDs: `c` (Birthday card), `e` (Decorative ribbon)
 
-**Constraints / Guardrails:**
-- Items are required based on at most two attributes.
-- `y` is never required for `gift_wrap` = false (confirmed in R01).
-- `f` is always required for `courier` = true (confirmed in R03).
+## Workflow
+1. [reuse skill: conditional-item-packing-based-on-order-attributes | when: `birthday` is true | provides: attribute-driven item inclusion]
+2. Pack `c` (Birthday card) and `e` (Decorative ribbon) explicitly for birthday orders
+3. Seal the box after confirming all required items (based on observed rules)
 
-**Output:**
-A list of items packed based on the evaluated attributes, with no extras or omissions.
+## Verification
+- Confirm `c` and `e` are included when `birthday` is true
+- Ensure no extras or omissions in the final box
+
+## Constraints / Guardrails
+- Only includes `c` and `e` for birthday orders
+- Delegates conditional logic to the shared skill
+- No other items are included unless explicitly defined
+
+## Output
+- A box containing exactly one unit of `c` and `e` when `birthday` is true
+- No unneeded items included
+- Ready for sealing when all requirements are met

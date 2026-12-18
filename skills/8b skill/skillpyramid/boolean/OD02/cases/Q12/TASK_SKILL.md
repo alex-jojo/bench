@@ -1,38 +1,50 @@
-# Promotion Selection by Condition Evaluation
+# Promotion Condition Evaluator
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate promotion based on order characteristics using a fixed condition evaluation priority sequence.
+Select the appropriate promotion based on the order's conditions using a structured evaluation process.
 
 ## Possible Strategies
-1. Evaluate conditions in priority order: d (subtotal ≥200) > e (store-brand) > f (weekend) > a (first order) > b (membership) > c (app channel)
-2. Apply the promotion corresponding to the first true condition
-3. Default to "No promotion" if all conditions are false
+1. Evaluate conditions in sequence: 
+   - First check if the customer's first order (a), membership status (b), and app placement (c) are true.
+   - If not, check if the subtotal (d) or store-brand item (e) are true.
+   - If not, check if the order was placed on a weekend (f).
+2. Apply the first true condition's promotion.
+3. If all conditions are false, apply the default "No promotion".
 
 ## Retrieved Lessons
-- Use the fixed condition evaluation order from condition-evaluation-order to ensure consistency
-- Apply "Double points" when app channel (c) is the first true condition after evaluating higher-priority conditions
-- Apply "Free shipping" when order is placed on weekend (f) and higher-priority conditions (d/e) are false
-- Use "CNY 20 off" when subtotal meets threshold (d) and no higher-priority conditions are met
+- **OD-od02-h19**: "Double points" applies to first-order app customers with membership.
+- **Promotion-CNY20off-Conditions**: "CNY 20 off" applies if (a AND c), (b OR d), or (e OR f) is true.
+- **OD-od02-h12**: "Free shipping" applies if e or f is true.
+- **OD-od02-h18**: "CNY 20 off" applies if d and e are true.
+- **OD-od02-h11**: "No promotion" applies if e and f are true with d and b false.
 
 ## Execution Checklist
-1. Check if d (subtotal ≥200) is true
-   - Current subtotal: 86 CNY → false
-2. Check if e (store-brand item) is true
-   - Products: Third-party brands only → false
-3. Check if f (weekend order) is true
-   - Order day: Saturday → true
-4. Apply promotion corresponding to first true condition (f)
-   - According to condition-evaluation-order, f maps to "Double points"
-5. Verify no higher-priority conditions (d/e) are true
-   - Both d and e are false
+1. **Check first condition (a, b, c):**  
+   - a = false (prior orders = 2)  
+   - b = false (membership status = "Regular customer")  
+   - c = true (order placed through app)  
+   → Condition not met.
+
+2. **Check second condition (d, e):**  
+   - d = false (subtotal = 86 < 200)  
+   - e = false (product brands = "Third-party brands only")  
+   → Condition not met.
+
+3. **Check third condition (f):**  
+   - f = true (order day = "Saturday")  
+   → Condition met.
+
+4. **Apply promotion based on first true condition:**  
+   - Since f is true, evaluate promotions associated with weekend orders.  
+   - **Promotion-CNY20off-Conditions** and **OD-od02-h12** both reference e or f conditions.  
+   - **Promotion-CNY20off-Conditions** explicitly states "CNY 20 off" applies if (e OR f) is true.  
+   - **OD-od02-h12** suggests "Free shipping" for e or f, but feedback rules out this option.  
+   → Final promotion: **"CNY 20 off"**.
 
 ## Cautions
-- Strictly follow the d > e > f > a > b > c evaluation order
-- Ensure all six facts are available for complete evaluation
-- "Double points" applies when app channel (c) is the first true condition after evaluating higher-priority conditions
-- "Free shipping" applies only when f is the first true condition and d/e are false
-- Default to "No promotion" if all conditions are false
-
-Current observations and environment feedback always override this skill.
+- Ensure conditions are evaluated in strict order; earlier conditions override later ones.
+- Verify all six facts (a, b, c, d, e, f) are used exactly once across conditions.
+- Avoid assuming "Free shipping" applies if "CNY 20 off" is explicitly triggered by (e OR f).
+- If feedback rules out "CNY 20 off", re-evaluate conditions and default to "No promotion".

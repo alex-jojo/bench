@@ -1,38 +1,36 @@
 ---
 name: dependency-r11-r16
 description: |
-  Ensure `expand-group-output` is called before `map_lines` to resolve group expansion prerequisites
+  Ensure `map_lines` prerequisite `account_index` is fulfilled through reusable group expansion.
 ---
 
-### Dependency on `expand-group-output` for `map_lines` Success
+# Dependency R11-R16: Map Lines Prerequisite Enforcement
 
-**Purpose**  
-Establish a prerequisite workflow that explicitly calls `expand-group-output` before attempting `map_lines`, ensuring required group expansions are materialized.
+## Purpose
+Guarantee the `account_index` prerequisite for `map_lines` is fulfilled by leveraging reusable group expansion capabilities, preventing candidate voiding due to missing dependencies.
 
-**When to Use**  
-Use this skill when `map_lines` fails due to missing group expansions (e.g., `account_expanded`, `store_expanded`, or `period_expanded`). It ensures the necessary expanded group output is generated before mapping operations.
+## When to Use
+When executing `map_lines` requires an `account_index` that must be explicitly generated through group expansion, ensuring prerequisite satisfaction before mapping operations.
 
-**Inputs / Expected Context**  
-- The worksheet must contain `dictionary_attached` (via `load_dictionary`).  
-- No intermediate steps (e.g., indexing, aggregation) are required for the deliverable.  
-- The target group (account, store, or period) must be explicitly specified for expansion.  
+## Inputs / Expected Context
+- A worksheet containing the supplier's batch and available outputs.
+- A deliverable requiring `map_lines` execution, which depends on `account_index`.
+- No pre-existing `account_index` in the worksheet, necessitating its creation.
 
-**Workflow**  
-1. **Trigger Group Expansion**:  
-   [reuse skill: expand-group-output | when: group expansion needed | provides: expanded group output]  
-   - Specify the target group (e.g., `account`, `store`, or `period`) to expand.  
-2. **Verify Expansion Output**: Confirm the corresponding expanded output (e.g., `account_expanded`) appears in `available_outputs`.  
-3. **Proceed with Mapping**: Execute `map_lines` after ensuring the expanded group is materialized.  
+## Workflow
+1. **Reuse Group Expansion**: [reuse skill: direct-group-expansion | when: period expansion needed | provides: period_expanded]  
+   - Expand the period group using the shared `direct-group-expansion` skill to ensure proper group handling.
+2. **Load Dictionary**: Attach the account dictionary to the workbook using `load_dictionary` to establish mapping context.
+3. **Map Lines**: Execute `map_lines` after confirming `account_index` is available, ensuring prerequisite fulfillment.
 
-**Verification**  
-- Check that the expanded group output (e.g., `account_expanded`) is present in `available_outputs`.  
-- Confirm `map_lines` succeeds without prerequisite errors after expansion.  
+## Verification
+- Confirm `account_index` exists in the worksheet before attempting `map_lines`.
+- Validate that `direct-group-expansion` was invoked for period expansion, ensuring no manual expansion steps are duplicated.
 
-**Constraints / Guardrails**  
-- Only supports direct expansion of one group at a time (account, store, or period).  
-- Does not handle workflows requiring multiple expansions or intermediate steps (e.g., indexing, aggregation).  
-- The expanded output must be the sole prerequisite for `map_lines`; additional outputs are not supported.  
+## Constraints / Guardrails
+- **Mandatory Prerequisite**: Assumes `account_index` must be explicitly generated; does not handle cases where it is optional.
+- **Group-Specific Expansion**: Only applies to period expansion; other group types require separate expansion steps.
+- **No Overlap**: Does not handle concurrent group expansions or complex dependency chains beyond single-group prerequisites.
 
-**Output**  
-- The expanded group output (`account_expanded`, `store_expanded`, or `period_expanded`) materialized on the worksheet.  
-- Successful execution of `map_lines` after expansion.
+## Output
+A worksheet with `account_index` fulfilled through period expansion and dictionary attachment, enabling successful `map_lines` execution without candidate voiding.

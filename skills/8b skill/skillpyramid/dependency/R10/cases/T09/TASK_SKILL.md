@@ -3,52 +3,46 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `source_rows` containing one original posting per row with period, store, source account, and signed amount details by expanding groups and mapping lines.
+Deliver original postings with period, store, source account, and signed amount by processing the base worksheet through group expansion and mapping
 
 ## Possible Strategies
-1. Expand store group to unlock store-level data
-2. Expand period group to include period information
-3. Expand account group to map source accounts
-4. Map lines to associate postings with metadata
-5. Verify `source_rows` existence via inspection
-6. Publish final output when requirements are met
+1. Expand account group to enable indexing
+2. Load account dictionary for mapping
+3. Index source accounts to create mapping relationships
+4. Map original postings to reporting lines
+5. Verify all required outputs are available
 
 ## Retrieved Lessons
-- **dependency-r10-r08**: Sequential expansion of store → period → account groups is required for data structure access
-- **expand-group**: Direct group expansion produces `store_expanded`, `period_expanded`, or `account_expanded` outputs
-- **dependency-r10-r20**: Account/period expansion directly generates `source_rows` when dictionary is attached
+- Use expand-group-and-publish for single group expansion and publication
+- Reuse dependency-r10-r05's indexing with group expansion pattern
+- Follow map-lines-and-aggregate's mapping and aggregation workflow
+- Avoid unnecessary expansions when dictionary attachment suffices (dependency-r10-r09)
 
 ## Execution Checklist
-1. **Expand Store Group**  
-   - Use `expand_store` to produce `store_expanded`  
-   - Verify `store_expanded` appears in `available_outputs`  
-   - Cost: 1 call, 1 work unit  
+1. **Expand Account Group**: 
+   - Use `expand_account` to produce `account_expanded`
+   - Check `account_expanded` is in `available_outputs` with `inspect`
 
-2. **Expand Period Group**  
-   - Use `expand_period` to produce `period_expanded`  
-   - Verify `period_expanded` appears in `available_outputs`  
-   - Cost: 1 call, 1 work unit  
+2. **Load Dictionary**: 
+   - Execute `load_dictionary` to attach account dictionary
+   - Confirm `dictionary_attached` appears in `available_outputs`
 
-3. **Expand Account Group**  
-   - Use `expand_account` to produce `account_expanded`  
-   - Verify `account_expanded` appears in `available_outputs`  
-   - Cost: 1 call, 1 work unit  
+3. **Index Accounts**: 
+   - Run `index_accounts` to create `account_index`
+   - Verify `account_index` is available via `inspect`
 
-4. **Map Lines**  
-   - Use `map_lines` to assign reporting lines to postings  
-   - Verify `mapped_rows` replaces `source_rows` in `available_outputs`  
-   - Cost: 1 call, 1 work unit  
+4. **Map Lines**: 
+   - Apply `map_lines` to assign reporting lines using `account_index`
+   - Ensure `mapped_rows` is generated and valid
 
-5. **Publish**  
-   - Use `publish` when `source_rows` meets deliverable requirements  
-   - Confirm publication succeeds with `terminal.task_success: true`  
-   - Cost: 0 calls, 0 work units  
+5. **Publish**: 
+   - Confirm `mapped_rows` is available
+   - Use `publish` to submit final output
 
 ## Cautions
-- Work units are limited (3 available) - use efficiently
-- Group expansions must occur before mapping
-- Verify each expansion's output existence before proceeding
-- Publication requires exact `source_rows` match
-- Cannot reuse operations already performed by supplier
-- Do not apply operations with missing prerequisites
-- Remaining calls: 5 - plan operations to stay within limit
+- Requires 3 work units and 5 calls
+- Must expand account group first for indexing
+- Avoid expanding multiple groups in single workflow
+- Publication ends the order immediately
+- Ensure all prerequisites (dictionary, index) are met before mapping
+- Do not reuse expand-group-and-publish for period/store expansion here

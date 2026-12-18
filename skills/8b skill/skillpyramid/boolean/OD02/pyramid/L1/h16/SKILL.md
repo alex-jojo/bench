@@ -1,35 +1,33 @@
 ---
-name: od-od02-h16
+name: OD-od02-h16
 description: |
-  Applies "Double points" promotion when first order condition is met after evaluating higher-priority conditions
+  Applies the "Double points" promotion based on specific order conditions, using a shared condition evaluation workflow.
 ---
 
-# Double Points Promotion
+# OD-od02-h16
 
 ## Purpose
-Applies "Double points" promotion when a customer's first order meets the condition after evaluating higher-priority promotions.
+Applies the "Double points" promotion based on specific order conditions, using a shared condition evaluation workflow.
 
 ## When to Use
-When determining promotions for a customer's first order, after checking higher-priority conditions like subtotal, store-brand items, or weekend orders.
+When determining promotions for first-time orders with a subtotal threshold.
 
 ## Inputs / Expected Context
-- a: First order status
-- b: Membership status
-- c: App channel usage
-- d: Subtotal ≥ CNY 200
-- e: Store-brand item inclusion
-- f: Weekend order placement
+- Six boolean facts: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend).
+- Conditions defined in the shared logic for promotion selection.
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: evaluating promotion eligibility | provides: condition priority check]
-2. If the first true condition is a (first order), apply "Double points"
-3. If all conditions are false, apply "No promotion" default
+1. [reuse skill: Condition-Evaluation-Logic | when: a and d | provides: condition check]
+2. If the first condition (a and d) is true, apply "Double points".
+3. If false, evaluate subsequent conditions (defined in shared logic).
+4. Default to "No promotion" if all conditions fail.
 
 ## Verification
-Confirm that "Double points" is only applied when a is the first true condition in the evaluation order. Validate that higher-priority conditions (d, e, f) are checked before a.
+Confirm promotion selection by checking condition order and fact usage. Validate that a and d are the first condition met.
 
 ## Constraints / Guardrails
-- Must rely on condition-evaluation-order for priority checking
-- Cannot override condition evaluation order
-- Requires all six facts for complete evaluation
-- Only applies "Double points" when a is the first true condition
+- Conditions must align with shared logic's fact usage requirements.
+- Prioritize a and d for "Double points" as per observed validation.
+
+## Output
+Promotion label: "Double points" if a and d are true, otherwise determined by shared logic.

@@ -1,23 +1,31 @@
 ---
 name: dependency-r02-r04
 description: |
-  Provisional Skill: Account Index Delivery Workflow with Reuse
+  Generate account_index via reusable dictionary loading and indexing foundation
 ---
 
-### Provisional Skill: Account Index Delivery Workflow with Reuse
+### Direct Account Index Generation with Attached Dictionary
 
-**Supported Rule**:  
-To deliver the account index, directly expand the account group using the reusable `expand-group-to-expanded-output` skill, then publish. This approach leverages a shared atomic operation for group expansion, ensuring consistency across deliverables.
+**Purpose**  
+Produce `account_index` directly by reusing the foundational dictionary loading and indexing capability, ensuring minimal calls while maintaining required outputs.
 
-**Applicability**:  
-This workflow applies when the target deliverable is `account_expanded` (via group expansion), and the worksheet contains `starting_stock`. It assumes the `expand_account` tool is the sole method to produce the required output, and publication requires no explicit inspection due to the shared skill's validation.
+**When to Use**  
+When `dictionary_attached` is already available in `starting_stock` and the deliverable is `account_index` without requiring intermediate expansions.
 
-**Observations**:  
-- **Step 1** (`expand-group-to-expanded-output`) directly produces `account_expanded`, reducing available outputs to include it.  
-- **Step 2** (`publish`) is accepted, completing the task with 2 calls (optimal for this deliverable).  
+**Inputs / Expected Context**  
+- `starting_stock` must include the supplier's batch.  
+- `dictionary_attached` must already be present in `available_outputs` from prior processing.  
 
-**Unresolved Cases**:  
-- **Generalization**: This sequence assumes `expand_account` is the only valid path for `account_expanded`. Alternative tools or workflows would require separate handling.  
+**Workflow**  
+1. **Reuse Foundation**: [reuse skill: load-dictionary-and-index-accounts | when: dictionary_attached is available | provides: dictionary_attached and account_index]  
+2. **Publish**: Use `publish` to submit the worksheet with `account_index` as the terminal deliverable.  
 
-**Citation**:  
-Trajectory `R04` (synthetic) demonstrates the workflow, with `expand-group-to-expanded-output` producing `account_expanded` and `publish` confirming delivery. The terminal success validates the reuse pattern in this context.
+**Verification**  
+Confirm `account_index` is present in `available_outputs` and published as the final output. Ensure no redundant operations are applied.  
+
+**Constraints / Guardrails**  
+- Requires `dictionary_attached` to be pre-existing; expansions like `expand_account` may be required otherwise.  
+- Fails if `load-dictionary-and-index-accounts` or `index_accounts` are already applied.  
+
+**Output**  
+Provides `account_index` directly after `dictionary_attached` is confirmed, enabling efficient task completion with minimal calls.

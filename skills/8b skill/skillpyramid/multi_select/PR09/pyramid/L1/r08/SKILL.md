@@ -1,56 +1,43 @@
 ---
 name: multi-select-pr09-r08
 description: |
-  Supplier Application Review Rules with Reused Atomic Checks
+  Applicability rules for supplier review checks with entity verification reuse
 ---
 
-# Supplier Application Review Rules
+# Applicability Rules for Supplier Review Checks
 
 ## Purpose
-Apply applicability rules for supplier application checks using atomic operations for entity identity (Check A) and onsite staff credentials (Check F).
+Determine which checks are required based on application attributes while reusing core entity verification checks for all applications.
 
 ## When to Use
-- When evaluating applicability of checks based on attribute values
-- When needing to delegate specific checks to atomic skills
+When evaluating supplier applications, use this skill to determine check applicability based on settlement methods, data access, and service delivery attributes after completing mandatory entity verification.
 
 ## Inputs / Expected Context
 - Application ID
-- `settlement_channel`, `supplier_tier`, `onsite_service`, `data_access` attributes
-- Applicant name and credential information
-- Staff member's employer and credential validity
+- Settlement channel (direct/platform)
+- Settlement region (domestic/overseas)
+- Data access level (none/anonymous/personal)
+- Onsite service requirement (true/false)
+- Supplier tier (standard/premium)
+- Applicant's name and credential
+- Account owner's entity ID
 
 ## Workflow
-1. **Check C (Direct settlement documents)**  
-   - Inspect Check C if `settlement_channel` is direct
-
-2. **Check D (Platform payment authorization)**  
-   - Inspect Check D if `settlement_channel` is platform
-
-3. **Check B (Account ownership)**  
-   - Inspect Check B if `supplier_tier` is premium
-
-4. **Check A (Entity identity)**  
-   - [reuse skill: check-a-and-f-identity-and-credentials | when: always required | provides: check_a_applicability]  
-   - Inspect Check A unconditionally
-
-5. **Check F (Onsite staff credentials)**  
-   - [reuse skill: check-a-and-f-identity-and-credentials | when: onsite_service == true | provides: check_f_applicability]  
-   - Inspect Check F if `onsite_service` is true
-
-6. **Check E (Data processing terms)**  
-   - Inspect based on unobserved attributes (e.g., `data_access` or `supplier_tier`)
+1. [reuse skill: verify-entity-identity-ownership | when: always required | provides: entity verification]
+2. Inspect Check D (Platform Payment Authorization) if settlement_channel is platform
+3. Inspect Check C (Direct Settlement Documents) only if settlement_channel is direct
+4. Inspect Check F (Onsite Staff Credentials) if onsite_service is true
+5. Record findings and evidence IDs for all applicable checks
+6. Submit report with findings and evidence IDs, using request_changes if any findings are defective
 
 ## Verification
-- Confirm attribute-based applicability for delegated checks
-- Validate inspection evidence for all applicable checks
-- Ensure unresolved cases are properly noted
+Confirm core entity checks are applied first, then conditional checks based on attributes. Validate that all applicable checks are inspected and findings are consistent with evidence.
 
 ## Constraints / Guardrails
-- Must inspect all applicable checks even if one fails
-- Delegates Check A and F to atomic skill for reuse
-- Maintains distinct workflows for non-shared checks
+- Always require entity verification checks
+- Conditional checks depend on specific attributes
+- Must complete core checks before conditional inspections
+- No attribute dependencies for entity verification
 
 ## Output
-- Findings for all applicable checks
-- Evidence IDs from inspections
-- Final decision (approve/request_changes)
+Evidence IDs and findings for all applicable checks, with entity verification results from the reused skill

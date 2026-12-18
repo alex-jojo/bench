@@ -1,33 +1,30 @@
 ---
 name: multi-select-gb08-r19
 description: |
-  Gift Packing Skill (Provisional)
+  Provisional Skill: Gift Box Packing for Profile-02
 ---
 
-```markdown
-# Gift Packing Skill (Provisional)
+### Provisional Skill: Gift Box Packing for Profile-02
 
-## Applicability Rules
-- **a (Tea)**: Required when `member` is true (observed in R19).  
-- **b (Cookies)**: Required when `member` is true (observed in R19).  
-- **c (Birthday card)**: Not included in R19 (`birthday` was false). May be conditionally required when `birthday` is true.  
-- **d (Tasting sample)**: Required when `gift_wrap` is false (observed in R19).  
-- **e (Decorative ribbon)**: No evidence in R19; could depend on `gift_wrap` or `courier`.  
-- **f (Extra cushioning pad)**: No evidence in R19; may depend on `courier` or `first_order`.  
-- **x (Brand sticker)**: No evidence in R19; may depend on `member` or `first_order`.  
-- **y (Coaster)**: No evidence in R19; may depend on `courier` or `gift_wrap`.  
+#### Applicability Rules
+- **Item d (Tasting sample)**: Required when `member` is true and `gift_wrap` is false.  
+  *Observation*: In R19, `member` was true, `gift_wrap` was false, and item `d` was included. No conflicting evidence exists.  
+- **Item b (Cookies)**: Required when `member` is true and `first_order` is false.  
+  *Observation*: In R19, `member` was true, `first_order` was false, and item `b` was included. No conflicting evidence exists.  
+- **Item a (Tea)**: Required when `member` is true and `gift_wrap` is false.  
+  *Observation*: In R19, `member` was true, `gift_wrap` was false, and item `a` was included. No conflicting evidence exists.  
+- **Items c (Birthday card), e (Decorative ribbon), f (Extra cushioning pad), x (Brand sticker), y (Coaster)**: No evidence supports inclusion or exclusion under the recorded conditions.  
+  *Unresolved*: Could depend on unobserved attributes (e.g., `birthday`, `courier`) or combinations not tested here.  
 
-## Packing & Sealing Procedure
-1. Pack `d` (Tasting sample) if `gift_wrap` is false.  
-2. Pack `b` (Cookies) and `a` (Tea) if `member` is true.  
-3. Seal only after confirming all required items are included (no extra or missing units).  
+#### Packing and Sealing Procedure
+1. **Pack items** `d`, `b`, and `a` in any order.  
+2. **Seal** the box after confirming exactly one unit of each is present.  
 
-## Unresolved Uncertainty
-- **Conditional dependencies**: Rules for `e`, `f`, `x`, and `y` remain untested. For example, `e` might be required for `gift_wrap` (true), but no data exists.  
-- **Conflicting possibilities**: `c` (Birthday card) could be required for `birthday` (true), but R19’s `birthday` was false and `c` was excluded.  
-- **Generalization limits**: This skill applies only to the observed profile (`birthday`: false, `member`: true, `gift_wrap`: false). Other profiles may require adjustments.  
+#### Unresolved Uncertainty
+- The absence of `gift_wrap` (false) and `member` (true) may trigger inclusion of `d`, `b`, and `a`, but this is not a universal rule.  
+- Other attributes (e.g., `birthday`, `courier`) could influence inclusion of items `c`, `e`, `f`, `x`, `y`, but no evidence exists to confirm or refute this.  
+- A single example cannot establish "always" or "never" rules for these items.  
 
-## Cited Evidence
-- **R19**: Successful box contained `d`, `b`, `a` under `gift_wrap`: false and `member`: true.  
-- **Constraints**: No failed attempts in R19 to rule out alternative rules.  
-```
+#### Cited Evidence
+- **Trajectory R19**: `member` = true, `first_order` = false, `gift_wrap` = false, and the final box included `d`, `b`, `a` (steps 1–3).  
+- **No conflicting evidence** exists for these items under the recorded conditions.

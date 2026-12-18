@@ -1,42 +1,36 @@
 ---
 name: multi-select-ol01-r13
 description: |
-  Provisional Skill: Onboarding Letter Section Inclusion Rules with Mandatory Sections Delegated
+  Onboarding section selection with mandatory appointment scheduling
 ---
 
-# Provisional Skill: Onboarding Letter Section Inclusion Rules  
+# Onboarding Section Selection
 
 ## Purpose
-Determines which conditional sections (c, d) to include in onboarding letters based on employee attributes, while delegating mandatory sections (a, b) to a reusable skill.
+Determines required onboarding sections based on employee attributes while delegating appointment scheduling to a dedicated skill.
 
 ## When to Use
-- When generating an onboarding letter for an employee with known attributes
-- After ensuring mandatory sections (a, b) are included via reuse
+When selecting onboarding sections for new employees, always include appointment scheduling (a) as a foundational requirement.
 
 ## Inputs / Expected Context
-- Employee's position name
-- Start date of employment
-- Contact name
-- Email address
-- `cohort_training` flag
-- `cross_city_move` flag
+- Employee attributes: cohort_training, company_equipment, cross_city_move, support_requested, normally_remote
+- Onboarding workflow parameters
 
 ## Workflow
-1. [reuse skill: position-start-date-contact-details | when: always | provides: position/start date and contact details]
-2. If `cohort_training` is true, include Section "c" (Training Session & Date)
-3. If `cross_city_move` is true, include Section "d" (Handover Method & Date)
+[reuse skill: appointment-scheduling | when: always | provides: appointment scheduling]
+1. Verify mandatory section "a" (Appointment) is included through delegated scheduling
+2. When cohort_training is true, add section "c" (Training schedule)
+3. When company_equipment is true, add section "d" (Equipment handover)
+4. For non-remote employees (normally_remote false), skip section "f" (Remote access)
+5. Only add optional sections "x" (Referral award) and "y" (Anniversary benefit) if explicitly requested
 
 ## Verification
-- Confirm mandatory sections (a, b) are included via reuse
-- Validate Section "c" contains correct training session details when `cohort_training` is true
-- Validate Section "d" contains accurate handover information when `cross_city_move` is true
+Confirm appointment scheduling is completed and required sections are present based on employee attributes.
 
 ## Constraints / Guardrails
-- Always reuse position-start-date-contact-details for sections a and b
-- Only include conditional sections c and d when their respective flags are true
-- Maintain exact field values from reference data for all sections
+- Appointment scheduling (a) is always required
+- Other sections depend on specific policy conditions
+- Cannot add sections beyond those explicitly mandated by facts
 
 ## Output
-- A completed onboarding letter containing:
-  - Mandatory sections a and b via reuse
-  - Conditional sections c and/or d based on employee attributes
+Curated list of required onboarding sections with confirmed appointment scheduling

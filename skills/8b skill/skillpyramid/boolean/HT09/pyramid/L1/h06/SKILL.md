@@ -1,40 +1,34 @@
 ---
 name: ht-ht09-h06
 description: |
-  Rules out Songting Hotel when conditions a, e, and f are satisfied using standardized condition evaluation
+  Hotel selection for specific condition combinations using shared condition evaluation logic
 ---
 
-# HT-HT09-H06: Songting Hotel Exclusion Rule
+# Hotel Selection for Condition Combinations
 
 ## Purpose
-Rules out Songting Hotel in scenarios where conditions a (meeting time), e (first visit), and f (multiple travelers) are all true, leveraging standardized condition evaluation.
+Selects a hotel based on specific condition combinations by reusing shared condition evaluation logic.
 
 ## When to Use
-- Hotel selection requires exclusion of Songting Hotel under specific conditions
-- Conditions a, e, and f are all true
+When evaluating conditions a, b, c in sequence for hotel selection with specific mapping rules.
 
 ## Inputs / Expected Context
-- Condition a status (meeting before 09:00 post-check-in)
-- Condition e status (lead guest's first visit)
-- Condition f status (at least two people)
-- Condition evaluation order from shared logic
+- Conditions a, b, c (boolean flags)
+- Hotel mapping rules for each condition
+- Reuse of shared condition evaluation logic from condition-to-hotel-selector
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: a, b, c are evaluated in sequence | provides: standardized condition-checking process]
-2. If condition **a** is true AND condition **e** is true AND condition **f** is true:
-   - Exclude **Songting Hotel** from consideration
-   - Apply specific mapping rule for this condition combination
+1. [reuse skill: condition-to-hotel-selector | when: conditions a, b, c | provides: sequential condition evaluation]
+2. Use the selected hotel from the shared logic for this specific case
+3. Apply any additional task-specific rules if required
 
 ## Verification
-- Confirm exclusion of Songting Hotel when a, e, and f are true
-- Validate integration with standardized condition evaluation process
-- Ensure no condition overrides another in the sequence
+Confirm the selected hotel matches the shared logic's output and meets task-specific requirements.
 
 ## Constraints / Guardrails
-- Must be used with condition-evaluation-order for consistent logic
-- Only applies when a, e, and f are all true
-- Does not override other condition mappings
+- Must use the shared condition-to-hotel-selector logic for condition evaluation
+- Task-specific rules may override the shared selection if needed
+- Conditions must be evaluated in the strict order: a → b → c
 
 ## Output
-- **Songting Hotel** excluded from consideration under specified conditions
-- Standardized condition evaluation process applied
+The hotel selected based on the shared condition evaluation and task-specific rules

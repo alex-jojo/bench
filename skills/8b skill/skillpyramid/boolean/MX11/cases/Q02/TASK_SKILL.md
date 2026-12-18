@@ -1,34 +1,35 @@
-# Email Priority Evaluator
+# Email Priority Assessment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the priority (P0-P3) of an email based on predefined conditions related to service failure, business impact, workaround availability, deadlines, executive senders, and urgent requests.
+Assigns priority (P0, P1, P2, P3) based on service failure, customer impact, deadlines, and urgent requests.
 
 ## Possible Strategies
-1. **Check for Critical Issues**: Evaluate if the email reports a service failure (a) with no workaround (c) or affects the customer's business (b). If true, prioritize as P0.
-2. **Assess Urgency**: If no critical issues, check for deadlines (d) or urgent requests (f). A deadline with no urgent request triggers P1; an urgent request triggers P2.
-3. **Default to Low Priority**: If none of the above apply, default to P3 unless an executive (e) is involved, which triggers P2.
+Evaluate the email content against the following conditions in order:
+1. **Service Failure (a) and Customer Impact (b)**: If both are true, assign **P0**.
+2. **Executive Sender (e) or Urgent Request (f)**: If either is true, assign **P2**.
+3. **Deadline (d)**: If true, assign **P1**.
+4. **No Workaround (c)**: If true, assign **P2**.
+5. Default to **P3** if none of the above conditions are met.
 
 ## Retrieved Lessons
-- **Condition Order Matters**: Always evaluate conditions in sequence (P0 > P1 > P2 > P3). 
-- **Deadline and Urgency Interaction**: A deadline alone (d) only triggers P1 if there's no urgent request (f). Urgent requests (f) override deadlines.
-- **Executive Sender Priority**: An executive sender (e) directly elevates priority to P2, regardless of other factors.
+- **mx-priority-check**: Prioritize service failures (a) and customer impact (b) over urgent requests (f) when both are true.
+- **priority-assessment**: Urgent requests (f) and executive senders (e) trigger **P2** even if service failures (a) are present.
+- **mx-email-priority-check**: Deadlines (d) and no workaround (c) are secondary conditions that may influence priority if higher-priority factors are absent.
 
 ## Execution Checklist
-- **Check Condition 1**: Is the email reporting a service failure (a) with no workaround (c) or affecting the customer's business (b)?  
-  - If **true**, assign **P0**.  
-  - If **false**, proceed to Condition 2.  
-- **Check Condition 2**: Does the email include a deadline (d) without an urgent request (f)?  
-  - If **true**, assign **P1**.  
-  - If **false**, proceed to Condition 3.  
-- **Check Condition 3**: Is the sender an executive (e) or does the email explicitly request urgent action (f)?  
-  - If **true**, assign **P2**.  
-  - If **false**, assign **P3** as the default.  
+- **Check for Service Failure (a)**: "internal processing service has failed and has not yet recovered" → **True**
+- **Check for Customer Impact (b)**: "customer has confirmed that their work is proceeding normally" → **False**
+- **Check for Executive Sender (e)**: "sender is a Project Specialist" → **False**
+- **Check for Urgent Request (f)**: "This is urgent. Please act immediately" → **True**
+- **Check for Deadline (d)**: "delivery must be completed by 09:00 on November 10" → **True**
+- **Check for No Workaround (c)**: "There is currently no workaround available" → **True**
 
 ## Cautions
-- **Avoid Overriding Conditions**: Ensure conditions are evaluated in strict order. A lower-priority condition (e.g., P1) cannot override a higher-priority one (e.g., P0).  
-- **Urgent Requests Take Precedence**: Even if a deadline is far, an explicit urgent request (f) elevates priority to P2.  
-- **Executive Senders**: An executive sender (e) directly triggers P2, regardless of other factors.  
+- **P0 takes precedence** over all other conditions if service failure (a) and customer impact (b) are both true.
+- **Urgent requests (f)** and **executive senders (e)** trigger **P2** even if service failures (a) are present.
+- **Deadline (d)** and **no workaround (c)** are secondary conditions that may influence priority if higher-priority factors are absent.
+- **Default to P3** only if none of the conditions (a, b, c, d, e, f) are met.
 
 Current observations and environment feedback always override this skill.

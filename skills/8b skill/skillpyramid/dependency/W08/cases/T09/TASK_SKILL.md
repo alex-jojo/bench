@@ -1,38 +1,55 @@
-# Product Delivery Workflow with Core Treatment
+# Product Delivery Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Execute a sequential workflow to produce a deliverable product through core treatment, joint shaping, assembly, calibration, tuning, and packaging steps.
+Produce and deliver a qualified product by executing core preparation, joint activation, assembly, calibration, tuning, packaging, and final delivery in the required sequence.
 
 ## Possible Strategies
-1. Start with core formation and treatment as foundational steps
-2. Proceed to joint shaping and unit assembly
-3. Complete calibration and tuning for quality
-4. Package the unit for delivery
-5. Verify all required outputs before final submission
+1. Execute core preparation steps: `treat_core` → `form_core` (prerequisite chain from dependency-w08-r05)
+2. Process joints: `shape_joint` (requires `activate_joint` from starting_stock)
+3. Assemble core and joints: `assemble_unit` (dependent on core/joint outputs)
+4. Calibrate and tune: `calibrate_bench` → `tune_unit` (critical for acceptance)
+5. Package and deliver: `package_unit` → `deliver` (final submission via delivery tool)
 
 ## Retrieved Lessons
-- **Core Treatment First**: Always treat the core before shaping joints (from dependency-w08-r09)
-- **Sequential Dependency**: Maintain order between core operations, assembly, and packaging (from dependency-w08-r08)
-- **Resource Management**: Prioritize critical steps that consume work units (from dependency-w08-r10)
+- **Core Preparation**: Must follow `treat_core` → `form_core` sequence (dependency-w08-r05)
+- **Joint Processing**: `shape_joint` requires `activate_joint` from starting_stock (dependency-w08-r18)
+- **Assembly Dependency**: `assemble_unit` needs treated core, shaped joint, and activated joint (dependency-w08-r05)
+- **Submission Rule**: Final delivery requires `package_unit` output (dependency-w08-r09)
 
 ## Execution Checklist
-1. **Form Core** - Run `form_core` to produce `output:form_core` (consumes 1 work unit)
-2. **Treat Core** - Run `treat_core` to produce `output:treat_core` (consumes 1 work unit)
-3. **Shape Joint** - Run `shape_joint` to produce `output:shape_joint` (consumes 1 work unit)
-4. **Assemble Unit** - Run `assemble_unit` to produce `output:assemble_unit` (consumes 1 work unit)
-5. **Calibrate Bench** - Run `calibrate_bench` to produce `output:calibrate_bench` (consumes 1 work unit)
-6. **Tune Unit** - Run `tune_unit` to produce `output:tune_unit` (consumes 1 work unit)
-7. **Package Unit** - Run `package_unit` to produce `output:package_unit` (consumes 1 work unit)
-8. **Final Inspection** - Run `inspect` to verify all outputs are available
-9. **Deliver Product** - Run `deliver` to submit the completed product
+1. **Core Preparation**  
+   - Execute `treat_core` (consumes 1 work unit)  
+   - Verify `output:treat_core` via `inspect`  
+   - Execute `form_core` (consumes 1 work unit)  
+   - Verify `output:form_core` via `inspect`  
+
+2. **Joint Processing**  
+   - Execute `shape_joint` (consumes 1 work unit)  
+   - Verify `output:shape_joint` via `inspect`  
+   - (Note: `activate_joint` is already in starting_stock, no action needed)  
+
+3. **Assembly**  
+   - Execute `assemble_unit` (consumes 1 work unit)  
+   - Verify `output:assemble_unit` via `inspect`  
+
+4. **Calibration & Tuning**  
+   - Execute `calibrate_bench` (consumes 1 work unit)  
+   - Verify `output:calibrate_bench` via `inspect`  
+   - Execute `tune_unit` (consumes 1 work unit)  
+   - Verify `output:tune_unit` via `inspect`  
+
+5. **Packaging & Delivery**  
+   - Execute `package_unit` (consumes 1 work unit)  
+   - Verify `output:package_unit` via `inspect`  
+   - Submit via `deliver` (costs 0 work units)  
 
 ## Cautions
-- Do not skip packaging step as it's required for delivery
-- Monitor remaining work units (24 available) and calls (32 available)
-- Repeating any operation after completion scraps the workpiece
-- Ensure all prerequisites are met before proceeding to next step
-- Verify `output:package_unit` is present before submission
+- **Prerequisite Dependency**: Skipping `treat_core` or `form_core` invalidates the workflow  
+- **Resource Limits**: 24 work units available (5 used in core/joint steps, 19 remaining)  
+- **Submission Tool**: Use `deliver` only after all packaging steps (not `finish_work_order`)  
+- **Single-Use Rule**: Repeating any step scraps the workpiece (e.g., reprocessing `form_core`)  
+- **Call Limit**: 32 calls available (9 steps + 1 submission = 10 calls used, 22 remaining)  
 
 Current observations and environment feedback always override this skill.

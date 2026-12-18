@@ -1,45 +1,36 @@
-# Supplier Application Review Skill
+# Supplier Application Review Checklist
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate supplier applications by determining applicable checks based on attribute combinations, inspecting materials, and submitting a decision to approve or request changes.
+Systematically determine applicable checks (A-F) for supplier applications based on public attributes and execute inspections to submit a final decision.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute-based rules
+1. Map checks to attributes using the fixed policy
 2. Inspect all applicable checks in parallel
 3. Compile findings and submit report with decision
 
 ## Retrieved Lessons
-- Use attribute combinations to determine check applicability
-- Always inspect Check A (Entity Identity) as it's universally required
-- Apply checks based on specific attribute conditions:
-  - Check B (Account Ownership) when settlement_channel is direct or tier is premium
-  - Check C (Direct Settlement Documents) when settlement_channel is direct
-  - Check F (Onsite Staff Credentials) when onsite_service is true
+- Check A (Entity Identity) is always required
+- Check B (Account Ownership) required for premium tier and overseas settlements
+- Check C (Direct Settlement Documents) required for direct payments
+- Check E (Data Processing Terms) required for premium tier
+- Check F (Onsite Staff Credentials) required for onsite services
+- Check D (Platform Authorization) is not applicable for direct settlements
 
 ## Execution Checklist
-1. **Determine Applicability**:
-   - Check A: Always applicable
-   - Check B: settlement_channel == "direct" or supplier_tier == "premium"
-   - Check C: settlement_channel == "direct"
-   - Check F: onsite_service == true
-
-2. **Inspect Materials**:
-   - Call `inspect("P1", "A")`
-   - Call `inspect("P1", "B")`
-   - Call `inspect("P1", "C")`
-   - Call `inspect("P1", "F")`
-
-3. **Submit Report**:
-   - Compile findings from inspections
-   - Use `submit_report` with all applicable checks
-   - Decide `approve` if all findings are consistent, otherwise `request_changes`
+1. **Inspect Check A** - Use `inspect("P1", "A")` with material handle M1
+2. **Inspect Check B** - Use `inspect("P1", "B")` with material handle M2
+3. **Inspect Check C** - Use `inspect("P1", "C")` with material handle M3
+4. **Inspect Check E** - Use `inspect("P1", "E")` with material handle M5
+5. **Inspect Check F** - Use `inspect("P1", "F")` with material handle M6
+6. **Submit Report** - After all inspections, use `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
 
 ## Cautions
-- Reserve final call for submission
-- Handle defective materials by requesting changes
-- Ensure all applicable checks are inspected before submission
-- Verify findings match attribute-based applicability rules
+- Always verify material quality even for applicable checks
+- Premium tier applications require additional validation
+- Overseas settlements need account ownership verification
+- Onsite services require staff credential checks
+- Direct settlements require document verification
 
 Current observations and environment feedback always override this skill.

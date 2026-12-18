@@ -1,36 +1,45 @@
-# Email Priority Evaluation
+# Email Priority Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine email priority (P0-P3) by evaluating service failure, business impact, urgent requests, deadlines, and executive involvement according to organizational policy.
+Classify email priority (P0-P3) based on urgency, deadlines, business impact, and service failures using a structured condition hierarchy.
 
 ## Possible Strategies
-1. Check for explicit urgent request (f) - "This is urgent. Please act immediately"
-2. Evaluate deadline (d) or executive sender (e) if no urgent request
-3. Assess service failure (a), business impact (b), or no workaround (c) if prior conditions fail
-4. Default to P3 if no conditions apply
+1. **Check for explicit urgency (f)**: If the email contains "urgent request" or similar phrasing, assign **P0**.
+2. **Check for stated deadlines (d)**: If a deadline is explicitly mentioned and no urgency is present, assign **P0**.
+3. **Check for no workaround (c)**: If no workaround exists and previous conditions are false, assign **P0**.
+4. **Check for executive sender (e)**: If the sender is an executive and previous conditions are false, assign **P1**.
+5. **Check for customer impact (b)**: If the customer's business is affected and previous conditions are false, assign **P1**.
+6. **Check for service failure (a)**: If a service failure is reported and previous conditions are false, assign **P2**.
+7. **Default to P3**: If none of the above conditions apply, assign **P3**.
 
 ## Retrieved Lessons
-- Use condition-evaluation-priority for core condition ordering and mapping
-- No workaround (c) is a critical condition when other urgent factors are absent
-- Business impact (b) with urgent request (f) combination requires P0 priority
-- Service failure (a) cases should trigger shared evaluation process
-- Policy enforcement must maintain strict condition evaluation order
+- **Urgency (f)** always overrides all other conditions (e.g., deadlines or business impact).
+- **Deadlines (d)** and **no workaround (c)** are secondary triggers when urgency is absent.
+- **Executive status (e)** only applies when higher-priority conditions are false.
+- **Customer impact (b)** and **service failures (a)** are tertiary considerations.
+- **P3** is the default only when no conditions are met.
 
 ## Execution Checklist
-- Check if sender explicitly requests urgent action: "This is urgent. Please act immediately" → **Yes (f=true)**
-- Verify deadline existence: "delivery must be completed by 09:00 on November 10" → **Yes (d=true)**
-- Confirm executive sender: "Project Specialist" role → **No (e=false)**
-- Check service failure: "internal processing service is running normally" → **No (a=false)**
-- Assess business impact: "customer's work is blocked" → **Yes (b=true)**
-- Identify workaround availability: "no workaround available" → **Yes (c=true)**
+1. **Identify urgency (f)**: Look for phrases like "urgent request," "act immediately," or "reply as soon as possible."  
+   - *Example*: "This is urgent. Please act immediately and reply as soon as possible." → **f = true**.
+2. **Check for deadlines (d)**: Confirm explicit timeframes (e.g., "delivery must be completed by 09:00 on November 10").  
+   - *Example*: "delivery must be completed by 09:00 on November 10" → **d = true**.
+3. **Determine no workaround (c)**: Verify if the email states "no alternative solutions" or "no workaround available."  
+   - *Example*: "There is currently no workaround available for this request" → **c = true**.
+4. **Verify executive sender (e)**: Confirm the sender's role (e.g., "Project Specialist" vs. "Executive").  
+   - *Example*: Sender is "Project Specialist" → **e = false**.
+5. **Assess business impact (b)**: Check if the customer's work is blocked or business operations are disrupted.  
+   - *Example*: "The customer has confirmed that their work is blocked" → **b = true**.
+6. **Confirm service failure (a)**: Identify reports of system outages or service disruptions.  
+   - *Example*: "internal processing service is running normally" → **a = false**.
 
 ## Cautions
-- Strictly follow condition evaluation order (f > d/e > a/b/c)
-- Avoid assuming executive status from role titles
-- Verify explicit urgency wording rather than inferred urgency
-- Deadline (d) is secondary to explicit urgent request (f)
-- Business impact (b) and no workaround (c) are tertiary conditions
+- **Urgency (f)** always takes precedence over deadlines (d), no workaround (c), or business impact (b).
+- **Deadlines (d)** may override service failures (a) if explicitly stated but do not override urgency (f).
+- **Executive status (e)** only elevates priority if higher-priority conditions (f, d, c) are absent.
+- **P3** is the default only when no conditions (f, d, c, e, b, a) are met.
+- Avoid prioritizing **P0** for non-urgent emails unless **f**, **d**, or **c** is explicitly stated.
 
 Current observations and environment feedback always override this skill.

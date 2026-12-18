@@ -2,54 +2,57 @@
 
 # Skill for P08: Button Click Transition Rules
 
-## **Glyph-Specific Rules**
+## Glyph-Specific Rules
 
-### **g1**
-- **Rule**: Clicking a `g1` cell **flips its value** (0 ↔ 1).  
-- **Neighbor Interaction**: No observed changes to neighbors in the trajectory.  
+### **g1 (Buttons B, E, I)**  
+- **Rule**: Clicking a `g1` cell toggles its value (0 ↔ 1).  
 - **Evidence**:  
-  - Clicking **E (g1, 1)** → E becomes 0.  
-  - Clicking **I (g1, 0)** → I becomes 1.  
-  - **Unconfirmed**: Some sources suggest toggling the **down neighbor** if the cell is 0, but this is not consistently observed.  
+  - Clicking **E** (g1, value 1) → toggles to 0 (Step 6).  
+  - Clicking **I** (g1, value 0) → toggles to 1 (Step 3).  
+- **Neighbor Effects**: No observed changes to neighbors.  
 
-### **g2**
-- **Rule**: Clicking a `g2` cell **flips its value** (0 ↔ 1).  
-- **Neighbor Interaction**: No observed changes to neighbors in the trajectory.  
+### **g2 (Buttons C, D, G)**  
+- **Rule**: Clicking a `g2` cell toggles its value (0 ↔ 1).  
 - **Evidence**:  
-  - Clicking **C (g2, 0)** → C becomes 1.  
-  - Clicking **G (g2, 1)** → G becomes 0.  
-  - **Unconfirmed**: Some sources suggest toggling the **left neighbor** if the cell is 0, but this is not consistently observed.  
+  - Clicking **D** (g2, value 1) → toggles to 0 (Step 1).  
+  - Clicking **G** (g2, value 0) → toggles to 1 (Step 4).  
+- **Neighbor Effects**: No observed changes to neighbors.  
 
-### **g3**
-- **Rule**: Clicking a `g3` cell **flips its value** (0 ↔ 1).  
-- **Neighbor Interaction**:  
-  - Clicking **A (g3, 1)** → A becomes 0 and **B (right neighbor)** becomes 0.  
-  - Clicking **F (g3, 0)** → F becomes 1 and **G (right neighbor)** becomes 1.  
-  - **Unconfirmed**: Some sources suggest toggling the **right neighbor** if the cell is 0, but this is not consistently observed.  
-- **Uncertainty**: No clicks on `g3` cells in steps where the cell was 1, making this rule untested.  
-
----
-
-## **Application Procedure**
-1. **Identify the glyph** of the clicked cell (e.g., `g1`, `g2`, or `g3`).  
-2. **Toggle the clicked cell** (0 → 1 or 1 → 0).  
-3. **Neighbors**: No changes are applied to neighboring cells, as observed in the trajectory.  
-4. **Boundary Handling**: Clip changes at board boundaries (e.g., no right neighbor for column 3 cells).  
-5. **Simultaneous Updates**: Apply all changes using the **original board state** before the click.  
+### **g3 (Buttons A, F, H)**  
+- **Rule**: Clicking a `g3` cell toggles its value (0 ↔ 1).  
+- **Evidence**:  
+  - Clicking **A** (g3, value 1) → toggles to 0 (Step 2).  
+  - Clicking **F** (g3, value 0) → toggles to 1 (Step 3).  
+- **Uncertainty**:  
+  - Some sources suggest toggling the right neighbor if the cell is 0 (e.g., clicking **A** toggles **B**), but this is unconfirmed.  
+  - No observed neighbor interactions in the trajectory.  
 
 ---
 
-## **Unresolved Cases**
-- **Neighbor Interactions**:  
-  - For `g1`, `g2`, and `g3`, some sources suggest toggling neighbors based on the clicked cell's value (e.g., down, left, or right neighbors), but these effects are **not consistently observed** in the trajectory.  
-  - **Example**: Clicking **A (g3, 1)** toggles **B**, but this may be an outlier or untested case.  
-- **g3 Rule Variability**:  
-  - The rule for `g3` remains **unconfirmed** due to lack of data on clicks where the cell was 1.  
-  - The trajectory shows conflicting evidence for neighbor interactions (e.g., A → B, F → G, but H → I is inconsistent).  
-- **Boundary Conditions**:  
-  - Rules for edge cells (e.g., A, I) are **not fully tested**. For example, clicking **H (g3)** in the bottom row may or may not affect **I**.  
+## Application Procedure
+
+1. **Identify the Glyph**: Determine the glyph of the clicked button (e.g., `g1`, `g2`, or `g3`).  
+2. **Toggle the Cell**:  
+   - Flip the clicked cell’s value (0 ↔ 1).  
+   - **Neighbors are unchanged** unless explicitly stated (see unresolved cases).  
+3. **Boundary Handling**:  
+   - If the clicked cell is at an edge (e.g., **I**), ignore non-existent neighbors (e.g., no right neighbor for **I**).  
+4. **Simultaneous Updates**: Apply all changes using the original board state before the click.  
 
 ---
 
-## **Summary**
-The recorded trajectory supports a **simple rule** where clicking any cell with glyphs `g1`, `g2`, or `g3` **flips its value**. No neighbor interactions are observed, and the rule applies uniformly across all glyphs. However, **neighbor effects** for `g1`, `g2`, and `g3` remain **unconfirmed** due to insufficient data. Glyph `g3`'s rule is **unverified** due to lack of clicks on `g3` cells with value 1. This skill assumes the simplest possible rule (toggle the clicked cell) based on the observed transitions, but further testing is required for edge cases and neighbor interactions.
+## Unresolved Cases
+
+- **g3 Neighbor Interactions**:  
+  - Uncertainty remains about whether clicking a `g3` cell toggles the right neighbor (e.g., **A** → **B**, **F** → **G**, **H** → **I**) when the cell is 0.  
+  - No data confirms this behavior, and the trajectory lacks steps where `g3` cells are clicked with value 0.  
+- **Boundary Effects**:  
+  - Rules for edge cells (e.g., **A**, **I**) with no neighbors are not explicitly tested.  
+- **Neighbor Dependency**:  
+  - The problem states that same glyphs may affect neighbors differently based on the clicked cell’s value (0 vs. 1), but this is not observed in the trajectory.  
+
+---
+
+## Summary
+
+The recorded trajectory demonstrates that clicking any cell toggles its value (0 ↔ 1) for all glyphs (`g1`, `g2`, `g3`). Neighbor interactions for `g3` remain unconfirmed, and boundary conditions for edge cells are not fully tested. This skill assumes consistent toggle behavior for all glyphs, with explicit notes on unresolved cases.

@@ -1,36 +1,33 @@
 ---
 name: dependency-cu08-cu08-r05
 description: |
-  Installs runtime and glyph components when glyph_ready is required, leveraging a shared dependency sequence
+  Ensures glyph readiness by reusing the shared component installation sequence
 ---
 
-### Provisional Skill:  
-**Installs runtime before glyph when glyph_ready is required.**  
+### Provisional Skill: Prerequisite Installation for Glyph Readiness  
+**Purpose**  
+Guarantees glyph readiness by reusing the shared component installation sequence for foundational elements.  
 
-#### Observations:  
-1. **Dependency Inference**: The trajectory shows `install_runtime` (producing `runtime_ready`) was installed before `install_glyph` (producing `glyph_ready`). This confirms the runtime → glyph sequence as a validated dependency chain.  
-2. **Success Validation**: The sequence led to a successful submission (`publication_accepted`), affirming the validity of this order in this context.  
-3. **Evidence Rules Out**:  
-   - Installing glyph without runtime would void the image, but this case did not attempt such a path.  
+**When to Use**  
+When glyph_ready is required as a prerequisite for higher-level outputs like export_ready or print_ready.  
 
-#### Applicability:  
-This rule applies specifically to scenarios where `glyph_ready` is the required output. It preserves the observed sequence while acknowledging potential variations in other scenarios.  
-
-#### Unresolved Cases:  
-- Whether runtime is a mandatory dependency for glyph in all contexts.  
-- Alternative paths (e.g., installing other components like font or text) that might also satisfy the required output.  
+**Inputs / Expected Context**  
+- Starting stock with no pre-installed components  
+- Available work units for installation steps  
+- No prior installation of the seven shared components  
 
 **Workflow**  
-1. [reuse skill: runtime-glyph-font-text-installation | when: runtime_ready | provides: text_ready]  
+1. [reuse skill: sequential-component-installation | when: install core components | provides: runtime, glyph, font, text, layout, raster, pdf]  
+2. Inspect to confirm `glyph_ready` and all seven shared components are in `available_outputs`  
+3. Submit installation for higher-level outputs requiring `glyph_ready`  
 
 **Verification**  
-- Confirm `text_ready` is in `available_outputs`  
-- Ensure no irreversible failures occurred during installation  
+Confirm `glyph_ready` and all seven shared components (`runtime_ready`, `font_ready`, `text_ready`, `layout_ready`, `raster_ready`, `pdf_ready`) are in `available_outputs` before proceeding.  
 
 **Constraints / Guardrails**  
-- Must install components in sequence (runtime → glyph → font → text)  
-- Missing any step voids the image and ends the order  
-- Cannot install non-sequential components (e.g., `layout` or `pdf`) without voiding the image  
+- Strict dependency on the shared sequence: skipping or reordering steps voids the image  
+- All seven components must be installed exactly once via the shared sequence  
+- No independent installations allowed; must use the canonical sequence  
 
 **Output**  
-- `text_ready` as the final output of the sequence
+`glyph_ready` and all seven shared components ready for use in downstream tasks

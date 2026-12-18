@@ -1,36 +1,33 @@
-# Generate Floor Slabs from Room Boundaries
+# Floor Slab Construction for Enclosed Rooms
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct floor slabs for all enclosed rooms using validated wall network data and room boundaries, ensuring accurate placement with resolved door positions.
+Construct floor slabs (`floor_slabs`) for all enclosed rooms by tracing room boundaries, resolving door positions, and executing slab creation using validated spatial data.
 
 ## Possible Strategies
-1. Trace enclosed rooms from the existing wall network
-2. Resolve door positions using wall geometry
-3. Construct floor slabs for each identified room using room boundaries and door positions
+1. **Trace Room Boundaries**: Use `trace_rooms` on the existing `wall_network` to identify enclosed room boundaries.
+2. **Resolve Door Positions**: Apply `resolve-door-positions` to determine door placements relative to room boundaries.
+3. **Build Floor Slabs**: Execute `build_floor_slabs` using the resolved room boundaries and door positions to generate slabs.
+4. **Final Submission**: Verify `floor_slabs` is available in inventory before using `publish` to finalize the work order.
 
 ## Retrieved Lessons
-- Use `trace_rooms` to derive room boundaries from the available `wall_network`
-- Resolve door positions using `resolve_door_positions` with wall geometry
-- Construct floor slabs via `build_floor_slabs` after validating room boundaries and door positions
+- **Room Boundary Dependency**: `trace_rooms` must precede `build_floor_slabs` (from `dependency-fp12-r03` and `dependency-fp12-r08`).
+- **Door Position Integration**: `resolve-door-positions` is required to ensure spatial accuracy in slab construction (from `dependency-fp12-r15` and `dependency-fp12-r16`).
+- **Single-Use Constraints**: Repeating tools like `trace_rooms` or `resolve-door-positions` will void the workflow (from `dependency-fp12-r03`).
 
 ## Execution Checklist
-- Confirm `wall_network` is available from starting stock
-- Execute `trace_rooms` to produce `room_boundaries`
-- Verify `room_boundaries` appears in `available_outputs`
-- Execute `resolve_door_positions` using `wall_network` for door placement
-- Confirm `door_positions` appears in `available_outputs`
-- Execute `build_floor_slabs` with `room_boundaries` and validated wall geometry
-- Verify `floor_slabs` appears in `available_outputs`
-- Use `inspect` to confirm all required outputs are present
-- Execute `publish` to submit the deliverable
+1. **Validate Inputs**: Confirm `wall_network` and `split_axes` are present from starting stock.  
+2. **Trace Rooms**: Execute `trace_rooms` to generate `room_boundaries`.  
+3. **Resolve Doors**: Run `resolve-door-positions` using `wall_network` and `room_boundaries` to produce `door_positions`.  
+4. **Build Slabs**: Call `build_floor_slabs` with `room_boundaries` and `door_positions` as inputs.  
+5. **Inspect Output**: Use `inspect` to verify `floor_slabs` appears in `available_outputs`.  
+6. **Submit Deliverable**: If `floor_slabs` is confirmed, use `publish` to finalize the work order.  
 
 ## Cautions
-- Ensure `wall_network` is available before tracing rooms
-- Validate `room_boundaries` exists before resolving door positions
-- Confirm `door_positions` are resolved before slab construction
-- Do not proceed if any required output is missing from `available_outputs`
-- Monitor remaining work units and calls carefully
+- **Missing Prerequisites**: If `room_boundaries` or `door_positions` are absent, the workflow will fail.  
+- **Single-Use Tools**: Do not repeat `trace_rooms` or `resolve-door-positions` once executed.  
+- **Resource Limits**: Ensure sufficient work units (12 available) and calls (14 remaining) before starting.  
+- **Order Sensitivity**: Deviating from `trace_rooms → resolve-door-positions → build_floor_slabs` will invalidate the workflow.  
 
 Current observations and environment feedback always override this skill.

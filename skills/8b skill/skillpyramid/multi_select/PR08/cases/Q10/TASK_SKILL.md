@@ -3,44 +3,49 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate supplier applications using attribute-based check applicability and policy rules to determine applicable checks, inspect required materials, and submit a decision.
+Systematically evaluate supplier applications by identifying mandatory and conditional checks, inspecting all applicable checks, and submitting a report with a decision based on findings.
 
 ## Possible Strategies
-1. Determine applicable checks based on attribute combinations
-2. Inspect all applicable checks to gather findings and evidence
-3. Compile findings into a structured report
+1. Perform mandatory checks A (entity identity) and B (account ownership) first
+2. Evaluate conditional checks based on application attributes:
+   - Check C if settlement_channel is direct
+   - Check D if settlement_channel is platform
+   - Check E if data_access is personal
+   - Check F if onsite_service is true
+3. Compile findings from all applicable checks
 4. Submit report with approval or change request decision
 
 ## Retrieved Lessons
-- Use attribute combinations to determine check applicability
-- Delegate settlement-channel-specific checks (C/D) to shared skill
-- Always inspect checks A (Entity Identity) and B (Account Ownership)
-- Inspect check E (Data Processing Terms) when data_access is personal
-- Inspect check F (Onsite Staff Credentials) when onsite_service is true
-- Complete all applicable checks regardless of findings
+- Always require checks A and B regardless of other attributes
+- Conditional checks (C-F) depend on specific attribute combinations
+- Defective findings in conditional checks require request_changes but do not invalidate mandatory checks
+- Policy rules override intuitive expectations about check requirements
 
 ## Execution Checklist
-1. **Identify Attributes**: Extract `settlement_channel=direct`, `onsite_service=true`, `data_access=personal`, `supplier_tier=standard`
-2. **Select Applicable Checks**:
-   - **Check C** (Direct settlement documents) - settlement_channel is direct
-   - **Check F** (Onsite staff credentials) - onsite_service is true
-   - **Check E** (Data processing terms) - data_access is personal
-   - **Check A** (Entity identity) - always required
-   - **Check B** (Account ownership) - always required
-3. **Inspect Materials**:
-   - Call `inspect("P1", "C")` with material handle M3
-   - Call `inspect("P1", "F")` with material handle M6
-   - Call `inspect("P1", "E")` with material handle M5
-   - Call `inspect("P1", "A")` with material handle M1
-   - Call `inspect("P1", "B")` with material handle M2
-4. **Submit Report**:
-   - Collect findings and evidence IDs from inspections
-   - Use `submit_report("P1", {checks: [...], decision: "approve" or "request_changes"})`
+1. **Mandatory Checks**  
+   - Inspect A: Entity identity (applicant's name vs credential)  
+   - Inspect B: Account ownership (entity ID match)  
+   *Use `inspect(application_id, "A")` and `inspect(application_id, "B")`*
+
+2. **Conditional Checks**  
+   - **Check C (Direct Settlement Documents)**: Required since settlement_channel is direct  
+     *Use `inspect(application_id, "C")`*  
+   - **Check E (Data Processing Terms)**: Required since data_access is personal  
+     *Use `inspect(application_id, "E")`*  
+   - **Check F (Onsite Staff Credentials)**: Required since onsite_service is true  
+     *Use `inspect(application_id, "F")`*  
+
+3. **Submit Report**  
+   - Include findings for all applicable checks with evidence IDs  
+   - Use `approve` if all findings are consistent  
+   - Use `request_changes` if any check has a defective finding  
+   *Use `submit_report(application_id, report)` with compiled findings*
 
 ## Cautions
-- Ensure checks are applied based on exact attribute values
-- Verify all required checks for the supplier tier (standard)
-- Complete all applicable checks even if defects are found
-- Reserve one call to finish with `submit_report`
+- Policy rules may require checks even if attributes suggest otherwise
+- Attribute dependencies can vary between applications
+- Always verify check applicability before inspection
+- Maintain inspection order independence as checks are independent
+- Defective material in conditional checks requires request_changes but does not invalidate mandatory checks
 
 Current observations and environment feedback always override this skill.

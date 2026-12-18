@@ -1,32 +1,32 @@
-# Product-Luma Assembly Skill
+# Product-Luma Assembly Sequence
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a product-luma using pre-existing components (formed core, calibrated fixture, activated joint, treated core) and required processing steps.
+Assemble a qualified product-luma using pre-existing formed core, calibrated fixture, activated joint, and treated core from starting stock, following optimal processing order within resource constraints.
 
 ## Possible Strategies
-1. Execute `shape_joint` to produce shaped joint (missing output)
-2. Execute `assemble_unit` to create assembly-station output (missing output)
-3. Submit completed product-luma via `finish_work_order`
+1. Verify pre-existing outputs: formed_core, calibrated_fixture, activated_joint, treated_core
+2. Execute missing processing steps: shape_joint → assemble_unit
+3. Submit completed product via finish_work_order
 
 ## Retrieved Lessons
-- **dependency-w01-r05**: Reuse pre-existing outputs (form_core, activate_joint) and sequence shape_joint → assemble_unit → finish_work_order
-- **direct-single-output-processing**: Execute tools for single-output production without prerequisites
-- **dependency-w01-r20**: Ensure all required outputs are completed before submission
+- **dependency-w01-r05**: Critical sequence form_core → activate_joint → shape_joint → assemble_unit (but form_core/activate_joint are already present)
+- **dependency-w01-r02**: Direct form_core usage when treat_core is present (already satisfied)
+- **dependency-w01-r06**: Calibrated_fixture validation via inspection (already present)
+- **dependency-w01-r09**: Assembly requires shaped joint and formed core (both needed here)
 
 ## Execution Checklist
-1. **Verify starting stock**: Confirm form_core, calibrated_fixture, activate_joint, treat_core are present
-2. **Process missing outputs**:
-   - Run `shape_joint` to produce shaped joint (requires no prerequisites)
-   - Run `assemble_unit` to produce assembly-station output (requires no prerequisites)
-3. **Final submission**:
-   - Use `finish_work_order` to submit product-luma once all required outputs are available
+1. **Inspect** available_outputs to confirm starting_stock (formed_core, calibrated_fixture, activated_joint, treated_core)
+2. **Run shape_joint** (requires activated_joint from starting_stock)
+3. **Run assemble_unit** (requires formed_core and shaped_joint)
+4. **Submit** via finish_work_order once product-luma outputs are complete
 
 ## Cautions
-- Do not repeat completed operations (e.g., form_core is already present)
-- Monitor remaining work_units (24 available) and calls (32 remaining)
-- Ensure all required outputs are available before submission
-- Use `finish_work_order` as specified in submission_tool
+- Ensure no missing prerequisites for shape_joint or assemble_unit
+- Monitor work_units (24 available) - shape_joint (1), assemble_unit (1), finish_work_order (0)
+- Verify submission_tool compatibility with product-luma acceptance rule
+- Avoid repeating completed operations to prevent workpiece scrap
+- Confirm all required outputs for product-luma are available before final submission
 
 Current observations and environment feedback always override this skill.

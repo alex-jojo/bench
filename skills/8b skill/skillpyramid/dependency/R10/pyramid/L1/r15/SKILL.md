@@ -1,37 +1,37 @@
 ---
 name: dependency-r10-r15
 description: |
-  Validate prerequisites for mapping operations using expand-group for group expansion
+  Map Lines Prerequisite with Group Expansion using shared operation
 ---
 
-### Provisional Skill: **Prerequisite Validation for Mapping Operations**
+### Map Lines Prerequisite with Group Expansion  
+**Purpose**  
+Ensure `map_lines` can execute by first expanding a required grouping using the reusable `expand-group-and-publish` capability, then verifying `source_rows` availability before proceeding.
 
-**Supported Rule**:  
-Before applying `map_lines`, ensure `source_rows` are available. This requires validating that necessary group expansions (via `expand-group`) have been completed, as seen in trajectory R15.
-
-**Applicability**:  
-This rule applies when `map_lines` is required to assign reporting lines, but `source_rows` are not present in `available_outputs`. It is critical in workflows where `map_lines` depends on unprocessed source data or incomplete group expansions.
+**When to Use**  
+When `map_lines` is required but `source_rows` are not directly available, and a grouping expansion (store, period, or account) is needed to generate the prerequisite output.
 
 **Inputs / Expected Context**  
-- The worksheet must contain the necessary preconditions for group expansion (e.g., `dictionary_attached` for account expansion).  
-- The `expand-group` skill must have been applied to expand the required group (store, period, or account).  
+- A preloaded `base_worksheet` from `starting_stock`  
+- A specific grouping key (store, period, or account) to expand  
+- No prerequisites like `mapped_rows` or `account_index` required for this atomic step  
 
 **Workflow**  
-1. [reuse skill: expand-group | when: group expansion is required | provides: store_expanded/period_expanded/account_expanded]  
-2. Verify the expanded group output (e.g., `store_expanded`) is available in `available_outputs`.  
-3. Confirm `source_rows` are present before applying `map_lines`.  
-4. If prerequisites are met, proceed with `map_lines`; otherwise, void the candidate.  
+1. **Expand the specified group**:  
+   [reuse skill: expand-group-and-publish | when: group expansion needed | provides: expanded group output]  
+   - The shared operation handles expansion and publication of the required grouping (store, period, or account).  
+2. **Verify `source_rows` availability**:  
+   Confirm `source_rows` exist in `available_outputs` after the expansion.  
+3. **Proceed with `map_lines`**:  
+   If `source_rows` are present, invoke `map_lines` to assign reporting lines.  
 
 **Verification**  
-- Confirm the expanded group output (e.g., `store_expanded`) is present in `available_outputs`.  
-- Ensure `source_rows` are available before `map_lines` is applied.  
-- Validate that publication succeeds after prerequisites are satisfied.  
+Confirm the expanded group (e.g., `store_expanded`) is in `available_outputs` and `source_rows` are present before invoking `map_lines`. Publication succeeds only if all prerequisites are met.  
 
 **Constraints / Guardrails**  
-- This operation is irreversible and voids the candidate if applied after the required output is already present.  
-- Requires the group to be the outermost remaining group in the worksheet.  
-- Cannot be used for aggregated outputs (`store_totals`) or mapped rows (`mapped_rows`).  
-- Failure to validate prerequisites (e.g., missing `source_rows`) terminates the order.  
+- **Single Expansion Only**: This operation is strictly for expanding one group. Multiple expansions must be handled in separate steps.  
+- **No Reusability**: Cannot be applied to workflows requiring intermediate outputs like `mapped_rows` or `store_totals`.  
+- **Irreversible**: Publication ends the order; no further processing is allowed after this step.  
 
 **Output**  
-- The expanded group output (`store_expanded`, `period_expanded`, or `account_expanded`) from `expand-group`, ensuring `source_rows` are available for subsequent `map_lines` operations.
+The expanded group output (e.g., `store_expanded`) and a finalized worksheet ready for submission, with `source_rows` available for subsequent `map_lines` operations.

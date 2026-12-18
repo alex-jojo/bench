@@ -1,37 +1,33 @@
-# Gift Box Packing Based on Order Attributes
+# Gift Box Packing with Conditional Item Inclusion
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine which items to include in a gift box using conditional rules tied to order attributes like gift wrapping and courier delivery.
+Pack exactly one unit of each required shelf item for an order with gift wrapping (gift_wrap=true) and courier delivery (courier=true) attributes.
 
 ## Possible Strategies
-1. **Evaluate attributes**: Check `gift_wrap` and `courier` values.
-2. **Conditional inclusion**:
-   - Pack `e` (Decorative ribbon) if `gift_wrap`=true
-   - Pack `f` (Extra cushioning pad) if `courier`=true
-   - Pack `d` (Tasting sample) if `gift_wrap`=true
-3. **Avoid extras**: Ensure no unneeded items are added
-4. **Seal** the box only after confirming exact item counts match required rules
+1. Check order attributes: gift_wrap=true, courier=true, birthday=false
+2. Include decorative ribbon (e) for gift wrapping
+3. Include extra cushioning pad (f) for courier delivery
+4. Exclude birthday card (c) since birthday=false
+5. Pack required items then seal
 
 ## Retrieved Lessons
-- **Gift wrapping (gift_wrap=true)** requires `e` (ribbon) and `d` (tasting sample) based on historical patterns (R12, R16)
-- **Courier delivery (courier=true)** requires `f` (padding) as per R02 and R12
-- **No other items** are required for this profile (birthday=false, first_order=false, member=false)
+- Conditional-item-inclusion: Add items based on birthday, gift_wrap, and courier attributes
+- Multi-select-gb01-r11: Gift wrapping with courier requires specific packaging items
+- Multi-select-gb01-r05: Confirm item f (extra cushioning pad) is required for courier delivery
 
 ## Execution Checklist
-- **Check attributes**: Confirm `gift_wrap=true` and `courier=true`
-- **Pack required items**:
-  - Call `pack("e")` for decorative ribbon
-  - Call `pack("f")` for extra cushioning pad
-  - Call `pack("d")` for tasting sample
-- **Verify counts**: Ensure exactly one unit of each required item
-- **Seal box**: Call `seal()` after confirming correct contents
+- Verify gift_wrap and courier attributes are true
+- Pack item e (Decorative ribbon) for gift wrapping
+- Pack item f (Extra cushioning pad) for courier delivery
+- Confirm box contains only required items (e and f)
+- Call seal() with exactly one unit of each required item
 
 ## Cautions
-- **No other items** should be added (e.g., avoid `a`, `b`, `c`, `x`, `y`)
-- **Exact counts** are critical: only one unit of each required item
-- **Seal only after** confirming all required items are included
-- **Do not use** this strategy for profiles with different attribute combinations
+- Do not include items not specified in reference material (a, b, c, d, x, y)
+- Ensure no extra copies or missing items
+- Verify attribute conditions before packing
+- Reserve one call for sealing (total calls: 3 used for packing, 1 for sealing)
 
 Current observations and environment feedback always override this skill.

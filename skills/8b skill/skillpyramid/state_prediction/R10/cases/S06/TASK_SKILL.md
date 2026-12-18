@@ -1,36 +1,33 @@
-# Track Toggle Prediction Skill
+# Button Press State Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the track map after a single button press by analyzing the current track configuration and applying the toggle effect of the button press.
+Predicts the track map after pressing a button by analyzing the pre-press relationship of its inspection pair and applying the corresponding track toggle operation.
 
 ## Possible Strategies
-1. Verify the current presence of the track for the inspection pair (CD for K2)
-2. Classify the pre-press connectivity state using direct/indirect/disconnected criteria
-3. Apply the button's toggle effect (add/remove the track)
-4. Predict the resulting track configuration and connectivity states
+1. Classify the pre-press relationship of the inspection pair (CD for K2) as direct, indirect, or disconnected.
+2. Apply the button's track toggle operation based on the classification.
+3. Update the track map and evaluate post-press connectivity.
 
 ## Retrieved Lessons
-- **track-toggle-classification**: Determines station relationships based on track toggle state before a button press. Confirms classification matches track presence/absence before the button press. Assumes deterministic toggle behavior for K2 (CD).
+- **track-toggle-via-inspection-pairs**: Toggles tracks based on pre-press relationship classification (direct/disconnected).
+- **state-prediction-r10-h08**: Button K2 (CD) toggles the track CD if it is direct (remove) or disconnected (add).
+- **track-toggle-r10-h04**: Pre-press relationship determines whether to add or remove the inspection pair track.
 
 ## Execution Checklist
-- **Current Tracks**: AB, AC, AE, BD, CE, DE
-- **Button Press**: K2 (CD)
-- **Track Presence Check**: CD is absent in current tracks
-- **Pre-Press Classification**: 
-  - Direct: Track exists → No (CD not present)
-  - Indirect: No direct track but connected through others → Yes (C-E-D path exists)
-  - Disconnected: No route → No (indirect route exists)
-- **Toggle Effect**: K2 adds CD track
-- **Post-Press Tracks**: AB, AC, AE, BD, CE, DE, CD
-- **Post-Press Classification**: 
-  - CD now has direct track → Direct
-  - Other pairs retain original connectivity
+1. **Classify CD's pre-press relationship**:
+   - Check if CD has a direct track: **No** (CD not in current tracks: AB, AC, AE, BD, CE, DE).
+   - Check for indirect path: **Yes** (C-E-D via CE and DE).
+   - **Classification**: Indirect (no direct track, but connected through E).
+2. **Determine K2's edit**:
+   - Since CD is not directly present (disconnected), **add CD** per toggle rules.
+3. **Update track map**:
+   - Add CD to current tracks: AB, AC, AE, BD, CE, DE, CD.
 
 ## Cautions
-- Assumes deterministic toggle behavior for K2 (CD)
-- Connectivity analysis must account for indirect routes through other stations
-- Current observations override all pre-configured assumptions
+- Button effects depend on dynamic state (may add/remove tracks).
+- Connectivity changes could affect multiple station pairs.
+- Requires accurate pre-press relationship classification (indirect relationships are valid but may not trigger explicit toggle rules).
 
 Current observations and environment feedback always override this skill.

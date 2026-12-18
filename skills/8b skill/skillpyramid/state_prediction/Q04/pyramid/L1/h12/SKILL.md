@@ -1,51 +1,29 @@
 ---
 name: state-prediction-q04-h12
 description: |
-  Skill: Key Press Swaps Inspected Color Cards with Split Case Handling
+  Skill: Rearrangement Rules for Keys Based on Color Positions with Reused Atomic Operation
 ---
 
-### Skill: Key Press Swaps Inspected Color Cards with Split Case Handling
+### Skill: Rearrangement Rules for Keys Based on Color Positions with Reused Atomic Operation
 
-**Rules:**  
-- **Pressing a key swaps the two cards of the inspected color** using the following logic:  
-  - **BOTH_LEFT or BOTH_RIGHT:** Swap the two cards within their respective half (positions 1–3 or 4–6).  
-  - **SPLIT:** [reuse skill: split-case-right-to-left | when: split configuration | provides: SPLIT case rearrangement] to move the right card to the left half.  
-- **Applicability:** Applies to all color configurations (BOTH_LEFT, BOTH_RIGHT, SPLIT).  
+**Supported Rules:**
+1. **Key K2 (G):**
+   - **Both in Right (positions 4–6):** Move the rightmost G card to position 1, and the leftmost G card remains at its original position (e.g., from positions 5–6 → 1 and 6).
+   - **Split (one in left, one in right):** [reuse skill: move-right-card-to-left-half-in-split-cases | when: split case for G | provides: move right card to left half]
 
-**Evidence from Trajectory H12:**  
-1. **K2 (G):** Swapped G cards from positions 5–6 to 1–6 (step 1).  
-2. **K2 (G):** Swapped G cards from positions 1–6 to 1–5 (step 2).  
-3. **K1 (R):** Swapped R cards from positions 3–6 to 5–6 (step 3).  
-4. **K3 (B):** Swapped B cards from positions 2–3 to 1–2 (step 4).  
-5. **K1 (R):** Swapped R cards from positions 5–6 to 1–5 (step 5).  
+2. **Key K1 (R):**
+   - **Both in Right (positions 4–6):** Move the rightmost R card to position 1, and the leftmost R card remains in its original position (e.g., from positions 5–6 → 1 and 5).
+   - **Split (one in left, one in right):** [reuse skill: move-right-card-to-left-half-in-split-cases | when: split case for R | provides: move right card to left half]
 
-**Conclusion:**  
-The skill is supported by the trajectory's successful steps, where key presses consistently swapped the two cards of the inspected color. Split cases are now fully addressed via the referenced skill, resolving prior untested scenarios.  
+3. **Key K3 (B):**
+   - **Both in Left (positions 1–3):** Move the rightmost B card to position 1, and the leftmost B card moves to position 2 (e.g., from positions 1 and 4 → 1 and 2).
+   - **Split (one in left, one in right):** [reuse skill: move-right-card-to-left-half-in-split-cases | when: split case for B | provides: move right card to left half]
 
-### Purpose
-Executes key-press swaps for inspected colors, handling both same-half and split configurations through delegated operations.  
+**Applicability:**
+- These rules are derived from the trajectory **H12**, where key presses altered the queue based on the positions of the color cards. The rules apply when both cards of the color are in the same half (left/right) or split between halves. The observed effects align with moving the rightmost card of the color to specific positions, depending on the key and the initial arrangement.
 
-### When to Use
-- When a key (K1, K2, or K3) is pressed for a color (R, G, or B) in any configuration (BOTH_LEFT, BOTH_RIGHT, or SPLIT).  
+**Unresolved Cases:**
+- The rule for **K3** when both cards are in the right half (positions 4–6) is not tested in the provided trajectory. Similarly, the behavior of **K1** or **K2** when both cards are in the left half (positions 1–3) remains unverified. These cases may require additional observations to confirm.
 
-### Inputs / Expected Context
-- A queue of six distinct cards with two cards of the inspected color in positions 1–3 (left half) and/or 4–6 (right half).  
-
-### Workflow
-1. Identify the inspected color based on the pressed key (K1=R, K2=G, K3=B).  
-2. Determine the configuration:  
-   - If **BOTH_LEFT** or **BOTH_RIGHT:** Swap the two cards within their respective half.  
-   - If **SPLIT:** [reuse skill: split-case-right-to-left | when: split configuration | provides: SPLIT case rearrangement].  
-3. Adjust the queue to reflect the new arrangement.  
-
-### Verification
-- For **BOTH_LEFT/BOTH_RIGHT:** Confirm the two cards of the inspected color have swapped positions within their half.  
-- For **SPLIT:** Verify the right card of the inspected color has moved from the right half to the left half, preserving the left card's position.  
-
-### Constraints / Guardrails
-- Only applicable to valid color configurations (BOTH_LEFT, BOTH_RIGHT, SPLIT).  
-- Assumes consistent behavior across keys and colors as observed in trajectories.  
-- Unchanged queues (e.g., symmetric color positions) are explicitly allowed.  
-
-### Output
-- A queue where the two inspected color cards are swapped within their half (BOTH_LEFT/BOTH_RIGHT) or the right card is relocated to the left half (SPLIT).
+**Evidence:**
+- The trajectory **H12** demonstrates that pressing K2 (G) when both cards are in the right half moves the rightmost G to position 1 (step 1). Pressing K1 (R) when both are in the right half moves the rightmost R to position 1 (step 5). K3 (B) moves the rightmost B to position 1 when both are in the left half (step 4). Split scenarios (e.g., K2 in step 2) show the rightmost card being moved to position 5.

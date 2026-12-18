@@ -1,46 +1,39 @@
 ---
 name: multi-select-ol01-r14
 description: |
-  Provisional Skill: Onboarding Letter Section Inclusion Rules with Reuse
+  Onboarding sections for same-city employees with relocation support requests
 ---
 
-# Provisional Skill: Onboarding Letter Section Inclusion Rules  
+# Onboarding Sections for Same-City Relocation Support
 
 ## Purpose
-Determines which sections to include in onboarding letters based on employee attributes, reusing mandatory sections from a canonical skill.
+Determines required onboarding sections for employees staying in the same city who requested relocation support, with specific workflow dependencies.
 
 ## When to Use
-- When generating an onboarding letter for any employee
-- After delegating mandatory sections to the canonical skill
+When cross_city_move=false, support_requested=true, normally_remote=false, company_equipment=false, and cohort_training=true.
 
 ## Inputs / Expected Context
-- Employee's position name
-- Start date of employment
-- Contact name
-- Email address
-- Cohort training flag (`cohort_training`)
-- Relocation support request flag (`support_requested`)
-- Cross-city move flag (`cross_city_move`)
-- Company equipment flag (`company_equipment`)
-- Normally remote flag (`normally_remote`)
+- cross_city_move: false
+- support_requested: true
+- normally_remote: false
+- company_equipment: false
+- cohort_training: true
 
 ## Workflow
-1. [reuse skill: position-start-date-contact-details | when: always | provides: Position & Start Date and Contact Details]
-2. If `cohort_training: true`, include Section "c" (Training Session & Date)
-3. If `support_requested: true`, include Section "b" (Contact Details) [already covered by reuse]
-4. If `cross_city_move: true`, include Section "d" (Relocation Details)
-5. If `company_equipment: true` or `normally_remote: true`, include Section "e" (Equipment/Remote Work)
+1. [reuse skill: appointment-scheduling | when: cross_city_move=false and support_requested=true and normally_remote=false and company_equipment=false and cohort_training=true | provides: Appointment scheduling]
+2. Add section b (Onboarding contact) for coordination
+3. Add section d (Equipment handover) due to no company equipment
+4. Add section f (Remote access) for on-site work
+5. Add section x (Referral award) as standard benefit
+6. Add section y (Anniversary benefit) for long-term retention
 
 ## Verification
-- Confirm mandatory sections "a" and "b" are included via reuse
-- Validate conditional sections match flag states
-- Ensure no duplicate sections are added
+Confirm all required sections (a, b, d, f, x, y) are added and confirmed successful.
 
 ## Constraints / Guardrails
-- Always reuse mandatory sections from the canonical skill
-- Conditional sections must depend on explicit flag states
-- Do not modify the canonical skill's structure or content
-- Fields must match reference data exactly
+- Must follow appointment scheduling before adding other sections
+- Cannot omit sections a, b, d, f, x, y under these conditions
+- Requires direct coordination with onboarding contact for section b
 
 ## Output
-- A completed onboarding letter with mandatory sections "a" and "b" via reuse, and conditional sections based on employee attributes
+Complete onboarding section set including appointment, contact, equipment, remote access, and benefits

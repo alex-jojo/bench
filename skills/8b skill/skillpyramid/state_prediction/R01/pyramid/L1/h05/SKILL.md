@@ -1,45 +1,45 @@
 ---
 name: state-prediction-r01-h05
 description: |
-  Evaluates button press effects on track connectivity using track toggle classification
+  Skill: Button Edit Rules with Reuse of Track Connectivity Checker
 ---
 
-### Provisional Skill: Button Press Effects on Track Connectivity
+### Skill: Button Edit Rules with Reuse of Track Connectivity Checker
 
-**Supported Rules:**
-- **K1 (AB)**: Toggles the presence of the AB track. If AB is present, pressing K1 removes it; if absent, it adds it.
-- **K2 (CD)**: Toggles the presence of the CD track. If CD is present, pressing K2 removes it; if absent, it adds it.
-- **K3 (BE)**: Toggles the presence of the BE track. If BE is present, pressing K3 removes it; if absent, it adds it.
+**Supported Rules**  
+- **Button K1 (AB):** Toggles the presence of track AB.  
+- **Button K2 (CD):** Toggles the presence of track CD.  
+- **Button K3 (BE):** Toggles the presence of track BE.  
 
-**Applicability:**
-- These rules apply consistently across all observed states in the trajectory. For example:
-  - Pressing **K1** in the second step removed AB (present before), and in the fourth step added AB (absent before).
-  - Pressing **K2** in the third step removed CD (present before), and in the fifth step added CD (absent before).
-  - Pressing **K3** in the first step removed BE (absent before), which contradicts the toggle logic. This edge case requires further analysis.
+**Applicability**  
+- Each button press modifies **only the track between its inspection pair** (AB, CD, or BE).  
+- The effect of a button press is to **add** the track if it is absent or **remove** it if it is present.  
 
-**Unresolved Cases:**
-- **K3 (BE) in the first step**: The initial state lacks BE, but pressing K3 removed it. Possible explanations include a trajectory typo or an implicit rule violating the "same button and relationship always select the same edit" constraint.
+**Relationship Classification Before Press**  
+- **Direct:** The inspection pair’s track exists.  
+- **Indirect:** The stations are connected via other tracks (even if the inspection pair’s track is absent).  
+- **Disconnected:** No route connects the stations (inspection pair’s track is absent and no alternative path exists).  
 
-**Observations:**
-- The trajectory demonstrates that toggling tracks via button presses can achieve the goal (AE, BC, CE) within the budget. For example, pressing K3 (BE) in the fifth step added BE, enabling connectivity between A and E via B, and pressing K2 (CD) in the seventh step added BC, completing the goal.
+**Unresolved Case**  
+- If the inspection pair’s track is absent but alternative routes exist, the relationship is **indirect**, not disconnected. However, this depends on the current map state and cannot be determined solely from the inspection pair.  
 
-**Citations:**
-- Trajectory **H05** shows K1, K2, and K3 toggling tracks to reach the goal. The final step (pressing K3) confirms the skill's applicability.
+**Example of Indirect Connection**  
+If the map had tracks AC and CE (but not BE), pressing K3 (BE) would not connect B and E directly, but B and E would still be indirectly connected via A and C.  
 
-## Workflow
-1. [reuse skill: track-toggle-classification | when: assessing track state | provides: direct/indirect classification]
-2. Apply the toggle action based on the classification result:
-   - If the classification is **direct**, remove the track.
-   - If **indirect** or **disconnected**, add the track.
-3. Validate the resulting connectivity against the goal state.
+**Workflow**  
+1. [reuse skill: track-presence-and-connectivity-checker | when: evaluating pre-press state | provides: direct/indirect/disconnected classification]  
+2. Apply button press to toggle the inspection pair’s track.  
 
-## Verification
-- Confirm the track's presence/absence matches the toggle action.
-- Validate the classification aligns with the map state before the press.
-- Ensure the resulting connectivity meets the task's goal criteria.
+**Verification**  
+- Confirm the classification matches the current map state and connectivity rules.  
+- Validate against observed transitions in trajectories (e.g., H05, H12).  
 
-## Constraints / Guardrails
-- Only affects the track specified in the inspection pair.
-- Assumes the same button and relationship always select the same edit.
-- Does not account for indirect paths unless explicitly tracked.
-- Respects the "same button and relationship always select the same edit" rule from the inspection_pairs mapping.
+**Constraints / Guardrails**  
+- Requires complete knowledge of the current track configuration.  
+- Cannot infer connectivity without explicit track data (e.g., no BFS/DFS logic).  
+- Assumes tracks are undirected (AB = BA).  
+
+**Output**  
+- **Direct**: Track exists between the inspection pair.  
+- **Indirect**: Track is absent but stations are connected via other tracks.  
+- **Disconnected**: Track is absent and no alternative routes exist.

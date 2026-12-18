@@ -1,40 +1,36 @@
 ---
-name: ht-ht11-h08
+name: ht-11-h08-hotel-selection
 description: |
-  Selects hotel based on train arrival condition when earlier conditions are false
+  Selects hotel based on trip conditions using a standardized evaluation sequence
 ---
 
-# Hotel Selection for Train Arrival
+# Hotel Selection Based on Trip Conditions
 
 ## Purpose
-Chooses the appropriate hotel when condition b (train arrival) is true and no earlier conditions (a, c) are met.
+Selects the appropriate hotel by evaluating trip conditions in a strict priority order using a shared condition evaluation skill.
 
 ## When to Use
-- When the lead guest arrives by train (condition b is true)
-- When condition a (meeting before 09:00) is false
-- When conditions c (three nights) are not satisfied
+When choosing a hotel for a business trip with specific itinerary conditions, this skill applies the standardized condition evaluation sequence from the shared skill.
 
 ## Inputs / Expected Context
-- Trip itinerary details including intercity transport type
-- Meeting schedule relative to check-in date
-- Stay duration and arrival timing
-- Group composition (single traveler vs. multiple)
+- Trip itinerary with conditions a, b, c, d, e, f
+- Hotel selection criteria based on condition evaluation
+- Reuse of condition evaluation order from shared skill
 
 ## Workflow
-1. Verify condition a (meeting before 09:00) is false
-2. Confirm condition b (train arrival) is true
-3. [reuse skill: condition-evaluation-logic | when: conditions a-f are evaluated | provides: prioritized hotel selection]
-4. Use the first true condition's mapped hotel from the evaluation logic output
+[reuse skill: condition-evaluation-order | when: evaluating conditions | provides: strict a→b→c priority]
+1. Evaluate conditions a, b, and c in sequence using the shared condition evaluation order
+2. Use the first true condition to determine hotel selection from available options
+3. If all conditions fail, apply default selection logic for available hotels
 
 ## Verification
-- Confirm condition a is explicitly false
-- Validate condition b is true
-- Ensure hotel selection aligns with the first true condition from the evaluation logic
+Confirm the hotel selection aligns with the first true condition in the evaluation sequence as enforced by the reused skill.
 
 ## Constraints / Guardrails
-- Only applicable when condition a is false
-- Requires condition b to be true for activation
-- Cannot override the evaluation logic's prioritization
+- Condition evaluation order is strictly enforced through reuse
+- No condition can override the evaluation sequence
+- Default selection only applies when all three conditions are false
+- Must be used with the condition-evaluation-order skill as a prerequisite
 
 ## Output
-Hotel name determined by the first true condition in the evaluation sequence
+The hotel selected based on the first true condition in the evaluation sequence

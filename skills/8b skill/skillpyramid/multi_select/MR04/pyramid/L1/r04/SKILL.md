@@ -1,34 +1,40 @@
 ---
 name: multi-select-mr04-r04
 description: |
-  Triggers attribute-based device setup when training, large_meeting, and breakout_groups are true
+  Skill: Device Requirements for Training with Breakout Groups and No Remote Attendees with Main Lighting Reuse
 ---
 
-### Skill: Conditional Device Setup for Training and Breakout Groups  
+### Skill: Device Requirements for Training with Breakout Groups and No Remote Attendees
+
 **Purpose**  
-Activates the attribute-based device configuration logic when specific meeting conditions are met.  
+Configures room devices for training sessions with breakout groups and in-person attendance only, reusing a standardized main lighting setup.
 
 **When to Use**  
-- When `training`, `large_meeting`, and `breakout_groups` are all **true**.  
-- As a wrapper for the `set-device-states-by-attributes` skill.  
+For training sessions (`training = true`), small groups (`large_meeting = false`), in-person attendance only (`remote_attendees = false`), and breakout groups (`breakout_groups = true`).
 
 **Inputs / Expected Context**  
-- Booking attributes: `training`, `large_meeting`, `breakout_groups`.  
-- Initial device states from the room observation.  
+- `training` (boolean)  
+- `large_meeting` (boolean)  
+- `remote_attendees` (boolean)  
+- `breakout_groups` (boolean)  
 
 **Workflow**  
-1. **Check conditions**: Verify if `training`, `large_meeting`, and `breakout_groups` are all **true**.  
-2. **Delegate configuration**: [reuse skill: set-device-states-by-attributes | when: training, large_meeting, and breakout_groups are true | provides: attribute-based device state configuration]  
-3. **Confirm completion**: Call `ready()` after device states are finalized.  
+1. [reuse skill: main-lighting-enabling | when: any meeting | provides: main lighting]  
+2. If `breakout_groups = true`, enable device `f` (Shared whiteboard link).  
+3. If `training = true`, enable device `e` (Lectern amplification).  
+4. If `remote_attendees = false`, disable device `d` (Video conferencing terminal).  
 
 **Verification**  
-- Confirm the shared skill correctly configures devices for the active attributes.  
-- Ensure no manual device adjustments are made beyond the shared logic.  
+- Confirm `a` (Main lighting) is enabled via the reused skill.  
+- Ensure `f` (Shared whiteboard link) is enabled when `breakout_groups = true`.  
+- Verify `e` (Lectern amplification) is enabled for training sessions.  
+- Confirm `d` (Video conferencing terminal) is disabled when `remote_attendees = false`.  
 
 **Constraints / Guardrails**  
-- Only applicable when all three attributes (`training`, `large_meeting`, `breakout_groups`) are **true**.  
-- Does not handle device states for other attribute combinations (e.g., `large_meeting` alone).  
-- Relies on the accuracy of the shared skill's attribute-to-device mappings.  
+- Cannot omit main lighting (`a`) due to the reused skill's universal requirement.  
+- Breakout groups (`breakout_groups`) must explicitly trigger `f` (Shared whiteboard link).  
+- Training sessions (`training`) must explicitly trigger `e` (Lectern amplification).  
+- Remote attendees (`remote_attendees`) must explicitly disable `d` (Video conferencing terminal).  
 
 **Output**  
-- A list of devices in the correct state based on the booking attributes, as determined by the shared skill.
+The on-list must include `a` (Main lighting), `f` (Shared whiteboard link) if breakout groups are true, and `e` (Lectern amplification) if training is true. Device `d` (Video conferencing terminal) is excluded when remote attendees are false.

@@ -1,27 +1,28 @@
-# Track Classification After K3 Toggle
+# Track State Prediction for K3 Button Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the connectivity classification (direct/indirect/disconnected) for the BE station pair after toggling the BE track via K3 button press when initial tracks are empty.
+Predict the track map state after pressing K3 when initial tracks are empty, focusing on the BE inspection pair.
 
 ## Possible Strategies
-1. Confirm initial empty track state
-2. Apply K3 button press to toggle BE track (absent → present)
-3. Classify BE pair as direct since the track exists and no indirect paths are available
+1. Confirm initial track state of BE pair using track-presence-check
+2. Apply K3's toggle operation to BE track
+3. Predict resulting connectivity classification
 
 ## Retrieved Lessons
-- **state-prediction-r03-h17**: When BE track is present, classification is direct. When absent and no indirect paths exist, it's disconnected.
-- **state-prediction-r03-h14**: Toggling BE track (K3) directly affects the BE pair's connectivity. No other tracks exist initially.
-- **state-prediction-r03-h01**: BE track toggle via K3 creates a direct connection when the track is present.
+- K3 toggles BE track presence (state-prediction-r03-h13)
+- Inspection pair relationships determine edit operations (state-prediction-r03-h16)
+- Track presence checks classify relationships (state-prediction-r03-h18)
 
 ## Execution Checklist
-- Verify initial track state is empty (before: [])
-- Apply K3 button press to toggle BE track (add BE)
-- Confirm BE track is present in updated track state
-- Classify BE pair as direct since track exists and no alternative paths exist
+1. **Pre-Press Check**: Verify BE track absence (initial state is empty)
+2. **Edit Application**: Press K3 to add BE track (since it's absent)
+3. **Post-Press Classification**: BE track exists → direct connection
 
 ## Cautions
-- Assumes initial empty track state; no indirect paths exist initially
-- No other tracks are present to create alternative routes
-- Classification depends solely on direct track presence after toggle
+- Assumes no pre-existing tracks (initial state is empty)
+- Effects depend on initial track configuration
+- No indirect connections exist with empty tracks
+
+Current observations and environment feedback always override this skill.

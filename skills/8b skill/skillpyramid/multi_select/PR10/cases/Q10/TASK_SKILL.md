@@ -1,46 +1,52 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Review supplier applications by identifying applicable checks based on attributes, inspecting required checks, and submitting a report with findings and decision.
+## Purpose  
+Systematically evaluate a supplier application by determining applicable checks (A-F) based on public attributes, inspecting materials, and submitting a report with approval or change requests.  
 
-## Possible Strategies
-1. Determine applicable checks using attribute combinations
-2. Inspect each applicable check using the inspect tool
-3. Compile findings and submit a report with decision
+## Possible Strategies  
+1. Use attribute rules to identify applicable checks:  
+   - **Check A** (Entity Identity): Always required.  
+   - **Check C** (Direct Settlement Documents): Required due to `settlement_channel == "direct"`.  
+   - **Check E** (Data Processing Terms): Required due to `data_access == "personal"`.  
+   - **Check F** (Onsite Staff Credentials): Required due to `onsite_service == true`.  
+   - **Checks B and D**: Not required for this application.  
 
-## Retrieved Lessons
-- Check C (Direct Settlement Documents) applies when settlement_channel == "direct"
-- Check E (Data Processing Terms) applies when data_access == "personal" or supplier_tier == "standard"
-- Check B (Account Ownership) applies when onsite_service == "true" or supplier_tier == "standard"
-- Check F (Onsite Staff Credentials) applies when onsite_service == "true"
-- Check A (Entity Identity) has unresolved applicability
-- Check D (Platform Payment Authorization) has unresolved applicability
+2. Inspect materials for each applicable check using the `inspect` tool.  
+3. Compile findings and evidence IDs from inspections.  
+4. Submit a report with `approve` or `request_changes` based on findings.  
 
-## Execution Checklist
-1. **Check Applicability**:
-   - Check C: settlement_channel is "direct" ✅
-   - Check E: data_access is "personal" ✅
-   - Check B: onsite_service is "true" ✅
-   - Check F: onsite_service is "true" ✅
+## Retrieved Lessons  
+- **supplier-application-check-applicability-rules**:  
+  - Check A is always required.  
+  - Check C depends on `settlement_channel == "direct"`.  
+  - Check E depends on `data_access == "personal"`.  
+  - Check F depends on `onsite_service == true`.  
 
-2. **Inspect Required Checks**:
-   - Call inspect(P1,C) for direct settlement documents
-   - Call inspect(P1,E) for data processing terms
-   - Call inspect(P1,B) for account ownership
-   - Call inspect(P1,F) for onsite staff credentials
+## Execution Checklist  
+1. **Determine Applicable Checks**:  
+   - Confirm `settlement_channel == "direct"` → Check C required.  
+   - Confirm `data_access == "personal"` → Check E required.  
+   - Confirm `onsite_service == true` → Check F required.  
+   - Check A is always required.  
 
-3. **Submit Report**:
-   - Include findings and evidence IDs from inspections
-   - Use request_changes if any findings are defective
-   - Complete remaining checks even after defects
+2. **Inspect Materials**:  
+   - Call `inspect("P1", "A")` to verify entity identity.  
+   - Call `inspect("P1", "C")` to validate direct settlement documents.  
+   - Call `inspect("P1", "E")` to confirm data processing terms.  
+   - Call `inspect("P1", "F")` to verify onsite staff credentials.  
 
-## Cautions
-- Attribute combinations determine check applicability
-- Limited tool call budget (12 calls)
-- Must complete all applicable checks before submission
-- Defective findings require request_changes decision
-- Check A and D have unresolved applicability rules
+3. **Compile Findings**:  
+   - Collect `finding` and `evidence_id` from each successful `inspect` call.  
+
+4. **Submit Report**:  
+   - Call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})` after inspecting all applicable checks.  
+
+## Cautions  
+- Attribute dependencies may vary between applications; revalidate rules for each case.  
+- Material defects (e.g., invalid documents) require inspection but do not automatically invalidate checks.  
+- Always use explicit policy rules for check applicability, not assumptions.  
+- Reserve one call for submission; avoid exceeding the 12-call budget.  
 
 Current observations and environment feedback always override this skill.

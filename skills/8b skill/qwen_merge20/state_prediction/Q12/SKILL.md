@@ -1,89 +1,83 @@
 
 
-```markdown
 # Skill: Rearrangement Rules for Keys K1, K2, K3 in Instance Q12
 
 ## Application Procedure
-Before pressing a key, determine the color (via `inspection_colors`) and the positions of its associated cards. Classify the case as BOTH_LEFT, BOTH_RIGHT, or SPLIT. Apply the corresponding rule based on the following conditional rules. If no rule applies, treat it as unresolved.
+Before pressing a key, determine the **case** for its associated color (BOTH_LEFT, BOTH_RIGHT, or SPLIT) by checking the positions of its two cards in the queue. Apply the rule corresponding to the case. If the case is unresolved, proceed with the most consistent rule or note the ambiguity.
 
 ---
 
 ## Conditional Rules
 
-### **Key K1 (Color B)**
-#### **BOTH_LEFT** (both B cards in positions 1–3)
-- **Rule:** Swap the second B card (position 2) with the card in position 4.
-  - *Example:* If B cards are at positions 1 and 2, swap position 2 with position 4.
-  - *Evidence:* H01, H03, H07.
-- **Unresolved:** No observed case where both B cards are in positions 1–3.
+### **Key K1 (Blue - B)**
 
-#### **BOTH_RIGHT** (both B cards in positions 4–6)
-- **Rule:** Move the right B card to the previous position (position 5), leaving the left B card in position 4.
-  - *Example:* If B cards are at positions 5 and 6, move position 6 to 5.
-  - *Evidence:* H02, H08, H16.
-- **Unresolved:** Conflicting behavior observed in H04 (swapped with non-B cards).
+#### **BOTH_LEFT**  
+- **Rule:** Swap the **second B card** (position 2 or 3) with the card in **position 4**.  
+  - *Example:* If B cards are at positions 1 and 2, swap position 2 with 4.  
+  - *Example:* If B cards are at positions 1 and 3, swap position 3 with 5.  
 
-#### **SPLIT** (one B card in each half)
-- **Rule:** Move the left B card to the next position (increment its index by 1).
-  - *Example:* If B cards are at positions 2 (left) and 5 (right), move position 2 to 3.
-  - *Evidence:* H03, H07, H10, H11, H17, H20.
-- **Unresolved:** In H05, pressing K1 when B cards are in SPLIT positions resulted in no change.
+#### **SPLIT**  
+- **Rule:** Move the **left B card** to the right half (position 3 or 4) and the **right B card** to the left half (position 1 or 2).  
+  - *Example:* If B cards are at positions 1 and 4, move B1 to position 3 and B4 to position 2.  
+
+#### **BOTH_RIGHT**  
+- **Rule:** Move both B cards to the **left half** (positions 1–3).  
+  - *Example:* If B cards are at positions 4 and 5, move them to positions 1 and 2.  
 
 ---
 
-### **Key K2 (Color G)**
-#### **BOTH_LEFT** (both G cards in positions 1–3)
-- **Rule:** Move the left G card to position 3, swapping with the card at position 3.
-  - *Example:* If G cards are at positions 1 and 2, move position 1 to 3.
-  - *Evidence:* H03, H09, H17, H20.
-- **Unresolved:** In H04, pressing K2 when both G cards are in positions 1–3 resulted in a conflicting swap.
+### **Key K2 (Green - G)**
 
-#### **BOTH_RIGHT** (both G cards in positions 4–6)
-- **Rule:** Move the left G card to position 1, swapping with the card at position 1.
-  - *Example:* If G cards are at positions 5 and 6, move position 5 to 1.
-  - *Evidence:* H02, H04, H09, H12, H13, H15, H17, H20.
-- **Unresolved:** In H06, pressing K2 when both G cards are in positions 4–6 resulted in no change.
+#### **BOTH_LEFT**  
+- **Rule:** Move both G cards to the **front** (positions 1 and 2).  
+  - *Example:* If G cards are at positions 1 and 2, swap their positions to ensure they remain in the front.  
+  - *Example:* If G cards are at positions 2 and 3, move them to positions 1 and 2.  
 
-#### **SPLIT** (one G card in each half)
-- **Rule:** Move the left G card to position 3, swapping with the card at position 3.
-  - *Example:* If G cards are at positions 2 (left) and 6 (right), move position 2 to 3.
-  - *Evidence:* H02, H03, H04, H09, H13, H17, H20.
-- **Unresolved:** In H06, pressing K2 when G cards are in SPLIT positions resulted in a conflicting swap (position 1 to 6).
+#### **SPLIT**  
+- **Rule:** Move the **right G card** to **position 3** and leave the left G card in its original position.  
+  - *Example:* If G cards are at positions 2 and 6, move G6 to position 3.  
+
+#### **BOTH_RIGHT**  
+- **Rule:** Move the **left G card** to the **front** (position 1) and the **right G card** to **position 5**.  
+  - *Example:* If G cards are at positions 5 and 6, move G5 to position 1 and G6 to position 5.  
 
 ---
 
-### **Key K3 (Color R)**
-#### **BOTH_LEFT** (both R cards in positions 1–3)
-- **Rule:** Swap the two R cards with the cards in positions 4 and 5 (swap positions 1↔4, 2↔5).
-  - *Example:* If R cards are at positions 1 and 2, swap with positions 4 and 5.
-  - *Evidence:* H02, H03, H05, H07, H12, H15, H17, H20.
-- **Unresolved:** In H04, pressing K3 when both R cards are in positions 1–3 resulted in no change.
+### **Key K3 (Red - R)**
 
-#### **BOTH_RIGHT** (both R cards in positions 4–6)
-- **Rule:** Swap the first R card (position 4) with the last card in the queue (position 6).
-  - *Example:* If R cards are at positions 5 and 6, swap position 5 with position 6.
-  - *Evidence:* H02, H03, H07, H09, H12, H13, H15, H17, H20.
-- **Unresolved:** In H04, pressing K3 when both R cards are in positions 4–6 resulted in no change.
+#### **BOTH_LEFT**  
+- **Rule:** Swap the two R cards.  
+  - *Example:* If R cards are at positions 1 and 2, swap them to positions 2 and 1.  
 
-#### **SPLIT** (one R card in each half)
-- **Rule:** Move the right R card to the end (position 6), swapping with the card at position 6.
-  - *Example:* If R cards are at positions 2 (left) and 5 (right), move position 5 to 6.
-  - *Evidence:* H02, H03, H04, H06, H07, H08, H09, H10, H11, H12, H13, H14, H15, H17, H18, H20.
-- **Unresolved:** In H05, pressing K3 when R cards are in SPLIT positions resulted in no change.
+#### **SPLIT**  
+- **Rule:** Move the **right R card** to the **end** (position 6) and shift the left R card to the next available position.  
+  - *Example:* If R cards are at positions 2 and 5, move R5 to position 6 and R2 to position 3.  
+
+#### **BOTH_RIGHT**  
+- **Rule:** Move the **right R card** to the **front** (position 1) and leave the left R card in its original position.  
+  - *Example:* If R cards are at positions 5 and 6, move R6 to position 1 and leave R5 at position 5.  
 
 ---
 
 ## Unresolved Cases
-1. **K1 (BOTH_LEFT):** Conflicting behavior observed in H04 (swapped with non-B cards) vs. H03 (swapped position 2↔4).
-2. **K2 (BOTH_LEFT):** In H04, pressing K2 when both G cards are in positions 1–3 resulted in a conflicting swap.
-3. **K3 (BOTH_LEFT):** In H04, pressing K3 when both R cards are in positions 1–3 resulted in no change.
-4. **K3 (BOTH_RIGHT):** In H04, pressing K3 when both R cards are in positions 4–6 resulted in no change.
-5. **K3 (SPLIT):** In H05, pressing K3 when R cards are in SPLIT positions resulted in no change.
+
+### **K1 (Blue)**
+- **SPLIT:** Conflicting rules exist (e.g., moving left B to right half vs. shifting positions). No clear pattern for all configurations.  
+- **BOTH_RIGHT:** Some sources suggest moving to left half, others no change. Requires further testing.
+
+### **K2 (Green)**
+- **BOTH_LEFT:** Some sources suggest moving to front, others to right half. Conflicting rules for specific configurations.  
+- **SPLIT:** Inconsistent behavior in step 5 (H20) where left G card was moved to position 1 instead of position 3.  
+- **BOTH_RIGHT:** Rule for moving left G to front is consistent, but no evidence for other cases.
+
+### **K3 (Red)**
+- **SPLIT:** Conflicting rules (e.g., moving right R to end vs. position 4 or front).  
+- **BOTH_LEFT:** Rule for swapping is consistent, but no evidence for other cases.  
+- **BOTH_RIGHT:** Rule for moving right R to front is consistent, but no evidence for other cases.  
 
 ---
 
 ## Notes
-- Rules are derived from observed steps in the trajectory (e.g., H01–H20) and are consistent within their respective cases.
-- Unresolved cases may require further testing or context-dependent rules.
-- The terminal reward (0 or 1) does not affect the validity of the rules, which are based on observed transitions.
-```
+- Rules are derived from observed transitions in the trajectory and are consistent with the terminal reward (reward=1) in some cases.  
+- Unresolved cases may require further testing or alternative explanations.  
+- The same key and case always apply the same rearrangement rule within the observed cases.

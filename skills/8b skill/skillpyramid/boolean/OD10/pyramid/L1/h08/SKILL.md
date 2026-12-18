@@ -1,32 +1,38 @@
 ---
 name: od-od10-h08
 description: |
-  Apply "No promotion" when conditions a, b, and c are all false using sequential evaluation
+  Determines promotion by evaluating ordered conditions and applying the first true one, defaulting to "No promotion" if none are met.
 ---
 
-# Apply No Promotion for Default Case
+# Promotion Decision Maker
 
 ## Purpose
-Determine the promotion when conditions a, b, and c are all false by leveraging sequential condition evaluation.
+Select the applicable promotion by sequentially evaluating conditions and applying the first true one, with a fallback to "No promotion".
 
 ## When to Use
-When evaluating promotions and all of a, b, and c are false (customer has prior orders, is a member, and ordered via website).
+- When promotions depend on ordered condition checks
+- When multiple conditions could apply but only the first true one matters
+- When default behavior is required if no conditions are met
 
 ## Inputs / Expected Context
-- Facts a (first order?), b (member status), and c (ordered via app)
-- Default promotion "No promotion"
+- Three ordered conditions using facts a-f (each condition uses distinct facts)
+- A default promotion value ("No promotion")
+- Current order state containing facts a-f
 
 ## Workflow
-[reuse skill: evaluate-conditions-sequentially | when: a, b, c are all false | provides: condition evaluation]
-Trigger sequential condition evaluation with conditions a, b, c and default promotion "No promotion". The shared skill handles ordered condition checking and fallback logic.
+1. [reuse skill: sequential-condition-evaluator | when: conditions are evaluated | provides: promotion decision]
+2. The promotion label is determined by the first true condition or the default
 
 ## Verification
-Confirm "No promotion" is applied when a, b, and c are false through the shared evaluation process.
+- Confirm the first true condition's promotion is applied
+- Validate "No promotion" is used when all conditions fail
+- Ensure conditions are evaluated in the specified order
 
 ## Constraints / Guardrails
-- Requires explicit evaluation of a, b, and c in order
-- Must use the shared sequential evaluation skill for condition logic
-- Default must be specified for this condition combination
+- Conditions must be explicitly ordered
+- Each condition must use distinct facts a-f
+- Default must be specified for all condition combinations
+- Cannot handle conditions with overlapping fact usage
 
 ## Output
-"No promotion" when conditions a, b, and c are all false
+The promotion label determined by the first true condition or the default

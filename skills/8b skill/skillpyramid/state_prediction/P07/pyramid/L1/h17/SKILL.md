@@ -1,46 +1,49 @@
 ---
 name: state-prediction-p07-h17
 description: |
-  Skill: State-Transition Rules for Glyphs g1, g2, g3 with Toggle Reuse
+  Skill for P07: Transition Rules for Glyphs g1, g2, g3 with basic-flip reuse
 ---
 
-# Skill: State-Transition Rules for Glyphs g1, g2, g3
+# Skill for P07: Transition Rules for Glyphs g1, g2, g3
 
 ## Purpose
-Applies glyph-specific state transition rules using a reusable toggle operation for core cell state inversion.
+Apply transition rules for glyphs g1, g2, g3 using atomic flip operations and neighbor interactions. Delegates cell flipping to state-prediction-p07-basic-flip.
 
 ## When to Use
-- When handling cell clicks with glyph-specific behavior
-- As part of state prediction tasks requiring both basic toggles and conditional neighbor interactions
+- Clicking a button with glyph g1, g2, or g3
+- Applying transition rules based on clicked cell value and glyph type
+- Reusing atomic flip operation for consistent cell toggling
 
 ## Inputs / Expected Context
-- Cell identifier (A-I)
-- Current state (0 or 1) of the cell before the click
-- Glyph type (g1, g2, or g3) of the clicked cell
+- Button glyph (g1, g2, or g3)
+- Current cell value (0 or 1)
+- Board state (for neighbor verification)
 
 ## Workflow
-1. **Identify Glyph:** Determine the glyph of the clicked cell (g1, g2, or g3).  
-2. **Check State:** Confirm the cell's state (0 or 1) **before** the click.  
-3. **Apply Base Toggle:**  
-   [reuse skill: toggle-cell-state | when: any cell click | provides: state inversion]  
-4. **Handle Glyph-Specific Logic:**  
-   - **g1/g2:** No additional operations required (base toggle completes the rule).  
-   - **g3:**  
-     - If state is **0**, toggle adjacent cells (up, down, left, right).  
-     - If state is **1**, no additional operations required.  
-5. **Boundary Handling:** Clip at board edges (e.g., no cells to toggle for corner cells).  
+1. **Identify Glyph**: Confirm the clicked button's glyph (g1, g2, or g3)
+2. **Check Value**: Read original value (0 or 1) of clicked cell
+3. **Apply Rule**:
+   - **For g1**:
+     - If value is 1: [reuse skill: state-prediction-p07-basic-flip | when: glyph is g1 | provides: cell flip] and toggle down neighbor
+     - If value is 0: [reuse skill: state-prediction-p07-basic-flip | when: glyph is g1 | provides: cell flip] only
+   - **For g2**:
+     - [reuse skill: state-prediction-p07-basic-flip | when: glyph is g2 | provides: cell flip]
+   - **For g3**:
+     - If value is 1: [reuse skill: state-prediction-p07-basic-flip | when: glyph is g3 | provides: cell flip] and toggle left neighbor
+     - If value is 0: [reuse skill: state-prediction-p07-basic-flip | when: glyph is g3 | provides: cell flip] and toggle right neighbor
+4. **Clip Boundaries**: Ignore neighbors outside grid
+5. **Simultaneous Update**: Apply changes using original board state
 
 ## Verification
-- Confirm the clicked cell's value has changed (0 ↔ 1) via the toggle operation.  
-- For g3, verify adjacent cells are toggled when the original state was 0.  
-- Ensure no unintended modifications to non-target cells.  
+- Confirm cell flip via basic-flip skill
+- Validate neighbor toggling per glyph rules
+- Ensure boundary clipping behavior
 
 ## Constraints / Guardrails
-- Relies on `toggle-cell-state` for core state inversion.  
-- g3's neighbor interaction logic must be explicitly implemented.  
-- Assumes valid cell identifier (A-I) and glyph type.  
-- Applies changes based on pre-click state using the original board.  
+- Only applies to g1, g2, g3 glyphs
+- Neighbor toggling follows glyph-specific rules
+- Requires explicit glyph confirmation before application
 
 ## Output
-- Updated cell state (0 ↔ 1) for the clicked cell.  
-- Optional: Adjacent cells toggled for g3 when original state was 0.
+- Updated board state with flipped cell and neighbor toggles (if applicable)
+- All other cells remain unchanged

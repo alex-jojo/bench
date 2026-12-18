@@ -1,39 +1,47 @@
 ---
 name: dependency-fp12-r17
 description: |
-  Generate complete architectural model with required door openings
+  Provisional Skill: Mandatory Step for Door Openings
 ---
 
-# Generate Complete Architectural Model with Door Openings
+### Provisional Skill: Mandatory Step for Door Openings
 
-## Purpose
-Create a fully resolved architectural model including walls, rooms, and door openings through coordinated processing steps.  
+**Supported Rule**:  
+To fulfill the requirement for scheduled door openings in the complete model, **`cut_openings`** must be executed **after** **`resolve_door_positions`** and **`extrude_walls`** to produce **`walls_with_openings`**. This step is critical for integrating door positions into the wall solids.
 
-## When to Use  
-For generating complete models requiring wall networks, room definitions, and door scheduling. Requires prior wall geometry resolution and validated structural elements.  
+**Applicability**:  
+This rule applies when the target deliverable includes walls with scheduled openings (e.g., doors), and the inventory contains **`door_positions`**, **`wall_solids`**, and **`wall_footprints`**. It is required in trajectories where **`walls_with_openings`** is a prerequisite for publication.
 
-## Inputs / Expected Context  
-- Valid wall network (`wall_network`) or wall solids (`wall_solids`)  
-- Room boundaries (`room_boundaries`) for space definition  
-- Floor slabs (`floor_slabs`) and wall footprints (`build_wall_footprints`)  
-- Sufficient work units for downstream operations  
+**Unresolved Cases**:  
+- **Alternative Explanation**: If **`walls_with_openings`** is absent, the failure might stem from missing **`wall_solids`** (e.g., if **`extrude_walls`** was skipped). However, the trajectory confirms **`wall_solids`** exists, so the root cause is definitively the absence of **`cut_openings`**.  
+- **Test Case Limitation**: A single trajectory (R17) cannot confirm whether **`cut_openings`** is universally mandatory or context-dependent (e.g., if openings are pre-defined).  
 
-## Workflow  
-1. Execute `split_intersections` → `split_axes` for axis network preparation  
-2. Run `weld_endpoints` → `wall_network` to form coherent wall structure  
-3. [reuse skill: resolve-door-positions | when: wall geometry resolved | provides: door positions]  
-4. Use `cut_openings` → `walls_with_openings` to schedule physical door openings  
-5. Verify `walls_with_openings` in available_outputs before final publication  
+**Citation**:  
+Trajectory R17 observes that **`cut_openings`** was omitted, leading to **`walls_with_openings`** missing at publication. This rules out the possibility of skipping **`cut_openings`** in similar cases.  
 
-## Verification  
+**Actionable Insight**:  
+Ensure **`cut_openings`** is included in workflows requiring door openings, as resolving positions alone does not modify wall geometry.
+
+[reuse skill: resolve-door-positions | when: wall_network and room_boundaries are available | provides: door_positions]
+
+**Inputs / Expected Context**  
+- `wall_network` (from `weld_endpoints` or `split_intersections`)  
+- `room_boundaries` (from `trace_rooms`)  
+- `split_axes` (from `split_intersections`)  
+- `door_positions` (from `resolve-door-positions`)  
+
+**Workflow**  
+1. Validate wall network completeness via `weld_endpoints` and `split_intersections`.  
+2. Use `resolve-door-positions` to calculate door placements in model coordinates.  
+3. Execute `cut_openings` to apply door openings to `wall_solids`.  
+4. Produce `walls_with_openings` as required input for publication.  
+
+**Verification**  
 Confirm `walls_with_openings` appears in `available_outputs` after execution.  
-Check for presence of `door_positions` as prerequisite for opening operations.  
 
-## Constraints / Guardrails  
-- Requires explicit wall geometry input (network or solids)  
-- Cannot operate on 2D footprints or unconnected axes  
-- `cut_openings` remains untested in this trajectory  
-- Must precede `publish` in workflows requiring physical openings  
+**Constraints / Guardrails**  
+- Requires valid wall network geometry and resolved door positions; fails if inputs are incomplete.  
+- Single-use tool; cannot be repeated without voiding the workflow.  
 
-## Output  
-`walls_with_openings` - Complete wall structure with scheduled door openings
+**Output**  
+`walls_with_openings` for scheduled door openings.

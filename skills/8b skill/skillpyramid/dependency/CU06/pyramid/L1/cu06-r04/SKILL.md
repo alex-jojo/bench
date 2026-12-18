@@ -1,36 +1,30 @@
 ---
 name: dependency-cu06-cu06-r04
 description: |
-  Font installation with prerequisite validation delegation
+  Installs `font_ready` by leveraging a predefined sequential dependency chain starting from `runtime_ready`
 ---
 
-### Provisional Skill: Font Installation Dependency and Prerequisite Constraints
-
+### Provisional Skill: Font Installation Dependency  
 **Purpose**  
-Installs the `font_ready` component using delegated prerequisite validation and sequential installation logic from a shared atomic skill.
+Installs `font_ready` by leveraging a predefined sequential dependency chain starting from `runtime_ready`.
 
 **When to Use**  
-When installing `font_ready` after confirming `runtime_ready` is available in starting stock, with no conflicting prerequisites.
+When `font_ready` is the target output and `runtime_ready` is already available in the image.
 
 **Inputs / Expected Context**  
-- `available_outputs` containing `runtime_ready` from starting stock  
-- `starting_stock` with pre-installed `runtime_ready`  
-- `work_units` sufficient for installation steps  
+- `starting_stock` contains `runtime_ready`  
+- `available_outputs` includes previously installed components  
 
 **Workflow**  
-1. [reuse skill: prerequisite-validation-installation | when: font installation | provides: prerequisite check and sequential install]  
-2. Execute `install_font` tool to produce `font_ready`  
-3. Verify `font_ready` appears in `available_outputs`  
+1. [reuse skill: sequential-component-installation | when: font_required | provides: font_ready]  
 
 **Verification**  
-- Confirm `font_ready` is in `available_outputs` after installation  
-- Ensure no prerequisite validation failures occurred via delegated checks  
+Confirm `font_ready` is in `available_outputs` and no unnecessary components (e.g., `pdf_ready`) were installed.  
 
 **Constraints / Guardrails**  
-- Requires `runtime_ready` in starting stock  
-- Cannot install if prerequisite validation fails  
-- Work units are consumed during installation  
+- Only install components required for `font_ready` (runtime → glyph → font).  
+- Reuse the shared sequential installation process to avoid redundant steps.  
+- Do not install higher-level components (e.g., text, layout) unless explicitly needed.  
 
 **Output**  
-- `font_ready` component installed in `available_outputs`  
-- Validated dependency chain ensuring no irreversible failures
+`font_ready` installed via the validated dependency chain, with no extraneous component installations.

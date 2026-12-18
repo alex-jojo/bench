@@ -1,56 +1,42 @@
-# Supplier Application Review Workflow
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on attributes, inspecting materials, and submitting reports with findings and decisions.
+Attribute-based compliance verification for supplier applications, determining applicable checks and submitting review decisions based on material consistency
 
 ## Possible Strategies
-1. Determine applicable checks using attribute combinations from the current application profile
-2. Inspect all applicable checks to gather findings and evidence
-3. Compile findings into a structured report
-4. Make approval or change request decision based on findings
+1. Determine applicable checks using attribute interactions
+2. Inspect all applicable checks for material consistency
+3. Compile findings with evidence IDs
+4. Submit final decision based on inspection results
 
 ## Retrieved Lessons
-- Use attribute-based rules to determine check applicability
-- Always inspect checks that apply regardless of material quality
-- Complete all applicable checks even if defects are found
-- Use `request_changes` if any findings are defective
+- Use attribute-based check applicability determination for check selection
+- Inspect all applicable checks regardless of initial findings
+- Submit report with complete findings and proper decision logic
 
 ## Execution Checklist
-1. **Check A (Entity Identity)**  
-   - Inspect with application_id=P1 and check_id=A  
-   - Verify applicant name matches credential  
-   - Evidence ID: M1  
+1. **Determine Applicable Checks**:
+   - Check C (Direct settlement documents): settlement_channel is direct
+   - Check E (Data processing terms): data_access is personal
 
-2. **Check C (Direct Settlement Documents)**  
-   - Inspect with application_id=P1 and check_id=C  
-   - Validate document number, issuer verification, and validity  
-   - Evidence ID: M3  
+2. **Inspect Required Checks**:
+   - Call `inspect("P1", "C")` to verify direct settlement documents
+   - Call `inspect("P1", "E")` to check data processing terms
 
-3. **Check E (Data Processing Terms)**  
-   - Inspect with application_id=P1 and check_id=E  
-   - Confirm purpose limitations, access controls, and deletion terms  
-   - Evidence ID: M5  
+3. **Analyze Inspection Results**:
+   - If any check has a defective finding (e.g., "direct_settlement_material_invalid" or "data_terms_missing"), use request_changes
+   - If all checks are consistent, submit approve decision
 
-4. **Check B (Account Ownership)**  
-   - Skip (supplier_tier=standard, which may make this inapplicable)  
-
-5. **Check D (Platform Payment Authorization)**  
-   - Skip (settlement_channel=direct, which makes this inapplicable)  
-
-6. **Check F (Onsite Staff Credentials)**  
-   - Skip (onsite_service=false, which makes this inapplicable)  
-
-After inspecting all applicable checks:
-- Call submit_report with findings and evidence IDs from inspections
-- Use `request_changes` if any findings are defective (e.g., "direct_settlement_material_invalid")
-- Use `approve` if all findings are consistent
+4. **Submit Final Report**:
+   - Include all applicable checks with findings and evidence IDs
+   - Decision: approve if all checks pass, request_changes if any defects found
 
 ## Cautions
-- Some checks (B, D) have unresolved dependencies on supplier_tier and settlement_region that may require further testing
-- Always complete all applicable checks even if defects are found
-- Defective material requires inspection but doesn't invalidate other checks
-- Monitor tool_call_budget (12 calls max, including submission)
+- Attribute interactions may require checking up to two attributes per check
+- Ensure all applicable checks are inspected even if some findings are defective
+- Policy may require checks even if attributes seem to meet requirements
+- Defective materials require inspection but do not automatically invalidate the application
 
 Current observations and environment feedback always override this skill.

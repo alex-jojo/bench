@@ -1,42 +1,38 @@
-# Generate Floor Slabs from Plan
+# Deliver Floor Slabs for Enclosed Rooms  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Generate floor slabs for all enclosed rooms using an assembled architectural plan and ensure they meet delivery requirements.
+## Purpose  
+Generate floor_slabs for every enclosed room using spatial data from the assembled plan and publish the deliverable.  
 
-## Possible Strategies
-1. Use the assembled plan to trace room boundaries
-2. Build floor slabs from the traced room boundaries
-3. Verify floor slabs are complete before final publication
+## Possible Strategies  
+1. Use `trace_rooms` on `assembled_plan` to identify room boundaries.  
+2. Apply `build_floor_slabs` to create floor slabs based on room boundaries.  
+3. Validate outputs and submit using `publish`.  
 
-## Retrieved Lessons
-- **Room Boundary Dependency**: Floor slabs require room boundaries (from `trace_rooms`) as input (dependency-fp04-r03)
-- **Sequential Execution**: Must trace rooms before building slabs (dependency-fp04-r15)
-- **Publication Prerequisite**: Floor slabs are mandatory for successful publication (dependency-fp04-r04)
-- **Tool Specificity**: Floor slabs can only be created via `build_floor_slabs` tool (dependency-fp04-r07)
+## Retrieved Lessons  
+- **resolve-door-positions-cut-openings-workflow**: Demonstrates sequential processing of spatial data (e.g., using plan data to derive outputs like walls_with_openings). This informs the need to trace rooms before constructing slabs.  
 
-## Execution Checklist
-1. **Trace Rooms**: Use `trace_rooms` to identify enclosed spaces from `assembled_plan`  
-   - Input: `assembled_plan` (from starting stock)  
-   - Output: `room_boundaries`  
+## Execution Checklist  
+1. **Confirm prerequisites**:  
+   - `assembled_plan` must be in `available_outputs` (provided in starting stock).  
+   - No prior `floor_slabs` in inventory (to avoid duplication).  
+2. **Trace room boundaries**:  
+   - Execute `trace_rooms` with `assembled_plan` as input.  
+   - Verify `room_boundaries` appears in `available_outputs`.  
+3. **Build floor slabs**:  
+   - Run `build_floor_slabs` using `room_boundaries` (implicit input via inventory).  
+   - Confirm `floor_slabs` is generated.  
+4. **Final validation**:  
+   - Use `inspect` to ensure `floor_slabs` is in `available_outputs`.  
+   - Check remaining work units (≥1 for submission).  
+5. **Submit deliverable**:  
+   - Execute `publish` to export `floor_slabs` and end the work order.  
 
-2. **Build Floor Slabs**: Execute `build_floor_slabs` with `room_boundaries`  
-   - Input: `room_boundaries` (from step 1)  
-   - Output: `floor_slabs` (required deliverable)  
-
-3. **Inspect Inventory**: Use `inspect` to confirm `floor_slabs` is in available_outputs  
-   - Verify: `floor_slabs` exists in inventory  
-   - Check: No missing dependencies for publication  
-
-4. **Final Publication**: Use `publish` when all requirements are met  
-   - Requires: `floor_slabs` in inventory  
-   - Confirms: Successful delivery of required output  
-
-## Cautions
-- Incomplete room tracing may result in missing floor slabs  
-- Missing `room_boundaries` will prevent `build_floor_slabs` from executing  
-- Ensure `floor_slabs` is present before attempting publication  
-- Avoid repeating completed operations (e.g., re-tracing rooms)
+## Cautions  
+- **No room boundaries**: Cannot proceed without `room_boundaries` from `trace_rooms`.  
+- **Duplicate floor slabs**: Avoid reusing `build_floor_slabs` if `floor_slabs` already exists.  
+- **Work unit limits**: Ensure sufficient work units (12 available; `trace_rooms`, `build_floor_slabs`, and `publish` consume 3 total).  
+- **Order dependency**: `trace_rooms` must complete before `build_floor_slabs`.  
 
 Current observations and environment feedback always override this skill.

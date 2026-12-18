@@ -1,38 +1,51 @@
 ---
 name: state-prediction-tk07-h11
 description: |
-  Skill: Valve Effect Rules Based on Comparison States with Reused Atomic Adjustment
+  Skill: Valve Delta Rules for Comparison Cases
 ---
 
-### Skill: Valve Effect Rules Based on Comparison States with Reused Atomic Adjustment
+### Skill: Valve Delta Rules for Comparison Cases
 
 **Supported Rules:**
+- **V1 (A & B):**  
+  - *HIGH (A > B)*: Δ = [0, -1, +1, 0]  
+    (Example: Initial [10,6,3,3] → [10,5,4,3] after V1 opens).  
+  - *EQUAL/LOW*: **Unresolved** (no data in trajectory).  
 
-1. **Valve V1 (A & B):**
-   - **HIGH (A > B):** [reuse skill: valve-adjustment-based-on-comparison | when: V1 HIGH | provides: A/B adjustment]
-   - **LOW (A < B):** [reuse skill: valve-adjustment-based-on-comparison | when: V1 LOW | provides: A/B adjustment]
-   - **EQUAL (A = B):** [reuse skill: valve-adjustment-based-on-comparison | when: V1 EQUAL | provides: A/B adjustment]
+- **V2 (B & C):**  
+  - *HIGH (B > C)*: Δ = [0, 0, -1, 0]  
+    (Example: Initial [10,5,4,3] → [10,5,3,3] after V2 opens).  
+  - *EQUAL/LOW*: **Unresolved** (no data in trajectory).  
 
-2. **Valve V2 (B & C):**
-   - **HIGH (B > C):** [reuse skill: valve-adjustment-based-on-comparison | when: V2 HIGH | provides: B/C adjustment]
-   - **LOW (B < C):** [reuse skill: valve-adjustment-based-on-comparison | when: V2 LOW | provides: B/C adjustment]
-   - **EQUAL (B = C):** [reuse skill: valve-adjustment-based-on-comparison | when: V2 EQUAL | provides: B/C adjustment]
+- **V3 (C & D):**  
+  - *EQUAL (C = D)*: Δ = [0, +1, +1, 0]  
+    (Example: Initial [10,5,3,3] → [10,6,4,3] after V3 opens).  
+  - *HIGH (C > D)*: Δ = [+1, -1, +1, 0]  
+    (Example: Initial [10,6,4,3] → [11,5,5,3] after V3 opens).  
+  - *LOW*: **Unresolved** (no data in trajectory).  
 
-3. **Valve V3 (C & D):**
-   - **HIGH (C > D):** [reuse skill: valve-adjustment-based-on-comparison | when: V3 HIGH | provides: C/D adjustment]
-   - **LOW (C < D):** [reuse skill: valve-adjustment-based-on-comparison | when: V3 LOW | provides: C/D adjustment]
-   - **EQUAL (C = D):** [reuse skill: valve-adjustment-based-on-comparison | when: V3 EQUAL | provides: C/D adjustment]
+**Key Observations:**  
+- The delta vectors are applied **simultaneously** to all four tanks, regardless of valve connections.  
+- **Unresolved Cases:** Comparison cases not covered in the trajectory (e.g., V1 in EQUAL/LOW, V2 in EQUAL/LOW, V3 in LOW) cannot be inferred from the given data.  
+- **Evidence Rules Out:** For example, V1’s delta for HIGH is definitively [0, -1, +1, 0], but no evidence exists to confirm or deny other cases.  
 
-**Applicability:**  
-These rules apply to the observed cases in the trajectory. They delegate all comparison-based adjustments to the canonical `valve-adjustment-based-on-comparison` skill, which handles all valve-comparison combinations with zero-clamping and simultaneous changes.
+**Note:** This skill applies only to the specific comparison cases and valves observed in the trajectory. Untested possibilities (e.g., V3 in LOW) remain valid unless further data is provided.
 
-**Unresolved Cases:**  
-- **LOW comparisons** for all valves remain untested and cannot be generalized.  
-- **Equal comparisons** for V2 and V3 are only partially tested (V3's EQUAL case is confirmed).  
-- **Equal comparisons** for V1 are untested.  
+### Workflow
+1. **Identify Valve and Comparison Case:**  
+   - Determine the specified valve (V1, V2, or V3) and compare its connected tanks (A-B, B-C, or C-D).  
+   - Classify the comparison as HIGH, EQUAL, or LOW.  
 
-**Evidence:**  
-Trajectory **H11** provides direct evidence for the rules above. For example, the HIGH comparison for V3 (C > D) results in A+1, B-1, C+1. However, other scenarios (e.g., LOW comparisons) remain unverified.  
+2. **Delegate Delta Application:**  
+   [reuse skill: valve-delta-application | when: valve is specified to open | provides: delta vector application]  
+   - Pass the current tank levels, valve, and comparison case to the `valve-delta-application` skill.  
+   - Retrieve the predefined delta vector for the valve-comparison case.  
 
-**Conclusion:**  
-The rules are valid for the observed cases but cannot be assumed for untested scenarios. Future tasks should validate LOW comparisons and other edge cases.
+3. **Apply Delta and Clamp Values:**  
+   - Use the delta vector from `valve-delta-application` to update all four tanks simultaneously.  
+   - Clamp any negative values to zero.  
+
+### Constraints / Guardrails  
+- Only use predefined delta vectors for resolved comparison cases (e.g., V1-HIGH, V3-HIGH).  
+- Unresolved cases (EQUAL/LOW for V1/V2, LOW for V3) must be explicitly marked as unresolved.  
+- Ensure the `valve-delta-application` skill is available for delta vector application.

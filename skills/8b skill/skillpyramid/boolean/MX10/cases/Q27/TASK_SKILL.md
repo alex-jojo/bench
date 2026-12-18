@@ -1,36 +1,36 @@
-# Email Priority Assessment Skill
+# Email Priority Assignment Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on service failure, business impact, deadlines, sender role, and urgency.
+Assign priority (P0-P3) to emails based on service failure, customer impact, deadlines, and sender role using organizational policy conditions.
 
 ## Possible Strategies
-1. Check for service failure (a) - triggers P0
-2. Evaluate deadline (d) or executive sender (e) - triggers P1
-3. Assess explicit urgent request (f) - triggers P2
-4. Default to P3 if none of the above conditions apply
+1. Check for service failure (a) and customer impact (b) first as they take precedence
+2. Evaluate deadline (d) if earlier conditions are false
+3. Check executive sender (e) or urgent request (f) if all prior conditions are false
+4. Default to P3 if no conditions are met
 
 ## Retrieved Lessons
-- **Service failure (a)** always triggers P0 (MX-mx10-h06)
-- **Deadline (d) or executive sender (e)** combination maps to P1 (MX-mx10-h09)
-- **Urgent request (f) with no workaround (c)** requires P2 (MX-mx10-h03)
-- **Deadline (d) takes precedence over urgent request (f)** (MX-mx10-h02)
+- When both service failure (a) and customer impact (b) are confirmed, prioritize as P0 (mx-mx10-h11)
+- Customer blockage (b) or no workaround (c) warrants P2 unless overridden by higher priority conditions (mx-mx10-h03)
+- Use strict condition evaluation order: a → b → c → d → e → f (condition-evaluation-for-priority-assignment)
+- Deadline (d) only matters if earlier conditions are false
+- Executive sender (e) and urgent request (f) do not override service failure (a)
 
 ## Execution Checklist
-1. **Check for service failure (a)**: 
-   - If true → **P0**
-2. **If service failure is false, check for deadline (d) or executive sender (e)**:
-   - If true → **P1**
-3. **If deadline/executive is false, check for explicit urgent request (f)**:
-   - If true → **P2**
-4. **If all conditions false**: 
-   - Default to **P3**
+- Confirm service failure (a): "internal processing service has failed" ✅
+- Verify customer impact (b): "customer has confirmed their work is blocked" ✅
+- Check for no workaround (c): "currently no workaround available" ✅
+- Identify deadline (d): "delivery must be completed by 09:00 on November 10" ✅
+- Confirm sender role (e): "Chief Operating Officer" ✅
+- Check for urgent request (f): "Please follow up on the usual schedule" ❌ (does not meet urgent action criteria)
 
 ## Cautions
-- **Service failures (a)** always override other conditions
-- **Deadline (d) takes precedence over urgent request (f)**
-- **Executive sender (e)** only triggers P1 when combined with deadline (d)
-- **No workaround (c)** only affects priority if service failure (a) is false
+- Prioritize P0 when both a and b are true regardless of other conditions
+- Treat "follow usual schedule" as non-urgent (f=false)
+- Deadline (d) only affects priority if a/b/c are false
+- Executive sender (e) does not override service failure (a)
+- Default to P3 only when all conditions (a-c) are false
 
 Current observations and environment feedback always override this skill.

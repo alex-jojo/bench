@@ -1,39 +1,41 @@
 ---
 name: multi-select-ol12-r04
 description: |
-  Section Inclusion Based on Attributes with Reused Mandatory Sections
+  Ensures mandatory sections for onboarding workflows with conditional requirements
 ---
 
-# Section Inclusion Based on Attributes
+# Multi-Select OL12 R04
 
 ## Purpose
-Determines which sections to include in the onboarding letter based on employee attributes, reusing mandatory sections from a shared skill.
+Determines required onboarding sections based on employee attributes, including mandatory and conditional requirements.
 
 ## When to Use
-When generating an onboarding letter with conditional section inclusion based on employee attributes.
+- When evaluating onboarding workflows with relocation, remote work, or anniversary dates
+- For cases where cross-city moves or specific dates trigger additional requirements
 
 ## Inputs / Expected Context
-- Employee's position and start date (handled by reused skill)
-- Employee's contact name and email address (handled by reused skill)
-- Employee's attributes: cross_city_move, normally_remote, support_requested
-- Reference data for conditional sections
+- Employee attributes: cross_city_move, support_requested, normally_remote, start_date
+- Onboarding workflow context
 
 ## Workflow
-1. [reuse skill: always-required-sections | when: onboarding letter generated | provides: Position & Start Date, Contact Info]
-2. If `cross_city_move` is true, include Section "d" (Relocation Details) with relocation contact and deadline
-3. If `normally_remote` is true, include Section "e" (Handover Details) with handover method and date
-4. If `normally_remote` is true, include Section "f" (Access Slot) with correct access slot date
-5. If `support_requested` is true, include additional relocation support details
+[reuse skill: always-appointment | when: onboarding workflow starts | provides: mandatory appointment inclusion]
+1. Verify section 'a' (Appointment) is included via reuse
+2. If start date aligns with company-defined anniversary (e.g., June 21), consider adding section 'y' ("Anniversary benefit")
+3. Evaluate section 'f' ("Remote access") based on `normally_remote` status, though policy ambiguity exists
+4. Add section 'e' ("Relocation support") if `cross_city_move` is true regardless of `support_requested`
+5. Verify all additions against policy constraints and workflow requirements
 
 ## Verification
-- Confirm mandatory sections (a/b) are included via reuse
-- Validate conditional sections (d/e/f) are present when their attributes are true
-- Ensure section "f" uses the correct access slot date from reference data
+- Confirm section 'a' is present via reuse
+- Validate conditional sections (e, y, f) against attribute values
+- Ensure no policy violations or untested additions
 
 ## Constraints / Guardrails
-- Mandatory sections must always be included via reuse
-- Conditional sections follow exact attribute-based rules
-- Section "f" date must match reference data exactly
+- Cannot exclude section 'a' under any documented policy
+- Section 'e' requires explicit cross-city move condition
+- Section 'y' depends on untested anniversary date policy
+- Section 'f' status remains unresolved due to policy ambiguity
 
 ## Output
-Onboarding letter containing mandatory sections (a/b) and conditional sections (d/e/f) based on employee attributes
+- Onboarding draft with mandatory and conditionally required sections
+- Verification confirmation of policy compliance

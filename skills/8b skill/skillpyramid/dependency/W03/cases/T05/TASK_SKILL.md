@@ -1,26 +1,42 @@
-# Direct Activation of Joint Output
+# Produce Activated Joint Output
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the activated joint output (`output:activate_joint`) directly when the treated core is available in starting stock, with no additional processing required.
+Produce the `output:activate_joint` by leveraging the pre-existing `treated_core` stock and executing necessary processing steps in sequence.
 
 ## Possible Strategies
-1. Execute the `activate_joint` tool directly since the treated core is already present in starting stock and no other processing steps are required.
-2. Verify output availability via inspection before submission.
+1. **Confirm Prerequisites**: Verify the `treated_core` is available from starting stock (no action needed, as stated).
+2. **Shape the Joint**: Use `shape_joint` to generate `shaped_joint` (required input for `activate_joint`).
+3. **Activate the Joint**: Use `activate_joint` to produce the target `output:activate_joint`.
+4. **Final Submission**: Use `finish_work_order` to submit the completed output after validation.
 
 ## Retrieved Lessons
-- **direct-tool-execution**: Execute single tool directly to produce target output without prerequisites.
-- **dependency-w03-r12**: Activate joint before shaping (though shaping isn't required here).
-- **product-luma-assembly**: Confirm that `activate_joint` is a standalone step when only the activated joint output is needed.
+- **dependency-w03-r02**: Directly use `shape_joint` and `activate_joint` without redundant steps since `treated_core` is already present.
+- **dependency-w03-r18**: Ensure all required outputs (`output:activate_joint`) are complete before submission.
+- **dependency-w03-r11**: Avoid missing prerequisites (e.g., `treat_core`) but confirm `treated_core` is already available.
 
 ## Execution Checklist
-1. **Confirm Treated Core Availability**: Verify `output:treat_core` is present in starting stock (already confirmed in task instruction).
-2. **Execute `activate_joint`**: Run the joint-activation station to produce `output:activate_joint`.
-3. **Inspect Outputs**: Use `inspect` to confirm `output:activate_joint` is available in `available_outputs`.
-4. **Submit Work Order**: Use `finish_work_order` to submit the completed activated joint output.
+1. **Confirm Treated Core Availability**: Starting stock explicitly includes `treated_core` (no action required).  
+2. **Run Shape Joint**:  
+   - Tool: `shape_joint`  
+   - Input: None (no prerequisites listed for this step)  
+   - Output: `output:shape_joint`  
+3. **Run Activate Joint**:  
+   - Tool: `activate_joint`  
+   - Input: `output:shape_joint` (assumed prerequisite based on sequential logic)  
+   - Output: `output:activate_joint` (target)  
+4. **Inspect Outputs**:  
+   - Tool: `inspect`  
+   - Verify `output:activate_joint` is in `available_outputs` and work units remain sufficient.  
+5. **Submit via finish_work_order**:  
+   - Tool: `finish_work_order`  
+   - Confirm target output is met before submission.  
 
 ## Cautions
-- Ensure the treated core is confirmed present in starting stock; no other processing steps are needed.
-- Do not attempt to reprocess `treat_core` or other outputs as they are not required for this task.
-- Verify `output:activate_joint` is available before submission to avoid invalid workpiece rejection.
+- **Order Dependency**: `shape_joint` must complete before `activate_joint` (no retry allowed).  
+- **Work Units**: Ensure at least 2 work units remain (24 initial, 2 used for processing).  
+- **No Redundancy**: Avoid reprocessing `treated_core` or other pre-existing outputs.  
+- **Submission Timing**: Only use `finish_work_order` after `inspect` confirms `output:activate_joint` is available.  
+
+Current observations and environment feedback always override this skill.

@@ -1,32 +1,37 @@
-# Wall Openings Sequencing
+# Wall Openings Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate walls_with_openings by ensuring wall_solids and door_positions are available through sequential processing.
+Generate walls_with_openings by extruding wall_network into solids, resolving door positions using wall_axes, and cutting openings from wall_solids.
 
 ## Possible Strategies
-1. **Extrude walls** to create wall_solids from existing wall_network.
-2. **Resolve door positions** using split_axes and wall_solids to locate openings.
-3. **Cut openings** with resolved door positions to produce walls_with_openings.
-4. **Publish** the final output once all prerequisites are met.
+1. Extrude wall_network into wall_solids using extrude_walls
+2. Resolve door positions from wall_axes and assembled_plan using resolve_door_positions
+3. Cut openings from wall_solids using resolved door positions with cut_openings
+4. Validate final output and resources before publishing
 
 ## Retrieved Lessons
-- **Extrude walls first** (`extrude_walls`) to generate `wall_solids` (dependency-fp04-r08).
-- **Resolve door positions** (`resolve_door_positions`) requires `wall_solids` and `split_axes` (dependency-fp04-r14).
-- **Cut openings** (`cut_openings`) depends on `wall_solids` and `door_positions` (dependency-fp04-r16).
+- Use extrude_walls → resolve_door_positions → cut_openings sequence (from resolve-door-positions-cut-openings-workflow)
+- Verify wall_network availability for extrusion
+- Confirm wall_axes exists for door positioning
+- Monitor work_units and remaining_calls throughout execution
 
 ## Execution Checklist
-- **Verify inputs**: Confirm `wall_network` (from starting stock) is available for `extrude_walls`.
-- **Extrude walls**: Use `extrude_walls` to produce `wall_solids` (1 work unit).
-- **Resolve door positions**: Use `resolve_door_positions` with `split_axes` (from starting stock) and `wall_solids` (new output) to generate `door_positions` (1 work unit).
-- **Cut openings**: Execute `cut_openings` with `wall_solids` and `door_positions` to produce `walls_with_openings` (1 work unit).
-- **Publish**: Use `publish` when `walls_with_openings` is confirmed (0 work units).
+- [ ] Confirm wall_network is in available_outputs (starting_stock includes wall_network)
+- [ ] Execute extrude_walls to produce wall_solids
+- [ ] Verify wall_solids is in available_outputs
+- [ ] Use resolve_door_positions with wall_solids and assembled_plan (starting_stock includes assembled_plan)
+- [ ] Confirm door_positions is in available_outputs
+- [ ] Apply cut_openings to wall_solids using door_positions
+- [ ] Inspect available_outputs to confirm walls_with_openings is present
+- [ ] Check remaining_work_units > 0 and remaining_calls > 0 before publishing
 
 ## Cautions
-- **Work unit limit**: Total of 3 work units required (12 available).
-- **Input dependency**: Ensure `wall_network` and `split_axes` are in starting stock.
-- **No repeats**: Avoid reusing completed operations like `extrude_walls` after `wall_solids` is generated.
-- **Order criticality**: `extrude_walls` → `resolve_door_positions` → `cut_openings` is mandatory.
+- Do not proceed without wall_network or wall_axes
+- Cannot repeat extrude_walls after wall_solids is produced
+- Missing door_positions voids the candidate
+- Ensure sufficient work_units (current: 12) for all operations
+- Submission requires all artifacts in inventory and valid resources
 
 Current observations and environment feedback always override this skill.

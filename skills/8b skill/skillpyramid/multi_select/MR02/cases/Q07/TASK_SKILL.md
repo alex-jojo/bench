@@ -1,36 +1,32 @@
-# Room Setup for Training Sessions
+# Training Room Setup Skill
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill provides a structured approach to enable essential devices for training sessions based on profile attributes and historical setup policies. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the room for a training session by turning on required devices and turning off non-required devices based on booking attributes.
+Enable the correct devices for a training session with no breakout groups, remote attendees, or presentations while following the venue's fixed setup policy.
 
 ## Possible Strategies
-1. Turn on devices required by the `training` attribute.
-2. Turn off devices not required by any attribute.
-3. Confirm all required devices are on and others are off before calling `ready()`.
+1. Enable main lighting (a) for visibility as required by training sessions
+2. Activate door occupancy sign (b) to indicate room usage
+3. Enable lectern amplification (e) for audio support in training sessions
+4. Confirm room readiness with the final status check
 
 ## Retrieved Lessons
-- **device-configuration-policy**: Training requires devices `a`, `b`, and `c` to be on. Devices `e` is on by default for training.
-- **multi-select-mr02-r11**: Training mandates device `e` to be on (already satisfied). Breakout groups (false) do not affect `f` and `y`.
-- **multi-select-mr02-r06**: Training requires `c` to be on (already satisfied). `f` and `y` should be off if not required by other attributes.
+- Main lighting (a) is always required for training sessions (from main-lighting-required)
+- Door occupancy sign (b) is required for visibility in training contexts (from device-requirements-training-breakout)
+- Lectern amplification (e) should be enabled for training sessions (from device-requirements-training-breakout)
+- Projector (c) and video conferencing terminal (d) are not needed when remote_attendees and presentation are false
 
 ## Execution Checklist
-1. **Check Initial State**: Devices `c`, `e`, `f`, `y` are on. Devices `a` and `b` are off.
-2. **Activate Required Devices**:
-   - Turn on `a` (training requires it).
-   - Turn on `b` (training requires it).
-3. **Deactivate Non-Required Devices**:
-   - Turn off `f` (not required for training).
-   - Turn off `y` (not required for training).
-4. **Final Verification**:
-   - Confirm devices `a`, `b`, `c`, and `e` are on.
-   - Confirm devices `f` and `y` are off.
-   - Call `ready()` to complete setup.
+1. Enable device `a` (Main lighting) for visibility in training sessions
+2. Enable device `b` (Door occupancy sign) to indicate room usage
+3. Enable device `e` (Lectern amplification) for audio support
+4. Call `ready()` to confirm room readiness
 
 ## Cautions
-- Ensure no other attributes (e.g., `breakout_groups`, `remote_attendees`) inadvertently affect device states.
-- Verify device catalog IDs match the system's definitions to avoid errors.
-- If `calls_left` is exhausted before completion, the task will fail.
+- Do not enable devices for remote attendees or presentations when attributes are false
+- Verify all enabled devices align with training-specific policies
+- Avoid enabling projector (c) or video conferencing terminal (d) when not required
+- Ensure no extra devices are enabled beyond the required setup
 
 Current observations and environment feedback always override this skill.

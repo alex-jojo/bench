@@ -1,28 +1,28 @@
-# Preview and Print Direct Submission Skill
+# Preview and Print Submission Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Verify that preview_ready and print_ready are already available in starting_stock and submit the installation immediately since no components need to be installed.
+Submit the workstation when Preview and Print components are already installed in starting_stock, ensuring no redundant installations occur.
 
 ## Possible Strategies
-- Direct submission strategy since both required outputs are already present in starting_stock
-- Confirm availability through inspection before submission
+1. Verify `preview_ready` and `print_ready` are present in `starting_stock`
+2. Confirm remaining work units and calls are sufficient for submission
+3. Execute `submit_installation` when all prerequisites are met
 
 ## Retrieved Lessons
-- dependency-cu03-cu03-r13: Validate print_ready existence before installation (even though it's already present)
-- dependency-cu03-cu03-r11: Confirm shared prerequisites (runtime/glyph) are already present in starting_stock
-- dependency-cu03-cu03-r06: Avoid installing components that are already ready to prevent image voidance
+- **component-installation-sequence-print-readiness**: Use prerequisite validation logic to confirm `print_ready` is available
+- **dependency-cu03-cu03-r05**: Avoid redundant installations that could void the image
+- **component-installation-prerequisite-validation**: Always inspect `available_outputs` before installation
 
 ## Execution Checklist
-1. Use `inspect` to confirm `preview_ready` and `print_ready` are in `available_outputs`:
-   - Check `available_outputs` contains `preview_ready` and `print_ready`
-   - Verify no missing prerequisites for these components
-2. Submit installation using `submit_installation` when both required outputs are confirmed
+- **Inspect Available Outputs**: Confirm `preview_ready` and `print_ready` are in `starting_stock` using `inspect`  
+- **Check Resources**: Verify `work_units` ≥ 0 and `remaining_calls` ≥ 1 for submission  
+- **Submit Installation**: Execute `submit_installation` when all required outputs are confirmed  
 
 ## Cautions
-- Do not attempt to install preview_ready or print_ready components since they are already in starting_stock
-- Ensure no other components need to be installed that might void the image
-- Verify inspection confirms both required outputs are available before submission
+- **No Redundant Installations**: Reinstalling `preview` or `print` components would void the image  
+- **Single-Use Rule**: Submission must occur only when both `preview_ready` and `print_ready` are confirmed  
+- **Resource Limits**: Ensure sufficient work units (current: 11) and calls (current: 13) before submission  
 
 Current observations and environment feedback always override this skill.

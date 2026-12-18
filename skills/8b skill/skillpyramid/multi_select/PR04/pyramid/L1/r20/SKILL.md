@@ -1,40 +1,47 @@
 ---
 name: multi-select-pr04-r20
 description: |
-  Supplier Application Review Rules with Entity Identity Check
+  Supplier Application Review Rules with Attribute-Based Applicability
 ---
 
-# Supplier Application Review Rules with Entity Identity Check
+# Supplier Application Review Rules with Attribute-Based Applicability
 
 ## Purpose
-Apply review rules to supplier applications, starting with mandatory entity identity verification.
+Evaluate supplier applications by inspecting checks based on attribute-driven applicability rules.
 
 ## When to Use
-When reviewing supplier applications with mandatory entity identity checks (Check A) and conditional checks (B-F) based on attributes.
+- When reviewing supplier applications for compliance
+- When determining which checks to inspect based on attribute values
 
 ## Inputs / Expected Context
-- Application attributes: settlement_region, settlement_channel, data_access, onsite_service, supplier_tier
-- Credential verification records
-- Document validation materials
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region
 
 ## Workflow
-1. [reuse skill: check-entity-identity | when: Check A | provides: Entity Identity Verification]
-2. Evaluate conditional checks based on attributes:
-   - Check C (Direct settlement documents) if settlement_channel == "platform"
-   - Check D (Platform payment authorization) if settlement_channel == "platform"
-   - Check E (Data processing terms) if data_access == "anonymous" or "personal"
-   - Check F (Onsite staff credentials) if onsite_service == true
-3. Inspect all applicable checks in parallel
-4. Submit report with findings and evidence IDs
+[reuse skill: check-applicability-attribute-rules | when: evaluating check applicability | provides: attribute-based check rules]
+
+1. **Determine Applicable Checks**:  
+   - Use the shared attribute rules to identify applicable checks.  
+   - For example:  
+     - If `settlement_channel == "direct"` and `data_access == "personal"`, inspect **Check C**.  
+     - If `supplier_tier == "premium"`, inspect **Check B** and **Check E**.  
+
+2. **Submit Report**:  
+   - Include all applicable checks with their findings and evidence IDs.  
+   - Use `request_changes` if any defective findings (e.g., Check E) are detected.  
+
+3. **Handle Unresolved Cases**:  
+   - If a check’s applicability is unclear, inspect it and observe the reward to refine rules.  
 
 ## Verification
-Confirm entity identity match (Check A) and validate conditional checks against attribute values. Use findings to determine approval or changes.
+- Confirm attribute values match defined conditions  
+- Validate that only applicable checks are inspected  
+- Ensure findings align with attribute-based rules  
 
 ## Constraints / Guardrails
-- Check A is always required
-- Conditional checks (C-F) depend on specific attribute values
-- Check B requires separate inspection due to unresolved dependencies
-- Defective material in any check requires request_changes
+- Each check depends on at most two attributes  
+- No attribute dependencies for Check A  
+- Rules are derived from observed rewards (1 = applies, 0 = does not apply)  
 
 ## Output
-Report with applicable checks, findings, evidence IDs, and decision (approve/request_changes)
+- List of applicable checks with evidence IDs  
+- Findings for each applicable check

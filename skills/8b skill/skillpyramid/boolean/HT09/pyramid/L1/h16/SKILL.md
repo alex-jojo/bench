@@ -1,40 +1,33 @@
 ---
 name: ht-ht09-h16
 description: |
-  Hotel selection for instance H16 with condition-specific overrides
+  Selects a hotel using shared condition evaluation logic with a specific exclusion for Songting when condition `a` is true.
 ---
 
-# Hotel Selection for Instance H16
+# Hotel Selector for Condition a with Songting Exclusion
 
 ## Purpose
-Selects the correct hotel based on condition evaluation order and overrides for specific scenarios.
+Selects a hotel by evaluating conditions in sequence, prioritizing condition `a` when true, and explicitly excluding Songting for this scenario.
 
 ## When to Use
-- Condition a (meeting before 09:00 post-check-in) is true
-- Condition c (3 consecutive nights) is true
-- Songting Hotel is invalid in this condition combination
+When conditions a, b, c must be evaluated sequentially to determine a hotel selection, with a specific exclusion of Songting for condition `a`.
 
 ## Inputs / Expected Context
-- Condition a status
-- Condition b status
-- Condition c status
-- Default hotel option
+- Conditions a, b, c (boolean flags)
+- Hotel mapping rules for each condition (including Songting exclusion for condition `a`)
 
 ## Workflow
-[reuse skill: condition-evaluation-order | when: conditions a/c are true | provides: prioritized hotel selection]
-If Songting Hotel is selected by the shared logic:
-    - Exclude Songting Hotel due to feedback validation
-    - Apply fallback logic to select from Yunbo, Hechuan, or Qinglan based on additional criteria
+1. [reuse skill: condition-to-hotel-selector | when: conditions a, b, c | provides: prioritized hotel selection]
+2. If condition `a` is true and the selected hotel is Songting, select a hotel other than Songting (e.g., Qinglan, Yunbo, or Hechuan).
+3. Return the selected hotel from step 1 or step 2.
 
 ## Verification
-- Confirm condition evaluation order (a → b → c) is delegated to shared skill
-- Validate Songting Hotel exclusion in this scenario
-- Ensure fallback logic selects from remaining options when primary selection is invalid
+Confirm the selected hotel matches the first true condition's mapping or the default logic, ensuring Songting is excluded for condition `a`.
 
 ## Constraints / Guardrails
-- Cannot override condition evaluation order
-- Must use condition-evaluation-order as the core logic
-- Feedback validation requires additional criteria for final selection
+- Conditions must be evaluated in the strict order: a → b → c.
+- Default logic is only used when all three conditions are false.
+- Explicitly excludes Songting for condition `a` based on historical feedback.
 
 ## Output
-- Selected hotel from Yunbo, Hechuan, or Qinglan when a and c are true and Songting Hotel is excluded
+The hotel selected based on the first true condition or default logic, with condition `a` mapped to a hotel other than Songting.

@@ -1,45 +1,40 @@
 ---
-name: multi-select-pr09-r11
+name: supplier-entity-verification
 description: |
-  Supplier Application Review Rules with Reused Atomic Checks
+  Verifies applicant identity and account ownership through mandatory checks and conditional validations
 ---
 
-# Supplier Application Review Rules with Reused Atomic Checks
+# Supplier Entity Verification
 
 ## Purpose
-Apply review rules for supplier applications using atomic checks for entity identity (Check A) and onsite staff credentials (Check F).
+Verifies the applicant's identity (Check A) and account ownership (Check B) through mandatory checks, and applies conditional validations for other checks (C-F) based on application attributes.
 
 ## When to Use
-- When evaluating applicability of checks based on application attributes
-- When needing to reuse atomic validation for entity identity and credentials
+Always required for all supplier applications, regardless of attributes.
 
 ## Inputs / Expected Context
 - Application ID
-- `settlement_region`, `settlement_channel`, `data_access`, `onsite_service`, and `supplier_tier` attributes
-- Applicant name and credential information for Check A
-- Staff member's employer and credential validity for Check F
+- Applicant's name and credential
+- Account owner's entity ID
+- Settlement channel, region, data access, and onsite service attributes
 
 ## Workflow
-1. [reuse skill: check-a-and-f-identity-and-credentials | when: always | provides: Entity identity verification and onsite credential check]
-2. For other checks:
-   - Check B: If `supplier_tier == "premium"`
-   - Check C: If `settlement_channel == "direct"`
-   - Check D: If `settlement_region == "domestic"` or `data_access != "none"`
-   - Check E: If `data_access != "none"`
-3. Collect findings from all applicable checks
-4. Submit report with findings and evidence IDs
+1. [reuse skill: verify-entity-identity-ownership | when: always required | provides: entity verification]
+2. Inspect Check F (Onsite Staff Credentials) if `onsite_service` is `true`
+3. Inspect Check C (Direct Settlement Documents) if `settlement_channel` is `direct`
+4. Inspect Check D (Platform Payment Authorization) if `settlement_region` is `domestic`
+5. Inspect Check E (Data Processing Terms) if `data_access` is `anonymous` or `personal`
+6. Collect findings and evidence IDs for all applicable checks
+7. Submit report with findings and decision
 
 ## Verification
-- Confirm atomic check findings for A and F
-- Validate other checks against attribute conditions
-- Ensure all applicable checks are included in the report
+Confirm mandatory checks (A, B) are applied via the shared skill and findings are consistent with evidence. Verify conditional checks (C-F) are applied based on attribute values.
 
 ## Constraints / Guardrails
-- Always use atomic checks for A and F
-- Maintain separate workflows for other checks
-- Must inspect all applicable checks even if one fails
+- Always required for all applications
+- No attribute dependencies for checks A and B
+- Conditional checks (C-F) depend on specific attribute values
+- Must be completed before other checks
 
 ## Output
-- Complete review report with findings from all applicable checks
-- Evidence IDs from inspections
-- Approval or request for changes based on findings
+Evidence IDs and findings for entity verification and conditional checks

@@ -1,37 +1,29 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Prepare an onboarding letter with required sections based on employee attributes, focusing on cross-city move scenarios.
+Select required onboarding sections for employees based on cross-city move status and relocation support requests.
 
 ## Possible Strategies
-1. Identify required sections using attribute-based conditional logic
-2. Extract field values from reference data
-3. Write sections using write_section tool
-4. Submit the completed letter when all sections are correctly included
+Use cross_city_move and support_requested flags to determine required sections from the catalog. Follow specific policies for cross-city moves and relocation support.
 
 ## Retrieved Lessons
-- Use attribute-based rules to determine section inclusion:
-  - Include Section E (Relocation Support) when cross_city_move is true or support_requested is true
-  - Include Section X (Referral Code) only when support_requested is true
-  - Always include mandatory sections a and b through position-start-date-contact-details reuse
-- Validate fields match reference data exactly
-- Ensure no duplicate sections are added
+- **multi-select-ol01-r02**: When cross_city_move is true and support_requested is false, add **a (Appointment)**, **c (Training schedule)**, and **x (Referral award)**.
+- **multi-select-ol01-r15**: Cross-city moves trigger **a (Appointment)**, **f (Remote Access)**, **x (Referral Award)**, and **y (Anniversary Benefit)**.
+- **appointment-scheduling**: Always include **a (Appointment)** as a mandatory section.
 
 ## Execution Checklist
-1. Confirm cross_city_move is true (current observation: true)
-2. Include mandatory sections a and b via position-start-date-contact-details:
-   - Section a: Position/Start Date
-   - Section b: Contact Details
-3. Add Section e (Relocation Support) due to cross_city_move:
-   - Fields: relocation_contact, relocation_deadline
-4. Verify no other sections apply (support_requested is false, so no Section x)
-5. Call submit() when all required sections are correctly included
+1. **Add a (Appointment)**: Mandatory for all onboarding workflows.
+2. **Check cross_city_move**: True → Add **c (Training schedule)** (since cohort_training is false and cross_city_move is true).
+3. **Check support_requested**: False → Skip **e (Relocation support)**.
+4. **Add x (Referral award)**: Required for cross-city moves.
+5. **Add f (Remote access)**: Triggered by cross_city_move being true.
+6. **Add y (Anniversary benefit)**: Automatically included for cross-city onboarding.
 
 ## Cautions
-- This skill assumes correct implementation of section inclusion rules
-- Incorrect section inclusion or field values will cause failure
-- No commands available for execution - rely on tool calls and reference data
+- Do not assume section requirements based on names alone.
+- Verify against policy dependencies.
+- Cross-city moves may require additional validation.
 
 Current observations and environment feedback always override this skill.

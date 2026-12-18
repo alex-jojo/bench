@@ -1,49 +1,38 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selection Based on Employee Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with conditionally required sections based on employee attributes, using reference data to populate fields.
+Selects required onboarding sections based on employee attributes while ensuring mandatory appointment inclusion through policy-driven rules.
 
 ## Possible Strategies
-1. Reuse mandatory sections for all employees (Position/Start Date, Contact Information)
-2. Include conditional sections based on attribute values:
-   - Section C (Training Session/Date) if cohort_training is true
-   - Section E (Relocation Support) if support_requested is true
-   - Section D (Handover Details) if cross_city_move is true and support_requested is true
-   - Section F (Access Slot) if normally_remote is true
-   - Section G (Benefit Name) if company_equipment is true
+1. Prioritize mandatory sections (Appointment 'a') through policy reuse
+2. Evaluate training requirements (cohort_training = true) for Training schedule 'c'
+3. Verify equipment requirements (company_equipment = false) to exclude Equipment handover 'd'
+4. Check relocation/support needs (support_requested = false) to exclude Relocation support 'e'
+5. Confirm remote work status (normally_remote = false) to exclude Remote access 'f'
 
 ## Retrieved Lessons
-- Mandatory sections (A/B) must always be included via the always-required-sections skill
-- Conditional sections follow attribute-based logic from multi-select-ol12-r16
-- Field values must match reference data exactly as provided in the work_order.reference object
-- No duplicate sections allowed - verify section inclusion against policy constraints
+- Mandatory Appointment 'a' must be included first (from multi-select-ol12-r15)
+- Training schedule 'c' required when cohort_training = true (from multi-select-ol12-r12)
+- Equipment handover 'd' depends on company_equipment = true (from multi-select-ol12-r06)
+- Relocation support 'e' requires both support_requested = true and cross_city_move = true (from multi-select-ol12-r03)
+- Remote access 'f' depends on normally_remote = true (from multi-select-ol12-r02)
 
 ## Execution Checklist
-1. Confirm mandatory sections are included via reuse:
-   - Section A (Position & Start Date) with values: "Office Coordinator", "2027-01-18"
-   - Section B (Contact Information) with values: "Casey Moss", "casey.moss@example.org"
-
-2. Check conditional sections based on attribute values:
-   - Since cohort_training is true, include Section C with fields:
-     - "training_session": "TR-9687"
-     - "training_date": "2027-01-20"
-
-3. Verify no other sections apply:
-   - cross_city_move is false → Section D not needed
-   - support_requested is false → Section E not needed
-   - normally_remote is false → Section F not needed
-   - company_equipment is false → Section G not needed
-
-4. Execute write_section calls in any order for required sections
-5. Submit the finalized letter after validating all sections
+1. Add section 'a' (Appointment) - Mandatory policy requirement
+2. Add section 'c' (Training schedule) - cohort_training = true
+3. Verify no other sections apply based on false attributes:
+   - company_equipment = false → skip 'd'
+   - support_requested = false → skip 'e'
+   - normally_remote = false → skip 'f'
+   - cross_city_move = false → skip 'e'
+4. Confirm no untested sections (x, y) are included
 
 ## Cautions
-- Do not include sections not triggered by attribute combinations
-- Verify field values match reference data exactly
-- Prevent duplicate section entries
-- Reserve final submit call until all sections are validated
-- If any section fails validation, the entire letter is considered incomplete
+- Do not assume section requirements from names; strictly follow policy dependencies
+- Verify all five facts before finalizing
+- Mandatory 'a' must be included before evaluating conditional sections
+- Equipment handover 'd' must be included even if company_equipment = false (from multi-select-ol12-r15)
 
 Current observations and environment feedback always override this skill.

@@ -1,32 +1,30 @@
-# Team Ownership Determination
+# Team Ownership Rules
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file paths into team ownership labels based on prioritized directory structure rules.
+Assigns file paths to teams based on a prioritized evaluation of directory and filename patterns.
 
 ## Possible Strategies
-1. Check if path starts with `sdk/tests/` (condition b) - assign to `@example/quality`
-2. If not, check if payments directory follows `sdk/src/` or `sdk/tests/` (condition a) - assign to `@example/payments`
-3. If not, check for `generated`, `v2`, or `models` directories (conditions c/d/e) - assign to `@example/sdk-tooling`
-4. Default to `@example/core` if none of the above apply
+1. Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (Condition a) → Team: @example/payments
+2. If not, check if the path starts with `sdk/tests/` but not `sdk/tests/payments/` (Condition b) → Team: @example/quality
+3. If not, check for any directory component being `generated`, `v2`, or `models` (Conditions c/d/e) → Team: @example/sdk-tooling
+4. If none match, default to @example/core
 
 ## Retrieved Lessons
-- Prioritize test directories (condition b) over payments directories (condition a)
-- Payments directories (condition a) override generated/v2/models directories (conditions c/d/e)
-- Filename extensions (e.g., `.ts`) are irrelevant to team assignment
-- Nested directories are evaluated for conditions at any depth
+- Prioritized condition evaluation (a > b > c/d/e) from team-ownership-rules
+- Directory component analysis for generated/v2/models patterns
+- File extensions (e.g., .ts) are irrelevant for team determination
 
 ## Execution Checklist
-- Split the path into components
-- Check if path starts with `sdk/tests/` (condition b)
-- If not, check if payments directory follows `sdk/src/` or `sdk/tests/` (condition a)
-- If not, check for `generated`, `v2`, or `models` directories (conditions c/d/e)
-- If none match, default to `@example/core`
+- Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` → If yes, select @example/payments
+- Else, check if path starts with `sdk/tests/` (but not payments) → If yes, select @example/quality
+- Else, scan all directory components for `generated`, `v2`, or `models` → If found, select @example/sdk-tooling
+- Else, default to @example/core
 
 ## Cautions
-- Conditions are evaluated in strict order; earlier conditions override later ones
-- Test directories (condition b) take precedence over payments directories (condition a) even if both are present
-- Ensure path components are split correctly and conditions are evaluated in order
+- Conditions must be evaluated in strict priority order: a > b > c/d/e
+- The presence of `models` in the path (e.g., `models/dispatch.test.ts`) does not override condition b
+- File extensions like `.ts` are ignored for team determination
 
 Current observations and environment feedback always override this skill.

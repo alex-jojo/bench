@@ -1,29 +1,29 @@
-# Room Setup for Remote Attendees
+# Meeting Room Remote Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the meeting room for remote attendees by adjusting device states according to the booking attributes and policy rules.
+Configure room devices for meetings with remote attendees, following policy and attribute-based requirements.
 
 ## Possible Strategies
-1. **Activate essential devices** for remote attendance based on policy rules.
-2. **Deactivate non-essential devices** that are not required for the current setup.
-3. **Verify device states** against the target configuration before confirming readiness.
+1. Enable base devices (main lighting and door occupancy sign) for all meetings
+2. Add video conferencing terminal for remote attendees
+3. Confirm room readiness with final check
 
 ## Retrieved Lessons
-- **Device 'd' must be on** when `remote_attendees` is true (from multi-select-mr05-r05).
-- **Devices 'a' and 'b' are always on** regardless of attributes (from multi-select-mr05-r05).
-- **Device 'x' should be off** if not required by any attribute (implied by policy and device-configuration-breakout-groups).
+- Base devices (a, b) are always required for meetings
+- Video conferencing terminal (d) is required when remote_attendees is true
+- Projector (c), shared whiteboard (f), and other devices are optional unless specific attributes (presentation, breakout_groups, training) are true
 
 ## Execution Checklist
-- **Check if 'b' is on**: If off, call `set_device("b", true)`.
-- **Check if 'd' is on**: If off, call `set_device("d", true)`.
-- **Check if 'x' is off**: If on, call `set_device("x", false)`.
-- **Confirm final state** includes `a`, `b`, `d` (on) and excludes `x` (off).
-- Call `ready()` when all required devices are on and others are off.
+1. Enable **Main lighting (a)** - Always required for basic room visibility
+2. Enable **Door occupancy sign (b)** - Required to indicate room status
+3. Enable **Video conferencing terminal (d)** - Required for remote attendees
+4. Call ready() to confirm configuration
 
 ## Cautions
-- **Avoid overriding** devices already in the correct state.
-- **Verify device dependencies** for remote attendance (e.g., 'd' is critical for remote connectivity).
-- **Do not activate** devices not specified in the policy for the current attributes.
+- Do not enable optional devices (c, f, x, y) unless their specific attributes are true
+- Verify all attributes before final confirmation
+- Respect the 12-call limit for enable_device and ready()
+
 Current observations and environment feedback always override this skill.

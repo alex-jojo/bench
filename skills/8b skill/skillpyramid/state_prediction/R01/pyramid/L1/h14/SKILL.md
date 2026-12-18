@@ -1,51 +1,45 @@
 ---
 name: state-prediction-r01-h14
 description: |
-  Skill: Button Press Effects and Track Relationships with Track Classification
+  Determines pre-press relationship classification by reusing track presence and connectivity logic
 ---
 
-### Skill: Button Press Effects and Track Relationships
+### Skill: Button Effects Based on Inspection Pairs
 
-**Rules:**
-- **K1 (AB):** Removes the AB track if present; adds it if absent.  
-- **K2 (CD):** Removes the CD track if present; adds it if absent.  
-- **K3 (BE):** Removes the BE track if present; adds it if absent.  
+**Purpose**  
+Classifies pre-press relationships (direct/indirect/disconnected) using reusable track analysis logic.
 
-**Applicability:**
-- These rules apply when the button is pressed **once** in the context of the provided trajectory.  
-- The rules are derived from the third step of trajectory H14, where pressing **K1** (AB) removed AB from the map.  
-- Other steps (e.g., H14's first and second steps) may involve **untested possibilities** due to conflicting observations (e.g., CD and BE tracks persisting after button presses).  
+**When to Use**  
+- When evaluating button press effects on inspection pairs (K1, K2, K3)  
+- Before applying track toggles to predict connectivity outcomes  
 
-**Unresolved Cases:**
-- **K2 (CD):** In the first step of H14, pressing K2 did not remove CD, contradicting the rule. This could indicate an error in the trajectory data or an untested interaction.  
-- **K3 (BE):** In the second step, pressing K3 did not add BE, which contradicts the expected behavior. This suggests potential ambiguity in how button presses affect tracks in certain states.  
-
-**Observations:**
-- The third step of H14 confirms that pressing K1 (AB) toggles the AB track.  
-- The terminal reward of 0 indicates the agent failed to meet the goal (AD and BD) within the budget, possibly due to unintended track removals (e.g., AC in the first step).  
-- The skill assumes consistent toggling behavior for K1, K2, and K3, but unresolved contradictions exist for K2 and K3 in other steps.  
-
-**Caveats:**
-- A single example (e.g., H14's third step) cannot establish an "always" or "never" rule.  
-- The skill assumes the same button-effect mapping (inspection_pairs) holds across all states, but evidence from H14's first and second steps challenges this assumption.
-
-[reuse skill: track-toggle-classification | when: assessing track state | provides: direct/indirect/disconnected classification]
+**Inputs / Expected Context**  
+- Current track configuration (e.g., ["AB", "AC", "CD", "DE"])  
+- Inspection pair (e.g., AB, CD, BE)  
+- Button action (K1, K2, K3)  
 
 **Workflow**  
-1. **Classify Relationship**: Use [reuse skill: track-toggle-classification | when: assessing track state | provides: direct/indirect/disconnected classification] to determine the pre-press relationship between the inspection pair.  
-2. **Apply Toggle**:  
-   - If classified as **direct**, remove the track.  
-   - If classified as **indirect** or **disconnected**, add the track.  
+1. **Identify Target Track**:  
+   - K1 → AB, K2 → CD, K3 → BE  
+2. **Check Pre-Press State**:  
+   ```text
+   [reuse skill: track-presence-and-connectivity-checker | when: evaluating pre-press state | provides: direct/indirect/disconnected classification]
+   ```  
+   - Pass current tracks and inspection pair to the checker  
+3. **Apply Button Effect**:  
+   - Toggle the inspection pair's track (add/remove)  
+4. **Post-Press Analysis**:  
+   - Verify connectivity changes against goal stations (AD, BD)  
 
 **Verification**  
-- Confirm classification matches the map state before the toggle.  
-- Validate the toggle action aligns with the track's presence/absence change.  
+- Confirm classification matches checker's output  
+- Validate toggle logic against observed transitions (e.g., H05, H12)  
 
 **Constraints / Guardrails**  
-- Only affects the track specified in the inspection pair.  
-- Assumes the same button and relationship always select the same edit.  
-- Does not account for indirect paths unless explicitly tracked.  
+- Relies on accurate track configuration input  
+- Assumes undirected tracks (AB = BA)  
+- Cannot resolve ambiguous button effects (e.g., Step 1 anomaly)  
 
 **Output**  
-- Classification of the inspection pair (direct, indirect, disconnected) before the toggle.  
-- Updated track state after the toggle.
+- **Classification**: Direct/Indirect/Disconnected (from checker)  
+- **Action Result**: Track toggle status (added/removed)

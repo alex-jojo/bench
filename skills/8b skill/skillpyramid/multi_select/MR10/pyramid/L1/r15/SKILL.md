@@ -1,35 +1,39 @@
 ---
 name: multi-select-mr10-r15
 description: |
-  Ensures device states for training sessions, including reuse of shared breakout group configuration
+  Enables essential devices for training sessions with remote attendees, reusing standard room setup components
 ---
 
+# Training with Remote Attendees Setup
+
 ## Purpose
-Enforce device states for training sessions, including reuse of shared breakout group configuration.
+Configures room devices for training sessions with remote participants, leveraging standardized lighting and occupancy management.
 
 ## When to Use
-- `training` is true  
-- `remote_attendees` is true  
-- `large_meeting` is false and `breakout_groups` is false  
+- When `training = true` and `remote_attendees = true`
+- For all meeting sizes (large or small)
+- With or without breakout groups
 
 ## Inputs / Expected Context
-- Booking attributes: `training: true`, `remote_attendees: true`, `large_meeting: false`, `breakout_groups: false`  
-- Initial device states may vary  
+- Room booking request with `training = true` and `remote_attendees = true`
+- No specific attribute dependencies beyond training and remote attendance
 
 ## Workflow
-1. [reuse skill: activate-a-b-deactivate-y | when: `training` and `breakout_groups` are true | provides: activate 'a' and 'b', deactivate 'y']  
-2. Turn on device **e** if it is off  
-3. Keep device **x** on if it is off  
-4. Leave device **d** on if `large_meeting` is false and `breakout_groups` is false  
+1. [reuse skill: main-lighting-and-door-sign | when: room setup | provides: basic lighting and occupancy indication]
+2. Enable lectern amplification (e) due to `training = true`
+3. Activate video conferencing terminal (d) due to `remote_attendees = true`
+4. Confirm readiness with final check
 
 ## Verification
-- Confirm `a` and `b` are on (via shared skill)  
-- Confirm `y` is off (via shared skill)  
-- Confirm `e` is on  
-- Confirm `x` is on  
-- Confirm `d` is on if `large_meeting` is false and `breakout_groups` is false  
+- Main lighting (a) and door occupancy sign (b) are enabled through reused skill
+- Lectern amplification (e) and video conferencing terminal (d) are explicitly enabled
+- No conditional exceptions based on attributes
 
 ## Constraints / Guardrails
-- Only applies when `training` is true  
-- Does not modify devices outside specified conditions  
-- Preserves existing rules for other attribute combinations
+- Always requires standard room setup via reused skill
+- Lectern amplification (e) required for all training sessions
+- Video conferencing terminal (d) required for remote attendees
+- Must be enabled before final readiness confirmation
+
+## Output
+Confirmed training setup with standard lighting, occupancy indication, lectern amplification, and video conferencing capabilities

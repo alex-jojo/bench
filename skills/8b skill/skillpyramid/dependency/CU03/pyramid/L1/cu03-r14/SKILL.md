@@ -1,41 +1,34 @@
 ---
 name: dependency-cu03-cu03-r14
 description: |
-  Provisional Skill: Print Installation Dependency Chain with Runtime/Glyph Foundation
+  Installs print_ready using shared component installation validation
 ---
 
-### Provisional Skill: Print Installation Dependency Chain with Runtime/Glyph Foundation  
-**Supported Rules:**  
-1. **Foundation First:** [reuse skill: install-runtime-and-glyph | when: runtime_required | provides: runtime_ready, glyph_ready]  
-   - Installs mandatory runtime and glyph components as foundational prerequisites for downstream dependencies.  
-   - **Applicability:** Valid for all trajectories requiring print_ready through font/text workflows.  
+# Print Installation Dependency Chain
 
-2. **Prerequisite Order:** `install_font` → `install_raster` → `install_print` are required to install `print_ready`.  
-   - Observed in trajectory: Steps 2–4 sequentially install these components, culminating in `print_ready` (step 4).  
-   - **Applicability:** Valid for achieving `print_ready` in this instance.  
+## Purpose  
+Installs `print_ready` by validating prerequisites through a shared validation skill, ensuring dependencies like `glyph_ready`, `font_ready`, and `raster_ready` are met before installation.
 
-3. **Independent Legal Installations:** Components like `install_pdf` may be reordered or skipped if not required by the target output (`print_ready`).  
-   - **Untested Possibility:** `install_pdf` might depend on uninstalled components (e.g., `layout_ready`, `text_ready`), but this is irrelevant to the task.  
-   - **Evidence Rules Out:** `install_pdf` failure (step 5) does not invalidate prior steps, as the task only required `print_ready`.  
+## When to Use  
+Use this skill when installing `print_ready` where `glyph_ready`, `font_ready`, and `raster_ready` are available. It relies on shared validation to avoid irreversible failures from missing dependencies.
 
-**Unresolved Cases:**  
-- The failure of `install_pdf` (step 5) may indicate missing prerequisites (e.g., `layout_ready`), but this is unrelated to the task’s success.  
-- No evidence confirms or denies whether `install_print` requires additional components beyond `font` and `raster`.  
+## Inputs / Expected Context  
+- `available_outputs`: Must include `glyph_ready`, `font_ready`, and `raster_ready` for successful validation.  
+- `install_tool`: `install_print` for the final `print_ready` output.  
 
-**Preserved Alternatives:**  
-- The sequence `font → raster → print` is sufficient for this task, but other dependency orders (e.g., `raster → font`) might also work.  
-- `install_pdf` could succeed if its prerequisites are met, but this is outside the scope of the current target (`print_ready`).  
+## Workflow  
+1. **Validate Prerequisites**: Trigger [reuse skill: component-installation-prerequisite-validation | when: install_glyph, install_font, install_raster | provides: prerequisite validation] to confirm `glyph_ready`, `font_ready`, and `raster_ready` exist in `available_outputs`.  
+2. **Install Print**: Execute `install_print` to produce `print_ready` only if all prerequisites are validated.  
+3. **Failure Handling**: If validation fails, the image is voided and the order ends. Restart to address missing dependencies.  
 
-**Conclusion:** The trajectory confirms that installing `print_ready` requires prior installation of `font` and `raster`, with `runtime` and `glyph` as foundational prerequisites. The shared foundation ensures consistent dependency patterns across workflows.
+## Verification  
+- Confirm `print_ready` appears in `available_outputs` after successful installation.  
+- Ensure no prerequisite violations occurred during validation or installation.  
 
-## Inputs / Expected Context
-- No pre-installed `runtime_ready` or `glyph_ready` (handled by foundation skill)
-- Available work units for installation
+## Constraints / Guardrails  
+- **Single-Use Rule**: Missing prerequisites void the image irreversibly.  
+- **Dependency Scope**: Only `glyph_ready`, `font_ready`, and `raster_ready` are validated; unrelated components like `install_pdf` are ignored.  
 
-## Verification
-Confirm `print_ready` is in available_outputs after installation, with `runtime_ready`, `glyph_ready`, `font_ready`, and `raster_ready` as prerequisites.
-
-## Constraints / Guardrails
-- Must install foundation components before any downstream dependencies
-- Installing any component with missing prerequisites voids the image
-- Cannot be used for components that do not require these foundational elements
+## Output  
+- `print_ready` produced by `install_print`.  
+- A valid `available_outputs` list with no missing_processing_prerequisite errors.

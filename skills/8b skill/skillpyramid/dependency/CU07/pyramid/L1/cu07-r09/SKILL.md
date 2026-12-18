@@ -1,38 +1,34 @@
 ---
 name: dependency-cu07-cu07-r09
 description: |
-  Installs PDF-ready output with shared runtime-glyph sequence
+  Provisional Skill: Sequential Component Installation for PDF Readiness with Shared Prerequisites
 ---
 
-### Provisional Skill: PDF Installation Sequence and Dependencies
+### Provisional Skill: Sequential Component Installation for PDF Readiness with Shared Prerequisites
 
 **Purpose**  
-Installs `pdf_ready` after prerequisite components, reusing the critical `runtime → glyph` sequence from a shared atomic skill.
+Installs runtime components and reuses a shared sequence to achieve PDF readiness through prerequisite components.
 
 **When to Use**  
-Use this sequence when installing `pdf_ready` requires prior `runtime_ready` and `glyph_ready` components, as mandated by dependency rules.
+Use this skill when installing `runtime` first, followed by the shared sequence of `glyph → font → text → layout → raster → pdf` to ensure all dependencies are satisfied before final output.
 
 **Inputs / Expected Context**  
-- `runtime_ready` and `glyph_ready` must be available via the shared sequence or directly installed.  
-- All other prerequisites (`font_ready`, `text_ready`, `layout_ready`, `raster_ready`) must be present or installable.  
+- `runtime_ready` must be present in the starting stock.  
+- No other components are pre-installed.  
 
 **Workflow**  
-1. [reuse skill: runtime-glyph-installation | when: installing runtime and glyph | provides: runtime_ready and glyph_ready]  
-2. Install `font_ready` using `install_font`  
-3. Install `text_ready` using `install_text`  
-4. Install `layout_ready` using `install_layout`  
-5. Install `raster_ready` using `install_raster`  
-6. Install `pdf_ready` using `install_pdf` after confirming all prerequisites are available  
+1. Install `runtime` to produce `runtime_ready`.  
+2. [reuse skill: sequential-prerequisite-installation | when: "installing prerequisite components" | provides: "glyph, font, text, layout, raster, pdf, export"]  
+3. Submit_installation  
 
 **Verification**  
-- Confirm `pdf_ready` is in `available_outputs`  
-- Validate all prerequisite components (runtime, glyph, font, text, layout, raster) are present  
-- Ensure no irreversible failures occurred during installation  
+- Confirm that `runtime_ready` is installed first.  
+- Ensure `pdf_ready` is the final output after the shared sequence completes.  
 
 **Constraints / Guardrails**  
-- The `runtime → glyph` sequence must be completed before installing other components  
-- Installing `pdf_ready` without all prerequisites voids the image  
-- Do not reorder steps; prerequisites must be installed in the specified sequence  
+- The shared sequence must be used as-is; no modifications or reordering allowed.  
+- Ensure sufficient work units are available for all installation steps.  
+- Skipping the shared sequence or reordering components voids the image and ends the order.  
 
 **Output**  
-Provides `pdf_ready` for use in final submission, with all required dependencies satisfied through shared atomic operations
+- `pdf_ready` is achieved through the shared sequence, with `runtime_ready` as the initial prerequisite.

@@ -1,29 +1,17 @@
 ---
 name: multi-select-ol10-r11
 description: |
-  Provisional Skill: Section Inclusion Based on Attributes
+  **Skill:**
 ---
 
-### Provisional Skill: Section Inclusion Based on Attributes  
-**Supported Rules:**  
-1. **Section 'c' (Training)** is required when `cohort_training` is true.  
-   - *Evidence:* The work order's `cohort_training` flag is `true`, and the reference includes `training_session` and `training_date` (fields for section 'c'). The trajectory omitted this section, leading to an incomplete letter.  
-2. **Section 'e' (Relocation)** is required when `support_requested` is true.  
-   - *Evidence:* The `support_requested` flag is `true`, and the reference includes `relocation_contact` and `relocation_deadline` (fields for section 'e'). The trajectory omitted this section, contributing to task failure.  
-3. **Section 'g' (Benefits)** is required if `benefit_name` or `referral_code` are present in the reference.  
-   - *Evidence:* The reference includes `benefit_name` and `referral_code`, but the trajectory omitted section 'g'.  
+**Skill:**  
+When selecting sections for onboarding, prioritize **"Training schedule" (c)** if `cohort_training` is true, **"Relocation support" (e)** if `support_requested` is true, and **"Remote access" (f)** if `normally_remote` is true. **"Equipment handover" (d)** is required when `company_equipment` is true. Avoid adding **"Referral award" (x)** or **"Anniversary benefit" (y)** unless explicitly tied to the employee's circumstances.  
 
-**Unresolved Alternatives:**  
-- **Attribute Mapping Ambiguity:** The policy may require sections based on combinations of attributes (e.g., `cross_city_move` and `support_requested`), but the exact rules are unclear. For example, `cross_city_move` is false, yet `support_requested` is true—this could imply relocation support is needed even without a cross-city move.  
-- **Duplicate Section Handling:** The trajectory included a duplicate of section 'a', which was flagged as invalid (reward 0). This suggests the system strictly enforces uniqueness, but the policy’s rules for deduplication are not explicitly defined.  
+**Observations:**  
+- **c** and **e** were correctly added based on `cohort_training` and `support_requested`.  
+- **f** was added due to `normally_remote`, which aligns with policy.  
+- **x** and **y** were included without evidence, violating the rule that untested possibilities (like referral awards) are not required.  
+- **d** was omitted, which contradicts the policy that `company_equipment` necessitates **d**.  
 
-**Ruled Out:**  
-- **Section 'a' (Position/Start Date):** Always required, as it was included once (reward 1) but duplicated (reward 0). The policy likely mandates it unconditionally.  
-- **Section 'b' (Contact):** Always required, as it was included once.  
-- **Section 'd' (Handover):** Always required, as it was included once.  
-- **Section 'f' (Access Slot):** Always required, as it was included once.  
-
-**Untested Possibility:**  
-- **Conditional Dependencies:** Sections like 'e' (relocation) might depend on both `support_requested` and `cross_city_move`. However, the evidence does not clarify this, leaving it unresolved.  
-
-**Conclusion:** The trajectory failed due to omission of sections 'c', 'e', and 'g', which are likely required by the policy. The duplicate section 'a' was an error, but the core issue was incomplete section inclusion. The skill emphasizes verifying attribute-based section requirements while avoiding duplicates.
+**Unresolved:**  
+The inclusion of **x** and **y** highlights ambiguity in policies for non-core onboarding tasks. While **d** is explicitly tied to equipment, its absence in the draft suggests a possible oversight in the trajectory.

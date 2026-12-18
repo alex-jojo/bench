@@ -1,38 +1,29 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selection Based on Employee Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter by selecting required sections based on employee attributes, populating fields from reference data, and submitting the completed letter.
+Determines required onboarding sections using attribute-based rules while reusing the mandatory appointment skill.
 
 ## Possible Strategies
-1. Analyze employee attributes (cohort_training, normally_remote) to determine required sections
-2. Extract field values from reference data for each required section
-3. Execute write_section calls for all required sections
-4. Submit the final document after verifying all sections are correctly included
+1. Always include section "a" (Appointment) via the appointment-required skill
+2. Add section "b" (Onboarding contact) as a mandatory requirement
+3. Add section "c" (Training schedule) when `cohort_training` is true
+4. Add section "f" (Remote access) when `normally_remote` is true
 
 ## Retrieved Lessons
-- **Section A (Position & Start Date):** Always required (reference: multi-select-ol07-r06, multi-select-ol07-r01)
-- **Section B (Contact Details):** Required when normally_remote is true (reference: multi-select-ol07-r06, multi-select-ol07-r03)
-- **Section C (Training):** Required when cohort_training is true (reference: onboarding-letter-section-policy, multi-select-ol07-r01)
-- **Section F (Access Slot):** Required when normally_remote is true (reference: multi-select-ol07-r06, multi-select-ol07-r03)
+- onboarding-section-selection-based-on-attributes (attribute-based rule application)
+- onboarding-section-selection-with-appointment (appointment dependency handling)
 
 ## Execution Checklist
-1. **Verify attributes:** Confirm cohort_training=true and normally_remote=true
-2. **Write Section A:** 
-   - Fields: position="Design Assistant", start_date="2027-02-08"
-3. **Write Section B:** 
-   - Fields: contact_name="Casey Moss", contact_email="casey.moss@example.org"
-4. **Write Section C:** 
-   - Fields: training_session="TR-4803", training_date="2027-02-09"
-5. **Write Section F:** 
-   - Fields: access_slot="2027-02-08 11:00 UTC"
-6. **Submit:** Call submit() after all required sections are written
+1. Add section "a" (Appointment) using the appointment-required skill
+2. Add section "b" (Onboarding contact) as a mandatory requirement
+3. Add section "c" (Training schedule) since `cohort_training` is true
+4. Add section "f" (Remote access) since `normally_remote` is true
 
 ## Cautions
-- Ensure no duplicate sections are written
-- Verify all fields match the reference data exactly
-- Do not include sections for company_equipment or relocation support (attributes are false)
-- Reserve one call for submit() after all sections are written
+- Avoid assuming section requirements based solely on name; strictly follow policy-defined dependencies
+- Ensure all sections are added exactly once without duplicates
+- Verify the appointment section is included via the reused skill
 
 Current observations and environment feedback always override this skill.

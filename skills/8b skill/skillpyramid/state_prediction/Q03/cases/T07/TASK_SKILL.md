@@ -1,30 +1,33 @@
-# Predict K1 Green Rearrangement
+# Color-Position Based Rearrangement
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K1 (Green) when both green cards are in the right half (positions 4-6), applying color-specific positional rules.
+Predict the queue state after pressing a key (K1, K2, or K3) based on the inspection color and position case (BOTH_LEFT, BOTH_RIGHT, SPLIT).
 
 ## Possible Strategies
-1. Confirm both G cards are in positions 4-6 (BOTH_RIGHT case)
-2. Apply K1's rearrangement rule for green cards in the right half
-3. Predict new queue state based on positional rules
+1. Identify the key's associated color (K1→G, K2→R, K3→B)
+2. Classify the position case based on the two cards of the target color
+3. Apply the conditional rearrangement rule for the specific key-color-case combination
+4. Generate the next_state by reordering the queue according to the rule
 
 ## Retrieved Lessons
-- **color-driven-positional-rearrangement**: Move color cards from right half to left half when in BOTH_RIGHT case
-- **state-prediction-q03-h11**: For K1 in split cases, swap positions 1 and 3
-- **state-prediction-q03-h14**: For K1 in BOTH_LEFT, move cards to positions 2-3 displacing first card to end
+- **K1 (G) BOTH_RIGHT**: Swap the two G cards in positions 4-6 with the first two cards of the left half (positions 1-2)
+- **General Rule**: For BOTH_RIGHT cases, the target color cards in the right half swap with the left half's first two cards
+- **Verification**: Confirm the position case classification matches the observed card positions before applying rules
 
 ## Execution Checklist
-1. **Verify Position Case**: Confirm G cards are in positions 4-6 (current queue: G12 at 4, G93 at 5)
-2. **Apply Rule**: Move G cards to left half (positions 1-3) by swapping with first two positions of left half
-3. **Predict New State**: 
-   - Original left half: [R28, B26, R59]
-   - After swap: [G12, G93, R28]
-   - Remaining cards: B26, R59, B47
-   - Final queue: [G12, G93, R28, B26, R59, B47]
+- **Identify Key**: K1 corresponds to color G
+- **Classify Case**: Both G cards (positions 4 and 5) are in the right half → BOTH_RIGHT
+- **Apply Rule**: Swap G cards (positions 4 and 5) with left half's first two cards (positions 1 and 2)
+- **Generate Next State**:
+  - New positions: [G12, G93, R59, R28, B26, B47]
+  - Verification: Confirm G cards moved to positions 1-2 and original left half cards moved to positions 4-5
 
 ## Cautions
-- Assumes action space supports positional swaps
-- Requires verified color position case before applying rules
-- Unresolved cases for K1 in BOTH_LEFT or split configurations may require additional validation
+- Assumes consistent rule application across states
+- Requires accurate initial position detection
+- Unobserved cases (e.g., K3 BOTH_LEFT) require fallback to lower-level skill implementations
+- Preserves the distinct behavioral patterns from source skills
+
+Current observations and environment feedback always override this skill.

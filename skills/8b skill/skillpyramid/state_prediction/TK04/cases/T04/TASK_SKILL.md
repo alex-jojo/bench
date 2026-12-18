@@ -1,32 +1,36 @@
-# Valve Comparison Effects
+# Valve Comparison Delta Application
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts how opening a valve affects four tanks (A, B, C, D) based on comparisons between connected tanks, applying simultaneous adjustments and ensuring non-negative levels.
+Apply fixed delta vectors to all four tanks simultaneously based on the comparison of a valve's connected tanks. This mechanism ensures deterministic state transitions through comparison-driven delta application.
 
 ## Possible Strategies
-1. Identify tanks connected to the specified valve (V2 connects B and C)
-2. Apply adjustments based on comparison (LOW means B increases by 1, C decreases by 1)
-3. Simultaneously update connected tanks
-4. Clamp values to zero if necessary
+1. Identify the specified valve (V1/V2/V3)
+2. Compare the connected tanks to determine the comparison case (HIGH/EQUAL/LOW)
+3. Retrieve the pre-defined delta vector for the valve and comparison case
+4. Apply the delta vector to all four tanks simultaneously
+5. Clamp any negative values to zero
 
 ## Retrieved Lessons
-- Valve V2's LOW comparison adjustment: B+1, C-1 (from valve-comparison-effects)
-- Simultaneous updates for connected tanks
-- Zero-bound constraints (no negative levels)
+- **Valve V2 (B-C connection)** in **LOW** comparison case (B < C) uses delta vector `[0, 0, 0, +1]` (D increases by 1)
+- All deltas are applied simultaneously to all four tanks
+- Levels are clamped to zero if negative
 
 ## Execution Checklist
-- Verify valve V2 connects tanks B and C
-- Confirm initial levels: A=9, B=5, C=8, D=1
-- Apply LOW comparison adjustments: B becomes 6, C becomes 7
-- Maintain A=9 and D=1 unchanged
-- Ensure all values are non-negative (already satisfied)
+1. Confirm valve identity: V2
+2. Compare B (5) and C (8): 5 < 8 → LOW
+3. Retrieve delta: `[0, 0, 0, +1]`
+4. Apply delta to all tanks:
+   - A: 9 + 0 = 9
+   - B: 5 + 0 = 5
+   - C: 8 + 0 = 8
+   - D: 1 + 1 = 2
+5. Clamp values: All values are non-negative
 
 ## Cautions
-- Only V2's connected tanks (B and C) are modified
-- Adjustments happen simultaneously
-- No negative values allowed (already validated)
-- Applies only to the specified valve
+- Assumes correct comparison case determination
+- Requires valid delta rules for specified valve
+- No other valves are active
 
 Current observations and environment feedback always override this skill.

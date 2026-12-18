@@ -1,33 +1,31 @@
 ---
 name: dependency-cu06-cu06-r09
 description: |
-  Sequential PDF Installation with Prerequisite Validation
+  Provisional Skill: PDF Readiness via Sequential Component Installation
 ---
 
-### Sequential PDF Installation with Prerequisite Validation  
+### Provisional Skill: PDF Readiness via Sequential Component Installation
+
 **Purpose**  
-Installs PDF component with prerequisite validation and sequential dependency resolution, leveraging shared validation logic.  
+Achieve `pdf_ready` by leveraging the sequential-component-installation skill to install required components in the correct dependency order.
 
 **When to Use**  
-For workflows requiring `pdf_ready` output, ensuring all dependencies (`layout_ready`, `text_ready`, etc.) are validated and installed in sequence.  
+When the target output is `pdf_ready` and the starting stock is empty. Use this skill to ensure all prerequisite components are installed before achieving `pdf_ready`.
 
 **Inputs / Expected Context**  
-- `available_outputs` containing pre-installed components  
-- `starting_stock` with initial components  
-- `work_units` for installation steps  
+- `starting_stock` contains `runtime_ready`  
+- `available_outputs` includes previously installed components  
 
 **Workflow**  
-1. [reuse skill: prerequisite-validation-installation | when: installing pdf_ready | provides: dependency validation and sequential installation]  
-2. Submit installation when `pdf_ready` and all dependencies are in `available_outputs`.  
+[reuse skill: sequential-component-installation | when: pdf_required | provides: pdf_ready]  
 
 **Verification**  
-- Confirm `pdf_ready` is in `available_outputs` before submission.  
-- Validate no prerequisites were missing during installation.  
+Confirm `available_outputs` contains `pdf_ready` before proceeding to the target component. Ensure all prerequisite components (runtime, glyph, font, text, layout) are installed in sequence.
 
 **Constraints / Guardrails**  
-- Reuse of shared validation ensures no irreversible failures.  
-- Work units are consumed during installation steps.  
+- Installing a component with missing prerequisites voids the image.  
+- The sequential-component-installation skill must be used to maintain dependency chain integrity.  
+- This skill assumes all required components for `pdf_ready` are included in the installation sequence.  
 
 **Output**  
-- `pdf_ready` component with validated dependencies  
-- Image integrity preserved through sequential installation
+A fully installed dependency chain up to `pdf_ready` ready for target-specific workflows.

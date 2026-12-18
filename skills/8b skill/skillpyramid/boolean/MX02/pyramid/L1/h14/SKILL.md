@@ -1,33 +1,32 @@
 ---
-name: mx-mx02-h14
+name: mx-email-priority
 description: |
-  Evaluates email priority using executive sender (e) and deadline (d) as primary factors, delegating logic to a shared skill.
+  Determines email priority by analyzing service failures, business impact, deadlines, executive involvement, and urgent requests using a standardized evaluation framework.
 ---
 
-# Email Priority Evaluation (Executive/Deadline)
-
 ## Purpose
-Determines email priority by evaluating executive sender (e) and deadline (d) using a shared priority-determinant skill.
+Determines email priority by analyzing service failures, business impact, deadlines, executive involvement, and urgent requests using a standardized evaluation framework.
 
 ## When to Use
-- Emails from executives (e) or with deadlines (d)
-- When other conditions (a, b, c, f) are ambiguous or conflicting
+- When assessing the urgency of an email based on technical failures, business impact, or executive involvement
+- When the sender is an executive or explicitly requests urgent action
 
 ## Inputs / Expected Context
-- Sender's executive status (e)
-- Presence of deadline (d)
-- Other conditions (a, b, c, f) as needed
+- Email content containing facts about service failure (a), business impact (b), workaround availability (c), deadlines (d), executive sender (e), and urgent requests (f)
 
 ## Workflow
-[reuse skill: priority-determinant-e-d | when: email priority evaluation | provides: executive/deadline priority logic]
+1. Extract key facts from the email content
+2. [reuse skill: condition-priority-evaluation | when: facts extracted | provides: standardized priority determination]
+3. Return the determined priority level (P0-P3)
 
 ## Verification
-- Confirm priority aligns with executive sender (e) or deadline (d) presence
-- Validate overrides of other conditions (a, b, c, f) when applicable
+- Confirm the first true condition from the shared evaluation logic was applied
+- Validate that all six facts (a, b, c, d, e, f) were used exactly once in condition checks
 
 ## Constraints / Guardrails
-- Prioritizes e/d over other conditions in the evaluation order
-- Assumes e/d are evaluated before other conditions in the priority logic
+- Conditions must be evaluated in the specified order
+- No conditions may be evaluated after the first true one
+- All facts must be accounted for in the evaluation process
 
 ## Output
-- Priority level (P0, P1, P2, or P3) based on executive sender (e) and deadline (d) presence
+- Priority level P0 (most urgent), P1, P2, or P3 (least urgent) based on the first true condition

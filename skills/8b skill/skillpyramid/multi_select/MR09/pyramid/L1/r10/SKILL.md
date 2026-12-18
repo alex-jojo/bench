@@ -1,37 +1,42 @@
 ---
 name: multi-select-mr09-r10
 description: |
-  Skill: Remote Attendees Require Video Conferencing Device (x) to Be On Unless Breakout Groups Are Active
+  Device Requirements for Training Sessions with Remote Attendees and Presentations, reusing large-meeting foundational infrastructure
 ---
 
-### Skill: Remote Attendees Require Video Conferencing Device (x) to Be On Unless Breakout Groups Are Active  
-**Applicability**: When `remote_attendees` is true **and** `breakout_groups` is false.  
-**Evidence**:  
-- In the trajectory (R10), `remote_attendees` was true, and the initial state had `x` on. The user turned `x` off during the setup, which likely caused the task to fail (`task_success`: false). The reward for turning `x` off was 1, suggesting it was incorrectly modified.  
-- The final on-list excluded `x`, but the target state likely required it to remain on.  
+### Device Requirements for Training Sessions with Remote Attendees and Presentations
 
-**Unresolved Alternative**:  
-- If `breakout_groups` is true, could `x` be off? This is untested. The evidence does not confirm or refute this, as the policy rules are not explicitly defined.  
+**Purpose**  
+Configure devices for training sessions with remote attendees and presentations, leveraging foundational large-meeting infrastructure.
 
-**Excluded Possibility**:  
-- The policy does not support the idea that `x` should be off when `remote_attendees` is true. The reward for modifying `x` (turning it off) indicates the action was incorrect.  
+**When to Use**  
+- When `training = true`  
+- When `remote_attendees = true`  
+- When `presentation = true`  
+- Requires `large_meeting = true` to activate base infrastructure  
+
+**Inputs / Expected Context**  
+- `training = true`  
+- `remote_attendees = true`  
+- `presentation = true`  
+- `large_meeting = true` (required to trigger the shared base skill)  
 
 **Workflow**  
-1. [reuse skill: device-x-off-breakout-groups | when: breakout_groups is true | provides: x is off]  
-2. If `breakout_groups` is false:  
-   - Check if `remote_attendees` is true.  
-   - If true, ensure device `x` is on.  
-   - If `x` is off, set it to on.  
+1. [reuse skill: large-meeting-foundational-devices | when: large_meeting = true | provides: a, b]  
+2. Enable **Projector (c)** if `presentation = true`.  
+3. Enable **Video conferencing terminal (d)** if `remote_attendees = true`.  
+4. Enable **Lectern amplification (e)** if `training = true`.  
 
 **Verification**  
-- Confirm device `x` is off when `breakout_groups` is true.  
-- Confirm device `x` is on when `remote_attendees` is true **and** `breakout_groups` is false.  
+- Confirm `a` and `b` are enabled via the reused base skill.  
+- Validate `c`, `d`, and `e` are enabled based on their respective conditions.  
+- Ensure no unnecessary devices are included (validated by reward system in historical records).  
 
 **Constraints / Guardrails**  
-- Only applies when `remote_attendees` is true **and** `breakout_groups` is false.  
-- If `breakout_groups` is true, the `device-x-off-breakout-groups` skill takes precedence.  
-- Assumes device `x` is part of the device catalog.  
+- Requires `large_meeting = true` to activate the shared base infrastructure.  
+- Does not override or conflict with other attribute-specific rules.  
+- Only applies when `training = true`, `remote_attendees = true`, and `presentation = true`.
 
 **Output**  
-- Device `x` is off when `breakout_groups` is true.  
-- Device `x` is on when `remote_attendees` is true **and** `breakout_groups` is false.
+- `a` (Main lighting) and `b` (Door occupancy sign) enabled via foundational skill  
+- `c`, `d`, and `e` enabled based on attribute conditions

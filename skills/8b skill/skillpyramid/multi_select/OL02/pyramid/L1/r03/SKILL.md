@@ -1,41 +1,43 @@
 ---
 name: multi-select-ol02-r03
 description: |
-  Determines onboarding letter sections using reusable inclusion rules
+  Onboarding sections for remote employees with relocation support, delegating mandatory sections to atomic capabilities
 ---
 
-# Section Inclusion Delegate
+# Onboarding Sections for Remote Employees with Relocation Support
 
 ## Purpose
-Delegates section inclusion logic to the canonical `section-inclusion-rules` skill, ensuring proper section selection based on employee attributes.
+Determines required onboarding sections for remote employees with relocation support by delegating mandatory sections to atomic capabilities.
 
 ## When to Use
-Triggered when determining onboarding letter sections for employees with attribute-based inclusion criteria.
+- When an employee starts on a specific date
+- When the employee usually works remotely (`normally_remote = true`)
+- When relocation support is requested (`support_requested = true`)
 
 ## Inputs / Expected Context
-- `cross_city_move`: Boolean indicating cross-city relocation
-- `support_requested`: Boolean indicating relocation support request
-- `normally_remote`: Boolean indicating remote work status
-- `cohort_training`: Boolean indicating training participation
-- `company_equipment`: Boolean indicating equipment provision
+- `cross_city_move` (boolean)
+- `normally_remote` (boolean)
+- `support_requested` (boolean)
+- `company_equipment` (boolean)
+- `cohort_training` (boolean)
+- `start_date` (date)
 
 ## Workflow
-[reuse skill: section-inclusion-rules | when: attribute-based section selection | provides: atomic inclusion logic]
-1. Execute the canonical section inclusion rules from `section-inclusion-rules`
-2. Ensure sections are written exactly once per policy
-3. Validate fields match reference data for included sections
+1. [reuse skill: appointment-remote-access | when: cross_city_move = true or normally_remote = true | provides: mandatory sections "a" and "f"]
+2. If `start_date` is provided, add "y" (Anniversary Benefit)
+3. If `support_requested = true` and `company_equipment = false`, add "e" (Relocation support)
+4. If `cohort_training = true`, add "c" (Training schedule)
 
 ## Verification
-- Confirm all required sections are present
-- Validate no duplicate sections exist
-- Check fields match reference data when included
+Confirm "a" and "f" are present when cross_city_move or normally_remote is true via the shared skill
+Verify "y" is added with valid start_date
+Check "e" is included when support_requested and company_equipment are both true
+Ensure "c" is added when cohort_training is true
 
 ## Constraints / Guardrails
-- Must use exactly one copy of each required section
-- Inclusion depends on up to two attributes per section
-- Always include sections `a` and `b` regardless of attributes
+- Only applies to the specified conditions
+- Does not handle conditional requirements for other sections
+- Must be used in conjunction with other section rules
 
 ## Output
-- List of required sections with correct field values
-- No duplicate sections
-- All included sections meet policy conditions
+Set containing "a", "f", "y", "e", and/or "c" based on attribute values

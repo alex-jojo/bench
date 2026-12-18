@@ -1,32 +1,32 @@
 ---
 name: od-od09-h17
 description: |
-  Determines promotion based on sequential condition evaluation using a shared atomic skill
+  Determines promotion based on condition order evaluation using shared logic.
 ---
 
-# Promotion Decision with Condition Evaluation
+# Promotion Decision Maker
 
 ## Purpose
-Applies the correct promotion by leveraging a shared condition evaluation workflow to determine the first true condition among a-f.
+Selects the applicable promotion by leveraging shared condition evaluation logic to prioritize promotions based on ordered conditions.
 
 ## When to Use
-When evaluating promotions based on sequential condition checks (a-f) with the first true condition determining the outcome.
+When determining promotions for orders with store-brand items (e), subtotal ≥ CNY 200 (d), and app placement (c), using shared condition-checking workflow.
 
 ## Inputs / Expected Context
-- Conditions a-f (first order, membership, app, subtotal ≥200, store-brand item, Saturday/Sunday)
-- Promotion mappings (e.g., a → Double points, c AND d → CNY 20 off)
+- Order facts: store-brand item (e), subtotal ≥ CNY 200 (d), app placement (c)
+- Default promotion: "No promotion" if no conditions are met
 
 ## Workflow
-1. [reuse skill: condition-evaluation-sequence | when: conditions a-f are checked in order | provides: first true condition's promotion]
-2. Use the result from the shared condition evaluation to determine the promotion.
+1. [reuse skill: condition-order-evaluator | when: c, d, e | provides: first true condition's promotion]
+2. If all conditions fail, apply default promotion "No promotion"
 
 ## Verification
-Confirm the promotion matches the first true condition in the evaluation sequence. Validate that conditions are checked in the specified order.
+Confirm promotion selection follows condition priority rules, with "No promotion" only when all conditions fail.
 
 ## Constraints / Guardrails
-- Conditions must be evaluated in the exact order a-f.
-- Each condition must be a single fact or combination of facts using AND/OR.
-- The default ("No promotion") applies only if all conditions are false.
+- Relies on external promotion-to-condition mapping
+- Conditions must be evaluated in the specified order
+- Does not handle promotion eligibility checks beyond condition matching
 
 ## Output
-The promotion applied based on the first true condition in the evaluation sequence.
+The promotion applied based on the first true condition or the default

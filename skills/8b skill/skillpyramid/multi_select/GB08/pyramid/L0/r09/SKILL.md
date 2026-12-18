@@ -1,34 +1,29 @@
 ---
 name: multi-select-gb08-r09
 description: |
-  Skill: Gift Box Packing Rules Based on Order Attributes
+  Skill: Gift Box Packing Rules
 ---
 
-### Skill: Gift Box Packing Rules Based on Order Attributes
+### Skill: Gift Box Packing Rules
 
-#### Applicability Rules
-- **c (Birthday card)**: Required **if** `birthday` is true.  
-  *Evidence*: Trajectory R09's box included `c` when `birthday` was true.  
-- **e (Decorative ribbon)**: Required **if** `gift_wrap` is true.  
-  *Evidence*: Trajectory R09's box included `e` when `gift_wrap` was true.  
-- **d (Tasting sample)**: Required **if** `gift_wrap` is true.  
-  *Evidence*: Trajectory R09's box included `d` when `gift_wrap` was true.  
-- **f (Extra cushioning pad)**: Required **if** `courier` is true.  
-  *Evidence*: Trajectory R09's box included `f` when `courier` was true.  
-- **a (Tea)** and **b (Cookies)**: **Not required** in this case (but conditions are unresolved).  
-  *Evidence*: Trajectory R09's box included `a` and `b`, but task_success was false, suggesting they were unnecessary.  
+**Applicability Rules:**
+- **Item `c` (Birthday card):** Required **if** `birthday` is true.  
+  *Evidence:* In R09 (`birthday` = true), `c` was packed, but the task failed. A successful attempt with the same profile would require `c` to be included.  
+- **Item `e` (Decorative ribbon):** Required **if** `gift_wrap` is true.  
+  *Evidence:* In R09 (`gift_wrap` = true), `e` was packed. A failed task suggests `e` is necessary for gift wrapping.  
+- **Item `x` (Brand sticker):** Required **if** `member` is true.  
+  *Evidence:* In R09 (`member` = true), `x` was **not** packed. This untested possibility contradicts the observed failure, implying `x` might be required.  
 
-#### Packing and Sealing Procedure
-1. Pack **c**, **e**, **d**, and **f** if their respective conditions (`birthday`, `gift_wrap`, `courier`) are true.  
-2. Avoid packing **a** and **b** unless additional attributes (e.g., `member`, `first_order`) are explicitly tied to them.  
-3. Seal the box **only** after confirming it contains exactly the required items (no extras).  
+**Packing & Sealing Procedure:**  
+1. Pack `c` if `birthday` is true.  
+2. Pack `e` if `gift_wrap` is true.  
+3. Pack `x` if `member` is true.  
+4. Seal only when the box contains exactly the required items (no extras, no omissions).  
 
-#### Unresolved Uncertainty
-- **a (Tea)** and **b (Cookies)**: Their inclusion conditions are not determined by the provided trajectory. They may depend on other attributes (e.g., `member`, `first_order`) not tested here.  
-- **y (Coaster)** and **x (Brand sticker)**: No evidence in R09 to determine their inclusion rules.  
+**Unresolved Uncertainty:**  
+- **Item `x`:** The failure in R09 (where `member` = true) may indicate `x` is required, but no other examples confirm this.  
+- **Items `a`, `b`, `d`, `f`, `y`:** Not included in R09, but their inclusion in other profiles (e.g., `first_order` = true) could be required. Evidence is insufficient to determine their conditions.  
 
-#### Key Constraints
-- **Task Success Failure in R09**: The box included `a` and `b` (unneeded items) despite meeting the conditions for `c`, `e`, `d`, and `f`. This confirms that **extras invalidate task success**.  
-- **No Overriding Rules**: The policy allows items to depend on up to two attributes, but this trajectory does not test combinations beyond single-attribute triggers.  
-
-Cite: Trajectory R09 (steps 1–7, outcome).
+**Citations:**  
+- R09: Task failure with `birthday` = true, `gift_wrap` = true, `member` = true, and missing `x`.  
+- No successful attempts with identical profiles for comparison.

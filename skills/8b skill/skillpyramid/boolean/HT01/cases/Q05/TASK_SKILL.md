@@ -1,34 +1,35 @@
-# Hotel Selection for Meeting Before 09:00
+# Hotel Selection by Condition Priority
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects a hotel based on the priority evaluation of conditions a-f, with specific focus on condition a (meeting before 09:00 next day).
+Select a hotel based on priority conditions (a → b → c → default) for a business trip with specific itinerary details.
 
 ## Possible Strategies
-1. Check if the first meeting is strictly before 09:00 on the day after check-in (condition a)
-2. Verify intercity transport type (condition b) and other factors
-3. Apply condition evaluation priority (a > b > c > d)
-4. Use default selection if all conditions are false
+1. Check if the first meeting is before 09:00 (condition a). If true, select Qinglan Hotel.
+2. If condition a is false, check if the lead guest arrived via train (condition b). If true, select Yunbo Hotel.
+3. If conditions a and b are false, check if the booking covers three consecutive nights (condition c). If true, select Hechuan Hotel.
+4. If all conditions a-c are false, default to Qinglan Hotel.
 
 ## Retrieved Lessons
-- When condition a is true (meeting before 09:00), Songting Hotel is selected (confirmed by feedback ruling out Yunbo Hotel)
-- Must follow strict priority order (a > b > c > d) for condition evaluation
-- Cannot override confirmed mappings for condition a to Songting Hotel
-- Requires complete condition evaluation before default selection
+- Condition a (meeting before 09:00) maps to Qinglan Hotel (confirmed by H05, H10).
+- Condition b (train arrival) maps to Yunbo Hotel (confirmed by H03, H16).
+- Condition c (three consecutive nights) maps to Hechuan Hotel (confirmed by H15, H20).
+- Default selection is Qinglan Hotel (confirmed by H12, H14).
 
 ## Execution Checklist
-- Check meeting time: 08:45 is strictly before 09:00 → condition a = true
-- Verify intercity transport: flight + metro → condition b = false
-- Check arrival time: 20:40 < 22:00 → condition d = false
-- Confirm lead guest's visit status: not first visit → condition e = false
-- Check group size: only lead guest → condition f = false
-- Since condition a is true and no higher-priority conditions apply, select Songting Hotel
+- **Check condition a:** First meeting at 08:45 (before 09:00) → **True**. Select Qinglan Hotel immediately.
+- **Verify other conditions:** 
+  - Condition b (flight arrival) → False.
+  - Condition c (one night stay) → False.
+  - Condition d (arrival at 20:40 < 22:00) → False.
+  - Condition e (not first visit) → False.
+  - Condition f (only one traveler) → False.
+- **Decision:** Since condition a is true, select **Qinglan Hotel** without evaluating lower-priority conditions.
 
 ## Cautions
-- Assumes condition evaluation order (a > b > c > d) is strictly followed
-- Confirmed mapping for condition a to Songting Hotel overrides other potential mappings
-- Requires verification that no higher-priority conditions (a) are met
-- Default selection only applies when all conditions are false
+- Conditions must be evaluated in strict order (a → b → c → default).
+- The default (Qinglan Hotel) is only used when all conditions a-c are false.
+- Accurate timing data is critical for conditions a and d.
 
 Current observations and environment feedback always override this skill.

@@ -1,28 +1,34 @@
 ---
 name: dependency-cu07-cu07-r05
 description: |
-  Provisional Skill: Dependency Precedence for Glyph Installation with Shared Runtime-Glyph Sequence
+  Triggers sequential prerequisite installation workflow for glyph-first sequences
 ---
 
-### Provisional Skill: Dependency Precedence for Glyph Installation with Shared Runtime-Glyph Sequence  
-**Supported Rule**: Installs `Glyph` after `Runtime` via shared sequence to satisfy implicit prerequisites.  
-**Applicability**: This sequence (Runtime → Glyph) was necessary for successful submission, but the explicit dependency is not stated in the task description. The evidence rules out installing `Glyph` without `Runtime` in this instance.  
-**Unresolved Cases**:  
-- **Alternative Explanation**: The `Runtime` installation might not be a universal prerequisite for `Glyph`; this trajectory could reflect a unique system state or untested interaction.  
-- **Unproven Possibility**: Other components (e.g., `Font`, `Text`) might also require `Runtime` in different scenarios, but this remains unverified.  
-**Observation**: The trajectory confirms that `Runtime` installation precedes `Glyph` and enables submission, but does not establish a general rule. Independent installations (e.g., `Font`, `Preview`) may or may not require `Runtime` depending on context.  
+### Glyph Initialization in Sequential Workflow
 
-**Caveat**: This skill is derived from a single successful example and cannot be generalized to all cases. Further testing is required to validate dependencies across different work orders.
+**Purpose**  
+Triggers the sequential prerequisite installation workflow starting with glyph installation.
 
-## Workflow  
-1. [reuse skill: runtime-glyph-installation | when: glyph dependency requires runtime | provides: runtime_ready + glyph_ready]  
-2. Proceed with task-specific glyph installation logic (e.g., r05 focuses on glyph installation).  
+**When to Use**  
+Use this skill when initiating the sequence of prerequisite installations that culminate in `export_ready`.  
 
-## Verification  
-- Confirm `runtime_ready` and `glyph_ready` are both present in `available_outputs` via shared sequence.  
-- Ensure no irreversible failures occurred during installation.  
+**Inputs / Expected Context**  
+- `runtime_ready` must be present in the starting stock.  
+- No other components are pre-installed.  
 
-## Constraints / Guardrails  
-- This sequence is critical for tasks requiring `glyph_ready` or `text_ready` dependencies.  
-- Installing `glyph_ready` without `runtime_ready` voids the image (per observed failures).  
-- Do not reorder steps; `runtime` must precede `glyph`.
+**Workflow**  
+[reuse skill: sequential-prerequisite-installation | when: glyph installation initiated | provides: full prerequisite sequence]  
+1. Initiate the sequential prerequisite installation process to ensure all dependencies are met.  
+2. Await completion of the full sequence (glyph → font → text → layout → raster → pdf → export) to achieve `export_ready`.  
+
+**Verification**  
+- Confirm that the sequential-prerequisite-installation skill is invoked and completes successfully.  
+- Ensure `export_ready` is the final output after all steps are completed.  
+
+**Constraints / Guardrails**  
+- This skill only initiates the sequence; it does not handle intermediate steps.  
+- Skipping or altering the sequence voids the image and ends the order.  
+- Ensure sufficient work units are available for all installation steps.  
+
+**Output**  
+- Full prerequisite sequence completed, resulting in `export_ready` as the final output.

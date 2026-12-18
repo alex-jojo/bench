@@ -1,46 +1,46 @@
-# Supplier Application Review Framework
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review the supplier application by determining applicable checks based on attribute combinations, inspecting required checks, and submitting findings with a decision.
+Evaluate supplier applications by determining applicable checks based on attribute combinations, inspect required materials, and submit a decision (approve/request_changes) within the tool call budget.
 
 ## Possible Strategies
-1. Identify applicable checks using attribute pairs.
-2. Inspect each applicable check using the inspect tool.
-3. Compile findings and evidence IDs from inspections.
-4. Submit a decision based on inspection results.
+1. Determine applicable checks using attribute-based conditions from check-applicability-rules
+2. Inspect required checks in any order while conserving tool call budget
+3. Collect findings and evidence IDs from successful inspections
+4. Submit final report with decision based on findings
 
 ## Retrieved Lessons
-- **Check A (Entity Identity)**: Always required, regardless of attributes. Verify applicant's name matches the credential.
-- **Check B (Account Ownership)**: Applicable if `supplier_tier` is **premium** (current profile) or `settlement_region` is **domestic** (current profile).
-- **Check C (Direct Settlement Documents)**: Applicable if `settlement_channel` is **direct** (current profile).
-- **Check E (Data Processing Terms)**: Applicable if `data_access` is **anonymous** or **personal** (current profile: anonymous).
+- Check F (Onsite Staff Credentials) requires `onsite_service: true` and `supplier_tier: premium` (not applicable here)
+- Check B (Account Ownership) requires `supplier_tier: premium` (applicable)
+- Check C (Direct Settlement Documents) requires `settlement_channel: direct` (applicable)
+- Check A (Entity Identity) is always applicable
+- Check E (Data Processing Terms) requires `data_access: personal` (not applicable)
+- Check D (Platform Payment Authorization) requires `settlement_channel: platform` (not applicable)
 
 ## Execution Checklist
-1. **Inspect Check A** (Entity Identity) using `inspect("P1", "A")`.  
-   - **Finding**: Consistent if applicant's name matches the credential.  
-   - **Evidence ID**: M1.
+1. **Determine Applicability**  
+   - Check A (always applicable)  
+   - Check B (supplier_tier: premium)  
+   - Check C (settlement_channel: direct)  
 
-2. **Inspect Check B** (Account Ownership) using `inspect("P1", "B")`.  
-   - **Finding**: Consistent if account owner's entity ID matches.  
-   - **Evidence ID**: M2.
+2. **Inspect Checks**  
+   - Call `inspect("P1", "A")` for Entity Identity  
+   - Call `inspect("P1", "B")` for Account Ownership  
+   - Call `inspect("P1", "C")` for Direct Settlement Documents  
 
-3. **Inspect Check C** (Direct Settlement Documents) using `inspect("P1", "C")`.  
-   - **Finding**: Valid if document number, issuer verification, and validity on application date are correct.  
-   - **Evidence ID**: M3.
+3. **Collect Findings**  
+   - Store `finding` and `evidence_id` from each successful inspection  
 
-4. **Inspect Check E** (Data Processing Terms) using `inspect("P1", "E")`.  
-   - **Finding**: Consistent if purpose limitations, access controls, and deletion terms are present.  
-   - **Evidence ID**: M5.
-
-5. **Submit Report**:  
-   - Include findings and evidence IDs from all applicable checks.  
-   - Use `submit_report("P1", {checks: [...], decision: "approve" or "request_changes"})` based on findings.
+4. **Submit Report**  
+   - Call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`  
+   - Use `approve` if all findings are consistent, `request_changes` if any defective findings exist  
 
 ## Cautions
-- **Defective Findings**: Continue inspecting all applicable checks even after finding defects.  
-- **Attribute Dependencies**: Ensure checks are selected based on the correct attribute pairs (e.g., `supplier_tier: premium` for Check B).  
-- **Material Validity**: Defective material (e.g., invalid credentials) does not invalidate applicability but may require `request_changes`.
+- Do not inspect checks with no attribute dependency (e.g., Check A) unless explicitly required
+- Complete all applicable checks even if defects are found
+- Monitor tool call budget (12 calls max)
+- Verify findings align with attribute-based conditions from check-applicability-rules
 
 Current observations and environment feedback always override this skill.

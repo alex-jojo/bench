@@ -3,28 +3,28 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assigns files to teams based on directory structure with prioritized rules for consistency.
+Assign the correct team ownership to a file path based on prioritized directory and filename patterns.
 
 ## Possible Strategies
-1. Check if path starts with `sdk/tests/` (condition b) - assign to `@example/quality`
-2. If not, check if payments directory exists immediately after `sdk/src/` or `sdk/tests/` (condition a) - assign to `@example/payments`
-3. If not, check for presence of `generated`, `v2`, or `models` directories at any depth (conditions c/d/e) - assign to `@example/sdk-tooling`
-4. Default to `@example/core` if none of the above apply
+1. Check if the path starts with `sdk/tests/payments/` (condition a) → assign to `@example/payments`
+2. If not, check if the path starts with `sdk/tests/` (condition b) → assign to `@example/quality`
+3. If not, check for any directory component being `generated`, `v2`, or `models` (conditions c/d/e) → assign to `@example/sdk-tooling`
+4. If none match, assign to `@example/core` (default)
 
 ## Retrieved Lessons
-- Prioritize test directories (`sdk/tests/`) over payments directories (`sdk/src/payments/`)
-- Generated/v2/models directories are secondary to test/payments directories
-- Filename extensions (e.g., `.py`) are irrelevant to team assignment
+- Prioritize condition a (payments directory) over condition b (tests prefix) when both could apply
+- Check for `generated`, `v2`, or `models` directories at any depth for `@example/sdk-tooling`
+- File extensions like `.py` are not used in ownership determination
 
 ## Execution Checklist
-- Check if path starts with `sdk/tests/` - if yes, select `@example/quality`
-- If not, check if directory immediately after `sdk/src/` or `sdk/tests/` is `payments` - if yes, select `@example/payments`
-- If not, check for any directory component being `generated`, `v2`, or `models` - if found, select `@example/sdk-tooling`
-- If none of the above, select `@example/core` as default
+- Split the path into components: `sdk`, `tests`, `payments`, `v2`, `generated`, `models`, `test_refund.py`
+- Check if the path starts with `sdk/tests/payments/` → yes
+- Apply condition a: assign to `@example/payments`
+- Skip subsequent conditions since a higher priority condition was matched
 
 ## Cautions
-- Conditions are evaluated in strict order; earlier conditions override later ones
-- Nested directories are evaluated for conditions at any depth
-- Assumes directory structure follows specified rules; may fail if path contains unexpected directory patterns
+- Conditions must be evaluated in strict priority order: a > b > c/d/e
+- The presence of `generated`, `v2`, or `models` directories only matters if conditions a and b are not met
+- Always use the first matching condition in the prioritized order
 
 Current observations and environment feedback always override this skill.

@@ -1,23 +1,31 @@
 ---
 name: dependency-cu02-cu02-r14
 description: |
-  Provisional Skill: Print Installation Dependency
+  Provisional Skill: Targeted Component Installation with Prerequisite Validation
 ---
 
-### Provisional Skill: Print Installation Dependency  
+### Provisional Skill: Targeted Component Installation with Prerequisite Validation
+
 **Supported Rules:**  
-- **Install Print Component First:** The required output `print_ready` must be installed directly via `install_print` before attempting other components.  
-- **Avoid Unrelated Installations:** Installing non-essential components (e.g., `preview`) without prerequisites (e.g., `print`) risks voiding the image and failing the task.  
-- **Prerequisite Chain:** `print_ready` is independent and does not depend on `preview_ready` or other components listed in the trajectory.  
-
-**Observations:**  
-- Steps 1–4 installed `glyph`, `raster`, `font`, and `text` successfully, but none addressed the target `print_ready`.  
-- Step 5 failed when attempting `install_preview`, which required an unresolved prerequisite (likely `print_ready` itself).  
-- The task failed due to a missing prerequisite for `preview`, not explicitly due to lack of `print_ready`.  
-
-**Unresolved Cases:**  
-- **Untested Possibility:** Could `install_preview` have succeeded if `print_ready` were installed first? The evidence does not confirm or refute this, as the trajectory terminated prematurely.  
-- **Alternative Explanation:** The failure might stem from an implicit dependency between `preview` and `print`, but this is not explicitly stated in the tools' descriptions.  
+1. **Install Only Required Components:** Focus on installing components explicitly needed for the `required_output` (e.g., `print_ready`). Avoid installing unrelated components (e.g., `preview_ready`) unless explicitly required by dependencies.  
+2. **Prerequisite Validation:** Ensure all prerequisites for a component are met before installation. Installing a component with missing prerequisites voids the image and ends the order.  
+3. **Reuse Supplied Outputs:** Leverage `starting_stock` (e.g., `runtime_ready`) to avoid redundant installations.  
 
 **Applicability:**  
-This skill applies to tasks requiring `print_ready` as the sole target. It rules out using `preview` or other components as substitutes unless their dependencies are explicitly validated.
+- Valid for work orders where the `required_output` is explicitly defined (e.g., `print_ready`).  
+- Applicable when `starting_stock` includes pre-installed components (e.g., `runtime_ready`).  
+
+**Unresolved Cases:**  
+- **Untested Possibility:** Could installing intermediate components (e.g., `preview_ready`) indirectly enable the required output (e.g., `print_ready`)? The evidence does not confirm or refute this.  
+- **Evidence Rules Out:** Installing `preview_ready` was unnecessary for the task, as the failure occurred during its installation, and the required output (`print_ready`) was never installed.  
+
+**Observations:**  
+- The trajectory installed `glyph`, `raster`, `font`, and `text` components, which were not prerequisites for `print_ready`.  
+- The failed `preview` installation highlighted the risk of installing non-essential components, which may consume work units and obscure the path to the required output.  
+- The absence of `print_ready` in the final available outputs directly caused the task failure.  
+
+**Preserved Alternatives:**  
+- The sequence of installing non-essential components (e.g., `glyph`, `raster`) might have been a distraction from the critical step of installing `print_ready`.  
+- The failure to validate prerequisites for `preview` (e.g., missing dependencies) could have been avoided with prior inspection.  
+
+**Recommendation:** Prioritize the required output (`print_ready`) directly, validate its prerequisites, and avoid installing components unrelated to the task.

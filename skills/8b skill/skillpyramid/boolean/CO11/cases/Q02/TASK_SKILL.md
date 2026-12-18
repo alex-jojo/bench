@@ -1,41 +1,36 @@
-# Codeowners Team Detection
+# Path-to-Team Ownership
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the correct team ownership for a file path based on the repository's CODEOWNERS policy conditions.
+Classify file paths into team ownership categories based on structured path conditions and prioritization rules.
 
 ## Possible Strategies
-1. Check if the path matches condition a (payments directory after sdk/src or sdk/tests)
-2. If not, check condition b (path starts with sdk/tests)
-3. If not, check for presence of generated/v2/models directories (conditions c/d/e)
-4. If none match, use the default team
+1. Parse the file path into components
+2. Check if the path matches the payments directory pattern (a)
+3. If not, check if it matches test directory pattern (b)
+4. If not, check for generated/v2/models directory components (c/d/e)
+5. Default to core team for remaining paths
 
 ## Retrieved Lessons
-- Paths under `sdk/tests/payments/` (condition a) always map to `@example/payments` regardless of subdirectories or filenames
-- Paths starting with `sdk/tests/` (condition b) map to `@example/quality` unless overridden by condition a
-- Directories named `v2` (condition d) or `models` (condition e) map to `@example/sdk-tooling` or `@example/core` respectively
-- Files ending with `.py` (condition f) do not directly affect team ownership but may influence condition evaluation order
+- Apply conditions in strict order: payments directory (a) → test directory (b) → generated/v2/models (c/d/e) → default
+- The filename's extension (e.g., .ts) is irrelevant unless part of conditions c/d/e
+- Conditions must be evaluated sequentially with no overlaps
 
 ## Execution Checklist
-1. Split the path on `/` and identify directory components
-2. Check if the path matches condition a: 
-   - Is the directory immediately after `sdk/src/` or `sdk/tests/` exactly `payments`?
-3. If condition a is true, assign `@example/payments`
-4. If condition a is false, check condition b: 
-   - Does the path start with `sdk/tests/`?
-5. If condition b is true, assign `@example/quality`
-6. If conditions a/b are false, check for:
-   - Any directory named `generated` (condition c)
-   - Any directory named `v2` (condition d)
-   - Any directory named `models` (condition e)
-7. If any of c/d/e are true, assign corresponding team (`@example/sdk-tooling` for v2, `@example/core` for models)
-8. If none of the conditions are met, use the default team `@example/sdk-tooling`
+- Split the path into components using `/` as delimiter
+- Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a)
+- If condition a is met, select `@example/payments`
+- If not, check if the path starts with `sdk/tests/` (condition b)
+- If condition b is met, select `@example/quality`
+- If neither a nor b apply, check for any directory components being `generated`, `v2`, or `models` (conditions c/d/e)
+- If any of c/d/e are found, select `@example/sdk-tooling`
+- If none of the above conditions apply, select `@example/core`
 
 ## Cautions
-- Conditions must be evaluated in strict order (a > b > c/d/e)
-- Ensure directory components are checked at any depth for c/d/e
-- Avoid assuming file extensions (.ts/.py) affect ownership
-- The presence of `v2` or `models` directories may override other conditions if they appear earlier in the path
+- Conditions must be evaluated in the exact order specified
+- Ensure the path is properly formatted with correct directory separators
+- Test files in payments directory (like refund_codec.test.ts) still belong to payments team
+- Avoid assuming filename patterns unless explicitly stated in conditions
 
 Current observations and environment feedback always override this skill.

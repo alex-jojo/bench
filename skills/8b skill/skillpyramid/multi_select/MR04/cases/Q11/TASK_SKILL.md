@@ -1,36 +1,35 @@
-# Room Setup for Multipurpose Meeting Configuration
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure a meeting room with multiple attributes (presentation, remote_attendees, training, large_meeting, breakout_groups) by applying attribute-based device logic from retrieved skills.
+Configure room devices for a training session with remote attendees, breakout groups, large meeting, and presentation attributes.
 
 ## Possible Strategies
-1. Apply attribute-based rules from room-setup-training-breakout-groups for training+breakout_groups
-2. Apply rules from room-setup-large-meeting-remote for large_meeting+remote_attendees
-3. Combine device requirements from both strategies
-4. Adjust devices one at a time using set_device
-5. Confirm completion with ready()
+1. Enable **Video conferencing terminal (d)** for remote attendees and training
+2. Enable **Projector (c)** for presentation and training
+3. Enable **Shared whiteboard link (f)** for breakout groups and training
+4. Enable **Door occupancy sign (b)** for large meeting
+5. Enable **Lectern amplification (e)** for training
+6. Confirm room readiness with `ready()`
 
 ## Retrieved Lessons
-- For training+breakout_groups: Always keep devices a and d on (initially on and not modified)
-- For large_meeting+remote_attendees: Activate devices a, b, and e; leave c and e as-is
-- When multiple attributes apply, prioritize the most specific attribute combinations
-- Device y should remain off as it didn't earn a reward in observed trajectories
+- **Device Requirements for Training with Remote Attendees and Breakout Groups**: Enables d, c, f for remote, training, and breakout groups
+- **Device Requirements for Training with Breakout Groups and Large Attendees**: Enables b for large meetings and d/e for training
+- **Device Requirements for Training with Remote Attendees and Presentation**: Enables c/d for presentation and remote attendees
 
 ## Execution Checklist
-1. Check current device states from observation: ["x", "y"]
-2. Apply training+breakout_groups rules:
-   - Ensure devices a and d are on (already on in initial state)
-3. Apply large_meeting+remote_attendees rules:
-   - Activate devices a, b, e (if not already on)
-   - Leave devices c and e as-is
-4. Verify presentation requirements (no explicit rules, so assume no changes)
-5. Confirm all required devices are on and others are off
-6. Call ready() when all adjustments are complete
+- Enable **d** (Video conferencing terminal) for remote_attendees = true and training = true
+- Enable **c** (Projector) for presentation = true and training = true
+- Enable **f** (Shared whiteboard link) for breakout_groups = true and training = true
+- Enable **b** (Door occupancy sign) for large_meeting = true
+- Enable **e** (Lectern amplification) for training = true
+- Call `ready()` after all devices are enabled
 
 ## Cautions
-- This skill assumes attribute-based policy consistency
-- Device y should remain off as it didn't earn a reward in observed trajectories
-- If device interactions are non-linear, manual adjustment may be needed
-- Current observations and environment feedback always override this skill
+- Do not enable **x** (Background music) or **y** (Decorative lights) as they are not required for this configuration
+- Ensure **a** (Main lighting) is enabled via the reused main-lighting-enabling skill
+- Verify all devices are enabled before calling `ready()`
+- Avoid enabling devices beyond the required set to prevent task failure
+
+Current observations and environment feedback always override this skill.

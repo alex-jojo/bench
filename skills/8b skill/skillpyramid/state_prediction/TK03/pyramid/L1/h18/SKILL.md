@@ -1,31 +1,61 @@
 ---
 name: state-prediction-tk03-h18
 description: |
-  Skill for Valve Effects and Comparison Rules with delegated deterministic adjustments
+  Skill: Valve Delta Rules for Tank Level Changes with Reuse
 ---
 
-### Skill for Valve Effects and Comparison Rules with Delegated Adjustments
+### Skill: Valve Delta Rules for Tank Level Changes
 
 **Supported Rules:**  
-- **Valve V1 (A and B):**  
-  - **HIGH (A > B):** [reuse skill: valve-comparison-adjustment | when: V1 HIGH | provides: A+1 B]  
-  - **EQUAL (A == B):** A increases by 1, B decreases by 1 (special case handling)  
-  - **LOW (A < B):** B increases by 1, A remains unchanged  
+1. **Valve V1:**  
+   - **Comparison EQUAL (A = B):**  
+     *Unresolved.* No observed data for V1 with A = B.  
+   - **Comparison HIGH (A > B):**  
+     *Unresolved.* No observed data for V1 with A > B.  
+   - **Comparison LOW (A < B):**  
+     *Unresolved.* No observed data for V1 with A < B.  
 
-- **Valve V2 (B and C):**  
-  - **LOW (B < C):** [reuse skill: valve-comparison-adjustment | when: V2 LOW | provides: B-1 C+1]  
-  - **EQUAL (B == C):** B decreases by 1, C decreases by 1 (special case handling)  
-  - **HIGH (B > C):** B increases by 1, C decreases by 1  
+2. **Valve V2:**  
+   - **Comparison LOW (B < C):**  
+     *Unresolved.* Inconsistent deltas observed (e.g., [0, 0, +1, 0] in Step 4).  
+   - **Comparison EQUAL/HIGH:**  
+     *Unresolved.* Inconsistent deltas observed.  
 
 **Unresolved Cases:**  
-- **Valve V2 (EQUAL):** B decreases by 1, C decreases by 1 (special case handling)  
-- **Non-connected Tank Effects:** In some steps (e.g., opening V1 affects C), the example shows changes to tanks not directly connected to the valve. This could indicate an error in the example, an unexplained rule, or an interaction between valves not specified in the problem.  
+- **Valve V2's LOW comparison:** Delta vector inconsistent across steps.  
+- **Valve V3:** No data provided to infer rules.  
+- **Valve V1's comparisons:** No observed examples to define Δ.  
 
-**Observations:**  
-- The trajectory H18 demonstrates consistent behavior for V1 and V2, but the effect of V3 and interactions between valves remain untested.  
-- The clamping of levels to zero is explicitly applied when a tank's level would drop below zero.  
+**Observations from Trajectory H18:**  
+- The final state [4,0,9,5] fails to reach the goal [2,0,10,5], likely due to overuse of V1 (budget exhausted).  
+- Delta rules for V1 and V2 are partially validated but require further testing.  
 
-**Applicability:**  
-- These rules apply to the given instance and are derived from the recorded trajectory. They cannot be generalized to other instances without further evidence.  
+**Note:** This skill applies only to the given instance and assumes the rules are fixed per valve and comparison case. Unresolved cases may require additional data or context.
 
-**Note:** The skill assumes that valve effects are limited to their connected tanks, but the example trajectory contains anomalies (e.g., V1 affecting C) that may require further clarification.
+[reuse skill: valve-delta-vector-application | when: valve and comparison case determined | provides: delta vector application]
+
+### Workflow  
+1. **Identify Valve**: Determine which valve (V1, V2, or V3) is activated.  
+2. **Determine Comparison Case**:  
+   - For V1 (A-B): Compare A and B  
+   - For V2 (B-C): Compare B and C  
+   - For V3 (C-D): Compare C and D  
+   - Use HIGH if left > right, EQUAL if equal, LOW if left < right.  
+3. **Apply Delta Vector**:  
+   - Retrieve delta vector from `valve-delta-vector-application` based on valve and comparison case.  
+   - Update all four tanks simultaneously:  
+     `new_level[i] = max(0, before[i] + delta[i])`  
+   - Clamp negative values to zero.  
+
+### Verification  
+- Confirm delta vector matches the valve and comparison case.  
+- Validate that all four tanks are updated simultaneously.  
+- Ensure levels do not drop below zero.  
+
+### Constraints / Guardrails  
+- Only supports the specified delta vectors for tested cases.  
+- Unresolved comparison cases (e.g., V1 EQUAL) default to no change.  
+- Assumes delta vectors apply universally to all tanks, even if not directly connected.  
+
+### Output  
+New tank levels [A, B, C, D] after applying the valve's delta vector.

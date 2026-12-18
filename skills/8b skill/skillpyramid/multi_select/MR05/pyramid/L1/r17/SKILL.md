@@ -1,36 +1,35 @@
 ---
-name: multi-select-mr05-r17
+name: device-requirements-training-remote-presentation
 description: |
-  Skill: Device Configuration for Meetings with Presentation and Remote Attendees (with breakout group fallback)
+  Enables devices for training sessions with remote attendees, presentations, and breakout groups using foundational base devices
 ---
 
-### Skill: Device Configuration for Meetings with Presentation and Remote Attendees (with breakout group fallback)  
+### Skill: Device Requirements for Training with Remote, Presentation, and Breakout Features
 
-**Supported Rules:**  
-1. **Breakout Group Fallback**:  
-   - [reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: a/b on, d/x off]  
-   - *Evidence*: Consistent requirement for devices **a** and **b** to be **on** and **d** and **x** to be **off** when `breakout_groups = true`. This overrides other attribute-specific rules in such cases.  
+**Purpose**  
+Adds scenario-specific devices to the foundational base setup for training sessions involving remote participants, presentations, and breakout groups.
 
-2. **Projector (Device 'a')**: Required when `presentation` is true.  
-   - *Evidence*: In this case, `presentation` was true, and device 'a' was turned on (initially off). The reward for setting 'a' to on confirms it was incorrect initially and required.  
+**When to Use**  
+When a booking is for a **training session** (`training = true`), with **remote attendees** (`remote_attendees = true`), a **presentation** (`presentation = true`), and **breakout groups** (`breakout_groups = true`).
 
-3. **Microphone (Device 'd')**: Required when `remote_attendees` is true.  
-   - *Evidence*: `remote_attendees` was true, and device 'd' was turned on (initially off). The reward for setting 'd' to on confirms it was incorrect initially and required.  
+**Inputs / Expected Context**  
+- A valid meeting request with the specified attributes  
+- The `base-devices-setup` skill already active  
 
-4. **Basic Lighting/Displays (Devices 'b' and 'c')**: Required for `large_meeting` (true).  
-   - *Evidence*: Devices 'b' and 'c' were already on in the initial state and remained on. No reward was earned for toggling them, implying they were correct from the start.  
+**Workflow**  
+1. [reuse skill: base-devices-setup | when: training = true, remote_attendees = true, presentation = true, breakout_groups = true | provides: main lighting, door occupancy sign]  
+2. Enable **Projector (c)** for presentation visuals.  
+3. Enable **Lectern amplification (e)** to support presentation audio.  
+4. Enable **Video conferencing terminal (d)** to accommodate remote attendees.  
+5. Enable **Shared whiteboard link (f)** to facilitate breakout group collaboration.  
 
-5. **Screen (Device 'e')**: Must be off when `breakout_groups` is false.  
-   - *Evidence*: Device 'e' was initially on but was explicitly turned off. The reward for turning it off confirms it was incorrect initially and required.  
+**Verification**  
+Confirm the on-list includes `c`, `e`, `d`, and `f` in addition to the base devices `a` and `b` provided by `base-devices-setup`.  
 
-**Unresolved Alternatives:**  
-- **Device 'e' dependency**: While `breakout_groups` being false correlates with turning off 'e', the policy could allow exceptions (e.g., if a screen is required for remote attendees). However, this case rules out such a scenario.  
+**Constraints / Guardrails**  
+- Requires the foundational `base-devices-setup` skill to be active.  
+- Excludes non-essential devices like `x` (background music) and `y` (decorative lights).  
+- Applies only to the specific combination of attributes: `training = true`, `remote_attendees = true`, `presentation = true`, and `breakout_groups = true`.  
 
-**Excluded Possibilities:**  
-- Device 'e' was not required to be on for `remote_attendees` or `presentation`. The action to turn it off confirms it was unnecessary here.  
-
-**Applicability:**  
-This skill applies to bookings with `presentation` and `remote_attendees` true, `training` false, and `breakout_groups` false. It also handles `breakout_groups` true by delegating to the canonical breakout group configuration.  
-
-**Citation:**  
-Trajectory R17 confirms the rules for devices 'a', 'd', 'b', 'c', and 'e' under the given booking attributes. The final `ready()` call succeeds with the described configuration.
+**Output**  
+The room is equipped with **Main lighting (a)** and **Door occupancy sign (b)** via `base-devices-setup`, and scenario-specific devices (`c`, `e`, `d`, `f`), enabling a fully functional training environment with remote access, presentation support, and breakout capabilities.

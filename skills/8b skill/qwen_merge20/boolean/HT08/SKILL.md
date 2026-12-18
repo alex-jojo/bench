@@ -1,11 +1,11 @@
 
 
 **Skill:**  
-When condition **b** (lead guest arrives by train) is true, the required hotel is **Yunbo Hotel**. This is supported by multiple observations (e.g., H01, H20) where **b** was true and the correct label was **Yunbo Hotel**. While some sources suggest **Hechuan Hotel** for **b**, the majority of evidence (including direct feedback) aligns **b** with **Yunbo Hotel**. If **b** is the first true condition, **Yunbo Hotel** is selected.  
+When condition **b** (lead guest arrives by train) is true, select **Yunbo Hotel**. This is supported by instances where **b = true** and the correct label was **Yunbo Hotel** (e.g., H01, H20). While other conditions (e.g., **a**, **c**) may conflict, **b** takes precedence as the first true condition. Feedback from H01 rules out **Songting Hotel** for train arrivals, and H20 confirms **Yunbo Hotel** as the correct choice for **b = true**. 
 
 **Instance-Specific Guidance:**  
-- **Condition b (train arrival)** is critical here. If **b** is true, **Yunbo Hotel** is the default choice.  
-- **Unresolved Alternative:** If **c** (three consecutive nights) or **d** (arrival after 22:00) override **b**, further validation is needed, but the current evaluation prioritizes **b**.  
-- **Evidence Rules Out:** "Songting Hotel" and "Hechuan Hotel" are invalid for this scenario based on feedback.  
+- **Condition b (train arrival)** is the first true condition in this case.  
+- **Yunbo Hotel** is the validated choice for **b = true**, as per H01 and H20.  
+- **Unresolved Alternative:** If **c = true** (three consecutive nights) were the first true condition, **Hechuan Hotel** might apply (H06, H10), but **b** overrides **c** here.  
 
 **Label:** Yunbo Hotel

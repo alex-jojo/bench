@@ -1,31 +1,30 @@
 ---
 name: multi-select-ol10-r07
 description: |
-  Provisional Skill: Section Inclusion Rules Based on Employee Attributes
+  **Provisional Skill: Relocation Support Section (e) Requirement**
 ---
 
-### Provisional Skill: Section Inclusion Rules Based on Employee Attributes
+**Provisional Skill: Relocation Support Section (e) Requirement**  
+When an employee is moving from another city (`cross_city_move = true`) and has requested relocation support (`support_requested = true`), the **"Relocation support" section (e)** must be included. This is evidenced by the trajectory's failure to include `e` despite these conditions, leading to a false task success.  
 
-**Supported Rules**  
-1. **Section "a" (Position & Start Date)**: Always required.  
-   - *Evidence*: Included in all successful attempts (steps 1, 5). The position and start date are explicitly provided in the reference data, and the employee's attributes (e.g., normally_remote: true) do not override this requirement.  
+**Observations:**  
+- The initial request explicitly states `cross_city_move = true` and `support_requested = true`, which directly trigger the need for `e`.  
+- The trajectory added `x` (Referral award) instead, which is unrelated to relocation and unsupported by the facts.  
+- The policy allows sections to depend on one or two facts, but `e` is explicitly tied to relocation scenarios.  
 
-2. **Section "b" (Contact Name & Email)**: Always required.  
-   - *Evidence*: Included in step 2. The contact details are critical for onboarding, regardless of relocation or remote status.  
+**Unresolved Alternatives:**  
+- **Untested Possibility:** Could `x` (Referral award) be applicable in cases where relocation support is requested? The evidence does not support this, as the policy does not link referrals to relocation.  
+- **Excluded Option:** `e` was omitted in the trajectory, which likely caused the task failure, as it is the only section explicitly tied to the stated conditions.  
 
-3. **Section "e" (Relocation Contact & Deadline)**: Required if **cross_city_move** or **support_requested** is true.  
-   - *Evidence*: Included in step 3. Both flags are true in the work order, aligning with the inclusion of this section.  
+**Rule Applicability:**  
+- **Always Apply:** If `cross_city_move = true` and `support_requested = true`, `e` is required.  
+- **Never Apply:** `x` is not required unless explicitly tied to referrals (not stated here).  
+- **Dependent:** Other sections (e.g., `a`, `d`) may apply based on additional factors, but `e` is definitively required here.  
 
-4. **Section "f" (Access Slot)**: Required if **normally_remote** is true.  
-   - *Evidence*: Included in step 4. The employee is marked as normally_remote: true, and the access slot is explicitly provided in the reference.  
+**Trajectory Evidence:**  
+- Step 1: Added `a` (Appointment) — valid for onboarding.  
+- Step 2: Added `d` (Equipment handover) — contradicts `company_equipment = false`, but was rewarded.  
+- Step 3: Added `x` (Referral award) — unsupported by facts.  
+- Step 4: Submitted without `e`, resulting in `task_success = false`.  
 
-**Unresolved Alternatives**  
-- **Section "c" or "d"**: Not included in the draft. The policy allows for sections to be required based on at most two attributes, but the trajectory does not clarify whether these sections depend on other flags (e.g., company_equipment: false or cohort_training: false).  
-- **Section "g" (Benefit Name)**: Missing from the draft. The reference includes a benefit name, but the trajectory does not attempt to include it, suggesting it may not be required under the current attributes.  
-
-**Excluded Possibilities**  
-- **Section "a" duplication**: The second write to section "a" (step 5) was allowed but did not earn a reward, confirming that duplicates are invalid.  
-- **Training details (section "d")**: Not included, likely because **cohort_training** is false, and the policy does not mandate it.  
-
-**Conclusion**  
-The trajectory establishes that sections "a", "b", "e", and "f" are required based on the employee's attributes. However, the failure to include other sections (e.g., "g") or verify fields (e.g., "training_session") leaves unresolved whether additional rules apply. The policy’s reliance on up to two attributes per section remains untested for certain combinations.
+This skill highlights the necessity of `e` for relocation scenarios, while cautioning against untested additions like `x`.

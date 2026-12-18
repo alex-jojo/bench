@@ -1,25 +1,37 @@
 ---
 name: dependency-r11-r07
 description: |
-  Sequential Processing for Store Totals with Reused Expansion
+  Generate store totals with direct group expansion as foundational step
 ---
 
-### Skill: Sequential Processing for Store Totals with Reused Expansion  
-**Rule:** To produce `store_totals` for the deliverable, the sequence **`[reuse skill: expand-group-output | when: store_expanded needed | provides: store_expanded]` → `index_accounts` → `map_lines` → `aggregate` → `publish`** is required. This order ensures prerequisite outputs (`account_index`, `mapped_rows`, `store_expanded`) are available before aggregation.  
+### Provisional Skill: Store Totals Generation with Direct Group Expansion
 
-**Observations:**  
-- **Trajectory R07** validates this sequence:  
-  - The `expand-group-output` skill first materializes `store_expanded` (if not already present in `starting_stock`).  
-  - `index_accounts` (Step 1) creates `account_index`, enabling mapping.  
-  - `map_lines` (Step 2) generates `mapped_rows`, linking postings to reporting lines.  
-  - `aggregate` (Step 3) produces `store_totals` using grouped keys (period, store).  
-  - `publish` (Step 4) submits the completed worksheet.  
-- All steps succeeded without voiding the candidate, confirming the sequence is valid.  
+## Purpose
+Produce `store_totals` for the deliverable "Deliver one signed total per period, store and reporting line" by first expanding the store group using a reusable direct expansion skill.
 
-**Unresolved Cases:**  
-- **Alternative orderings** (e.g., expanding groups before indexing) are untested but likely unnecessary, as `starting_stock` already includes `store_expanded` (or it is materialized via `expand-group-output`).  
-- **Missing prerequisites** (e.g., `dictionary_attached`) are ruled out, as the trajectory assumes it is already present.  
+## When to Use
+When the target deliverable requires expanding the store group and generating totals through sequential processing. This skill reuses the `direct-group-expansion` skill to handle store expansion before proceeding with mapping and aggregation.
 
-**Applicability:** This sequence applies when `starting_stock` includes `source_rows`, `account_expanded`, `period_expanded`, and `dictionary_attached`. It assumes no additional expansions or mappings are required beyond the reused `expand-group-output` step.  
+## Inputs / Expected Context
+- A worksheet containing the supplier's batch and available outputs.
+- A deliverable requiring store expansion and totals generation.
+- No prerequisites like dictionary attachment or line mapping, unless explicitly required by the deliverable.
 
-**Caveat:** A single trajectory cannot confirm this is the *only* valid sequence, but it is optimal for the given conditions.
+## Workflow
+1. [reuse skill: direct-group-expansion | when: expand store | provides: store_expanded]
+2. **Index Accounts**: Apply `index_accounts` to generate `account_index` for mapping.
+3. **Map Lines**: Use `map_lines` to create `mapped_rows` linking postings to reporting lines.
+4. **Aggregate**: Execute `aggregate` to produce the required `store_totals` output.
+5. **Publish**: Finalize the task by publishing `store_totals` once all prerequisites are met.
+
+## Verification
+- Confirm the worksheet contains `store_expanded` from the direct-group-expansion step.
+- Validate that `account_index`, `mapped_rows`, and `store_totals` are present before publishing.
+
+## Constraints / Guardrails
+- **Single Group Expansion**: Only expands the store group; does not handle multiple group expansions.
+- **No Redundant Steps**: Avoids unnecessary operations like period or account expansion beyond the required store expansion.
+- **Sequential Dependency**: Requires strict order of operations to ensure prerequisite outputs are available.
+
+## Output
+The final `store_totals` output satisfying the deliverable, ready for publication.

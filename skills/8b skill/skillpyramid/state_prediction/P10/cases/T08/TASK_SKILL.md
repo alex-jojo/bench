@@ -1,37 +1,42 @@
-# Predict Board State After Cell Click
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Predict Board State After G2 Click
 
 ## Purpose
-Predict the board state transition after clicking a cell with a specific glyph and initial value, applying glyph-specific rules and simultaneous updates.
+Calculates the next board state after clicking a g2 glyph button with value 0 by applying glyph-specific transition rules using the original board state.
 
 ## Possible Strategies
-1. Verify the clicked cell's initial value (0/1) using the original board state
-2. Apply glyph-specific transition rules for g2: toggle the clicked cell and the right neighbor if not on the right edge
-3. Calculate neighbor cell modifications based on position and glyph rules
-4. Generate the new board state with simultaneous updates using the original state
+1. Identify the clicked cell's glyph (g2) and confirm its value is 0
+2. Apply the g2 transition rule for clicked=0 using the original board state
+3. Calculate new values for the clicked cell and affected neighbors
+4. Preserve all other cells unchanged
 
 ## Retrieved Lessons
-- **toggle-cell-value**: Base value inversion operation (0 ↔ 1) for the clicked cell
-- **state-prediction-p10-h18**: Glyph-specific rules for g2 require toggling the cell and right neighbor (if not on right edge)
-- **state-prediction-p10-h11**: Maintain original neighbor interaction rules from observed trajectories
+- Use the toggle-clicked-cell operation for value inversion
+- Apply glyph-specific neighbor rules based on original values
+- Clip at board boundaries when accessing neighbors
+- Maintain simultaneous updates using the original board state
 
 ## Execution Checklist
-1. **Confirm clicked cell properties**:
-   - Cell: G (row 3, column 1)
-   - Glyph: g2
-   - Initial value: 0
-2. **Apply glyph-specific rules**:
-   - Since G is not on the right edge (column 1), toggle G and the right neighbor (H)
-3. **Calculate state changes**:
-   - Original values: G=0, H=1
-   - New values: G=1 (toggled from 0), H=0 (toggled from 1)
-4. **Generate new board state**:
-   - Keep all cells unchanged except G and H
-   - New state: 010011101 (A=0, B=1, C=0, D=0, E=1, F=1, G=1, H=0, I=1)
+1. Confirm clicked cell is G (row 3, column 1) with glyph g2
+2. Verify clicked cell value is 0 (as provided)
+3. Identify affected neighbors for g2 when clicked=0:
+   - For g2 clicked=0: flip self, flip up, flip down, flip left
+4. Use original board state (010011011) to determine neighbor values:
+   - Up: F (value 1)
+   - Down: None (boundary)
+   - Left: D (value 0)
+   - Right: H (value 1)
+5. Apply transition rule for g2 clicked=0:
+   - Clicked cell (G): 0 → 1
+   - Up neighbor (F): 1 → 0
+   - Left neighbor (D): 0 → 1
+   - Right neighbor (H): 1 → 0
+6. Preserve all other cells unchanged
+7. Construct new board state with updates
 
 ## Cautions
-- Assumes glyph rules are value-agnostic for neighbor interactions
-- Requires original state for simultaneous updates
-- No chained clicks or boundary wrap-around
-- Rules for g2 when the cell is 0 may differ from observed patterns
+- Ensure all calculations use the original board state
+- Handle boundary conditions by ignoring non-existent neighbors
+- Verify the clicked value is 0 before applying rules
+- Do not trigger chained updates or neighbor-dependent rules
+
+Current observations and environment feedback always override this skill.

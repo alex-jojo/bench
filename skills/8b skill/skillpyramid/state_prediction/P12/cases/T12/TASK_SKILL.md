@@ -1,32 +1,31 @@
-# Glyph Transition Prediction for g2 Click (Cell E)  
+# Predict Board State After G2 Click
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Predict the board state after clicking a g2 cell (E) with pre-click value 0, applying glyph-specific toggling rules and boundary clipping.  
+## Purpose
+Predict the board state after clicking a g2 cell with value 0 using glyph-specific transition rules.
 
-## Possible Strategies  
-1. Confirm the clicked cell (E) has glyph g2 and pre-click value 0.  
-2. Apply g2 transition rules: toggle cell E and the cell above (B).  
-3. Preserve all other cells unchanged.  
-4. Clip boundary effects (not applicable here as B exists).  
+## Possible Strategies
+1. Identify the clicked cell's glyph (g2) and value (0)
+2. Apply g2 transition rules: flip clicked cell and left neighbor
+3. Maintain other cells unchanged
+4. Verify boundary handling for edge cells
 
-## Retrieved Lessons  
-- **state-prediction-p12-glyph-rules**: Use g2's 0-state rule (toggle self and above) with simultaneous updates.  
-- **Boundary Handling**: Ensure no out-of-bound neighbors are toggled (e.g., cell B is valid).  
+## Retrieved Lessons
+- g2 transition rules: value 0 → flip self and left neighbor
+- Simultaneous updates use original board values
+- Boundary cells ignore non-existent neighbors
 
-## Execution Checklist  
-- **Verify Clicked Cell**: Confirm cell E is g2 with value 0 (original state: E=0).  
-- **Apply Toggles**:  
-  - Toggle cell E (0 → 1).  
-  - Toggle cell B (1 → 0).  
-- **Preserve Others**: Cells A, C, D, F, G, H, I remain unchanged.  
-- **Clip Boundaries**: No action needed as all targeted cells are within bounds.  
-- **Final State**: Combine changes into new board state "101111110".  
+## Execution Checklist
+- Confirm clicked cell is E (row 2, column 2) with value 0
+- Flip clicked cell (E) from 0 to 1
+- Flip left neighbor (D) from 1 to 0
+- Keep all other cells unchanged
+- Verify final state: 111011110
 
-## Cautions  
-- Ensure all toggles use the **original board state** (pre-click values).  
-- Do not apply chained clicks or modify cells outside the transition path.  
-- Validate that boundary cells (e.g., B) exist before toggling.  
+## Cautions
+- Ensure no chained updates or sequential operations
+- Verify boundary handling for edge cells
+- Use original board values for all calculations
 
 Current observations and environment feedback always override this skill.

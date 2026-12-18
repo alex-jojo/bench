@@ -1,34 +1,28 @@
-# Resolve Door Positions from Wall Network
+# Deliver Door Positions in Model Coordinates
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate door positions in model coordinates using pre-existing wall network and calibration data.
+Resolve door positions in model coordinates using pre-existing wall network and assembled plan data to fulfill the target deliverable.
 
 ## Possible Strategies
-1. Verify wall_network and split_axes are available from starting stock
-2. Confirm calibration metrics (east_metric, west_metric) are present
-3. Execute resolve_door_positions to calculate door positions
-4. Publish the final deliverable once door_positions is confirmed
+1. Confirm availability of required inputs: `assembled_plan` and `wall_network`
+2. Execute `resolve_door_positions` to generate the required output
+3. Verify output completeness before submission
 
 ## Retrieved Lessons
-- **Wall Network Dependency**: `resolve_door_positions` requires `wall_network` (dependency-fp11-r12)
-- **Axis Extraction**: `split_intersections` must precede `weld_endpoints` to create valid wall network (dependency-fp11-r06)
-- **Calibration Necessity**: `east_metric` and `west_metric` are required for coordinate alignment (dependency-fp11-r03)
-- **Failure Prevention**: Missing inputs will block resolution (dependency-fp11-r15)
+- **dependency-fp11-r06**: Requires `assembled_plan` and `wall_axes` as prerequisites
+- **dependency-fp11-r03**: Wall network formation (`weld_endpoints`, `split_intersections`) must precede door resolution
+- **sequential-model-assembly**: Door positions depend on calibrated fragments and structured wall processing
 
 ## Execution Checklist
-1. **Verify Inputs**: Confirm `wall_network` and `split_axes` are in available_outputs
-2. **Check Calibration**: Ensure `east_metric` and `west_metric` are present
-3. **Resolve Positions**: Execute `resolve_door_positions` when all prerequisites are met
-4. **Final Validation**: Inspect to confirm `door_positions` is generated
-5. **Submit Output**: Use `publish` when `door_positions` is in inventory
+- [ ] **Verify Inputs**: Confirm `assembled_plan` and `wall_network` are in available_outputs
+- [ ] **Resolve Positions**: Execute `resolve_door_positions` to generate `door_positions`
+- [ ] **Final Validation**: Check `door_positions` is in available_outputs before using `publish`
 
 ## Cautions
-- Requires proper calibration metrics; missing inputs will block resolution
-- Do not execute if `wall_network` is incomplete
-- Verify `split_axes` is available before proceeding
-- Ensure no prior `door_positions` exists in inventory
-- Monitor work units (12 available) for processing costs
+- Fails if `assembled_plan` or `wall_network` are missing from starting_stock
+- Cannot reuse incomplete outputs (e.g., `wall_axes` without `split_intersections`)
+- Publication requires all structural components to be explicitly generated
 
 Current observations and environment feedback always override this skill.

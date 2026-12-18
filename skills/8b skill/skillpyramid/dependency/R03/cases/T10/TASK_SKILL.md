@@ -1,48 +1,38 @@
 # Generate Store Totals
 
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+
 ## Purpose
-Produce the `store_totals` deliverable by expanding necessary groups, mapping lines to reporting structure, and aggregating totals by period/store.
+Generate store totals per period and reporting line by expanding required groups, mapping accounts to lines, and aggregating results.
 
 ## Possible Strategies
-1. Verify `account_expanded` exists (expand_account if missing)
-2. Ensure `period_expanded` is available (expand_period after account expansion)
-3. Confirm `mapped_rows` exists (map_lines using existing account_index)
-4. Execute `aggregate` to produce `store_totals`
-5. Publish final output
+1. Expand account, period, and store groups to unlock source data
+2. Map source accounts to reporting lines using dictionary and index
+3. Aggregate totals by period/store/reporting line
 
 ## Retrieved Lessons
-- **dependency-r03-r07**: Aggregate workflow requires sequential expansion and mapping
-- **period-expansion-requires-account-expansion**: Account expansion must precede period expansion
-- **dependency-r03-r05**: Mapping requires account expansion, indexing, and period expansion
-- **dependency-r03-r08**: Group expansions (account, period, store) unlock source_rows publication
+- Use `expand-group` for sequential group expansion (store → account → period)
+- Leverage existing `account_index` from starting_stock
+- Require `dictionary_attached` for mapping
+- Finalize with `aggregate` to produce `store_totals`
 
 ## Execution Checklist
-1. **Check account_expanded**:  
-   - If missing: Apply `expand_account` (produces `account_expanded`)  
-   - Cost: 1 call + 1 work unit  
-
-2. **Expand period group**:  
-   - Apply `expand_period` (produces `period_expanded`)  
-   - Cost: 1 call + 1 work unit  
-
-3. **Map lines to reporting structure**:  
-   - Apply `map_lines` (produces `mapped_rows`)  
-   - Cost: 1 call + 1 work unit  
-
-4. **Aggregate totals**:  
-   - Apply `aggregate` (produces `store_totals`)  
-   - Cost: 1 call + 1 work unit  
-
-5. **Publish deliverable**:  
-   - Use `publish` when `store_totals` appears in `available_outputs`  
-   - Cost: 1 call (no work unit cost)  
+1. [inspect] Verify `account_expanded`, `period_expanded`, and `store_expanded` are missing from available_outputs
+2. [expand_store] Apply expand_store to generate store_expanded
+3. [expand_account] Apply expand_account to generate account_expanded
+4. [expand_period] Apply expand_period to generate period_expanded
+5. [inspect] Confirm all three expanded groups are in available_outputs
+6. [map_lines] Execute map_lines to produce mapped_rows
+7. [inspect] Verify mapped_rows appears in available_outputs
+8. [aggregate] Apply aggregate to generate store_totals
+9. [inspect] Confirm store_totals is available in available_outputs
+10. [publish] Submit worksheet for delivery
 
 ## Cautions
-- **Single-use operations**: Reapplying any expansion tool voids the candidate  
-- **Prerequisite validation**: Ensure `account_expanded` exists before expanding period  
-- **Work unit limits**: Total operations cost 4 work units (5 available)  
-- **Call limits**: Total operations cost 4 calls (7 remaining)  
-- **Order dependency**: Period expansion requires account expansion  
-- **Mapping dependency**: `map_lines` needs `account_index` (already in starting_stock)  
-
+- Group expansions must complete before mapping
+- Mapping fails if dictionary/index is missing
+- Aggregation requires valid mapped_rows
+- Monitor work_units (5 available) and remaining_calls (7)
+- Do not reorder expansion steps
+- Void order if any operation fails
 Current observations and environment feedback always override this skill.

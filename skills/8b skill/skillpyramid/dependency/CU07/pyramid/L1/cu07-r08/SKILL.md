@@ -1,35 +1,26 @@
 ---
 name: dependency-cu07-cu07-r08
 description: |
-  Skill: Layout Installation and Export Prerequisite Analysis with Runtime-Glyph Sequence
+  Installs layout component with prerequisite sequence leveraging shared installation workflow
 ---
 
-### Skill: Layout Installation and Export Prerequisite Analysis
+### Provisional Skill: Layout Installation Dependency Chain  
+**Supported Rules:**  
+- **layout_ready** requires **glyph_ready**, **font_ready**, **text_ready**, and **runtime_ready** (from starting stock).  
+- Install components in the order: `glyph → font → text → layout` to ensure prerequisites are met.  
+- Independent installations (e.g., `screen`, `export`) may be added afterward but are not required for the target output.  
 
-**Purpose**  
-Installs the `layout_ready` component while managing export prerequisites through a reusable runtime-glyph sequence.
+**Observations:**  
+- The trajectory successfully produced `layout_ready` after installing `glyph`, `font`, `text`, and leveraging `runtime_ready` from starting stock.  
+- **export_ready** failed due to a missing prerequisite (not explicitly identified in the evidence), but this does not invalidate the completion of `layout_ready`.  
 
-**When to Use**  
-Use this sequence when installing `layout_ready` requires prior `runtime_ready` and `glyph_ready` installations, as observed in tasks involving layout dependencies.
+**Unresolved Cases:**  
+- The failure of `install_export` may stem from unobserved dependencies (e.g., `raster_ready` or `pdf_ready`), but this is unrelated to the `layout_ready` task.  
+- The sequence `glyph → font → text → layout` is validated here, but alternative paths (e.g., skipping `text`) could still be viable in other contexts.  
 
-**Inputs / Expected Context**  
-- `runtime-glyph-installation` must be available for reuse.  
-- No other components are required for this atomic sequence.  
+**Applicability:**  
+This skill applies to work orders requiring `layout_ready` where `runtime_ready` is pre-installed. It does not address scenarios where `layout_ready` depends on additional components not listed in the starting stock.
 
-**Workflow**  
-1. [reuse skill: runtime-glyph-installation | when: layout installation required | provides: runtime and glyph readiness]  
-2. Install `layout_ready` using `install_layout`.  
-3. Install `screen_ready` using `install_screen`.  
-4. Attempt to install `export_ready` using `install_export`, which may fail due to missing prerequisites.  
-
-**Verification**  
-- Confirm `layout_ready` is present in `available_outputs`.  
-- Ensure no irreversible failures occurred during installation.  
-
-**Constraints / Guardrails**  
-- This sequence is critical for tasks requiring `layout_ready` or `export_ready` dependencies.  
-- Installing `layout_ready` without `runtime_ready` and `glyph_ready` voids the image (per observed failures).  
-- Do not reorder steps; `runtime` → `glyph` → `layout` must be followed.  
-
-**Output**  
-Provides `layout_ready` for use in higher-level tasks while leveraging a reusable runtime-glyph sequence.
+## Workflow
+1. [reuse skill: sequential-prerequisite-installation | when: layout installation | provides: layout_ready]
+2. Confirm `layout_ready` is achieved through the shared sequence.

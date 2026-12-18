@@ -1,58 +1,63 @@
 ---
 name: multi-select-mr09-r07
 description: |
-  Device Configuration for Training & Large Meetings with Breakout Group Handling
+  Training with Presentation and Breakout Groups Requires Specific Devices with Foundational Lighting Setup
 ---
 
-**Skill: Device Configuration for Training & Large Meetings**  
+### Skill: Training with Presentation and Breakout Groups Requires Specific Devices  
 **Rules:**  
-1. [reuse skill: device-x-off-breakout-groups | when: breakout_groups is true | provides: device x off]  
-2. Check if `training` is true:  
-   - If true, ensure `f` is off (initially on, corrected in step 4).  
-3. Enable devices `a`, `b`, `c`, `d`, `e` (required on for training and large meetings).  
-4. Verify no unintended devices (e.g., `y`) are active.  
+- **Always required:** `c` (Projector).  
+- **Conditionally required:** `d` (Video conferencing terminal) **if** `training` and `presentation` are true, regardless of `remote_attendees` or `large_meeting`.  
+- **Shared infrastructure:** `a` (Main lighting) and `b` (Door occupancy sign) are enabled via the `large-meeting-foundational-devices` skill when `large_meeting = true`.  
 
 **Evidence:**  
-- Steps 1–3 (enabling `a`, `b`, `c`) earned rewards, aligning with `training` and `large_meeting` attributes.  
-- Step 4 (disabling `f`) earned a reward, confirming `f` was initially incorrect.  
-- Final `ready()` call failed due to unintended device `y`, now resolved by isolating conditional rules.  
+- The trajectory enabled `a`, `b`, `c`, and `d` for a training session with `presentation` and `breakout_groups` true, resulting in a successful outcome.  
+- `d` (Video conferencing terminal) was rewarded as a required device, despite `remote_attendees` being false.  
+- `f` (Shared whiteboard link) was not enabled, but the outcome did not flag it as missing, leaving its necessity unresolved.  
 
-**Unresolved Alternative:**  
-Device `y`’s role remains ambiguous but is no longer part of the target state.  
+**Exclusions:**  
+- `x` (Background music) and `y` (Decorative lights) are explicitly excluded due to no mention of ambiance or entertainment in the request.  
+- `e` (Lectern amplification) is not required here, as the trajectory did not enable it, and the outcome did not necessitate it.  
 
-# Device Configuration for Training & Large Meetings
+**Unresolved Alternatives:**  
+- The role of `d` (Video conferencing terminal) in non-remote scenarios (e.g., for breakout groups) is untested.  
+- Whether `f` (Shared whiteboard link) is mandatory for breakout groups remains undetermined.  
+
+**Applicability:**  
+This skill applies to training sessions with presentations and breakout groups, but not to other scenarios (e.g., regular meetings, large groups).
 
 ## Purpose
-Configures devices for training sessions and large meetings, including breakout group-specific adjustments.
+Provide devices for training sessions with presentations and breakout groups, leveraging foundational lighting infrastructure for large meetings.
 
 ## When to Use  
-- `training` and `large_meeting` attributes are true.  
-- `breakout_groups` is true (triggers device x off rule).  
+- When `training = true` and `presentation = true`  
+- When `breakout_groups = true`  
+- As a prerequisite for training sessions requiring `large_meeting = true` (via `large-meeting-foundational-devices`)
 
 ## Inputs / Expected Context  
-- Booking observation with `training: true`, `large_meeting: true`, and optional `breakout_groups: true`.  
-- Initial device states for `a`, `b`, `c`, `d`, `e`, `f`, and `x`.  
+- `training = true`  
+- `presentation = true`  
+- `breakout_groups = true`  
+- `large_meeting = true` (triggers `large-meeting-foundational-devices` for lighting/sign infrastructure)
 
 ## Workflow  
-1. [reuse skill: device-x-off-breakout-groups | when: breakout_groups is true | provides: device x off]  
-2. Check if `training` is true:  
-   - If true, ensure `f` is off (initially on, corrected in step 4).  
-3. Enable devices `a`, `b`, `c`, `d`, `e` (required on for training and large meetings).  
-4. Verify no unintended devices (e.g., `y`) are active.  
+1. [reuse skill: large-meeting-foundational-devices | when: large_meeting = true | provides: a, b]  
+2. Enable **c** (Projector) for visual aids in training sessions.  
+3. If `training` and `presentation` are true, enable **d** (Video conferencing terminal) for remote collaboration.  
+4. Exclude `x`, `y`, and `e` as they are not required for this configuration.  
 
 ## Verification  
-- Confirm devices `a`, `b`, `c`, `d`, `e` are on.  
-- Confirm device `f` is off if `training` is true.  
-- Confirm device `x` is off if `breakout_groups` is true.  
-- Final `ready()` call succeeds with no extraneous devices.  
+- Confirm `a` and `b` are enabled via `large-meeting-foundational-devices` when `large_meeting = true`.  
+- Ensure `c` is enabled for projector support.  
+- Validate `d` is enabled only when `training` and `presentation` are true.  
+- No unnecessary devices should be included (validated by reward system in historical records).
 
 ## Constraints / Guardrails  
-- Only applies when `training` and `large_meeting` are true.  
-- Breakout group rule (device x off) only triggers if `breakout_groups` is explicitly true.  
-- Assumes devices `a`, `b`, `c`, `d`, `e`, `f`, and `x` are in the device catalog.  
+- Only applies to training sessions with `training = true`, `presentation = true`, and `breakout_groups = true`.  
+- `large-meeting-foundational-devices` is used for lighting/sign infrastructure only when `large_meeting = true`.  
+- Does not override or conflict with other attribute-specific rules (e.g., `remote_attendees = true` may require additional devices).  
 
 ## Output  
-- Devices `a`, `b`, `c`, `d`, `e` are on.  
-- Device `f` is off if `training` is true.  
-- Device `x` is off if `breakout_groups` is true.  
-- No unintended devices (e.g., `y`) are active.
+- `a` (Main lighting) and `b` (Door occupancy sign) enabled via `large-meeting-foundational-devices` when `large_meeting = true`.  
+- `c` (Projector) enabled for training sessions.  
+- `d` (Video conferencing terminal) enabled conditionally for presentations.

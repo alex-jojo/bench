@@ -1,38 +1,30 @@
 ---
 name: mx-mx02-h16
 description: |
-  Determines priority based on explicit "no workaround" condition (c) and delegates to shared executive/deadline logic when applicable.
+  Determines email priority when no workaround is available (c = true) and other conditions are false, delegating to the shared condition-priority-evaluation skill
 ---
 
-# Priority Determinant (No Workaround)
-
 ## Purpose
-Evaluates email priority when "no workaround is available" (fact **c**) is explicitly stated, overriding other conditions. If fact **c** is absent, delegates to shared executive/deadline priority logic.
+Handles priority assignment for emails with no workaround (c = true) and no other triggering conditions, delegating to the shared condition evaluation logic.
 
 ## When to Use
-- Emails explicitly stating "no workaround is available" (fact **c**)
-- Emails where other conditions (e, d, a, b, f) are ambiguous or conflicting
+- When an email explicitly states "no workaround is available" (c = true) and no other conditions (a, b, d, e, f) are met.
 
 ## Inputs / Expected Context
-- Sender's executive status (e)
-- Presence of deadline (d)
-- Explicit mention of "no workaround" (fact **c**)
-- Other conditions (a, b, f) as needed
+- Facts a (service failure), b (business impact), c (no workaround), d (deadline), e (executive sender), f (urgent request)
 
 ## Workflow
-1. **Check for explicit "no workaround" (fact c)**: If true → **P2** (overrides all other conditions)
-2. [reuse skill: priority-determinant-e-d | when: e/d | provides: executive/deadline priority]
-   - If fact **c** is false, evaluate priority based on executive sender (e) and deadline (d) using shared logic
+1. Confirm c = true (no workaround available)
+2. Verify all other conditions (a, b, d, e, f) are false
+3. [reuse skill: condition-priority-evaluation | when: c = true and others false | provides: priority based on first true condition]
 
 ## Verification
-- Confirm **P2** when fact **c** is explicitly stated
-- Validate delegation to shared logic when fact **c** is absent
+- Ensure c is true and all other conditions are false
+- Confirm the shared skill returns P1 as per condition 2 (c OR f) when c is true
 
 ## Constraints / Guardrails
-- Prioritizes **fact c** as an absolute override
-- Assumes shared logic (priority-determinant-e-d) handles e/d precedence
-- Does not handle service failure (a) or customer impact (b) as standalone triggers
+- Only applicable when c = true and no other conditions are met
+- Must delegate to the shared skill for priority calculation
 
 ## Output
-- **P2** if fact **c** is explicitly stated
-- Priority level (P0, P1, P2, or P3) from shared logic if fact **c** is absent
+- Priority level P1 when no workaround is available and no other conditions are met

@@ -1,29 +1,34 @@
-# Predict Queue After K1 Press
+# Predict K1 Rearrangement for BOTH_RIGHT Case
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue configuration after pressing K1 (color G) with a BOTH_RIGHT position case.
+Predict the queue state after pressing K1 (color G) with a BOTH_RIGHT position case, applying key-specific rearrangement rules.
 
 ## Possible Strategies
-1. Confirm the position case for color G (BOTH_RIGHT)
-2. Apply K1-specific movement rules for BOTH_RIGHT case
-3. Compute the resulting queue configuration
+1. Identify G card positions in the current queue.
+2. Verify the position case is BOTH_RIGHT (positions 4-6).
+3. Apply K1's rearrangement rule for BOTH_RIGHT: move the left G card to position 1.
+4. Generate the next_state by reordering cards according to the rule.
 
 ## Retrieved Lessons
-- **detect-position-case-and-move**: Use position-case detection to identify color distribution and apply movement rules.
-- **state-prediction-q08-h17**: For K1/G in BOTH_RIGHT, move the leftmost card in the second half to the front.
-- **state-prediction-q08-h04**: For K1/G in BOTH_RIGHT, move the leftmost G card to the front.
+- **card-position-based-rearrangement**: Use position-specific transformations for BOTH_LEFT/BOTH_RIGHT/SPLIT cases.
+- **state-prediction-q08-h18**: For K1 (G) in BOTH_RIGHT, move the left G card to position 1.
+- **state-prediction-q08-h01**: Apply key-specific rules overriding shared logic for K1 in BOTH_RIGHT.
 
 ## Execution Checklist
-1. **Verify Position Case**: Confirm both G cards (G87 and G32) are in positions 4 and 5 (BOTH_RIGHT).
-2. **Apply Movement**: 
-   - Identify leftmost G card (G87 at position 4).
-   - Swap it with the first card in the left half (B87 at position 1).
-3. **Resulting Queue**: 
-   - New queue: [G87, B3, R21, B87, G32, R58]
+1. **Identify G Cards**: Current queue has G87 (position 4) and G32 (position 5).
+2. **Verify Case**: Both G cards are in positions 4-6 → BOTH_RIGHT.
+3. **Apply Rule**: Move left G (position 4) to position 1. The card at position 1 (B87) shifts to position 4.
+4. **Generate next_state**: 
+   - Position 1: G87 (from position 4)
+   - Position 4: B87 (original position 1)
+   - Other cards remain unchanged: B3 (2), R21 (3), G32 (5), R58 (6).
 
 ## Cautions
-- Ensure position case classification is accurate before applying movement rules.
-- Movement rules may vary based on initial card positions and task-specific constraints.
-- Verify that the resulting queue reflects the applied rearrangement.
+- Ensure correct identification of card positions.
+- Verify the case validity before applying rules.
+- The movement of non-G cards is implied by the position shift of G cards.
+- This assumes the rule for K1 in BOTH_RIGHT is to move the left G to position 1, overriding shared logic.
+
+Current observations and environment feedback always override this skill.

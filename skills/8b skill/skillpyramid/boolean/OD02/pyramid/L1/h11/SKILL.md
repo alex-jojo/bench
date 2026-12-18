@@ -1,47 +1,31 @@
 ---
-name: od-od02-h11
+name: OD-od02-h11
 description: |
-  Applies promotion based on condition evaluation order with feedback validation
+  Applies promotion logic for orders containing store-brand items placed on weekends with subtotals below CNY 200 and non-member customers using shared condition evaluation.
 ---
 
-# Promotion Decision with Feedback Validation
+# OD-od02-h11
 
 ## Purpose
-Applies promotion rules using condition evaluation order while validating against feedback constraints.
+Applies promotion logic for orders containing store-brand items placed on weekends with subtotals below CNY 200 and non-member customers using shared condition evaluation.
 
 ## When to Use
-When determining promotions for orders with store-brand items and weekend placements, considering feedback that invalidates certain options.
+When evaluating promotions for orders meeting the criteria: store-brand item (e), weekend placement (f), subtotal < CNY 200 (d is false), and non-member (b is false).
 
 ## Inputs / Expected Context
-- a: First order status
-- b: Membership status
-- c: App channel usage
-- d: Subtotal ≥ CNY 200
-- e: Store-brand item inclusion
-- f: Weekend order placement
-- Feedback indicating incorrect promotion labels
+- Boolean facts: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend).
+- Promotion conditions: e (store-brand), f (weekend), and default logic.
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: condition check | provides: first true condition]
-2. Map first true condition to promotion:
-   - d → "CNY 20 off"
-   - e → "Double points"
-   - f → "Free shipping"
-   - a → "Double points"
-   - b → "Double points"
-   - c → "Double points"
-3. Validate against feedback: If "CNY 20 off" is ruled out, prioritize e/f for "Double points" or "Free shipping"
-4. Default to "No promotion" if all conditions fail
+1. [reuse skill: Condition-Evaluation-Logic | when: e and f are true | provides: condition-based promotion selection]
+2. If no conditions trigger, default to "No promotion" as per shared logic.
 
 ## Verification
-Confirm promotion mapping aligns with condition evaluation order. Validate feedback constraints eliminate invalid options.
+Confirm promotion selection by validating the reuse of condition evaluation logic and ensuring default applies when no conditions are met.
 
 ## Constraints / Guardrails
-- Strictly follows d > e > f > a > b > c evaluation order via delegated skill
-- Cannot override feedback validation rules
-- Requires all six facts for complete evaluation
-- Preserves original promotion logic while delegating condition checks
-- Must use the condition-evaluation-order skill for condition prioritization
+- Prioritizes conditions in strict order as defined in Condition-Evaluation-Logic.
+- Ensures facts e and f are used in conditions, with d and b as false.
 
 ## Output
-Promotion label from ["Double points", "CNY 20 off", "Free shipping", "No promotion"]
+Promotion label: "No promotion" (default) if conditions e and f do not map to specific promotions.

@@ -1,63 +1,28 @@
 
 
 ```markdown
-## Skill: Email Priority Decision Procedure
+## Combined Skill for Priority Determination
 
-**Priority Rules (Ordered):**
-1. **P0** if:  
-   `(a OR b OR c) AND (d OR e OR f)`  
-   *Service failure, customer impact, or no workaround + deadline, executive, or urgent request*  
-   **Exception:** If `f` (urgent request) is explicitly stated, it overrides other conditions (e.g., `d` or `e`).  
-
-2. **P1** if:  
-   `(b OR c) AND (d OR e)`  
-   *Customer impact or no workaround + deadline or executive*  
-   **Exception:** If `a` (service failure) is true, it overrides this condition (see H12).  
-
-3. **P2** if:  
-   `(d OR e)`  
-   *Deadline or executive sender*  
-   **Exception:** If `f` (urgent request) is true, it overrides this condition (see H07).  
-
-**Default:**  
-**P3** if none of the above conditions are met.  
-
----
+**Priority Order (Evaluate in Sequence):**  
+1. **P0**: If **(a OR b OR c)** is true **AND** **(d OR e OR f)** is true.  
+   - *Exception:* If **e (executive)** and **d (deadline)** are true, **P1** or **P2** may apply (untested).  
+2. **P1**: If **(b OR c)** is true **AND** **(d OR e)** is true.  
+   - *Exception:* If **e (executive)** is true and **d (deadline)** is true, **P2** may apply (H14).  
+3. **P2**: If **(d OR e)** is true.  
+   - *Exception:* If **e (executive)** is true and **f (urgent request)** is false, **P2** applies (H01, H03).  
+4. **Default (P3)**: If all conditions are false.  
 
 **Instance-Specific Guidance:**  
-- **Executive senders (e):**  
-  - Trigger **P2** unless overridden by `a` (service failure), `b` (customer impact), or `f` (urgent request).  
-  - Example: H08 (e = true, a = false → P0) vs. H04 (e = true, a = false, b = true → P0 overridden by feedback).  
+- **Service failure (a)** directly triggers **P0** (H12, H17).  
+- **Executive sender (e)** alone does not elevate priority beyond **P2** unless paired with **d (deadline)** or **f (urgent request)**.  
+- **Deadline (d)** and **executive sender (e)** together trigger **P2** (H14).  
+- **Urgent request (f)** overrides **e (executive)** if **f** is true (H02, H10).  
+- **No workaround (c)** and **deadline (d)** together may trigger **P1** (H06), but **P0** overrides if **a** or **b** are true.  
 
-- **Deadline (d):**  
-  - Triggers **P2** unless overridden by `a`, `b`, or `f`.  
-  - Example: H04 (d = true, b = true → P0 overridden by feedback).  
+**Unresolved Conflicts:**  
+- **H04** contradicts **P0** despite meeting Condition 1, suggesting **e (executive)** and **d (deadline)** may override Condition 1.  
+- **H19** shows **P3** despite multiple conditions being true, indicating potential policy ambiguity.  
+- **Condition order** and **executive deadlines** require further validation.  
+``` 
 
-- **Urgent request (f):**  
-  - Triggers **P0** unless overridden by `a` (service failure).  
-  - Example: H07 (f = true, d = true → P1 due to deadline priority).  
-
-- **No workaround (c):**  
-  - Triggers **P0** if combined with `a`, `b`, or `d`/`e`/`f`.  
-  - Example: H02 (c = true → P0).  
-
----
-
-**Unresolved Alternatives:**  
-1. **Executive deadlines (e + d):**  
-   - Feedback in H04 rules out **P0** for `e + d + b + c`, suggesting a policy nuance (e.g., executives' deadlines are classified as **P1**).  
-   - Example: H14 (e + d → P2).  
-
-2. **Deadline proximity (d):**  
-   - If `d` is close (e.g., 1 day), it may implicitly trigger `f` (urgent request), overriding default rules.  
-   - Example: H04 (d = November 10 → P0 if urgency implied).  
-
-3. **Conflicting Conditions:**  
-   - If `a`, `b`, `c`, and `e` are true but `d` and `f` are false, prioritize **P1** (H16).  
-   - If `a`, `b`, `c`, and `f` are true, prioritize **P0** (H20).  
-
----
-
-**Final Decision:**  
-Evaluate conditions in order. If any condition is met, assign the corresponding priority. If feedback contradicts the expected outcome, prioritize the feedback (e.g., H04 → **P1** despite condition 1 being true).  
-```
+**Label:** P0/P1/P2/P3 (based on first true condition, with exceptions for executives and deadlines).

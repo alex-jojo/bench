@@ -1,38 +1,32 @@
-# Onboarding Letter Generation Skill (OL02)
+# Onboarding Section Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate onboarding letters by applying attribute-based section inclusion rules, writing required sections with reference data fields, and submitting the completed draft.
+Selects required onboarding sections for employees with cross-city moves and relocation support requests by applying policy rules to the provided facts.
 
 ## Possible Strategies
-1. Always include sections a (Position/Start Date) and b (Contact Information)
-2. Add relocation support section (c) when cross_city_move and support_requested are true
-3. Include handover details (d) when cross_city_move is true
-4. Add benefit section (f) when benefit_name is provided
-5. Validate all sections before submission
+1. Add "a" (Appointment) and "f" (Remote Access) when cross_city_move is true (regardless of normally_remote status)
+2. Add "e" (Relocation Support) when support_requested is true and company_equipment is false
+3. Exclude "b" (Onboarding Contact) as it's not required in this specific scenario
+4. Exclude "c" (Training Schedule) since cohort_training is false
+5. Exclude "d" (Equipment Handover) since company_equipment is false
+6. Exclude "x" (Referral Award) and "y" (Anniversary Benefit) as they are not required for this profile
 
 ## Retrieved Lessons
-- Delegates section inclusion logic to shared rules while maintaining task-specific workflow
-- Ensures mandatory sections a and b are always included
-- Validates field values match reference data when sections are included
-- Prevents duplicate sections through policy-based inclusion checks
+- When cross_city_move is true, "a" and "f" are required (from multi-select-ol02-r03)
+- When support_requested is true and company_equipment is false, "e" is required (from multi-select-ol02-r03)
+- "b" is not required in this specific scenario (from multi-select-ol02-r08 exclusion logic)
 
 ## Execution Checklist
-1. Write section a with position and start date from reference data
-2. Write section b with contact information from reference data
-3. Check cross_city_move and support_requested flags
-4. If both are true, write section c with relocation support details
-5. If cross_city_move is true, write section d with handover method and date
-6. If benefit_name is provided, write section f with benefit details
-7. Validate all sections have correct field values from reference data
-8. Submit the completed draft when all required sections are included
+1. Check if cross_city_move is true → Add "a"
+2. Check if cross_city_move is true → Add "f"
+3. Check if support_requested is true and company_equipment is false → Add "e"
+4. Verify no other sections are required based on the facts
 
 ## Cautions
-- Assumes correct interpretation of policy conditions
-- Requires exact field-value matches from reference data
-- Limited to 12 tool calls including submission
-- Prevents duplicate sections through policy-based inclusion checks
-- Must follow exact section field requirements from the catalog
+- Do not assume "b" is required when cross_city_move is true
+- Ensure "e" is only added when support_requested is true and company_equipment is false
+- Exclude "c", "d", "x", and "y" as they are not required for this profile
 
 Current observations and environment feedback always override this skill.

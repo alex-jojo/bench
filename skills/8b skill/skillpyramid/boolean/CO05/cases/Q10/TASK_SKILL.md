@@ -1,35 +1,31 @@
-# File Ownership Determination Skill
+# Codeowner Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the correct team ownership for a file path based on directory structure, prioritizing conditions in a specific order.
+Determine the correct team ownership for a file path by evaluating conditions in priority order.
 
 ## Possible Strategies
-1. Check if the directory immediately after `sdk/src/` or `sdk/tests/` is `payments` (condition a).
-2. If condition a is not met, check if the path starts with `sdk/tests/` (condition b).
-3. If neither a nor b is met, check for `generated`, `v2`, or `models` directories at any depth (condition c/d/e).
-4. If all conditions fail, default to `@example/core` (filename ends with `.py`).
+1. Check if the path matches condition a (payments directory after sdk/src or sdk/tests)
+2. If not, check condition b (path starts with sdk/tests/)
+3. If not, check condition e (directory component is models)
+4. If none match, use default (core team)
 
 ## Retrieved Lessons
-- **Condition a** (payments directory) takes precedence over **condition b** (tests directory) and **condition c/d/e** (generated/v2/models). This is confirmed by multiple examples where paths under `sdk/tests/payments/` map to `@example/payments`.
-- **Condition b** (starts with `sdk/tests/`) maps to `@example/quality`, but only if condition a is not satisfied.
-- **Condition c/d/e** (generated/v2/models directories) map to `@example/sdk-tooling` if conditions a and b are not met.
-- The **default** (`@example/core`) applies only when none of the conditions are satisfied, typically for `.py` files not matching other criteria.
+- Paths starting with `sdk/tests/payments/` (condition a) map to `@example/payments` (confirmed by CO-co05-h04 and CO-co05-h10)
+- Paths starting with `sdk/tests/` but not containing `payments/` (condition b) map to `@example/quality` (CO-co05-h17)
+- Paths containing `models` directory (condition e) map to `@example/sdk-tooling` (CO-co05-h14)
+- The priority order is critical: condition a > b > e > default
 
 ## Execution Checklist
-- **Check condition a**: Is the directory immediately after `sdk/src/` or `sdk/tests/` exactly `payments`?
-  - If yes → Team: `@example/payments`
-- **Check condition b**: Does the path start with `sdk/tests/`?
-  - If yes → Team: `@example/quality`
-- **Check condition c/d/e**: Are any directory components exactly `generated`, `v2`, or `models` at any depth?
-  - If yes → Team: `@example/sdk-tooling`
-- **Default**: If none of the above → Team: `@example/core` (if filename ends with `.py`)
+- Check if path starts with `sdk/tests/payments/` (condition a). If yes → `@example/payments`
+- If not, check if path starts with `sdk/tests/` (condition b). If yes → `@example/quality`
+- If not, check if any directory component is `models` (condition e). If yes → `@example/sdk-tooling`
+- If none match, default to `@example/core`
 
 ## Cautions
-- **Condition order is critical**: `a` > `b` > `c/d/e`. Always evaluate `a` first.
-- **Generated/v2/models directories** do not override `payments` directory ownership.
-- **Default applies only when all conditions fail**, and it is typically for `.py` files not matching other criteria.
-- **Avoid assuming** nested directories override higher-level conditions unless explicitly stated.
+- Condition a takes precedence over condition b even if both apply
+- The presence of `models` directory (condition e) only overrides if all higher priority conditions fail
+- Always verify the exact path structure against the conditions rather than relying on filename patterns
 
 Current observations and environment feedback always override this skill.

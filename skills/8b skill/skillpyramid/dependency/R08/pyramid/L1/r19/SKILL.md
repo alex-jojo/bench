@@ -1,40 +1,36 @@
 ---
 name: dependency-r08-r19
 description: |
-  Provisional Skill: Dictionary Attachment Precedes Publication with Group Expansion
+  Ensures dictionary attachment before publication with group expansion prerequisite
 ---
 
-### Provisional Skill: Dictionary Attachment Precedes Publication with Group Expansion
+### Provisional Skill: Dictionary Attachment Before Publication
 
 **Purpose**  
-Ensure the worksheet includes the required account dictionary before publication, while reusing a standardized group expansion operation.
+Guarantees the `dictionary_attached` output is available before `publish` by first expanding required groups to unlock necessary keys.
 
 **When to Use**  
-- When the target deliverable requires a dictionary attachment (`dictionary_attached`) and group expansion (`period_expanded`, `account_expanded`, or `store_expanded`).  
-- When the worksheet lacks the expanded group output and the group is the outermost remaining group.  
+When the deliverable requires `dictionary_attached` and group expansions (e.g., `period_expanded`, `account_expanded`) are prerequisites for dictionary attachment.
 
 **Inputs / Expected Context**  
-- A group type (`period`, `account`, or `store`) to expand.  
-- The worksheet must not already contain the expanded group output in `available_outputs`.  
-- The group must be the outermost remaining group to avoid voiding the candidate.  
+- A group name (e.g., `period`, `account`, `store`) to expand.  
+- The worksheet must contain the supplier's batch and any prerequisite outputs (e.g., `account_index`).  
+- No prior expansion of the same group may have been applied by the supplier or during this order.
 
 **Workflow**  
-1. **Expand Group**: [reuse skill: expand-group | when: group expansion needed | provides: expanded group output]  
-   - Apply the `expand_*` tool for the specified group type to generate the expanded output.  
-2. **Verify Availability**: Confirm the expanded group output appears in `available_outputs`.  
-3. **Attach Dictionary**: Call `load_dictionary` to attach the required account dictionary.  
-4. **Proceed**: Use the expanded group and attached dictionary as prerequisites for subsequent steps (e.g., mapping, aggregation, or publication).  
+1. [reuse skill: expand-group-to-materialize-key | when: group expansion required | provides: expanded group key]  
+   - Apply the appropriate expansion tool (`expand_period`, `expand_account`, or `expand_store`) to materialize the group's key output.  
+2. Verify the expanded output (e.g., `period_expanded`) is available in `available_outputs`.  
+3. If `dictionary_attached` is missing, execute `load_dictionary` to attach the account dictionary.  
+4. Confirm `dictionary_attached` is present before calling `publish`.
 
 **Verification**  
-- Check that the expanded group output (`period_expanded`, `account_expanded`, or `store_expanded`) is present in `available_outputs`.  
-- Confirm `dictionary_attached` is present after `load_dictionary` is called.  
-- Ensure no irreversible failures occur during expansion or dictionary attachment.  
+Check that `dictionary_attached` and the expanded group key (e.g., `period_expanded`) are both in `available_outputs` before proceeding to publication.
 
 **Constraints / Guardrails**  
-- **Outermost Group Requirement**: Expanding a non-outermost group voids the candidate. Always verify the group is the outermost remaining.  
-- **Prerequisite Check**: This skill assumes the group is missing from `available_outputs`. If it is already present, this skill is unnecessary.  
-- **No Redundancy**: This skill does not handle aggregation or mapping; it only performs the expansion and dictionary attachment.  
+- **Single-use**: Reapplying group expansion on the same group voids the candidate.  
+- **Prerequisites**: Ensure prerequisite outputs (e.g., `account_index`) are available before expansion.  
+- **Irreversibility**: Failed expansions or missing prerequisites permanently void the candidate.  
 
 **Output**  
-- The expanded group output (`period_expanded`, `account_expanded`, or `store_expanded`) added to `available_outputs`.  
-- The `dictionary_attached` output added to `available_outputs` after `load_dictionary` is called.
+The `dictionary_attached` output and expanded group key, ensuring all prerequisites for publication are met.

@@ -1,31 +1,38 @@
-# Predict K1 Split Color Rearrangement
+# Predict K1 Split Color B Queue Rearrangement
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K1 when the color case is SPLIT, using color-based rearrangement rules.
+Predict the queue state after pressing K1 with a split color B case by applying position-based transformation rules.
 
 ## Possible Strategies
-1. Identify the positions of both B cards in the current queue.
-2. Apply the split case transformation rule for K1 (B), moving the right B card to the left half.
-3. Validate the resulting position case to ensure consistency with the split configuration.
+1. Identify both B cards in the current queue
+2. Confirm SPLIT case (one in left half, one in right half)
+3. Apply K1's split case rearrangement rule
+4. Generate predicted queue state
 
 ## Retrieved Lessons
-- **color-based-card-rearrangement-rule**: Generalized rule for rearranging cards based on color and position, applicable across all key presses and configurations.
-- **state-prediction-q02-h09**: When K1 (B) is pressed in a SPLIT case, the right B card is moved to the left half.
-- **state-prediction-q02-h04**: For K1 (B) in SPLIT, the left B card is moved to the right half. However, this conflicts with h09, so the rule from h09 is prioritized due to direct relevance.
+- **K1 Split Rule**: Move the left B card to position 1 and the right B card to position 4 (based on observed examples in state-prediction-q02-h08 and state-prediction-q02-h09)
+- **Position Mapping**: Left half (positions 1-3), right half (positions 4-6)
+- **Card Swaps**: Maintain six-card structure; only positional swaps allowed
 
 ## Execution Checklist
-1. **Identify Target Color**: Confirm K1 is assigned to B.
-2. **Assess Position Distribution**: Check if B cards are in BOTH_LEFT, BOTH_RIGHT, or SPLIT. Current queue: B3 (position 3) and B59 (position 6) → SPLIT.
-3. **Apply Rearrangement Logic**: 
-   - Move the right B card (B59 at position 6) to the left half (positions 1–3).
-   - This results in B59 moving to position 3, pushing the existing B3 (position 3) to position 4.
-4. **Execute Action**: Perform the rearrangement while preserving the same key-case rule (K1 in SPLIT always moves the right B card to the left half).
+1. **Identify B Cards**: Current queue has B3 (position 3) and B59 (position 6)
+2. **Confirm SPLIT Case**: B3 in left half (position 3), B59 in right half (position 6)
+3. **Apply Rule**: 
+   - Swap B3 (position 3) with position 1
+   - Swap B59 (position 6) with position 4
+4. **Generate New Queue**: 
+   - Position 1: B3
+   - Position 2: G22
+   - Position 3: R39
+   - Position 4: B59
+   - Position 5: R42
+   - Position 6: G45
 
 ## Cautions
-- Assumes consistent rearrangement rules for the same key and case pair (K1 in SPLIT).
-- Requires valid split case verification to ensure the movement aligns with observed patterns.
-- Conflicting rules from different skills (e.g., h04 vs. h09) are resolved by prioritizing the most directly relevant rule (h09).
-
+- Action space limitations prevent direct command execution
+- Case-specific rules may vary between instances
+- Color position analysis must account for exact card positions
+- Verify the action count remains within the budget (1 action used)
 Current observations and environment feedback always override this skill.

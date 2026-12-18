@@ -1,34 +1,36 @@
-# Install Preview and Print Workstation Components
+# Preview and Print Installation Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the `preview_ready` and `print_ready` components to fulfill the workstation delivery target, leveraging existing starting_stock components to minimize redundant installations.
+Install `preview_ready` and `print_ready` components when their prerequisites are already satisfied by the starting_stock, ensuring minimal work unit usage and correct installation order.
 
 ## Possible Strategies
-1. Confirm `preview_ready` and `print_ready` are not already available in `available_outputs`.
-2. Install `preview_ready` using `install_preview` if missing.
-3. Install `print_ready` using `install_print` if missing.
-4. Submit the installation once both required outputs are confirmed.
+1. Validate starting_stock contains all required prerequisites (font, glyph, layout, raster, runtime, text)
+2. Install missing components in sequential order to satisfy dependencies for both Preview and Print
+3. Submit installation when both required outputs are ready
 
 ## Retrieved Lessons
-- **Prerequisite Awareness**: Use `runtime-glyph-installation` to ensure foundational components are installed if needed (though not required for this task).  
-- **Minimal Installation**: Only install components explicitly required for `preview_ready` and `print_ready`, avoiding unnecessary steps.  
-- **Resource Management**: Use remaining work units efficiently (initial 11 units, 13 calls).  
+- **dependency-cu07-cu07-r12**: Preview requires sequential prerequisites (glyph → font → text → layout → raster → pdf → export)
+- **dependency-cu07-cu07-r14**: Print requires export_ready as a prerequisite
+- **dependency-cu07-cu07-r07**: Runtime readiness must be confirmed before sequential installation
+- **dependency-cu07-cu07-r05**: Sequential installation workflow starts with glyph and progresses through all components
 
 ## Execution Checklist
-- **Step 1**: Inspect `available_outputs` to confirm `preview_ready` and `print_ready` are not already present.  
-  - Use `inspect` to verify `available_outputs` and `remaining_work_units`.  
-- **Step 2**: If `preview_ready` is missing, install it using `install_preview`.  
-  - This produces `preview_ready` and consumes 1 work unit.  
-- **Step 3**: If `print_ready` is missing, install it using `install_print`.  
-  - This produces `print_ready` and consumes 1 work unit.  
-- **Step 4**: Submit the installation using `submit_installation` only when both `preview_ready` and `print_ready` are confirmed in `available_outputs`.  
+1. **Verify starting_stock**: Confirm font_ready, glyph_ready, layout_ready, raster_ready, runtime_ready, screen_ready, text_ready are available
+2. **Install missing components**:
+   - Install `pdf` to produce `pdf_ready` (required for export_ready)
+   - Install `export` to produce `export_ready` (required for print_ready)
+3. **Install required outputs**:
+   - Install `preview` to produce `preview_ready`
+   - Install `print` to produce `print_ready`
+4. **Submit installation** when both `preview_ready` and `print_ready` are available
 
 ## Cautions
-- **Prerequisite Validation**: Ensure no hidden dependencies for `preview_ready` or `print_ready` (e.g., `raster_ready` for `print_ready` is already in starting_stock).  
-- **Work Unit Limits**: Avoid exceeding remaining calls (13 total). Installing both components uses 2 calls, leaving 11 calls for potential errors.  
-- **Irreversible Failures**: Installing a component already ready or missing prerequisites voids the image. Always verify `available_outputs` before installation.  
-- **Submission Timing**: Submit only when both `preview_ready` and `print_ready` are confirmed to avoid incomplete outputs.  
+- Work units are limited (11 available); ensure installation order avoids exceeding limits
+- Do not install duplicate components - this voids the image
+- Prerequisite checks must confirm all dependencies are present before installation
+- Submission only occurs when both required outputs are explicitly available
+- If any installation fails due to missing prerequisites, restart from the sequential installation step
 
 Current observations and environment feedback always override this skill.

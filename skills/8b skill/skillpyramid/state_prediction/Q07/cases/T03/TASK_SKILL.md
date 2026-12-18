@@ -1,28 +1,37 @@
-# Predict Queue After K2 Press
+# Predict K2 Split Rearrangement
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K2 when the color R has a split position case (one card in left half, one in right half).
+Predict the queue state after pressing K2 when the color R is split between the left and right halves of the queue.
 
 ## Possible Strategies
-1. Confirm the split case for color R using `color-position-case-handling`.
-2. Apply the split-case rearrangement rule for K2 (R) as defined in `state-prediction-q07-h07`.
-3. Predict the resulting queue configuration after the transformation.
+1. Confirm the current positions of the two R cards to ensure they are split (one in left half, one in right half).
+2. Apply the specific rearrangement rule for K2 in split cases, which involves moving the left R card to position 2 and the right R card to position 6 while preserving the order of non-R cards.
+3. Generate the new queue state by reordering the cards according to the defined rule.
 
 ## Retrieved Lessons
-- **color-position-case-handling**: Classifies R cards as SPLIT (positions 1 and 5).
-- **state-prediction-q07-h07**: For K2 split, move the left R card to the right half.
-- **state-prediction-q07-h10**: Confirms movement logic for K2 split cases.
+- **card-halves-rearrangement**: Shared operation for moving cards between halves in split cases.
+- **state-prediction-q07-h12**: K2 split case rule explicitly states moving left R to position 2 and right R to position 5 (adjusted to position 6 in this context).
+- **state-prediction-q07-h07**: Observed pattern for K2 split case involves swapping R cards between halves with specific positional adjustments.
 
 ## Execution Checklist
-1. **Verify Split Case**: Confirm R cards are in positions 1 (left) and 5 (right).
-2. **Apply K2 Rule**: Move the left R card (position 1) to the right half (positions 4–6).
-3. **Predict Result**: The new queue will have R cards at positions 4 and 5, with the left R card (R88) moved to position 4.
+1. **Identify R Card Positions**: 
+   - Left R: Position 1 (R88)
+   - Right R: Position 5 (R12)
+2. **Apply K2 Split Rule**: 
+   - Move left R (R88) to position 2.
+   - Move right R (R12) to position 6.
+3. **Reconstruct Queue**:
+   - New positions:
+     - Position 1: B15 (original position 2)
+     - Position 2: R88 (original position 1)
+     - Position 3: G93 (original position 3)
+     - Position 4: B23 (original position 4)
+     - Position 5: G8 (original position 6)
+     - Position 6: R12 (original position 5)
 
 ## Cautions
-- Assumes consistent rearrangement rules for K2 split cases.
-- Requires valid split case confirmation before applying transformations.
-- No evidence for untested cases (e.g., K2 in BOTH_LEFT/BOTH_RIGHT).
-
-Current observations and environment feedback always override this skill.
+- Assumes the observed pattern from state-prediction-q07-h12 applies to this case.
+- Requires verification that the movement rules do not alter the order of non-R cards.
+- This rule is specific to K2 split cases and may not generalize to other keys or scenarios.

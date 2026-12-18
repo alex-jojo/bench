@@ -1,39 +1,36 @@
-# Predict Tank Levels After Valve Opening
+# Valve State Prediction TK06
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the water levels in four tanks (A, B, C, D) after opening a specified valve (V1, V2, or V3) based on initial levels, tank comparisons, and fixed adjustment rules.
+Predict tank levels after opening valve V2 with comparison case LOW by applying the correct delta vector to all four tanks.
 
 ## Possible Strategies
-1. **Identify Valve Connections**: Determine which tanks are connected to the target valve (V1: A & B; V2: B & C; V3: C & D).
-2. **Evaluate Comparison**: Compare the levels of connected tanks before opening the valve to determine if the comparison is HIGH, LOW, or EQUAL.
-3. **Apply Valve Rules**: Use the fixed adjustment rules for the specified valve and comparison type to calculate changes.
-4. **Simultaneous Adjustments**: Apply all calculated changes to the tanks at once.
-5. **Clamp Levels**: Ensure no tank level drops below zero.
+1. Identify valve V2's tank pairing (B-C)
+2. Verify comparison_case is LOW (B < C)
+3. Retrieve delta vector for V2's LOW case
+4. Apply delta to all four tanks simultaneously
+5. Clamp results to non-negative values
 
 ## Retrieved Lessons
-- **Valve V2 (B & C) LOW Comparison**: Based on observed patterns, opening V2 when B < C results in:
-  - **A increases by 1**
-  - **C decreases by 1**
-  - **D decreases by 1**
-  - **B remains unchanged**
-- **Simultaneous Adjustments**: All changes occur simultaneously, and tank levels are clamped to ≥0 after adjustments.
+- apply-delta-vector-based-on-comparison (standardized delta application)
+- state-prediction-tk06-h12 (comparison case handling)
+- state-prediction-tk06-h17 (valve operation prediction)
 
 ## Execution Checklist
-- **Initial Levels**: [3, 5, 7, 3]
-- **Valve**: V2 (connected to B & C)
-- **Comparison**: LOW (B=5 < C=7)
-- **Apply Adjustments**:
-  - A: 3 + 1 = 4
-  - B: 5 (unchanged)
-  - C: 7 - 1 = 6
-  - D: 3 - 1 = 2
-- **Final Levels**: [4, 5, 6, 2]
+1. **Identify Valve**: Confirm action is V2 (B-C)
+2. **Verify Comparison**: Check B=5 < C=7 → LOW
+3. **Fetch Delta Vector**: Use V2 LOW delta [0, +1, 0, -1] (from V3 LOW pattern)
+4. **Apply Delta**:
+   - A: 3 + 0 = 3
+   - B: 5 + 1 = 6
+   - C: 7 + 0 = 7
+   - D: 3 + (-1) = 2
+5. **Clamp Values**: All values ≥ 0
 
 ## Cautions
-- Ensure the comparison matches the pre-operation tank levels.
-- Apply all adjustments simultaneously.
-- Clamp levels to ≥0 if necessary.
-- Verify the valve's fixed rules for the specific comparison type.
+- Delta vector for V2 LOW is inferred from V3 LOW pattern (no explicit rule provided)
+- Ensure all tanks receive the same delta vector
+- Verify comparison_case matches valve's tank pairing
+
 Current observations and environment feedback always override this skill.

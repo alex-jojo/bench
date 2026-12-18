@@ -1,42 +1,38 @@
 ---
 name: multi-select-ol09-r11
 description: |
-  Manages conditional section inclusion while delegating mandatory sections to a shared skill.
+  Skill for onboarding section selection with appointment requirement
 ---
 
-# Conditional Section Inclusion
+# Onboarding Section Selection
 
 ## Purpose
-Handles dynamic section requirements based on employee attributes while delegating universal sections to a shared skill.
+Determines required sections for onboarding based on employee attributes, delegating appointment management to a dedicated skill.
 
 ## When to Use
-- When generating an onboarding letter with attribute-dependent sections (cross_city_move, normally_remote, etc.).
-- After ensuring mandatory sections (a and b) are handled by the shared skill.
+When selecting sections for an onboarding work order involving an employee with known attributes.
 
 ## Inputs / Expected Context
-- Employee attributes: cross_city_move, normally_remote, cohort_training, company_equipment, support_requested.
-- Reference data for attribute-dependent sections.
+- cohort_training (bool)
+- company_equipment (bool)
+- cross_city_move (bool)
+- support_requested (bool)
+- normally_remote (bool)
 
 ## Workflow
-[reuse skill: always-required-sections-a-b | when: foundational data required | provides: Position & Start Date, Contact Name & Email]
-1. Evaluate employee attributes to determine conditional sections:
-   - If cross_city_move is true: include relocation support section.
-   - If normally_remote is true: include remote setup guidelines.
-   - If cohort_training is true: include training schedule section.
-   - If company_equipment is true: include equipment checklist.
-   - If support_requested is true: include relocation support details.
-2. Write each conditional section exactly once with correct field values.
-3. Validate no duplicates across all sections (including shared sections).
+[reuse skill: appointment-onboarding | when: onboarding initiated | provides: mandatory appointment]
+Add section "a" (Appointment) as the first required step in every onboarding workflow.  
+If cohort_training = true, add section "c" (Training schedule).  
+If company_equipment = true, add section "d" (Equipment handover).  
+If normally_remote = true, add section "f" (Remote access).  
 
 ## Verification
-- Confirm shared sections (a and b) are present via reuse reference.
-- Ensure conditional sections are included based on attribute values.
-- Validate all sections appear exactly once with accurate data.
+Confirm sections "a", "c", "d", and "f" are included based on attribute values.
 
 ## Constraints / Guardrails
-- Cannot duplicate any section (including shared sections).
-- Attribute-dependent sections must be conditionally included.
-- Shared sections (a and b) must be handled by the designated skill.
+- Section "a" is always required
+- Sections "c", "d", and "f" depend on specific attribute values
+- Section "e" (Relocation support) is not required when support_requested = false
 
 ## Output
-- A completed onboarding letter with mandatory sections (a and b) and conditional sections based on employee attributes.
+Sections "a", "c", "d", and "f" added to the onboarding work order based on employee attributes

@@ -1,32 +1,36 @@
-# Hotel Selection Based on Travel Policy
+# Hotel Selection Condition Evaluator
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel based on the company's travel policy conditions and trip itinerary facts.
+Select the correct hotel based on the company's travel policy by evaluating conditions a-f in order, prioritizing train arrival (b) and check-in timing (d) criteria.
 
 ## Possible Strategies
-1. Evaluate conditions a, b, c, d, e, f in order of priority.
-2. Use the first true condition to determine the hotel.
-3. If all conditions are false, use the default option.
+1. Check if the lead guest arrives via train (condition b). 
+2. Verify if check-in occurs at or after 22:00 (condition d). 
+3. Confirm if the first meeting is before 09:00 (condition a). 
+4. Ensure the booking covers three nights (condition c). 
+5. Check if this is the lead guest's first visit (condition e). 
+6. Confirm if multiple people are traveling (condition f). 
 
 ## Retrieved Lessons
-- When condition `b` (train as final intercity leg) is true, select **Yunbo Hotel** (confirmed by HT-ht05-h16).
-- Condition `a` (meeting before 09:00) is false here (meeting starts at 09:30).
-- Condition `e` (first visit) is false (lead guest has visited before).
-- Condition `c` (three consecutive nights) is false (stay is one night).
-- Condition `d` (arrival after 22:00) is false (arrival at 19:30).
-- Condition `f` (multiple travelers) is false (only lead guest).
+- When condition **b** (train arrival) is true and no higher-priority conditions (a, c, d, e, f) are met, select **Yunbo Hotel**.
+- If check-in timing (d) is true, **Yunbo Hotel** is selected when combined with train arrival (b).
+- Meeting timing (a) affects selection, but it is evaluated before train arrival (b).
 
 ## Execution Checklist
-1. **Check condition a**: Meeting starts at 09:30 (after 09:00) → **false**.
-2. **Check condition b**: High-speed train as final leg → **true** (select **Yunbo Hotel**).
-3. **Verify other conditions**: All other conditions (c, d, e, f) are false and do not override condition b.
-4. **Select hotel**: **Yunbo Hotel** is the correct choice when condition `b` is true and other conditions are false.
+- **Check arrival method**: The lead guest's final intercity leg is a high-speed train → **b = true**.
+- **Check check-in time**: Arrival at 19:30 (before 22:00) → **d = false**.
+- **Check meeting timing**: First meeting at 09:30 (after 09:00) → **a = false**.
+- **Check stay duration**: Only one night → **c = false**.
+- **Check first visit**: Lead guest has visited before → **e = false**.
+- **Check group size**: Only one person → **f = false**.
+- **Evaluate conditions in order**: Since **b = true** and all prior conditions (a) are false, select **Yunbo Hotel**.
 
 ## Cautions
-- Conflicting skills exist for condition `a` (e.g., HT-ht05-h02 vs HT-ht05-h11), but these are irrelevant here since `a` is false.
-- Prioritize condition `b` when true, as it directly maps to **Yunbo Hotel** in this scenario.
-- Ensure arrival time (19:30) and meeting time (09:30) align with the cutoffs for conditions `d` and `a`, but these are not applicable here.
+- Ensure condition evaluation order is strictly followed (a → b → c → d → e → f).
+- Verify arrival timing against 22:00 cutoff for condition d.
+- Confirm single guest status affects e/f conditions.
+- Do not override condition b selection with other criteria unless higher-priority conditions are met.
 
 Current observations and environment feedback always override this skill.

@@ -1,37 +1,35 @@
-# Email Priority Evaluation
+# Priority Evaluation Based on Ordered Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority into P0-P3 based on service failure, customer impact, deadlines, executive senders, and urgent requests using organizational policy.
+Classify email priority (P0-P3) based on service failure, customer impact, deadlines, and urgency using ordered conditions.
 
 ## Possible Strategies
-1. Check for service failure (a) → P0
-2. If not, check for customer impact (b) and no workaround (c) → P1
-3. If not, check for deadline (d), executive (e), or urgent request (f) → P2
-4. Default to P3 if none apply
+1. Check for service failure (a) and customer impact (b) together, or no workaround (c)
+2. Evaluate deadlines (d) if no higher-priority conditions are met
+3. Check for executive sender (e) or urgent request (f) if no higher-priority conditions are met
+4. Default to P3 if none of the conditions apply
 
 ## Retrieved Lessons
-- **evaluate-priority-conditions**: Use ordered condition checking with strict priority: service failure > customer impact + no workaround > deadline/executive/urgent
-- **mx08-h01**: Executive senders (e) only influence priority when earlier conditions (a/b/c/d) are false
-- **mx-mx08-h16**: Deadlines (d) are secondary to service failures (a) and customer impact (b)
+- **Condition 1**: (a AND b) OR c → P0 (service failure, customer impact, or no workaround)
+- **Condition 2**: d → P1 (deadline)
+- **Condition 3**: e OR f → P2 (executive sender or urgent request)
+- **Default**: P3 (no conditions met)
 
 ## Execution Checklist
-1. **Check service failure (a)**: "internal processing service is running normally" → **false**
-2. **Check customer impact (b) AND no workaround (c)**: 
-   - "customer's work is proceeding normally" → **false** for b
-   - "no workaround available" → **true** for c
-   - **Combined**: false AND true = **false**
-3. **Check deadline (d), executive (e), or urgent request (f)**: 
-   - "no delivery date or completion deadline" → **false** for d
-   - "Project Specialist" → **false** for e
-   - "follow up on usual schedule" → **false** for f
-   - **Combined**: false OR false OR false = **false**
-4. **Default to P3**: All conditions false → **P3**
+1. **Check Condition 1**: Is there a service failure (a) and customer impact (b)? OR is there no workaround (c)?  
+   - If true → **Assign P0**
+2. **Check Condition 2**: Is there a stated deadline (d)?  
+   - If true → **Assign P1**
+3. **Check Condition 3**: Is the sender an executive (e) OR is there an urgent request (f)?  
+   - If true → **Assign P2**
+4. **Default**: If all conditions are false → **Assign P3**
 
 ## Cautions
-- Assumes standard organizational policy; may need adjustment for custom rules
-- Executive status (e) and urgent requests (f) only influence priority if earlier conditions are false
-- Deadlines (d) are secondary to service failures (a) and customer impact (b)
+- Conditions must be evaluated in strict order (a → b → c → d → e → f)
+- Do not assume missing conditions; rely solely on explicit email content
+- A deadline (d) alone does not override no workaround (c) unless service failure (a) is also present
+- Urgent requests (f) take precedence over deadlines (d) if both are present
 
 Current observations and environment feedback always override this skill.

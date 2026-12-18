@@ -1,32 +1,29 @@
-# Button Press Track Toggle and Connectivity Classification
+# Track Map Prediction for K1 Button Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the track map after pressing a button and classify the connectivity of an inspection pair based on the pre-press state.
+Predict the track map state after pressing K1, including relationship classification of inspection pair AB and the resulting track configuration.
 
 ## Possible Strategies
-1. **Identify the track assigned to the button** (e.g., K1 → AB).  
-2. **Check the current presence** of the track in the initial state.  
-3. **Toggle the track** (remove if present, add if absent).  
-4. **Classify the inspection pair's connectivity** before the press using pre-press track data.  
+1. Confirm inspection pair AB is assigned to K1
+2. Determine pre-press relationship (direct/indirect/disconnected) for AB
+3. Apply K1's edit rule (remove AB track)
+4. Predict resulting track map state
 
 ## Retrieved Lessons
-- The track assigned to the button (AB for K1) is toggled.  
-- Connectivity classification (direct/indirect/disconnected) is determined strictly from the **pre-press state**, not post-press outcomes.  
-- Indirect connections require alternative paths (e.g., A-B via A-D-B).  
+- K1's edit rule for AB is to remove the track (based on state-prediction-r09-h17)
+- Pre-press relationship classification depends on existing tracks (state-prediction-r09-h08)
+- Track map changes require maintaining other tracks (state-prediction-r09-h05)
 
 ## Execution Checklist
-- **Verify initial tracks**: Confirm AB is present in the current state.  
-- **Toggle AB**: Remove AB since it exists.  
-- **Classify AB pre-press**:  
-  - **Direct**: AB has a direct track (confirmed).  
-  - **Indirect**: No alternative paths exist between A and B in the pre-press state.  
-  - **Disconnected**: Not applicable.  
+- Verify inspection pair AB is assigned to K1
+- Check current track existence for AB (present)
+- Apply removal of AB track (K1's edit rule)
+- Confirm all other tracks remain unchanged (AC, AD, AE, BC, BD, BE, CD)
+- Classify AB relationship as direct (before press)
 
 ## Cautions
-- The classification depends solely on the **pre-press state**, not the post-press map.  
-- Ensure the toggle action only affects the assigned track (AB).  
-- Do not assume other tracks change unless explicitly stated.  
-
-Current observations and environment feedback always override this skill.
+- Assumes consistent button edit rules across states
+- Requires accurate initial track observation
+- Does not account for potential rule changes in different states

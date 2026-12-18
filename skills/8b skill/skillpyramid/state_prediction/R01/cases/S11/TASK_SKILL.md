@@ -1,44 +1,28 @@
-# Track Toggle Classification Prediction
+# Button Press Track Prediction Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts the track map and relationship classification after a button press using inspection pairs and initial track data.
+Predict the complete track map after pressing a button, classifying the pre-press relationship of the inspection pair and applying the toggle operation.
 
 ## Possible Strategies
-1. Analyze the initial track configuration to determine the current state of the inspection pair
-2. Classify the relationship (direct/indirect/disconnected) based on track connectivity
-3. Apply the button press to toggle the specified track
-4. Predict the resulting track map and updated classification
+1. **Pre-Press Relationship Check**: Use track presence analysis to determine if the inspection pair (AB for K1) is direct, indirect, or disconnected.
+2. **Apply Toggle Action**: Add or remove the inspection pair's track based on its current presence.
+3. **Post-Press Classification**: Re-evaluate connectivity after the track change.
 
 ## Retrieved Lessons
-- **K1 (AB)** toggles the AB track (verified in trajectory H04)
-- **Classification rules**: 
-  - Direct: Track exists between stations
-  - Indirect: Path exists through other stations
-  - Disconnected: No path exists
-- **Initial state analysis**: 
-  - Stations A and B are connected via C (AC-BC) 
-  - AB track is absent in initial configuration
+- **K1 (AB) Toggle**: Always toggles the AB track. Pre-press classification uses track-presence-and-connectivity-checker to determine indirect connectivity.
+- **Track Addition Logic**: If AB is absent and stations are indirectly connected via C/D, pressing K1 adds AB, creating a direct connection.
+- **State Consistency**: Ensure track changes only affect the inspection pair's track, preserving other tracks (AC, AD, BC, BD, CD, CE, DE).
 
 ## Execution Checklist
-1. **Verify initial track state**: Confirm AB is not present in [AC, AD, BC, BD, CD, CE, DE]
-2. **Classify relationship**: 
-   - A connected to C (AC)
-   - B connected to C (BC)
-   - Path exists through C → Indirect connection
-3. **Apply button press**: 
-   - K1 toggles AB track (add since it's absent)
-4. **Predict new track map**: 
-   - New tracks: AC, AD, BC, BD, CD, CE, DE, AB
-5. **Validate classification**: 
-   - With AB added, direct connection exists
-   - But question asks for classification **before** press → remains indirect
+- **Pre-Press Check**: Confirm AB is absent and stations A/B are indirectly connected via C/D.
+- **Apply K1**: Add AB track to the map.
+- **Post-Press Map**: Include all original tracks plus AB. Classify AB as direct.
 
 ## Cautions
-- Button effects depend on initial state (AB absent)
-- Track additions/removals affect connectivity classifications
-- Multiple routes may alter direct/indirect classifications
-- Always verify track existence before classification
+- Assumes consistent toggle behavior for K1. 
+- Requires accurate initial connectivity analysis. 
+- No side effects from other tracks (e.g., DE remains unchanged).
 
 Current observations and environment feedback always override this skill.

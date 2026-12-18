@@ -1,29 +1,34 @@
 ---
 name: od-od09-h10
 description: |
-  Applies "Double points" promotion when condition c is the first true condition in the evaluation sequence
+  Determines promotion based on condition evaluation order using a shared condition-checking workflow.
 ---
 
+# Promotion Decision Maker
+
 ## Purpose
-Applies the "Double points" promotion when the order was placed through the app (condition c) and it is the first true condition in the evaluation sequence.
+Applies the correct promotion by evaluating conditions in sequence, using a shared condition-checking workflow to ensure consistent priority logic.
 
 ## When to Use
-When the order was placed through the app (condition c) and it is the first true condition evaluated, triggering the "Double points" promotion.
+When resolving promotions based on ordered conditions (a-f) with a defined evaluation sequence, such as for "Double points" or "CNY 20 off" promotions.
 
 ## Inputs / Expected Context
-- Conditions a-f (first order, membership, app, subtotal ≥200, store-brand item, Saturday/Sunday)
-- Promotion mappings (e.g., c → Double points)
+- Three ordered conditions derived from facts a-f (e.g., a+b, d, e)
+- A default promotion (e.g., "No promotion") if all conditions are false
+- [reuse skill: condition-order-evaluator | when: conditions a-f are evaluated | provides: first true condition's promotion]
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: conditions a-f are checked sequentially | provides: first-true-condition promotion logic]
-1. Confirm the promotion is "Double points" when condition c is the first true condition in the evaluation sequence.
+1. [reuse skill: condition-order-evaluator | when: conditions a-f are evaluated | provides: first true condition's promotion]
+2. Use the evaluator's output to select the applicable promotion
+3. Return the determined promotion label (e.g., "Double points", "CNY 20 off", etc.)
 
 ## Verification
-Confirm that the promotion is "Double points" when condition c is the first true condition in the evaluation sequence.
+Confirm the promotion matches the first true condition's mapped result from the evaluator's output.
 
 ## Constraints / Guardrails
-- Conditions must be evaluated in the exact order a-f.
-- The promotion "Double points" is applied only if condition c is the first true condition.
+- Relies on the condition-order-evaluator for condition prioritization logic
+- Assumes external mapping between conditions and promotions
+- Does not handle condition selection or promotion configuration
 
 ## Output
-The promotion applied based on the first true condition in the evaluation sequence, which is "Double points" when condition c is met first.
+The promotion applied based on the first true condition or the default

@@ -1,55 +1,36 @@
 ---
 name: state-prediction-p02-h18
 description: |
-  Skill: Board Transition Rules for Glyphs g1, g2, and g3 with Toggle Cell Reuse
+  Skill Output with shared toggle-cell operation
 ---
 
-# Skill: Board Transition Rules for Glyphs g1, g2, and g3
+### Skill Output
 
-## Purpose
-Apply glyph-specific transition rules to a 3x3 grid by reusing a toggle-cell operation for core state inversion.
+#### **Glyph g1 (Buttons: A, F, H)**
+- **Rule**: Clicking a g1 cell toggles itself ([reuse skill: toggle-cell | when: g1 cell clicked | provides: cell toggle]) and the **down neighbor** if the original value was **1**.
+- **Supporting Evidence**:
+  - **Step 1**: Clicking F (g1, value 1) toggles F to 0 and I (down neighbor) to 1.
+  - **Boundary Case**: Clicking I (g1, value 1) toggles itself only (no down neighbor).
 
-## When to Use
-- When a cell with any glyph (g1/g2/g3) is clicked
-- When the task requires glyph-specific neighbor toggling after a base toggle
+---
 
-## Inputs / Expected Context
-- A 3x3 grid with cells labeled A-I (row-major order)
-- Each cell has a value (0 or 1) and a glyph (g1/g2/g3)
-- The original board state must be used for simultaneous updates
+#### **Glyph g2 (Buttons: C, D, E)**
+- **Rule**: Clicking a g2 cell toggles itself ([reuse skill: toggle-cell | when: g2 cell clicked | provides: cell toggle]) and the **down-left neighbor** if the original value was **0**.
+- **Supporting Evidence**:
+  - **Step 6**: Clicking E (g2, value 0) toggles E to 1 and G (down-left neighbor) to 0.
+  - **Step 7**: Clicking C (g2, value 1) toggles itself to 0 (no other changes).
 
-## Workflow
-1. **Identify the glyph** of the clicked cell
-2. **Check the current value** (0 or 1) of the clicked cell before the click
-3. **Apply base toggle**:
-   ```text
-   [reuse skill: toggle-cell | when: cell clicked | provides: state inversion]
-   ```
-4. **Apply glyph-specific additional toggles**:
-   - **g1**:
-     - If value was 1: Toggle cell below (row+1, same column)
-     - If value was 0: Toggle cell to the left (same row, column-1)
-   - **g2**:
-     - If value was 0: Toggle cell below (row+1, same column)
-     - If value was 1: Toggle cell to the right (same row, column+1)
-   - **g3**:
-     - If value was 0: No additional toggle
-     - If value was 1: Toggle cell to the right (same row, column+1)
-5. **Clipping**: Ensure changes are clipped at board boundaries
-6. **Simultaneous Updates**: Apply all changes based on the original board state before the click
+---
 
-## Verification
-- Confirm the clicked cell's value has flipped via toggle-cell
-- Validate glyph-specific additional toggles (if applicable)
-- Ensure neighboring cells are modified only as per rules
-- Validate that all updates occur simultaneously
+#### **Glyph g3 (Buttons: B, G, I)**
+- **Rule**: Clicking a g3 cell toggles itself ([reuse skill: toggle-cell | when: g3 cell clicked | provides: cell toggle]) and the **right neighbor** if the original value was **1**.
+- **Supporting Evidence**:
+  - **Step 2**: Clicking B (g3, value 0) toggles itself to 1 (no other changes).
+  - **Step 5**: Clicking G (g3, value 1) toggles G to 0 and H (right neighbor) to 0.
+  - **Boundary Case**: Clicking I (g3, value 1) toggles itself only (no right neighbor).
 
-## Constraints / Guardrails
-- No boundary-specific effects (edges behave like interior cells)
-- No cascading or chained interactions
-- Only the clicked cell and specified neighbors are modified
+---
 
-## Output
-- The clicked cell's value is inverted (0 ↔ 1) via toggle-cell
-- Glyph-specific additional toggles applied to designated neighbors (if applicable)
-- All other cells remain in their original state
+### **Unresolved Cases**
+- **Boundary Conditions**: Neighbor toggles are skipped if the cell is at the edge (e.g., no down neighbor for I).
+- **Untested Scenarios**: Rules assume neighbors exist for certain directions. Edge cases remain unvalidated but follow the original logic.

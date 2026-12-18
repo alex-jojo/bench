@@ -1,54 +1,33 @@
-# Ledger Close: Store Totals Generation
+# Generate Store Totals
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate store-level financial totals (`store_totals`) grouped by period and reporting line using a base worksheet, account dictionary, and required group expansions.
+Generate store totals by expanding groups, mapping reporting lines, and aggregating data to meet the deliverable requirements of one signed total per period, store, and reporting line.
 
 ## Possible Strategies
-1. Expand store, account, and period groups to unlock source data
-2. Map source rows to reporting lines using dictionary and expanded groups
-3. Aggregate mapped data into store-level totals
-4. Publish final output when requirements are met
+1. Ensure the dictionary is attached to enable group expansion and mapping.
+2. Expand the store group to unlock source data for aggregation.
+3. Map reporting lines using the dictionary and expanded groups.
+4. Aggregate totals by period, store, and reporting line.
+5. Publish the final `store_totals` output once all prerequisites are met.
 
 ## Retrieved Lessons
-- **dependency-r04-r17**: Store expansion must precede dictionary attachment and mapping
-- **dependency-r04-r10**: Mapping requires account/period expansions and dictionary attachment
-- **dependency-r04-r08**: Store/account/period expansions unlock source rows for processing
+- **Dictionary Attachment**: Always verify `dictionary_attached` is present before expanding groups (from `dependency-r04-r12`).
+- **Group Expansion**: Use `expand_store` to unlock source data for aggregation (from `expand-group`).
+- **Aggregation Workflow**: Apply `aggregate` to produce `store_totals` after mapping (from `dependency-r04-r07`).
 
 ## Execution Checklist
-1. **Expand Store Group**  
-   - Execute `expand_store` to produce `store_expanded`  
-   - Verify `store_expanded` appears in `available_outputs` via `inspect`
-
-2. **Expand Account Group**  
-   - Execute `expand_account` to produce `account_expanded`  
-   - Confirm `account_expanded` is available using `inspect`
-
-3. **Expand Period Group**  
-   - Execute `expand_period` to produce `period_expanded`  
-   - Validate `period_expanded` presence with `inspect`
-
-4. **Map Source Rows to Reporting Lines**  
-   - Execute `map_lines` using existing `dictionary_attached` and expanded groups  
-   - Ensure `mapped_rows` appears in `available_outputs` after mapping
-
-5. **Aggregate Totals**  
-   - Execute `aggregate` to produce `store_totals`  
-   - Verify `store_totals` is available via `inspect`  
-   - Confirm grouping keys match target requirements (period, store, reporting line)
-
-6. **Publish Final Output**  
-   - Execute `publish` when `store_totals` meets deliverable criteria  
-   - Ensure remaining work units (≥1) are available for publication
+1. **Inspect** the worksheet to confirm `dictionary_attached` is in `available_outputs`. If missing, use `load_dictionary` to attach it.  
+2. **Expand the store group** using `expand_store` to produce `store_expanded`.  
+3. **Map reporting lines** with `map_lines`, leveraging `account_index` and the attached dictionary.  
+4. **Aggregate** using `aggregate` to generate `store_totals` grouped by period, store, and reporting line.  
+5. **Publish** the worksheet once `store_totals` is in `available_outputs` and all prerequisites are satisfied.  
 
 ## Cautions
-- Do not reapply expansions after they've been used (single-use processing)
-- Verify `mapped_rows` contains required reporting line assignments
-- Monitor work unit consumption during aggregation
-- Ensure `store_expanded` is available before mapping
-- Confirm `aggregate` grouping keys match target requirements
-- Do not proceed without all required expansions (store, account, period)
-- Check `available_outputs` after each operation using `inspect`
+- **Prerequisite Dependency**: Ensure `dictionary_attached` is present before expanding groups; missing dictionaries void the candidate.  
+- **Order Matters**: Expand groups (e.g., `store_expanded`) before mapping and aggregation.  
+- **Work Unit Limits**: Monitor remaining work units during aggregation, as it costs 1 unit.  
+- **Avoid Redundancy**: Skip steps if outputs like `store_expanded` or `mapped_rows` are already present.  
 
 Current observations and environment feedback always override this skill.

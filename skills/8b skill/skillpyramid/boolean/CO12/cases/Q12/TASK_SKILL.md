@@ -1,30 +1,33 @@
-# Path to Team Ownership
+# File Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file paths into team ownership categories based on directory structure and filename patterns.
+Classify file ownership into @example/payments, @example/quality, @example/sdk-tooling, or @example/core based on path patterns with priority rules.
 
 ## Possible Strategies
-1. Check if the path contains a `payments` directory immediately after `sdk/src/` or `sdk/tests/` (condition a)
-2. If not, check if the path starts with `sdk/tests/` (condition b)
-3. If not, check for any directory component being `generated`, `v2`, or `models` at any depth (conditions c/d/e)
-4. If none match, use the filename ending with `.py` as default (condition f)
+1. Split the path into components and identify the filename
+2. Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a) → @example/payments
+3. If not, check if path starts with `sdk/tests/` (condition b) → @example/quality
+4. If not, check for `generated`, `v2`, or `models` directories **and** filename ends with .py (conditions c/d/e + f) → @example/core
+5. Default to @example/sdk-tooling if none match
 
 ## Retrieved Lessons
-- Uses prioritized conditions (a > b > c/d/e) from the condition-to-team-mapping skill
-- Treats `generated`, `v2`, and `models` directories as separate conditions
-- Evaluates conditions in strict order with no overlaps
+- Prioritize payments directories (a) > tests paths (b) > generated/v2/models + .py (c/d/e + f) > default
+- Verify directory components at all depths for c/d/e
+- Treat .py as final fallback when no other conditions match
 
 ## Execution Checklist
-- Check if path contains `sdk/src/payments/` or `sdk/tests/payments/` (condition a)
-- If not, check if path starts with `sdk/tests/` (condition b)
-- If not, check for any directory component being `generated`, `v2`, or `models` (conditions c/d/e)
-- If none match, apply default rule for `.py` files (condition f)
+- Split path into components and identify filename
+- Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` → if yes, select @example/payments
+- If not, check if path starts with `sdk/tests/` → if yes, select @example/quality
+- If not, check if any directory component is `generated`, `v2`, or `models` **and** filename ends with .py → if yes, select @example/core
+- If none match, select @example/sdk-tooling
 
 ## Cautions
-- Conditions must be evaluated in strict order: a → b → c/d/e
-- The filename suffix is only relevant for condition b (`.py` files under `sdk/tests/`)
-- Generated directories (`generated`) and versioning directories (`v2`) are treated as separate conditions
+- Maintain strict priority order for conditions
+- Verify directory components at all depths for generated/v2/models
+- Do not assume file content or business logic
+- .py filename is only relevant when no other conditions match
 
 Current observations and environment feedback always override this skill.

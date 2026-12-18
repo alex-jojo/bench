@@ -1,29 +1,39 @@
 ---
 name: multi-select-gb02-r08
 description: |
-  Gift Packing Skill (Provisional) with Tea & Cookies Base
+  Gift Box Packing Rules Based on Order Attributes with Conditional Item Inclusion
 ---
 
-# Gift Packing Skill (Provisional)
+# Gift Box Packing Rules Based on Order Attributes
 
-## Applicability Rules
-- **Item c (Birthday card)**: Required **if** `birthday` is true.  
-  *Evidence*: Trajectory R08 (step 3) includes "c" when `birthday: true`.  
-- **Items a (Tea) and b (Cookies)**: Always required as base items.  
-  *Evidence*: Shared operation from `always-pack-tea-and-cookies` skill.
+## Purpose
+Determine which items to pack based on order attributes like gift_wrap, birthday, and membership status, while reusing conditional inclusion logic from a shared skill.
 
-## Packing & Sealing Procedure
-1. [reuse skill: always-pack-tea-and-cookies | when: base items required | provides: Tea (a) and Cookies (b)]
-2. Pack `c` (Birthday card) if `birthday` is true  
-3. Seal the box  
+## When to Use
+- When packing a gift box and the order attributes are known.
+- When the policy requires items to be included conditionally based on specific attributes.
+
+## Inputs / Expected Context
+- `gift_wrap` (boolean): Indicates if gift wrapping is requested.
+- `birthday` (boolean): Indicates if the order is for a birthday.
+- `first_order` (boolean): Indicates if the customer is placing their first order.
+- `member` (boolean): Indicates if the customer is a store member.
+
+## Workflow
+1. [reuse skill: conditional-item-inclusion | when: order attributes are known | provides: conditional item inclusion logic]  
+2. **Confirm inclusion of item c (Birthday card)** if `birthday` is true.  
+3. **Ensure items a (Tea) and b (Cookies)** are included based on the shared skill's logic (e.g., `first_order` or `member` status).  
+4. **Exclude items d, e, f, x, y** unless explicitly required by the shared skill's conditions.  
+5. **Seal** the box only when it contains exactly the required items (no extras).
 
 ## Verification
-- Confirm box contains exactly one unit of "a" (Tea) and "b" (Cookies) from shared skill
-- Verify "c" (Birthday card) is present only when `birthday: true`
-- No extraneous items from this skill's execution
+- Confirm that the box contains exactly the items specified by the active attributes.  
+- Ensure no unneeded items are included (e.g., `d`, `e`, `f`, `x`, `y` unless explicitly required).  
 
 ## Constraints / Guardrails
-- Must execute `always-pack-tea-and-cookies` before conditional operations
-- Cannot be combined with skills that conditionally add "a" or "b"
-- Requires `birthday` attribute evaluation for step 2
-- Must be executed within the 12-call limit
+- Only includes items with confirmed conditions (e.g., `c` for `birthday`).  
+- Excludes items with unresolved or varying conditions (e.g., `d`, `f`, `x`, `y`).  
+- Relies on the shared skill to handle conditional logic for `a`, `b`, and other items.  
+
+## Output
+- A sealed box containing exactly the items required by the active order attributes.

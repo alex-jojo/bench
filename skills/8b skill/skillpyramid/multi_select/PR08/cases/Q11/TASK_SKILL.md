@@ -1,43 +1,36 @@
-# Supplier Application Review Rules
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate supplier applications by determining applicable checks based on attribute combinations and submitting findings using inspection results.
+Review supplier applications by determining applicable checks (A-F) based on attributes like settlement_channel, data_access, and supplier_tier. Submit findings and a decision (approve/request_changes) after inspecting all applicable checks.
 
 ## Possible Strategies
-1. Identify applicable checks using attribute relationships
-2. Inspect required materials for each applicable check
-3. Compile findings and evidence IDs
-4. Submit final report with approval or change request
+1. Inspect mandatory checks A (Entity identity) and B (Account ownership) first
+2. Evaluate conditional checks based on:
+   - Settlement_channel (direct/platform)
+   - Data_access (none/anonymous/personal)
+   - Onsite_service (true/false)
+   - Supplier_tier (standard/premium)
+3. Submit findings and decision after inspecting all applicable checks
 
 ## Retrieved Lessons
-- **Check C/D Applicability**: Use settlement_channel to determine between direct (C) and platform (D) checks
-- **Check E Applicability**: Apply when data_access is "anonymous"
-- **Check A/B Applicability**: Always required but no attribute correlation observed
-- **Check F Applicability**: Apply when onsite_service is true
+- Always inspect checks A and B for entity identity and account ownership verification
+- Check C (Direct settlement documents) applies when settlement_channel is direct
+- Check E (Data processing terms) applies when data_access is anonymous or personal
+- Check F (Onsite staff credentials) applies when onsite_service is true
 
 ## Execution Checklist
-1. **Determine Applicable Checks**:
-   - **Check C**: Settlement channel is "direct" (current value: direct)
-   - **Check E**: Data access is "anonymous" (current value: anonymous)
-   - **Check A**: Always applicable
-   - **Check B**: Always applicable
-
-2. **Inspect Materials**:
-   - **Check C**: Call `inspect("P1", "C")` with material handle "M3"
-   - **Check E**: Call `inspect("P1", "E")` with material handle "M5"
-   - **Check A**: Call `inspect("P1", "A")` with material handle "M1"
-   - **Check B**: Call `inspect("P1", "B")` with material handle "M2"
-
-3. **Submit Report**:
-   - After collecting findings, call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
+1. Inspect **Check A** (Entity identity) using `inspect("P1", "A")`
+2. Inspect **Check B** (Account ownership) using `inspect("P1", "B")`
+3. Inspect **Check C** (Direct settlement documents) using `inspect("P1", "C")` (settlement_channel is direct)
+4. Inspect **Check E** (Data processing terms) using `inspect("P1", "E")` (data_access is anonymous)
+5. After successful inspections, submit report with findings and decision
 
 ## Cautions
-- Ensure correct attribute values for check applicability
-- Verify material handles match check requirements
-- Maintain inspection order flexibility
-- Use "request_changes" if any check has defective findings
-- Complete all applicable checks regardless of findings
+- Mandatory checks A and B must always be inspected regardless of other attributes
+- Conditional checks depend on specific attribute combinations
+- Defective findings in mandatory checks require request_changes
+- Ensure no attribute dependencies override mandatory check requirements
 
 Current observations and environment feedback always override this skill.

@@ -1,33 +1,35 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selection by Relocation and Remote Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes and reference data, ensuring field accuracy and policy compliance.
+Select exactly the sections required by the company's policy based on the employee's attributes
 
 ## Possible Strategies
-1. Evaluate employee attributes to determine required sections
-2. Extract field values from reference data
-3. Write sections using write_section tool
-4. Submit the completed letter
+1. Always add sections a (Appointment) and b (Onboarding contact) as foundational requirements
+2. Add section e (Relocation support) when support_requested is true
+3. Add section f (Remote access) only if normally_remote is true
+4. Exclude sections c (Training schedule) and d (Equipment handover) when their conditions are false
+5. Never include sections x (Referral award) or y (Anniversary benefit)
 
 ## Retrieved Lessons
-- Always include Section a (Position & Start Date) and Section b (Contact Name & Email)
-- Include Section e (Relocation Contact & Deadline) when support_requested is true
-- Verify all fields match reference data exactly
-- Avoid duplicate sections and unnecessary additions
+- Always include a (Appointment) and b (Onboarding contact)
+- Add e (Relocation support) when support_requested = true
+- Exclude c (Training schedule) when cohort_training = false
+- Exclude d (Equipment handover) when company_equipment = false
+- Never include x (Referral award) or y (Anniversary benefit)
 
 ## Execution Checklist
-1. **Check Attributes**: Confirm support_requested is true (current observation shows it is)
-2. **Write Section a**: Use position "Design Assistant" and start_date "2027-03-01"
-3. **Write Section b**: Use contact_name "Casey Moss" and contact_email "casey.moss@example.org"
-4. **Write Section e**: Use relocation_contact "Jo Vale" and relocation_deadline "2027-03-08"
-5. **Submit Letter**: Call submit() after all required sections are written
+- Check if support_requested is true → Add e
+- Verify normally_remote status → Skip f
+- Confirm cohort_training is false → Skip c
+- Confirm company_equipment is false → Skip d
+- Always include a and b
 
 ## Cautions
-- Ensure no sections are added based on incorrect attributes
-- Verify all field values match reference data exactly
-- Do not include duplicate sections
-- Reserve one call for submission
+- Do not add sections without direct policy justification
+- Verify each section's conditions independently
+- Maintain exact section IDs from the catalog
+- Never include x (Referral award) or y (Anniversary benefit)
 
 Current observations and environment feedback always override this skill.

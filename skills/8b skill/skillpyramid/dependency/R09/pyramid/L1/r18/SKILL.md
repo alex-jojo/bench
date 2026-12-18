@@ -1,23 +1,29 @@
 ---
 name: dependency-r09-r18
 description: |
-  Provisional Skill: **Account Expansion Requirement** using expand-group
+  Ensure `account_expanded` output via shared `expand-group` operation
 ---
 
-### Provisional Skill: **Account Expansion Requirement**
+### Provisional Skill: **Necessity of `expand-group` for `account_expanded` Output**
 
-**Rule**:  
-If the target deliverable requires `account_expanded`, then execute `[reuse skill: expand-group | when: account group expansion | provides: account_expanded]` before publication. This ensures the original source account codes are materialized on the worksheet records.  
+**Supported Rule**:  
+The `account_expanded` output requires explicitly invoking the shared `expand-group` operation with the `account` group parameter. This is critical for materializing source account codes, as demonstrated by trajectory failures when this step was omitted.
 
 **Applicability**:  
-Valid when the required output is explicitly `account_expanded` (as in trajectory R18), and the available outputs do not include it. Requires confirmation via `inspect` that the group is not already expanded.  
+This rule applies to work orders needing `account_expanded` as a deliverable. It ensures the atomic `expand-group` operation is invoked with the `account` parameter when account-level expansion is required.
 
-**Unresolved Cases**:  
-- If the group expansion is not required, other operations (e.g., `map_lines`, `aggregate`) may suffice, but this rule applies only to group expansion tasks.  
-- A failed `expand_*` tool (e.g., due to missing prerequisites) would void the candidate, but this is handled by the tool's constraints.  
+**Workflow**
+1. [reuse skill: expand-group | when: account group required | provides: account_expanded]
 
-**Cited Evidence**:  
-- Trajectory R03 used `expand_account` to produce `account_expanded`, confirming the necessity of this step.  
-- The `inspect` step confirmed the absence of `account_expanded` before applying the expansion, validating its necessity.  
+**Constraints / Guardrails**
+- The `account` group must be the outermost remaining group.
+- This operation is single-use and voids the candidate if reapplied.
 
-**Note**: This skill delegates to `expand-group` for account-specific expansion, ensuring atomic reuse across workflows requiring group expansion.
+**Verification**
+Confirm `account_expanded` appears in `available_outputs` after the reuse operation.
+
+**Inputs / Expected Context**
+The worksheet must contain the base supplier batch and have the `account` group as the outermost remaining group.
+
+**Output**
+The `account_expanded` output as required by the deliverable.

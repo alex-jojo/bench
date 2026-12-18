@@ -1,24 +1,41 @@
 ---
 name: multi-select-mr10-r13
 description: |
-  Manages device setup for training sessions with breakout groups by reusing shared configuration logic, while handling other attribute-specific requirements
+  Provisional Skill: Device Requirements for Training Sessions with Remote Attendees and Presentations
 ---
 
-**Skill:**  
-When `training` is true **and** `breakout_groups` is true, reuse the shared configuration for devices 'a', 'b', and 'y' via the canonical skill `activate-a-b-deactivate-y`. This ensures 'a' and 'b' are on, and 'y' is off under these conditions. Additional logic handles other attribute combinations as needed.
+# Provisional Skill: Device Requirements for Training Sessions with Remote Attendees and Presentations
 
-**Observations:**  
-- The initial state had devices **d** and **y** on, but the final target state (after setting **a**, **b**, and turning **y** off) included **a**, **b**, and **d**. This implies **y** was incorrect in the initial state and required deactivation.  
-- The reward points (1 for each correct toggle) confirm that **a** and **b** were in the wrong state initially and needed activation, while **y** was incorrect and needed deactivation.  
+## Purpose
+Determines device requirements for training sessions involving remote attendees and presentations, building on foundational room setup.
 
-**Unresolved Alternatives:**  
-- Device **d**’s state (on in the final setup) might depend on other attributes (e.g., `large_meeting` or `presentation`), but the evidence does not clarify this.  
-- The policy allows devices to depend on up to two attributes, but this rule only addresses the combination of `training` and `breakout_groups`. Other attribute combinations (e.g., `presentation` and `remote_attendees`) may require additional rules.  
+## When to Use
+- When organizing training sessions (`training = true`) with remote participants and presentations
+- After completing the foundational room setup with main lighting and door occupancy sign
 
-**Excluded Possibility:**  
-- The initial state of **y** being on was incorrect for the given booking attributes (remote_attendees: false), so **y** is not required when remote attendees are absent. This rules out the possibility that **y** is always on.  
+## Inputs / Expected Context
+- `training` attribute set to true
+- `remote_attendees` attribute set to true
+- `presentation` attribute set to true
+- Room preparation completed via `main-lighting-and-door-sign`
 
-**Citation:**  
-Trajectory R13 demonstrates that activating **a** and **b** and deactivating **y** led to a successful setup under the given attributes.
+## Workflow
+1. [reuse skill: main-lighting-and-door-sign | when: preparing room | provides: basic setup with lighting and occupancy sign]  
+2. Enable lectern amplification (e) to support training sessions  
+3. Enable video conferencing terminal (d) for remote attendees  
+4. Enable projector (c) for presentations  
+5. Confirm readiness with final check  
 
-[reuse skill: activate-a-b-deactivate-y | when: training is true and breakout_groups is true | provides: a and b on, y off]
+## Verification
+- Main lighting (a) and door occupancy sign (b) are enabled via the shared skill  
+- Lectern amplification (e), video conferencing terminal (d), and projector (c) are enabled based on their conditions  
+- No conditional exceptions based on attributes  
+
+## Constraints / Guardrails
+- Always requires foundational setup via `main-lighting-and-door-sign`  
+- Training-specific devices (e) must still be explicitly enabled  
+- No optional configurations for core setup devices  
+- Must enable shared skill before other devices
+
+## Output
+Confirmed device configuration for training sessions with remote attendees and presentations

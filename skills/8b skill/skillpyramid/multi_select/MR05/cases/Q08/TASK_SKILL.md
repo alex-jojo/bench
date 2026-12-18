@@ -1,29 +1,27 @@
-# Room Setup for Large Meeting
+# Meeting Room Setup for Large Meeting
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure devices for a large meeting by adjusting switches based on the `large_meeting` attribute and confirming readiness.
+Configure the room for a large meeting by enabling foundational devices and any attribute-specific equipment based on the booking profile.
 
 ## Possible Strategies
-1. Identify devices that must be on/off based on `large_meeting = true` and `breakout_groups = false`.
-2. Adjust switches for devices `f` and `y` to ensure they are off.
-3. Confirm all required devices are on and others are off before calling `ready()`.
+1. Enable base devices for all meetings
+2. Add specialized equipment based on large_meeting attribute
+3. Confirm room readiness with final check
 
 ## Retrieved Lessons
-- **Device f and y must be off**: From `multi-select-mr05-r11` and `multi-select-mr05-r03`, devices `f` and `y` are explicitly required to be off for large meetings.
-- **No breakout group rules**: Since `breakout_groups = false`, the standard breakout group configuration (activating `a`, `b`, and deactivating `d`, `x`) is not required.
-- **Preserve correct initial states**: Devices already in the correct state (e.g., `c`, `e`) should remain unchanged.
+- Base devices (a, b) are always required for any meeting configuration
+- No additional devices are needed for large meetings without remote attendees, presentations, or breakout groups
 
 ## Execution Checklist
-1. **Check device `f`**: If on, turn it off using `set_device("f", false)`.
-2. **Check device `y`**: If on, turn it off using `set_device("y", false)`.
-3. **Verify final state**: Ensure `c` and `e` are on (already correct), and `f` and `y` are off.
-4. **Call `ready()`**: Confirm all required devices are on and others are off, then call `ready()` with remaining calls.
+1. Enable **Main lighting (a)** to ensure visibility for all attendees
+2. Enable **Door occupancy sign (b)** to indicate the room is in use
+3. Call `ready()` to confirm the room is configured correctly
 
 ## Cautions
-- **No dependency on breakout groups**: Since `breakout_groups = false`, avoid applying breakout group rules.
-- **No override for correct states**: Devices already in the correct state (e.g., `c`, `e`) should not be altered.
-- **Limited device scope**: Focus only on `f` and `y` for this configuration; other devices are either already correct or not required.
+- Do not enable devices for attributes not explicitly true (e.g., remote_attendees is false)
+- Verify the final on-list contains exactly the required devices before confirming readiness
+- Avoid assuming additional requirements beyond the stated attributes
 
 Current observations and environment feedback always override this skill.

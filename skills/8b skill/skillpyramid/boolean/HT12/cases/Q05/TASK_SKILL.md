@@ -1,28 +1,30 @@
-# Hotel Selection Policy
+# Hotel Selection Based on Travel Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel based on the company's travel policy conditions and priority rules.
+Select the appropriate hotel for a business trip by evaluating conditions in priority order (a → b → c) and applying a default if no conditions are met.
 
 ## Possible Strategies
-Evaluate conditions a (meeting before 09:00 on check-in day after), b (train intercity leg), and c (three consecutive nights) in order. If condition c is the first true condition, select Songting Hotel. If all conditions are false, use the default hotel selection.
+1. **Check condition a**: Determine if the meeting starts strictly before 09:00 on the day after check-in. In this case, the meeting starts at 09:30, so condition a is false.
+2. **Check condition b**: Verify if the lead guest's intercity leg is by train. The planned route is a flight, so condition b is false.
+3. **Check condition c**: Confirm if the booking covers at least three consecutive nights. The stay is for 3 nights, so condition c is true.
+4. **Select hotel for condition c**: Since condition c is the first true condition, select the hotel associated with this condition.
+5. **Default fallback**: If all conditions were false, use Qinglan Hotel as the default.
 
 ## Retrieved Lessons
-- When condition c (three consecutive nights) is the first true condition in the a → b → c priority sequence, select Songting Hotel.
-- Exclude Qinglan Hotel when conditions e (first visit), c (three nights), and d (arrival after 22:00) are true, but this scenario does not apply here.
-- Flight intercity leg (b=false) affects selection, so condition b is not met.
+- **condition-priority-hotel-assignment**: Use a → b → c priority with Qinglan Hotel as default. Conditions must be evaluated in fixed priority order, and the hotel selection corresponds to the first true condition.
 
 ## Execution Checklist
-1. Check if the first meeting starts before 09:00 on the check-in day after (condition a). If true, select Songting Hotel.
-2. If condition a is false, check if the intercity leg is a train (condition b). If true, select Songting Hotel.
-3. If both a and b are false, check if the stay covers three consecutive nights (condition c). If true, select Songting Hotel.
-4. If all conditions are false, use the default hotel selection (not applicable here).
+- **Condition a**: Meeting starts at 09:30 → false.
+- **Condition b**: Flight into city → false.
+- **Condition c**: 3 consecutive nights → true.
+- **Select hotel for condition c**: Hechuan Hotel (based on condition mapping).
+- **Verify**: Ensure no other conditions override and default is only used if all conditions are false.
 
 ## Cautions
-- Ensure condition evaluation follows a → b → c strictly.
-- Flight intercity leg (b=false) means condition b is not met.
-- The first meeting starts at 09:30, making condition a false.
-- The stay is three consecutive nights, making condition c true.
+- Assumes conditions map directly to hotel options. If condition mappings are unclear, use the default (Qinglan Hotel) as a safety measure.
+- Ensure the evaluation order strictly follows a → b → c. Do not skip or reorder conditions.
+- If feedback rules out a hotel for a condition, re-evaluate the mapping and adjust selection accordingly.
 
 Current observations and environment feedback always override this skill.

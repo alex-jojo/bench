@@ -1,46 +1,40 @@
 ---
 name: multi-select-mr10-r04
 description: |
-  Skill: Device Configuration Based on Booking Attributes with Reused Logic
+  Skill: Device Selection for Large Meetings with Remote Attendees and Presentations using foundational setup
 ---
 
-### Skill: Device Configuration Based on Booking Attributes  
-**Supported Rules:**  
-1. **Training sessions (training = true)** require devices **a, b, d** to be **on**.  
-   - *Evidence:* The booking had `training: true`, and devices `a`, `b`, and `d` were turned on in the trajectory. These devices were initially off and required activation.  
-2. **Breakout groups (breakout_groups = true)** require devices **e, f, y** to be **off**.  
-   - *Evidence:* The booking had `breakout_groups: true`, and devices `e`, `f`, and `y` were turned off in the trajectory. These devices were initially on and required deactivation.  
+# Device Selection for Large Meetings with Remote Attendees and Presentations
 
-**Applicability:**  
-- The rules apply when **training = true** and **breakout_groups = true**.  
-- Devices **a, b, d** are explicitly required to be **on** under these conditions.  
-- Devices **e, f, y** are explicitly required to be **off** under these conditions.  
+## Purpose
+Enables device configuration for large meetings with remote attendees and presentations by reusing foundational room setup.
 
-**Unresolved Alternatives:**  
-- **Large_meeting = true** (also present in the booking) may influence device states, but no evidence in this trajectory confirms or denies its role.  
-- Other attribute combinations (e.g., `remote_attendees` or `presentation`) could theoretically affect device settings, but this instance does not provide data to test these possibilities.  
+## When to Use
+- When preparing a large meeting (`large_meeting` is true)
+- When some attendees join remotely (`remote_attendees` is true)
+- When a presentation is planned (`presentation` is true)
+- When no training session is involved (`training` is false)
+- When attendees stay as one group (`breakout_groups` is false)
 
-**Citation:**  
-- Trajectory `R04` shows devices `a`, `b`, and `d` were activated and `e`, `f`, and `y` were deactivated, aligning with the booking attributes `training: true` and `breakout_groups: true`. The final `ready()` call confirmed success.  
+## Inputs / Expected Context
+- Room booking request with `large_meeting`, `remote_attendees`, `presentation`, `training`, and `breakout_groups` attributes
+- Precondition: "main-lighting-and-door-sign" skill must be enabled first
 
-**Note:** This skill is specific to the observed attributes and devices in this instance. Generalization requires further data.
+## Workflow
+1. [reuse skill: main-lighting-and-door-sign | provides: basic room setup]
+2. Enable Projector (c) and Lectern amplification (e) for presentation (true)
+3. Enable Video conferencing terminal (d) for remote_attendees (true)
 
-## Workflow  
-1. [reuse skill: activate-a-b-deactivate-y | when: training is true and breakout_groups is true | provides: a and b on, y off]  
-2. If `training` is true:  
-   - Turn on device **d** if it is off  
-3. If `breakout_groups` is true:  
-   - Turn off device **e** if it is on  
-   - Turn off device **f** if it is on  
+## Verification
+- "main-lighting-and-door-sign" skill is enabled in the on-list
+- Projector (c), Lectern amplification (e), and Video conferencing terminal (d) are enabled based on their conditions
+- No extraneous devices are included
 
-## Verification  
-- Confirm `a` and `b` are on (via reused skill)  
-- Confirm `d` is on (if training is true)  
-- Confirm `e` and `f` are off (if breakout_groups is true)  
-- Confirm `y` is off (via reused skill)  
+## Constraints / Guardrails
+- Requires "main-lighting-and-door-sign" as a prerequisite
+- Cannot omit foundational setup devices
+- Only enables devices explicitly tied to attributes (presentation, remote_attendees)
+- Does not support ambient devices like background music (x) or decorative lights (y)
 
-## Constraints / Guardrails  
-- Only applies when **training = true** and **breakout_groups = true** for the reused skill  
-- Does not modify other devices (e.g., 'x', 'z')  
-- Preserves existing rules for other attribute combinations  
-- Reused skill handles `a`, `b`, and `y` states explicitly
+## Output
+Confirmed device configuration for large meetings with remote attendees and presentations

@@ -1,30 +1,31 @@
-# Track Relationship Classification Before K2 Press
+# Button Toggle Track with Relationship Classification
 
-This skill determines the relationship between station pair CD before pressing K2 by analyzing current track connectivity. The classification is based on existing tracks and indirect paths.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify the station pair CD as direct, indirect, or disconnected before pressing K2 by analyzing current track connectivity.
+Predict the track map after pressing K2 and classify the pre-press relationship between stations C and D.
 
 ## Possible Strategies
-1. Check if CD track exists in current tracks (it does not)
-2. Analyze indirect paths between C and D using existing tracks
-3. Classify based on connectivity rules
+1. Check if the CD track exists in the current map
+2. Classify the pre-press relationship (direct/indirect/disconnected) based on connectivity
+3. Apply K2's toggle action (add/remove CD track)
+4. Predict the updated track map after the change
 
 ## Retrieved Lessons
-- Use track-relationship-classifier to determine connectivity states
-- Indirect paths require alternative routes through other stations
-- K2 toggles CD track (add if absent, remove if present)
+- Use inspection pair mapping to identify target track (CD for K2)
+- Classify relationships based on track presence and connectivity
+- Toggle action adds/removes the inspection pair track
+- Maintain other tracks unchanged
 
 ## Execution Checklist
-1. **Verify Track Presence**: Confirm CD is not in current tracks [AB, AC, AD, AE, BC, BD, CE, DE]
-2. **Check Indirect Paths**: 
-   - C connected to A (AC) and A connected to D (AD) → C-A-D path
-   - C connected to B (BC) and B connected to D (BD) → C-B-D path
-3. **Classify Relationship**: Since no direct track exists but indirect paths are present → **indirect**
+- Confirm CD track is absent from current map (AB, AC, AD, AE, BC, BD, CE, DE)
+- Verify indirect connectivity between C and D through AC/BC and AD/BD
+- Apply K2 action to add CD track
+- Update track map with new CD track
 
 ## Cautions
-- Ensure all potential indirect routes are considered
-- Verify track presence/absence matches inspection_pairs
-- Avoid assuming future state changes during classification
+- Assume same button-relationship mapping across states
+- Verify connectivity through multiple paths when track is absent
+- No observed disconnected cases in this configuration
 
 Current observations and environment feedback always override this skill.

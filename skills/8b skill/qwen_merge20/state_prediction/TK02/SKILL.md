@@ -1,96 +1,89 @@
 
 
-# Valve Delta Rules for Tank Level Adjustments
+# **Valve Delta Rules for TK02 Instance**
 
-## Application Procedure
-1. **Identify the specified valve** (V1, V2, or V3) and its connected tanks (A-B for V1, B-C for V2, C-D for V3).
-2. **Determine the comparison case** from the `before` state:
-   - **HIGH**: Left tank level > Right tank level
-   - **EQUAL**: Left tank level = Right tank level
-   - **LOW**: Left tank level < Right tank level
-3. **Apply the corresponding delta vector** for the valve and comparison case (see "Supported Rules").
-4. **Update all four tanks simultaneously** using `next_state[i] = max(0, before[i] + delta[i])`.
+## **Application Procedure**
+1. **Identify the specified valve** (V1, V2, or V3) and its connected tanks (A-B, B-C, or C-D).  
+2. **Determine the comparison case** based on the `before` state:  
+   - **HIGH** if left tank > right tank (e.g., A > B for V1).  
+   - **EQUAL** if left = right.  
+   - **LOW** if left < right.  
+3. **Apply the delta vector** for the valve and comparison case (see rules below).  
+4. **Update all four tanks** using `next_state[i] = max(0, before[i] + delta[i])`.  
 
 ---
 
-## Supported Rules
-
+## **Conditional Rules**
 ### **Valve V1 (A-B)**
-- **LOW (A < B)**: `[+1, 0, 0, 0]`  
-  *Example:* A increases by 1, others unchanged.
-- **EQUAL (A = B)**: `[+1, 0, 0, -1]`  
-  *Example:* A increases by 1, D decreases by 1.
-- **HIGH (A > B)**: `[-1, 0, -1, +1]`  
-  *Example:* A and C decrease by 1, D increases by 1.
+- **HIGH (A > B):**  
+  - Delta: `[-1, 0, -1, +1]`  
+  - *Example:* Step 2 (before [9,8,11,9] → [8,8,10,10]).  
+- **EQUAL (A = B):**  
+  - Delta: `[+1, 0, 0, -1]`  
+  - *Example:* Step 4 (before [7,7,11,10] → [8,7,11,9]).  
+- **LOW (A < B):**  
+  - Delta: `[+1, 0, 0, 0]`  
+  - *Example:* Step 5 (before [1,7,11,8] → [2,7,11,8]).  
 
 ### **Valve V2 (B-C)**
-- **LOW (B < C)**: `[-1, +1, 0, +1]`  
-  *Example:* B increases by 1, D increases by 1, A decreases by 1.
-- **HIGH (B > C)**: `[-1, 0, 0, 0]`  
-  *Example:* A decreases by 1, others unchanged.
-- **EQUAL (B = C)**: `[0, 0, +1, -1]`  
-  *Example:* C increases by 1, D decreases by 1.
+- **LOW (B < C):**  
+  - Delta: `[-1, +1, 0, +1]`  
+  - *Example:* Step 1 (before [10,7,11,8] → [9,8,11,9]).  
+- **HIGH (B > C):**  
+  - Delta: `[-1, 0, 0, 0]`  
+  - *Example:* Step 4 (before [7,7,11,10] → [6,7,11,10]).  
+- **EQUAL (B = C):**  
+  - Delta: `[0, 0, +1, -1]`  
+  - *Example:* Step 1 (before [8,5,7,9] → [7,6,7,10]).  
 
 ### **Valve V3 (C-D)**
-- **LOW (C < D)**: `[-1, 0, -1, 0]`  
-  *Example:* A and C decrease by 1, others unchanged.
-- **EQUAL (C = D)**: `[-1, -1, +1, 0]`  
-  *Example:* A and B decrease by 1, C increases by 1.
-- **HIGH (C > D)**: `[0, 0, +1, 0]`  
-  *Example:* C increases by 1, others unchanged.
+- **LOW (C < D):**  
+  - Delta: `[-1, 0, -1, 0]`  
+  - *Example:* Step 3 (before [8,8,10,10] → [7,7,11,10]).  
+- **EQUAL (C = D):**  
+  - Delta: `[-1, -1, +1, 0]`  
+  - *Example:* Step 3 (before [8,8,10,10] → [7,7,11,10]).  
+- **HIGH (C > D):**  
+  - Delta: `[0, 0, +1, 0]`  
+  - *Example:* Step 5 (before [8,7,11,9] → [8,7,12,9]).  
 
 ---
 
-## Unresolved Cases
-- **V1 (A < B)**: Confirmed in multiple sources.  
-- **V1 (A > B)**: Observed in some sources (e.g., H01, H07, H12), but not all.  
-- **V2 (B = C)**: Observed in some sources (e.g., H02, H07, H10), but not all.  
-- **V2 (B < C)**: Confirmed in multiple sources.  
-- **V3 (C = D)**: Observed in some sources (e.g., H01, H07, H11), but not all.  
-- **V3 (C < D)**: Confirmed in multiple sources.  
+## **Unresolved Cases**
+- **V1 EQUAL/HIGH**: No evidence for `EQUAL` (A = B) or `HIGH` (A > B) in some sources (e.g., H01, H03).  
+- **V2 EQUAL/HIGH**: Only `LOW` (B < C) and `HIGH` (B > C) are confirmed; `EQUAL` (B = C) is partially observed.  
+- **V3 EQUAL/HIGH**: Only `LOW` (C < D) and `EQUAL` (C = D) are confirmed; `HIGH` (C > D) is untested.  
 
 ---
 
-## Observations
-- **Consistent Patterns**:  
-  - V1's LOW case consistently increases A by 1.  
-  - V2's LOW case affects all four tanks simultaneously.  
-  - V3's LOW case decreases A and C by 1.  
-- **Non-Connected Tank Changes**:  
-  - Deltas for non-connected tanks (e.g., D during V1 activation) are explicitly modeled.  
-- **Clamping to Zero**:  
-  - Negative values are clamped to 0 (e.g., step 3 in H03).  
-- **Trajectory Validation**:  
-  - Rules are validated by observed steps in multiple trajectories (e.g., H01-H20).  
+## **Key Notes**
+- **Delta vectors apply to all four tanks** simultaneously, even if the valve connects only two.  
+- **Negative values are clamped to 0** (e.g., `max(0, before[i] + delta[i])`).  
+- **Rules are based on observed data** from trajectories (H01–H20). Unresolved cases may behave differently.  
+- **Symmetry assumptions** (e.g., V1 HIGH = -V1 LOW) are not explicitly validated.  
 
 ---
 
-## Applicability
-- **Supported Rules**: Apply to comparison cases observed in the trajectory.  
-- **Unresolved Cases**: May vary based on hidden rules or untested scenarios.  
-- **Edge Cases**:  
-  - If a comparison case is not explicitly observed, use the most consistent delta from overlapping sources.  
-  - For unresolved cases, assume the delta vector is undefined unless further evidence is provided.  
+## **Example Workflow**
+**Input:**  
+- `before` = [9, 8, 11, 9]  
+- `action` = V1  
+
+**Steps:**  
+1. **Comparison Case**: A (9) > B (8) → **HIGH**.  
+2. **Delta**: `[-1, 0, -1, +1]`.  
+3. **Update**:  
+   - A: `max(0, 9 + (-1)) = 8`  
+   - B: `max(0, 8 + 0) = 8`  
+   - C: `max(0, 11 + (-1)) = 10`  
+   - D: `max(0, 9 + 1) = 10`  
+**Output:** `[8, 8, 10, 10]`  
 
 ---
 
-## Example
-**Before**: `[9, 8, 11, 9]`  
-**Action**: V1 (A-B)  
-**Comparison Case**: HIGH (A > B)  
-**Delta Vector**: `[-1, 0, -1, +1]`  
-**Next State**:  
-- A: `max(0, 9 - 1) = 8`  
-- B: `max(0, 8 + 0) = 8`  
-- C: `max(0, 11 - 1) = 10`  
-- D: `max(0, 9 + 1) = 10`  
-**Result**: `[8, 8, 10, 10]`  
+## **Limitations**
+- **Unresolved cases** (e.g., V1 EQUAL) require additional data.  
+- **Conflicts** in delta vectors (e.g., V2 LOW in H04) suggest potential errors or untested scenarios.  
+- **Symmetry assumptions** for unobserved cases may not hold.  
 
----
-
-## Notes
-- **Conflict Resolution**: If conflicting deltas exist for the same case, prioritize rules from sources with the most consistent evidence.  
-- **Unresolved Cases**: Use caution when applying rules to untested scenarios.  
-- **Budget Constraints**: If the agent exhausts its budget, the goal may not be achievable with the current rules.  
-
-This skill synthesizes all observed rules and unresolved cases from the provided trajectories, ensuring consistent application while acknowledging limitations.
+This skill applies to the observed cases in the trajectories and does not generalize to untested scenarios.

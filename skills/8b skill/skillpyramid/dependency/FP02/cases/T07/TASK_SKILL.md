@@ -1,36 +1,29 @@
-# Cut Openings for Walls
+# Create Walls with Openings
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate walls_with_openings by sequentially extruding walls from footprints, resolving door positions, and cutting openings using calibrated assemblies
+Generate `walls_with_openings` by resolving door positions and cutting openings into wall solids, using available plan fragments and structural data.
 
 ## Possible Strategies
-1. Verify assembled_plan availability
-2. Extrude walls to create wall_solids (if not already present)
-3. Resolve door positions for openings
-4. Cut openings in wall solids
-5. Confirm walls_with_openings completion
+1. **Resolve Door Positions**: Use `resolve_door_positions` to determine opening locations from the `assembled_plan` and `source_sheets`.
+2. **Cut Openings**: Apply `cut_openings` to `wall_solids` (derived from `assembled_plan`) using resolved door positions.
+3. **Verify Dependencies**: Ensure `assembled_plan` and `source_sheets` are present to avoid recalculating foundational data.
 
 ## Retrieved Lessons
-- **Mandatory Step**: `cut_openings` must execute after `resolve_door_positions` and before `publish` (dependency-fp02-r03)
-- **Dependency Chain**: `extrude_walls` → `resolve_door_positions` → `cut_openings` (dependency-fp02-r06)
-- **Sequential Processing**: `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` (dependency-fp02-r12)
+- **Standardized Workflow**: Follow the sequence `resolve_door_positions` → `cut_openings` to ensure openings align with structural data (from `create-walls-with-openings`).
+- **Axis Splitting Dependency**: While `split_intersections` and `weld_endpoints` are typically required for wall networks, `assembled_plan` may already provide sufficient structural context to bypass these steps (from `dependency-fp02-r10`).
+- **Critical Failure Mode**: Missing `door_positions` or `wall_solids` will invalidate `walls_with_openings` (from `dependency-fp02-r03`).
 
 ## Execution Checklist
-1. **Inspect Inventory**: Use `inspect` to confirm available_outputs includes `assembled_plan` and check for existing `wall_solids`  
-2. **Extrude Walls**: If `wall_solids` missing, execute `extrude_walls` (requires `wall_footprints` from `assembled_plan`)  
-3. **Resolve Door Positions**: Execute `resolve_door_positions` (requires `wall_network` from `split_intersections` and `weld_endpoints`)  
-4. **Cut Openings**: Execute `cut_openings` with `wall_solids` and `door_positions`  
-5. **Verify Completion**: Confirm `walls_with_openings` is in inventory  
-6. **Publish**: Use `publish` when all required outputs are present  
+- **Confirm Inputs**: Ensure `assembled_plan` and `source_sheets` are in the inventory.  
+- **Resolve Door Positions**: Execute `resolve_door_positions` to generate `door_positions`.  
+- **Cut Openings**: Run `cut_openings` using `wall_solids` (derived from `assembled_plan`) and `door_positions`.  
+- **Verify Output**: Confirm `walls_with_openings` is produced before using `publish`.
 
 ## Cautions
-- Requires `assembled_plan` as input
-- Must maintain work unit budget (12 units available)
-- Avoid redundant processing of completed steps
-- Ensure `wall_network` is formed before resolving door positions
-- Do not skip `extrude_walls` if `wall_solids` are missing
-- Publication fails without `walls_with_openings`
+- **Do Not Skip Axis Splitting**: If `assembled_plan` lacks structural detail, `split_intersections` and `weld_endpoints` may be required (from `dependency-fp02-r10`).  
+- **Avoid Redundant Steps**: Skip `build_wall_footprints` and `extrude_walls` if `assembled_plan` already contains `wall_solids`.  
+- **Resource Limits**: Monitor work units (12 available) and calls (14 remaining) to avoid exceeding limits during sequential operations.  
 
 Current observations and environment feedback always override this skill.

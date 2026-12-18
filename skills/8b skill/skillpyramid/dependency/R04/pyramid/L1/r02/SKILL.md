@@ -1,34 +1,35 @@
 ---
 name: dependency-r04-r02
 description: |
-  Provisional Skill: Account Expansion with Shared Store Expansion
+  Expand account group using the shared `expand-group` operation when account expansion is required.
 ---
 
-### Provisional Skill: Account Expansion with Shared Store Expansion
+### Provisional Skill: **Account Expansion via Reusable Group Expansion**
 
 **Purpose**  
-Produce `account_expanded` by reusing the shared `expand-store` operation and executing `expand_account`, ensuring compatibility with workflows requiring store expansion prerequisites.
+Expand the account group using the shared `expand-group` operation to produce `account_expanded`, enabling direct publication when the deliverable requires only this output.
 
 **When to Use**  
-Use this skill when the target output is `account_expanded` and store expansion (`store_expanded`) is a prerequisite. Requires the base worksheet in `starting_stock`.
+- When the target output is explicitly `account_expanded` and no other group expansions (e.g., `store_expanded`, `period_expanded`) are needed.  
+- When the worksheet meets the deliverable criteria immediately after expanding the account group.  
 
 **Inputs / Expected Context**  
-- Base worksheet must be present in `starting_stock`.  
-- No additional prerequisites beyond the base worksheet.  
+- A worksheet containing the base data and any prerequisite outputs (e.g., `base_worksheet`).  
+- The requirement for `account_expanded` as the sole deliverable output.  
 
 **Workflow**  
-1. [reuse skill: expand-store | when: store expansion required | provides: store_expanded]  
-2. Execute `expand_account` to open the exposed account group.  
-3. Verify `account_expanded` is available in `available_outputs`.  
-4. Publish the worksheet if `account_expanded` meets the deliverable criteria.  
+1. [reuse skill: expand-group | when: account expansion required | provides: account_expanded]  
+2. Verify `account_expanded` is available in `available_outputs`.  
+3. Publish the worksheet if the deliverable criteria are met.  
 
 **Verification**  
-Confirm `account_expanded` appears in `available_outputs` after `expand_account` is applied. Use `inspect` to validate the output before publication.  
+- Confirm `account_expanded` is present in `available_outputs` after step 1.  
+- Ensure no additional steps (e.g., `map_lines`, `aggregate`) are required for the deliverable.  
 
 **Constraints / Guardrails**  
-- Processing is single-use: Reapplying `expand_account` voids the candidate.  
-- Requires `starting_stock` to contain the base worksheet.  
-- Cannot be used if other grouping expansions (e.g., `period_expanded`) are required alongside `account_expanded`.  
+- **Single-step requirement**: This operation is atomic and cannot be combined with other steps (e.g., `map_lines`) in the same workflow.  
+- **Prerequisite dependency**: The group must be expandable in isolation; nested expansions or additional prerequisites (e.g., `dictionary_attached`) are not required for this operation.  
+- **Irreversible failure**: Applying this tool to an unexpandable group or missing prerequisites voids the candidate.  
 
 **Output**  
-The `account_expanded` output, ready for publication if it matches the deliverable requirement.
+- The expanded account output (`account_expanded`) directly satisfies the deliverable.

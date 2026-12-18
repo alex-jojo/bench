@@ -1,30 +1,38 @@
-# Promotion Selection Logic
+# Promotion Selection Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate promotion based on ordered conditions using shared evaluation logic. This skill applies the default promotion when all conditions are false.
+Select the correct promotion label based on the first true condition in an ordered evaluation sequence.
 
 ## Possible Strategies
-Evaluate conditions in sequence using the shared condition evaluation logic. If the first true condition is met, apply the corresponding promotion. If all conditions are false, use the default "No promotion".
+1. Check if the customer is a member (b) and the subtotal is ≥200 (d). If true, map to "Double points" or "Free shipping" based on condition priority.
+2. If the first condition is false, check if the order includes a store-brand item (e) or was placed on Saturday (f). If true, map to "Free shipping".
+3. If all conditions are false, use the default "No promotion" (though feedback rules this out in this case).
 
 ## Retrieved Lessons
-- **od-od06-h20**: Apply "Free shipping" when app-based (c) and store-brand item (e) conditions are met.
-- **od-od06-h15**: Prioritize conditions using shared evaluation logic, with store-brand item (e) as the first priority.
-- **od-od06-h09**: Use condition priority for promotion selection, ensuring all six facts (a, b, c, d, e, f) are uniquely mapped across conditions.
+- **OD-od06-h02**: Member (b) and subtotal ≥200 (d) combination triggers "Double points" or "Free shipping" depending on condition priority.
+- **OD-od06-h14**: Store-brand item (e) typically maps to "Free shipping".
+- **OD-od06-h18**: When a, b, c, d are true and e/f are false, prioritize conditions that combine a/b or c/d. "Double points" is more likely if a/b are prioritized.
+- **OD-od06-h15**: Conditions e (store-brand) or f (Saturday) may override d (subtotal ≥200) if evaluated first.
 
 ## Execution Checklist
-1. **Check Condition 1**: Is the order app-based (c) AND includes a store-brand item (e)?  
-   - If **true**, apply "Free shipping".
-2. **Check Condition 2**: Is the merchandise subtotal ≥ CNY 200 (d)?  
-   - If **true**, apply "Double points".
-3. **Check Condition 3**: Was the order placed on Saturday/Sunday (f)?  
-   - If **true**, apply "Double points".
-4. **Default**: If all conditions are false, apply "No promotion".
+1. **Verify Facts**: 
+   - b = true (member)
+   - d = true (subtotal ≥200)
+   - e = true (store-brand item)
+   - f = true (Saturday)
+2. **Evaluate Conditions in Order**:
+   - If (b AND d) is true → "Double points"
+   - Else if (e OR f) is true → "Free shipping"
+   - Else if (c AND a) is true → "CNY 20 off"
+   - Else → "No promotion" (invalidated by feedback)
+3. **Map to Promotion**: 
+   - First true condition determines the label. Since (b AND d) is true, prioritize "Double points" unless feedback suggests otherwise.
 
 ## Cautions
-- Ensure conditions are evaluated in the exact order: (c AND e) → d → f.
-- Verify that all six facts (a, b, c, d, e, f) are uniquely mapped across conditions.
-- Avoid assuming condition syntax not explicitly defined in the task structure.
+- Feedback only eliminates submitted labels, not confirms others. "No promotion" is ruled out but does not confirm the exact condition order.
+- Store-brand (e) and Saturday (f) conditions may have conflicting priority rules. Ensure the first true condition is evaluated correctly.
+- If conditions are misordered, the promotion may differ from expected. Prioritize (b AND d) over (e OR f) unless feedback indicates otherwise.
 
 Current observations and environment feedback always override this skill.

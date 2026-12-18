@@ -1,29 +1,35 @@
 ---
 name: dependency-cu08-cu08-r06
 description: |
-  Provisional Skill: Prerequisite Validation for Print Installation with Reused Text Readiness
+  Verifies Print installation prerequisites after core components are installed
 ---
 
-### Provisional Skill: Prerequisite Validation for Print Installation with Reused Text Readiness  
-**Supported Rules**:  
-- **Install Print Only After Prerequisites Are Met**: The evidence shows that attempting to install `print_ready` without its prerequisite(s) results in a failure (`missing_processing_prerequisite`). This rules out installing `print_ready` without first fulfilling its dependencies.  
-- **Independent Installations May Be Reordered**: Components like `font_ready`, `text_ready`, or `screen_ready` can be installed in parallel or reordered, as their installation did not trigger failures in this trajectory.  
+### Dependency Verification for Print Installation  
 
-**Unresolved Cases**:  
-- **Unknown Prerequisite for Print**: The trajectory does not specify which component(s) are required for `print_ready`. While the failure indicates a missing prerequisite, the exact dependency remains untested.  
-- **Prerequisite Availability**: The starting_stock included `runtime_ready`, but no other components were explicitly listed as prerequisites for `print_ready`. This leaves ambiguity about whether `print_ready` depends on an unlisted component (e.g., `layout_ready` or `export_ready`).  
+**Purpose**  
+Confirms that Print component installation meets all required prerequisites after core components are installed.  
 
-**Observations**:  
-- Installing `glyph_ready`, `font_ready`, `text_ready`, and `screen_ready` succeeded without prerequisites, suggesting these components have no hidden dependencies in this context.  
-- The failure during `install_print` confirms that `print_ready` requires at least one unmet prerequisite, which could be a component not installed (e.g., `layout_ready`) or a resource constraint (e.g., work units).  
+**When to Use**  
+When installing Print or similar components that depend on foundational elements like Layout, Export, or other derived outputs.  
 
-**Alternative Explanations**:  
-- The prerequisite might be a component not listed in the tools (e.g., `layout_ready` or `export_ready`).  
-- The prerequisite could involve resource constraints (e.g., insufficient work units) rather than a missing component.  
+**Inputs / Expected Context**  
+- `sequential-component-installation` must have completed successfully  
+- Available work units for installation steps  
+- No prior installation of Print or dependent components  
 
-**Applicability**: This skill applies to any work order requiring `print_ready`, emphasizing the need to verify dependencies before installation. The example does not establish a universal rule but highlights the necessity of prerequisite checks.
+**Workflow**  
+1. [reuse skill: sequential-component-installation | when: installing core components | provides: runtime, glyph, font, text, layout, raster, pdf]  
+2. Verify `layout_ready` and `pdf_ready` are in `available_outputs`  
+3. If prerequisites are met, proceed to install `print_ready` using `install_print`  
+4. If prerequisites are missing, fail installation to preserve image integrity  
 
-## Workflow
-1. [reuse skill: runtime-glyph-font-text-installation | when: runtime_ready | provides: text_ready]  
-2. Confirm `text_ready` is in `available_outputs` before attempting `install_print`  
-3. Attempt `install_print` and verify result
+**Verification**  
+Confirm `print_ready` is installed only after all shared components and required dependencies are available.  
+
+**Constraints / Guardrails**  
+- Strict dependency validation: missing prerequisites cause irreversible failure  
+- Cannot install Print without `layout_ready` or `pdf_ready`  
+- Reuse of `sequential-component-installation` ensures foundational components are installed first  
+
+**Output**  
+`print_ready` installed if all prerequisites are satisfied, otherwise image voided

@@ -1,52 +1,45 @@
-# Install Export, Preview, and Print Workstation
+# Install Export, Preview, and Print Components
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Export, Preview, and Print components to meet the workstation's target requirements while managing work units and call limits.
+Install the Export, Preview, and Print components to meet the target workstation requirements, leveraging existing foundational components (font_ready, glyph_ready, runtime_ready) to minimize redundant installations.
 
 ## Possible Strategies
-1. Verify runtime_ready is available (already in starting_stock)
-2. Install export_ready, preview_ready, and print_ready components in parallel if dependencies are satisfied
-3. Confirm all required outputs are complete before submission
+Install the required components in parallel when prerequisites are satisfied, then submit. Leverage existing foundational components to avoid unnecessary steps.
 
 ## Retrieved Lessons
-- **Runtime Prerequisite**: All three components require runtime_ready, which is already available from starting_stock
-- **Component Independence**: Export, Preview, and Print can be installed independently after runtime is confirmed
-- **Resource Management**: Each installation consumes 1 work unit and 1 call, with 11 work units and 13 calls available
+- **install-runtime-glyph-font-sequence**: Validate that foundational components (font_ready, glyph_ready, runtime_ready) are already present in starting_stock.
+- **dependency-cu11-cu11-r11**: Use sequential installation for preview readiness, but only install required components (layout_ready, pdf_ready, screen_ready) if explicitly needed.
+- **dependency-cu11-cu11-r12**: Ensure preview_ready dependencies are met before installation, but prioritize required outputs (export_ready, preview_ready, print_ready) directly.
 
 ## Execution Checklist
-1. **Inspect Initial State**: 
-   - Confirm `runtime_ready` is in `available_outputs` (already present)
-   - Verify `font_ready` and `glyph_ready` are in `available_outputs` (from starting_stock)
-   - Check work_units (11) and remaining_calls (13) are sufficient for 3 installations
+1. **Confirm Foundational Components**:  
+   - Check `available_outputs` contains `font_ready`, `glyph_ready`, `runtime_ready` (already in starting_stock).  
+   - Skip reinstalling these components.
 
-2. **Install Export Component**:
-   - Use `install_export` tool
-   - Confirm `export_ready` appears in `available_outputs`
-   - Consume 1 work unit and 1 call
+2. **Install Export Component**:  
+   - Execute `install_export` to produce `export_ready`.  
+   - Verify `export_ready` is added to `available_outputs`.
 
-3. **Install Preview Component**:
-   - Use `install_preview` tool
-   - Confirm `preview_ready` appears in `available_outputs`
-   - Consume 1 work unit and 1 call
+3. **Install Preview Component**:  
+   - Execute `install_preview` to produce `preview_ready`.  
+   - Verify `preview_ready` is added to `available_outputs`.  
+   - **Note**: Ensure no missing prerequisites (e.g., `layout_ready`, `text_ready`) if required by hidden dependencies.
 
-4. **Install Print Component**:
-   - Use `install_print` tool
-   - Confirm `print_ready` appears in `available_outputs`
-   - Consume 1 work unit and 1 call
+4. **Install Print Component**:  
+   - Execute `install_print` to produce `print_ready`.  
+   - Verify `print_ready` is added to `available_outputs`.
 
-5. **Final Verification**:
-   - Check `export_ready`, `preview_ready`, and `print_ready` are all in `available_outputs`
-   - Ensure work_units (8 remaining) and remaining_calls (10) are sufficient
-
-6. **Submit Installation**:
-   - Use `submit_installation` tool
-   - Confirm submission succeeds when all required outputs are ready
+5. **Submit Installation**:  
+   - Execute `submit_installation` only when all required outputs (`export_ready`, `preview_ready`, `print_ready`) are in `available_outputs`.  
+   - Confirm `remaining_calls` allows submission (minimum 1 call required).
 
 ## Cautions
-- **Prerequisite Enforcement**: Installing any component with missing prerequisites (e.g., runtime_ready not present) will void the image
-- **Resource Limits**: 11 work units and 13 calls are available - 3 installations will consume 3 work units and 3 calls
-- **Starting Stock**: `font_ready` and `glyph_ready` are already present but not required for the target components
-- **Independent Installations**: Components can be installed in any order as long as prerequisites are met
-- **Submission Condition**: Only submit when all required outputs (`export_ready`, `preview_ready`, `print_ready`) are confirmed in `available_outputs`
+- **Avoid Reinstalling**: Do not reinstall `font_ready`, `glyph_ready`, or `runtime_ready` as they are already present.  
+- **Prerequisite Checks**: If `preview_ready` fails, inspect `available_outputs` for missing dependencies (e.g., `layout_ready`, `text_ready`).  
+- **Work Unit Management**: Monitor `work_units` (initial 11 units; 3 calls for installations + 1 for submission = 4 units used).  
+- **Order Sensitivity**: Installing components out of sequence (e.g., `preview_ready` before `layout_ready`) voids the image.  
+- **Submission Timing**: Submit only when all required outputs are confirmed in `available_outputs` to avoid invalid submissions.  
+
+Current observations and environment feedback always override this skill.

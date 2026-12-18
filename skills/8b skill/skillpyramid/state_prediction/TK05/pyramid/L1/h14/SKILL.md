@@ -1,67 +1,36 @@
 ---
 name: state-prediction-tk05-h14
 description: |
-  Skill: Valve Action Patterns Based on Comparison
+  Skill: Valve Delta Rules for Comparison Cases with Reuse
 ---
 
-## Skill: Valve Action Patterns Based on Comparison
+[reuse skill: valve-delta-rule-comparison-cases | when: valve action and comparison case are known | provides: standardized delta vectors for all valves and comparison cases]
 
-### Supported Rules
-1. **V1 (A-B)**:  
-   - **LOW (A < B)**:  
-     - **A decreases by 1**  
-     - **C increases by 1**  
-     - **B and D remain unchanged**  
-   *Applicability*: Observed in steps 1–3 and 5–6 of trajectory H14.  
-   *Evidence*: Consistent pattern of A↓1, C↑1 when V1 is opened with A < B.
+## Purpose
+Applies standardized delta vectors from `valve-delta-rule-comparison-cases` to predict tank level changes based on valve actions and tank comparisons.
 
-2. **V3 (C-D)**:  
-   - **HIGH (C > D)**:  
-     - **B decreases by 1**  
-     - **D decreases by 1**  
-     - **C and A remain unchanged**  
-   *Applicability*: Observed in steps 4 and 7 of trajectory H14.  
-   *Evidence*: Consistent pattern of B↓1, D↓1 when V3 is opened with C > D.
+## When to Use
+When a valve (V1, V2, or V3) is activated and the comparison between its connected tanks determines the delta vector. Uses `valve-delta-rule-comparison-cases` for delta calculations.
 
-### Unresolved Cases
-- **V1 (A-B)**:  
-  - **EQUAL (A = B)** or **HIGH (A > B)**:  
-    - No observed data to define changes.  
-    - Could involve symmetric adjustments (e.g., A↑1, B↓1) or other patterns.  
-
-- **V3 (C-D)**:  
-  - **EQUAL (C = D)** or **LOW (C < D)**:  
-    - No observed data to define changes.  
-    - Could involve adjustments to C or D alone, or interactions with other tanks.  
-
-### Notes
-- **Trajectory H14** shows that V1 and V3 actions consistently alter non-connected tanks (e.g., V1 affects C, V3 affects B). This may imply indirect interactions or unmodeled rules.  
-- **Untested Possibilities**:  
-  - V1 might adjust B or D under other comparisons.  
-  - V3 might affect A or C under other comparisons.  
-- **Rule Limitations**: Current rules apply only to observed cases; extrapolation requires further evidence.  
+## Inputs / Expected Context
+- Current water levels in [A, B, C, D] order  
+- Valve action (V1, V2, or V3)  
+- Comparison result (HIGH, EQUAL, or LOW) between the valve's connected tanks  
 
 ## Workflow
-[reuse skill: tank-comparison-adjustment | when: valve opens | provides: level adjustments based on comparison]  
-1. **Determine Comparison**: Compare the levels of the valve's connected tanks (e.g., A-B for V1, C-D for V3).  
-2. **Apply Valve-Specific Rules**:  
-   - For **V1 (A-B)**:  
-     - **LOW (A < B)**: A↓1, C↑1  
-     - **EQUAL (A = B)** or **HIGH (A > B)**: Unresolved (see Unresolved Cases).  
-   - For **V3 (C-D)**:  
-     - **HIGH (C > D)**: B↓1, D↓1  
-     - **EQUAL (C = D)** or **LOW (C < D)**: Unresolved (see Unresolved Cases).  
-3. **Simultaneous Changes**: Adjust all affected tanks' levels at once.  
-4. **Clamp to Zero**: If any tank's level drops below zero, set it to zero.  
+1. **Determine Comparison Case**: Compare the left and right tanks connected to the valve (e.g., A vs B for V1).  
+2. **Select Delta Vector**: Retrieve delta vector from `valve-delta-rule-comparison-cases` based on valve and comparison case.  
+3. **Apply Delta**: Update all four tanks simultaneously using `max(0, before[i] + delta[i])`.  
 
 ## Verification
-- Confirm that adjustments follow the specified valve rules and comparison logic.  
-- Ensure tanks are clamped to zero if levels go negative.  
+- Confirm deltas match observed examples (e.g., V1 LOW reduces A by 1 and increases C by 1).  
+- Ensure levels are clamped to ≥0 after updates.  
 
 ## Constraints / Guardrails
-- Only the specified valve's rules are applied.  
-- Other valves remain inactive.  
-- No external factors affect the adjustment logic.  
+- **Unresolved Cases**: Rules for V1 EQUAL/HIGH, V2 EQUAL/HIGH, and V3 EQUAL/HIGH are untested and may vary.  
+- **Dependency**: Relies on `valve-delta-rule-comparison-cases` for standardized delta vectors.  
+- **Consistency**: Deltas apply to all four tanks regardless of valve connectivity.  
+- **Clamping**: Negative results are set to 0.  
 
 ## Output
-- Updated levels of all tanks after the adjustment, with levels clamped to zero if necessary.
+Updated water levels in [A, B, C, D] order after applying the valve's delta vector.

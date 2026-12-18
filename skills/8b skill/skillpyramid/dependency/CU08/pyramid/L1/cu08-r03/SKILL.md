@@ -1,33 +1,32 @@
 ---
 name: dependency-cu08-cu08-r03
 description: |
-  Installs font_ready via shared runtime-glyph-font-text sequence
+  Installs the `Font` component after executing the shared component installation sequence
 ---
 
-### Provisional Skill: Dependency-Driven Component Installation for Font Readiness  
+### Font Installation with Dependencies
 
 **Purpose**  
-Achieves `font_ready` by reusing the validated `runtime_ready → glyph_ready → font_ready → text_ready` sequence from `runtime-glyph-font-text-installation`.  
+Installs the `Font` component after ensuring all prerequisite components are in place via a shared installation sequence.
 
 **When to Use**  
-- When `font_ready` is required as a prerequisite for other components.  
-- When the full dependency chain (`runtime_ready`, `glyph_ready`, `text_ready`) must be validated before proceeding.  
+When `Font` installation is required and the shared component sequence must be executed first.
 
 **Inputs / Expected Context**  
-- `runtime_ready` must be present in `available_outputs` to initiate the sequence.  
-- No other components in the sequence (`glyph_ready`, `font_ready`, `text_ready`) should already be installed to avoid redundancy.  
+- Starting stock with no pre-installed components  
+- Available work units for installation steps  
+- No prior installation of the shared components  
 
 **Workflow**  
-1. [reuse skill: runtime-glyph-font-text-installation | when: runtime_ready | provides: text_ready]  
+1. [reuse skill: sequential-component-installation | when: font installation required | provides: runtime, glyph, font, text, layout, raster, pdf]  
+2. Confirm `font_ready` is in `available_outputs` before proceeding to downstream tasks  
 
 **Verification**  
-- Confirm `font_ready` is in `available_outputs` as a side effect of the sequence.  
-- Ensure no irreversible failures occurred during installation.  
+Check that `font_ready` is present in `available_outputs` and that no installation steps were voided.  
 
 **Constraints / Guardrails**  
-- Must use the exact sequence `runtime_ready → glyph_ready → font_ready → text_ready` from the shared skill.  
-- Missing any step voids the image and ends the order.  
-- Cannot install non-sequential components without voiding the image.  
+- Strict dependency enforcement: skipping the shared sequence voids the image  
+- Font installation is only valid after all prerequisites are installed via the shared sequence  
 
 **Output**  
-- `font_ready` as a dependent output of the shared sequence.
+`font_ready` component ready for use in downstream tasks

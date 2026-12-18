@@ -1,37 +1,41 @@
 ---
 name: dependency-r11-r14
 description: |
-  Prevent redundant tool application by reusing expand-group-output for group expansion checks
+  Avoid redundant dictionary load and ensure proper group expansion sequence for mapping workflows
 ---
 
-### Provisional Skill: **Avoid Redundant Tool Application When Outputs Are Already Available**
+# Provisional Skill: Avoid Redundant Dictionary Load When Already Attached
 
-**Purpose**  
-Prevent irreversible failures by checking if required outputs (like `dictionary_attached`) are already present in `available_outputs` or `starting_stock` before applying tools. When outputs are missing, delegate to the shared `expand-group-output` skill to handle group expansions.
+## Purpose
+Prevent redundant dictionary loading operations while ensuring group expansions occur before mapping steps in workflows requiring source data linkage.
 
-**When to Use**  
-Use this skill when verifying prerequisite outputs for workflows that rely on group expansions (account, store, or period). It ensures tools like `load_dictionary` are only applied when necessary.
+## When to Use
+When processing workflows that require:
+1. Checking for preloaded dictionary attachment
+2. Expanding single groups (account, store, or period) via reusable operations
+3. Mapping lines to source rows before aggregation
 
-**Inputs / Expected Context**  
-- The worksheet's `available_outputs` or `starting_stock` must be inspected for required outputs.  
-- The workflow must involve group expansions that could be handled by `expand-group-output`.  
+## Inputs / Expected Context
+- Worksheet with supplier batch and starting_stock containing `dictionary_attached`
+- Deliverables requiring group expansion followed by line mapping
+- No prior dictionary loading operations
 
-**Workflow**  
-1. **Inspect Outputs**: Use `inspect` to confirm if the target output (e.g., `dictionary_attached`) is already in `available_outputs` or `starting_stock`.  
-2. **Conditional Expansion**:  
-   - If the output is missing, invoke `[reuse skill: expand-group-output | when: group expansion needed | provides: expanded group output]` to generate it.  
-   - If the output is present, skip redundant tool application.  
-3. **Verify State**: Confirm no irreversible failures occur by ensuring prerequisites are met before applying tools.  
+## Workflow
+1. **Check Dictionary Status**: Verify `dictionary_attached` exists in `starting_stock` or `available_outputs` to avoid redundant `load_dictionary` calls
+2. **Expand Group**: [reuse skill: direct-group-expansion | when: expand group | provides: expand group] - Delegate group expansion to specialized skill
+3. **Map Lines**: Execute `map_lines` after group expansion to establish data linkage
+4. **Critical Path**: Ensure `map_lines` completes before `aggregate` or `publish` to satisfy deliverables
 
-**Verification**  
-- Check that no redundant tool calls (e.g., `load_dictionary`) are made when outputs are already available.  
-- Validate that `expand-group-output` is used only when necessary to generate missing expanded group outputs.  
+## Verification
+- Confirm `dictionary_attached` exists before any loading operations
+- Validate group expansion output (account_expanded/store_expanded/period_expanded) appears in `available_outputs`
+- Ensure `map_lines` executes after group expansion but before final aggregation/publishing
 
-**Constraints / Guardrails**  
-- Only applies to outputs that can be generated via `expand-group-output` (e.g., `account_expanded`, `store_expanded`, `period_expanded`).  
-- Does not handle tools unrelated to group expansions (e.g., `map_lines`, `aggregate`).  
-- Requires explicit inspection of `available_outputs` before tool application.  
+## Constraints / Guardrails
+- **No Dictionary Redundancy**: Must check for `dictionary_attached` before calling `load_dictionary`
+- **Order Dependency**: Group expansion must precede line mapping in workflows requiring source_rows
+- **Reuse Requirement**: Must delegate group expansion to `direct-group-expansion` for atomic operation separation
+- **Critical Path**: Missing `map_lines` will prevent successful publication of `source_rows`
 
-**Output**  
-- The worksheet state remains consistent without redundant tool failures.  
-- Missing expanded group outputs are generated via `expand-group-output` when needed.
+## Output
+Worksheet with expanded group output and mapped source rows, ready for aggregation or direct publication

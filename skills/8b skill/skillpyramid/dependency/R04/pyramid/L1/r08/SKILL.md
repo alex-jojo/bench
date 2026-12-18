@@ -1,36 +1,50 @@
 ---
 name: dependency-r04-r08
 description: |
-  Expand Store, Account, and Period Groups Enables Publication of Source Rows
+  Provisional Skill: Group Expansion Sequence for Source Rows Availability
 ---
 
-### Expand Store, Account, and Period Groups Enables Publication of Source Rows
+### Provisional Skill: Group Expansion Sequence for Source Rows Availability
 
-#### **Purpose**  
-Expand the `store`, `account`, and `period` groups to unlock `source_rows` for publication. This skill delegates foundational expansions to reusable atomic skills, ensuring minimal calls and adherence to single-use processing rules.
+**Purpose**  
+Expand the outermost groups (`store`, `account`, `period`) in sequence to enable `source_rows` availability, ensuring prerequisites are met before publication.
 
-#### **When to Use**  
-Use this skill when the deliverable requires `source_rows` and the base worksheet includes `account_index` and `dictionary_attached`. It assumes all three group expansions (`store`, `account`, `period`) are necessary for `source_rows` availability.
+**When to Use**  
+- When the target deliverable requires `source_rows` and the initial worksheet includes `base_worksheet`, `account_index`, and `dictionary_attached`.  
+- When the sequence of group expansions (`store → account → period`) is critical for prerequisite fulfillment.  
 
-#### **Inputs / Expected Context**  
-- Base worksheet must be present in `starting_stock`.  
-- `account_index` and `dictionary_attached` must be available from `starting_stock`.  
-- The `expand-store` skill must be accessible for reuse.  
+**Inputs / Expected Context**  
+- `base_worksheet` with initial supplier batch data.  
+- `account_index` for account mapping.  
+- `dictionary_attached` for terminology alignment.  
 
-#### **Workflow**  
-1. [reuse skill: expand-store | when: expand_store | provides: store_expanded]  
-2. [reuse skill: expand-account | when: expand_account | provides: account_expanded]  
-3. [reuse skill: expand-period | when: expand_period | provides: period_expanded]  
-4. Inspect `available_outputs` to confirm `source_rows` is unlocked.  
-5. Publish the worksheet if `source_rows` matches the deliverable criteria.  
+**Workflow**  
+1. **Expand Store**:  
+   [reuse skill: expand-group | when: expand store | provides: store_expanded]  
+   Verify `store_expanded` is available in `available_outputs`.  
 
-#### **Verification**  
-Confirm `store_expanded`, `account_expanded`, and `period_expanded` appear in `available_outputs` after steps 1–3. Use `inspect` to validate `source_rows` availability before publication.  
+2. **Expand Account**:  
+   [reuse skill: expand-group | when: expand account | provides: account_expanded]  
+   Verify `account_expanded` is available in `available_outputs`.  
 
-#### **Constraints / Guardrails**  
-- Processing is single-use: Reapplying any expansion voids the candidate.  
-- Requires `starting_stock` to contain the base worksheet, `account_index`, and `dictionary_attached`.  
-- Cannot omit expansions: All three groups must be expanded to unlock `source_rows`.  
+3. **Expand Period**:  
+   [reuse skill: expand-group | when: expand period | provides: period_expanded]  
+   Verify `period_expanded` is available in `available_outputs`.  
 
-#### **Output**  
-The `source_rows` deliverable, enabled by reusable expansions of `store`, `account`, and `period` groups.
+4. **Confirm Source Rows**:  
+   Check if `source_rows` emerge from the expanded group outputs.  
+
+5. **Publish**:  
+   Submit the worksheet if `source_rows` meet deliverable criteria.  
+
+**Verification**  
+- Confirm `store_expanded`, `account_expanded`, and `period_expanded` are present in `available_outputs`.  
+- Ensure `source_rows` are accessible for publication.  
+
+**Constraints / Guardrails**  
+- **Order Dependency**: Expansions must occur in `store → account → period` sequence; deviations may invalidate prerequisites.  
+- **Single-Step Reuse**: Each `expand-group` call is atomic and cannot be combined with other steps.  
+- **Irreversible Failure**: Missing prerequisites (e.g., unexpanded groups) void the candidate.  
+
+**Output**  
+- `source_rows` available for publication, satisfying the deliverable.

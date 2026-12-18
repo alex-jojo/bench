@@ -1,31 +1,37 @@
 ---
 name: dependency-w09-r11
 description: |
-  Provisional Skill: Form Core Requires Treated Core as a Prerequisite
+  Ensure `form_core` is executed only after its prerequisite `treat_core` is completed via direct tool execution using the shared `direct-tool-execution` pattern.
 ---
 
-### Provisional Skill: Form Core Requires Treated Core as a Prerequisite
+### Skill: Form Core Requires Treat Core as a Prerequisite  
+**Purpose**  
+Ensure `form_core` is executed only after its prerequisite `treat_core` is completed via direct tool execution.  
 
-#### **Established Observations**  
-The trajectory demonstrates that the `form_core` operation failed due to a **missing processing prerequisite** (terminal cause: `missing_processing_prerequisite`). The starting stock included the `activated_joint` output but not `treat_core`. The sequence of steps included:  
-1. `shape_joint` (produced `shape_joint`).  
-2. `calibrate_bench` (produced `calibrate_bench`).  
-3. `form_core` (failed).  
+**When to Use**  
+- When `form_core` is required as a deliverable but `treat_core` has not been explicitly executed.  
+- When the work order specifies `output:form_core` but lacks `treat_core` in the starting stock or prior steps.  
 
-The failure suggests that `form_core` requires an input not yet processed. While the tool’s description does not explicitly list prerequisites, the evidence rules out the possibility that `form_core` can proceed without `treat_core`, as its absence directly correlates with the failure.  
+**Inputs / Expected Context**  
+- A confirmed `available_outputs` state via `inspect` that includes all prerequisites for `treat_core`.  
+- The target output `output:form_core` must be explicitly defined in the work order.  
 
-#### **Unresolved Cases**  
-- **Untested Possibility**: `form_core` may require `treat_core` as an input. This is supported by the failure when `treat_core` was unprocessed but cannot be confirmed definitively without further experimentation.  
-- **Alternative Explanations**: The failure could also stem from unobserved dependencies (e.g., `assemble_unit` or `tune_unit` outputs) or incorrect sequencing of operations. However, the observed failure aligns most strongly with the absence of `treat_core`.  
+**Workflow**  
+1. **[reuse skill: direct-tool-execution | when: treat_core prerequisites are met | provides: treat_core output]**  
+   Execute `treat_core` via the shared direct-tool-execution pattern to fulfill its prerequisite.  
+2. **Inspect** the workpiece to confirm `treat_core` is now available in `available_outputs`.  
+3. **Execute `form_core`** to produce the target output.  
+4. **Re-inspect** to verify `form_core` is completed.  
+5. **Submit** via `finish_work_order` for local targets or `deliver` for product delivery.  
 
-#### **Applicability**  
-This skill applies to workflows requiring `form_core` as a deliverable. It highlights the necessity of verifying prerequisite outputs (e.g., `treat_core`) before attempting `form_core`, even if the tool’s documentation does not explicitly state dependencies.  
+**Verification**  
+- Confirm `output:treat_core` appears in `available_outputs` after step 1.  
+- Ensure `output:form_core` is in `available_outputs` after step 3.  
 
-#### **Note**  
-A single failure does not confirm an "always" rule. Further testing with `treat_core` processed before `form_core` would validate this hypothesis.
+**Constraints / Guardrails**  
+- **Prerequisite Enforcement**: This skill assumes `treat_core` is a mandatory prerequisite for `form_core`.  
+- **Tool-Specific**: Only valid for `form_core` and its direct execution.  
+- **No Redundancy**: Avoid executing this skill if `treat_core` is already completed.  
 
-## Workflow
-1. [reuse skill: treat-core-operation | when: treat_core is missing | provides: treat_core]  
-2. `shape_joint` (produces `shape_joint`).  
-3. `calibrate_bench` (produces `calibrate_bench`).  
-4. `form_core` (requires `treat_core` as prerequisite).
+**Output**  
+- The target output `output:form_core` produced after completing `treat_core` and `form_core`.

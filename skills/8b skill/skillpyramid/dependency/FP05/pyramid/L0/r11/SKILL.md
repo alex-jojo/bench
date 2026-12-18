@@ -1,15 +1,25 @@
 ---
 name: dependency-fp05-r11
 description: |
-  Skill: Door Position Resolution Dependency
+  Provisional Skill: Door Position Resolution via Wall Network Integration
 ---
 
-### Skill: Door Position Resolution Dependency  
-**Supported Rule**: To generate `door_positions`, the sequence `extract_wall_axes → split_intersections → weld_endpoints` must first create a `wall_network`, which is a prerequisite for `resolve_door_positions`.  
-- **Applicability**: Valid in this instance (trajectory R11) where `door_positions` was successfully produced after completing the wall network.  
-- **Unresolved Cases**:  
-  - **Untested Possibility**: Could `resolve_door_positions` operate independently of `wall_network` in other configurations?  
-  - **Evidence Rules Out**: The trajectory explicitly requires `wall_network` as an input to `resolve_door_positions` (step 4 depends on outputs from steps 1–3).  
-- **Alternative Explanations**: The workflow assumes pre-existing `assembled_plan` and calibration outputs (`east_metric`, `west_metric`) from the starting stock, which may vary in other instances.  
+### Provisional Skill: Door Position Resolution via Wall Network Integration  
+**Supported Rules:**  
+1. **Sequence Dependency:** To produce `door_positions`, the operations `extract_wall_axes` → `split_intersections` → `weld_endpoints` must precede `resolve_door_positions`. This ensures a coherent wall network (`wall_network`) for accurate door placement.  
+   - **Observation (R11):** `resolve_door_positions` succeeded only after `wall_network` was available (Step 4).  
+   - **Applicability:** Required when `assembled_plan`, `east_metric`, and `west_metric` are present but `door_positions` is missing.  
 
-**Citation**: Trajectory R11 (steps 1–5) confirms this sequence produces valid `door_positions` without conflicts.
+2. **Single-Use Processing:** Reusing intermediate outputs (e.g., `wall_axes`, `split_axes`) is valid, but repeating operations (e.g., `extract_wall_axes`) would void the candidate.  
+   - **Observation (R11):** No repeated operations were attempted; all steps used unique, completed outputs.  
+
+**Unresolved Cases:**  
+- **Alternative Path:** Could `resolve_door_positions` bypass `weld_endpoints` if `wall_solids` were available?  
+  - **Evidence Rules Out:** `wall_solids` are not in the starting stock or intermediate outputs of R11.  
+  - **Untested Possibility:** If `wall_solids` existed, `cut_openings` might precede `resolve_door_positions`, but this requires additional inputs not present here.  
+
+**Caveats:**  
+- This sequence assumes the starting stock includes `assembled_plan`, `east_metric`, and `west_metric`. Variations in initial inputs may require different steps (e.g., `calibrate_mosaic` for aligned fragments).  
+- The success of R11 does not confirm this sequence is universally optimal; other trajectories might achieve `door_positions` via unobserved paths.  
+
+**Citation:** Trajectory R11 (Steps 1–5) demonstrates the validity of this skill under the given conditions.

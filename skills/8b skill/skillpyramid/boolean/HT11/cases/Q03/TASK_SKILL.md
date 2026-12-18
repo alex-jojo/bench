@@ -1,35 +1,39 @@
-# Hotel Selection with Condition Evaluation
+# Hotel Selection by Condition Evaluation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel by evaluating conditions in the order of priority (a > b > c > d > e > f) and selecting the hotel associated with the first true condition. If all conditions are false, use the default option.
+Selects the appropriate hotel by evaluating conditions a (early morning meeting), b (train arrival), and c (three-night stay) in sequence. The first true condition determines the hotel selection.
 
 ## Possible Strategies
-1. **Check Condition a**: A meeting starts strictly before 09:00 on the day after check-in. In this case, the first meeting is at 08:20, so condition a is true.
-2. **Check Condition b**: The lead guest's intercity leg is by train. The lead guest arrives by car, so condition b is false.
-3. **Check Condition c**: The booking covers at least three consecutive nights. The trip is for 2 nights, so condition c is false.
-4. **Check Condition d**: Arrival time is after 22:00 on the check-in date. The arrival is at 23:10, so condition d is true.
-5. **Check Condition e**: This is the lead guest's first visit. The lead guest has visited before, so condition e is false.
-6. **Check Condition f**: At least two people are on the trip. There are two people, so condition f is true.
-
-The first true condition is **a**, so the hotel selection is based on condition a.
+1. Check if the meeting starts strictly before 09:00 (condition a). If true, select Yunbo Hotel.
+2. If condition a is false, verify arrival via train (condition b). If true, select Hechuan Hotel.
+3. If conditions a and b are false, confirm three consecutive nights (condition c). If true, select Qinglan Hotel.
+4. If all conditions are false, use the default selection (Songting Hotel).
 
 ## Retrieved Lessons
-- **Condition a** (meeting before 09:00) maps to **Songting Hotel** based on the example in the `hotel-selection-for-condition-a` skill.
-- **Condition b** (train arrival) maps to **Hechuan Hotel** (from `train-arrival-hotel-selection`), but this is not applicable here.
-- **Condition c** (three consecutive nights) maps to **Hechuan Hotel** (from `ht-ht11-h10`), but this is not applicable here.
-- **Condition d** (arrival after 22:00) and **e** (first visit) are false.
-- **Condition f** (multiple travelers) is true but not prioritized over condition a.
+- **HT-ht11-h05**: Selects "Songting Hotel" as the default for condition a (meeting before 09:00).  
+- **HT-ht11-h09**: Selects "Yunbo Hotel" when condition a is the first true condition.  
+- **HT-ht11-h12**: Enforces strict evaluation order (a → b → c) and prioritizes the first true condition.  
+- **HT-ht11-h20**: Selects "Hechuan Hotel" if condition b (train arrival) is true and earlier conditions are false.  
 
 ## Execution Checklist
-1. **Verify Condition a**: Confirm the meeting starts at 08:20 (before 09:00).
-2. **Check for Higher-Priority Conditions**: Ensure no earlier condition (a-f) overrides the selection.
-3. **Select Hotel**: Use the hotel mapped to condition a, which is **Songting Hotel**.
+1. **Check condition a**:  
+   - The first meeting starts at **08:20**, which is strictly before 09:00.  
+   - **Condition a is true**.  
+2. **Evaluate condition b**:  
+   - The lead guest arrives by **car**, not train.  
+   - **Condition b is false**.  
+3. **Verify condition c**:  
+   - The trip spans **2 consecutive nights**, not 3.  
+   - **Condition c is false**.  
+4. **Apply condition a rule**:  
+   - Since condition a is the first true condition, select **Yunbo Hotel** (per HT-ht11-h09).  
 
 ## Cautions
-- **Condition Priority**: Always evaluate conditions in the order a > b > c > d > e > f.
-- **Default Option**: If all conditions are false, use the default hotel (not specified here, but typically Qinglan Hotel).
-- **Arrival Time**: Condition d is true but not prioritized over condition a.
+- **Arrival by car** invalidates condition b.  
+- **Two-night stay** invalidates condition c.  
+- **Meeting time must be strictly before 09:00** (08:59 is valid, 09:00 is not).  
+- Ensure no higher-priority conditions (a, b, c) are overlooked.  
 
 Current observations and environment feedback always override this skill.

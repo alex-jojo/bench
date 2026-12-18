@@ -1,45 +1,33 @@
-# Promotion Selection by Conditions
+# Promotion Selection by Condition Priority
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion based on ordered conditions and a default, using the first true condition to determine the label.
+Select the correct promotion by evaluating conditions in priority order (a → d → f) using the condition-priority-evaluator.
 
 ## Possible Strategies
-Evaluate conditions in the specified order. The first true condition determines the promotion. If all conditions are false, use the default "No promotion".
+1. Check if the order is the customer's first order (a)
+2. Verify if the subtotal meets the threshold (d)
+3. Confirm if the order was placed on a weekend (f)
+4. Default to "No promotion" if all conditions are false
 
 ## Retrieved Lessons
-- **OD-od05-h15**: Membership (b) and subtotal (d) are critical factors. If a condition is true, it triggers a promotion.
-- **OD-od05-h02**: Prior orders (a) and membership (b) influence promotions. The first true condition (e.g., a or b) determines the label.
-- **OD-od05-h20**: Subtotal (d) and store-brand (e) affect promotions. Feedback rules out "CNY 20 off", narrowing options.
-- **OD-od05-h14**: Store-brand (e) and subtotal (d) override defaults. Feedback invalidates "Double points", suggesting other options.
+- The condition-priority-evaluator skill evaluates conditions in strict order: a → d → f
+- A subtotal ≥ CNY 200 (d) triggers "CNY 20 off" promotion
+- Membership status (b) and app placement (c) are not factors in this evaluation
+- Store-brand items (e) and order day (f) are secondary conditions
 
 ## Execution Checklist
-1. **Check Condition a**: Is this the customer's first order?  
-   - *False* (prior orders = 2).
-
-2. **Check Condition b**: Is the customer a member?  
-   - *True* (membership_status = "Member").
-
-3. **Check Condition c**: Was the order placed through the app?  
-   - *False* (order_channel = "Website").
-
-4. **Check Condition d**: Is the subtotal ≥ CNY 200?  
-   - *True* (merchandise_subtotal_cny_before_discounts_excluding_shipping = 218).
-
-5. **Check Condition e**: Does the order include a store-brand item?  
-   - *False* (product_brands = "Third-party brands only").
-
-6. **Check Condition f**: Was the order placed on Saturday/Sunday?  
-   - *False* (order_day = "Wednesday").
-
-7. **Map First True Condition to Promotion**:  
-   - **Condition b (Membership)** is true first.  
-   - Based on retrieved lessons, **"Double points"** is the likely promotion for membership (b), as "CNY 20 off" is ruled out.
+- Check if `prior_completed_orders` equals 0 (first order) → a = true
+- Verify `merchandise_subtotal_cny_before_discounts_excluding_shipping` ≥ 200 → d = true
+- Confirm `order_day` is Saturday/Sunday → f = true
+- If all conditions are false, default to "No promotion"
+- When d is true, apply "CNY 20 off" promotion
 
 ## Cautions
-- **Ambiguity in Condition Mapping**: The exact condition-to-label mapping is not fully resolved, but feedback rules out "CNY 20 off".
-- **Condition Order Dependency**: If conditions were prioritized differently (e.g., d over b), the promotion might vary.
-- **Feedback Limitations**: Incorrect feedback only rules out the submitted label, leaving other options unresolved.
+- Conditions are evaluated in strict priority order: a → d → f
+- This skill does not account for membership status (b) or app placement (c)
+- Ensure accurate calculation of subtotal before discounts and shipping
+- Verify the order day is correctly identified as weekend (Saturday/Sunday)
 
 Current observations and environment feedback always override this skill.

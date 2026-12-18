@@ -1,39 +1,44 @@
 ---
 name: multi-select-pr04-r16
 description: |
-  Determine applicable checks for supplier review with entity identity verification
+  Supplier application review with attribute-based applicability checks
 ---
 
-# Supplier Review Applicability Rules with Entity Identity Check
+# Supplier Application Review with Attribute-Based Applicability Checks
 
 ## Purpose
-Identify which checks apply to a supplier application based on attributes, with entity identity verification as a mandatory prerequisite.
+Determine applicable checks for supplier applications using attribute-based rules and execute inspections according to policy.
 
 ## When to Use
-- Always required: [reuse skill: check-entity-identity | when: name verification | provides: entity match confirmation]
-- Conditional checks: B-F based on attributes like settlement_channel, data_access, etc.
+- When reviewing supplier applications with attribute-based applicability rules
+- When determining check order and applicability based on public attributes
 
 ## Inputs / Expected Context
-- Application attributes: settlement_region, settlement_channel, data_access, onsite_service, supplier_tier
-- Credential information for entity verification
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region
+- Application ID for inspection calls
 
 ## Workflow
-1. [reuse skill: check-entity-identity | when: always | provides: entity identity verification]
-2. Evaluate conditional checks based on attributes:
-   - Check E: If data_access ≠ "none" **and** supplier_tier = "premium"
-   - Check B: If settlement_channel = "platform"
-   - (Other checks C/D/F remain unresolved per observations)
-3. Collect findings and evidence IDs from all applicable checks
-4. Submit report with findings and decision (approve/request_changes)
+1. [reuse skill: check-applicability-attribute-rules | when: attribute-based applicability | provides: check applicability rules]
+2. Inspect **Check A (Entity Identity)** first as it is always required.
+3. For remaining checks:
+   - Inspect **Check B (Account Ownership)** if supplier_tier == "premium"
+   - Inspect **Check E (Data Processing Terms)** if data_access == "personal"
+   - Inspect **Check C (Direct settlement documents)** if settlement_channel == "direct"
+   - Inspect **Check D (Platform payment authorization)** if settlement_channel == "platform"
+   - Inspect **Check F (Onsite staff credentials)** if onsite_service == true
+4. Submit report with all applicable checks, using findings and evidence IDs from inspections
+5. Decide `approve` if all applicable checks are consistent; otherwise, use `request_changes`
 
 ## Verification
-Confirm all applicable checks have been inspected and findings are consistent. Use `approve` if no defects found, `request_changes` if any findings are defective.
+- Confirm attribute values match defined conditions
+- Validate that only applicable checks are inspected
+- Ensure findings align with attribute-based rules from shared skill
 
 ## Constraints / Guardrails
-- Check A is always required (no attribute dependencies)
-- Conditional checks may have unresolved applicability rules
-- Defective material does not affect check applicability determination
-- Must inspect all applicable checks before submission
+- Delegates applicability determination to shared skill
+- Maintains original inspection order and reporting logic
+- No attribute dependencies for Check A
 
 ## Output
-Evidence IDs from successful inspections of applicable checks, along with final decision (approve/request_changes)
+- List of applicable checks with evidence IDs
+- Final decision: approve or request_changes

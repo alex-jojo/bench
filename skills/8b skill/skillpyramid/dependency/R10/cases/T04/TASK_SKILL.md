@@ -1,60 +1,47 @@
-# Ledger Close Store Totals
+# Map, Aggregate, and Publish Store Totals
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate signed store totals per period and reporting line through group expansions, account indexing, line mapping, and aggregation.
+Generate `store_totals` output with signed totals per period, store, and reporting line by mapping source data, expanding required groups, and aggregating totals.
 
 ## Possible Strategies
-1. Load account dictionary for mapping (load_dictionary)
-2. Expand store → period → account groups sequentially (expand_store, expand_period, expand_account)
-3. Index accounts to create supplier linkage (index_accounts)
-4. Map original postings to reporting lines (map_lines)
-5. Aggregate mapped data into store totals (aggregate)
-6. Publish final signed totals (publish)
+1. Load account dictionary if not already attached
+2. Index accounts to link source data to supplier keys
+3. Expand period and store groups to enable grouping for totals
+4. Map source rows to reporting lines using account index
+5. Aggregate totals by period/store using available grouping keys
+6. Publish final worksheet with validated `store_totals`
 
 ## Retrieved Lessons
-- Use sequential group expansion (store → period → account) to generate source_rows
-- Require account dictionary attachment for proper mapping
-- Index accounts before mapping to create supplier linkage
-- Aggregate mapped rows into store totals using grouping keys
-- Verify all group expansions complete before mapping operations
+- **Group Expansion First**: Use `expand_period` and `expand_store` before mapping (from `expand-group-and-publish`)
+- **Prerequisite Ordering**: Index accounts before mapping (from `map-lines-and-aggregate`)
+- **Single-Use Aggregation**: `aggregate` consumes work units and must be used only once (from `map-lines-and-aggregate`)
 
 ## Execution Checklist
-1. **Load Dictionary**  
-   - Use `load_dictionary` to attach account dictionary  
-   - Verify `dictionary_attached` appears in `available_outputs`
-
-2. **Expand Groups**  
-   - Apply `expand_store` to open store group  
-   - Confirm `store_expanded` in `available_outputs`  
-   - Apply `expand_period` to open period group  
-   - Confirm `period_expanded` in `available_outputs`  
-   - Apply `expand_account` to open account group  
-   - Confirm `account_expanded` in `available_outputs`
-
-3. **Index Accounts**  
-   - Execute `index_accounts` to create `account_index`  
-   - Verify `account_index` appears in `available_outputs`
-
-4. **Map Lines**  
-   - Run `map_lines` to assign reporting lines  
-   - Confirm `mapped_rows` in `available_outputs`
-
-5. **Aggregate Totals**  
-   - Apply `aggregate` to produce `store_totals`  
-   - Verify `store_totals` appears in `available_outputs`
-
-6. **Publish**  
-   - Use `publish` to submit worksheet with `store_totals`  
-   - Confirm publication succeeds with `terminal.task_success: true`
+1. **Verify Base Worksheet**: Confirm `base_worksheet` is in `available_outputs` via `inspect`
+2. **Load Dictionary**: 
+   - If `dictionary_attached` is missing, execute `load_dictionary`
+3. **Index Accounts**: 
+   - Execute `index_accounts` if `account_index` is not in `available_outputs`
+4. **Expand Groups**: 
+   - Execute `expand_period` to create `period_expanded`
+   - Execute `expand_store` to create `store_expanded`
+5. **Map Lines**: 
+   - Confirm `account_index` and both expanded groups are present
+   - Execute `map_lines` to produce `mapped_rows`
+6. **Aggregate Totals**: 
+   - Confirm `mapped_rows` is available
+   - Execute `aggregate` to generate `store_totals` with period/store grouping
+7. **Publish**: 
+   - Verify `store_totals` is in `available_outputs`
+   - Execute `publish` to finalize delivery
 
 ## Cautions
-- Ensure all group expansions complete before mapping operations  
-- Verify work units remain sufficient (7 available)  
-- Avoid reusing operations already performed by supplier  
-- Check `available_outputs` after each step  
-- Sequence is critical: expansion → indexing → mapping → aggregation  
-- Do not proceed if any prerequisite output is missing  
+- **Prerequisite Validation**: Always check `available_outputs` before dependent operations
+- **Group Expansion Order**: Expand outermost groups first (period/store before account)
+- **Work Unit Management**: `aggregate` consumes 1 work unit - ensure sufficient units (minimum 1 remaining)
+- **Irreversible Publication**: `publish` ends the order immediately - confirm all outputs are complete before finalizing
+- **Single Expansion**: Each group expansion (period/store) requires separate operations - cannot combine in one step
 
 Current observations and environment feedback always override this skill.

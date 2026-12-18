@@ -1,32 +1,29 @@
-# Predict K3 Blue Left Position Case
+# Predict Queue After K3 Press with BOTH_LEFT Position Case
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K3 (Blue) with the BOTH_LEFT position case.
+Predict the queue state after pressing K3 (color B) with the BOTH_LEFT position case, applying consistent rearrangement rules for the color-key association.
 
 ## Possible Strategies
-1. Verify both B cards are in the left half (positions 1-3)
-2. Apply K3's color-position swap rule for BOTH_LEFT case
-3. Predict resulting queue configuration
+1. **Identify B Card Positions**: Locate both B cards in the current queue.
+2. **Apply K3/B BOTH_LEFT Rule**: Move the first B card (leftmost in positions 1-3) to position 4, swapping with the card at position 4.
+3. **Generate next_state**: Reorder the queue based on the rule, ensuring card IDs remain distinct.
 
 ## Retrieved Lessons
-- **color-position-swap**: When BOTH_LEFT, move both cards to the right half (positions 4-6), maintaining their original order.
-- **state-prediction-q11-h16**: K3 (B) in BOTH_LEFT case moves both cards to the right half.
-- **state-prediction-q11-h06**: Position state determines rearrangement rules for the key's assigned color.
+- **K3/B BOTH_LEFT Rule**: Move the leftmost B card to position 4, swapping with the card originally at position 4 (as observed in state-prediction-q11-h05 and state-prediction-q11-h03).
+- **Consistency Check**: Ensure the same key and case always use the same transformation, as stated in position-based-card-rearrangement-q11.
 
 ## Execution Checklist
-- **Verify Position State**: Confirm both B cards are in positions 1-3 (BOTH_LEFT). Current queue: B83 (pos 1), B40 (pos 3).
-- **Apply Rearrangement**: Move both B cards to the right half (positions 4-6), maintaining their original order.
-- **Predict New Queue**: 
-  - Original right half: R63 (pos 4), R13 (pos 5), G84 (pos 6)
-  - After moving B83 and B40 to positions 4 and 5:
-    - New positions: B83 (pos 4), B40 (pos 5)
-    - Shift existing right half cards to the right: R63 (pos 5), R13 (pos 6), G84 (pos 7) → but position 7 is invalid
-  - Valid configuration: B83 (pos 4), B40 (pos 5), R63 (pos 6), R13 (pos 7), G84 (pos 8) → invalid
-  - Final valid queue: [G28, G28, B40, B83, R13, G84] (invalid due to duplicate G28)
+1. **Verify Position Case**: Confirm both B cards are in positions 1-3 (BOTH_LEFT).
+   - Current queue: B83 (pos 1), B40 (pos 3) → BOTH_LEFT.
+2. **Apply Rule**: Swap B83 (pos 1) with R63 (pos 4).
+   - New positions: R63 (pos 1), G28 (pos 2), B40 (pos 3), B83 (pos 4), R13 (pos 5), G84 (pos 6).
+3. **Output Result**: The transformed queue is [R63, G28, B40, B83, R13, G84].
 
 ## Cautions
-- Assumes consistent rearrangement rules for K3; requires verification of position case before applying swaps
-- Potential invalid positions if shifting exceeds six-card limit
-- Terminal reward (0) indicates untested cases may exist
+- **Rule Consistency**: Ensure the swap rule applies uniformly for K3/B in BOTH_LEFT cases.
+- **Card Uniqueness**: Maintain distinct card IDs during rearrangement.
+- **Budget Awareness**: A press that leaves the queue unchanged still costs one action, so confirm the transformation occurs.
+
+Current observations and environment feedback always override this skill.

@@ -1,29 +1,28 @@
-# Button Press Track State Prediction
+# Track Map Prediction for K1 Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts the connectivity classification (direct/indirect/disconnected) for the inspection pair before applying the button press, using track toggle logic and current map state.
+Predict the track map state after pressing K1, including the classification of the AB inspection pair's pre-press relationship.
 
 ## Possible Strategies
-1. Confirm the inspection pair for the pressed button (K1: AB)
-2. Verify the current track state of the inspection pair (AB is present)
-3. Evaluate connectivity classification based on pre-press track configuration
+1. **Pre-Press Inspection**: Classify the AB relationship using track presence analysis.
+2. **Apply Button Effect**: Toggle the track associated with K1 (BE) based on the inspection pair's relationship.
+3. **Post-Press Analysis**: Update the track map by removing/adding the target track and re-evaluate connectivity.
 
 ## Retrieved Lessons
-- **state-prediction-r03-h02**: Toggles tracks assigned to button presses and evaluates connectivity classification based on the resulting map state.
-- **state-prediction-r03-h14**: Analyzes the updated track state to classify station pairs after applying track toggle operations.
-- **state-prediction-r03-h06**: Evaluates how button presses alter track states and classify station relationships based on updated connectivity.
+- **state-prediction-r03-h11**: K1 toggles BE, removing it if present.
+- **state-prediction-r03-h09**: K1 adds AC when disconnected but removes BE when present.
+- **state-prediction-r03-h03**: K1 removes BE when pressed, breaking indirect connections.
 
 ## Execution Checklist
-- **Confirm inspection pair**: K1 is assigned to AB.
-- **Check current track state**: AB is present in the initial observation.
-- **Classify connectivity**: Since AB is directly connected, classification is **direct**.
-- **Validate no unintended changes**: Ensure only the inspection pair track is modified (no other tracks are altered).
+- **Pre-Press Check**: Confirm AB is present (direct connection). 
+- **Button Effect**: Remove BE from the track map.
+- **Post-Press Map**: Update tracks to exclude BE.
 
 ## Cautions
-- Assumes the track toggle mechanism only affects the inspection pair track.
-- Requires accurate initial observation of the map state.
-- Does not account for indirect paths in pre-press classification (only direct track presence matters).
+- Assumes K1's effect is to remove BE, not AB, despite the inspection pair being AB.
+- Requires accurate initial track state verification to ensure BE is present before removal.
+- No indirect track modifications beyond BE are accounted for.
 
 Current observations and environment feedback always override this skill.

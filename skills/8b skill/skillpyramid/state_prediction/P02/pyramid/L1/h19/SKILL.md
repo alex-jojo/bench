@@ -1,47 +1,44 @@
 ---
 name: state-prediction-p02-h19
 description: |
-  Skill for P02: Glyph Transition Rules with Toggle Cell Reuse
+  Skill for P02: Apply glyph-specific transition rules using the toggle-cell operation
 ---
 
-# Skill for P02: Glyph Transition Rules with Toggle Cell Reuse
+# Skill for P02: Apply Glyph-Specific Transition Rules
 
 ## Purpose
-Apply glyph-specific transition rules after toggling the clicked cell using a shared toggle-cell operation.
+Apply glyph-specific transition rules using the toggle-cell operation for cell state changes.
 
 ## When to Use
-- When a cell with any glyph (g1/g2/g3) is clicked
-- When the task requires combining base cell toggling with glyph-specific logic
+When handling cell clicks with glyph-specific neighbor interaction rules in a 3x3 board.
 
 ## Inputs / Expected Context
-- A 3x3 grid with cells labeled A-I (row-major order)
-- Each cell has a value (0 or 1) and a glyph (g1/g2/g3)
-- The original board state must be used for simultaneous updates
+- Clicked cell's glyph (g1, g2, or g3)
+- Clicked cell's original value (0 or 1)
+- Board state with 9 cells labeled A-I
 
 ## Workflow
-1. Identify the clicked cell's position (A-I) and current value
-2. [reuse skill: toggle-cell | when: any cell click | provides: toggles the cell]
-3. Check the glyph and original value:
-   - For **g1**:
-     - If original value was **1**, toggle the cell directly below (if within bounds)
-   - For **g3**:
-     - No additional steps needed (toggle-cell already handles the base toggle)
-   - For **g2**:
-     - Rules remain unresolved (no observed transitions)
-4. Apply all changes simultaneously using the original board state
+1. Identify the glyph of the clicked cell
+2. Check the original value of the clicked cell (0 or 1)
+3. Apply the glyph-specific rule:
+   - **g1**: [reuse skill: toggle-cell | when: g1 cell is clicked | provides: toggle clicked cell]  
+     Toggle the cell directly below (if value 1) or above (if value 0)
+   - **g2**: [reuse skill: toggle-cell | when: g2 cell is clicked | provides: toggle clicked cell]  
+     Toggle all adjacent cells (up, down, left, right)
+   - **g3**: [reuse skill: toggle-cell | when: g3 cell is clicked | provides: toggle clicked cell]  
+     No neighbor effects
+4. Clip at boundaries (no cells outside the 3x3 grid)
+5. Simultaneously update all affected cells using the original board state
 
 ## Verification
-- Confirm the clicked cell's value has flipped
-- Ensure neighboring cells remain unchanged
-- Validate that all updates occur simultaneously
-- For g1, verify the cell below was toggled when original value was 1
+- Confirm the clicked cell's value is toggled
+- Validate neighbor toggles match the glyph's rule
+- Ensure boundary cells do not trigger invalid operations
 
 ## Constraints / Guardrails
-- No boundary-specific effects (edges behave like interior cells)
-- No cascading or chained interactions
-- Only the clicked cell and its specific targets are modified
+- No chained clicks or delayed effects
+- All updates apply simultaneously using original state
+- Glyph-specific rules override base toggle operation
 
 ## Output
-- The clicked cell's value is inverted (0 ↔ 1)
-- For g1, the cell below is toggled when original value was 1
-- All other cells remain in their original state
+Board state with cell values updated according to glyph-specific transition rules

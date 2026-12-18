@@ -1,35 +1,35 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selection for Cross-City Relocation with Support Request
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter by including required sections based on employee attributes and submit the completed draft.
+Select required onboarding sections for employees moving cross-city who have requested relocation support, based on policy rules and fact dependencies.
 
 ## Possible Strategies
-1. Identify required sections using the policy that links sections to at most two attributes
-2. Write sections with correct field values from the work_order reference
-3. Submit the completed draft with exactly one copy of each required section
+1. **Always Required**: 
+   - **Appointment (a)**: Mandatory for all onboarding workflows.
+   - **Equipment handover (d)**: Required when relocation support is requested, regardless of company equipment status.
+   - **Relocation support (e)**: Required when both cross-city move and relocation support are requested.
 
-## Retrieved Lessons
-- Sections a (Position & Start Date) and b (Contact Info) are always required
-- Sections d (Handover Details) and e (Relocation Support) are required when cross_city_move and support_requested are true
-- Section c (Training) is excluded when cohort_training is false
-- Section f (Benefit/Voucher) is not required in this scenario
+2. **Conditionally Required**:
+   - **Referral award (x)**: Included in onboarding workflows when relocation support is requested, per policy examples.
+
+3. **Excluded**:
+   - **Remote access (f)**: Not required as the employee does not work remotely.
+   - **Training schedule (c)**: Not required as cohort training is explicitly denied and no other training dependency is stated.
+   - **Anniversary benefit (y)**: Not required without explicit policy linkage to the current scenario.
 
 ## Execution Checklist
-1. Verify cross_city_move and support_requested flags are both true
-2. Write section a with position and start_date from reference
-3. Write section b with contact_name and contact_email from reference
-4. Write section d with handover_method, handover_date, and relocation_contact from reference
-5. Write section e with relocation_deadline from reference
-6. Confirm no duplicate sections are added
-7. Submit the draft when all required sections are correctly written
+- **Check cross_city_move and support_requested flags**: Both are true, triggering sections a, d, e, and x.
+- **Add section a (Appointment)**: Always required.
+- **Add section d (Equipment handover)**: Required due to relocation support request.
+- **Add section e (Relocation support)**: Required for cross-city moves with support requested.
+- **Add section x (Referral award)**: Included in onboarding workflows with relocation support.
+- **Submit** when all required sections are added and no duplicates exist.
 
 ## Cautions
-- Ensure all fields are taken directly from the reference data
-- Avoid adding sections not required by the policy
-- Do not include section c when cohort_training is false
-- Verify section e is only added when support_requested is true
-- Reserve one call to submit after all sections are written
+- **Avoid untested sections**: Ensure sections like x and y are only added if policy explicitly ties them to the facts.
+- **Verify dependencies**: Confirm that no other sections (e.g., c, b, f) are required based on unobserved policies.
+- **Prioritize explicit rules**: Follow direct dependencies (e.g., e for cross_city_move and support_requested) over untested assumptions.
 
 Current observations and environment feedback always override this skill.

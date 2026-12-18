@@ -1,33 +1,38 @@
-# File Ownership Determination
+# SDK Team Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign file paths to the correct team based on hierarchical path patterns and evaluation order.
+Assigns the correct team to a file path based on hierarchical condition evaluation.
 
 ## Possible Strategies
-1. Parse the file path into components
-2. Check conditions in order: 
-   - a: If path starts with `sdk/src/payments/` or `sdk/tests/payments/`, assign to `@example/payments`
-   - b: If path starts with `sdk/tests/`, assign to `@example/quality`
-   - c/d/e: If path contains `generated`, `v2`, or `models` directories at any depth, assign to `@example/sdk-tooling`
-3. Use default (f) if all conditions fail: If filename ends with `.py`, assign to `@example/core`
+1. **Check for Payments Directory (Condition a)**: If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, assign to `@example/payments`.
+2. **Check for Test Directories with Special Tags (Condition b and c/d/e)**: If the path starts with `sdk/tests/` and contains `generated`, `v2`, or `models`, assign to `@example/core`.
+3. **Check for Special Tags (Condition c/d/e)**: If the path contains `generated`, `v2`, or `models` (but not in `sdk/tests/`), assign to `@example/sdk-tooling`.
+4. **Default to Quality Team (Condition b)**: If the path starts with `sdk/tests/` but no special tags are present, assign to `@example/quality`.
+5. **Default to Core Team**: If none of the above conditions are met, assign to `@example/core`.
 
 ## Retrieved Lessons
-- Use ordered conditions with a default fallback as defined in sdk-team-ownership-rules
-- Prioritize condition a over b, and b over c/d/e
-- Avoid assumptions beyond explicit patterns in the path
+- **CO-co03-h04**: Paths under `sdk/src/payments/` or `sdk/tests/payments/` always map to `@example/payments`, overriding other conditions.
+- **CO-co03-h02**: Paths containing `v2` may override other conditions, but this requires further validation.
+- **CO-co03-h16**: Ambiguities arise when multiple conditions apply, and the evaluation order is critical.
+- **sdk-team-ownership**: A structured workflow prioritizes `condition a` first, then checks for special tags in test directories, then defaults to quality or core.
 
 ## Execution Checklist
-- Verify path starts with `sdk/tests/` (condition b)
-- Confirm no higher-priority conditions (a) are met
-- Check for `generated`, `v2`, or `models` directories at any depth (condition c/d/e)
-- Ensure filename does not end with `.py` (condition f)
+1. **Check Condition a**: Does the path start with `sdk/src/payments/` or `sdk/tests/payments/`?
+   - If yes → `@example/payments`.
+2. **Check Condition b and c/d/e**: Does the path start with `sdk/tests/` and contain `generated`, `v2`, or `models`?
+   - If yes → `@example/core`.
+3. **Check Condition c/d/e**: Does the path contain `generated`, `v2`, or `models` (but not in `sdk/tests/`)? 
+   - If yes → `@example/sdk-tooling`.
+4. **Check Condition b**: Does the path start with `sdk/tests/` but no special tags are present?
+   - If yes → `@example/quality`.
+5. **Default**: If none of the above → `@example/core`.
 
 ## Cautions
-- Conditions are evaluated in strict order (a → b → c/d/e → f)
-- No directory or file name assumptions beyond explicit patterns
-- Overrides only occur when higher-priority conditions are met
-- This assumes standard directory structure; may fail for non-conformant paths
+- **Condition Overriding**: `v2` in the path may override other conditions (e.g., `@example/quality`), but this is not fully validated.
+- **Ambiguity in Special Tags**: The presence of `generated`, `v2`, or `models` may not always align with the expected team, requiring further observations.
+- **Test Directories**: Paths in `sdk/tests/` with special tags (e.g., `v2`, `models`) are prioritized over quality team defaults.
+- **Filename Extensions**: `.py` or `.ts` extensions are ignored unless explicitly stated in rules.
 
 Current observations and environment feedback always override this skill.

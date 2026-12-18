@@ -3,47 +3,41 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on attribute combinations, inspecting required checks, compiling findings, and submitting a report with approval or change request decision.
+Evaluate supplier applications by applying attribute-based check rules to determine applicable verification steps, inspect required materials, and submit a decision based on findings.
 
 ## Possible Strategies
-1. Identify applicable checks using attribute pair logic from historical patterns
-2. Inspect all applicable checks using the inspect tool
-3. Compile findings with evidence IDs from successful inspections
-4. Submit report with approval or request_changes decision based on findings
+1. Use attribute combinations to determine applicable checks
+2. Inspect required materials for each applicable check
+3. Compile findings and evidence IDs
+4. Submit a decision (approve/request_changes) based on results
 
 ## Retrieved Lessons
-- **Check F (Onsite Staff Credentials)**: Required when `onsite_service == true` (current value: true)
-- **Check C (Direct Settlement Documents)**: Required when `settlement_channel == direct` (current value: direct)
-- **Check B (Account Ownership)**: Required when `settlement_region == domestic` (current value: domestic)
-- **Check A (Entity Identity)**: Always required (policy mandate)
-- **Check E (Data Processing Terms)**: Not required (data_access == none)
-- **Check D (Platform Payment Authorization)**: Not required (settlement_channel == direct)
+- **Check Applicability Rules**: 
+  - Check F (Onsite Staff Credentials) applies when `onsite_service == "true"` and `supplier_tier == "premium"`
+  - Check B (Account Ownership) applies when `supplier_tier == "premium"`
+  - Check E (Data Processing Terms) applies when `data_access == "personal"`
+  - Check C (Direct Settlement Documents) applies when `settlement_channel == "direct"`
+  - Check D (Platform Payment Authorization) applies when `settlement_channel == "platform"`
+  - Check A (Entity Identity) is always applicable
 
 ## Execution Checklist
-1. **Inspect Check F** (Onsite Staff Credentials)  
-   - Verify staff member's employer and credential validity  
-   - Use: `inspect("P1", "F")`  
+1. **Determine Applicable Checks**:
+   - Check A (Entity Identity): Always applicable
+   - Check C (Direct Settlement Documents): `settlement_channel == "direct"` matches current profile
+   - Other checks (B, D, E, F) do not apply due to attribute mismatches
 
-2. **Inspect Check C** (Direct Settlement Documents)  
-   - Validate document number, issuer verification, and validity  
-   - Use: `inspect("P1", "C")`  
+2. **Inspect Checks**:
+   - Call `inspect("P1", "A")` for Entity Identity
+   - Call `inspect("P1", "C")` for Direct Settlement Documents
 
-3. **Inspect Check B** (Account Ownership)  
-   - Compare account owner's entity ID with applicant's  
-   - Use: `inspect("P1", "B")`  
-
-4. **Inspect Check A** (Entity Identity)  
-   - Compare applicant's name with credential  
-   - Use: `inspect("P1", "A")`  
-
-5. **Submit Report**  
-   - Include findings for applicable checks (A, B, C, F)  
-   - Use: `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`  
+3. **Submit Report**:
+   - Include findings from checks A and C
+   - Use `approve` if all findings are consistent
+   - Use `request_changes` if any finding is defective
 
 ## Cautions
-- Continue inspecting all applicable checks even after finding defects
-- Ensure findings match inspection results
-- Reserve one call for final submission
-- Current observations override all prior assumptions
+- Attribute combinations may affect check applicability in non-obvious ways
+- Some checks may require material inspection even if attributes suggest they should apply
+- Policy rules take precedence over intuitive assumptions about check requirements
 
 Current observations and environment feedback always override this skill.

@@ -1,43 +1,42 @@
 ---
 name: state-prediction-p01-h05
 description: |
-  Skill for P01: Transition Rules for Glyphs g1, g2, g3 with cell toggle reuse
+  Skill for P01: Board Transition Rules with reused toggle operation
 ---
 
-# Skill for P01: Transition Rules for Glyphs g1, g2, g3
+# Skill for P01: Board Transition Rules
 
-## **Glyph g1**
-- **Rule**: Clicking a cell with glyph `g1` toggles its value **only if** the cell was **0** before the click. If the cell was **1**, clicking it toggles **itself** and its **neighbors** (up, down, left, right).
-- **Evidence**: 
-  - **Step 2**: Clicking `H` (g1, value 0) toggles it to 1. No neighbors changed, suggesting the rule applies only to the cell itself when value is 0.
-  - **Step 3**: Clicking `A` (g1, value 0) toggles it to 1. No neighbor changes, reinforcing the rule.
-  - **Uncertainty**: The rule for `g1` when value is 1 (toggling itself and neighbors) is untested. No examples of `g1` being clicked when value is 1 are present in the data.
+## Purpose
+Applies board transition rules for glyphs g1, g2, and g3. Uses a shared toggle operation for g1/g2 cells and handles g3 rules separately.
 
-## **Glyph g2**
-- **Rule**: Clicking a cell with glyph `g2` toggles its value **only if** the cell was **1** before the click. If the cell was **0**, clicking it toggles **itself** and its **neighbors**.
-- **Evidence**: 
-  - **Step 1**: Clicking `F` (g2, value 1) toggles it to 0. No neighbor changes, suggesting the rule applies only to the cell itself when value is 1.
-  - **Step 4**: Clicking `F` (g2, value 0) toggles it to 1. No neighbor changes, reinforcing the rule.
-  - **Uncertainty**: The rule for `g2` when value is 0 (toggling itself and neighbors) is untested. No examples of `g2` being clicked when value is 0 are present in the data.
+## When to Use
+- When applying transition rules to a 3x3 board with glyphs g1, g2, and g3
+- For base cell value toggling before applying glyph-specific neighbor rules
 
-## **Glyph g3**
-- **Rule**: **Unconfirmed**. No clicks on `g3`-labeled cells (`B`, `C`, `D`) are present in the trajectory. The rules for `g3` cannot be inferred from the given data.
+## Inputs / Expected Context
+- The clicked cell's current value (0 or 1)
+- The cell's glyph type (g1, g2, or g3)
+- The original board state for simultaneous updates
 
----
+## Workflow
+1. **For g1/g2**: [reuse skill: toggle-clicked-cell | when: cell is g1 or g2 | provides: value toggle]  
+   - Toggle clicked cell's value (0↔1) without affecting neighbors  
+2. **For g3**: No defined rule; cannot predict behavior  
+3. **Boundary Handling**: Clip at board boundaries, keep other cells unchanged  
+4. **Simultaneous Update**: Apply all changes using the original board state  
 
-## **Application Procedure**
-1. **Identify the glyph** of the clicked cell.
-2. **Check the cell's value** before the click:
-   - **For g1**:
-     - If value is **0**, [reuse skill: cell-toggle-rule | when: value is 0 | provides: toggle cell without neighbors].
-     - If value is **1**, [reuse skill: cell-toggle-rule | when: value is 1 | provides: toggle cell without neighbors] and toggle **neighbors** (up, down, left, right).
-   - **For g2**:
-     - If value is **1**, [reuse skill: cell-toggle-rule | when: value is 1 | provides: toggle cell without neighbors].
-     - If value is **0**, [reuse skill: cell-toggle-rule | when: value is 0 | provides: toggle cell without neighbors] and toggle **neighbors** (up, down, left, right).
-   - **For g3**: **No rules are confirmed**; assume no effect or apply default behavior (e.g., toggle the cell).
+## Verification
+- Confirm g1/g2 cells have toggled values  
+- Ensure g3 cells remain unchanged (no rule defined)  
+- Verify no unintended neighbor effects for g1/g2  
 
----
+## Constraints / Guardrails
+- **No neighbor interactions**: Only the clicked cell is modified for g1/g2  
+- **Boundary handling**: Cells at edges have no additional constraints  
+- **Glyph specificity**: g3's neighbor rules are handled in separate skills  
+- **State preservation**: All changes are applied simultaneously using original state  
 
-## **Unresolved Cases**
-- **g1 and g2 behavior when value is 1/0**: The rule for `g1` when value is 1 (toggling itself and neighbors) and `g2` when value is 0 (toggling itself and neighbors) are **untested** and require further observation.
-- **g3**: No data is available to determine its transition rule. It may behave differently or follow the same pattern as other glyphs.
+## Output
+- g1/g2 cells: Value flipped (0↔1)  
+- g3 cells: No change (undefined behavior)  
+- All other cells: Unmodified

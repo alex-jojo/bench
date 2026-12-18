@@ -1,29 +1,30 @@
-# Gift Box Packing Conditional Skill
+# Gift Box Packing Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required shelf items based on order attributes, pack exactly one unit of each required item, and seal the box according to the fixed packing policy.
+Determine which shelf items are required for gift boxing based on order attributes and pack exactly one unit of each required item, then seal the box.
 
 ## Possible Strategies
-1. Evaluate order attributes (birthday, gift_wrap, etc.) to determine required items
+1. Analyze order attributes to identify required items
 2. Pack one unit of each required item using `pack(item)`
-3. Seal the box when it contains exactly the required items
+3. Seal the box with `seal()` when exactly the required items are present
 
 ## Retrieved Lessons
-- **conditional-item-inclusion**: Items are included based on attribute conditions. With all attributes false, no items are required.
-- **multi-select-gb10-r16**: Gift wrapping conditions are not triggered since gift_wrap is false.
-- **multi-select-gb10-r18**: Profile-specific rules do not apply as no attributes are true.
+- **Core Gift Wrap Items**: When `gift_wrap` is true, pack `a (Tea)`, `b (Cookies)`, and `f (Extra cushioning pad)` (from `pack-a-b-f-for-gift-wrap`).
+- **Birthday Card**: Required only when `birthday` is true (from `multi-select-gb10-r17`).
+- **First-Order Members**: When `first_order` and `member` are true, pack `a`, `b`, and `d` (from `multi-select-gb10-r15`).
+- **Default Case**: When no attributes are true, no items are required (inferred from absence of conditions in retrieved skills).
 
 ## Execution Checklist
-- **Check order attributes**: All attributes (birthday, gift_wrap, courier, first_order, member) are false.
-- **Determine required items**: No conditions are met, so no items are required.
-- **Pack items**: No items need to be packed.
-- **Seal box**: Call `seal()` when the box contains exactly the required items (none in this case).
+- **Check order attributes**: All attributes (`birthday`, `member`, `first_order`, `gift_wrap`, `courier`) are false.
+- **Determine required items**: No attributes are true, so no items are required.
+- **Pack items**: No items to pack.
+- **Seal the box**: Call `seal()` when the box is empty.
 
 ## Cautions
-- No items are required when all attributes are false. The box should be sealed empty.
-- Ensure no pack calls are made since no items are required.
-- Sealing is only allowed when the box contains exactly the required items (which is none here).
+- Assumes no items are required when all attributes are false.
+- If additional items are observed in the future, update the policy accordingly.
+- No evidence supports including `x` (Brand sticker) or `y` (Coaster) in this scenario.
 
 Current observations and environment feedback always override this skill.

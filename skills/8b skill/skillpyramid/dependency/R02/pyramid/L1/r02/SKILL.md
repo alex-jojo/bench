@@ -1,27 +1,32 @@
 ---
 name: dependency-r02-r02
 description: |
-  Provisional Skill: Store Expansion for Handoff using shared expansion capability
+  Materialize store_expanded after foundational dictionary and index setup
 ---
 
-### Provisional Skill: Store Expansion for Handoff  
-**Supported Rule:** To fulfill a "store_expanded" requirement, reuse the shared group expansion capability to expand the store group directly. This action produces the required output and enables publication.  
-**Applicability:** Valid when the target deliverable explicitly requires "store_expanded" and no other grouping expansions (e.g., period or account) are needed.  
+### Direct Expansion for Store Key Materialization with Foundational Setup  
+**Purpose**  
+Materialize the `store_expanded` output directly when the worksheet requires it, after ensuring foundational dictionary and index setup via a reuse reference.  
 
-## Inputs / Expected Context
-- A worksheet containing the supplier's base batch (`starting_stock`).
-- Sufficient work units to execute the `expand_store` tool and `publish`.
+**When to Use**  
+When the worksheet explicitly requires `store_expanded` and the base batch is available. This skill assumes `load-dictionary-and-index-accounts` has already been applied to provide `dictionary_attached` and `account_index`.  
 
-## Workflow
-1. **Identify Group Type**: Determine that the deliverable requires "store_expanded".
-2. **Execute Expansion**: [reuse skill: expand-group-to-expanded-output | when: store expansion needed | provides: store_expanded output]
-3. **Publish**: The shared skill handles immediate publication as no further processing is required.
+**Inputs / Expected Context**  
+- `starting_stock` must include the supplier's batch and unprocessed data.  
+- `dictionary_attached` and `account_index` must already be present in `available_outputs` (via `load-dictionary-and-index-accounts`).  
 
-## Verification
-- Confirm the `store_expanded` output is present in the worksheet after the shared skill is applied.
-- Ensure publication succeeds without voiding the candidate.
+**Workflow**  
+1. **Reuse Foundational Setup**: [reuse skill: load-dictionary-and-index-accounts | when: dictionary_attached and account_index | provides: foundational setup]  
+2. **Expand Store Group**: Apply `expand_store` to open the exposed store group.  
+3. **Verify Output**: Confirm `store_expanded` appears in `available_outputs` before publication.  
 
-## Constraints / Guardrails
-- **Single Group Expansion**: Only store group expansion is supported via this skill.
-- **No Preprocessing**: Assumes base worksheet is preloaded and no additional steps are required.
-- **Irreversible Failure**: If the specified group is missing or the shared skill fails, the candidate is voided.
+**Verification**  
+Check that `store_expanded` is in `available_outputs` after `expand_store` is applied.  
+
+**Constraints / Guardrails**  
+- Requires `starting_stock` to contain the supplier's batch.  
+- Fails if `load_dictionary` or `index_accounts` are already applied (redundant operations void the candidate).  
+- A single example cannot confirm this rule applies universally; other workflows may require additional steps.  
+
+**Output**  
+Provides `store_expanded`, satisfying the deliverable without intermediate expansions like `expand_account` or `expand_period`.

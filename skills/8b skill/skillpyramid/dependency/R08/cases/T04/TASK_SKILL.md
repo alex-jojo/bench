@@ -1,39 +1,48 @@
-# Deliver Store Totals
+# Reporting-Line Aggregation Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Deliver `store_totals` by expanding the store group, mapping reporting lines, aggregating data, and publishing the final totals. This workflow ensures all prerequisites are met for publication.
+Generate signed totals per period, store, and reporting line by expanding required groups, loading dictionaries, mapping lines, and aggregating results.
 
 ## Possible Strategies
-1. Expand the store group to unlock source data
-2. Load the account dictionary for mapping
-3. Map original postings to reporting lines
-4. Aggregate mapped data into store totals
-5. Publish the final signed totals
+1. Expand store group to unlock store-level keys
+2. Load account dictionary for mapping
+3. Map lines to assign reporting lines to source data
+4. Aggregate store totals with period/store dimensions
+5. Publish final store_totals output
 
 ## Retrieved Lessons
-- **Group Expansion First**: Store expansion must occur before mapping (dependency-r08-r09)
-- **Dictionary Dependency**: Account dictionary must be attached before mapping (dependency-r08-r07)
-- **Outermost Group Check**: Store group must be outermost remaining for expansion (expand-group)
-- **Prerequisite Order**: Expansion → Dictionary → Mapping → Aggregation → Publication (dependency-r08-r20)
+- **Group Expansion**: Expand store group first to unlock store-level keys (dependency-r08-r07)
+- **Dictionary Loading**: Required before mapping lines (dependency-r08-r17)
+- **Mapping Workflow**: Requires account_index and dictionary_attached (dependency-r08-r06)
+- **Aggregation**: Must occur after mapping and dictionary loading (dependency-r08-r07)
 
 ## Execution Checklist
-- [ ] Confirm `store_expanded` is missing from `available_outputs`  
-- [ ] Execute `expand_store` to unlock source data  
-- [ ] Verify `store_expanded` appears in `available_outputs`  
-- [ ] Execute `load_dictionary` to attach account dictionary  
-- [ ] Execute `map_lines` to assign reporting lines  
-- [ ] Verify `mapped_rows` appears in `available_outputs`  
-- [ ] Execute `aggregate` to produce `store_totals`  
-- [ ] Confirm `store_totals` is available and meets target requirements  
-- [ ] Execute `publish` to submit final deliverable  
+1. **Expand Store Group**: 
+   - Action: `expand_store` → Produces `store_expanded`
+   - Verify: `store_expanded` appears in `available_outputs`
+
+2. **Load Dictionary**: 
+   - Action: `load_dictionary` → Produces `dictionary_attached`
+   - Verify: `dictionary_attached` is available
+
+3. **Map Lines**: 
+   - Action: `map_lines` → Produces `mapped_rows`
+   - Verify: `mapped_rows` appears in `available_outputs`
+
+4. **Aggregate Totals**: 
+   - Action: `aggregate` → Produces `store_totals`
+   - Verify: `store_totals` is available and unvoided
+
+5. **Publish Output**: 
+   - Action: `publish` → Submits `store_totals` as deliverable
+   - Verify: `store_totals` meets target requirements
 
 ## Cautions
-- **Outermost Group Requirement**: Expanding non-outermost groups voids the candidate. Always verify store group is outermost.  
-- **Prerequisite Check**: This skill assumes `store_expanded` is missing. If already present, skip expansion.  
-- **Resource Limits**: Monitor remaining calls (9) and work units (7) to avoid exceeding limits.  
-- **Dictionary Dependency**: Failure to load dictionary before mapping causes irreversible failure.  
-- **Aggregation Requirements**: Ensure `mapped_rows` is available before attempting aggregation.  
+- **Prerequisite Order**: Store expansion must precede dictionary loading and mapping
+- **Single-use**: Reapplying expansions voids the candidate
+- **Work Units**: 7 units remain for processing (1 for each expand/load/map/aggregate)
+- **Call Limits**: 9 calls available (use 5 for core operations + 4 for verification)
 
 Current observations and environment feedback always override this skill.

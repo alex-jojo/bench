@@ -1,31 +1,26 @@
-# Predict Queue After K3 Press
+# Predict K3 Split Rearrangement
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue configuration after pressing K3 (color G) in a split positional case.
+Apply K3's split-case rearrangement rule to predict the queue state after pressing K3 when green cards are split between halves.
 
 ## Possible Strategies
-1. Identify the positions of both G cards in the current queue.
-2. Confirm the split case (one card in positions 1–3, one in 4–6).
-3. Apply the rearrangement rule for K3 in split cases: move the right G card to the end of the queue.
-4. Reconstruct the queue state after the press.
+1. Confirm green card positions match the SPLIT case (one in first half, one in second half)
+2. Execute K3's split-case rule: move rightmost green card to end of queue
+3. Calculate new queue configuration based on the rearrangement
 
 ## Retrieved Lessons
-- **K3 (G) in split case**: Move the right G card to the end of the queue (position 6), leaving the left G card in its original position. This aligns with examples in `state-prediction-q01-h17` and `state-prediction-q01-h13`.
-- **Consistent behavior**: The same key and case (K3 + split) use the same rule across scenarios.
+- For K3's SPLIT case: move rightmost green card to end (verified in rearrangement-rules-for-keys-k1-k2-k3)
 
 ## Execution Checklist
-- **Step 1**: Locate both G cards in the current queue.  
-  - Current queue: `["R3", "B10", "G18", "R17", "G56", "B46"]`  
-  - G18 is in position 3 (left half), G56 is in position 5 (right half) → **Split case confirmed**.
-- **Step 2**: Apply K3's split rule.  
-  - Move the right G card (G56 in position 5) to the end (position 6).  
-  - The left G card (G18 in position 3) remains unchanged.
-- **Step 3**: Reconstruct the queue.  
-  - New queue: `["R3", "B10", "G18", "R17", "B46", "G56"]`.
+- Verify green cards are in split positions (positions 3 and 5 in current queue)
+- Identify rightmost green card (G56 at position 5)
+- Remove G56 from position 5
+- Insert G56 at end of queue (position 6)
+- Confirm new queue order: [R3, B10, G18, R17, B46, G56]
 
 ## Cautions
-- Assumes the split case rule for K3 is consistent with observed patterns.  
-- No action space commands are available for direct manipulation; this is a purely predictive skill.  
-- If the environment behavior differs, update the rule based on new observations.
+- Assumes consistent application of K3's split-case rule
+- Requires accurate identification of split positions
+- No other actions should be taken during this press

@@ -1,38 +1,40 @@
-# Hotel Selection Based on Condition Priority
+# Hotel Selection Based on Trip Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate hotel based on the first true condition in the evaluation sequence (a → b → c). If all conditions are false, use the default hotel.
+Select the appropriate hotel based on the company's travel policy by evaluating conditions a, b, c in priority order. If all are false, use the default option. Override with Hechuan Hotel if the lead guest's first visit condition (e = true) is met.
 
 ## Possible Strategies
-1. **Check condition a (meeting before 09:00)**: The first meeting starts at 08:30, which is strictly before 09:00. This makes condition **a true**.
-2. **Verify condition b (train arrival)**: The lead guest arrives by high-speed train, making **condition b true**.
-3. **Confirm condition c (three consecutive nights)**: The stay spans three consecutive nights, so **condition c is true**.
-4. **Default option**: If all conditions fail, use the default hotel (Hechuan Hotel).
+1. Evaluate conditions a (meeting before 09:00), b (train arrival), and c (three consecutive nights) in order.
+2. If the lead guest's first visit condition (e = true) is met, override the result with Hechuan Hotel.
+3. If all conditions are false, use the default option.
 
 ## Retrieved Lessons
-- **Condition a prioritization**: When condition `a` is true, hotels like **Songting Hotel** or **Yunbo Hotel** are prioritized (based on historical feedback).
-- **Condition b differentiation**: Train arrivals (like the high-speed train in this case) trigger **Hechuan Hotel** as the primary choice.
-- **Condition c validation**: Three consecutive nights exclude **Qinglan Hotel** due to historical feedback.
+- **HT-ht08-h17**: If e = true (first visit), select Hechuan Hotel regardless of other conditions.
+- **hotel-selection-a**: If a = true (meeting before 09:00), select Songting Hotel.
+- **HT-ht08-h01**: If b = true (train arrival), select Qinglan Hotel.
+- **HT-ht08-h10**: If c = true (three consecutive nights), select Hechuan Hotel.
 
 ## Execution Checklist
-1. **Evaluate condition a first**:  
-   - The meeting starts at **08:30**, which is strictly before **09:00** → **Condition a is true**.  
-   - Use the hotel associated with condition `a` (e.g., **Songting Hotel** or **Yunbo Hotel**).  
-2. **Check condition b (train arrival)**:  
-   - The lead guest arrives by **high-speed train** → **Condition b is true**.  
-   - If condition `a` is not the first true condition, select **Hechuan Hotel**.  
-3. **Confirm condition c (three consecutive nights)**:  
-   - The stay spans **three consecutive nights** → **Condition c is true**.  
-   - Exclude **Qinglan Hotel** based on historical feedback.  
-4. **Default option**:  
-   - If all conditions fail, use the default hotel (**Hechuan Hotel**).
+1. **Check e = true** (lead guest's first visit):
+   - If true, **select Hechuan Hotel** immediately.
+2. **Evaluate conditions in priority order**:
+   - **Condition a**: Meeting starts strictly before 09:00 on the day after check-in.
+     - In this case, the first meeting starts at 08:30 → **a = true**.
+     - Select **Songting Hotel**.
+   - **Condition b**: Lead guest arrives by train.
+     - The planned route includes a high-speed train → **b = true**.
+     - Select **Qinglan Hotel**.
+   - **Condition c**: Booking covers at least three consecutive nights.
+     - The stay is for 3 consecutive nights → **c = true**.
+     - Select **Hechuan Hotel**.
+3. **Default**: If all conditions (a, b, c) are false, use the default option (not applicable here).
 
 ## Cautions
-- **Condition a takes precedence**: Even if other conditions (e.g., `b` or `c`) are true, condition `a` is evaluated first.  
-- **Arrival time (19:30)**: This affects condition `d` (arrival after 22:00), but it is only checked if prior conditions fail.  
-- **Train arrival (high-speed)**: Triggers condition `b` logic, which may override condition `a` if `a` is not the first true condition.  
-- **Exclude Qinglan Hotel**: When condition `c` is true, **Qinglan Hotel** is excluded based on historical feedback.  
+- **Priority order**: Conditions must be evaluated in strict order (a → b → c).
+- **Override rule**: If e = true (first visit), **Hechuan Hotel** is selected regardless of other conditions.
+- **Arrival time**: Verify arrival time against the 22:00 cutoff for condition d (not applicable here).
+- **Intercity transport**: Confirm the type of intercity transport for condition b (train is confirmed here).
 
 Current observations and environment feedback always override this skill.

@@ -1,34 +1,35 @@
-# Gift Box Packing for Birthday Orders  
-  
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
-  
-## Purpose  
-Pack a gift box for orders with `birthday: true` by including mandatory items and sealing the box with exactly one unit of each required item.  
-  
-## Possible Strategies  
-1. Always include Tea (a) and Cookies (b) as base items  
-2. Add Birthday card (c) when `birthday` is true  
-3. Use Decorative ribbon (e) if `gift_wrap` is true (optional)  
-4. Seal the box after confirming all required items are included  
-  
-## Retrieved Lessons  
-- **multi-select-gb02-r20**: Birthday + gift_wrap requires birthday card and shared tea/cookies  
-- **multi-select-gb02-r09**: Tea and cookies are always required items  
-- **multi-select-gb02-r17**: Birthday attribute directly triggers birthday card inclusion  
-  
-## Execution Checklist  
-- **Verify** `birthday` is true (already confirmed in profile)  
-- **Pack** `a` (Tea) - Mandatory base item  
-- **Pack** `b` (Cookies) - Mandatory base item  
-- **Pack** `c` (Birthday card) - Required for birthday orders  
-- **Check** `gift_wrap` is false (no need for ribbon/e)  
-- **Confirm** box contains exactly `a`, `b`, and `c`  
-- **Seal** box with `seal()` as final action  
-  
-## Cautions  
-- Do not add extra items beyond `a`, `b`, and `c`  
-- Ensure no duplicates or omissions in the box  
-- Reserve one call for sealing (total 3 pack calls + 1 seal = 4 calls)  
-- Verify `gift_wrap` status before adding optional items  
-  
+# Gift Box Packing for Birthday Orders
+
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+
+## Purpose
+Apply conditional item inclusion rules for birthday orders, leveraging shared logic for core item selection.
+
+## Possible Strategies
+1. Check if birthday is true (always required for this profile)
+2. Include birthday card (c) when birthday is true
+3. Add decorative ribbon (e) for visual enhancement if gift_wrap is true
+4. Add cushioning pad (f) for item protection if gift_wrap is true
+5. Verify no extra items are included
+
+## Retrieved Lessons
+- **Birthday card (c):** Required when `birthday` is true (confirmed in R09 and R01)
+- **Decorative ribbon (e):** Required when `gift_wrap` is true (from conditional-item-inclusion)
+- **Cushioning pad (f):** Required when `gift_wrap` is true (from conditional-item-inclusion)
+- **Tea (a) and Cookies (b):** Only required if `first_order` or `member` is true (not applicable here)
+- **Exclude items d, x, y:** Not required for this profile based on historical records
+
+## Execution Checklist
+- [ ] Check `birthday` flag status (must be true for this profile)
+- [ ] Pack **c** (Birthday card) - required for birthday orders
+- [ ] If `gift_wrap` is true, pack **e** (Decorative ribbon) and **f** (Extra cushioning pad)
+- [ ] Ensure no extra items are included (e.g., a, b, d, x, y)
+- [ ] Call `seal()` when box contains exactly the required items
+
+## Cautions
+- Assumes birthday card is always required for birthday orders
+- Does not include items like a, b, d, x, y unless explicitly required by other attributes
+- Verify `gift_wrap` status before adding e and f
+- Reserve one call to finish with `seal()`
+
 Current observations and environment feedback always override this skill.

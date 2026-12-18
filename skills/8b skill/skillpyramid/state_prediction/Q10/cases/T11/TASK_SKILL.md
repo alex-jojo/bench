@@ -1,30 +1,29 @@
-# Predict Queue After K1 Press
+# Predict K1 Rearrangement (BOTH_RIGHT)
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K1 (color G) with BOTH_RIGHT position case, applying position-based rearrangement rules.
+Predict the queue state after pressing K1 (G) when both G cards are in the right half (positions 4-6).
 
 ## Possible Strategies
-1. Verify color G cards are in BOTH_RIGHT positions (4-6)
-2. Apply K1-specific rearrangement rule for BOTH_RIGHT case (move both cards to left half)
-3. Predict new queue configuration after transformation
+1. Verify the position case for G cards in the current queue.
+2. Apply K1's rearrangement rule for BOTH_RIGHT case.
+3. Generate the predicted queue state after the press.
 
 ## Retrieved Lessons
-- **position-based-card-rearrangement**: BOTH_RIGHT → move cards to left half (positions 1-3)
-- **state-prediction-q10-h08**: K3 (R) in BOTH_RIGHT moves cards from [4,6] to [2,4]
-- **state-prediction-q10-h20**: K1 (G) in BOTH_LEFT moves cards to right half; apply inverse for BOTH_RIGHT
+- **position-case-detection-and-rearrangement**: For K1 (G) in BOTH_RIGHT, move the left G to position 5, right G remains at 6.
+- **state-prediction-q10-h11**: Shared logic for K1/G position-case detection and rearrangement.
 
 ## Execution Checklist
-1. **Verify G cards positions**: Confirm G89 (position 4) and G21 (position 6) are in BOTH_RIGHT case
-2. **Apply movement rule**: Move both G cards to left half (positions 1-3)
-3. **Predict new queue**:
-   - G89 moves to position 2
-   - G21 moves to position 4
-   - Adjust other cards accordingly
-   - Final queue: [B73, G89, R34, G21, R88, B32]
+- **Verify Position Case**: Confirm both G cards are in positions 4-6.
+  - Current queue: [B73, R34, R88, G89, B32, G21]
+  - G positions: 4 (G89) and 6 (G21) → BOTH_RIGHT
+- **Apply Rearrangement Rule**: 
+  - Move left G (position 4) to position 5.
+  - Right G (position 6) remains unchanged.
+- **Generate Next State**:
+  - New queue: [B73, R34, R88, B32, G89, G21]
 
 ## Cautions
-- Ensure movement follows BOTH_RIGHT → LEFT half rule
-- Verify card IDs remain unchanged only positions shift
-- No direct swaps; apply position-based logic
+- Assumes consistent rearrangement rules for K1/G in BOTH_RIGHT case.
+- Requires accurate position case detection; invalid cases may require additional observations.

@@ -1,43 +1,35 @@
 ---
 name: od-od01-h03
 description: |
-  Evaluates promotions for orders with all six facts true by reusing CNY 20 off condition-check logic, then checking for Double points or Free shipping based on condition order.
+  Determines promotion based on first-order status (a) and delegates d/e/f evaluation to shared logic.
 ---
 
-# Promotion Evaluation for All-Fact Orders
+# OD-od01-h03 Promotion Decision
 
 ## Purpose
-Determines the correct promotion for orders meeting all six facts (a, b, c, d, e, f) by reusing CNY 20 off condition-check logic, then checking for Double points or Free shipping based on condition order.
+Applies "Double points" for first-time orders (a) or delegates to shared promotion evaluation for other conditions.
 
 ## When to Use
-- When evaluating promotions for orders with all six facts (a, b, c, d, e, f) true.
-- When the first true condition among (e, d, f) determines "CNY 20 off", or other conditions determine "Double points" or "Free shipping".
+When determining promotions for orders where the customer has a first order (a) or requires evaluation of subtotal (d), store-brand (e), and weekend (f) facts.
 
 ## Inputs / Expected Context
-- Order facts: `a`, `b`, `c`, `d`, `e`, `f`.
-- Condition evaluation order: `e`, `d`, `f`, then `a AND c`, then `f AND b`.
+- Fact a: Customer's first order
+- Fact d: Merchandise subtotal before discounts and shipping ≥ CNY 200
+- Fact e: Order includes store-brand item
+- Fact f: Order placed on Saturday or Sunday
+- Promotion mapping rules for d/e/f
 
 ## Workflow
-1. [reuse skill: cny-20-off-promotion-condition-check | when: e, d, f | provides: CNY 20 off promotion check]
-2. If "CNY 20 off" is applied, finalize the promotion.
-3. If no promotion from step 1, check if `(a AND c)` is true. If yes, apply "Double points".
-4. If no promotion from step 3, check if `(f AND b)` is true. If yes, apply "Free shipping".
-5. If all checks fail, default to "No promotion".
+1. Check if fact a (first order) is true. If yes, apply "Double points".
+2. If a is false, [reuse skill: evaluate-promotion-conditions | when: non-first order | provides: d/e/f promotion logic] to determine promotion based on the first true condition among d, e, f.
 
 ## Verification
-- Confirm "CNY 20 off" is applied when any of e, d, f are true and evaluated first.
-- Ensure "Double points" is selected when (a AND c) is true and earlier than other conditions.
-- Verify "Free shipping" is chosen when (f AND b) is true and earlier than other conditions.
-- Confirm "No promotion" if all conditions fail.
+Confirm "Double points" is applied when a is true. Validate shared logic handles d/e/f conditions when a is false.
 
 ## Constraints / Guardrails
-- Prioritizes CNY 20 off conditions over other promotions.
-- Assumes condition order follows `e`, `d`, `f`, then `a AND c`, then `f AND b`.
-- Does not handle combinations outside these specific conditions.
-- Relies on cny-20-off-promotion-condition-check for core eligibility logic.
+- Fact a must be evaluated first
+- Shared logic assumes d/e/f are evaluated in sequence
+- Cannot be used independently of promotion mapping rules
 
 ## Output
-- "CNY 20 off" if any condition (e, d, f) is true and evaluated first.
-- "Double points" if (a AND c) is true and earlier than other conditions.
-- "Free shipping" if (f AND b) is true and earlier than other conditions.
-- "No promotion" if all conditions fail.
+The promotion label determined by fact a or the shared evaluation of d/e/f conditions.

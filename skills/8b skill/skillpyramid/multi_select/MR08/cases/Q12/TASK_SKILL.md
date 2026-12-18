@@ -1,30 +1,32 @@
-# Device Configuration for Remote Meeting Rooms
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure meeting rooms with remote attendees by applying attribute-driven device policies to ensure all required devices are on and others are off.
+Configure room devices for meetings based on attributes like training, breakout groups, large meeting, and presentation, following a fixed venue policy.
 
 ## Possible Strategies
-1. **Identify Required Devices**: Based on `remote_attendees: true`, apply rules from retrieved skills to determine device states.
-2. **Verify Initial State**: Check current device states against target states derived from booking attributes.
-3. **Adjust Devices**: Use `set_device` to toggle switches one at a time, ensuring compliance with the fixed setup policy.
-4. **Confirm Configuration**: Call `ready()` when all required devices are on and others are off.
+1. Evaluate the attributes: training, breakout_groups, large_meeting, and presentation.
+2. Enable devices based on the fixed venue policy and attribute combinations.
+3. Confirm room readiness with the final check.
 
 ## Retrieved Lessons
-- **Remote Attendees Rule**: When `remote_attendees` is true, devices `x` and `y` must be off (from `multi-select-mr08-r20` and `device-configuration-attribute-combination`).
-- **Fixed Policy Enforcement**: Ensure all devices align with the venue’s policy, prioritizing `remote_attendees` requirements over other attributes.
-- **State Verification**: Confirm device states match the target configuration derived from attribute combinations (from `device-configuration-attribute-combination`).
+- **device-requirements-training-breakout-large**: Enables Main Lighting (a), Lectern Amplification (e), Shared Whiteboard Link (f), and Door Occupancy Sign (b) for training, breakout groups, and large meetings.
+- **device-configuration-for-training-with-remote-attendees-and-breakout-groups**: Ensures Door Occupancy Sign (b) and Shared Whiteboard Link (f) are enabled for breakout groups.
+- **device-requirements-for-training-with-remote-attendees-and-large-groups**: Confirms Main Lighting (a) and Door Occupancy Sign (b) are required for large meetings.
 
 ## Execution Checklist
-- **Check `remote_attendees`**: Confirm `remote_attendees` is true (current booking attribute).
-- **Turn Off `x` and `y`**: Use `set_device("x", false)` and `set_device("y", false)` to comply with remote attendee requirements.
-- **Verify Other Devices**: Ensure devices `a`, `b`, and `d` remain on if required by policy (no explicit rules apply here, so leave as initial state).
-- **Call `ready()`**: Finalize configuration once all adjustments are complete.
+1. **Enable Main Lighting (a)**: Required for large meetings (`large_meeting = true`).
+2. **Enable Door Occupancy Sign (b)**: Required for large meetings (`large_meeting = true`).
+3. **Enable Lectern Amplification (e)**: Required for training sessions (`training = true`).
+4. **Enable Shared Whiteboard Link (f)**: Required for breakout groups (`breakout_groups = true`).
+5. **Exclude Projector (c) and Background Music (x)**: Not required based on attribute combinations.
+6. **Confirm Room Readiness**: Call `ready()` after enabling all required devices.
 
 ## Cautions
-- **Ambiguity in Device Requirements**: Some devices (e.g., `a`, `b`, `d`) may have untested requirements. If their states conflict with policy, re-evaluate based on attribute interactions.
-- **No Overriding Rules**: Avoid applying rules from other attributes (e.g., `training`, `presentation`) unless explicitly confirmed by the policy.
-- **Final Verification**: Always call `ready()` to confirm the room is configured correctly, even if no changes were needed.
+- Do not assume device requirements based on attribute names.
+- Follow the fixed venue policy over common expectations.
+- Verify all required devices are enabled before final confirmation.
+- Ensure no unnecessary devices (c, x) are included.
 
 Current observations and environment feedback always override this skill.

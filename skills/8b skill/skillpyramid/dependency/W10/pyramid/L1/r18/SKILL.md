@@ -1,40 +1,35 @@
 ---
 name: dependency-w10-r18
 description: |
-  Core Formation and Joint Preparation Sequence with Direct Tool Application
+  Core Preparation and Joint Activation using direct tool execution
 ---
 
-### Core Formation and Joint Preparation Sequence  
-**Purpose**  
-Execute core formation and joint preparation workflows by leveraging direct tool application when inputs are available in starting_stock, while handling required sequential dependencies.
+## Purpose
+Executes core treatment, joint shaping, and core formation through direct tool execution when prerequisites are met in starting_stock.
 
-**When to Use**  
-- For workflows requiring core and joint components with direct tool application capabilities  
-- When inputs like `treat_core`, `activate_joint`, or `shape_joint` are confirmed in `starting_stock`  
-- For sequences needing `form_core` after prerequisite tool outputs  
+## When to Use
+When preparing a core and joints with the sequence: treat_core → shape_joint → form_core, using direct tool execution for each step.
 
-**Inputs / Expected Context**  
-- `starting_stock` containing `treat_core`, `activate_joint`, or `shape_joint` inputs  
-- A work order targeting core/joint components or downstream assembly steps  
+## Inputs / Expected Context
+- starting_stock contains treat_core prerequisite
+- starting_stock contains activate_joint prerequisite
+- treat_core and shape_joint outputs are available for form_core
 
-**Workflow**  
-1. **[reuse skill: direct-tool-application | when: treat_core input available | provides: treated core output]**  
-2. **[reuse skill: direct-tool-application | when: activate_joint in starting_stock | provides: activated joint output]**  
-3. **[reuse skill: direct-tool-application | when: shape_joint input available | provides: shaped joint output]**  
-4. Execute `form_core` after confirming `treat_core` and `shape_joint` outputs are in `available_outputs`.  
-5. If product acceptance is required, proceed to `assemble_unit` and `tune_unit` as needed.  
-6. **Submit** via `finish_work_order` for local targets or `deliver` for product orders.  
+## Workflow
+1. [reuse skill: execute-tool-directly | when: treat_core prerequisite is in starting_stock | provides: treated core output]
+2. [reuse skill: execute-tool-directly | when: activate_joint is in starting_stock | provides: shaped joint output]
+3. [reuse skill: execute-tool-directly | when: treat_core and shape_joint outputs are available | provides: formed core output]
 
-**Verification**  
-- Confirm `treat_core`, `activate_joint`, and `shape_joint` outputs appear in `available_outputs` after direct tool application.  
-- Validate `form_core` execution depends on prerequisite tool outputs.  
-- Ensure no missing prerequisites (e.g., `calibrate_bench`) block downstream steps.  
+## Verification
+Confirm treated core, shaped joint, and formed core outputs are listed in available_outputs after each step.
 
-**Constraints / Guardrails**  
-- Direct tool application only valid when inputs are explicitly in `starting_stock`.  
-- Single-use: Repeating tool steps after success scrapes the workpiece.  
-- `form_core` requires both `treat_core` and `shape_joint` outputs, which must be explicitly produced.  
-- Product acceptance may require additional steps like `assemble_unit` or `tune_unit`.  
+## Constraints / Guardrails
+- Requires treat_core prerequisite in starting_stock for step 1
+- Requires activate_joint in starting_stock for step 2
+- Requires both treat_core and shape_joint outputs for step 3
+- Cannot execute if prerequisites are missing
 
-**Output**  
-Core/joint components ready for downstream assembly or direct submission based on work order requirements.
+## Output
+- treated core output from treat_core
+- shaped joint output from activate_joint
+- formed core output from form_core

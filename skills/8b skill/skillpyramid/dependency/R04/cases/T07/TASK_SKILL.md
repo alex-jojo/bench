@@ -1,34 +1,31 @@
-# Reporting Line Mapping with Pre-Expanded Store
+# Reporting-Line Mapping with Period Expansion and Dictionary Load
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign reporting lines to original postings using pre-expanded store groups, account/period expansions, and dictionary attachment to produce `mapped_rows`.
+Assign reporting lines to source accounts by loading the account dictionary, expanding the period group to unlock source rows, and mapping postings to generate `mapped_rows` for publication.
 
 ## Possible Strategies
-1. Confirm `period_expanded` is available (expand if missing)
-2. Load account dictionary (`load_dictionary`)
-3. Index accounts (`index_accounts`)
-4. Map source rows to reporting lines (`map_lines`)
-5. Publish `mapped_rows` when available
+1. Load the account dictionary to enable line assignment.
+2. Expand the period group to unlock `source_rows` for mapping.
+3. Map lines using the dictionary and expanded period data.
+4. Publish `mapped_rows` once all prerequisites are satisfied.
 
 ## Retrieved Lessons
-- **dependency-r04-r10**: Requires account/period expansion and dictionary attachment for mapping
-- **dependency-r04-r06**: Uses store expansion and dictionary loading for line assignment
-- **expand-store**: Confirms `store_expanded` is already in starting_stock
+- **Load dictionary first**: `load_dictionary` is required for `map_lines` to assign reporting lines (from `dependency-r04-r05`).
+- **Expand period group**: Unlock `source_rows` by expanding the period group (from `dependency-r04-r05`).
+- **Avoid redundant expansions**: Use existing `account_expanded` and `store_expanded` from `starting_stock` (from `dependency-r04-r06`).
 
 ## Execution Checklist
-- [ ] Inspect available_outputs to confirm `period_expanded` exists  
-- [ ] Execute `load_dictionary` if `dictionary_attached` is missing  
-- [ ] Run `index_accounts` to build account index  
-- [ ] Apply `map_lines` using expanded accounts and dictionary  
-- [ ] Verify `mapped_rows` appears in available_outputs  
-- [ ] Publish worksheet when `mapped_rows` meets deliverable criteria  
+- **Check dictionary status**: Use `inspect` to confirm `dictionary_attached` is available. If not, run `load_dictionary`.
+- **Expand period group**: Apply `expand_period` to generate `period_expanded`, unlocking `source_rows`.
+- **Verify source rows**: Confirm `source_rows` is accessible after period expansion.
+- **Map lines**: Execute `map_lines` to assign reporting lines to postings, using the dictionary and expanded period data.
+- **Publish**: Submit the worksheet via `publish` once `mapped_rows` is confirmed in `available_outputs`.
 
 ## Cautions
-- Missing `period_expanded` will block mapping (expand_period required)  
-- Dictionary attachment is prerequisite for mapping  
-- Work units (4/6 remaining) and calls (6) must be managed carefully  
-- Do not reuse operations already performed by supplier or during this order  
+- **Prerequisite dependency**: Missing `dictionary_attached` or unexpanded period voids the workflow.
+- **Single-step expansions**: Period expansion must be atomic and cannot be combined with other steps.
+- **No redundant expansions**: Avoid re-expanding `account_expanded` or `store_expanded` if already in `starting_stock`.
 
 Current observations and environment feedback always override this skill.

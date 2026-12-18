@@ -1,32 +1,33 @@
 ---
 name: state-prediction-q09-h05
 description: |
-  Skill: Delegates color-based rearrangement to card-position-state-and-movement for position state detection and movement
+  Skill: Color-specific card movement rules for K1 (Red), K2 (Blue), and K3 (Green) in Q09 instance using position-based case detection
 ---
 
-### Skill: Color-Based Rearrangement Delegate
+### Skill: Color-specific Card Movement Rules for Q09
 
-**Purpose**  
-Delegates color-specific rearrangement logic to the shared atomic skill for position state detection and movement.
+**Supported Rules:**
+1. **K3 (Green) - BOTH_LEFT (both cards in positions 1–3):**  
+   [reuse skill: position-based-rearrangement | when: both-left | provides: position-based movement]  
 
-**When to Use**  
-- When a key press requires rearranging cards based on their position relative to the queue halves and color-specific rules.
+2. **K2 (Blue) - SPLIT (one card in 1–3, one in 4–6):**  
+   [reuse skill: position-based-rearrangement | when: split | provides: position-based movement]  
 
-**Inputs / Expected Context**  
-- Key (K1, K2, K3)  
-- Color (R, B, G)  
-- Current queue state  
+3. **K1 (Red) - SPLIT (one card in 1–3, one in 4–6):**  
+   [reuse skill: position-based-rearrangement | when: split | provides: position-based movement]  
 
-**Workflow**  
-1. **Delegate to Shared Skill**:  
-   - Use [reuse skill: card-position-state-and-movement | when: position state determination | provides: position-based movement logic] to handle color-specific rearrangement based on the key, color, and queue state.  
+**Unresolved Cases:**  
+- **K3 (Green) - BOTH_RIGHT (both cards in positions 4–6):** Not tested in this trajectory.  
+- **K2 (Blue) - BOTH_LEFT or BOTH_RIGHT:** Not tested.  
+- **K1 (Red) - BOTH_LEFT or BOTH_RIGHT:** Not tested.  
 
-**Verification**  
-- Confirm the queue state after movement matches the expected rearrangement based on the key and state.  
+**Observations:**  
+- The trajectory shows that pressing K3 (Green) with BOTH_LEFT shifts Green cards right by one position.  
+- K2 (Blue) and K1 (Red) have no effect when cards are split, but K1 (Red) moves the left card in split cases.  
+- The terminal reward of 0 indicates the goal was not reached within the budget, but individual steps may still be valid.  
 
-**Constraints / Guardrails**  
-- Assumes the same key and case use consistent rules.  
-- No effect if cards are already in target positions (e.g., K3 in step 4).  
+**Caveats:**  
+- Rules are inferred from limited data; further testing is required for untested cases.  
+- Actions that leave the queue unchanged (e.g., K2 in split cases) still cost an action.  
 
-**Output**  
-- Updated queue state after applying the movement rule for the key and state.
+**Cited Trajectory:** H05 (steps 1–4).

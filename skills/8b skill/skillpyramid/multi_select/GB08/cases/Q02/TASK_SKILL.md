@@ -1,37 +1,38 @@
-# Conditional Gift Box Packing for Birthday and First Order
+# Gift Box Packing Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Pack exactly one unit of each required item for a birthday order that is also a first purchase, following conditional rules based on order attributes.
+Determine required shelf items for gift box packing based on order attributes and profile flags, ensuring exactly one unit of each required item is packed before sealing.
 
 ## Possible Strategies
-1. **Attribute Evaluation**: Confirm `birthday: true` and `first_order: true` as the active attributes.
-2. **Conditional Item Selection**: 
-   - Include **item c (Birthday card)** because `birthday` is true (per multi-select-gb08-r04).
-   - Include **item b (Cookies)** because `first_order` is true (per multi-select-gb08-r11).
-   - Exclude other items like `a`, `d`, `e`, `f`, `x`, `y` as they depend on unmet attributes (e.g., `member`, `courier`, `gift_wrap`).
-3. **Box Composition**: Add exactly one unit of `b` and `c`.
-4. **Sealing**: Call `seal()` only after confirming the box contains only `b` and `c`.
+1. **Identify required items** based on `birthday`, `first_order`, and `gift_wrap` attributes.
+2. **Verify item requirements** against the fixed packing policy.
+3. **Pack exactly one unit** of each required item.
+4. **Seal the box** only when it contains exactly the required items.
 
 ## Retrieved Lessons
-- **multi-select-gb08-r04**: Birthday cards are required when `birthday: true`.
-- **multi-select-gb08-r11**: Cookies are required when `first_order: true`.
-- **gift-box-packing-policy-based-on-order-attributes**: Items must depend on up to two attributes; avoid unneeded items.
-- **conditional-gift-box-packing-framework**: Validate final box contains exactly required items and no extras.
+- **Item a (Tea)**: Always required (confirmed in multiple trajectories).
+- **Item b (Cookies)**: Required when `gift_wrap` is false (current profile matches this condition).
+- **Item c (Birthday card)**: Required only if `birthday` is true (current profile matches this condition).
+- **Item f (Extra cushioning pad)**: Required when `first_order` is true (current profile matches this condition).
+- **Items e, d, x, y**: Not required under current profile conditions (member=false, gift_wrap=false, courier=false).
 
 ## Execution Checklist
-- **Attribute Check**: Confirm `birthday: true` and `first_order: true`.
-- **Item Selection**: 
-  - Pack `b` (Cookies) if `first_order: true`.
-  - Pack `c` (Birthday card) if `birthday: true`.
-- **Exclusion Check**: Ensure no other items (e.g., `a`, `d`, `e`, `f`, `x`, `y`) are added.
-- **Sealing**: Call `seal()` only after confirming the box contains exactly `b` and `c`.
+1. **Check order attributes**: Confirm `birthday=true`, `first_order=true`, `gift_wrap=false`.
+2. **Pack required items**:
+   - Pack `a` (Tea) - Always required.
+   - Pack `b` (Cookies) - Required when `gift_wrap` is false.
+   - Pack `c` (Birthday card) - Required when `birthday` is true.
+   - Pack `f` (Extra cushioning pad) - Required when `first_order` is true.
+3. **Avoid packing**:
+   - `e` (Decorative ribbon) - Not required when `gift_wrap` is false.
+   - `d` (Tasting sample), `x` (Brand sticker), `y` (Coaster) - Not required under current profile conditions.
+4. **Seal the box** only after confirming exactly the required items are present (no extras).
 
 ## Cautions
-- **Rule Conflicts**: If multiple rules apply, prioritize `birthday` and `first_order` conditions.
-- **Untested Items**: Avoid adding items like `a`, `d`, `e`, `f`, `x`, `y` unless explicitly required by attributes.
-- **Attribute Overlaps**: Verify no item depends on more than two attributes (e.g., `birthday` and `gift_wrap`).
-- **Sealing Timing**: Do not seal until the box contains exactly the required items and no extras.
+- **Do not assume** requirements based solely on item names; verify against explicit policy rules.
+- **Avoid packing** unlisted items to prevent task failure (as seen in historical records where extras led to failure).
+- **Adjust for unlisted attributes** if new conditions arise (e.g., `courier=true` might affect `y` inclusion).
 
 Current observations and environment feedback always override this skill.

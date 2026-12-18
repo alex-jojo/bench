@@ -1,38 +1,39 @@
 ---
 name: mx-mx06-h11
 description: |
-  Determines email priority using shared condition evaluation logic
+  Assign P1 priority when customer business is affected (b) and urgent action is requested (f), after verifying P0 conditions using shared logic.
 ---
 
-# Email Priority Determination
+# MX-mx06-h11: P1 Priority for Business Impact with Urgent Request
 
 ## Purpose
-Identifies email priority (P0-P3) by evaluating service failure, business impact, and urgent request conditions using shared logic
+Assign **P1** priority when the customer's business is affected (b) and urgent action is explicitly requested (f), after confirming that P0 conditions (service failure or customer impact with no workaround) are not met.
 
 ## When to Use
-- When determining priority for emails with explicit urgency
-- When conditions a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request) are present
+- Emails where customer business is impacted (b = true) and urgent action is explicitly requested (f = true)
+- Only after confirming that P0 conditions (a or b AND c) are explicitly false
 
 ## Inputs / Expected Context
-- a: Service failure reported
-- b: Customer business affected
-- c: No workaround available
-- d: Stated deadline
-- e: Executive sender
-- f: Explicit urgent request
+- Email content indicating customer business impact (b)
+- Explicit request for urgent action (f)
+- Confirmation that service failure (a) or (b AND c) conditions are false
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: conditions a-f are present | provides: priority calculation]
+1. [reuse skill: priority-assignment-service-failure | when: service failure or customer impact with no workaround | provides: P0]
+   - If P0 is assigned, stop evaluation.
+2. If P0 is not assigned, check **b AND f**:
+   - If both are true, assign **P1**.
+3. Default: Evaluate lower-priority conditions (e.g., deadlines, executive sender).
 
 ## Verification
-- Confirm priority level matches output from shared logic
-- Validate that conditions are evaluated in sequence
-- Ensure default P3 is used when all conditions are false
+Confirm:
+- P0 conditions (a or b AND c) are explicitly false.
+- **b** (business impact) and **f** (urgent request) are both true.
 
 ## Constraints / Guardrails
-- Conditions must follow strict evaluation order from shared logic
-- Priority mapping: P0 > P1 > P2 > P3
-- Explicit urgency (f) triggers P1 unless overridden by higher-priority conditions
+- **P0 always overrides P1** if conditions are met.
+- Do not assign P1 if P0 conditions are met.
+- Ensure **b AND f** are explicitly stated in the email.
 
 ## Output
-- Priority level (P0-P3) based on condition evaluation
+Priority **P1** for emails with business impact (b) and urgent request (f), after confirming P0 conditions are not met.

@@ -1,37 +1,32 @@
 ---
 name: multi-select-gb10-r04
 description: |
-  Gift Box Packing Rules with Conditional Item Inclusion
+  Skill: Gift Box Packing Policy for `gift_wrap = true` with reuse of atomic operation
 ---
 
-# Gift Box Packing Rules with Conditional Item Inclusion
-
+# Skill: Gift Box Packing Policy for `gift_wrap = true`  
 ## Purpose
-Determines gift box contents based on order attributes using conditional item inclusion logic.
+Apply gift wrapping policy by reusing atomic operation for packing essential items when `gift_wrap` is true.
 
 ## When to Use
-- When packing a gift box with conditional item requirements based on order attributes.
-- When the packing policy depends on attributes like `gift_wrap`, `first_order`, and `member`.
+- When `gift_wrap` is true and the box is being prepared for sealing.
 
 ## Inputs / Expected Context
-- `gift_wrap` (boolean): Indicates if gift wrapping is requested.
-- `first_order` (boolean): Indicates if the customer is placing their first order.
-- `member` (boolean): Indicates if the customer is a store member.
-- Shelf item IDs and their corresponding condition rules (e.g., `b` when `gift_wrap` is true).
+- `gift_wrap` attribute must be true.
+- The box is empty or contains only required items.
 
 ## Workflow
-1. [reuse skill: conditional-item-inclusion | when: evaluating conditional item requirements | provides: attribute-based item selection]
-2. **Pack items based on the conditional-item-inclusion results**.
-3. Seal the box only after confirming all required items are included (no extras, no missing items).
+1. [reuse skill: pack-a-b-f-for-gift-wrap | when: gift_wrap is true | provides: pack a, b, f]
+2. Seal the box.
 
 ## Verification
-- Confirm the box contains exactly the items required by the current order attributes.
-- Ensure no unneeded items are included and all required items are present.
+- Confirm the box contains exactly one unit of `a`, `b`, and `f` when `gift_wrap` is true.
+- Ensure no other items are present unless explicitly required by other attributes (e.g., `birthday`, `courier`).
 
 ## Constraints / Guardrails
-- Only valid shelf items (a, b, c, d, e, f, x, y) can be packed.
-- Items cannot be removed once packed.
-- Sealing is only allowed when the box contains the correct items.
+- This operation is **only** valid when `gift_wrap` is true.
+- Other items (e.g., `c`, `e`, `x`, `y`, `d`) are handled by separate rules and should not be included here.
+- This skill does **not** account for exceptions or additional conditions (e.g., `first_order`, `member`).
 
 ## Output
-- A sealed box with exactly the items required by the order attributes.
+- A sealed box containing exactly `a`, `b`, and `f` when `gift_wrap` is true.

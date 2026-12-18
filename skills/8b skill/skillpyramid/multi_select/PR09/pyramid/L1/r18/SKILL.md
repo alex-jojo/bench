@@ -1,38 +1,36 @@
 ---
-name: check-a-and-f-identity-and-credentials
+name: multi-select-pr09-r18
 description: |
-  Atomic skill for mandatory checks A (Entity Identity) and F (Onsite Staff Credentials) with attribute-specific conditions
+  Supplier Application Check Applicability Rules with entity verification delegated
 ---
 
-# Check A and F Atomic Validation
+# Supplier Application Check Applicability Rules
 
 ## Purpose
-Perform mandatory checks for entity identity (always required) and onsite staff credentials (conditional on onsite_service).
+Determine which checks are applicable for supplier applications using attribute-based rules while delegating core entity verification to a shared skill.
 
 ## When to Use
-- Always required for Check A
-- Required for Check F when `onsite_service == true`
+When evaluating supplier applications according to the organization's fixed review policy.
 
 ## Inputs / Expected Context
 - Application ID
-- `onsite_service` boolean value
-- `applicant_name` and `credential_name` for Check A
-- Staff member's employer and credential validity for Check F
+- Supplier attributes: settlement_region, settlement_channel, data_access, onsite_service, supplier_tier
 
 ## Workflow
-1. **Check A**: Verify applicant name matches credential (always required)
-2. **Check F**: If `onsite_service == true`, validate staff credentials
-3. Return findings for both checks
+1. [reuse skill: verify-entity-identity-ownership | when: always required | provides: entity verification]
+2. Inspect Check E (Data processing terms) when data_access = "personal"
+3. Inspect Check F (Onsite staff credentials) when onsite_service = true
+4. Inspect Check C (Direct settlement documents) when settlement_channel = "direct"
+5. Inspect Check D (Platform payment authorization) when settlement_channel = "platform"
+6. Submit report with all applicable checks and findings
 
 ## Verification
-- Check A: Confirm name match in inspection evidence
-- Check F: Confirm credential validity when onsite_service is true
+Confirm shared checks are delegated and attribute-dependent checks are applied based on conditions.
 
 ## Constraints / Guardrails
-- Check A has no attribute dependencies
-- Check F depends solely on `onsite_service` value
-- Must inspect both checks even if one fails
+- Core entity checks must be completed before other checks
+- Attribute dependencies for non-core checks must be explicitly verified
+- No assumptions about check requirements beyond documented rules
 
 ## Output
-- Findings for Check A and Check F
-- Evidence IDs from inspections
+Evidence IDs and findings for all applicable checks, with core checks delegated to shared skills

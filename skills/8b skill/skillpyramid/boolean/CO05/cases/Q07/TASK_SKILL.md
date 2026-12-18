@@ -1,32 +1,39 @@
-# File Ownership Determination Skill
+# File Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the correct team ownership for a file path based on predefined conditions and default rules.
+Classify file ownership by evaluating the path against priority conditions and default rules.
 
 ## Possible Strategies
-1. Parse the file path into directory components.
-2. Check if condition a (payments directory) is met.
-3. Check if condition b (tests path) is met.
-4. Check if any of conditions c/d/e (generated/v2/models) are present.
-5. Apply default rule if all conditions fail.
+1. **Check for `payments` directory** immediately after `sdk/tests/` (condition a) → maps to `@example/payments`.
+2. **Check for `sdk/tests/` prefix** (condition b) → maps to `@example/core`.
+3. **Check for `generated`, `v2`, or `models` directories** (conditions c/d/e) → maps to `@example/sdk-tooling`.
+4. **Default to filename ending in `.py`** (condition f) → maps to `@example/quality`.
 
 ## Retrieved Lessons
-- **Condition a (payments directory)** maps to `@example/payments` if the directory immediately after `sdk/tests/` is exactly `payments`.
-- **Condition b (tests path)** maps to `@example/quality` if the path starts with `sdk/tests/`.
-- **Conditions c/d/e (generated/v2/models)** map to `@example/sdk-tooling` if any directory component matches.
-- **Default (filename ends with .py)** maps to `@example/core` if none of the conditions apply.
+- **Condition a** (payments directory) takes precedence over condition b. For example, `sdk/tests/payments/v2/...` maps to `@example/payments` (CO-co05-h10).
+- **Condition b** (sdk/tests prefix) maps to `@example/core` unless overridden by condition a (CO-co05-h08).
+- **Conditions c/d/e** (generated/v2/models) map to `@example/sdk-tooling` unless condition a or b is true (CO-co05-h14, CO-co05-h18).
+- **Default condition f** (filename ends with `.py`) applies only if all prior conditions fail (CO-co05-h04).
 
 ## Execution Checklist
-1. **Check condition a**: Verify if the directory after `sdk/tests/` is `payments`. If true, assign `@example/payments`.
-2. **Check condition b**: If the path starts with `sdk/tests/`, assign `@example/quality` (this takes precedence over other conditions).
-3. **Check conditions c/d/e**: If any directory component is `generated`, `v2`, or `models`, assign `@example/sdk-tooling`.
-4. **Default**: If none of the conditions are met, assign `@example/core` based on the filename ending with `.py`.
+- **Check condition a**: Is the directory after `sdk/tests/` exactly `payments`?  
+  - Yes → Label: `@example/payments`  
+  - No → Proceed to condition b  
+- **Check condition b**: Does the path start with `sdk/tests/`?  
+  - Yes → Label: `@example/core`  
+  - No → Proceed to condition c/d/e  
+- **Check conditions c/d/e**: Does any directory component equal `generated`, `v2`, or `models`?  
+  - Yes → Label: `@example/sdk-tooling`  
+  - No → Proceed to default  
+- **Default**: Does the filename end with `.py`?  
+  - Yes → Label: `@example/quality`  
 
 ## Cautions
-- **Ambiguity in condition prioritization**: Condition b (tests path) takes precedence over conditions c/d/e and the default.
-- **Conflicting examples**: Some examples suggest condition c/d/e might map to `@example/core`, but the default rule is applied if no conditions are met.
-- **Verify condition order**: Ensure conditions are checked in the correct order (a → b → c/d/e) to avoid misclassification.
+- **Condition priority**: Condition a > b > c/d/e > f. Prioritize higher conditions even if lower ones might apply.  
+- **Ambiguity**: Paths with multiple matching conditions (e.g., `sdk/tests/payments/v2/...`) should prioritize condition a.  
+- **Edge cases**: Verify if `generated`, `v2`, or `models` directories are nested (e.g., `sdk/src/orders/v2/generated/...`), as they still trigger `@example/sdk-tooling`.  
+- **Default fallback**: Only use `@example/quality` if no other conditions apply.  
 
 Current observations and environment feedback always override this skill.

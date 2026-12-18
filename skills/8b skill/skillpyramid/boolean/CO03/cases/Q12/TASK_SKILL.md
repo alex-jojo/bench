@@ -1,27 +1,39 @@
-# File Ownership Determination
+# SDK Team Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file paths into team ownership categories based on hierarchical path patterns and evaluation order.
+Assign the correct team to a file path based on prioritized directory and filename patterns.
 
 ## Possible Strategies
-1. Split the file path into components using `/` as delimiter
-2. Check conditions in strict order:
-   - **Condition a**: Verify if path starts with `sdk/src/payments/` or `sdk/tests/payments/`
-   - **Condition b**: Check if path starts with `sdk/tests/` (only if condition a fails)
-   - **Condition c/d/e**: Search for `generated`, `v2`, or `models` directories at any depth (only if previous conditions fail)
-   - **Default (condition f)**: Use `.py` file extension as fallback
-3. Return the first matching team label from allowed options
+1. Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a) → @example/payments
+2. If not, check if the path starts with `sdk/tests/` (condition b) → @example/quality
+3. If not, check for `generated`, `v2`, or `models` directories (conditions c/d/e) → @example/sdk-tooling
+4. If not, check if the filename ends with `.py` (condition f) → @example/core
+5. Default to @example/core if none of the above conditions are met
 
 ## Retrieved Lessons
-- sdk-team-ownership-rules: Conditions are evaluated in strict order (a → b → c/d/e → f). Payments directory immediately after `sdk/src/` or `sdk/tests/` always takes precedence. File extensions only serve as fallback when no directory patterns match.
+- Paths starting with `sdk/src/payments/` or `sdk/tests/payments/` always map to @example/payments (condition a)
+- The presence of `v2` directories does not override condition a when payments is explicitly in the path
+- `generated`, `v2`, and `models` directories typically map to @example/sdk-tooling but only when condition a is not satisfied
+- `.py` files are only relevant for condition f when no other conditions apply
 
 ## Execution Checklist
-- Split path into components: `sdk`, `src`, `payments`, `v2`, `custom`, `models`, `refund.py`
-- Check condition a: Path starts with `sdk/src/payments/` → **True**
-- Assign team: @example/payments (condition a takes precedence over other patterns)
-- Confirm no higher-priority conditions apply
-- Return final label: @example/payments
+- Split the path into components and identify the directory structure
+- Check condition a first: is the directory immediately after `sdk/src/` or `sdk/tests/` exactly `payments`?
+- If condition a is true, select @example/payments immediately
+- If condition a is false, check condition b: does the path start with `sdk/tests/`?
+- If condition b is true, select @example/quality
+- If neither a nor b is true, check for any `generated`, `v2`, or `models` directories (at any depth)
+- If any of these directories are found, select @example/sdk-tooling
+- If none of the above conditions are met, check if the filename ends with `.py` (condition f)
+- If condition f is true, select @example/core
+- If all conditions fail, default to @example/core
+
+## Cautions
+- Always prioritize condition a over other conditions when payments is explicitly in the path
+- Do not assume `v2` directories override condition a unless condition a is not satisfied
+- Verify the entire directory structure for `generated`, `v2`, or `models` when condition a is not met
+- Avoid using condition f (.py files) as the primary determinant unless all other conditions fail
 
 Current observations and environment feedback always override this skill.

@@ -1,37 +1,43 @@
 ---
-name: multi-select-mr05-r11
+name: device-selection-training-presentation
 description: |
-  Configures devices for large meetings with breakout groups by reusing shared breakout rules and adding large meeting-specific settings
+  Selects devices for training sessions with presentation requirements, reusing base devices setup
 ---
 
-### Skill: Large Meeting Breakout Group Configuration
+### Device Selection for Training with Presentation
 
 **Purpose**  
-Configures essential devices for large meetings with breakout groups by reusing shared breakout group rules and adding large meeting-specific settings.
+Configures essential devices for training sessions requiring presentations, building on foundational room setup capabilities.
 
 **When to Use**  
-- When `large_meeting` is true and `breakout_groups` is true.  
-- As a specialized skill that builds on the foundational breakout group configuration.  
+For training sessions (`training = true`) that include presentations (`presentation = true`), after establishing base room readiness.
 
 **Inputs / Expected Context**  
-- Booking attributes: `large_meeting = true`, `breakout_groups = true`.  
-- Initial device states for **a**, **b**, **c**, **d**, **f**, **x**, and **y** (may vary but must align with target states).  
+- Training session confirmed (`training = true`)  
+- Presentation required (`presentation = true`)  
+- Room readiness confirmed through base devices setup  
 
 **Workflow**  
-1. [reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: a/b on, d/x off]  
-2. **Activate device c** (if initially off).  
-3. **Deactivate devices f and y** (if initially on).  
-4. Confirm final states match the target configuration before calling `ready()`.  
+1. [reuse skill: base-devices-setup | when: training = true and presentation = true and base room readiness confirmed | provides: basic visibility and status]  
+2. Enable **Projector (c)** for presentation display  
+3. Enable **Lectern amplification (e)** for training audio support  
+4. Check for breakout groups (`breakout_groups = true`) to determine additional requirements  
 
 **Verification**  
-- Final `on` list must include **a**, **b**, and **c**, and exclude **d**, **f**, and **y**.  
-- Reward points are earned for toggling **a** (on), **b** (on), **c** (on), **d** (off), **f** (off), and **y** (off).  
+Confirm:  
+- Base devices (a, b) from base-devices-setup are enabled  
+- Projector (c) and Lectern amplification (e) are active  
+- No extraneous devices (f, x, y) are included  
 
 **Constraints / Guardrails**  
-- **Depends on** `device-configuration-breakout-groups` for core breakout group setup.  
-- **No override** for device states already correct in the initial setup.  
-- Must be used in conjunction with higher-level skills that handle attribute-specific rules (e.g., `presentation` or `remote_attendees`).  
+- Relies on base-devices-setup for mandatory devices (a, b)  
+- Excludes non-essential devices based on reward feedback  
+- Requires explicit training and presentation flags  
 
 **Output**  
-- Target device states: **a**, **b**, and **c** are **on**; **d**, **f**, and **y** are **off**.  
-- Ready to proceed with additional configuration for other attributes.
+Room configured with:  
+- Main lighting (a)  
+- Door occupancy sign (b)  
+- Projector (c)  
+- Lectern amplification (e)  
+Ready for training presentations without extra peripherals

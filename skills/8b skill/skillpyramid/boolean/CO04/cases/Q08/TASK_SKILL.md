@@ -1,30 +1,34 @@
-# Team Assignment from Path
+# Codeowners Team Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file ownership by evaluating path components against priority conditions.
+Determine the correct team ownership for a file path based on directory structure and filename, following priority rules.
 
 ## Possible Strategies
-1. Check if path starts with `sdk/tests/payments/` or `sdk/src/payments/` (condition a)
-2. If not, check if path starts with `sdk/tests/` (condition b)
-3. If not, check for `generated`, `v2`, or `models` directories (condition c/d/e)
-4. Default to core team if no conditions match
+1. **Check for payments directory (condition a)**: If the path starts with `sdk/tests/payments/` or `sdk/src/payments/`, assign to `@example/payments`.
+2. **Check for generated/v2/models directories (condition c/d/e)**: If any of these directories exist at any depth, assign to `@example/sdk-tooling`.
+3. **Check for test files (condition b)**: If the path starts with `sdk/tests/` but does not meet condition a, assign to `@example/quality`.
+4. **Default to core (condition f)**: If none of the above conditions are met, assign to `@example/core`.
 
 ## Retrieved Lessons
-- Use strict priority order for conditions (a > b > c/d/e)
-- Focus on directory structure rather than filename extensions
-- Handle overlapping conditions through hierarchical evaluation
+- **Condition a (payments directory)** takes precedence over other conditions. For example, `sdk/tests/payments/v2/generated/models/refund.test.ts` satisfies condition a and maps to `@example/payments` (CO-co04-h09).
+- **Condition c/d/e (generated/v2/models)** can override condition a only if condition a is not met. For instance, `sdk/src/payments/v2/generated/models/refund.py` was incorrectly labeled as `@example/payments` due to condition a being evaluated first (CO-co04-h07).
+- **Condition b (tests root)** is secondary to condition a. Paths like `sdk/tests/payments/...` are mapped to `@example/payments` regardless of other directories (CO-co04-h09).
 
 ## Execution Checklist
-- Check if path starts with `sdk/tests/payments/` → assign @example/payments
-- If not, check if path starts with `sdk/tests/` → assign @example/quality
-- If not, check for presence of `generated`, `v2`, or `models` directories → assign @example/sdk-tooling
-- If none match, assign @example/core
+1. **Split the path** into components and identify the filename.
+2. **Check condition a**: Does the path start with `sdk/tests/payments/` or `sdk/src/payments/`?
+   - If **yes**, assign to `@example/payments`.
+3. **If condition a is false**, check **condition c/d/e**: Does any directory component match `generated`, `v2`, or `models`?
+   - If **yes**, assign to `@example/sdk-tooling`.
+4. **If conditions a and c/d/e are false**, check **condition b**: Does the path start with `sdk/tests/`?
+   - If **yes**, assign to `@example/quality`.
+5. **If all conditions are false**, assign to `@example/core` (condition f).
 
 ## Cautions
-- Conditions must be evaluated in strict priority order
-- Avoid using filename extensions (like .ts) for team assignment
-- Ensure directory components are checked at any depth in the path
+- **Condition a must be evaluated first** to avoid misclassification (e.g., `sdk/tests/payments/...` should not default to `@example/quality`).
+- **Generated directories (condition c)** do not override condition a unless condition a is explicitly not satisfied.
+- **Filename extensions (condition f)** are not used for team determination, as the task focuses on directory structure.
 
 Current observations and environment feedback always override this skill.

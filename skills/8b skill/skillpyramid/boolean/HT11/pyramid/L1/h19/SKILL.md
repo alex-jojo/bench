@@ -1,34 +1,35 @@
 ---
-name: ht-ht11-h19
+name: HT-ht11-h19
 description: |
-  Hotel selection for instance H19 using shared condition evaluation logic
+  Determines hotel selection when condition a (meeting before 09:00) is true but Qinglan Hotel is ruled out
 ---
 
-# Hotel Selection for Instance H19
+# Hotel Selection for Condition a Scenario
 
 ## Purpose
-Selects the appropriate hotel based on trip conditions using shared evaluation logic.
+Selects a hotel when condition a is true but Qinglan Hotel is invalid, using the shared condition evaluation order.
 
 ## When to Use
-- When applying condition evaluation logic to hotel selection for instance H19
-- When conditions a-f are part of the decision-making framework
+When a trip satisfies condition a (meeting before 09:00) but Qinglan Hotel is excluded, and conditions b and c are also met.
 
 ## Inputs / Expected Context
-- Observations about meeting times (a), intercity transport (b), stay duration (c), arrival times (d), first visit status (e), and group size (f)
-- Task-specific hotel options (Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel)
+- Trip itinerary with conditions a, b, c, d, e, f
+- Historical feedback ruling out Qinglan Hotel for condition a scenarios
 
 ## Workflow
-[reuse skill: condition-evaluation-logic | when: conditions a-f are evaluated | provides: hotel selection based on first true condition]
-Validate hotel selection against instance-specific constraints and verify alignment with observed conditions.
+1. [reuse skill: condition-evaluation-order | when: checking condition sequence | provides: a→b→c priority]
+2. Confirm condition a is true (meeting at 08:30)
+3. Verify conditions b (high-speed train) and c (three consecutive nights) are also true
+4. Since Qinglan Hotel is ruled out, select from remaining options: Songting Hotel, Yunbo Hotel, or Hechuan Hotel
+5. Use additional criteria (e.g., default selection) if conditions a-c are exhausted
 
 ## Verification
-- Confirm hotel selection matches the first true condition's mapped option
-- Validate against instance-specific requirements and constraints
+Confirm hotel selection excludes Qinglan Hotel and follows the a→b→c evaluation sequence.
 
 ## Constraints / Guardrails
-- Relies on shared condition evaluation logic for priority order (a > b > c > d > e > f)
-- Must ensure hotel mappings align with instance-specific requirements
-- Condition evaluation order cannot be modified
+- Must respect the a→b→c evaluation order
+- Cannot select Qinglan Hotel for condition a scenarios
+- Requires valid condition a trigger (meeting before 09:00)
 
 ## Output
-Hotel name determined by the shared condition evaluation logic
+Hotel selection from Songting Hotel, Yunbo Hotel, or Hechuan Hotel based on condition evaluation

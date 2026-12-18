@@ -1,33 +1,32 @@
-# Promotion Evaluation Condition Check
+# Promotion Selection Logic
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion based on the order's attributes by evaluating conditions in priority order.
+Selects the correct promotion based on the order's facts using sequential condition evaluation.
 
 ## Possible Strategies
-1. Check if the order was placed via app (c) and includes store-brand item (e). If true, apply "Double points".
-2. If the first condition is false, check if subtotal ≥ CNY 200 (d) and placed on weekend (f). If true, apply "Free shipping".
-3. If the first two conditions are false, check if it's a first order (a) and member status (b). If true, apply "CNY 20 off".
-4. If all conditions are false, default to "No promotion".
+1. Evaluate conditions in order: app (c), subtotal ≥200 (d), store-brand (e) and Saturday (f).
+2. Apply the first true condition's promotion.
+3. Default to "No promotion" if all conditions are false.
 
 ## Retrieved Lessons
-- **App + Store-Brand**: If the order was placed via app (c) and includes a store-brand item (e), apply "Double points" (od-od11-h18).
-- **Store-Brand + Weekend**: If the order includes a store-brand item (e) and was placed on a weekend (f), apply "Free shipping" (od-od11-h07).
-- **Default Fallback**: If none of the conditions are met, use "No promotion" as the default (od-od11-h13).
+- **od-11-h08**: Apply "CNY 20 off" if app (c) or subtotal ≥200 (d) is the first true condition.
+- **od-11-h07**: Handle "CNY 20 off" for Saturday (f) orders with store-brand (e) items, but only after ruling out invalid feedback.
+- **od-od11-h01**: Prioritize app (c) and store-brand (e) for membership-based promotions.
 
 ## Execution Checklist
-- **Check Condition 1**: Is the order placed via app (c) and includes a store-brand item (e)? 
-  - If **true**, select "Double points".
-  - If **false**, proceed to Condition 2.
-- **Check Condition 2**: Is the subtotal ≥ CNY 200 (d) and placed on a weekend (f)?
-  - If **true**, select "Free shipping".
-  - If **false**, proceed to Condition 3.
-- **Check Condition 3**: Is it a first order (a) and the customer is a member (b)?
-  - If **true**, select "CNY 20 off".
-  - If **false**, select "No promotion" as the default.
+1. **Check app (c)**: The order was placed via the app (true).
+   - If true, apply "CNY 20 off".
+2. **Check subtotal ≥200 (d)**: The subtotal is 218 CNY (true).
+   - If true, apply "CNY 20 off".
+3. **Check store-brand (e) and Saturday (f)**: The order includes a store-brand item and was placed on Saturday (both true).
+   - If true, apply "CNY 20 off".
+4. **Default**: If all conditions are false, apply "No promotion".
 
 ## Cautions
-- Conditions must be evaluated in the exact priority order specified.
-- Ensure all six facts (a, b, c, d, e, f) are uniquely assigned to conditions.
-- Feedback from the environment may override the selected promotion label.
+- Assumes conditions are ordered as [c, d, e, f]. Verify evaluation sequence if different.
+- Feedback indicating "CNY 20 off" is incorrect must be explicitly handled.
+- Ensure all six facts (a-f) are used exactly once across conditions.
+
+Current observations and environment feedback always override this skill.

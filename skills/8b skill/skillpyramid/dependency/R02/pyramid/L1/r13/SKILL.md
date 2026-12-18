@@ -1,29 +1,32 @@
 ---
 name: dependency-r02-r13
 description: |
-  Provisional Skill: Account Expansion Dependency and Void Risk with Reuse
+  Validate account expansion depends on prior indexing via reusable foundation skill
 ---
 
-### Provisional Skill: Account Expansion Dependency and Void Risk with Reuse
+### Provisional Skill: **Account Expansion Requires Prior Indexing**
 
-**Supported Rule**:  
-Expanding the `account_expanded` group requires prerequisite operations like `index_accounts` or `map_lines` to avoid voiding the candidate, even when reusing the `expand-group-to-expanded-output` skill.  
+**Purpose**  
+Validate that `expand_account` depends on `account_index` being generated from `index_accounts`, now delegated to a reusable foundation skill.
 
-**Applicability**:  
-This rule applies when the worksheet contains `base_worksheet` and `dictionary_attached` but lacks `account_index` or `mapped_rows` before attempting `expand_account`. The evidence from trajectory R13 shows that `expand_account` triggered a void when executed after `expand_period` but before these prerequisites.  
+**When to Use**  
+When the target deliverable requires `account_expanded` and the `account_index` is not yet available. This rule ensures proper prerequisite flow for account grouping operations.
 
-**Unresolved Cases**:  
-- The trajectory does not confirm whether `index_accounts` or `map_lines` would resolve the void if applied before `expand_account`.  
-- The failure could also stem from conflicting group expansions (e.g., period and account groups being mutually exclusive in this context).  
+**Inputs / Expected Context**  
+- `starting_stock` must include the supplier's batch and unprocessed data.  
+- The worksheet must have `dictionary_attached` and `account_index` as prerequisites for `expand_account`.  
 
-**Caveat**:  
-A single trajectory cannot establish an "always" or "never" rule. Other workflows might succeed with `expand_account` if prerequisites are met.  
+**Workflow**  
+1. **Reuse Foundation Skill**: [reuse skill: load-dictionary-and-index-accounts | when: dictionary_missing | provides: index_prerequisites]  
+2. **Expand Account**: Apply `expand_account` to open the account group, which requires `account_index` from step 1.  
 
-**Cited Evidence**:  
-- Trajectory R13: `expand_account` caused a void (step 4) despite prior `expand_period` success (step 2).  
-- Observations indicate missing `account_index` and `mapped_rows` in the worksheet at the time of failure.
+**Verification**  
+Confirm `account_expanded` is available in `available_outputs` after successful execution. Check that `dictionary_attached` and `account_index` are present from the reused skill.  
 
-## Workflow
-1. **Check Prerequisites**: Ensure `account_index` or `mapped_rows` are present in the worksheet before attempting expansion.  
-2. **Reuse Expansion Skill**: [reuse skill: expand-group-to-expanded-output | when: account expansion required | provides: period_expanded/store_expanded/account_expanded]  
-3. **Verify Output**: Confirm the expanded output (`account_expanded`) is generated and the candidate is not voided.
+**Constraints / Guardrails**  
+- Requires `load-dictionary-and-index-accounts` to be executed first.  
+- Fails if `expand_account` is attempted without `account_index` (prerequisite gap).  
+- Cannot be used if `dictionary_attached` or `account_index` already exist (redundant operations void the candidate).  
+
+**Output**  
+Provides `account_expanded` as the deliverable, dependent on successful execution of the reused foundation skill.

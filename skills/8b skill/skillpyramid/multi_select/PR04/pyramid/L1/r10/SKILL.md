@@ -1,44 +1,41 @@
 ---
-name: multi-select-pr04-r10
+name: check-applicability-attribute-rules
 description: |
-  Supplier application review with entity identity check prerequisite
+  Determine check applicability based on public attributes (settlement_channel, data_access, supplier_tier, etc.)
 ---
 
-# Multi-Select PR04 R10: Supplier Application Review
+# Check Applicability Based on Attributes
 
 ## Purpose
-Conduct supplier application review requiring mandatory entity identity verification as a prerequisite, delegating verification to a specialized skill.
+Determine which checks are applicable based on public attributes like settlement_channel, data_access, and supplier_tier.
 
 ## When to Use
-When reviewing supplier applications that require entity identity verification as a foundational check, with other attribute-based evaluations.
+- When evaluating check applicability for a supplier application
+- When determining which checks to inspect based on attribute values
 
 ## Inputs / Expected Context
-- Entity ID from application
-- Settlement channel type (direct/platform)
-- Data access level (none/anonymous/personal)
-- Onsite service requirement (true/false)
-- Account owner entity ID from records
-- Settlement documents details
-- Platform payment authorization records
-- Data processing terms
-- Onsite staff credentials
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region
 
 ## Workflow
-1. [reuse skill: check-entity-identity | when: applicant_name matches credential_name | provides: entity verification]
-2. Verify account ownership by comparing entity IDs
-3. Evaluate settlement documents based on channel type
-4. Check platform payment authorization with data access restrictions
-5. Verify data processing terms based on access level
-6. Confirm onsite staff credentials based on service requirements
+1. **Check C (Direct settlement documents)**: Apply if `settlement_channel == "direct"`.
+2. **Check E (Data processing terms)**: Apply if `data_access == "personal"`.
+3. **Check B (Account ownership)**: Apply if `supplier_tier == "premium"`.
+4. **Check D (Platform payment authorization)**: Apply if `settlement_channel == "platform"`.
+5. **Check F (Onsite staff credentials)**: Apply if `onsite_service == true`.
+6. **Check A (Entity identity)**: Always apply (no attribute dependency observed).
 
 ## Verification
-Confirm successful entity verification through inspection evidence and proper delegation of other checks via their respective evidence IDs.
+- Confirm attribute values match defined conditions
+- Validate that only applicable checks are inspected
+- Ensure findings align with attribute-based rules
 
 ## Constraints / Guardrails
-- Entity identity check is mandatory for all applications
-- Other checks depend on specific attribute combinations
-- No attribute dependencies for entity verification
-- Delegated check must be inspected separately
+- Each check depends on at most two attributes
+- No attribute dependencies for Check A
+- Rules are derived from observed rewards (1 = applies, 0 = does not apply)
 
 ## Output
-Evidence IDs from successful inspections of all applicable checks, including entity verification
+- List of applicable checks with evidence IDs
+- Findings for each applicable check
+
+[reuse skill: check-applicability-attribute-rules | when: evaluating check applicability | provides: attribute-based applicability rules]

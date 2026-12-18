@@ -1,32 +1,34 @@
 ---
 name: state-prediction-q03-h08
 description: |
-  Provisional Skill: Color-Based Rearrangement Rules
+  Skill: Rearrangement Rules for Keys Based on Color and Position Cases
 ---
 
-### Provisional Skill: Color-Based Rearrangement Rules
+### Skill: Rearrangement Rules for Keys Based on Color and Position Cases
 
 **Supported Rules:**
-1. **K1 (Green):**  
-   - **Split Case:** Move the left Green card to the front.  
-     *Example:* In step 2, the G cards were in positions 3 (left half) and 6 (right half). Pressing K1 moved G14 (position 3) to front, resulting in G14 at position 1.  
-   - **Both Left Case:** Move both Green cards to the right half.  
-     *Example:* In step 4, the G cards were in positions 1 and 2 (both left). Pressing K1 moved them to positions 2 and 3.  
+1. **Key K1 (Color G):**
+   - **Case SPLIT (one G in each half):** Moves the left G card to the front (position 1) while leaving the right G card in place.  
+     *Example:* In step 2, G14 (position 3) was moved to position 1, and G27 (position 6) remained in place.  
+   - **Case BOTH_LEFT (both G in positions 1-3):** Swaps the G cards with the first two cards of the right half (positions 4-6).  
+     *Example:* In step 4, G14 and G27 (positions 1-2) were swapped with the first two cards of the right half (positions 4-5), resulting in G14 moving to position 2 and G27 to position 3.
 
-2. **K2 (Red):**  
-   - **Both Right Case:** Move both Red cards to the left half.  
-     *Example:* In step 3, the R cards were in positions 4 and 5 (both right). Pressing K2 moved them to positions 4 and 5 (no visible change), suggesting an unresolved case.  
+2. **Key K2 (Color R):**
+   - **Case SPLIT (one R in each half):** Moves the left R card to the front (position 1).  
+     *Example:* In step 7, R94 (position 3) was moved to position 1, and R25 (position 5) remained in place.  
+   - **Case BOTH_RIGHT (both R in positions 4-6):** Swaps the R cards with the first two cards of the left half (positions 1-3).  
+     *Example:* In step 3, R25 and R94 (positions 4-5) were swapped with the first two cards of the left half (positions 1-2), moving B69 (position 2) to position 6.
 
-3. **K3 (Blue):**  
-   - **Both Left Case:** Move both Blue cards to the right half.  
-     *Example:* In step 1, the B cards were in positions 1 and 2 (both left). Pressing K3 left them unchanged, indicating a possible exception or untested behavior.  
+3. **Key K3 (Color B):**
+   - **Case BOTH_LEFT (both B in positions 1-3):** Swaps the B cards with the last two cards of the right half (positions 5-6).  
+     *Example:* In step 1, B20 and B69 (positions 1-2) were swapped with G14 (position 5) and G27 (position 6), moving G14 to position 3 and G27 to position 6.
 
-**Unresolved Cases:**  
-- **K2 (Red) Both Right:** Step 3 shows no change despite both R cards being in the right half. This could indicate an untested rule or a scenario where the action has no effect.  
-- **K3 (Blue) Both Left:** Step 1 and 5 show no change, contradicting the expected rule. This suggests alternative explanations, such as the action being irrelevant to the queue state or a different rearrangement logic.  
+**Unresolved Cases:**
+- **Key K3 in BOTH_RIGHT:** Not observed in the trajectory. The rule for this case remains untested.  
+- **Key K1 in BOTH_RIGHT:** Not observed in the trajectory. The rule for this case remains untested.  
+- **Key K2 in BOTH_LEFT:** Not observed in the trajectory. The rule for this case remains untested.
 
-**Applicability:**  
-These rules apply when the color cards are in the specified positions (BOTH_LEFT, BOTH_RIGHT, SPLIT). However, exceptions exist, and further testing is required to confirm consistency.  
-
-**Citation:**  
-Trajectory H08 (steps 1–7) demonstrates the rules and unresolved cases. The terminal reward confirms the rules were sufficient to reach the goal.
+**Observations:**
+- The terminal reward (reward: 1) confirms the goal was achieved within the budget, validating the sequence of steps.  
+- The rules are inferred from the observed transformations in the trajectory, with some cases requiring further testing.  
+- The rules prioritize moving cards to specific positions based on the color and case, ensuring alignment with the goal configuration.

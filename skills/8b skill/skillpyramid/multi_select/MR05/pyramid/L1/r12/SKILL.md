@@ -1,27 +1,37 @@
 ---
-name: multi-select-mr05-r12
+name: device-requirements-training-remote-presentation
 description: |
-  Configures devices based on training and breakout group status, reusing breakout group device setup
+  Configures devices for training sessions with remote attendance and presentation, reusing foundational base devices
 ---
 
-### Skill:  
-**When training is true, set device e to on. When breakout_groups is false, set devices f and y to off.**  
+### Device Requirements for Training with Remote Attendance and Presentation
 
-### Observations:  
-- **Training** is true in this booking, and device **e** was turned on (rewarded), aligning with the requirement.  
-- **Breakout_groups** is false, and devices **f** and **y** were explicitly turned off (rewarded), suggesting they are excluded when breakout groups are not needed.  
-- **Presentation** is true, but device **y** was turned off, indicating no direct link between presentation and y in this policy.  
+**Purpose**  
+Configures devices for training sessions involving remote attendees and presentations, reusing foundational devices for visibility and room status.
 
-### Exclusions:  
-- The evidence rules out a direct requirement for **y** when **presentation** is true, as it was turned off despite this attribute being true.  
-- **Large_meeting** is false, but **f** was turned off, which may relate to breakout groups rather than meeting size.  
+**When to Use**  
+For training sessions (training = true) with remote attendees (remote_attendees = true) and presentations (presentation = true).
 
-### Unresolved Alternatives:  
-- The role of **a** and **c** (initially on and left unchanged) is untested; they may be always required or tied to other attributes not analyzed here.  
-- **Device b** was turned on without explicit attribute linkage, leaving its rule unresolved.  
+**Inputs / Expected Context**  
+- Training session booking  
+- Remote attendance confirmed (remote_attendees = true)  
+- Presentation required (presentation = true)  
 
-### Cited Evidence:  
-- Trajectory **R12** shows **e** was turned on for training, **f** and **y** turned off for breakout_groups = false.  
-- No other patterns emerge from this single example to generalize further.
+**Workflow**  
+1. [reuse skill: base-devices-setup | when: base devices required | provides: visibility and room status]  
+2. Enable **Video conferencing terminal (d)** for remote attendees.  
+3. Enable **Projector (c)** for the presentation.  
+4. Enable **Lectern amplification (e)** for the presentation.  
+5. Enable **Shared whiteboard link (f)** for training sessions.  
 
-[reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: breakout group device setup]
+**Verification**  
+Confirm the on-list includes:  
+- **Main lighting (a)** and **Door occupancy sign (b)** from the reused skill  
+- **Video conferencing terminal (d)**, **Projector (c)**, **Lectern amplification (e)**, and **Shared whiteboard link (f)**  
+
+**Constraints / Guardrails**  
+- Cannot omit **Main lighting (a)** or **Door occupancy sign (b)** due to their always-required status.  
+- **Breakout groups (breakout_groups)** are explicitly disabled (false), so no additional devices for group splitting are enabled.  
+
+**Output**  
+The room is configured with base devices for visibility and room status, plus specialized equipment for remote participation and presentations.

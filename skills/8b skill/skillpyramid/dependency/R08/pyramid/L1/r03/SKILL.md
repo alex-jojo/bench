@@ -1,37 +1,34 @@
 ---
 name: dependency-r08-r03
 description: |
-  Skill: Direct Expansion for Store Key Materialization using reusable group expansion
+  Expands the store group to produce store_expanded output for direct publication.
 ---
 
-### Skill: Direct Expansion for Store Key Materialization  
+### Expand Store Group for Direct Publication
+
 **Purpose**  
-Materialize the `store_expanded` deliverable by reusing the generalized group expansion capability from `expand-group` when the target explicitly requires `store_expanded` and no other grouping expansions are needed.  
+Expand the store group to materialize the `store_expanded` output, enabling immediate publication without requiring additional expansions.
 
 **When to Use**  
-- When the required output is `store_expanded` and no other group expansions (e.g., `account_expanded`, `period_expanded`) are required.  
-- When the worksheet lacks the `store_expanded` output and the `store` group is the outermost remaining group.  
+When the deliverable requires `store_expanded` as the sole expanded output and no other grouping expansions are needed. Use this operation to unlock the store group's key before publication.
 
 **Inputs / Expected Context**  
-- The worksheet must not already contain `store_expanded` in `available_outputs`.  
-- The `store` group must be the outermost remaining group to avoid voiding the candidate.  
-- A clear requirement for the `store_expanded` deliverable.  
+- The worksheet contains the supplier's batch and prerequisite outputs like `dictionary_attached`.  
+- No prior expansion of the store group has been applied by the supplier or during this order.  
 
 **Workflow**  
-1. **Verify Group State**: Confirm the `store` group is the outermost remaining group and not already present in `available_outputs`.  
-2. **Reuse Group Expansion**:  
-   [reuse skill: expand-group | when: store expansion required | provides: store_expanded]  
-3. **Verify Availability**: Confirm `store_expanded` appears in `available_outputs` after expansion.  
-4. **Proceed**: Use `store_expanded` as a prerequisite for subsequent steps (e.g., publication).  
+1. **Identify the target group**: Store group (`store`).  
+2. [reuse skill: expand-group-to-materialize-key | when: store group | provides: store_expanded]  
+3. **Verify** `store_expanded` is available in `available_outputs`.  
+4. **Publish** the worksheet, as `store_expanded` satisfies the deliverable requirement.  
 
 **Verification**  
-- Check that `store_expanded` is present in `available_outputs` after expansion.  
-- Ensure no irreversible failures occur during expansion (e.g., attempting to expand a non-outermost group).  
+Confirm `store_expanded` appears in `available_outputs` and matches the expected key. If the operation fails, the candidate is voided.  
 
 **Constraints / Guardrails**  
-- **Outermost Group Requirement**: The `store` group must be the outermost remaining group; otherwise, expansion voids the candidate.  
-- **Prerequisite Check**: This skill assumes `store_expanded` is missing from `available_outputs`. If it is already present, this skill is unnecessary.  
-- **No Redundancy**: This skill only handles store-specific expansion; it does not perform aggregation or mapping.  
+- **Single-use**: Reapplying this operation on the store group voids the candidate.  
+- **Prerequisites**: Ensure `dictionary_attached` is available before expansion.  
+- **Irreversibility**: Failed expansions (e.g., due to missing prerequisites) permanently void the candidate.  
 
 **Output**  
-- The `store_expanded` output added to `available_outputs`, enabling publication when the worksheet meets the deliverable.
+The `store_expanded` output, which meets the deliverable requirement and enables publication.

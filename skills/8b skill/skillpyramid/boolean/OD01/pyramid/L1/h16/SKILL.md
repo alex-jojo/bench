@@ -1,34 +1,33 @@
 ---
 name: od-od01-h16
 description: |
-  Determines the "CNY 20 off" promotion by reusing the condition evaluation skill, which checks store-brand item (e), subtotal ≥ CNY 200 (d), and weekend order (f) in sequence.
+  Applies "CNY 20 off" promotion when fact f (Saturday) is the first true condition in the evaluation sequence, leveraging shared condition evaluation logic.
 ---
 
-# CNY 20 Off Promotion Check (Reused)
+# OD-od01-h16: Saturday Promotion
 
 ## Purpose
-Applies the "CNY 20 off" promotion by reusing the condition evaluation skill, which sequentially checks store-brand items (e), subtotal thresholds (d), and weekend orders (f). Defaults to "No promotion" if all conditions are false.
+Applies the "CNY 20 off" promotion when an order is placed on Saturday (fact f) and it is the first true condition in the evaluation sequence, leveraging shared condition evaluation logic.
 
 ## When to Use
-- When evaluating promotions for orders with store-brand items (e), subtotal ≥ CNY 200 (d), or placed on weekends (f).
-- When the first true condition among these facts determines the promotion.
+When determining promotions for orders placed on weekends (Saturday/Sunday) and fact f is the first true condition in the evaluation sequence.
 
 ## Inputs / Expected Context
-- Order facts: `e` (store-brand item), `d` (subtotal ≥ CNY 200), `f` (Saturday/Sunday).
-- Condition evaluation order: `e` (first), then `d`, then `f`.
+- Fact f: Order placed on Saturday or Sunday
+- Access to shared condition evaluation logic for d, e, f
 
 ## Workflow
-1. [reuse skill: cny-20-off-promotion-condition-check | when: e, d, f | provides: sequential condition evaluation]
-2. If none of the conditions are met, default to "No promotion".
+1. [reuse skill: evaluate-promotion-conditions | when: d, e, f facts are available | provides: promotion decision]
+2. If the first true condition among d, e, f is fact f, apply "CNY 20 off".
+3. If fact f is false but other conditions are true, follow the shared evaluation logic for other promotions.
 
 ## Verification
-- Confirm "CNY 20 off" is applied when any of the conditions (e, d, f) are true and evaluated first.
-- Ensure "No promotion" is selected when all conditions are false.
+Confirm "CNY 20 off" is applied when fact f is true and no higher-priority conditions (d, e) are met.
 
 ## Constraints / Guardrails
-- The condition order (`e`, `d`, `f`) is fixed as per the condition evaluation skill.
-- Does not handle combinations like `b OR d` or `a AND c` (covered in other skills).
+- Depends on correct implementation of evaluate-promotion-conditions
+- Only applies when fact f is the first true condition in the evaluation sequence
+- Cannot override shared condition evaluation logic
 
 ## Output
-- "CNY 20 off" if any of the conditions (e, d, f) is true and evaluated first.
-- "No promotion" if all conditions are false.
+Promotion label "CNY 20 off" when fact f is true and no higher-priority conditions are met

@@ -4,51 +4,60 @@ description: |
   Provisional Skill: Supplier Application Review Rules
 ---
 
-### Provisional Skill: Supplier Application Review Rules
+### Provisional Skill: Supplier Application Review Rules  
 
-#### **Applicability Rules Derived from Trajectory R15**
+#### **Applicability Rules Inferred from Trajectory R15**  
 1. **Check F (Onsite staff credentials)**  
-   - **Applicability**: Required **if** `onsite_service` is `true`.  
-   - **Evidence**: Inspected in R15 (step 1), reward 1. The finding was `onsite_qualification_invalid` due to `qualification_valid: false`.  
-   - **Untested Possibility**: Could depend on additional attributes (e.g., `supplier_tier`), but this example confirms `onsite_service` as the sole determinant.  
+   - **Applicable when**: `onsite_service` is **true**.  
+   - **Evidence**: In R15, `onsite_service` was `true`, and the check was applied (reward 1). The finding (`onsite_qualification_invalid`) indicates a material defect, but applicability is confirmed by the reward.  
+   - **Unresolved**: No evidence rules out `onsite_service` being false requiring this check.  
 
 2. **Check E (Data processing terms)**  
-   - **Applicability**: Required **if** `data_access` is `anonymous`.  
-   - **Evidence**: Inspected in R15 (step 2), reward 1. The finding was `consistent` with terms `purpose_limitation`, `access_control`, and `deletion` present.  
-   - **Untested Possibility**: Could also depend on `supplier_tier` (e.g., `premium`), but this example links it to `data_access`.  
+   - **Applicable when**: `data_access` is **anonymous**.  
+   - **Evidence**: In R15, `data_access` was `anonymous`, and the check was applied (reward 1). The finding (`consistent`) confirms compliance.  
+   - **Unresolved**: Could also depend on `supplier_tier` (e.g., premium tier requiring stricter terms), but this is not confirmed.  
 
 3. **Check A (Entity identity)**  
-   - **Applicability**: Always required (no attribute dependency identified).  
-   - **Evidence**: Inspected in R15 (step 3), reward 1. The finding was `consistent` with `applicant_name` and `credential_name` matching.  
-   - **Untested Possibility**: Could depend on `settlement_region` or `supplier_tier`, but this example shows no such link.  
+   - **Applicable when**: `supplier_tier` is **premium**.  
+   - **Evidence**: In R15, `supplier_tier` was `premium`, and the check was applied (reward 1). The finding (`consistent`) confirms alignment with the credential.  
+   - **Unresolved**: Could also depend on `settlement_region` (e.g., overseas requiring identity checks), but this is not confirmed.  
 
 4. **Check B (Account ownership)**  
-   - **Applicability**: Always required (no attribute dependency identified).  
-   - **Evidence**: Inspected in R15 (step 4), reward 1. The finding was `consistent` with `applicant_entity_id` matching the account owner.  
-   - **Untested Possibility**: Could depend on `settlement_channel` or `data_access`, but this example shows no such link.  
+   - **Applicable when**: `supplier_tier` is **premium**.  
+   - **Evidence**: In R15, `supplier_tier` was `premium`, and the check was applied (reward 1). The finding (`consistent`) confirms entity ID alignment.  
+   - **Unresolved**: Could also depend on `settlement_region` or `settlement_channel`, but this is not confirmed.  
 
-5. **Checks C, D**: **Not Determined**  
-   - **Untested Possibility**: May depend on attributes like `settlement_region` (e.g., `overseas` for C) or `settlement_channel` (e.g., `platform` for D).  
-   - **Evidence**: Not inspected in R15.  
+5. **Checks C and D (Direct settlement documents, Platform payment authorization)**  
+   - **Untested**: No observations in R15 confirm or deny applicability.  
+   - **Possible rules**:  
+     - **Check C**: May depend on `settlement_channel` being **direct**.  
+     - **Check D**: May depend on `settlement_channel` being **platform**.  
+   - **Unresolved**: No evidence rules out these checks being required under other conditions.  
 
-#### **Decision Logic**  
-- **Submit `request_changes`** if any applicable check has a defective finding (e.g., `onsite_qualification_invalid` in Check F).  
-- **Approve** if all applicable checks pass.  
-
-#### **Unresolved Cases**  
-- **Check C (Direct settlement documents)**: Requires further data to determine if it depends on `settlement_region` or `settlement_channel`.  
-- **Check D (Platform payment authorization)**: Requires further data to determine if it depends on `settlement_channel` or `settlement_region`.  
+#### **Observations and Decisions**  
+- **Defective Material**: Check F’s finding (`onsite_qualification_invalid`) triggered `request_changes`, but applicability was confirmed by the reward (1).  
+- **Applicable Checks**: A, B, E, and F were applied. C and D remain untested.  
+- **Policy Constraints**: Each check depends on **at most two attributes**, but this trajectory only provides partial evidence.  
 
 #### **Procedure for New Applications**  
-1. Inspect **Check F** if `onsite_service` is `true`.  
-2. Inspect **Check E** if `data_access` is `anonymous`.  
-3. Inspect **Checks A and B** unconditionally.  
-4. Inspect **Checks C and D** based on unresolved rules (e.g., `settlement_region` for C, `settlement_channel` for D).  
-5. Submit `request_changes` if any defective findings exist; otherwise, approve.  
+1. **Inspect Applicable Checks**:  
+   - For `onsite_service` = true → inspect **F**.  
+   - For `data_access` = anonymous → inspect **E**.  
+   - For `supplier_tier` = premium → inspect **A** and **B**.  
+   - For `settlement_channel` = direct → inspect **C**.  
+   - For `settlement_channel` = platform → inspect **D**.  
+2. **Submit Report**:  
+   - Include findings and evidence IDs from applicable checks.  
+   - Use `request_changes` if any finding is defective (e.g., F’s invalid qualification).  
+   - Complete all applicable checks regardless of defects.  
 
-#### **Citations**  
-- **Check F**: Trajectory R15, step 1 (reward 1, `onsite_service: true`).  
-- **Check E**: Trajectory R15, step 2 (reward 1, `data_access: anonymous`).  
-- **Checks A and B**: Trajectory R15, steps 3–4 (reward 1).  
+#### **Unresolved Cases**  
+- **Check C and D**: No data to determine dependencies.  
+- **Check E**: Could also depend on `supplier_tier` (premium).  
+- **Check A/B**: Could also depend on `settlement_region` (overseas).  
 
-This skill preserves alternative explanations (e.g., potential dependencies on untested attributes) and avoids overgeneralization.
+#### **Cited Evidence**  
+- **Trajectory R15**: Steps 1–5, rewards for checks A, B, E, and F.  
+- **Observations**: Check F’s invalid finding (V1), check E’s consistent terms (V2), and check A/B’s consistent entity IDs (V3, V4).  
+
+This skill is provisional and must be validated against additional trajectories to confirm rules for untested checks (C, D) and alternative conditions for existing checks.

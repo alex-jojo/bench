@@ -3,34 +3,35 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce a qualified product-nova by sequentially executing joint shaping, activation, assembly, and tuning operations using the pre-existing treated core from starting_stock.
+Assemble a qualified product-nova using pre-existing treated core stock and execute required processing steps in sequence.
 
 ## Possible Strategies
-1. Leverage the pre-existing treated core (from starting_stock) to bypass form_core processing
-2. Execute joint shaping and activation to prepare components
-3. Assemble unit using formed core and shaped joint
-4. Tune assembled unit for quality compliance
-5. Submit final product via designated submission tool
+1. Confirm treated core availability from starting stock
+2. Execute core assembly using available tools
+3. Perform necessary calibration and tuning
+4. Complete packaging operations
+5. Submit qualified product-nova for acceptance
 
 ## Retrieved Lessons
-- **Core Preparation**: Directly use existing treated_core from starting_stock (no need for form_core)
-- **Joint Processing**: Shape_joint and activate_joint must precede assemble_unit
-- **Final Tuning**: tune_unit is required before submission to ensure compliance
-- **Submission**: Use finish_work_order for product acceptance, requiring all intermediate outputs
+- **Core Formation**: Use `form_core` directly from existing `treat_core` stock (dependency-w07-r02)
+- **Joint Processing**: Sequentially activate and shape joints (dependency-w07-r07)
+- **Assembly Requirements**: Assemble unit using activated joint and shaped joint (dependency-w07-r07)
+- **Tuning**: Finalize functionality with `tune_unit` (dependency-w07-r07)
+- **Submission**: Use `finish_work_order` for product-nova acceptance (dependency-w07-r07)
 
 ## Execution Checklist
-1. **Confirm Treated Core Availability**: Verify treat_core is in available_outputs (already confirmed in starting_stock)
-2. **Shape Joint**: Run shape_joint to produce shaped_joint output
-3. **Activate Joint**: Run activate_joint to produce activated_joint output
-4. **Assemble Unit**: Run assemble_unit with shaped_joint and formed_core (implicitly available)
-5. **Tune Unit**: Run tune_unit to finalize product compliance
-6. **Final Submission**: Use finish_work_order to submit product-nova when all required outputs are available
+1. **Confirm Treated Core**: Verify `treat_core` is available in starting stock
+2. **Form Core**: Execute `form_core` to produce `output:form_core` (requires `treat_core`)
+3. **Activate Joint**: Run `activate_joint` to generate `output:activate_joint`
+4. **Shape Joint**: Execute `shape_joint` to create `output:shape_joint`
+5. **Assemble Unit**: Perform `assemble_unit` using `form_core` and shaped joint outputs
+6. **Tune Unit**: Run `tune_unit` to finalize functional readiness
+7. **Inspect**: Verify all required outputs are available in `available_outputs`
+8. **Submit**: Use `finish_work_order` to submit qualified product-nova
 
 ## Cautions
-- Ensure all prerequisite outputs exist before tool execution
-- Monitor remaining work units (24 available)
-- Verify inspection reports before final submission
-- Avoid redundant operations (e.g., calibrate_bench or package_unit not required for this workflow)
-- Do not repeat completed operations to prevent workpiece scrap
-
-Current observations and environment feedback always override this skill.
+- Ensure all processing steps are executed in correct order
+- Monitor work unit consumption to avoid premature resource exhaustion
+- Verify each operation's output before proceeding to next step
+- Do not repeat completed operations or use missing prerequisites
+- Confirm `finish_work_order` is the correct submission tool for product-nova

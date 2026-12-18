@@ -1,37 +1,42 @@
 ---
 name: dependency-r04-r16
 description: |
-  Mapping Lines Requires Prerequisites and Correct Order with Store Expansion
+  Provisional Skill: **Prerequisite Dependency for Mapping with Group Expansion**
 ---
 
-### Provisional Skill: Mapping Lines Requires Prerequisites and Correct Order with Store Expansion
+### Provisional Skill: **Prerequisite Dependency for Mapping with Group Expansion**
 
 **Purpose**  
-Ensure `map_lines` and `aggregate` succeed by explicitly expanding the store group before mapping, while maintaining dependency integrity.
+Ensure the account dictionary is attached before invoking `map_lines`, and optionally expand a group using the shared `expand-group` operation.
 
 **When to Use**  
-Use this skill when the target deliverable requires `store_totals` and the workflow includes `map_lines`, `aggregate`, and mandatory `store_expanded` expansion. Apply after `load_dictionary` and before `map_lines`.
+- When `map_lines` is used to assign reporting lines, and the account dictionary is not already attached.  
+- When the deliverable requires expanding a group (store, account, or period) via the shared `expand-group` operation.  
 
 **Inputs / Expected Context**  
-- Base worksheet must be present in `starting_stock`.  
-- `dictionary_attached` must be available (from `load_dictionary`).  
-- `store_expanded` must be generated via `expand_store` before `map_lines`.  
+- A worksheet containing the base data and any prerequisite outputs (e.g., `base_worksheet`).  
+- The specific group to expand (`store`, `account`, or `period`) if required.  
 
 **Workflow**  
-1. [reuse skill: expand-store | when: store expansion needed | provides: store_expanded]  
-2. Verify `store_expanded` appears in `available_outputs` via `inspect`.  
-3. Apply `map_lines` only if `source_rows` and `account_index` are available.  
-4. Execute `aggregate` to produce `store_totals` after successful `map_lines`.  
-5. Publish the worksheet if `store_totals` matches the deliverable criteria.  
+1. **[reuse skill: expand-group | when: group expansion required | provides: expanded group output]**  
+   - Apply the `expand-group` skill to the specified group, which internally uses `expand_store`, `expand_account`, or `expand_period` as needed.  
+   - Verify the output (e.g., `store_expanded`, `account_expanded`, or `period_expanded`) is available in `available_outputs`.  
+
+2. **Attach the account dictionary** using `load_dictionary` if not already attached.  
+   - This ensures `map_lines` has the required `dictionary_attached` prerequisite.  
+
+3. **Invoke `map_lines`** to assign reporting lines to original postings.  
+   - If the dictionary is already attached (e.g., from prior steps or supplier-supplied data), skip step 2.  
 
 **Verification**  
-Confirm `store_expanded` is present post-`expand_store`, and `map_lines` succeeds without voiding the candidate. Use `inspect` to validate outputs at each step.  
+- Confirm the expanded group output (if applicable) is present in `available_outputs`.  
+- Ensure `dictionary_attached` is available before invoking `map_lines`.  
+- Validate that `map_lines` completes without voiding the candidate.  
 
 **Constraints / Guardrails**  
-- Processing is single-use: Reapplying any step voids the candidate.  
-- `expand_store` is mandatory for `map_lines` success; omitting it risks workflow failure.  
-- Requires `starting_stock` to contain the base worksheet and `dictionary_attached`.  
-- Cannot be used if other grouping expansions (e.g., `account_expanded`, `period_expanded`) are required alongside `store_expanded`.  
+- **Group expansion prerequisite**: If a group expansion is required, it must be performed via `expand-group` before `map_lines`.  
+- **Irreversible failure**: Missing `dictionary_attached` or unexpandable groups void the candidate.  
+- **Single-step dependency**: This skill cannot be combined with unrelated operations (e.g., `aggregate`) in the same workflow.  
 
 **Output**  
-The `store_totals` deliverable, produced via `map_lines` and `aggregate` after ensuring `store_expanded` is available.
+- The expanded group output (if applicable) and the mapped rows (`mapped_rows`) from `map_lines`, ensuring readiness for subsequent steps.

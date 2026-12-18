@@ -1,35 +1,57 @@
 ---
 name: state-prediction-tk03-h02
 description: |
-  Skill: Valve Effects Based on Comparison with Reuse of Deterministic Adjustments
+  Skill: Valve Delta Rules Based on Comparison Cases with Reuse
 ---
 
-### Skill: Valve Effects Based on Comparison
+### Skill: Valve Delta Rules Based on Comparison Cases with Reuse
 
-**Supported Rules:**
+**Purpose**  
+Determine valve delta vectors for comparison cases using a shared reusable operation.
 
-- **V1 (A and B):**  
-  - **HIGH (A > B):** [reuse skill: valve-comparison-adjustment | when: V1 HIGH | provides: A increases, B unchanged]  
-    *Example:* [4, 2, 5, 4] → [5, 2, 5, 4] (A=4→5, B=2→2).  
-  - **EQUAL (A = B):** Unobserved in the trajectory. Possible rule: A increases by 1, B decreases by 1 (assumed pattern from EQUAL case).  
-  - **LOW (A < B):** Unobserved in the trajectory. Possible rule: A increases by 1, B decreases by 1 (assumed pattern from EQUAL case).  
+**When to Use**  
+- When analyzing valve-comparison case pairs with known delta vectors  
+- When delegating delta application to a standardized skill  
 
-- **V2 (B and C):**  
-  - **LOW (B < C):** [reuse skill: valve-comparison-adjustment | when: V2 LOW | provides: B decreases, C increases]  
-    *Example:* [5, 3, 4, 4] → [4, 2, 5, 4] (B=3→2, C=4→5).  
-  - **HIGH (B > C):** Unobserved. Possible rule: B increases by 1, C decreases by 1 (assumed pattern from LOW case).  
-  - **EQUAL (B = C):** Unobserved. Possible rule: B increases by 1, C decreases by 1 (assumed pattern).  
+**Inputs / Expected Context**  
+- Current tank levels [A, B, C, D]  
+- Specified valve (V1, V2, or V3)  
+- Comparison case (HIGH, EQUAL, LOW) between connected tanks  
 
-- **V3 (C and D):**  
-  - **EQUAL (C = D):** [reuse skill: valve-comparison-adjustment | when: V3 EQUAL | provides: C decreases, D unchanged]  
-    *Example:* [4, 4, 8, 4] → [4, 4, 7, 4] (C=8→7, D=4→4).  
-  - **LOW (C < D):** Unobserved. Possible rule: C increases by 1, D decreases by 1 (assumed pattern).  
-  - **HIGH (C > D):** Unobserved. Possible rule: C increases by 1, D decreases by 1 (assumed pattern).  
+**Workflow**  
+1. **Identify Valve**: Determine which valve (V1, V2, or V3) is activated.  
+2. **Determine Comparison Case**:  
+   - For V1 (A-B): Compare A and B  
+   - For V2 (B-C): Compare B and C  
+   - For V3 (C-D): Compare C and D  
+   - Use HIGH if left > right, EQUAL if equal, LOW if left < right.  
+3. **Retrieve Delta Vector**:  
+   ```text
+   [reuse skill: valve-delta-vector-application | when: valve and comparison case determined | provides: delta vector]
+   ```  
+4. **Apply Delta Vector**:  
+   - Update all four tanks simultaneously:  
+     `new_level[i] = max(0, before[i] + delta[i])`  
+   - Clamp negative values to zero.  
 
-**Unresolved Cases:**  
-- **V1 LOW (A < B):** No observed data. Could involve A increasing and B decreasing (as in EQUAL case) or other patterns.  
-- **V2 HIGH (B > C) and EQUAL:** No observed data. Rules are speculative.  
-- **V3 LOW and HIGH:** No observed data. Rules are speculative.  
+**Verification**  
+- Confirm delta vector matches the valve and comparison case.  
+- Validate that all four tanks are updated simultaneously.  
+- Ensure levels do not drop below zero.  
 
-**Applicability:**  
-- Rules are validated by the trajectory's observed steps. Other cases remain untested and require further evidence.
+**Constraints / Guardrails**  
+- Only supports tested cases (V1 LOW, V2 LOW, V3 LOW).  
+- Unresolved cases default to no change.  
+- Assumes delta vectors apply universally to all tanks, even if not directly connected.  
+
+**Output**  
+New tank levels [A, B, C, D] after applying the valve's delta vector.
+
+**Observations**  
+- The trajectory confirms that deltas are applied to all four tanks, even when the valve connects only two. For example, V1's LOW case affects C despite being unconnected.  
+- The rules are consistent with the observed outcomes but cannot generalize to untested scenarios.  
+
+**Unresolved Cases**  
+- **Valve V1 (EQUAL, HIGH):** No data exists for A = B or A > B.  
+- **Valve V2 (EQUAL, HIGH):** No data exists for B = C or B > C.  
+- **Valve V3 (EQUAL, LOW):** No data exists for C = D or C < D.

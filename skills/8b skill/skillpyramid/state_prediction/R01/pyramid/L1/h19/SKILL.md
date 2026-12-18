@@ -1,31 +1,38 @@
 ---
 name: state-prediction-r01-h19
 description: |
-  Skill: Button Press Toggles Track Between Inspection Pair Stations using classification
+  Applies button toggle rules using a reusable track connectivity checker
 ---
 
-### Skill: Button Press Toggles Track Between Inspection Pair Stations
+### Skill Output
 
-**Applicability**:  
-Pressing a button toggles the track between the two stations in its inspection pair. This behavior is supported by the trajectory where the track's presence/absence aligns with the inspection pair (e.g., K1: AB in step 2). The classification skill ensures accurate pre-toggle relationship assessment.
+**Supported Rules:**
+- **K1 (AB):** Toggles the direct track between A and B. If absent, pressing K1 adds it; if present, removes it. 
+- **K2 (CD):** Toggles the direct track between C and D. If absent, pressing K2 adds it; if present, removes it. 
+- **K3 (BE):** Toggles the direct track between B and E. If absent, pressing K3 adds it; if present, removes it. 
 
-**Observations**:  
-- **Step 1 (K2: CD)**: Before press, CD is present. After press, CD remains, but AC is removed. This contradicts the expected toggle of CD, suggesting either a data inconsistency or an untested possibility that the button affects a different track.  
-- **Step 2 (K1: AB)**: Before press, AB is absent. After press, AB is added, aligning with the rule.  
-- **Step 3 (K3: BE)**: Before press, BE is absent. After press, BE is not explicitly mentioned, but the map changes suggest indirect effects.  
+**Applicability:**
+- **K1 (AB):** [reuse skill: track-presence-and-connectivity-checker | when: pre-press evaluation | provides: direct/indirect/disconnected classification] to determine initial state. 
+- **K2 (CD):** Same as K1. 
+- **K3 (BE):** Same as K1. 
 
-**Unresolved Cases**:  
-- The first step's effect (removing AC) does not match the inspection pair (CD), suggesting either a data inconsistency or an untested possibility that the button affects a different track.  
+**Unresolved Cases:**
+- **K2 (CD):** The trajectory shows CD remains present after pressing K2 in the first step, suggesting possible edge cases or untested interactions. 
 
-**Conclusion**:  
-The skill is partially supported by the trajectory. While the toggle behavior is evident in some steps, discrepancies in others highlight the need for further testing. The rule applies when the inspection pair's track is directly toggled, but alternative explanations (e.g., unintended track changes) remain possible.
+**Workflow:**
+1. [reuse skill: track-presence-and-connectivity-checker | when: pre-press evaluation | provides: direct/indirect/disconnected classification] to classify inspection pair
+2. Apply button-specific toggle rule to add/remove direct track
+3. Verify post-press state matches expected trajectory
 
-## Workflow
-1. [reuse skill: track-toggle-classification | when: inspecting button press | provides: relationship classification and toggle]  
-2. Confirm the track's presence/absence matches the toggle action.  
-3. Validate the classification aligns with the map state before the press.  
+**Verification:**
+- Confirm checker output matches current map state
+- Validate toggle action produces expected post-press configuration
 
-## Constraints / Guardrails
-- Only affects the track specified in the inspection pair.  
-- Assumes the same button and relationship always select the same edit.  
-- Does not account for indirect paths unless explicitly tracked.
+**Constraints / Guardrails:**
+- Requires complete track configuration input
+- Toggle rules override checker output for direct track modification
+- Cannot resolve K2's anomalous behavior without additional context
+
+**Output:**
+- Updated track configuration after button press
+- Post-press relationship classification (direct/indirect/disconnected)

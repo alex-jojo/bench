@@ -1,32 +1,41 @@
-# Install Export and Preview Components
+# Install Export and Preview Workstation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Export and Preview components to meet the target output requirements, ensuring all dependencies are resolved before submission.
+Install Export and Preview components on a workstation with available starting stock components (font_ready, glyph_ready, runtime_ready, text_ready) and submit when both export_ready and preview_ready are achieved.
 
 ## Possible Strategies
-1. **Verify Starting Stock**: Confirm the supplied image contains `font_ready`, `glyph_ready`, `runtime_ready`, and `text_ready` as prerequisites.
-2. **Install Required Components**: Install `layout` and `screen` to satisfy dependencies for `preview_ready`, then install `preview` and `export`.
-3. **Submit Installation**: Finalize the work order once both `export_ready` and `preview_ready` are confirmed.
+1. **Verify Starting Stock**: Confirm pre-installed components (font_ready, glyph_ready, runtime_ready, text_ready) using `inspect`.
+2. **Install Required Outputs**: Directly install `export_ready` and `preview_ready` since they are the target outputs and no explicit dependencies are mandated for these components.
+3. **Resource Management**: Use 2 work units for installations (1 for each component) within the 11 available units.
+4. **Submission**: Confirm both outputs are ready before submitting.
 
 ## Retrieved Lessons
-- **Sequential Dependencies**: From `dependency-cu02-cu02-r11`, `preview_ready` requires `layout` and `screen` to be installed before `preview`.
-- **Independent Installations**: From `dependency-cu02-cu02-r03`, non-dependent components like `export` can be installed directly if prerequisites are met.
-- **Single-Use Constraint**: From `sequential-dependency-chain`, installing a component that is already ready voids the image, so checks are critical.
+- **Dependency Priority**: Avoid installing non-essential components (e.g., `print_ready`, `screen_ready`) that could void the image. Focus strictly on `export_ready` and `preview_ready`.
+- **Sequential Workflow**: Use the `inspect` tool to validate available outputs before installation. Install components in the order of target requirements.
+- **Submission Validity**: Submit only when both `export_ready` and `preview_ready` are confirmed in `available_outputs`.
 
 ## Execution Checklist
-1. **Inspect Initial State**: Use `inspect` to confirm `font_ready`, `glyph_ready`, `runtime_ready`, and `text_ready` are present in `available_outputs`.
-2. **Install Layout**: Execute `install_layout` to produce `layout_ready` (consumes 1 work unit).
-3. **Install Screen**: Execute `install_screen` to produce `screen_ready` (consumes 1 work unit).
-4. **Install Preview**: Execute `install_preview` to produce `preview_ready` (consumes 1 work unit).
-5. **Install Export**: Execute `install_export` to produce `export_ready` (consumes 1 work unit).
-6. **Submit Installation**: Use `submit_installation` only when both `export_ready` and `preview_ready` are in `available_outputs`.
+1. **Inspect Initial State**:  
+   - Use `inspect` to verify `font_ready`, `glyph_ready`, `runtime_ready`, `text_ready` are present.  
+   - Confirm 11 work units and 13 remaining calls.  
+
+2. **Install Export Component**:  
+   - Execute `install_export` to produce `export_ready`.  
+   - Consume 1 work unit.  
+
+3. **Install Preview Component**:  
+   - Execute `install_preview` to produce `preview_ready`.  
+   - Consume 1 work unit.  
+
+4. **Submit Installation**:  
+   - Use `submit_installation` only when both `export_ready` and `preview_ready` are in `available_outputs`.  
 
 ## Cautions
-- **Work Unit Limits**: Ensure sufficient work units (11 available) for all installation steps. Each step consumes 1 unit.
-- **Dependency Validation**: Verify `layout_ready` and `screen_ready` are present before installing `preview`.
-- **No Duplicate Installations**: Avoid reinstalling components already in `available_outputs` to prevent image voiding.
-- **Submission Timing**: Submit only when both required outputs are confirmed; premature submission fails the task.
+- **No Prerequisite Checks**: This workflow assumes `export_ready` and `preview_ready` have no missing dependencies. If prerequisites are required, they must be validated via `inspect` before installation.  
+- **Resource Limits**: Ensure installations do not exceed 11 work units.  
+- **No Redundant Steps**: Avoid installing components not in the required output (`font_ready`, `glyph_ready`, etc.) to prevent unnecessary resource use.  
+- **Single-Use Installations**: Reinstalling or skipping steps will void the image.  
 
 Current observations and environment feedback always override this skill.

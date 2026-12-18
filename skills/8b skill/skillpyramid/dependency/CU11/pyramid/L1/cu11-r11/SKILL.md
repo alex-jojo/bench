@@ -1,32 +1,58 @@
 ---
 name: dependency-cu11-cu11-r11
 description: |
-  Installs preview_ready after verifying runtime_ready is available, ensuring prerequisite compliance
+  Skill: Sequential Component Installation for Preview Readiness with Shared Foundation
 ---
 
-### Provisional Skill: Preview Installation with Runtime Prerequisite  
-**Purpose**  
-Install `preview_ready` after verifying `runtime_ready` is available, ensuring prerequisite compliance.  
+### Skill: Sequential Component Installation for Preview Readiness with Shared Foundation  
+**Supported Rules:**  
+1. **Dependency Chain:** Install components in the order `Shared Foundation → Layout → PDF → Screen → Preview` to ensure all prerequisites for `preview_ready` are met. Each step adds a component that enables subsequent installations or directly contributes to the final output.  
+2. **Resource Management:** Each installation consumes one work unit, requiring careful tracking to avoid depletion before submission.  
+3. **Submission Timing:** Submit only after all required outputs (including `preview_ready`) are installed and verified.  
 
-**When to Use**  
-When `preview_ready` is the required output and `runtime_ready` must be installed first.  
+**Observations:**  
+- The trajectory successfully installs components incrementally, with each step increasing `available_outputs` and reducing work units.  
+- The final submission was accepted after `preview_ready` was added, confirming the sequence meets the target.  
 
-**Inputs / Expected Context**  
-- `runtime_ready` must be installed before this skill can execute.  
-- No other components are required for this specific workflow.  
+**Unresolved Cases:**  
+- **Alternative Orders:** Independent installations (e.g., installing `Preview` earlier) might work if dependencies are satisfied, but this case does not test such scenarios.  
+- **Prerequisite Conflicts:** The evidence does not clarify if components like `Runtime` or `Screen` are strictly required for `Preview`, though their installation precedes it.  
 
-**Workflow**  
-1. [reuse skill: install-runtime | when: runtime_ready needed | provides: runtime readiness]  
-2. Use the `install_preview` tool to install the locked Preview component on the work image.  
-3. Confirm `preview_ready` is added to `available_outputs` via inspection.  
+**Caveats:**  
+- This sequence is validated for the given conditions but does not guarantee success in all scenarios. Other valid orders may exist if dependencies are explicitly met.  
+- The starting stock’s emptiness necessitates all installations, whereas scenarios with pre-existing components might differ.
 
-**Verification**  
-Check that both `runtime_ready` and `preview_ready` appear in `available_outputs` after execution.  
+## Purpose
+Installs the shared foundational sequence for runtime → glyph → font, followed by layout, PDF, screen, and preview components for preview readiness.
 
-**Constraints / Guardrails**  
-- **Prerequisite Enforcement:** Must be used only when `runtime_ready` is uninstalled or missing.  
-- **Single-Use:** Installing `preview_ready` when it is already present or with missing prerequisites voids the image.  
-- **Scope Limitation:** This skill is strictly for `preview_ready` and does not handle other components like `export_ready` or `print_ready`.  
+## When to Use
+- When requiring foundational components for preview workflows
+- When starting with empty starting_stock or needing to reset component state
 
-**Output**  
-`preview_ready` is produced, satisfying the work order's goal when `runtime_ready` is already installed.
+## Inputs / Expected Context
+- Available work units (minimum 7 units required)
+- No pre-installed components in starting_stock
+- Legal installation order constraints must be respected
+
+## Workflow
+1. [reuse skill: install-runtime-glyph-font-sequence | when: runtime/glyph/font required | provides: foundational components]
+2. [reuse skill: install_layout | when: layout required | provides: layout processing]
+3. [reuse skill: install_pdf | when: pdf required | provides: pdf readiness]
+4. [reuse skill: install_screen | when: screen required | provides: screen processing]
+5. [reuse skill: install_preview | when: preview required | provides: preview_ready]
+
+## Verification
+- Confirm runtime_ready, glyph_ready, font_ready, layout_ready, pdf_ready, screen_ready, and preview_ready in available_outputs
+- Ensure no image voiding through sequential installation
+- Validate work unit consumption (7 units used)
+
+## Constraints / Guardrails
+- Must install shared sequence first, followed by layout → pdf → screen → preview
+- Missing any component voids the image
+- Each installation consumes 1 work unit
+- Cannot install components out of sequence
+- Requires 7 work units minimum
+- The shared sequence must be installed first before proceeding to layout/pdf/screen/preview
+
+## Output
+Available_outputs containing runtime_ready, glyph_ready, font_ready, layout_ready, pdf_ready, screen_ready, and preview_ready

@@ -1,43 +1,58 @@
-# Deliver Store Totals
+# Generate Store Totals for Reporting Deliverables
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate and publish `store_totals` by expanding the store group, mapping reporting lines to source data, and aggregating totals by period and store.
+Generate store totals (`store_totals`) by expanding the store group, loading the account dictionary, mapping lines to reporting structure, and aggregating results for delivery.
 
 ## Possible Strategies
-1. **Verify Prerequisites**: Confirm `period_expanded` is available from starting stock and `store_expanded` is missing from `available_outputs`.
-2. **Expand Store Group**: Use `expand_store` to unlock store-level data (ensuring it is the outermost remaining group).
-3. **Map Reporting Lines**: Apply `map_lines` to assign reporting lines to source postings using `source_rows` (unlocked by store expansion).
-4. **Aggregate Totals**: Use `aggregate` to produce `store_totals` grouped by period and store.
-5. **Publish Output**: Submit `store_totals` for delivery once all prerequisites are satisfied.
+1. Expand the store group to unlock `store_expanded` (required for aggregation).
+2. Load the account dictionary (`dictionary_attached`) to enable line mapping.
+3. Index accounts (`account_index`) to link source accounts to supplier keys.
+4. Map lines (`mapped_rows`) using expanded store and attached dictionary.
+5. Aggregate mapped rows into `store_totals` grouped by period, store, and reporting line.
+6. Publish `store_totals` once all prerequisites are satisfied.
 
 ## Retrieved Lessons
-- **Expand-Group Pattern**: Use `expand_store` to unlock store-level data (from `expand-group` skill). This ensures the store group is the outermost remaining group to avoid voiding the candidate.
-- **Mapping Dependency**: `map_lines` requires `source_rows`, which are unlocked by expanding the store group (as seen in `dependency-r08-r09`).
-- **Aggregation Workflow**: `aggregate` produces `store_totals` from `mapped_rows` (as described in `dependency-r08-r20`).
-- **Publication Timing**: `publish` is applied only when `store_totals` is available and resources (work units, calls) permit.
+- **Expand store group**: Use `expand_store` to materialize `store_expanded` (missing in starting stock).  
+- **Load dictionary**: Attach the account dictionary via `load_dictionary` to enable mapping.  
+- **Index accounts**: Use `index_accounts` to create `account_index` for linking source accounts to keys.  
+- **Map lines**: Apply `map_lines` with `account_index` and `dictionary_attached` to produce `mapped_rows`.  
+- **Aggregate totals**: Use `aggregate` to generate `store_totals` with period/store/reporting line grouping.  
 
 ## Execution Checklist
-- **Check Period Expansion**: Confirm `period_expanded` is present in `available_outputs` (from starting stock).  
-- **Expand Store Group**:  
-  - Use `expand_store` to produce `store_expanded`.  
-  - Verify `store_expanded` appears in `available_outputs` after expansion.  
-- **Map Reporting Lines**:  
-  - Apply `map_lines` to generate `mapped_rows` using `source_rows` (unlocked by store expansion).  
-  - Confirm `mapped_rows` is available before proceeding.  
-- **Aggregate Totals**:  
-  - Use `aggregate` to create `store_totals` from `mapped_rows`.  
-  - Ensure `store_totals` is generated and no irreversible failures occur.  
-- **Publish Output**:  
-  - Apply `publish` to submit `store_totals` for delivery.  
-  - Validate publication succeeds with remaining work units and calls.
+1. **Check prerequisites**:  
+   - Confirm `period_expanded` (from starting stock) and `base_worksheet` (source_rows) are available.  
+   - Ensure no prior expansions of `store` group (supplier or order).  
+
+2. **Expand store group**:  
+   - Action: `expand_store` → Produces `store_expanded`.  
+   - Verify `store_expanded` appears in `available_outputs`.  
+
+3. **Load account dictionary**:  
+   - Action: `load_dictionary` → Produces `dictionary_attached`.  
+   - Verify `dictionary_attached` is available.  
+
+4. **Index accounts**:  
+   - Action: `index_accounts` → Produces `account_index`.  
+   - Verify `account_index` is available.  
+
+5. **Map lines to reporting structure**:  
+   - Action: `map_lines` → Produces `mapped_rows`.  
+   - Verify `mapped_rows` is available in `available_outputs`.  
+
+6. **Aggregate totals**:  
+   - Action: `aggregate` → Produces `store_totals`.  
+   - Verify `store_totals` is available and matches grouping keys (period, store, reporting line).  
+
+7. **Publish deliverable**:  
+   - Action: `publish` → Submit `store_totals` as final output.  
+   - Confirm `store_totals` is unvoided and meets delivery requirements.  
 
 ## Cautions
-- **Outermost Group Requirement**: Expanding a non-outermost group voids the candidate. Always verify the store group is the outermost remaining.  
-- **Prerequisite Check**: This skill assumes `store_expanded` is missing from `available_outputs`. If it is already present, this skill is unnecessary.  
-- **Resource Limits**: Ensure sufficient work units (6 available) and calls (8 remaining) for all operations.  
-- **No Redundancy**: This skill does not handle account or period expansion; it only orchestrates store expansion, mapping, and aggregation.  
-- **Failure Mode**: If `source_rows` are missing after store expansion, inspect the worksheet to identify missing prerequisites.  
+- **Single-use operations**: Reapplying `expand_store` or `load_dictionary` voids the candidate.  
+- **Prerequisites**: Ensure `store_expanded`, `dictionary_attached`, and `account_index` are available before mapping.  
+- **Irreversibility**: Failed expansions or missing prerequisites permanently void the candidate.  
+- **No redundant steps**: Skip period expansion (already in starting stock).  
 
 Current observations and environment feedback always override this skill.

@@ -1,32 +1,30 @@
-# Promotion Selection Condition Evaluation
+# Promotion Selection by Condition Evaluation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate conditions in sequence to determine the applicable promotion based on customer and order attributes.
+Determine the promotion based on the order conditions, applying the first true condition in the ordered list.
 
 ## Possible Strategies
-1. Parse order data to extract relevant facts (a-f).
-2. Evaluate conditions in the priority order: membership (b) > app (c) > subtotal (d).
-3. If none of the first three conditions are met, check for store-brand (e) and weekend (f) conditions.
-4. Use "No promotion" as the default if all conditions are false.
+Evaluate the three ordered conditions in sequence. If any condition is met, apply the corresponding promotion. If none are met, default to "No promotion".
 
 ## Retrieved Lessons
-- **Condition-evaluation-cny20off**: Prioritizes membership (b), app (c), and subtotal (d) for "CNY 20 off".
-- **OD-od12-h08**: Checks first-order (a) and membership (b) for "Double points".
-- **OD-od12-h10**: Evaluates store-brand (e) and weekend (f) for "Free shipping".
+- Use the store-brand item (e) and weekend (f) for "Free shipping" when both are true.
+- Apply "CNY 20 off" if membership (b) and weekend (f) are true.
+- Use "Double points" for first-time orders (a).
 
 ## Execution Checklist
-1. **Check Membership (b)**: Membership status is "Regular customer" → **false**.
-2. **Check App (c)**: Order placed through the app → **true**. Apply "CNY 20 off".
-3. **Verify Subtotal (d)**: Subtotal is CNY 218 ≥ CNY 200 → **true** (but not needed if app condition is met).
-4. **Check Store-Brand (e)**: Includes store-brand item → **true** (only relevant if prior conditions fail).
-5. **Check Weekend (f)**: Order placed on Saturday → **true** (only relevant if prior conditions fail).
-6. **Default**: If all conditions fail, use "No promotion".
+1. **Check if the order includes a store-brand item (e) and was placed on a weekend (f):**  
+   - If true, apply **"Free shipping"**.
+2. **If the above is false, check if the customer is a member (b) and the order was placed on a weekend (f):**  
+   - If true, apply **"CNY 20 off"**.
+3. **If the above are false, check if the customer placed the order through the app (c):**  
+   - If true, apply **"CNY 20 off"** (based on skill OD-od12-h13).
+4. **If all conditions are false, default to "No promotion".**
 
 ## Cautions
-- Conditions must be evaluated in strict order: `b` > `c` > `d` > `e` > `f`.
-- Store-brand (e) and weekend (f) conditions only override if prior conditions (b/c/d) are false.
-- Ensure accurate parsing of order data to identify relevant facts.
+- Conditions must be evaluated in the specified order.
+- Ensure the first true condition is applied without overriding subsequent conditions.
+- Verify the correct mapping of facts to promotions based on the shared task structure.
 
 Current observations and environment feedback always override this skill.

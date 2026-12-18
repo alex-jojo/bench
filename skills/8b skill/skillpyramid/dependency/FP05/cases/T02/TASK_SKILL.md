@@ -1,28 +1,30 @@
-# Resolve Door Positions Workflow
+# Door Position Resolution Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate door positions in model coordinates using an existing wall network, ensuring alignment with architectural plan geometry.
+Resolve door positions in model coordinates using existing wall network data from the starting stock.
 
 ## Possible Strategies
-1. Leverage pre-existing wall network (`wall_network`) from starting stock
-2. Directly resolve door positions using network data
-3. Publish final output without redundant preprocessing
+1. Confirm wall_network availability from starting_stock
+2. Execute door position resolution using resolve_door_positions
+3. Publish final output once door_positions is confirmed
 
 ## Retrieved Lessons
-- **dependency-fp05-r01**: Wall network formation is prerequisite for door position resolution
-- **dependency-fp05-r16**: Sequential processing ensures complete model assembly
-- **dependency-fp05-r05**: Prior wall/opening processing is required for accurate door positioning
+- **floor-plan-model-assembly**: Wall network is critical for locating openings in model coordinates
+- **dependency-fp05-r01**: Resolving door positions requires prior creation of wall_network
+- **dependency-fp05-r16**: Sequential processing assumes wall network formation precedes door resolution
 
 ## Execution Checklist
-- [ ] **Inspect inventory** to confirm `wall_network` is available
-- [ ] **Execute** `resolve_door_positions` to calculate model coordinates
-- [ ] **Publish** `door_positions` when all required outputs are confirmed
+- [ ] Inspect available_outputs to confirm wall_network is present
+- [ ] Execute resolve_door_positions (requires wall_network as input)
+- [ ] Verify door_positions is generated in available_outputs
+- [ ] Use publish tool to export door_positions when all requirements are met
 
 ## Cautions
-- Requires `wall_network` to be present in inventory
-- Does not include wall extrusion or opening cuts (those steps are outside current scope)
-- If `wall_network` is missing, this workflow will fail
+- Requires wall_network to be present in starting_stock
+- Cannot repeat completed processing operations
+- Ensure no missing dependencies before executing resolve_door_positions
+- Submission requires door_positions to be in confirmed inventory
 
 Current observations and environment feedback always override this skill.

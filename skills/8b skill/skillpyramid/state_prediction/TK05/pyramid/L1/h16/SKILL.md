@@ -1,43 +1,46 @@
 ---
 name: state-prediction-tk05-h16
 description: |
-  Applies valve-specific adjustment rules by reusing shared tank comparison logic
+  Skill: Valve Rule Inference from Trajectory H16 with Shared Delta Logic
 ---
 
-# Valve Behavior Rules Based on Tank Comparisons
+### Skill: Valve Rule Inference from Trajectory H16
 
-## Purpose
-Applies valve-specific adjustment rules by reusing shared tank comparison logic to determine level changes when valves open.
+#### **Supported Rules**
+1. **Valve V1 (A and B):**
+   - **Comparison Case: HIGH (A > B)**  
+     [reuse skill: valve-delta-rule-comparison-cases | when: V1 HIGH | provides: [-1, +1, 0, +1]]  
+   - **Comparison Case: EQUAL (A = B)**  
+     [reuse skill: valve-delta-rule-comparison-cases | when: V1 EQUAL | provides: [-1, 0, 0, 0]]  
+   - **Comparison Case: LOW (A < B)**  
+     [reuse skill: valve-delta-rule-comparison-cases | when: V1 LOW | provides: [-1, 0, +1, 0]]  
 
-## When to Use
-- When a valve (V1, V2, or V3) is opened and its connected tanks need adjustment based on their comparison.
-- When specific valve rules (e.g., V1's HIGH case) need to be applied while reusing shared comparison logic.
+2. **Valve V2 (B and C):**
+   - **Comparison Case: HIGH (B > C)**  
+     [reuse skill: valve-delta-rule-comparison-cases | when: V2 HIGH | provides: [0, 0, +1, 0]]  
+   - **Comparison Case: EQUAL (B = C)**  
+     [reuse skill: valve-delta-rule-comparison-cases | when: V2 EQUAL | provides: [-1, 0, +1, -1]]  
+   - **Comparison Case: LOW (B < C)**  
+     [reuse skill: valve-delta-rule-comparison-cases | when: V2 LOW | provides: [+1, 0, +1, 0]]  
 
-## Inputs / Expected Context
-- Current levels of the two tanks connected by the valve (e.g., A and B for V1).
-- The comparison result (HIGH, EQUAL, LOW) between the tanks.
-- Valve-specific adjustment rules (e.g., which tanks change and by how much).
+3. **Valve V3 (C and D):**
+   - **Comparison Case: HIGH (C > D)**  
+     [reuse skill: valve-delta-rule-comparison-cases | when: V3 HIGH | provides: [0, -1, 0, -1]]  
+   - **Comparison Case: EQUAL (C = D)**  
+     [reuse skill: valve-delta-rule-comparison-cases | when: V3 EQUAL | provides: [0, 0, 0, +1]]  
+   - **Comparison Case: LOW (C < D)**  
+     [reuse skill: valve-delta-rule-comparison-cases | when: V3 LOW | provides: [0, -1, +1, +1]]  
 
-## Workflow
-1. **Determine Comparison**: Compare the left and right tanks (e.g., A vs B for V1).
-2. **Trigger Shared Logic**: 
-   ```text
-   [reuse skill: tank-comparison-adjustment | when: valve opens | provides: tank adjustment based on comparison]
-   ```
-   Pass the comparison result and valve-specific rules to the shared skill.
-3. **Simultaneous Changes**: Adjust all affected tanks' levels simultaneously.
-4. **Clamp to Zero**: If any tank’s level drops below zero, set it to zero.
+#### **Workflow**
+1. **Determine Comparison Case**: Compare the left and right tanks connected to the valve (e.g., A vs B for V1).
+2. **Select Delta Vector**: Use the predefined delta for the valve and comparison case via the shared skill.
+3. **Apply Delta**: Update all four tanks simultaneously using `max(0, before[i] + delta[i])`.
 
-## Verification
-- Confirm that the shared logic correctly applies valve-specific rules based on comparison results.
-- Ensure tanks are clamped to zero if levels go negative.
-- Validate that only the specified valve’s rules are applied and others remain inactive.
+#### **Verification**
+- Confirm deltas match observed examples (e.g., V1 LOW reduces A by 1 and increases C by 1).
+- Ensure levels are clamped to ≥0 after updates.
 
-## Constraints / Guardrails
-- Only the specified valve’s adjustment rules are applied.
-- Other valves remain inactive.
-- No external factors affect the adjustment logic.
-- Unresolved cases (e.g., V1’s LOW/EQUAL) are not implemented but preserved as caveats.
-
-## Output
-- Updated levels of all tanks after the adjustment, with levels clamped to zero if necessary.
+#### **Constraints / Guardrails**
+- **Unresolved Cases**: Rules for V1 EQUAL/HIGH, V2 EQUAL/HIGH, and V3 EQUAL/HIGH are untested and may vary.
+- **Consistency**: Deltas apply to all four tanks regardless of valve connectivity.
+- **Clamping**: Negative results are set to 0.

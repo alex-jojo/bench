@@ -1,38 +1,51 @@
 ---
 name: multi-select-mr09-r01
 description: |
-  Ensures breakout group setup with device x off via reusable subskill
+  Skill: Device Requirements for Large Meetings with Remote Attendees (reusing foundational large-meeting setup)
 ---
 
-### Provisional Skill: Breakout Group Setup Rule  
-**Rule:** When `breakout_groups` is true, ensure devices **a** and **b** are **on**, and devices **d** and **x** are **off**. This is inferred from the successful trajectory (R01), where these adjustments aligned with the booking's `breakout_groups: true` attribute.  
+### Skill: Device Requirements for Large Meetings with Remote Attendees  
+**Supported Rules:**  
+- **Video conferencing terminal (d)** is required when `remote_attendees = true` (confirmed by trajectory R01).  
+- Reuses **Main lighting (a)** and **Door occupancy sign (b)** from the foundational large-meeting setup.  
 
-**Observations:**  
-- The initial state had devices **b**, **d**, and **x** on. After setting **a** to on and **d/x** to off, the final state matched the target (a, b on; d, x off). The task succeeded, and rewards were earned for correcting **d** and **x**.  
-- The policy likely prioritizes **a** and **b** for breakout groups, while **d** and **x** are excluded.  
+**Applicability:**  
+These rules apply when:  
+- `large_meeting = true`  
+- `remote_attendees = true`  
+- `presentation = false`  
+- `training = false`  
+- `breakout_groups = false`  
 
 **Unresolved Alternatives:**  
-- Other attributes (e.g., `training`, `large_meeting`) might influence device states in different scenarios.  
-- The policy could involve additional rules (e.g., `remote_attendees` affecting audio devices), but this example does not test those.  
+- The role of **door occupancy sign (b)** is not explicitly tied to any attribute in the policy, but its inclusion in R01 suggests it may be a default requirement for large groups.  
+- **Projector (c)** was not enabled in R01, but its exclusion is supported by `presentation = false`. However, alternative scenarios with `presentation = true` might require it.  
 
-**Excluded Possibility:**  
-- The initial state of **b** being on was correct, so the policy does not require **b** to be toggled in this case.  
+**Evidence Cited:**  
+- Trajectory R01 enabled `a`, `b`, and `d` for a large meeting with remote attendees, resulting in a successful outcome.  
+- No reward was given for enabling `c` (projector), aligning with `presentation = false`.  
+- The policy’s fixed setup rules prioritize device activation based on attributes, with `large_meeting` and `remote_attendees` as key triggers.  
 
-**Caveat:** This rule applies only to the observed case. Generalization requires further evidence.
+**Excluded Possibilities:**  
+- **Shared whiteboard link (f)** and **lectern amplification (e)** are not required here, as `training = false` and `breakout_groups = false`.  
+- **Background music (x)** and **decorative lights (y)** are not tied to any attributes in this case.  
 
-**Workflow**  
-1. Check if `breakout_groups` is true.  
-2. [reuse skill: device-x-off-breakout-groups | when: breakout_groups is true | provides: device x off]  
-3. Ensure device **a** is on.  
-4. Ensure device **d** is off.  
-5. Ensure device **b** is on.  
+[reuse skill: large-meeting-foundational-devices | when: large_meeting = true | provides: a, b]
 
-**Verification**  
-- Confirm device x is off via the reused skill's output.  
-- Confirm devices **a** and **b** are on, and device **d** is off in the final on-list.  
+**Workflow:**  
+1. [reuse skill: large-meeting-foundational-devices | when: large_meeting = true | provides: a, b]  
+2. If `remote_attendees = true`, enable **Video conferencing terminal (d)**.  
+3. Do not enable other devices (e.g., `c`, `e`, `f`, `x`, `y`) unless explicitly required by additional attributes.  
 
-**Constraints / Guardrails**  
-- Only applies when `breakout_groups` is true.  
-- Assumes device x is part of the device catalog.  
-- Device **d** state is explicitly managed in this skill.  
-- Does not affect other devices or attributes.
+**Verification:**  
+- Confirm `a` and `b` are enabled via the foundational setup.  
+- Ensure `d` is enabled if `remote_attendees = true`.  
+- Validate no unnecessary devices are included (validated by reward system in historical records).  
+
+**Constraints / Guardrails:**  
+- Only applies when `large_meeting = true` and `remote_attendees = true`.  
+- Does not override or conflict with other attribute-specific rules (e.g., `presentation = true` may require additional devices).  
+
+**Output:**  
+- `a` (Main lighting) and `b` (Door occupancy sign) enabled via foundational setup.  
+- `d` (Video conferencing terminal) enabled if `remote_attendees = true`.

@@ -1,32 +1,32 @@
-# Promotion Eligibility Checker
+# Evaluate Store Promotion
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Conditional Promotion Selection: Evaluate order attributes to determine the applicable promotion from ["Double points", "CNY 20 off", "Free shipping", "No promotion"].
+Determine the applicable promotion by evaluating order facts against condition rules in sequence, applying the first true condition. If all conditions fail, use the default promotion.
 
 ## Possible Strategies
-1. Check if the order includes a store-brand item (e) first, as it has the highest priority.
-2. If e is false, verify if the subtotal meets the CNY 200 threshold (d).
-3. If both e and d are false, confirm if the order was placed on a weekend (f).
-4. If all conditions fail, default to "No promotion".
+1. Check if the order meets the "Double points" criteria via shared condition evaluation
+2. Verify store-brand (e) or subtotal (d) conditions for promotions
+3. Confirm weekend (f) eligibility for promotions
 
 ## Retrieved Lessons
-- **cny-20-off-condition-check**: Sequential evaluation of store-brand item (e), subtotal threshold (d), and weekend order (f) conditions.
-- **od-od01-h20**: Prioritizes membership status (b) and subtotal (d) over weekend conditions (f).
-- **od-od01-h16**: Reusable framework for evaluating e → d → f condition order.
+- Use shared condition evaluation logic for d (subtotal ≥200), e (store-brand), and f (weekend) in that order
+- "Double points" applies when store-brand (e) is true and conditions are evaluated sequentially
+- "CNY 20 off" applies if subtotal (d) is true
+- "Free shipping" applies if weekend (f) is true
+- Default to "No promotion" if all conditions fail
 
 ## Execution Checklist
-1. **Check store-brand item (e)**: The order includes a store-brand item → **True**.
-   - Apply "CNY 20 off" promotion (condition e is met first).
-2. **Verify subtotal (d)**: Subtotal is 86 CNY < 200 → **False** (no override).
-3. **Confirm weekend (f)**: Order placed on Saturday → **True** (but e already triggered promotion).
-4. **Default**: All conditions false → "No promotion" (only if e/d/f all false).
+1. Check if merchandise subtotal (d) is ≥ CNY 200 → False (86 < 200)
+2. Check if order includes store-brand item (e) → True
+3. Apply "Double points" promotion based on condition order (e is true)
+4. Confirm no conflicting conditions override this result
 
 ## Cautions
-- Conditions must be evaluated in strict order (e → d → f).
-- "Double points" requires both first-order (a) and membership (b) which are not met here.
-- "Free shipping" is not part of the current condition evaluation sequence.
-- Default to "No promotion" only when all three conditions (e, d, f) are false.
+- Ensure conditions are evaluated in the correct order (d → e → f)
+- Verify that all six facts are used exactly once across conditions
+- Default to "No promotion" only if all three conditions fail
+- The customer's membership status (b) and app placement (c) do not override the condition order evaluation
 
 Current observations and environment feedback always override this skill.

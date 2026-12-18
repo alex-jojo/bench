@@ -1,32 +1,35 @@
-# Valve Effect Prediction
+# Deterministic Valve Comparison Delta Application
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts how opening a valve affects four tanks (A, B, C, D) based on comparisons between connected tanks, applying simultaneous adjustments and ensuring non-negative levels.
+Apply fixed delta vectors to all four tanks simultaneously based on the comparison of a valve's connected tanks. This mechanism ensures deterministic state transitions through comparison-driven delta application.
 
 ## Possible Strategies
-1. Confirm valve-tank assignments (V1 connects A-B, V2 connects B-C, V3 connects C-D)
-2. Evaluate comparison state between connected tanks using before levels
-3. Apply simultaneous level adjustments based on comparison result
-4. Enforce zero-bound constraints for all tanks
+1. Confirm valve identity (V1) and its connected tanks (A & B)
+2. Compare A and B to determine comparison case (EQUAL)
+3. Retrieve delta vector for V1/EQUAL case using rules[action][comparison_case]
+4. Apply delta to all four tanks simultaneously
+5. Clamp negative values to zero
 
 ## Retrieved Lessons
-- When comparison is EQUAL between connected tanks, both tanks increase by 1
-- Adjustments happen simultaneously for all connected tanks
-- Zero-bound constraint: set any negative level to 0
-- Only specified valve is active; others remain unchanged
+- **Valve V1 (A & B) EQUAL case**: Delta vector [-1, 0, +1, 0] (from state-prediction-tk04-h05)
+- **Delta application**: All changes are applied simultaneously to all tanks
+- **Clamping**: Ensure no tank level drops below zero
 
 ## Execution Checklist
-- Verify valve connects tanks A and B (V1)
-- Check initial levels: A=2, B=2 (EQUAL comparison)
-- Apply EQUAL adjustment: A+1=3, B+1=3
-- Maintain C=1, D=2 (not connected to V1)
-- Confirm all levels ≥0 (no clamping needed)
+- **Valve Identification**: Confirmed as V1 (A & B)
+- **Comparison Case**: A=2, B=2 → EQUAL
+- **Delta Vector**: [-1, 0, +1, 0] (from state-prediction-tk04-h05)
+- **Simultaneous Updates**:
+  - A: 2 + (-1) = 1
+  - B: 2 + 0 = 2
+  - C: 1 + 1 = 2
+  - D: 2 + 0 = 2
+- **Clamping**: All values are ≥0
 
 ## Cautions
-- No executable actions required - purely predictive calculation
-- Ensure correct tank pairing for each valve (V1=A-B, V2=B-C, V3=C-D)
-- Zero-bound constraint applies to all tanks regardless of valve connection
-
+- Assumes delta rules are available for specified valve/comparison
+- Requires simultaneous updates to all tanks
+- No evidence exists for EQUAL cases for V2/V3, but this task only involves V1
 Current observations and environment feedback always override this skill.

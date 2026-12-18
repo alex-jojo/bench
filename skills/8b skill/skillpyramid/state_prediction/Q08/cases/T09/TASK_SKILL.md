@@ -1,36 +1,34 @@
-# Predict Queue After K1 Press
+# Key-Specific Rearrangement for K1 (G) in Split Case
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K1 (green) with a split position case for the target color.
+Predict the queue state after pressing K1 (Green) when the G cards are in a split position case (one in left half, one in right half).
 
 ## Possible Strategies
-1. Confirm green cards are in split positions (one in 1-3, one in 4-6).
-2. Apply K1-specific rearrangement for split case: swap rightmost card in second half (positions 4-6) with leftmost card in first half (positions 1-3).
-3. Calculate new queue configuration based on movement rules.
+1. Identify the positions of both G cards in the current queue.
+2. Apply the split-case transformation rule for K1: move the left G card to position 1 and the right G card to position 6.
+3. Reconstruct the queue by rearranging the cards according to the defined rule.
 
 ## Retrieved Lessons
-- **K1/G Split Case Handling**: When both green cards are in split positions, pressing K1 swaps the rightmost card in the second half (position 4) with the leftmost card in the first half (position 1).
-- **Position-Case Detection**: Use shared logic to verify split case before applying movement.
-- **Action Cost Consideration**: Account for action cost even if queue appears unchanged.
+- **card-position-based-rearrangement**: Use position-specific transformations (BOTH_LEFT/BOTH_RIGHT/SPLIT) to rearrange the queue.
+- **state-prediction-q08-h18**: For K1 (G) in SPLIT, move left G to position 1 and right G to position 6.
+- **state-prediction-q08-h01**: Apply key-specific rules overriding shared logic for precise transformations.
 
 ## Execution Checklist
-1. **Validate Split Case**: Confirm green cards are in positions 1-3 and 4-6.  
-   - Current queue: R90 (pos1), G81 (pos2), B46 (pos3), G83 (pos4), R53 (pos5), B68 (pos6).  
-   - Green cards at positions 2 (G81) and 4 (G83) → SPLIT case confirmed.
+- **Step 1: Locate G Cards**  
+  - Current queue: [R90, G81, B46, G83, R53, B68]  
+  - G81 is in position 2 (left half), G83 is in position 4 (right half) → **SPLIT case confirmed**.
 
-2. **Apply K1 Movement Rule**:  
-   - Swap rightmost card in second half (G83 at pos4) with leftmost card in first half (R90 at pos1).  
-   - New queue: [G83, G81, B46, R90, R53, B68].
+- **Step 2: Apply Split Rule for K1**  
+  - Move left G (G81 at position 2) to position 1.  
+  - Move right G (G83 at position 4) to position 6.  
+  - Other cards remain in their original positions except for the displaced slots.
 
-3. **Verify Outcome**:  
-   - Check if movement aligns with split case rules.  
-   - Confirm queue reflects applied rearrangement.
+- **Step 3: Reconstruct Queue**  
+  - New queue order: [G81 (from pos2), R90 (original pos1), B46 (pos3), R53 (pos5), B68 (pos6), G83 (from pos4)].
 
 ## Cautions
-- Ensure split case validation before applying movement.  
-- Account for action cost even if queue appears unchanged.  
-- Movement rules are task-specific and must be customized for K1/G pairs.  
-
-Current observations and environment feedback always override this skill.
+- Ensure no other cards are modified beyond the specified G card movements.  
+- Verify the split-case rule is explicitly applied for K1, as shared logic may vary for other keys.  
+- The queue length must remain 6 cards after rearrangement.

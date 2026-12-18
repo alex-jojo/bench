@@ -1,32 +1,34 @@
-# Promotion Selection Skill
+# Promotion Evaluation Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion based on the order details by evaluating conditions in order and applying the first true condition's promotion.
+Determine the applicable promotion based on evaluated conditions in a specific order.
 
 ## Possible Strategies
-1. Check if the order is the customer's first order (a).
-2. Check if the order was placed via app (c).
-3. Check if the subtotal meets the threshold (d).
-4. If none of the conditions are true, default to "No promotion".
+Evaluate the three ordered conditions using the facts from the order. The first true condition determines the promotion. If all conditions are false, use the default "No promotion".
 
 ## Retrieved Lessons
-- **OD-od03-h05**: If the order is the customer's first order (a), the promotion is "Double points".
-- **OD-od03-h13**: If the order includes a store-brand item (e) and meets the subtotal threshold (d), the promotion is "CNY 20 off".
-- **OD-od03-h20**: If the subtotal meets the threshold (d) and is the first true condition, the promotion is "CNY 20 off".
+- **OD-od03-h04**: Rules out "Double points" when multiple facts (a, c, d, e, f) are true. This suggests the conditions may prioritize other promotions if "Double points" is excluded.
+- **OD-od03-h05**: Identifies that true/false facts (a, e, f) and false facts (b, c, d) influence condition evaluation. This emphasizes the need to check all conditions sequentially.
+- **Promotion-Evaluation-Workflow**: Provides a structured approach with three conditions: (a OR b) → "Double points", (c OR d) → "CNY 20 off", (e OR f) → "Free shipping", and a default of "No promotion".
 
 ## Execution Checklist
-- **Check a (first order)**: If true, apply "Double points".
-- **Check c (placed via app)**: If true, check if it's the first true condition.
-- **Check d (subtotal ≥ CNY 200)**: If true, apply "CNY 20 off".
-- **Check e (store-brand item)**: If true, check if it's the first true condition.
-- **Check f (Saturday)**: If true, check if it's the first true condition.
-- If all conditions are false, apply "No promotion".
+1. **Check Condition 1**: Evaluate (a OR b) → "Double points".  
+   - **a** (prior orders 0) is **true**.  
+   - **b** (membership status "Member") is **true**.  
+   - Since both are true, **Condition 1 is met**.  
+   - **Promotion**: "Double points" is the first applicable option.  
+
+2. **Verify Conflicts**:  
+   - **OD-od03-h04** states that the presence of a, c, d, e, f rules out "Double points". However, this may apply to different condition structures.  
+   - The **Promotion-Evaluation-Workflow** explicitly prioritizes (a OR b) first, so it overrides conflicting rules unless conditions are restructured.  
+
+3. **Default Fallback**: If all conditions fail, use "No promotion".  
 
 ## Cautions
-- Conditions must be evaluated in the correct order. Incorrect order may lead to wrong promotion selection.
-- The presence of multiple true conditions does not override the first true condition.
-- Feedback invalidating a label confirms it is not the correct promotion but does not confirm the exact condition order.
+- Assumes conditions are structured with OR logic as per the **Promotion-Evaluation-Workflow**.  
+- If "Double points" is ruled out by other rules (e.g., OD-od03-h04), re-evaluate conditions for alternative promotions like "Free shipping" (e OR f).  
+- Ensure all six facts (a, b, c, d, e, f) are used exactly once across conditions.  
 
 Current observations and environment feedback always override this skill.

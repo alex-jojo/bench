@@ -1,83 +1,76 @@
 
 
-# Markdown Skill: Work Order Processing Workflow
+# Markdown Skill: Work Order Completion via Conditional Processing
 
 ## Application Procedure
-1. **Inspect Initial State**: Use `inspect` to determine available outputs and remaining resources.
-2. **Check Required Output**: Identify the target deliverable (e.g., `store_expanded`, `mapped_rows`, `dictionary_attached`).
-3. **Follow Conditional Rules**: Execute steps based on the required output and available prerequisites.
-4. **Publish When Ready**: Use `publish` only when the worksheet meets the deliverable criteria.
+1. **Identify the required deliverable** (e.g., `store_expanded`, `mapped_rows`, `dictionary_attached`).  
+2. **Check prerequisites** for the target output using `inspect` to verify available outputs.  
+3. **Apply the appropriate tool** based on the deliverable and prerequisites, ensuring no redundant operations.  
+4. **Publish** only when the deliverable is fully met (e.g., `store_expanded`, `mapped_rows`, etc.).  
+5. **Handle failures** by re-evaluating prerequisites and adjusting the sequence of operations.  
 
 ---
 
 ## Conditional Rules
+### 1. **Direct Group Expansion for Deliverables**  
+- **If** the required output is `store_expanded`, `account_expanded`, or `period_expanded`:  
+  - Apply `expand_store`, `expand_account`, or `expand_period` directly.  
+  - **Publish** immediately if no further processing is needed (e.g., `store_expanded` alone suffices for "Store handoff").  
+  - **Exception**: If nested expansions (e.g., `store → period`) are required, apply outermost groups first.  
 
-### **Rule 1: Direct Expansion for Store/Account/Period**
-- **If** the required output is `store_expanded`, `account_expanded`, or `period_expanded`:
-  - Apply `expand_store`, `expand_account`, or `expand_period` directly.
-  - **Publish immediately** if no further processing is needed (e.g., R01, R02, R03).
-  - **Exception**: If nested expansions (e.g., store → period) are required, expand outermost groups first (R08).
+### 2. **Dictionary-Dependent Operations**  
+- **If** `load_dictionary` is required:  
+  - Apply `load_dictionary` **before** `expand_account`, `expand_period`, or `map_lines`.  
+  - **Failure to load** the dictionary voids the candidate (e.g., trajectory R19).  
+- **If** `map_lines` is needed:  
+  - Ensure `dictionary_attached` and `source_rows` are available.  
+  - Expand `period` or `store` to unlock `source_rows` if missing (e.g., R05, R10).  
 
-### **Rule 2: Dictionary Attachment for Mapping**
-- **If** the required output is `dictionary_attached`:
-  - Execute `load_dictionary` to attach the account dictionary.
-  - **Publish immediately** if no additional steps are needed (R04).
-  - **Exception**: If mapping or aggregation is required, load the dictionary first (R05, R06).
+### 3. **Mapping Workflow**  
+- **If** the deliverable is `mapped_rows`:  
+  - Apply `index_accounts` → `load_dictionary` → `expand_period` → `map_lines`.  
+  - **Avoid** reapplying tools to preexisting outputs (e.g., `index_accounts` on existing `account_index` voids the candidate).  
+  - **Failure**: If `source_rows` or `dictionary_attached` is missing, the workflow fails (e.g., R15, R16).  
 
-### **Rule 3: Mapping Workflow**
-- **If** the required output is `mapped_rows`:
-  1. Ensure `dictionary_attached` is present (via `load_dictionary`).
-  2. Expand `period` to unlock `source_rows` (R05, R10).
-  3. Apply `map_lines` to assign reporting lines.
-  4. **Publish** once `mapped_rows` is generated.
-  - **Exception**: If `source_rows` are already available, skip period expansion (R20).
+### 4. **Aggregation for Totals**  
+- **If** the deliverable is `store_totals`:  
+  - Apply `load_dictionary` → `map_lines` → `aggregate` → `publish`.  
+  - **Prerequisite**: `source_rows` and `mapped_rows` must be available before `aggregate`.  
 
-### **Rule 4: Aggregation for Store Totals**
-- **If** the required output is `store_totals`:
-  1. Ensure `dictionary_attached` is present.
-  2. Execute `map_lines` to generate `mapped_rows`.
-  3. Apply `aggregate` to produce `store_totals`.
-  4. **Publish** once `store_totals` is available (R07).
+### 5. **Avoid Redundant Operations**  
+- **If** an output (e.g., `account_index`, `period_expanded`) is already in `starting_stock` or `available_outputs`:  
+  - Reapplying the tool (e.g., `index_accounts` again) voids the candidate (e.g., R14).  
+  - Skip redundant steps to minimize calls.  
 
-### **Rule 5: Avoid Redundant Operations**
-- **If** an operation's output is already present in `starting_stock` or `available_outputs`:
-  - Reapplying the tool voids the candidate (R14).
-  - **Exception**: If the output is incomplete or invalid, reapplication may be necessary (R15).
-
-### **Rule 6: Prerequisite Validation**
-- **If** `map_lines` or `expand_period` is required:
-  - Ensure `dictionary_attached` is present before applying these tools (R13, R16).
-- **If** `expand_account` is required:
-  - Ensure `source_rows` and `dictionary_attached` are available (R11).
+### 6. **Period Expansion Before Publication**  
+- **If** `period_expanded` is required:  
+  - Apply `expand_period` **before** `publish` (e.g., R03, R18).  
+  - **Failure**: Missing `period_expanded` leads to publication rejection (e.g., R18).  
 
 ---
 
 ## Unresolved Cases
+1. **Dependency Chains**:  
+   - Is `store_expanded` a prerequisite for `account_expanded` (e.g., R02)?  
+   - Can `expand_period` be applied independently without prior expansions (e.g., R03)?  
 
-1. **Nested Expansion Dependency**: 
-   - Uncertain if `store_expanded` requires `period_expanded` (R02 vs. R03). 
-   - **Evidence**: R02 succeeds without `period_expanded`, but R03 requires it for publication.
+2. **Tool Order Variability**:  
+   - Are alternative expansion orders (e.g., `account → period → store`) valid for unlocking `source_rows` (e.g., R08)?  
+   - Can `aggregate` be applied after `map_lines` without voiding the candidate (e.g., R17)?  
 
-2. **Period Expansion Necessity**:
-   - Uncertain if `expand_period` is strictly required for `period_expanded` (R18). 
-   - **Evidence**: R18 fails without `period_expanded`, but R03 succeeds with it.
+3. **Prerequisite Ambiguity**:  
+   - What exact prerequisites are required for `expand_account` (e.g., R11)?  
+   - Could missing `store_expanded` or `account_expanded` cause `map_lines` to fail (e.g., R16)?  
 
-3. **Mapping Prerequisites**:
-   - Uncertain if `source_rows` alone is sufficient for publication (R20). 
-   - **Evidence**: R20 rejects publication despite `source_rows`, suggesting additional steps may be required.
-
-4. **Tool Order Flexibility**:
-   - Uncertain if `expand_account` can precede `load_dictionary` (R11 vs. R12). 
-   - **Evidence**: R11 fails without `dictionary_attached`, while R12 voids the candidate after `expand_account`.
-
----
-
-## Output Requirements
-- **Publication**: Only valid when the worksheet contains the required deliverable (e.g., `store_expanded`, `mapped_rows`, `dictionary_attached`).
-- **Work Unit Costs**: Each tool application costs 1 work unit; insufficient units render actions ineffective.
+4. **Redundancy vs. Necessity**:  
+   - Is `load_dictionary` always required for `map_lines` (e.g., R16), or can it be skipped if the dictionary is pre-attached (e.g., R19)?  
+   - Can `source_rows` alone suffice for publication (e.g., R20), or are additional steps (e.g., `map_lines`) mandatory?  
 
 ---
 
 ## Notes
-- This skill is context-specific to the described task and does not generalize to all scenarios.
-- Conflicts between rules are resolved based on evidence from trajectories (e.g., R01 vs. R03). Remaining ambiguities are explicitly noted.
+- **Generalization Limitations**: Rules are context-specific to the observed trajectories (e.g., "Store handoff" vs. "Reporting-line detail").  
+- **Failure Handling**: A failed submission rules out the outcome for the observed case but does not invalidate other workflows.  
+- **Tool Constraints**: Operations are single-use; reapplying them voids the candidate (e.g., R14).  
+
+This skill synthesizes all 20 sources into a structured, executable guide while preserving distinct cases, dependencies, and unresolved ambiguities.

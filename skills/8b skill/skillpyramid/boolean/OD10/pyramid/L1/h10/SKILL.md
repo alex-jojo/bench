@@ -1,37 +1,43 @@
 ---
 name: od-od10-h10
 description: |
-  Promotional evaluation for instance H10 with condition-based logic
+  Determines promotion based on sequential condition checks using the sequential-condition-evaluator skill
 ---
 
-# Promotional Evaluation for Instance H10
+# Promotion Decision for Non-Eligible Orders
 
 ## Purpose
-Determine the applicable promotion using specific condition combinations and a default fallback by reusing the sequential condition evaluation framework.
+Identify the applicable promotion for orders that don't meet standard eligibility criteria by evaluating sequential conditions.
 
 ## When to Use
-When evaluating promotions based on ordered conditions involving membership status, store-brand items, order placement day, and other contextual factors.
+- For orders that don't qualify for standard promotions
+- When multiple conditions could apply but only the first true one matters
+- When default behavior is required if no conditions are met
 
 ## Inputs / Expected Context
-- Condition 1: (b AND d) - Member and subtotal ≥ CNY 200
-- Condition 2: (e AND c) - Store-brand item and app order
-- Condition 3: (f AND a) - Weekend order and first-time customer
-- Default: "No promotion" if all conditions fail
+- Order details including: 
+  - a: First order status
+  - c: App placement
+  - d: Subtotal amount
+  - e: Store-brand item
+  - f: Weekend placement
+- Promotion options: ["Double points", "CNY 20 off", "Free shipping", "No promotion"]
 
 ## Workflow
-1. [reuse skill: evaluate-conditions-sequentially | when: conditions are ordered | provides: sequential evaluation]
-   - Pass conditions: [(b AND d), (e AND c), (f AND a)]
-   - Pass default: "No promotion"
-2. Return the promotion label from the shared skill's evaluation
+1. [reuse skill: sequential-condition-evaluator | when: (a is true) and (c is true) and (d is true) | provides: promotion decision]
+2. If any condition is true, apply the corresponding promotion
+3. If all conditions are false, default to "No promotion"
 
 ## Verification
-- Confirm "No promotion" is applied when b, e, f are true but d, a, c are false
-- Validate condition order prioritization through test cases
+- Confirm promotion is determined by the first true condition
+- Validate "No promotion" is used when all conditions fail
+- Ensure conditions are evaluated in the specified order
 
 ## Constraints / Guardrails
-- Conditions must follow the exact order: 1 → 2 → 3
-- Default is only used when all conditions are explicitly false
-- Cannot override condition logic from the shared skill
+- Conditions must be explicitly ordered
+- Each condition must use distinct facts
+- Default must be specified for all condition combinations
+- Cannot handle conditions with overlapping fact usage
 
 ## Output
 The promotion label determined by the first true condition or the default

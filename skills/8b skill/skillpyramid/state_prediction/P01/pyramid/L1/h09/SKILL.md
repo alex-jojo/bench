@@ -1,37 +1,42 @@
 ---
 name: state-prediction-p01-h09
 description: |
-  Applies cell-toggle-rule to g1 and g3 glyphs with state-specific toggling
+  Skill for Transition Rules of Glyphs g1, g2, and g3 with base toggle operation
 ---
 
-# Glyph Transition Rule Application
+# Skill for Transition Rules of Glyphs g1, g2, and g3
 
 ## Purpose
-Apply the `cell-toggle-rule` to toggle g1 and g3 cells while preserving neighbor independence.
+Applies glyph-specific transition rules using a base toggle operation for g1/g2 cells and handles g3 neighbor interactions. This skill delegates core toggle logic to a reusable component.
 
 ## When to Use
-When handling g1 or g3 glyph transitions in a 3x3 grid where cell state inversion is required without neighbor effects.
+- When applying transition rules for glyphs g1, g2, or g3
+- After initializing the base toggle operation with [reuse skill: toggle-clicked-cell | when: clicking g1/g2 cell | provides: toggle clicked cell value]
 
 ## Inputs / Expected Context
-- Grid state with g1/g3 cells (0/1 values)
-- Click event on a g1 or g3 cell
+- The clicked cell's current value (0 or 1)
+- The cell's glyph type (g1, g2, or g3)
+- The original board state for simultaneous updates
 
 ## Workflow
-1. **Identify glyph** - Check if the clicked cell is g1 or g3
-2. **Check state** - Confirm the cell's current value (0 or 1)
-3. **Invoke toggle** - Use [reuse skill: cell-toggle-rule | when: g1/g3 cell is clicked | provides: state toggle without neighbor effects]
-4. **Apply changes** - Execute the toggle using the original board state
-5. **Verify outcome** - Confirm the clicked cell's value flipped while neighbors remain unchanged
+1. **Apply base toggle** to the clicked cell using [reuse skill: toggle-clicked-cell | when: clicking g1/g2 cell | provides: toggle clicked cell value]
+2. **Process glyph-specific rules**:
+   - For **g1**: No additional effects (already handled by base toggle)
+   - For **g3**: If clicked cell was 1, flip left neighbor (see separate g3 rule)
+   - For **g2**: Rule unknown (no observed clicks in trajectory)
+3. **Execute all changes simultaneously** using the original board state
 
 ## Verification
-- Clicked cell shows 0 ↔ 1 inversion
-- Adjacent cells retain their original values
-- No unintended neighbor modifications observed
+- Confirm clicked cell value flipped (0↔1) for g1/g2
+- Verify g3 left neighbor flip when clicked cell was 1
+- Ensure no other cells changed unless specified by glyph rules
 
 ## Constraints / Guardrails
-- **Glyph specificity**: Only applies to g1/g3 cells
-- **State independence**: Works for both 0 and 1 initial values
-- **No neighbor effects**: Assumes no cross-cell interactions based on provided evidence
+- **Boundary handling**: Cells at edges have no additional constraints
+- **No chained effects**: All changes apply simultaneously using original state
+- **Glyph specificity**: g3's neighbor rules are handled separately
 
 ## Output
-The clicked g1/g3 cell's value is inverted (0 ↔ 1) with no changes to neighboring cells.
+- Clicked cell value flipped (0↔1) for g1/g2
+- g3 left neighbor flipped if clicked cell was 1
+- g2 behavior undefined due to lack of observed clicks

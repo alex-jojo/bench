@@ -1,25 +1,42 @@
 ---
 name: multi-select-mr04-r20
 description: |
-  Apply attribute-based device state rules using the set-device-states-by-attributes skill
+  Skill: Device Enablement Based on Meeting Attributes with Main Lighting Reuse
 ---
 
-**Skill:**  
-[reuse skill: set-device-states-by-attributes | when: presentation, remote_attendees, training, breakout_groups | provides: attribute-driven device configuration]
+### Skill: Device Enablement Based on Meeting Attributes with Main Lighting Reuse
 
-When `presentation` and `remote_attendees` are both true, device **a** must be turned on. When `training` is true, device **c** must be turned on. When `breakout_groups` is true, devices **x** and **y** must be turned off. These rules apply based on the observed trajectory (R20), where these adjustments resolved discrepancies between the initial state and the target setup.  
+**Purpose**  
+Enables meeting-specific devices based on attributes like `presentation`, `remote_attendees`, and `large_meeting`, while reusing the universal main lighting activation.
 
-**Evidence for inclusion:**  
-- Device **a** was initially off and turned on (reward 1), aligning with `presentation` and `remote_attendees` being true.  
-- Device **c** was initially off and turned on (reward 1), aligning with `training` being true.  
-- Devices **x** and **y** were initially on but turned off (reward 1), aligning with `breakout_groups` being true.  
+**When to Use**  
+When a meeting requires device enablement based on attributes such as `presentation`, `remote_attendees`, or `large_meeting`.
 
-**Excluded possibilities:**  
-- The evidence rules out the possibility that **x** and **y** are required for remote attendees (they were turned off, indicating they were incorrect in the initial state).  
-- No evidence supports that **a** or **c** depend on other attributes (e.g., `large_meeting`).  
+**Inputs / Expected Context**  
+- `presentation` (boolean): Indicates if a presentation is planned.  
+- `remote_attendees` (boolean): Indicates if attendees will join remotely.  
+- `large_meeting` (boolean): Indicates if the group is described as large.  
 
-**Unresolved alternatives:**  
-- The role of `large_meeting` (false in this case) or other attributes (e.g., `breakout_groups` affecting other devices) remains untested.  
-- The policy’s requirement for up to two attributes per device may apply to other devices not observed here.  
+**Workflow**  
+1. [reuse skill: main-lighting-enabling | when: any meeting | provides: baseline lighting]  
+2. If `presentation` is true:  
+   - Enable device `c` (Projector).  
+3. If `remote_attendees` is true:  
+   - Enable device `d` (Video conferencing terminal).  
+4. If `presentation` and `large_meeting` are both true:  
+   - Enable device `e` (Lectern amplification).  
+5. Confirm all enabled devices via system status check.  
 
-**Citation:** Trajectory R20, steps 1–5 and final `ready()` call.
+**Verification**  
+- Main lighting (a) must be enabled via the `main-lighting-enabling` skill.  
+- Projector (c) must be enabled when `presentation` is true.  
+- Video conferencing terminal (d) must be enabled when `remote_attendees` is true.  
+- Lectern amplification (e) must be enabled when both `presentation` and `large_meeting` are true.  
+
+**Constraints / Guardrails**  
+- Main lighting (a) is always enabled via the shared skill and cannot be omitted.  
+- No device depends on more than two attributes, as per the policy.  
+- The `door occupancy sign` (b) remains an untested possibility and is not explicitly tied to any attribute.  
+
+**Output**  
+The on-list must include devices `a` (Main lighting), `c` (Projector), `d` (Video conferencing terminal), and `e` (Lectern amplification) as required by the meeting attributes.

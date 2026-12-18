@@ -1,60 +1,89 @@
 
 
-# Skill: W04 Work Order Execution for Product Delivery and Local Targets
+# Markdown Skill: W04 Work Order Processing Guide
 
 ## Application Procedure
-1. **Identify Target**: Determine if the work order requires a **local output** (e.g., `output:treat_core`, `output:calibrate_bench`) or a **product delivery** (e.g., "delivered", "product-luma", "product-solis").  
-2. **Check Starting Stock**: Verify pre-existing outputs (`treat_core`, `form_core`, `calibrate_bench`, `tune_unit`) from `starting_stock`.  
-3. **Execute Direct Processing**:  
-   - For **local targets** (e.g., `treat_core`, `calibrate_bench`): Use `treat_core` or `calibrate_bench` directly if no prerequisites are missing (e.g., `treat_core` requires no prior steps in this instance).  
-   - For **product delivery** (e.g., "delivered"): Execute the sequence `activate_joint` → `shape_joint` → `assemble_unit` → `tune_unit` → `package_unit` → `deliver`.  
-4. **Validate Prerequisites**:  
-   - `form_core` requires `treat_core` (observed in R02, R05, R19).  
-   - `assemble_unit` requires `form_core`, `treat_core`, and `calibrate_bench` (R14, R19).  
-   - `package_unit` requires `assemble_unit` and `tune_unit` (R16, R20).  
-   - `tune_unit` requires `assemble_unit` and `treat_core` (R15).  
-   - `shape_joint` requires `activate_joint` (R12, R13).  
-   - `activate_joint` requires `shape_joint` (R12).  
-5. **Submit**: Use `finish_work_order` for local targets or `deliver` for product delivery once all required outputs are available.  
+1. **Identify Deliverable Type**: Determine if the target is a *local order* (single output), *product order* (multiple outputs), or *delivery order* (full product).
+2. **Check Starting Stock**: Verify available outputs from `starting_stock` (e.g., `treat_core`, `form_core`, `calibrate_bench`).
+3. **Execute Required Steps**: Follow the sequence based on deliverable type and prerequisites.
+4. **Submit**: Use `finish_work_order` for local/product orders or `deliver` for delivery orders after confirming all required outputs are available.
 
 ---
 
 ## Conditional Rules
-- **Rule 1**: If the target is `output:treat_core` or `output:calibrate_bench`, execute the tool directly (no prerequisites required in this instance).  
-- **Rule 2**: For product delivery ("delivered"), follow the sequence:  
-  - `activate_joint` → `shape_joint` → `assemble_unit` → `tune_unit` → `package_unit` → `deliver`.  
-- **Rule 3**: For product-luma, complete `treat_core` → `form_core` → `shape_joint` → `activate_joint` → `tune_unit` → `assemble_unit` → `package_unit` → `finish_work_order`.  
-- **Rule 4**: For product-solis, complete `treat_core` → `form_core` → `shape_joint` → `activate_joint` → `tune_unit` → `assemble_unit` → `package_unit` → `finish_work_order`.  
-- **Rule 5**: If `assemble_unit` fails, verify completion of `form_core`, `treat_core`, and `calibrate_bench` (R14).  
-- **Rule 6**: If `package_unit` fails, ensure `assemble_unit` and `tune_unit` are completed (R16, R20).  
+
+### **Local Order (Single Output)**
+- **Direct Processing**:  
+  - If target is `output:calibrate_bench`, `output:activate_joint`, or `output:tune_unit`, execute the tool directly (no prerequisites).  
+  - Use `finish_work_order` after confirming `available_outputs` includes the target.  
+- **Pre-existing Stock**:  
+  - If `output:calibrate_bench` is in starting_stock, use `tune_unit` directly (no additional steps).  
+  - If `output:treat_core` is in starting_stock, use `form_core` directly.  
+- **Exceptions**:  
+  - `activate_joint` requires `shape_joint` completed (Rule R12).  
+  - `shape_joint` requires `activate_joint` completed (Rule R13).  
+
+### **Product Order (Multiple Outputs)**
+- **Core & Joint Preparation**:  
+  - Execute `treat_core` → `form_core` (no prerequisites if starting_stock includes `treat_core`).  
+  - Execute `shape_joint` → `activate_joint` (no prerequisites if `shape_joint` is completed).  
+- **Assembly & Tuning**:  
+  - `assemble_unit` requires `form_core`, `treat_core`, and `calibrate_bench` (Rule R14).  
+  - `tune_unit` requires `assemble_unit` and `treat_core` (Rule R15).  
+- **Packaging & Delivery**:  
+  - `package_unit` requires `assemble_unit` and `tune_unit` (Rule R16).  
+  - `deliver` requires `package_unit` and all pre-existing outputs (Rule R20).  
+
+### **Delivery Order**
+- **Full Workflow**:  
+  1. `treat_core` → `form_core` (starting_stock)  
+  2. `shape_joint` → `activate_joint`  
+  3. `assemble_unit` (requires `form_core`, `treat_core`, `calibrate_bench`)  
+  4. `tune_unit` (requires `assemble_unit` and `treat_core`)  
+  5. `package_unit` (requires `assemble_unit` and `tune_unit`)  
+  6. `deliver` (requires all outputs from steps 1–5)  
 
 ---
 
 ## Unresolved Cases
-- **Ambiguity in Prerequisites**:  
-  - `form_core` may require unobserved inputs (R11).  
-  - `assemble_unit` may require additional outputs (e.g., `shape_joint`) not explicitly listed (R14).  
-  - `package_unit` may depend on `tune_unit` or other tools (R17, R20).  
-- **Dependency Order**:  
-  - `shape_joint` and `activate_joint` may have untested dependencies (R12, R13).  
-  - `tune_unit` may require `assemble_unit` or other steps (R15).  
-- **Resource Constraints**:  
-  - Work unit limits may affect step execution (R01, R06).  
-- **Alternative Workflows**:  
-  - `calibrate_bench` or `package_unit` may be optional in other configurations (R04, R08).  
+
+1. **Prerequisite Ambiguity**:  
+   - `form_core` may require unobserved inputs (e.g., `shape_joint` or `treat_core`) in other scenarios (Rule R11).  
+   - `assemble_unit` may depend on `shape_joint` or `tune_unit` in untested configurations (Rule R14).  
+
+2. **Order Flexibility**:  
+   - Could `tune_unit` or `package_unit` be reordered without breaking dependencies? (Rule R16/R20).  
+   - Could `calibrate_bench` or `package_unit` be optional in some workflows? (Rule R19).  
+
+3. **Tool Dependencies**:  
+   - `shape_joint` may require `activate_joint` or other unlisted prerequisites (Rule R13).  
+   - `package_unit` may require `tune_unit` or `assemble_unit` in unconfirmed cases (Rule R17).  
+
+4. **Resource Constraints**:  
+   - Work units/calls may limit step execution (e.g., `treat_core` requires 1 work unit, but insufficient units may block steps).  
 
 ---
 
 ## Preserved Alternatives
-- **Local Orders**: Use `finish_work_order` for standalone outputs like `treat_core` or `calibrate_bench`.  
-- **Product Orders**: Prioritize `package_unit` before `deliver` (R20).  
-- **Tool Redundancy**: Avoid reprocessing completed outputs (e.g., `calibrate_bench` from starting stock).  
+
+- **Direct Paths**:  
+  - `treat_core` → `form_core` (Rule R02).  
+  - `calibrate_bench` → `tune_unit` (Rule R07).  
+- **Sequential Paths**:  
+  - `treat_core` → `form_core` → `activate_joint` → `shape_joint` → `assemble_unit` → `package_unit` → `deliver` (Rule R08/R20).  
+- **Local Orders**:  
+  - `calibrate_bench` → `finish_work_order` (Rule R06).  
+  - `activate_joint` → `finish_work_order` (Rule R03).  
 
 ---
 
-## Observations
-- **Direct Processing Validity**: `treat_core`, `calibrate_bench`, and `activate_joint` succeeded without prerequisites in this instance (R01, R06, R03).  
-- **Sequential Dependencies**: The trajectory confirms critical dependencies (e.g., `form_core` → `assemble_unit`, `tune_unit` → `package_unit`).  
-- **Submission Validity**: `finish_work_order` and `deliver` were valid when all required outputs were met.  
+## Key Notes
+- **Reusability**: Reuse outputs from starting_stock and completed steps (e.g., `calibrate_bench`, `treat_core`).  
+- **Submission Validity**:  
+  - `finish_work_order` requires all outputs in the target’s acceptance rule.  
+  - `deliver` requires all outputs in the product’s acceptance rule (e.g., `package_unit`).  
+- **Error Handling**:  
+  - Failed steps (e.g., `missing_processing_prerequisite`) indicate missing prerequisites.  
+  - Repeating completed steps scraps the workpiece (Rule R01/R04).  
 
-This skill applies to the observed conditions in W04. Unresolved cases remain conditional on instance-specific rules.
+This skill applies to the observed conditions in W04. Adjustments may be needed for new instances with different starting stocks or acceptance rules.

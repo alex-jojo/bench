@@ -1,33 +1,28 @@
-# Onboarding Letter Generation Skill
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes and reference data.
+Select the required section IDs for an onboarding work order based on employee attributes and company policy.
 
 ## Possible Strategies
-1. Identify required sections using cross_city_move flag and other attributes
-2. Map reference data fields to section requirements
-3. Validate field values against reference data
-4. Submit the letter with exactly one copy of each required section
+1. Evaluate the `cross_city_move` flag to determine if relocation support is needed
+2. Check the `support_requested` status to confirm relocation support requirements
+3. Verify other relevant attributes that might affect section requirements
 
 ## Retrieved Lessons
-- When `cross_city_move` is true, sections a (position/start date), b (contact info), d (handover), and e (relocation) are required
-- Always include sections a and b regardless of attributes
-- Use exact reference values for all fields (e.g., "Chris Lane" for relocation_contact)
-- Omit sections not required by attribute combinations (e.g., section f when normally_remote is false)
+- Relocation support (section e) is required only when `support_requested = true` regardless of other factors like `cross_city_move`
 
 ## Execution Checklist
-1. Write section a with position "Project Analyst" and start date "2027-02-22"
-2. Write section b with contact name "Robin Hale" and email "robin.hale@example.org"
-3. Write section d with handover method "desk pickup" and date "2027-02-19"
-4. Write section e with relocation contact "Chris Lane" and deadline "2027-03-01"
-5. Submit the draft after all required sections are written
+- Check if `support_requested` is true (current value: false)
+- Verify if `cross_city_move` is true (current value: true)
+- Confirm if any other attributes require additional sections
+- Add section **e** only if `support_requested = true`
+- Submit when all required sections are added
 
 ## Cautions
-- Verify all fields match reference data exactly
-- Avoid including sections not required by attribute combinations
-- Prevent duplicate sections through strict validation
-- Reserve submit call for final verification after all sections are correctly written
+- Do not assume section requirements based on attribute names
+- Policy may require sections based on combinations of facts not immediately obvious from names
+- The `cross_city_move` flag alone does not trigger any section requirements
 
 Current observations and environment feedback always override this skill.

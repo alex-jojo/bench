@@ -1,33 +1,29 @@
-# Onboarding Letter Generator
+# Onboarding Section Selection for OL02
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate onboarding letters by determining required sections based on employee attributes and writing them with correct fields from reference data.
+Selects onboarding sections based on employee attributes and company policy, ensuring compliance with conditional requirements and fixed inclusions.
 
 ## Possible Strategies
-1. Identify mandatory sections (a and b) that are always included
-2. Check attribute values to determine conditional sections
-3. Write sections with correct field values from reference data
-4. Submit the completed letter when all required sections are correctly written
+1. **Mandatory Sections**: Always include "b" (Onboarding contact) and "x" (Referral award) based on policy.
+2. **Conditional Sections**: Add "y" (Anniversary benefit) as a standard inclusion for new hires.
+3. **Attribute-Driven Sections**: Evaluate flags to determine if additional sections are required.
 
 ## Retrieved Lessons
-- Always include sections 'a' (Position & Start Date) and 'b' (Contact Information) regardless of attributes
-- Conditional sections depend on up to two attributes being true
-- Use reference data to populate section fields
-- Ensure exactly one copy of each required section with correct fields
+- **Always Required**: "b" (Onboarding contact) is mandatory regardless of attributes.
+- **Fixed Inclusions**: "x" (Referral award) and "y" (Anniversary benefit) are always included.
+- **Conditional Logic**: No other sections are required when all flags are false.
 
 ## Execution Checklist
-1. Verify all flags are false (cohort_training, company_equipment, cross_city_move, support_requested, normally_remote)
-2. Write section 'a' with position and start date from reference data
-3. Write section 'b' with contact information from reference data
-4. Confirm no duplicate sections are written
-5. Call submit() when all required sections are correctly written
+- **Add "b"** (Onboarding contact) as a standard requirement.
+- **Add "x"** (Referral award) as a fixed inclusion.
+- **Add "y"** (Anniversary benefit) for all new hires.
+- **Exclude other sections** based on policy and flag values.
 
 ## Cautions
-- Assumes no active flags (all false) as per current observation
-- No conditional sections required when all flags are false
-- Always include mandatory sections 'a' and 'b'
-- Verify fields match reference data before writing
+- Assumes policy rules are correctly implemented.
+- No additional sections are required when all flags are false.
+- Current observations and environment feedback always override this skill.
 
 Current observations and environment feedback always override this skill.

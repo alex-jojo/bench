@@ -1,35 +1,31 @@
 ---
 name: dependency-cu06-cu06-r19
 description: |
-  Installs text_ready component with validated dependencies
+  Installs text component with prerequisite dependencies using a standardized sequential chain
 ---
 
-### Text Installation Dependency Chain
+### Text Installation with Dependency Chain
 
 **Purpose**  
-Installs the `text_ready` component after validating prerequisites using a shared dependency validation framework.
+Installs the text component after ensuring all prerequisite components are installed in the correct order.
 
 **When to Use**  
-When installing `text_ready` requiring `runtime_ready`, `glyph_ready`, and `font_ready` in a dependency-validated sequence.
+When installing `text_ready` as a target output, requiring prior installation of `runtime`, `glyph`, and `font`.
 
 **Inputs / Expected Context**  
-- `available_outputs` containing `runtime_ready`, `glyph_ready`, `font_ready`  
-- `starting_stock` with initial components  
-- `work_units` for installation steps  
+- `starting_stock` contains `runtime_ready`  
+- `available_outputs` includes previously installed components  
 
 **Workflow**  
-[reuse skill: prerequisite-validation-installation | when: installing text components | provides: dependency validation and sequential installation]  
-1. **Install Text Component**: Trigger the shared validation framework to ensure prerequisites are met before installing `text_ready`.  
-2. **Submission**: Confirm `text_ready` is in `available_outputs` before submitting.  
+1. [reuse skill: sequential-component-installation | when: text_required | provides: text_ready]  
+2. submit_installation  
 
 **Verification**  
-- Validate `text_ready` appears in `available_outputs` after installation.  
-- Confirm prerequisite validation occurred via the shared framework.  
+Confirm `available_outputs` contains `text_ready` and all prerequisite components in the specified order before proceeding.
 
 **Constraints / Guardrails**  
-- Installing `text_ready` without validated prerequisites voids the image.  
-- Work units are consumed during installation.  
+- Installing `text_ready` before `font_ready` or `glyph_ready` voids the image.  
+- Reuse reference ensures dependency chain integrity.  
 
 **Output**  
-- `text_ready` component in `available_outputs`  
-- Validated dependency chain ensuring no irreversible failures
+A fully installed `text_ready` component with prerequisite dependencies satisfied.

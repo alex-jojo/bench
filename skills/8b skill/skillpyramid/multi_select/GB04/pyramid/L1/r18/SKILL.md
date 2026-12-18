@@ -1,38 +1,34 @@
 ---
 name: multi-select-gb04-r18
 description: |
-  Gift Box Packing Rules Based on Order Attributes with Conditional Inclusion
+  Provisional Skill: Gift Box Packing Rules with Base Gift Wrap Reuse
 ---
 
-# Gift Box Packing Rules Based on Order Attributes with Conditional Inclusion
+### Provisional Skill: Gift Box Packing Rules with Base Gift Wrap Reuse
 
-## Purpose
-Applies conditional item inclusion logic from a shared skill while handling attribute-specific exclusions and sealing procedures.
+#### Applicability Rules
+- **a (Tea)**: Required if `gift_wrap` is true (via base skill).
+- **b (Cookies)**: Required if `gift_wrap` is true (via base skill).
+- **c (Birthday card)**: Required if `birthday` is true.
+- **d (Tasting sample)**: Required if `gift_wrap` is true.
+- **e (Decorative ribbon)**: Required if `gift_wrap` is true (via base skill).
+- **f (Extra cushioning pad)**: No established rule (not included in this case).
+- **x (Brand sticker)**: No established rule (not included in this case).
+- **y (Coaster)**: No established rule (not included in this case).
 
-## When to Use
-- When packing a gift box with conditional item requirements
-- When order attributes (birthday, courier, first_order, member, gift_wrap) are known
+#### Packing and Sealing Procedure
+1. [reuse skill: gift-wrap-base-items | when: gift_wrap is true | provides: a, b, e]
+2. **Pack additional items**:
+   - If `birthday` is true, pack `c` (Birthday card).
+   - If `gift_wrap` is true, pack `d` (Tasting sample).
+3. **Seal** the box once all required items are included and no others are present.
 
-## Inputs / Expected Context
-- `birthday` (boolean): Indicates if the order is for a birthday
-- `courier` (boolean): Indicates if delivery is via courier
-- `first_order` (boolean): Indicates if this is the customer's first purchase
-- `member` (boolean): Indicates if the customer is a store member
-- `gift_wrap` (boolean): Indicates if gift wrapping is requested
+#### Unresolved Uncertainty
+- Items **f**, **x**, and **y** are not included in this case, but their inclusion conditions remain undetermined. Further examples are needed to establish rules for these items.
+- The reliance on `gift_wrap` for items `a`, `b`, `d`, and `e` is based on a single example (R18). Other trajectories may reveal exceptions or additional dependencies. 
 
-## Workflow
-1. [reuse skill: conditional-item-inclusion-based-on-attributes | when: birthday, gift_wrap, first_order, member, courier | provides: conditional item inclusion]
-2. **Exclude items `f` (Extra cushioning pad), `x` (Brand sticker), and `y` (Coaster)** if not explicitly required by other conditions.
-3. **Seal** the box only after confirming all required items are included and no unneeded items are present.
-
-## Verification
-- Confirm items are included exactly when their conditions are met
-- Ensure no unneeded items are added
-
-## Constraints / Guardrails
-- Only handles attribute-specific exclusions and sealing procedures
-- Must be combined with the shared conditional inclusion skill for full packing logic
-- Does not manage unique item rules (e.g., d, e, x, y)
-
-## Output
-- Sealed gift box containing items required by order attributes
+#### Cited Evidence
+- **Trajectory R18**: 
+  - `gift_wrap` and `birthday` are true.
+  - Items `e`, `b`, `a`, `d`, and `c` are included in the sealed box.
+  - No rewards for extra items or invalid calls, confirming correctness.

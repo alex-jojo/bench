@@ -1,32 +1,44 @@
-# Floor Slab Construction Skill
+# Room Floor Slab Construction Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct floor slabs for every enclosed room using resolved room boundaries and door positions from wall geometry.
+Construct floor slabs for all enclosed rooms by tracing room boundaries, resolving door positions, and executing sequential dependency resolution.
 
 ## Possible Strategies
-1. Trace rooms to identify boundaries using `trace_rooms`
-2. Resolve door positions from wall geometry using `resolve_door_positions`
-3. Build floor slabs with `build_floor_slabs` using resolved parameters
+1. Trace room boundaries using wall network geometry
+2. Resolve door positions for accurate slab placement
+3. Execute floor slab construction using validated room data
 
 ## Retrieved Lessons
-- **dependency-fp12-r08**: Requires room boundaries and wall geometry (network/solids) for door position resolution
-- **dependency-fp12-r15**: Needs validated room boundaries and door positions before slab construction
-- **dependency-fp12-r03**: Requires complete wall network for accurate room tracing
+- **Dependency-fp12-r03**: Door position resolution is a prerequisite for slab construction
+- **Dependency-fp12-r15**: Requires wall network completeness before room boundary tracing
+- **Dependency-fp12-r08**: Floor slabs depend on resolved door positions and room boundaries
 
 ## Execution Checklist
-1. **Check room boundaries**: If `room_boundaries` not in inventory, execute `trace_rooms`  
-2. **Verify wall geometry**: Ensure `wall_network` or `wall_solids` exists (if not, execute `extract_wall_axes` → `split_intersections` → `weld_endpoints`)  
-3. **Resolve door positions**: Execute `resolve_door_positions` using available wall geometry  
-4. **Build floor slabs**: Run `build_floor_slabs` with `room_boundaries` and validated door positions  
-5. **Confirm output**: Verify `floor_slabs` appears in `available_outputs`  
-6. **Submit deliverable**: Use `publish` when all requirements met  
+1. **Validate Wall Network**  
+   - Confirm `wall_network` exists via `inspect`  
+   - If missing, execute `weld_endpoints` on `split_axes`  
+
+2. **Trace Room Boundaries**  
+   - Run `trace_rooms` using `wall_network`  
+   - Verify `room_boundaries` appears in `available_outputs`  
+
+3. **Resolve Door Positions**  
+   - Execute `resolve_door_positions` with `wall_network` and `room_boundaries`  
+   - Confirm `door_positions` is in `available_outputs`  
+
+4. **Build Floor Slabs**  
+   - Call `build_floor_slabs` using `room_boundaries`  
+   - Ensure `floor_slabs` appears in `available_outputs`  
+
+5. **Final Submission**  
+   - Use `publish` only when `floor_slabs` is confirmed in inventory  
 
 ## Cautions
-- Requires complete room boundaries and wall geometry before slab construction  
-- Cannot proceed without validated door positions from `resolve_door_positions`  
-- Verify all dependencies exist in inventory before executing critical steps  
-- Ensure `floor_slabs` is confirmed in `available_outputs` before submission  
+- Missing any prerequisite output (wall network, room boundaries, door positions) voids the workflow
+- Single-use tools: Cannot repeat `trace_rooms`, `resolve_door_positions`, or `build_floor_slabs` without failure
+- Requires 3 work units (1 for each core step) and 4 calls (including submission)
+- Starting stock must include `source_sheets` for plan calibration
 
 Current observations and environment feedback always override this skill.

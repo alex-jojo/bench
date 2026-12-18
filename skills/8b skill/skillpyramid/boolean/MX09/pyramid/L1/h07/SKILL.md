@@ -1,43 +1,43 @@
 ---
-name: mx-mx09-h07
+name: mx09-h07
 description: |
-  Determines email priority based on service failure, customer impact, and deadline conditions
+  Determine priority based on business impact, deadlines, and executive/service failure checks
 ---
 
-# Email Priority Evaluation Skill
+# Priority Determination for Business Impact and Deadlines
 
 ## Purpose
-Assigns email priority (P0-P3) by evaluating service failure, customer impact, and deadline conditions using standardized logic.
+Assign priority levels based on business impact, deadlines, and executive/service failure conditions.
 
 ## When to Use
-- When assessing email urgency based on organizational policy
-- When service failure (a), customer impact (b), or deadline (d) are present
-- When other priority rules (e.g., executive override) are not applicable
+- Emails with business impact (b) and stated deadlines (d)
+- Emails requiring urgent action (f) when not overridden by higher-priority conditions
 
 ## Inputs / Expected Context
-- Email content with facts a (service failure), b (customer impact), d (deadline)
-- Organizational priority policy (P0 > P1 > P2 > P3)
+- Email content indicating business impact (b)
+- Stated deadlines (d)
+- Sender role (e)
+- Service failure reports (a)
+- Explicit urgent requests (f)
 
 ## Workflow
-1. [reuse skill: priority-assignment-conditions | when: a/b/c/d/e/f | provides: structured priority evaluation]
-2. If (a OR b OR c) is true → Assign **P0**
-3. Else if (d OR e) is true → Assign **P1**
-4. Else if f is true → Assign **P2**
-5. Else → Assign **P3**
+1. [reuse skill: check-executive-or-service-failure | when: e or a | provides: P0 trigger]
+   - If executive sender (e) or service failure (a) is detected, assign **P0**
+2. If no P0 trigger, check if business impact (b) and deadline (d) are both true:
+   - If true, assign **P1**
+3. If no P0 or P1 trigger, evaluate urgent requests (f) or other conditions
 
 ## Verification
-- Confirm presence of a, b, or c in the email for P0
-- Validate that d/e apply but a/b/c are absent for P1
-- Ensure f is true but other conditions are false for P2
-- Cross-check with historical feedback records
+- Confirm P0 assignment when executive sender (e) or service failure (a) is detected
+- Verify P1 assignment when both business impact (b) and deadline (d) are true
+- Ensure lower-priority conditions are evaluated only when higher-priority conditions are false
 
 ## Constraints / Guardrails
-- **Absolute Priority**: a/b/c always override d/e/f
-- **Non-Negotiable**: Even executives (e) or deadlines (d) cannot elevate priority beyond P0 if a/b/c apply
-- **Ordered Evaluation**: Conditions are strictly evaluated in sequence (1 > 2 > 3)
+- P0 takes precedence over all other conditions
+- Deadline (d) and urgent request (f) only influence priority when higher-priority conditions are false
+- Does not override explicit P0 triggers from executive/service failure
 
 ## Output
-- **P0** when a, b, or c is true
-- **P1** when d/e apply but a/b/c are false
-- **P2** when f is true but Conditions 1-2 are false
-- **P3** as default when no conditions are met
+- **P0** when executive sender (e) or service failure (a) is detected
+- **P1** when business impact (b) and deadline (d) are both true
+- Default priority for other cases

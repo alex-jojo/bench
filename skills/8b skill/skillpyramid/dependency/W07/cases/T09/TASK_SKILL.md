@@ -3,47 +3,37 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce and deliver a qualified product by sequentially executing core formation, joint shaping/activation, assembly, tuning, and final delivery.
+Execute core formation, joint shaping/activation, assembly, calibration, tuning, packaging, and final delivery in sequence while monitoring resource constraints.
 
 ## Possible Strategies
-1. Execute core formation (`form_core`) and treatment (`treat_core`) first to establish foundational components.
-2. Shape and activate joints (`shape_joint` → `activate_joint`) to prepare connection points.
-3. Assemble unit (`assemble_unit`) using processed core and joint outputs.
-4. Tune the assembled unit (`tune_unit`) to ensure compliance.
-5. Submit the final product for delivery using the `deliver` tool.
+1. **Core Formation**: Start with `form_core` to produce the foundational core output.
+2. **Joint Preparation**: Sequentially run `shape_joint` and `activate_joint` to prepare joint components.
+3. **Assembly**: Use `assemble_unit` with the formed core and shaped joint outputs.
+4. **Calibration**: Calibrate the bench using `calibrate_bench` for precision.
+5. **Finalization**: Execute `tune_unit` to finalize functional readiness and `package_unit` for delivery preparation.
+6. **Submission**: Use `deliver` to submit the product once all required outputs are validated.
 
 ## Retrieved Lessons
-- **Core Preparation**: `form_core` and `treat_core` are prerequisites (from product-nova-acceptance).
-- **Joint Processing**: `shape_joint` and `activate_joint` must precede `assemble_unit` (from dependency-w07-r04).
-- **Final Tuning**: `tune_unit` is required before delivery (from product-nova-acceptance).
-- **Submission**: Use `deliver` for product delivery (from dependency-w07-r09).
+- **Sequential Dependency**: All steps must follow the defined order to avoid prerequisite failures (e.g., `calibrate_bench` must precede `tune_unit`).
+- **Resource Management**: Requires at least 24 work units for the full workflow and 32 calls for processing and submission.
+- **Starting Stock**: No pre-processed outputs are available, so all steps must be executed from raw materials.
+- **Validation**: Use `inspect` after each step to confirm successful processing and track available outputs.
 
 ## Execution Checklist
-1. **Form Core**: Run `form_core` to produce `output:form_core` (1 work unit).  
-   - Verify `form_core` appears in `available_outputs` via `inspect`.
-
-2. **Treat Core**: Run `treat_core` to produce `output:treat_core` (1 work unit).  
-   - Confirm `treat_core` is in `available_outputs` after execution.
-
-3. **Shape Joint**: Run `shape_joint` to produce `output:shape_joint` (1 work unit).  
-   - Ensure `shape_joint` is available before proceeding.
-
-4. **Activate Joint**: Run `activate_joint` to produce `output:activate_joint` (1 work unit).  
-   - Validate `activate_joint` is in `available_outputs`.
-
-5. **Assemble Unit**: Run `assemble_unit` using `form_core`, `treat_core`, `shape_joint`, and `activate_joint` (1 work unit).  
-   - Check `assemble_unit` appears in `available_outputs` post-execution.
-
-6. **Tune Unit**: Run `tune_unit` to finalize the product (1 work unit).  
-   - Confirm `tune_unit` is added to `available_outputs`.
-
-7. **Deliver Product**: Use `deliver` to submit the completed product for delivery acceptance.  
-   - Ensure all required outputs are in `available_outputs` before execution.
+1. **Check Work Units**: Ensure at least 24 work units remain for processing.
+2. **Form Core**: Run `form_core` to produce `output:form_core` (prerequisite for assembly).
+3. **Shape Joint**: Execute `shape_joint` to generate `output:shape_joint`.
+4. **Activate Joint**: Run `activate_joint` to produce `output:activate_joint`.
+5. **Assemble Unit**: Perform `assemble_unit` using `form_core` and shaped/activated joints.
+6. **Calibrate Bench**: Use `calibrate_bench` to ensure fixture precision.
+7. **Tune Unit**: Execute `tune_unit` to finalize functional readiness.
+8. **Package Unit**: Run `package_unit` to prepare the product for delivery.
+9. **Inspect Outputs**: Verify all outputs (`form_core`, `assemble_unit`, `calibrate_bench`, `tune_unit`, `package_unit`) are available via `inspect`.
+10. **Deliver**: Submit the product using `deliver` when all required outputs are confirmed.
 
 ## Cautions
-- **Resource Limits**: Monitor work units (24 available) and remaining calls (32). Avoid overextending.
-- **Prerequisite Checks**: Use `inspect` after each step to verify outputs and resource status.
-- **No Redundancy**: Do not repeat completed operations (e.g., `form_core` or `tune_unit`).
-- **Submission Tool**: Use `deliver` explicitly for final delivery, not `finish_work_order`.
-
+- **Resource Limits**: Do not exceed 24 work units; incomplete steps will scrap the workpiece.
+- **Order Sensitivity**: Skipping steps (e.g., omitting `calibrate_bench`) invalidates the delivery acceptance rule.
+- **Starting Stock**: No pre-processed joints or cores are available; all must be generated.
+- **Submission**: Only use `deliver` when all outputs are validated; incomplete submissions fail.
 Current observations and environment feedback always override this skill.

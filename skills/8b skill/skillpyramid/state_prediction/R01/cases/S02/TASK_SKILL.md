@@ -1,28 +1,31 @@
 # Track Map Prediction for K2 Button Press
 
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+
 ## Purpose
-Predicts the complete track map and relationship classification between station pair CD after pressing K2, using established toggle logic and initial state analysis.
+Predict the track map after pressing K2 and classify the pre-press relationship between stations C and D.
 
 ## Possible Strategies
-1. Confirm CD track presence in initial state (current tracks include CD)
-2. Apply K2's toggle operation (remove CD track)
-3. Verify remaining tracks remain unchanged (AB, AC, AD, BD, BE, CE)
-4. Classify CD relationship post-toggling (disconnected due to track removal)
+1. Verify current presence/absence of CD track
+2. Classify CD relationship (direct/indirect/disconnected) using track connectivity rules
+3. Apply K2's toggle operation to CD track
+4. Predict resulting track configuration and connectivity
 
 ## Retrieved Lessons
-- **state-prediction-r01-h03** confirms CD is directly connected in initial state with track present
-- **track-toggle-classification** establishes toggle logic: remove existing track when button pressed
-- **state-prediction-r01-h19** validates button press toggles track between inspection pair stations
+- **K2 (CD) Toggle Rule**: Always removes CD if present, adds if absent (confirmed by trajectory observations)
+- **Pre-Press Relationship Check**: Use track-presence-and-connectivity-checker to classify based on current tracks
+- **Connectivity Analysis**: With current tracks [AB, AC, AD, BD, BE, CD, CE], CD is directly connected
 
 ## Execution Checklist
-- **Initial State Check**: Verify CD track is present in current tracks
-- **Toggle Operation**: Remove CD track (K2 press effect)
-- **Track Preservation**: Ensure all other tracks (AB, AC, AD, BD, BE, CE) remain unchanged
-- **Post-Toggle Classification**: Assess CD relationship as disconnected (no track and no indirect path)
+- **Verify CD Presence**: Confirm CD exists in initial tracks
+- **Classify Relationship**: Direct (CD track exists)
+- **Apply K2 Edit**: Remove CD track
+- **Predict New Map**: Tracks become [AB, AC, AD, BD, BE, CE]
+- **Post-Press Classification**: Indirect (connected via A)
 
 ## Cautions
-- Assumes no indirect paths exist between CD after track removal
-- Confirms no other track modifications occur beyond K2's effect
-- Validates classification aligns with track presence/absence state
+- Assumes consistent toggle behavior for K2
+- Requires accurate initial state verification
+- Connectivity changes depend on remaining tracks
 
 Current observations and environment feedback always override this skill.

@@ -1,32 +1,34 @@
-# Track Classification Before K1 Press
+# Button Press Track Prediction Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify the station pair AB as direct, indirect, or disconnected before pressing K1 based on the current track configuration.
+Predict the track map state after pressing a button, focusing on the inspection pair's relationship and track toggle effects.
 
 ## Possible Strategies
-1. **Check Direct Track**: Verify if the direct track AB exists in the current map.
-2. **Evaluate Indirect Connectivity**: If AB has no direct track, determine if stations A and B are connected through other tracks (e.g., AC-BC, AD-BD).
-3. **Apply Toggle Rule**: Confirm K1 toggles AB, but classification occurs before the press.
+1. **Pre-Press Relationship Check**: Use track-presence-connectivity-check to determine if the inspection pair (AB for K1) has a direct track, indirect route, or is disconnected.
+2. **Button Effect Application**: Apply the toggle rule for K1 (AB) - add the track if absent, remove if present.
+3. **State Update**: Combine the original tracks with the toggle result to form the new map.
 
 ## Retrieved Lessons
-- **Track Toggle Rule**: K1 toggles AB (adds if absent, removes if present) per `state-prediction-r06-h12`.
-- **Indirect Path Analysis**: Existing tracks AC, AD, BC, BD create indirect connections between A and B via C/D (from `track-toggle-and-connectivity-classification`).
-- **Classification Priority**: Direct tracks override indirect paths in classification (from `track-toggle-and-connectivity-classification`).
+- **Track Toggle Rule**: K1 toggles the AB track (state-prediction-r06-h20).
+- **Relationship Classification**: Indirect routes via shared connections (state-prediction-r06-h07).
+- **Consistent Editing**: Only the inspection pair's track is modified (state-prediction-r06-h14).
 
 ## Execution Checklist
-- **Current Tracks**: AC, AD, BC, BD, DE (from `initial_observation`).
-- **Direct Track Check**: AB is absent → proceed to indirect analysis.
-- **Indirect Path Verification**: 
-  - A ↔ C ↔ B (AC + BC)
-  - A ↔ D ↔ B (AD + BD)
-  → Indirect connection confirmed.
-- **Classification**: No direct track, but indirect path exists → **indirect**.
+1. **Verify Initial Tracks**: Confirm current tracks are AC, AD, BC, BD, DE.
+2. **Classify AB Relationship**: 
+   - A connected to C/D, B connected to C/D → indirect route exists.
+   - No direct AB track → relationship is **indirect**.
+3. **Apply K1 Edit**: 
+   - AB track is absent → **add AB**.
+4. **Update Track Map**: 
+   - New tracks: AC, AD, BC, BD, DE, AB.
+   - Final state includes all original tracks plus AB.
 
 ## Cautions
-- The toggle effect (adding AB) occurs after classification.
-- Indirect paths depend on the pre-press track state.
-- No other tracks are modified by K1 (per `state-prediction-r06-h12`).
+- Assumes consistent toggle behavior for K1 (no rule exceptions).
+- Requires accurate initial track state verification.
+- Does not account for indirect effects beyond the inspection pair's toggle.
 
 Current observations and environment feedback always override this skill.

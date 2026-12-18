@@ -1,39 +1,53 @@
-# Complete Floor-Wall Model Assembly
+# Complete Floor-Plan Model Assembly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a complete architectural model with floor slabs, walls, and door openings using calibrated drawings and room tracing.
+Assemble a complete architectural model with integrated floor slabs, extruded walls, and door openings using the provided drawing fragments and structural tools.
 
 ## Possible Strategies
-1. Trace room boundaries from source sheets to establish spatial relationships
-2. Resolve door positions using room boundaries and calibrated wall data
-3. Extrude wall footprints into full-height solids
-4. Cut openings in walls based on resolved door positions
-5. Calibrate and assemble east/west fragments if needed
-6. Verify all required outputs are available before final submission
+1. **Sheet Assembly & Calibration**: 
+   - Use `stitch_sheets` to combine east/west fragments into `assembled_plan`
+   - Skip calibration tools (`calibrate_east_sheet`, `calibrate_west_sheet`) as `east_metric` is already in starting stock
+
+2. **Structural Foundation**: 
+   - Build wall footprints (`build_wall_footprints`) → extrude to full-height solids (`extrude_walls` → `wall_solids`)
+   - Create floor slabs (`build_floor_slabs`) after structural elements are defined
+
+3. **Opening Integration**: 
+   - Extract wall axes (`extract_wall_axes`) → split intersections (`split_intersections`) → weld endpoints (`weld_endpoints`) for network
+   - Trace room boundaries (`trace_rooms`) to define spatial relationships
+   - Resolve door positions (`resolve_door_positions`) using network and boundaries
+   - Cut openings in wall solids (`cut_openings`) to produce `walls_with_openings`
+
+4. **Finalization**: 
+   - Verify all required outputs (`floor_slabs`, `wall_solids`, `walls_with_openings`, `room_boundaries`) are present
+   - Use `publish` to export the complete model
 
 ## Retrieved Lessons
-- **Room Boundary Tracing**: Use `trace_rooms` with existing `wall_network` to get `room_boundaries` (dependency-fp03-r18)
-- **Door Position Resolution**: Requires both `room_boundaries` and calibrated wall data (`east_metric`, `west_metric`) (dependency-fp03-r15)
-- **Wall Extrusion Sequence**: Must extrude walls before cutting openings to create `wall_solids` (dependency-fp03-r08)
-- **Calibration Integration**: Use existing `assembled_plan` from starting stock instead of recalibrating (dependency-fp03-r18)
+- **Dependency Chain**: `build_wall_footprints → extrude_walls → cut_openings` is critical for wall solids with openings (from dependency-fp03-r16)
+- **Door Position Requirements**: `resolve_door_positions` needs `assembled_plan`, `wall_network`, and `room_boundaries` (from dependency-fp03-r03)
+- **Sequence Constraints**: `trace_rooms` must precede `resolve_door_positions` to define spatial relationships (from dependency-fp03-r11)
+- **Publish Validation**: Requires all structural elements (`floor_slabs`, `walls_with_openings`, `room_boundaries`) to be present (from dependency-fp03-r19)
 
 ## Execution Checklist
-- [ ] **Inspect** starting inventory: Confirm `east_metric`, `source_sheets`, and `wall_network` are available
-- [ ] **Trace Rooms**: Execute `trace_rooms` to generate `room_boundaries` from `wall_network`
-- [ ] **Resolve Door Positions**: Run `resolve_door_positions` using `room_boundaries` and `wall_solids`
-- [ ] **Build Floor Slabs**: Use `build_floor_slabs` with `room_boundaries` for alignment
-- [ ] **Extrude Walls**: Apply `extrude_walls` to create `wall_solids` from `wall_footprints`
-- [ ] **Cut Openings**: Execute `cut_openings` with `wall_solids` and `door_positions`
-- [ ] **Inspect Final Inventory**: Verify `floor_slabs`, `wall_solids`, `walls_with_openings`, and `assembled_plan` are present
-- [ ] **Publish**: Use `publish` when all required outputs are confirmed
+- [ ] Confirm `assembled_plan` exists (from `stitch_sheets`)  
+- [ ] Execute `build_wall_footprints` → produces `wall_footprints`  
+- [ ] Run `extrude_walls` → generates `wall_solids`  
+- [ ] Perform `extract_wall_axes` → creates `wall_axes`  
+- [ ] Apply `split_intersections` → produces `split_axes`  
+- [ ] Use `weld_endpoints` → forms `wall_network`  
+- [ ] Run `trace_rooms` → generates `room_boundaries`  
+- [ ] Execute `resolve_door_positions` → produces `door_positions`  
+- [ ] Apply `cut_openings` → creates `walls_with_openings`  
+- [ ] Confirm `build_floor_slabs` produces `floor_slabs`  
+- [ ] Verify all required outputs (`floor_slabs`, `walls_with_openings`, `room_boundaries`) are present  
+- [ ] Use `publish` to finalize `complete_model`
 
 ## Cautions
-- Do not repeat `trace_rooms` or `resolve_door_positions` after successful execution
-- Missing `wall_solids` or `door_positions` will block subsequent operations
-- Starting stock includes `assembled_plan` - avoid redundant calibration steps
-- Ensure `wall_network` is complete before tracing rooms
-- Final submission requires all four core outputs: floor slabs, walls with openings, room boundaries, and assembled plan
+- Missing `assembled_plan` or `wall_network` will block door position resolution  
+- Repeating any step (e.g., `resolve_door_positions`) after successful execution voids the model  
+- Insufficient work units (currently 12) may block critical operations like extrusion or publishing  
+- Calibration steps (`calibrate_mosaic`) are optional here due to existing `east_metric` in starting stock  
 
 Current observations and environment feedback always override this skill.

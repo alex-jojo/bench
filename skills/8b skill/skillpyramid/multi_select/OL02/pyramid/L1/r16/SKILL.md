@@ -1,40 +1,28 @@
 ---
 name: multi-select-ol02-r16
 description: |
-  Determines onboarding letter sections using shared inclusion rules
+  Onboarding Section Selection Rules with Reuse of Appointment and Remote Access
 ---
 
-# Section Inclusion Rules
+### Provisional Skill: Onboarding Section Selection Rules with Reuse
 
-## Purpose
-[reuse skill: section-inclusion-rules | when: determining section inclusion | provides: atomic section inclusion logic]
+**Supported Rules:**  
+1. **Relocation Support (support_requested = true)** triggers **Equipment handover (d)**, even if **company_equipment = false**.  
+2. **Cohort training (cohort_training = true)** typically requires **Training schedule (c)**, but this dependency remains unresolved.  
 
-## When to Use
-Triggered when evaluating which onboarding letter sections to include based on employee attributes.
+**Excluded Possibilities:**  
+- **Remote access (f)** is excluded when **normally_remote = true**.  
+- **Anniversary benefit (y)** and **Referral award (x)** are included without direct fact linkage.  
 
-## Inputs / Expected Context
-- `cross_city_move`: Boolean indicating cross-city relocation
-- `support_requested`: Boolean indicating relocation support request
-- `normally_remote`: Boolean indicating remote work status
-- `cohort_training`: Boolean indicating training participation
-- `company_equipment`: Boolean indicating equipment provision
+**Unresolved Alternatives:**  
+- Absence of **Training schedule (c)** despite **cohort_training = true** may reflect policy dependencies.  
+- **Referral award (x)** and **Anniversary benefit (y)** could stem from unobserved policies.  
 
-## Workflow
-1. [reuse skill: section-inclusion-rules | when: attribute-based section inclusion | provides: precise inclusion conditions]
-2. Validate sections against reference data
-3. Submit final letter with exactly one copy of each required section
+**Citation:**  
+- Trajectory `R16` includes `d` (equipment handover) under `support_requested = true`.  
+- Exclusion of `c` (training schedule) highlights unresolved policy ambiguity.  
+- `x` and `y` were added without direct fact linkage.  
 
-## Verification
-- Confirm all required sections are present
-- Validate no duplicate sections exist
-- Check fields match reference data when included
+[reuse skill: appointment-remote-access | when: cross_city_move = true or normally_remote = true | provides: mandatory sections a and f]
 
-## Constraints / Guardrails
-- Sections must be written exactly once
-- Inclusion depends on up to two attributes per section
-- Always include sections `a` and `b` regardless of attributes
-
-## Output
-- List of required sections with correct field values
-- No duplicate sections
-- All included sections meet policy conditions
+This skill delegates "a" (Appointment) and "f" (Remote access) determination to the shared skill, while retaining logic for other sections.

@@ -1,40 +1,37 @@
 ---
 name: od-od12-h05
 description: |
-  Determines promotion for instance h05 using shared condition evaluation logic
+  Determines the applicable promotion by reusing a standardized condition evaluation skill for sequential fact checking.
 ---
 
-# Promotion Evaluation for Instance H05
+# Promotion Decision with Condition Evaluation
 
 ## Purpose
-Evaluate promotion eligibility for an order by reusing the shared condition evaluation logic for "CNY 20 off" promotions.
+Select the correct promotion based on sequential condition checks using a standardized evaluation process.
 
 ## When to Use
-When determining promotions for an order that includes a store-brand item (e), was placed through the app (c), and on a Saturday (f), while considering membership status (b) and subtotal (d).
+When determining promotions for orders that include store-brand items, app placements, or weekend orders, with conditions evaluated in a predefined sequence.
 
 ## Inputs / Expected Context
-- Membership status (`b`)
-- Order placement method (`c`)
-- Merchandise subtotal (`d`)
-- Store-brand item presence (`e`)
-- Order day (`f`)
+- Order facts: app usage (c), store-brand item (e), weekend placement (f)
+- Predefined condition order: [c, e, f]
+- Promotion mapping: "Double points" (c), "CNY 20 off" (e), "Free shipping" (f)
 
 ## Workflow
-1. [reuse skill: condition-evaluation-cny20off | when: b, c, d | provides: CNY 20 off eligibility]
-2. If "CNY 20 off" is applied, return that promotion.
-3. If not, evaluate store-brand item (e) and Saturday (f) conditions separately:
-   - If e is true and f is false, apply "Double points".
-   - If f is true and e is false, apply "Free shipping".
-   - If both e and f are true, prioritize "Double points" based on membership status.
-4. If all conditions fail, return "No promotion".
+1. [reuse skill: condition-evaluation-in-order | when: conditions c, e, f | provides: first true condition result]
+2. Map the first true condition to its corresponding promotion:
+   - If app (c) is true → "Double points"
+   - If store-brand (e) is true → "CNY 20 off"
+   - If weekend (f) is true → "Free shipping"
+3. Confirm the promotion selection aligns with the first true condition in the ordered list.
 
 ## Verification
-Confirm promotion is applied based on shared condition logic for "CNY 20 off" and instance-specific rules for store-brand and weekend orders. Validate that "No promotion" is only returned when all conditions fail.
+Validate that the promotion corresponds to the first true condition in the specified order and that "No promotion" is excluded.
 
 ## Constraints / Guardrails
-- Must strictly follow the shared condition priority: `b` > `c` > `d`.
-- Store-brand (e) and weekend (f) conditions are evaluated only if CNY 20 off is not applicable.
-- This skill assumes other promotion logic (e.g., "Double points", "Free shipping") is handled separately.
+- Conditions must follow the exact order [c, e, f]
+- Each fact (c, e, f) is used exactly once in the conditions
+- The default "No promotion" applies only if all conditions are false
 
 ## Output
-Promotion label: "CNY 20 off" (via shared logic), "Double points", "Free shipping", or "No promotion".
+The promotion applied to the order ("Double points", "CNY 20 off", "Free shipping") based on the first true condition.

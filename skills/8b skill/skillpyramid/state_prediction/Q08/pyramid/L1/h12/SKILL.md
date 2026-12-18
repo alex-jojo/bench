@@ -1,36 +1,51 @@
 ---
 name: state-prediction-q08-h12
 description: |
-  Applies color-based rearrangement rules using position-case detection
+  Skill: Key-Specific Rearrangement with Position-Based Logic
 ---
 
-### Provisional Skill: Color-Based Rearrangement Rules
+# Key-Specific Rearrangement with Position-Based Logic
 
-**Supported Rules:**
-1. **Split Case (One card in first half, one in second half):**  
-   - **Key K1 (Green):** [reuse skill: detect-position-case-and-move | when: split case for G | provides: position-based movement]  
-   - **Key K2 (Red):** [reuse skill: detect-position-case-and-move | when: split case for R | provides: position-based movement]  
-   - **Key K3 (Blue):** [reuse skill: detect-position-case-and-move | when: split case for B | provides: position-based movement]  
+## Purpose
+Apply color-specific transformations to the queue based on card positions using a shared position analysis skill.
 
-2. **Both Left Case (Both cards in positions 1–3):**  
-   - **Key K3 (Blue):** [reuse skill: detect-position-case-and-move | when: both-left for B | provides: position-based movement]  
+## When to Use
+- When executing key presses (K1, K2, K3) with associated colors (G, R, B)
+- When the queue contains exactly two cards of the target color
+- When position-based transformations are required for the color's card placement
 
-3. **Both Right Case (Both cards in positions 4–6):**  
-   - **Key K3 (Blue):** [reuse skill: detect-position-case-and-move | when: both-right for B | provides: position-based movement]  
+## Inputs / Expected Context
+- Current queue state (6-card sequence)
+- Target color (G, R, or B) based on the pressed key
+- Key identifier (K1, K2, or K3) for color mapping
 
-**Applicability:**  
-- The rules apply consistently for the same key and case (e.g., K1 in split case always uses the general movement logic).  
-- The color inspection map (`K1: G`, `K2: R`, `K3: B`) determines which cards are affected.  
+## Workflow
+1. **Identify Color**: Map the pressed key to its associated color (K1→G, K2→R, K3→B).
+2. **Analyze Positions**: Use [reuse skill: card-position-based-rearrangement | when: color-position-check | provides: card-position-analysis] to determine card placement (BOTH_LEFT/BOTH_RIGHT/SPLIT).
+3. **Apply Key-Specific Rules**:
+   - **K1 (G)**:
+     - **SPLIT**: [reuse skill: card-position-based-rearrangement | when: split-case | provides: half-swap]
+     - **BOTH_LEFT**: [reuse skill: card-position-based-rearrangement | when: both-left | provides: right-to-end]
+     - **BOTH_RIGHT**: [reuse skill: card-position-based-rearrangement | when: both-right | provides: swap-cards]
+   - **K2 (R)**:
+     - **BOTH_RIGHT**: [reuse skill: card-position-based-rearrangement | when: both-right | provides: swap-cards]
+     - **SPLIT**: [reuse skill: card-position-based-rearrangement | when: split-case | provides: half-swap]
+     - **BOTH_LEFT**: [reuse skill: card-position-based-rearrangement | when: both-left | provides: right-to-end]
+   - **K3 (B)**:
+     - **BOTH_LEFT**: [reuse skill: card-position-based-rearrangement | when: both-left | provides: right-to-end]
+     - **BOTH_RIGHT**: [reuse skill: card-position-based-rearrangement | when: both-right | provides: swap-cards]
+     - **SPLIT**: [reuse skill: card-position-based-rearrangement | when: split-case | provides: half-swap]
 
-**Unresolved Cases:**  
-- **Split Case for K1 (Green):** The observed effect in step 1 may not generalize to all split cases involving Green, as the final step (step 6) involved a different rearrangement.  
-- **Split Case for K2 (Red):** The effect in step 2 may vary depending on the queue state.  
-- **Both Left Case for K3 (Blue):** The rule in step 4 may not apply universally to all both-left scenarios.  
+## Verification
+- Confirm position analysis matches expected cases (BOTH_LEFT/BOTH_RIGHT/SPLIT)
+- Validate that transformations align with key-specific rules
+- Ensure queue length remains 6 cards after operations
 
-**Evidence:**  
-- Trajectory `H12` confirms that pressing K1 in a split case triggers the general movement logic (step 1).  
-- Pressing K2 in a split case (step 2) and K2 again in a different split case (step 5) may involve similar logic.  
-- Pressing K3 in a both-left case (step 4) triggers the general movement logic.  
+## Constraints / Guardrails
+- Requires exactly two cards of the target color
+- Cannot handle ambiguous position cases (e.g., overlapping halves)
+- Preserves non-target cards unless modified by higher-level rules
 
-**Conclusion:**  
-The skill delegates position-case detection and movement to the canonical `detect-position-case-and-move` skill, preserving task-specific key-color associations while reusing shared logic. Unresolved scenarios remain for specific key-color-case combinations.
+## Output
+- Modified queue state after applying key-specific position transformations
+- [reuse skill: card-position-based-rearrangement | when: color-position-check | provides: card-position-analysis]

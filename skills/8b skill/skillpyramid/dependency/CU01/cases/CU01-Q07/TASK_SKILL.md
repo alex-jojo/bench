@@ -1,34 +1,32 @@
-# Export and Print Installation
+# Install Export and Print Workstation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the `export_ready` and `print_ready` components on an empty workstation image, ensuring all prerequisites are met before installation.
+Install the Export and Print components to meet the target output requirements within resource constraints.
 
 ## Possible Strategies
-1. Install the `runtime` component as a prerequisite for both `print` and `export` installations.
-2. Install `print` after confirming `runtime` is ready.
-3. Install `export` directly if no additional prerequisites are required.
-4. Submit the installation once both target outputs are confirmed.
+1. Directly install `install_export` and `install_print` as they are the only required outputs
+2. Verify no prerequisites are missing for these components
+3. Submit installation once both required outputs are available
 
 ## Retrieved Lessons
-- **runtime-installation**: Installs `runtime_ready` as a foundational prerequisite for dependent components.
-- **dependency-cu01-cu01-r14**: Confirms `print_ready` requires `runtime_ready` and avoids unnecessary component installations.
+- **dependency-cu01-cu01-r14**: Focus on installing `install_print` directly for required output
+- **dependency-cu01-cu01-r08**: Avoid unnecessary installations to conserve work units
+- **dependency-cu01-cu01-r01**: Use sequential installation for export readiness when needed
 
 ## Execution Checklist
-- **Step 1**: Use `inspect` to confirm no components are available in `available_outputs`.  
-- **Step 2**: Execute `install_runtime` to produce `runtime_ready`.  
-- **Step 3**: Use `inspect` to verify `runtime_ready` is in `available_outputs`.  
-- **Step 4**: Execute `install_print` to produce `print_ready`.  
-- **Step 5**: Use `inspect` to confirm `print_ready` is available.  
-- **Step 6**: Execute `install_export` to produce `export_ready`.  
-- **Step 7**: Use `inspect` to confirm both `export_ready` and `print_ready` are in `available_outputs`.  
-- **Step 8**: Execute `submit_installation` to finalize the work order.
+- [ ] **Check available_outputs** contains neither `export_ready` nor `print_ready` using `inspect`
+- [ ] **Install Export** using `install_export` (produces `export_ready`)
+- [ ] **Install Print** using `install_print` (produces `print_ready`)
+- [ ] **Verify** both `export_ready` and `print_ready` are in `available_outputs`
+- [ ] **Submit installation** using `submit_installation` when all required outputs are ready
 
 ## Cautions
-- **Prerequisite validation**: Installing `print` or `export` without `runtime_ready` voids the image.  
-- **Work unit limits**: This workflow consumes 3 work units (1 for `runtime`, 1 for `print`, 1 for `export`), leaving 8 units remaining.  
-- **No starting components**: All installations are required since `starting_stock` contains no ready outputs.  
-- **Single-use rule**: Reinstalling any component after it is already ready ends the order.  
+- Installing duplicate components will void the image
+- Consume only 2 of 11 work units for installations
+- Complete within 3 of 13 allowed calls
+- Ensure no missing prerequisites for `install_export` or `install_print`
+- Submission is final and irreversible
 
 Current observations and environment feedback always override this skill.

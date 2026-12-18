@@ -1,43 +1,37 @@
 ---
 name: multi-select-pr04-r08
 description: |
-  Supplier Application Review Rules with Entity Identity Check
+  Determine check applicability using attribute-based rules with reusable logic
 ---
 
-# Supplier Application Review Rules
+# Supplier Application Check Applicability Rules
 
 ## Purpose
-Apply review checks to supplier applications based on predefined applicability rules.
+Determine which checks are applicable based on public attributes using reusable attribute-based rules from the shared skill.
 
 ## When to Use
-When reviewing supplier applications with attributes: settlement_region, settlement_channel, data_access, onsite_service, and supplier_tier.
+- When evaluating check applicability for a supplier application
+- When determining which checks to inspect based on attribute values
 
 ## Inputs / Expected Context
-- Application attributes: settlement_region, settlement_channel, data_access, onsite_service, supplier_tier
-- Credential verification records
-- Staff qualification records
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region
 
 ## Workflow
-1. [reuse skill: check-entity-identity | when: Always required | provides: Entity identity verification]
-2. Check F (Onsite staff credentials) if `onsite_service` is `true`:
-   - Verify employer entity ID matches application
-   - Confirm qualification validity through inspection
-3. Check B (Account ownership) if `supplier_tier` is `premium`:
-   - Compare account owner's entity ID with applicant's
-   - Validate ownership through inspection
-4. Evaluate other checks based on attribute combinations:
-   - Check C/D if `settlement_channel` is `platform`
-   - Check E if `data_access` is `personal`
+1. [reuse skill: check-applicability-attribute-rules | when: attribute-based rules | provides: check applicability]
+2. Use `inspect` for all applicable checks identified by the shared skill
+3. Submit a report with findings and evidence IDs for all applicable checks
+4. Use `request_changes` if any check has a defective finding, otherwise use `approve`
 
 ## Verification
-Confirm all required checks are inspected with valid evidence IDs. Defective findings require request_changes.
+- Confirm attribute values match defined conditions in the shared skill
+- Validate that only applicable checks are inspected
+- Ensure findings align with attribute-based rules from the shared skill
 
 ## Constraints / Guardrails
-- Always inspect Check A (Entity Identity)
-- Check F depends on `onsite_service` being `true`
-- Check B depends on `supplier_tier` being `premium`
-- Other checks require attribute-based evaluation
-- No check may be inspected more than once
+- Delegates to reusable attribute-based rules skill
+- Follows the same applicability logic as the shared skill
+- Maintains original inspection and submission procedure
 
 ## Output
-Report with findings, evidence IDs, and decision (approve/request_changes)
+- List of applicable checks with evidence IDs
+- Findings for each applicable check

@@ -1,31 +1,28 @@
-# Account Index Delivery
+# Generate Account Index
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Deliver the account index linking source accounts to supplier record keys by expanding the account group and applying the index_accounts tool.
+Generate the `account_index` deliverable by directly applying the `index_accounts` tool to the base worksheet, which contains the supplier's batch data.
 
 ## Possible Strategies
-1. Expand the account group to unlock source accounts for indexing.
-2. Use the index_accounts tool to generate the required account_index output.
-3. Verify the output exists before publishing.
+1. Verify `account_index` is not already available in `available_outputs`
+2. Execute `index_accounts` to produce the required output
+3. Publish the completed worksheet once the index is generated
 
 ## Retrieved Lessons
-- **Expand Account Group First**: Use `expand_account` to create `account_expanded` (dependency-r08-r02, dependency-r08-r11).
-- **Direct Indexing**: Apply `index_accounts` directly to produce `account_index` (task_instruction).
-- **Outermost Group Requirement**: Ensure `account` is the outermost group to avoid voiding the candidate (expand-group).
+- **expand-group-to-materialize-key**: While group expansion is a general pattern, this task requires a direct index generation rather than group expansion.
+- **dependency-r08-r09**: Store expansion workflows are not needed here since the deliverable is the index itself, not mapped rows or aggregated totals.
 
 ## Execution Checklist
-1. **Inspect Worksheet**: Confirm `account_expanded` is missing from `available_outputs` using `inspect`.
-2. **Expand Account Group**: Apply `expand_account` to generate `account_expanded`.
-3. **Verify Expansion**: Check `account_expanded` appears in `available_outputs`.
-4. **Index Accounts**: Use `index_accounts` to create `account_index` from `source_rows` (unlocked by `account_expanded`).
-5. **Publish Deliverable**: Submit the worksheet via `publish` once `account_index` is confirmed.
+- **Check availability**: Confirm `account_index` is not already in `available_outputs` via `inspect`
+- **Execute index_accounts**: Apply the `index_accounts` tool to the base worksheet (no additional parameters needed)
+- **Verify output**: Ensure `account_index` appears in `available_outputs` after execution
+- **Publish**: Submit the worksheet using `publish` when the index is confirmed available
 
 ## Cautions
-- **Outermost Group**: Expanding non-outermost groups voids the candidate; verify `account` is outermost.
-- **Prerequisite Check**: Assumes `account_expanded` is missing; if present, skip expansion.
-- **Resource Limits**: 2 work units and 4 calls available—expand and index use 2 calls, leaving 2 for verification/publishing.
-- **No Redundancy**: This skill does not handle dictionary loading or aggregation; focus on expansion and indexing.
+- **Prerequisite awareness**: While the base worksheet contains the supplier's batch, ensure it includes the necessary source data for indexing
+- **Single-use constraint**: Applying `index_accounts` again would void the candidate
+- **Resource limits**: Monitor remaining calls (4) and work units (2) to avoid exceeding limits during execution
 
 Current observations and environment feedback always override this skill.

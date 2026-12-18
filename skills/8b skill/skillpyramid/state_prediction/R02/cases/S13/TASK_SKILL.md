@@ -1,29 +1,35 @@
-# Track State Prediction After K1 Toggle
+# Button Press Track Prediction Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the track configuration and connectivity classification of station pair AB after pressing button K1, given the initial track state.
+Predict the track map state after pressing a button by analyzing pre-press relationships and applying the button's toggle effect to the inspection pair track.
 
 ## Possible Strategies
-1. **Confirm Initial State**: Verify that the current tracks include AB (direct connection). 
-2. **Toggle Track**: Remove AB since it exists (K1 toggles its presence).
-3. **Predict New Tracks**: The remaining tracks will be AC, AD, AE, BD.
-4. **Classify Connectivity**: After removal, check if AB remains connected via other routes (AC, AD, AE, BD).
+1. Confirm the pre-press existence of the inspection pair track (AB for K1)
+2. Apply the toggle effect based on the current track state
+3. Analyze resulting connectivity for the inspection pair stations
 
 ## Retrieved Lessons
-- **Track Toggle Logic**: K1 toggles the AB track. Since AB is present, it will be removed.
-- **Connectivity Classification**: Before the toggle, AB is directly connected. After removal, check if indirect paths (e.g., A-E-B via AE and BE) exist.
+- **button-toggle-inspection-track**: Toggles the inspection pair track based on presence/absence
+- **state-prediction-r02-h11**: Pre-press relationships determine toggle behavior
+- **state-prediction-r02-h07**: Same button always toggles the same track
 
 ## Execution Checklist
-- **Initial Track State**: AB is present (direct connection). 
-- **Toggle Operation**: Remove AB from the track list.
-- **Post-Toggle Tracks**: AC, AD, AE, BD remain.
-- **Connectivity Check**: After AB is removed, check if A and B are still connected via AE and BE (indirect) or disconnected.
+1. **Identify Inspection Pair**: K1 corresponds to AB
+2. **Check Track Presence**: AB is present in current tracks [AB, AC, AD, AE, BD]
+3. **Determine Pre-Press Relationship**: 
+   - Direct (track exists)
+4. **Apply Toggle Effect**: 
+   - Remove AB track (present → absent)
+5. **Update Track Map**: 
+   - New tracks: AC, AD, AE, BD
+6. **Classify Post-Press Relationship**: 
+   - Indirect (no direct track, but A-D-B route exists)
 
 ## Cautions
-- **Assumption**: The button press always toggles the assigned track (AB). 
-- **Indirect Paths**: After AB removal, check if AE and BE (if present) maintain connectivity. 
-- **Track Integrity**: Ensure no other tracks are modified beyond the toggle operation.
+- Ensure only the inspection pair track (AB) is modified
+- Verify alternate routes exist for indirect connections
+- No other tracks are affected by the button press
 
 Current observations and environment feedback always override this skill.

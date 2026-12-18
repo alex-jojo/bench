@@ -1,42 +1,48 @@
 ---
 name: state-prediction-tk07-h07
 description: |
-  Predicts tank levels after opening a valve by delegating to a shared atomic skill for standardized adjustments based on tank comparisons.
+  Skill: Valve Delta Rules for Tanks A, B, C, D with delta application delegation
 ---
 
-### Skill: Valve Effects Based on Tank Comparisons
+### Skill: Valve Delta Rules for Tanks A, B, C, D
 
-**Purpose**
-Predicts tank levels after opening a valve by delegating to a shared atomic skill for standardized adjustments based on tank comparisons.
+**Purpose**  
+Determine valve-comparison cases (HIGH/EQUAL/LOW) for specified valves (V1, V2, V3) and trigger the `valve-delta-application` skill to apply corresponding delta vectors to all four tanks.
 
-**When to Use**
-- When a valve (V1, V2, or V3) is opened and its connected tanks' comparison state is known.
-- For all comparison types (HIGH, EQUAL, LOW) across all valves.
+**When to Use**  
+- When a valve (V1, V2, or V3) is specified to open.  
+- When the task requires determining the comparison case between connected tanks (A-B for V1, B-C for V2, C-D for V3) and delegating delta application to a shared skill.  
 
-**Inputs / Expected Context**
-- Current tank levels [A, B, C, D]
-- Valve to open (V1, V2, or V3)
-- Comparison result (HIGH, EQUAL, LOW) between the valve's connected tanks
+**Inputs / Expected Context**  
+- Current water levels of tanks A, B, C, D in [A, B, C, D] order.  
+- Specified valve (V1, V2, or V3) to open.  
 
-**Workflow**
-1. **Receive inputs**: Capture current tank levels, valve, and comparison result.
-2. **Apply adjustments**: Delegate to the shared skill to calculate level changes based on the comparison and valve:
-   ```text
-   [reuse skill: valve-adjustment-based-on-comparison | when: valve comparison | provides: standardized level adjustments]
-   ```
-3. **Clamp levels**: Set any negative tank level to zero.
-4. **Return new levels**: Output the adjusted [A, B, C, D] after all changes.
+**Workflow**  
+1. **Determine Valve Connection**:  
+   - For the specified valve, identify its connected tanks:  
+     - V1: A and B  
+     - V2: B and C  
+     - V3: C and D  
 
-**Verification**
-- Confirm the comparison result matches the valve's connected tanks.
-- Ensure all changes are applied simultaneously.
-- Validate that no tank level is below zero.
+2. **Classify Comparison Case**:  
+   - Compare the levels of the connected tanks:  
+     - HIGH: Left tank level > Right tank level  
+     - EQUAL: Left tank level == Right tank level  
+     - LOW: Left tank level < Right tank level  
 
-**Constraints / Guardrails**
-- Only the specified valve is active; others remain unchanged.
-- Changes apply to all four tanks, even if not directly connected to the valve.
-- Zero-clamping is mandatory for all tanks.
-- Comparison results must be HIGH, EQUAL, or LOW.
+3. **Trigger Delta Application**:  
+   - Use the `valve-delta-application` skill with the determined valve and comparison case to apply the corresponding delta vector to all four tanks.  
 
-**Output**
-Adjusted tank levels [A, B, C, D] after applying the valve's comparison-based changes.
+**Verification**  
+- Confirm that the comparison case is correctly identified based on the valve's connected tanks.  
+- Ensure the `valve-delta-application` skill is invoked with the correct parameters.  
+
+**Constraints / Guardrails**  
+- Only the specified valve is active; others remain unchanged.  
+- Delta vectors are predefined in `valve-delta-application` and applied simultaneously to all tanks.  
+- Negative values are clamped to zero after delta application.  
+
+**Output**  
+- Updated water levels of tanks A, B, C, D in [A, B, C, D] order after applying the delta vector.  
+
+[reuse skill: valve-delta-application | when: valve-comparison-case | provides: delta-vector-application]

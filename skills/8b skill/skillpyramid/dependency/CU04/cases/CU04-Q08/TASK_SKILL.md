@@ -3,38 +3,28 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Export and Print components to meet the target output requirements while managing work units and prerequisites.
+Install Export and Print components on a workstation with existing foundational components (font_ready, glyph_ready, layout_ready, pdf_ready, raster_ready, runtime_ready, text_ready) to meet the target output of export_ready AND print_ready.
 
 ## Possible Strategies
-1. Verify that `export_ready` and `print_ready` are not already available in `available_outputs`.
-2. Install the missing components using `install_export` and `install_print` tools.
-3. Confirm both required outputs are available before submission.
+1. Verify starting_stock components are available
+2. Install missing Export component (install_export)
+3. Install missing Print component (install_print)
+4. Submit completed workstation
 
 ## Retrieved Lessons
-- **Prerequisite Validation** (from dependency-cu04-cu04-r08): Ensure no missing prerequisites for `install_export` or `install_print`. The starting stock includes `runtime_ready`, which may satisfy dependencies for these components.
-- **Resource Management** (from dependency-cu04-cu04-r01): Use work units efficiently, as each installation costs 1 unit. With 11 available units, installing two components is feasible.
-- **Submission Condition** (from dependency-cu04-cu04-r19): Submit only when both `export_ready` and `print_ready` are explicitly listed in `available_outputs`.
+- **install-runtime-glyph**: Foundation for component workflows, but runtime_ready and glyph_ready are already in starting_stock.
+- **dependency-cu04-cu04-r14**: Print installation requires raster_ready (already present in starting_stock).
 
 ## Execution Checklist
-1. **Inspect Initial State**: Use `inspect` to confirm `export_ready` and `print_ready` are not already in `available_outputs`.  
-   - If either is present, skip installation for that component.  
-   - If neither is present, proceed to install both.  
-
-2. **Install Export Component**:  
-   - Execute `install_export` if `export_ready` is missing.  
-   - Verify `export_ready` is added to `available_outputs` after installation.  
-
-3. **Install Print Component**:  
-   - Execute `install_print` if `print_ready` is missing.  
-   - Verify `print_ready` is added to `available_outputs` after installation.  
-
-4. **Submit Installation**:  
-   - Confirm both `export_ready` and `print_ready` are in `available_outputs`.  
-   - Execute `submit_installation` to finalize the work order.  
+1. **Inspect available_outputs** to confirm export_ready and print_ready are not present
+2. **Install export_ready** using install_export tool (costs 1 work unit)
+3. **Install print_ready** using install_print tool (costs 1 work unit)
+4. **Submit installation** using submit_installation tool when both outputs are ready
 
 ## Cautions
-- **Prerequisite Conflicts**: If `install_export` or `install_print` fails due to missing prerequisites (e.g., `screen_ready` or `raster_ready`), the image will be voided. Ensure all dependencies are met by the starting stock or install them first.  
-- **Work Unit Limits**: Installing both components uses 2 of 11 available work units, leaving 9 for potential retries or additional steps.  
-- **Submission Validation**: Submission fails if either `export_ready` or `print_ready` is missing. Always verify both outputs before finalizing.  
+- Ensure no missing prerequisites for Export/Print (none required beyond starting_stock)
+- Verify work_units (11 available) and remaining_calls (13) before installation
+- Do not install Export/Print if any prerequisite is missing (e.g., raster_ready for Print)
+- Submit only when both export_ready and print_ready are confirmed in available_outputs
 
 Current observations and environment feedback always override this skill.

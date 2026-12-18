@@ -1,39 +1,52 @@
 ---
 name: state-prediction-tk03-h16
 description: |
-  Skill: Valve Action Rules for Tank Level Changes with Reuse
+  Skill: Valve Delta Rules and Applicability with Reused Delta Application
 ---
 
-### Skill: Valve Action Rules for Tank Level Changes  
-**Applicability:** Based on the trajectory `H16`, the following rules are supported for valve actions. Other cases remain unresolved.  
+### Skill: Valve Delta Rules and Applicability
 
-#### **Valve V3 (C & D):**  
-- **LOW (C < D):**  
-  [reuse skill: valve-comparison-adjustment | when: Valve V3 LOW (C < D) | provides: Adjust C and D based on comparison]  
-- **EQUAL (C == D):**  
-  [reuse skill: valve-comparison-adjustment | when: Valve V3 EQUAL (C == D) | provides: Adjust C and D based on comparison]  
-- **HIGH (C > D):**  
-  *Unresolved* (not observed in trajectory).  
+**Purpose**  
+Determine valve-comparison case pairs and invoke the shared delta vector application logic for tank level adjustments.
 
-#### **Valve V2 (B & C):**  
-- **EQUAL (B == C):**  
-  [reuse skill: valve-comparison-adjustment | when: Valve V2 EQUAL (B == C) | provides: Adjust B and C based on comparison]  
-- **HIGH (B > C):**  
-  D: +1  
-  *Example:* Initial [7,8,7,9] → [7,8,7,10]  
-- **LOW (B < C):**  
-  *Unresolved* (not observed in trajectory).  
+**When to Use**  
+- When analyzing valve operations with defined comparison cases (HIGH, EQUAL, LOW)  
+- When the delta vector application is delegated to a shared skill  
 
-#### **Valve V1 (A & B):**  
-- *No observations in trajectory.*  
+**Inputs / Expected Context**  
+- Current tank levels [A, B, C, D]  
+- Specified valve (V1, V2, or V3)  
+- Comparison case (HIGH, EQUAL, LOW) between the valve's connected tanks  
 
-**Unresolved Cases:**  
-- **V3 HIGH (C > D)** and **V2 LOW (B < C)** remain untested.  
-- **V1** behavior is not determined.  
+**Workflow**  
+1. **Identify Valve**: Determine which valve (V1, V2, or V3) is activated.  
+2. **Determine Comparison Case**:  
+   - For V1 (A-B): Compare A and B  
+   - For V2 (B-C): Compare B and C  
+   - For V3 (C-D): Compare C and D  
+   - Use HIGH if left > right, EQUAL if equal, LOW if left < right.  
+3. **Invoke Shared Delta Application**:  
+   ```text
+   [reuse skill: valve-delta-vector-application | when: valve and comparison case | provides: delta vector application]
+   ```  
+4. **Verify Execution**: Confirm the delta vector is applied to all four tanks simultaneously.  
 
-**Evidence:**  
-- Trajectory `H16` confirms rules for V3 (LOW/EQUAL) and V2 (EQUAL/HIGH).  
-- Changes are applied simultaneously to all tanks, not just connected ones.  
-- Negative levels are clamped to zero (e.g., [8,8,8,9] → [7,8,7,9] after V2).  
+**Verification**  
+- Confirm the reused skill's delta vector matches the valve and comparison case.  
+- Validate that all four tanks are updated simultaneously.  
+- Ensure levels do not drop below zero.  
 
-**Note:** This skill applies only to the observed cases. Unresolved scenarios require further experimentation.
+**Constraints / Guardrails**  
+- Only supports tested delta vectors from the shared skill.  
+- Unresolved comparison cases (e.g., V1 EQUAL) default to no change.  
+- Assumes delta vectors apply universally to all tanks, even if not directly connected.  
+
+**Output**  
+New tank levels [A, B, C, D] after applying the valve's delta vector.  
+
+**Notes**  
+- **Valve V3 (C & D):** No data for **HIGH (C > D)**.  
+- **Valve V2 (B & C):** No data for **LOW (B < C)**.  
+- **Valve V1 (A & B):** No data for any comparison case.  
+- Rules are derived from observed transitions in trajectory H16.  
+- Untested cases (e.g., V3-HIGH, V2-LOW, V1-all) may behave differently.

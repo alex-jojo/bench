@@ -1,4 +1,4 @@
-# Dictionary Attachment and Handoff
+# Attach Dictionary and Publish
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
@@ -6,37 +6,36 @@ This skill is a reference for planning, not a fixed action prescription. The age
 Attach the account dictionary to the worksheet and publish the deliverable once the `dictionary_attached` output is confirmed.
 
 ## Possible Strategies
-1. **Verify Dictionary Attachment**: Use `inspect` to confirm `dictionary_attached` is not already present in `available_outputs`.
-2. **Load Dictionary**: If missing, apply `load_dictionary` to attach the dictionary.
-3. **Confirm Attachment**: Re-inspect to validate `dictionary_attached` is now available.
-4. **Publish**: Submit the worksheet using `publish` once the dictionary is confirmed attached.
+1. **Load Dictionary**: Use `load_dictionary` to attach the account dictionary to the worksheet.
+2. **Inspect Worksheet**: Verify `dictionary_attached` is available in `available_outputs`.
+3. **Publish**: Submit the worksheet for delivery once prerequisites are met.
 
 ## Retrieved Lessons
-- **Dependency-r08-r12**: Load the dictionary before any group expansions to prevent candidate voidance.
-- **Dependency-r08-r19**: Ensure dictionary attachment precedes publication, even without group expansions.
-- **Dependency-r08-r04**: Attach the dictionary after verifying group expansions if required, but this task only needs the dictionary.
+- **Dictionary Precedence**: `load_dictionary` must occur before any mapping operations (e.g., `map_lines`), though mapping is not required here.  
+- **Single-Use Constraints**: Reusing `load_dictionary` or other tools after completion voids the candidate.  
+- **Prerequisite Validation**: Ensure `base_worksheet` is present before loading the dictionary.  
 
 ## Execution Checklist
-1. **Inspect Worksheet**:  
-   - Use `inspect` to check if `dictionary_attached` is in `available_outputs`.  
-   - If present, skip to **Publish**.  
-   - If missing, proceed to **Load Dictionary**.  
+1. **Load Dictionary**  
+   - **Action**: `load_dictionary`  
+   - **Purpose**: Attach the account dictionary to the worksheet.  
+   - **Output**: `dictionary_attached` must appear in `available_outputs`.  
+   - **Work Units**: 1 (costs 1 work unit).  
 
-2. **Load Dictionary**:  
-   - Apply `load_dictionary` to attach the account dictionary.  
-   - This produces `dictionary_attached` and consumes 1 call.  
+2. **Inspect Worksheet**  
+   - **Action**: `inspect`  
+   - **Purpose**: Confirm `dictionary_attached` is present in `available_outputs`.  
+   - **Output**: Validate the presence of `dictionary_attached` before proceeding.  
 
-3. **Re-Inspect**:  
-   - Use `inspect` again to confirm `dictionary_attached` is now in `available_outputs`.  
-
-4. **Publish**:  
-   - Use `publish` to submit the worksheet.  
-   - This consumes 1 call and ends the order.  
+3. **Publish**  
+   - **Action**: `publish`  
+   - **Purpose**: Submit the worksheet as the final deliverable.  
+   - **Condition**: Only valid if `dictionary_attached` is confirmed.  
 
 ## Cautions
-- **Dictionary Version**: Ensure the dictionary is the correct version for the current batch.  
-- **No Redundancy**: Avoid loading the dictionary if it’s already attached.  
-- **Resource Limits**: Use `inspect` and `load_dictionary` within remaining calls (4) and work units (2).  
-- **No Group Expansions**: This task does not require expanding groups, so skip steps involving `expand_account`, `expand_period`, or `expand_store`.  
+- **Work Unit Limit**: Only 2 work units are available. Ensure efficient use (e.g., avoid redundant steps).  
+- **Base Worksheet Dependency**: Assumes `base_worksheet` is already available from starting_stock.  
+- **Irreversible Failure**: If `load_dictionary` fails, the candidate is voided, and the order must restart.  
+- **No Mapping Required**: This workflow bypasses `map_lines` and `aggregate` since the target only requires `dictionary_attached`.  
 
 Current observations and environment feedback always override this skill.

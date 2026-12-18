@@ -1,42 +1,38 @@
 ---
 name: state-prediction-r03-h06
 description: |
-  Skill: Button Press Effects on Station Relationships
+  Determines button effects using track presence checks and inspection pair relationships.
 ---
 
-### Skill: Button Press Effects on Station Relationships
+### Skill: Button Effects Based on Inspection Pairs
 
 **Purpose**  
-Analyzes how button presses alter track states and classify station relationships based on updated connectivity.
+Determine the effect of button presses on track maps by analyzing pre-press relationships and applying inspection pair-specific edits.
 
 **When to Use**  
-- When evaluating the impact of a button press (K1, K2, or K3) on station connectivity.  
-- Before determining relationship classification (direct/indirect/disconnected) after track modifications.  
+- When evaluating button press outcomes based on track presence and connectivity.  
+- For analyzing how inspection pair relationships (direct/indirect/disconnected) influence track modifications.
 
 **Inputs / Expected Context**  
-- The button press action (K1, K2, or K3).  
-- The current map state (presence/absence of tracks).  
-- The goal tracks (AC, AE, BD, DE) for alignment verification.  
+- Current track map state (set of present tracks).  
+- Inspection pair (e.g., AB, CD, BE) and button action (e.g., K1, K2, K3).  
 
 **Workflow**  
-1. [reuse skill: track-toggle-mechanism | when: button press | provides: deterministic track toggle]  
-2. After toggling the assigned track (AB, CD, or BE), evaluate connectivity classification:  
-   - **Direct**: Track exists between the pair.  
-   - **Indirect**: No direct track, but connected via other stations.  
-   - **Disconnected**: No route exists between the pair.  
-3. Compare the updated map state to the goal tracks (AC, AE, BD, DE) to determine progress toward the objective.  
+1. [reuse skill: track-presence-check | when: pre-press check | provides: track presence]  
+   - Classify the inspection pair's relationship (direct/indirect/disconnected) using track presence analysis.  
+2. Apply button effects based on inspection pair relationships:  
+   - **K1 (AB)**: Toggle **BE** track  
+   - **K2 (CD)**: Toggle **CD** track  
+   - **K3 (BE)**: Toggle **DE** track  
 
 **Verification**  
-- Confirm the toggle operation was applied to the correct track (AB, CD, or BE).  
-- Validate that classification logic aligns with the updated map state.  
-- Ensure goal tracks (AC, AE, BD, DE) are accounted for in progress assessment.  
+- Confirm track presence/absence via track-presence-check.  
+- Validate button effect consistency with observed patterns.  
 
 **Constraints / Guardrails**  
-- Only the track assigned to the pressed button is modified.  
-- Classification depends on the full map state, including indirect paths.  
-- Does not handle inconsistencies in trajectory data (e.g., unintended track removals).  
+- Relies on accurate track-presence-check for initial state determination.  
+- Assumes inspection pair relationships align with observed patterns.  
 
 **Output**  
-- Updated track state after the toggle operation.  
-- Classification of the inspected pair (direct/indirect/disconnected).  
-- Progress status relative to the goal tracks (AC, AE, BD, DE).
+- Updated track map state after applying the button's effect.  
+- Classification of the inspection pair's pre-press relationship.

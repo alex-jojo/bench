@@ -1,42 +1,51 @@
 ---
 name: dependency-cu03-cu03-r18
 description: |
-  Provisional Skill: Screen Installation Prerequisites with Runtime/Glyph Foundation
+  Screen Installation with Prerequisite Validation
 ---
 
-### Provisional Skill: Screen Installation Prerequisites with Runtime/Glyph Foundation  
-**Supported Rules**:  
-- **Dependency Rule**: Installing `screen_ready` requires prerequisite components (e.g., `layout_ready`, `text_ready`, or `runtime_ready`) to be installed first.  
-- **Single-Use Constraint**: Installing a component with missing prerequisites voids the image and ends the order.  
+# Screen Installation with Prerequisite Validation
 
-**Observations**:  
-- In the trajectory, `install_screen` failed with `missing_processing_prerequisite` after `font_ready`, `glyph_ready`, and `runtime_ready` were installed.  
-- The starting stock included `runtime_ready`, but `layout_ready` or `text_ready` (common dependencies for screen rendering) were not installed.  
+## Purpose  
+Installs `screen_ready` while validating prerequisites using a shared component installation pattern.
 
-**Untested Possibility**:  
-- The exact prerequisite for `screen_ready` may vary (e.g., `layout_ready` vs. `text_ready`). Further testing is needed to confirm dependencies.  
+## When to Use  
+Use this skill when installing `screen_ready` in workflows where prerequisite validation is required. It applies to scenarios with partial installations of other components (e.g., `font_ready`, `glyph_ready`) but missing dependencies for `screen_ready`.
 
-**Evidence Rules Out**:  
-- Installing `screen_ready` without `layout_ready` or `text_ready` (or other required components) results in a failed installation.  
+## Inputs / Expected Context  
+- `available_outputs`: List of pre-installed components from `starting_stock` or prior installations.  
+- `install_tool`: `install_screen` for `screen_ready`.  
+- `required_output`: `screen_ready`.  
 
-**Alternative Explanations**:  
-- The failure could stem from unobserved dependencies (e.g., `export_ready` or `preview_ready`).  
-- The `runtime_ready` component might not suffice as a standalone prerequisite for `screen_ready`.  
+## Workflow  
+1. **Reuse Shared Validation**:  
+   [reuse skill: component-installation-prerequisite-validation | when: installing screen_ready | provides: prerequisite validation]  
+   Use the shared pattern to inspect `available_outputs` and validate dependencies before installation.  
 
-**Applicability**:  
-This rule applies to work orders requiring `screen_ready` where dependencies are not explicitly listed. Always inspect available outputs before installing `screen_ready`.
+2. **Install Screen Component**:  
+   Execute `install_screen` to produce `screen_ready`, ensuring no missing_processing_prerequisite errors.  
 
-## Workflow
-1. [reuse skill: install-runtime-and-glyph | when: runtime_and_glyph_required | provides: runtime_ready, glyph_ready]
-2. Confirm `runtime_ready` and `glyph_ready` are in available_outputs
-3. Check if `layout_ready` or `text_ready` (or other required components) are present
-4. Proceed with `install_screen` only if all prerequisites are satisfied
+3. **Handle Failures**:  
+   If prerequisites are unmet, the installation voids the image. Restart the workflow to address missing dependencies.  
 
-## Verification
-Confirm `runtime_ready`, `glyph_ready`, and required dependencies (e.g., `layout_ready` or `text_ready`) are in available_outputs before attempting `install_screen`.
+## Verification  
+- Confirm `screen_ready` is in `available_outputs` after successful installation.  
+- Ensure no prerequisite violations occurred during the installation process.  
 
-## Constraints / Guardrails
-- Must install runtime and glyph foundations first (via reused skill)
-- Installing `screen_ready` without required dependencies voids the image
-- Cannot be used for components that do not require these foundational elements
-- Reuse of `install-runtime-and-glyph` enforces consistent prerequisite installation
+## Constraints / Guardrails  
+- **Single-Use Rule**: Installing `screen_ready` with missing prerequisites voids the image.  
+- **Prerequisite Validation**: Always inspect `available_outputs` before installation.  
+- **No Redundant Installations**: Only install components explicitly required for `screen_ready`.  
+
+## Output  
+- `screen_ready` produced by `install_screen`.  
+- A valid `available_outputs` list with no missing_processing_prerequisite errors.  
+
+**Observations Preserved**  
+- The trajectory failed at step 4 when installing `screen_ready`, citing `missing_processing_prerequisite`.  
+- Available outputs before failure included `font_ready`, `glyph_ready`, and `runtime_ready`.  
+- `runtime_ready` was present but insufficient for `screen_ready`.  
+
+**Untested Possibilities**  
+- Missing prerequisite could be `layout_ready`, `text_ready`, or `preview_ready`.  
+- Hidden dependency chains (e.g., `layout_ready` requiring `text_ready`) may apply.

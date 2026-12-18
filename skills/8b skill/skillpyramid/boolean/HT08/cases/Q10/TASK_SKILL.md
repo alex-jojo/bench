@@ -1,30 +1,42 @@
-# Hotel Selector by Conditions
+# Hotel Selection Based on Trip Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel based on the company's travel policy by evaluating conditions a, b, c in order, and using the default if all are false.
+Select the correct hotel based on the lead guest's first visit status (e) and other trip conditions using a structured evaluation workflow.
 
 ## Possible Strategies
-Evaluate conditions a (meeting before 09:00), b (train arrival), and c (three consecutive nights) in sequence. If all are false, use the default logic based on remaining conditions (d, e, f).
+1. **Check for first visit (e = true)**: If the lead guest is visiting the city for the first time, select **Hechuan Hotel** directly.
+2. **Evaluate conditions a → b → c**: If e is false, check if any of the three primary conditions (a, b, c) are true. 
+   - **Condition a**: A meeting starts strictly before 09:00 on the day after check-in. 
+   - **Condition b**: The lead guest arrives by train (final intercity leg is a train). 
+   - **Condition c**: The booking covers at least three consecutive nights.
+3. **Default fallback**: If all three conditions are false, use the default selection based on arrival time (d) and group size (f).
 
 ## Retrieved Lessons
-- **Exclude Songting Hotel** when condition `b` (train arrival) is true (HT-ht08-h01).
-- **Exclude Songting Hotel** when condition `a` (meeting before 09:00) is true (HT-ht08-h03).
-- **Default to Hechuan Hotel** if all conditions a, b, c are false (ht-ht08-h16).
+- **HT-ht08-h17**: When e = true (first visit), override all other conditions and select **Hechuan Hotel**.
+- **hotel-selection-a**: If condition a is true, select **Songting Hotel**.
+- **HT-ht08-h01**: If condition b is true (train arrival), select **Qinglan Hotel**.
+- **HT-ht08-h04**: Exclude **Songting Hotel** if condition a is true due to feedback.
 
 ## Execution Checklist
-1. **Check condition a**: Meeting starts at 14:00 (after 09:00) → **false**.
-2. **Check condition b**: Final intercity leg is a flight → **false** (train required for true).
-3. **Check condition c**: Booking covers one night → **false** (requires three nights).
-4. **All conditions a, b, c false**: Use default logic.
-5. **Default logic**: Based on remaining facts (d, e, f):
-   - **d** (arrival at 20:40 < 22:00) → **false**.
-   - **e** (first visit) → **true**.
-   - **f** (three travelers) → **true**.
-6. **Select default hotel**: Hechuan Hotel (per retrieved skill HT-ht08-h16).
+1. **Confirm first visit (e = true)**:
+   - The lead guest is visiting the city for the first time. 
+   - **Action**: Select **Hechuan Hotel** directly.
+2. **Check conditions a, b, c**:
+   - **Condition a**: Meeting at 14:00 (after 09:00) → **false**.
+   - **Condition b**: Final intercity leg is a flight → **false**.
+   - **Condition c**: Trip covers one night → **false**.
+3. **Default fallback**:
+   - All conditions a, b, c are false.
+   - **Group size (f = true)**: 3 travelers.
+   - **Arrival time (d = false)**: 20:40 is before 22:00.
+   - **Action**: Use default selection. Since e = true, **Hechuan Hotel** is selected.
 
 ## Cautions
-- Assumes correct mapping between conditions and hotel options.
-- Requires accurate evaluation of all conditions.
-- Default logic (Hechuan Hotel) is used only when a, b, c are false.
+- **First visit (e = true)** always overrides other conditions.
+- **Arrival time (d)** is critical for default fallback but not applicable here.
+- **Group size (f)** confirms the trip has multiple travelers but does not directly affect hotel selection.
+- **Feedback**: Ensure no hardcoded mappings remain; rely on condition evaluation.
+
+Current observations and environment feedback always override this skill.

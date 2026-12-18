@@ -1,37 +1,42 @@
 ---
 name: state-prediction-r01-h18
 description: |
-  Skill: Button Effects and Track Toggling with Classification
+  Classifies button press effects and pre-press relationships using a reusable track connectivity checker
 ---
 
-### Skill: Button Effects and Track Toggling with Classification
+### Skill: Button Press Effects and Relationship Classification
 
 **Purpose**  
-Determines the effect of a button press by delegating track state assessment and toggle operations to the `track-toggle-classification` skill, ensuring consistent classification and action application.
+Classifies button press effects and pre-press relationships using a reusable track connectivity checker.
 
 **When to Use**  
-- When assessing the impact of a button press on track connectivity.  
-- For all instances in the trajectory where button actions modify track states.  
+- When evaluating button press outcomes for inspection pairs (AB, CD, BE)  
+- When determining pre-press states before applying track toggles  
 
 **Inputs / Expected Context**  
-- Current map state (track presence/absence).  
-- Inspection pair (e.g., "AB", "CD", "BE").  
-- Button action (e.g., "K1", "K2", "K3").  
+- Current track configuration (e.g., ["AB", "AC", "CD", "DE"])  
+- Inspection pair (e.g., AB, CD, BE)  
+- [reuse skill: track-presence-and-connectivity-checker | when: inspecting pair | provides: direct/indirect/disconnected classification]  
 
 **Workflow**  
-1. **Delegate Classification and Toggle**: Use the `track-toggle-classification` skill to classify the relationship (direct/indirect/disconnected) between the inspection pair and apply the toggle action based on the current map state.  
-2. **Validate Outcome**: Confirm the classification matches the pre-toggle map state and the toggle action aligns with the track's presence/absence change.  
+1. **Evaluate Track Toggle**:  
+   - For each button (K1, K2, K3), determine the inspection pair (AB, CD, BE).  
+2. **Classify Pre-Press Relationship**:  
+   - Use [reuse skill: track-presence-and-connectivity-checker | when: inspecting pair | provides: direct/indirect/disconnected classification] to determine the pre-press state.  
+3. **Apply Toggle**:  
+   - Modify the track presence based on the button press (add/remove).  
+4. **Post-Press Analysis**:  
+   - Re-evaluate connectivity using the updated track configuration.  
 
 **Verification**  
-- Confirm classification matches the map state before the toggle.  
-- Validate the toggle action aligns with the track's presence/absence change.  
+- Confirm the classification matches the current map state and connectivity rules.  
+- Validate against observed transitions in trajectories (e.g., H05, H12).  
 
 **Constraints / Guardrails**  
-- Relies on `track-toggle-classification` for classification and toggle logic.  
-- Assumes the same button and relationship always select the same edit.  
-- Does not handle indirect paths unless explicitly tracked.  
+- Requires complete knowledge of the current track configuration.  
+- Cannot infer connectivity without explicit track data (e.g., no BFS/DFS logic).  
+- Assumes tracks are undirected (AB = BA).  
 
 **Output**  
-- Updated track state after the toggle.  
-
-[reuse skill: track-toggle-classification | when: assessing track state | provides: relationship classification and toggle]
+- **Direct/Indirect/Disconnected**: Pre-press classification for inspection pairs.  
+- Updated track configuration after button press.

@@ -1,33 +1,34 @@
 ---
 name: state-prediction-q04-h16
 description: |
-  Provisional Skill: Key Press Effects Based on Card Positioning with Shared SPLIT Case Handling
+  Skill: Rearrangement Rules for Keys Based on Color and Position Cases with Reused Atomic Operation
 ---
 
-### Provisional Skill: Key Press Effects Based on Card Positioning with Shared SPLIT Case Handling
+### Skill: Rearrangement Rules for Keys Based on Color and Position Cases with Reused Atomic Operation
 
-**Supported Rules:**
-1. **K1 (Red):** When both red cards are in the **left half** (positions 1-3), pressing K1 has **no observable effect** on the queue.  
-   - *Example:* In steps 2, 4, and 5, pressing K1 when both red cards were in the left half left the queue unchanged.  
-   - *Unresolved:* The lack of change may indicate a no-op, but it could also reflect an untested rule (e.g., swapping cards in a way that cancels out).
+#### **Supported Rules**  
+1. **Key K2 (Color G)**:  
+   - **Split Case**: When both G cards are in split positions (one in first half, one in second half), [reuse skill: move-right-card-to-left-half-in-split-cases | when: split case for G | provides: move right G card to left half].  
+     - *Example*: Initial positions `3 (G27)` and `6 (G98)` → After pressing K2, G cards are at `5 (G98)` and `6 (G27)`.  
 
-2. **K2 (Green):** When both green cards are in the **right half** (positions 4-6), pressing K2 swaps their positions.  
-   - *Example:* In trajectory H16, initial green cards were at positions 3 (left) and 6 (right) → split. However, after pressing K2, green cards moved to positions 5 and 6 (both right). This suggests a rule for **split** cases: [reuse skill: split-case-right-to-left | when: split case | provides: right card relocation]  
-   - *Unresolved:* The initial split case (positions 3 and 6) resulted in a right-half-only configuration, but the exact mechanism (e.g., swapping or shifting) is unclear.
+2. **Key K3 (Color B)**:  
+   - **Split Case**: When both B cards are in split positions, [reuse skill: move-right-card-to-left-half-in-split-cases | when: split case for B | provides: move right B card to left half].  
+     - *Example*: Initial positions `2 (B23)` and `6 (B98)` → After pressing K3, B cards are at `2 (B23)` and `4 (B98)`.  
 
-3. **K3 (Blue):** When blue cards are **split** (one in left, one in right), pressing K3 moves the **right blue card** to the left half.  
-   - *Example:* In step 3, blue cards were at positions 2 (left) and 6 (right) → after pressing K3, the right blue card (position 6) moved to position 4 (left).  
-   - *Unresolved:* In step 6, blue cards were at positions 2 (left) and 5 (right) → pressing K3 had no effect. This may indicate exceptions or untested rules for split cases.
+3. **Key K1 (Color R)**:  
+   - **Split Case**: When both R cards are in split positions (one in first half, one in second half), [reuse skill: move-right-card-to-left-half-in-split-cases | when: split case for R | provides: move right R card to left half].  
+     - *Example*: Initial positions `1 (R83)` and `5 (R99)` → After pressing K1, R cards are at `3 (R99)` and `5 (R83)`.  
+   - **BOTH_LEFT Case**: When both R cards are in the first half, pressing K1 swaps the R cards with cards in the second half, creating a cyclic rotation of the second half's cards.  
+     - *Example*: Initial positions `1 (R83)` and `3 (R99)` → After pressing K1, the second half's cards (`B98`, `G98`, `G27`) are rotated to `G98`, `G27`, `B98`.  
 
-**Applicability & Unresolved Cases:**  
-- The rules above are derived from observed transitions in trajectory H16.  
-- **Untested Possibilities:**  
-  - For K1, what happens when both red cards are split?  
-  - For K2, what happens when both green cards are split (e.g., positions 2 and 5)?  
-  - For K3, why did step 6 have no effect despite a split?  
-- **Evidence Rules Out:**  
-  - K1 has no effect when both red cards are in the left half (confirmed by multiple steps).  
-  - K3 moves the right blue card to the left half in split cases (confirmed in step 3).  
+#### **Unresolved Cases**  
+- **K1 in BOTH_RIGHT**: No evidence in the trajectory to determine rules for this case.  
+- **K2 and K3 in BOTH_LEFT/BOTH_RIGHT**: No observed examples for these scenarios.  
 
-**Conclusion:**  
-This skill outlines the observed effects of K1, K2, and K3 based on card positioning. However, untested cases (e.g., split positions for K1 or K2) require further validation.
+#### **Observations**  
+- The rules for K2 and K3 in split cases are consistent with moving one card to the right half while preserving the other, as abstracted by the reused atomic operation.  
+- K1's action in BOTH_LEFT introduces a cyclic rotation of the second half, but its behavior in other cases remains untested.  
+- The terminal reward of `0` indicates the goal state was not achieved within the budget, but the steps provide partial progress toward rearranging cards.  
+
+#### **Citations**  
+- Trajectory `H16` steps 1–3 and 4–6 demonstrate the observed rules for K2, K3, and K1 in split/BOTH_LEFT cases.

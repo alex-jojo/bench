@@ -1,24 +1,31 @@
 ---
 name: dependency-cu11-cu11-r19
 description: |
-  Provisional Skill: Text Installation Sequence with Runtime Reuse
+  Installs text-ready workflow via shared foundational sequence
 ---
 
-### Provisional Skill: Text Installation Sequence with Runtime Reuse  
+### Text Installation Dependency Sequence
+
 **Supported Rules:**  
-- [reuse skill: install-runtime | when: text installation requires runtime readiness | provides: runtime_ready]  
-- Install **Glyph** and **Font** components after ensuring **runtime_ready** is available.  
-- Submit the installation **only** when **text_ready** is available in `available_outputs`.  
-- Each installation step consumes **1 work unit**, and the order of independent installations may be reordered if dependencies are satisfied.  
+- To achieve `text_ready`, the shared sequence of `runtime`, `glyph`, and `font` installations must occur before `text_install`  
+- The sequence is validated through successful submission with minimal component dependencies  
 
-**Observations Established:**  
-- The trajectory successfully installs `text_ready` after sequentially installing `glyph_ready` and `font_ready`, with `runtime_ready` ensured via the reusable `install-runtime` skill.  
-- The submission was accepted only after all required outputs (`text_ready`) were present, confirming that the final step is conditional on completion of the required_output.  
+**Applicability:**  
+This workflow applies to text-ready tasks with no additional component requirements, leveraging the canonical foundational sequence  
 
-**Unresolved Cases:**  
-- The dependency between `Text` and earlier components (Glyph, Font) is inferred but not explicitly stated in the rules. Other sequences (e.g., installing Text without these components) remain untested.  
-- The role of `work_units` in the sequence (e.g., whether partial installations could proceed without full resource allocation) is not fully clarified.  
+**Workflow:**  
+1. [reuse skill: install-runtime-glyph-font-sequence | when: foundational components required | provides: runtime, glyph, font readiness]  
+2. [reuse skill: install_text | when: text required | provides: text_ready]  
 
-**Alternative Explanations:**  
-- The observed order might reflect a hardcoded installation sequence rather than functional dependencies.  
-- The submission acceptance could depend on additional unstated criteria (e.g., system validation beyond output presence).
+**Verification:**  
+- Confirm `runtime_ready`, `glyph_ready`, `font_ready`, and `text_ready` in available_outputs  
+- Validate work unit consumption (3 units for sequence + 1 unit for text = 4 total)  
+
+**Constraints / Guardrails:**  
+- Must follow exact sequence (runtime → glyph → font → text)  
+- Missing any component voids the image  
+- Requires 4 work units minimum  
+- Cannot install components out of sequence  
+
+**Output:**  
+Available_outputs containing runtime_ready, glyph_ready, font_ready, and text_ready

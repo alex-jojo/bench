@@ -1,33 +1,35 @@
-# Tank Level Prediction After Valve Opening
+# Predict Valve Effect on Tank Levels
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the water levels in all four tanks (A, B, C, D) after opening a specified valve (V1, V2, or V3) based on comparative adjustments between connected tanks.
+Predict water levels in four tanks after opening a specified valve (V1/V2/V3) with a given comparison case (HIGH/EQUAL/LOW) between its connected tanks.
 
 ## Possible Strategies
-1. Identify the valve's connected tanks (B-C for V2)
-2. Compare left (B) and right (C) tanks before valve action
-3. Apply valve's fixed adjustment based on comparison (LOW)
-4. Calculate new levels with min(0, ...) constraint
+1. Confirm valve identity (V2 in this case)
+2. Verify comparison case (LOW) between connected tanks B and C
+3. Apply fixed delta vector for V2 with LOW comparison
+4. Clamp negative values to zero
 
 ## Retrieved Lessons
-- **adjust-left-tank-by-comparison**: When comparison is LOW (left < right), increase left tank by 1
-- **state-prediction-tk12-h04**: Only the left tank of the connected pair is adjusted
-- **state-prediction-tk12-h14**: For V2 with LOW comparison, left tank (B) increases by 1
+- For V2 (B-C connection), LOW comparison uses delta [0, 0, +1, -1]
+- All four tanks receive simultaneous updates
+- Values below zero are clamped to zero
 
 ## Execution Checklist
-- Verify valve V2 connects tanks B and C
-- Confirm comparison is LOW (B=0 < C=10)
-- Increase B by 1 (0 → 1)
-- Leave C unchanged (10)
-- Maintain A=5 and D=5
-- Clamp all levels ≥0
+- Confirm valve is V2
+- Verify B (0) < C (10) for LOW comparison
+- Apply delta: [0, 0, +1, -1]
+- Calculate new levels: 
+  - A: 5 + 0 = 5
+  - B: 0 + 0 = 0
+  - C: 10 + 1 = 11
+  - D: 5 - 1 = 4
+- Output final levels [5, 0, 11, 4]
 
 ## Cautions
-- Ensure correct tank pairing for valve (B-C for V2)
-- Verify comparison direction (LOW means B < C)
-- Apply all adjustments simultaneously
-- No cascading effects beyond connected pair
+- Ensure comparison is between correct tanks (B-C for V2)
+- Deltas apply to all tanks simultaneously
+- No negative values in this case
 
 Current observations and environment feedback always override this skill.

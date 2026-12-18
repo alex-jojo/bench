@@ -1,64 +1,86 @@
 
 
-```markdown
-# Skill: W11 Work Order Processing Guide
+# Skill: W11 Work Order Execution Guide  
+**Application Procedure**  
+1. **Identify Target Output**: Determine the deliverable (e.g., `output:treat_core`, `product-orion`, or `delivered`).  
+2. **Check Starting Stock**: Verify which outputs are pre-existing (e.g., `treat_core`, `activate_joint`).  
+3. **Process Required Steps**: Execute tools in dependency order, ensuring prerequisites are met.  
+4. **Inspect**: Confirm outputs are available via `inspect` before submission.  
+5. **Submit**: Use `finish_work_order` for local orders or `deliver` for product/delivery orders.  
 
-## Application Procedure
-1. **Check Starting Stock**: Verify if the target output is already present in `starting_stock`. If so, submit directly using `finish_work_order` (R01, R20).
-2. **Process Required Steps**: If the target requires processing, follow the sequence below, ensuring all prerequisites are met:
-   - **Core Preparation**: 
-     - If `treat_core` is missing, run `treat_core` (R01). 
-     - If `form_core` is required, run `form_core` (R02, R11). 
-   - **Joint Activation**: 
-     - If `activate_joint` is missing, run `activate_joint` (R03). 
-     - If `shape_joint` is required, run `shape_joint` (R04, R12). 
-   - **Assembly & Calibration**: 
-     - Run `assemble_unit` (R05, R09) after `form_core` and `activate_joint`. 
-     - Run `calibrate_bench` (R06, R14) after `shape_joint`. 
-   - **Tuning & Packaging**: 
-     - Run `tune_unit` (R07, R15) after `assemble_unit` and `shape_joint`. 
-     - Run `package_unit` (R16, R17) after `tune_unit`. 
-3. **Submission**: 
-   - For **local orders**: Use `finish_work_order` (R03, R07). 
-   - For **product/delivery orders**: Use `deliver` (R08, R19) only after all acceptance rule outputs are available. 
-   - Always inspect `available_outputs` (R05, R19) before submission to confirm completeness.
+---
 
-## Conditional Rules
-- **Direct Submission**: 
-  - If `output:treat_core` or `output:form_core` is in `starting_stock`, skip processing (R01, R02). 
-  - If `output:assemble_unit` is in `starting_stock` and no dependencies are missing, submit directly (R05). 
-- **Prerequisite Checks**: 
-  - `shape_joint` requires `activate_joint` (R12). 
-  - `form_core` requires `treat_core` (R11). 
-  - `assemble_unit` requires `form_core` and `activate_joint` (R13). 
-  - `calibrate_bench` requires `shape_joint` (R06). 
-  - `tune_unit` requires `assemble_unit` and `shape_joint` (R15). 
-  - `package_unit` requires `tune_unit` (R17). 
-- **Submission Validity**: 
-  - `finish_work_order` is valid for local orders (R03). 
-  - `deliver` is valid for product orders only if all acceptance rule outputs are present (R19). 
-  - Repeating steps (e.g., re-running `treat_core`) invalidates the workpiece (R20). 
+## **Conditional Rules**  
+### **1. Direct Output Production**  
+- **If** the target is `output:treat_core` and `treat_core` is in starting_stock:  
+  - **Do**: Use `treat_core` directly.  
+  - **Submit**: Use `finish_work_order`.  
+- **If** the target is `output:form_core` and `treat_core` is in starting_stock:  
+  - **Do**: Use `form_core` directly.  
+  - **Submit**: Use `finish_work_order`.  
+- **If** the target is `output:activate_joint` and no prior steps are needed:  
+  - **Do**: Use `activate_joint` directly.  
+  - **Submit**: Use `finish_work_order`.  
 
-## Unresolved Cases
-- **Dependency Conflicts**: 
-  - `form_core` may or may not require `treat_core` depending on context (R11 vs. R02). 
-  - `calibrate_bench` may require additional steps beyond `shape_joint` (R14). 
-- **Order Flexibility**: 
-  - The sequence `calibrate_bench` → `tune_unit` is valid, but other orders may require different sequences (R08). 
-- **Missing Prerequisites**: 
-  - `package_unit` failure may stem from missing `tune_unit` or unobserved dependencies (R16, R19). 
-- **Tool Redundancy**: 
-  - `form_core` may be redundant if `treat_core` is already present (R02). 
-  - `inspect` is not explicitly required for submission, but its absence may invalidate delivery (R19). 
+### **2. Sequential Processing for Complex Outputs**  
+- **If** the target requires `output:assemble_unit`:  
+  - **Do**:  
+    1. Process `form_core` (requires `treat_core` from starting_stock).  
+    2. Process `assemble_unit` (requires `form_core` and `activate_joint`).  
+  - **Submit**: Use `finish_work_order`.  
+- **If** the target requires `output:calibrate_bench`:  
+  - **Do**:  
+    1. Process `activate_joint` (if not in starting_stock).  
+    2. Process `shape_joint` (requires `activate_joint`).  
+    3. Process `calibrate_bench` (requires `shape_joint`).  
+  - **Submit**: Use `finish_work_order`.  
+- **If** the target requires `output:tune_unit`:  
+  - **Do**:  
+    1. Process `treat_core` (if not in starting_stock).  
+    2. Process `form_core` (requires `treat_core`).  
+    3. Process `assemble_unit` (requires `form_core` and `activate_joint`).  
+    4. Process `shape_joint` (requires `activate_joint`).  
+    5. Process `tune_unit` (requires `assemble_unit`, `shape_joint`, `form_core`, `treat_core`, and `activate_joint`).  
+  - **Submit**: Use `finish_work_order`.  
 
-## Reservations
-- This guide is based on observed trajectories and cannot generalize to all configurations. 
-- Conflicts between rules (e.g., `form_core` vs. `treat_core` dependencies) require contextual validation. 
-- Missing steps (e.g., `package_unit`) directly invalidate submission (R19). 
-- Repeating steps (e.g., re-running `treat_core`) permanently scraps the workpiece (R20). 
+### **3. Product Delivery Workflow**  
+- **If** the target is `delivered` (product order):  
+  - **Do**:  
+    1. Process `treat_core` (if not in starting_stock).  
+    2. Process `form_core` (requires `treat_core`).  
+    3. Process `assemble_unit` (requires `form_core` and `activate_joint`).  
+    4. Process `shape_joint` (requires `activate_joint`).  
+    5. Process `calibrate_bench` (requires `shape_joint`).  
+    6. Process `tune_unit` (requires `assemble_unit`, `shape_joint`, `form_core`, `treat_core`, and `activate_joint`).  
+    7. Process `package_unit` (requires `tune_unit` and `assemble_unit`).  
+  - **Submit**: Use `deliver`.  
 
-## Key Constraints
-- **Single-Use Processing**: Completed operations cannot be reused (R05). 
-- **Resource Limits**: Work units are consumed per action; optimize step order to avoid exhaustion. 
-- **Terminal Validation**: Always inspect `available_outputs` before submission to confirm all required outputs are present. 
-```
+### **4. Submission Rules**  
+- **Local Orders**: Use `finish_work_order` if the target is a single output (e.g., `output:activate_joint`, `output:treat_core`).  
+- **Product/Delivery Orders**: Use `deliver` only if all acceptance rule outputs are present (e.g., `package_unit`, `tune_unit`, `assemble_unit`).  
+- **Inspection**: Always perform `inspect` before submission to confirm outputs are available.  
+
+---
+
+## **Unresolved Cases**  
+1. **Dependency Variability**:  
+   - If `treat_core` is in starting_stock, `form_core` may still be required in some workflows (e.g., if `form_core` is a prerequisite for downstream steps not observed here).  
+   - `calibrate_bench` may require additional steps (e.g., `treat_core` or `assemble_unit`) in other contexts.  
+
+2. **Tool Redundancy**:  
+   - `form_core` may be unnecessary if `treat_core` is present, but its inclusion in some trajectories suggests it could be a rule-specific exception.  
+
+3. **Submission Exceptions**:  
+   - `deliver` may require explicit `inspect` before submission, but this is not enforced in all cases.  
+   - Missing `package_unit` invalidates delivery, but other unobserved outputs (e.g., `tune_unit`) could also cause rejection.  
+
+---
+
+## **Key Constraints**  
+- **No Repeats**: Reusing a completed tool (e.g., `treat_core` after it’s already in starting_stock) scraps the workpiece.  
+- **Resource Limits**: Use `inspect` to track work units and avoid exhaustion.  
+- **Order Sensitivity**: Steps like `calibrate_bench` and `tune_unit` must follow specific sequences; reordering may fail.  
+
+---  
+
+This skill is derived from observed trajectories and does not generalize to all possible configurations. Always verify prerequisites and avoid redundant steps.

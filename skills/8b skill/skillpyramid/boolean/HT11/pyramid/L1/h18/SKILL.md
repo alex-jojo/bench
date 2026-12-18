@@ -1,34 +1,36 @@
 ---
-name: ht-ht11-h18
+name: HT-ht11-h18
 description: |
-  Selects the correct hotel based on trip conditions by reusing shared evaluation logic
+  Determines hotel selection when lead guest arrives via train (b = true) and stay spans three consecutive nights (c = true)
 ---
 
-# HT-HT11-H18 Hotel Selection
+# Hotel Selection for Train Arrival with Consecutive Nights
 
 ## Purpose
-Determines the appropriate hotel for a business trip by reusing standardized condition evaluation logic.
+Selects a hotel when the lead guest arrives via train (b = true) and the trip includes three consecutive nights (c = true).
 
 ## When to Use
-- When selecting a hotel for a trip with known intercity transport, stay duration, and arrival timing
-- When conditions a-f are part of the decision-making framework
+When the lead guest's intercity travel is via train (b = true) and the stay duration meets three consecutive nights (c = true).
 
 ## Inputs / Expected Context
-- Observations about meeting times (a), intercity transport (b), stay duration (c), arrival times (d), first visit status (e), and group size (f)
-- Task-specific hotel options (Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel)
+- Trip itinerary with conditions a, b, c, d, e, f
+- Lead guest's intercity travel method (train)
+- Stay duration of three consecutive nights
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: conditions a-f are available | provides: hotel selection]
-2. Return the hotel name from the evaluation result
+[reuse skill: condition-evaluation-order | when: conditions need prioritized checking | provides: a → b → c evaluation sequence]
+1. Evaluate conditions in sequence (a → b → c) using condition-evaluation-order
+2. If condition `b` (train intercity arrival) is the first true condition, proceed with train-specific selection logic
+3. The correct hotel for `b` is not Songting Hotel (confirmed by feedback)
+4. Final selection between Yunbo Hotel and other options remains unresolved
 
 ## Verification
-- Confirm the shared logic was invoked with complete condition data
-- Validate hotel selection matches the evaluation's output
+Confirm the hotel selection aligns with the train arrival condition (b = true) and three-night stay (c = true).
 
 ## Constraints / Guardrails
-- Relies entirely on the shared logic's condition priority and mapping
-- Preserves all constraints from the original evaluation logic
-- Maintains exclusion of Songting Hotel for b = true scenarios
+- Must follow the a → b → c evaluation order
+- Cannot override condition priority
+- Default selection only applies if all conditions are false
 
 ## Output
-Hotel name determined by the shared condition evaluation logic
+Hotel selected based on train arrival (b = true) and three-night stay (c = true)

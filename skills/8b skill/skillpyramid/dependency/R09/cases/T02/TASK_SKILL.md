@@ -1,28 +1,28 @@
-# Attach Dictionary and Publish
+# Attach Dictionary with Group Expansion
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Attach the account dictionary to the worksheet and publish the deliverable once the `dictionary_attached` output is confirmed.
+Attach the account dictionary to the worksheet after expanding necessary groups to fulfill the "dictionary_attached" deliverable.
 
 ## Possible Strategies
-1. Load the account dictionary using `load_dictionary` to produce the required output.
-2. Inspect the worksheet to verify `dictionary_attached` is available.
-3. Publish the worksheet once the deliverable is met.
+1. Expand the outermost remaining group (store, period, or account) to unlock data for dictionary attachment.
+2. Load the account dictionary to produce `dictionary_attached`.
+3. Publish the worksheet once the dictionary is successfully attached.
 
 ## Retrieved Lessons
-- **Dependency-r09-r13**: Confirm the dictionary is not already attached before loading it.
-- **Dependency-r09-r04**: Load the dictionary after ensuring the base worksheet is available and group expansions are complete if required.
-- **Dependency-r09-r05**: Use `load_dictionary` as the foundational step for dictionary attachment.
+- **Group Expansion Prerequisite**: Dictionary attachment requires group expansion (as per `dependency-r09-r04` and `dependency-r09-r19`). 
+- **Single-Use Operations**: Expansions and dictionary loading are single-use; reapplying them invalidates the workflow.
+- **Validation**: Confirm `dictionary_attached` appears in `available_outputs` after loading.
 
 ## Execution Checklist
-1. **Check for `dictionary_attached`**: Use `inspect` to confirm the output is missing.  
-2. **Load dictionary**: Execute `load_dictionary` to attach the account dictionary.  
-3. **Verify attachment**: Use `inspect` again to confirm `dictionary_attached` is now available.  
-4. **Publish**: Call `publish` to submit the worksheet with the attached dictionary.  
+1. **Inspect** the worksheet to confirm `dictionary_attached` is missing and groups (store, period, account) are unexpanded.  
+2. **Expand** the outermost remaining group (e.g., `expand_account`, `expand_period`, or `expand_store`) to unlock data.  
+3. **Load the dictionary** using `load_dictionary` to produce `dictionary_attached`.  
+4. **Publish** the worksheet via `publish` once `dictionary_attached` is confirmed in `available_outputs`.  
 
 ## Cautions
-- Assumes `dictionary_attached` is the sole required output; verify no additional steps (e.g., group expansions) are needed.  
-- Fails if `load_dictionary` is already applied or if `dictionary_attached` is missing after the operation.  
-- Requires `base_worksheet` to be present as a prerequisite.  
+- Group expansion must occur before dictionary loading; skipping this step voids the workflow.  
+- Do not reuse expansions or dictionary loading after success; this invalidates the candidate.  
+- Ensure sufficient work units (minimum 1 for `load_dictionary`) and calls (minimum 1 for expansion + 1 for loading + 1 for publish).  
 Current observations and environment feedback always override this skill.

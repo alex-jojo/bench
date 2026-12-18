@@ -1,32 +1,29 @@
-# Predict Board State After g1 Click (P05)
+# Board State Prediction After Clicking g1 (Value 0)  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Predict the board state after clicking a g1 cell with value 0 in the P05 benchmark, applying glyph-specific transition rules.
+## Purpose  
+Predict the board state after clicking a cell with glyph `g1` when the clicked cell's value is `0`, following deterministic transition rules.  
 
-## Possible Strategies
-1. Verify clicked cell (B) is g1 with value 0
-2. Apply g1 transition rules for value 0 (toggle self and cell below)
-3. Calculate neighbor cell modifications using glyph-specific propagation
-4. Generate new board state with simultaneous updates
+## Possible Strategies  
+1. **Identify Glyph**: Confirm the clicked cell (B) has glyph `g1`.  
+2. **Check Value**: Verify the clicked cell's value is `0` (as given).  
+3. **Apply Rule**: For `g1` with value `0`, flip the cell only (no neighbor interactions).  
+4. **Boundary Handling**: Ensure no out-of-bounds neighbors are processed.  
+5. **Simultaneous Update**: Apply changes using the original board state.  
 
-## Retrieved Lessons
-- **g1 Rule**: Clicking a g1 cell with value 0 toggles itself and the cell directly below (confirmed by B→E interaction)
-- **Boundary Handling**: If cell is on bottom row, only toggle itself (not applicable here as B is row 1)
-- **Simultaneous Updates**: All changes must use original board state (before click)
+## Retrieved Lessons  
+- **board-transition-rules-g1-g2-g3**: For `g1` with value `0`, only the clicked cell is flipped. Neighbors are unaffected.  
 
-## Execution Checklist
-1. **Verify Clicked Cell**: Confirm cell B is g1 with value 0 (original state: B=0)
-2. **Apply Transition Rules**:
-   - Toggle cell B (0 → 1)
-   - Toggle cell E (directly below B, original state: E=1 → 0)
-3. **Preserve Other Cells**: All other cells (A, C, D, F, G, H, I) remain unchanged
-4. **Generate New State**: Combine changes with original state
+## Execution Checklist  
+- **State Check**: Confirm the clicked cell (B) is `g1` and its value is `0`.  
+- **Rule Application**: Flip the clicked cell (B) from `0` to `1`.  
+- **Boundary Check**: Ensure no neighbor interactions are applied (no down neighbor for B in this case).  
+- **Final State**: Update the board state by replacing the clicked cell's value while keeping others unchanged.  
 
-## Cautions
-- Assumes no chained interactions or delayed effects
-- Requires explicit value check before transition
-- Boundary handling is critical for edge cells (not applicable here)
+## Cautions  
+- **Original State**: Always use the board state **before** the click for calculations.  
+- **No Chained Effects**: Only the clicked cell is modified; no additional interactions occur.  
+- **Boundary Clipping**: If neighbors are out of bounds (e.g., B in row 1, column 2 has no down neighbor), ignore them.  
 
 Current observations and environment feedback always override this skill.

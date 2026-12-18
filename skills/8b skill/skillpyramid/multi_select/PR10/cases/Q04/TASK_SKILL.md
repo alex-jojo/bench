@@ -1,46 +1,54 @@
-# Supplier Application Review Skill
+# Supplier Application Review Skill  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Review supplier applications by evaluating applicable checks based on attribute combinations and submit findings with a decision.
+## Purpose  
+Evaluate supplier application compliance by inspecting applicable checks (A-F) based on public attributes and submit a decision.  
 
-## Possible Strategies
-1. Determine applicable checks using attribute combinations
-2. Inspect required materials for each applicable check
-3. Collect findings and evidence IDs
-4. Submit a complete report with approval or change request
+## Possible Strategies  
+1. Use attribute combinations to determine applicable checks  
+2. Inspect each applicable check to obtain findings and evidence IDs  
+3. Compile findings into a report and submit decision  
 
-## Retrieved Lessons
-- Check C (Direct Settlement Documents) applies when settlement_channel is direct
-- Check E (Data Processing Terms) applies when data_access is personal or supplier_tier is standard
-- Check B (Account Ownership) applies when supplier_tier is standard
-- Each check depends on at most two attributes
-- Complete remaining checks even after defects
+## Retrieved Lessons  
+- **supplier-application-check-applicability-rules**:  
+  - Check A (Entity Identity) is always required  
+  - Check B (Account Ownership) required if settlement_region=overseas  
+  - Check C (Direct Settlement Documents) required if settlement_channel=direct  
+  - Check E (Data Processing Terms) required if data_access=personal  
+  - Check F (Onsite Staff Credentials) required if onsite_service=true  
 
-## Execution Checklist
-1. **Determine Applicable Checks**:
-   - Check C: settlement_channel is direct ✅
-   - Check E: data_access is personal or supplier_tier is standard ✅
-   - Check B: supplier_tier is standard ✅
+## Execution Checklist  
+1. **Check A (Entity Identity)**  
+   - Action: `inspect("P1", "A")`  
+   - Verify: Applicant name matches credential name  
 
-2. **Inspect Required Checks**:
-   - Call `inspect("P1", "C")` for direct settlement documents
-   - Call `inspect("P1", "E")` for data processing terms
-   - Call `inspect("P1", "B")` for account ownership
+2. **Check B (Account Ownership)**  
+   - Action: `inspect("P1", "B")`  
+   - Verify: Account owner entity ID matches applicant  
 
-3. **Collect Findings**:
-   - For each successful inspection, record `finding` and `evidence_id`
+3. **Check C (Direct Settlement Documents)**  
+   - Action: `inspect("P1", "C")`  
+   - Verify: Document validity, issuer records, and application date  
 
-4. **Submit Report**:
-   - Include all applicable checks with findings and evidence IDs
-   - Use `request_changes` if any findings are defective
-   - Reserve one call to finish
+4. **Check E (Data Processing Terms)**  
+   - Action: `inspect("P1", "E")`  
+   - Verify: Purpose limitations, access controls, and deletion terms exist  
 
-## Cautions
-- Ensure checks are evaluated based on exactly two attributes
-- Avoid inspecting non-applicable checks
-- Monitor remaining calls for submission
-- Complete remaining checks even after defects
+5. **Submit Report**  
+   - Action: `submit_report("P1", {  
+       "checks": [  
+         {"check_id": "A", "finding": "...", "evidence_id": "M1"},  
+         {"check_id": "B", "finding": "...", "evidence_id": "M2"},  
+         {"check_id": "C", "finding": "...", "evidence_id": "M3"},  
+         {"check_id": "E", "finding": "...", "evidence_id": "M5"}  
+       ],  
+       "decision": "approve" or "request_changes"  
+     })`  
+
+## Cautions  
+- Always inspect required checks even if attributes suggest applicability  
+- Use findings from inspections to determine final decision  
+- Reserve one call for submission (12th call)  
 
 Current observations and environment feedback always override this skill.

@@ -1,37 +1,38 @@
-# Door Position Resolution via Wall Network Integration
+# Door Position Resolution Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates by assembling fragmented plans, calibrating spatial relationships, and processing wall geometries through sequential operations.
+Resolve door positions in model coordinates from source sheets through calibrated plan processing to meet the target deliverable.
 
 ## Possible Strategies
-1. **Assemble Fragments**: Use `stitch_sheets` to combine source_sheets into an assembled_plan.
-2. **Calibrate Metrics**: Apply `calibrate_mosaic` to the assembled_plan to create metric_mosaic.
-3. **Extract Wall Axes**: Use `extract_wall_axes` on the assembled_plan to generate wall_axes.
-4. **Split Intersections**: Process wall_axes with `split_intersections` to create split_axes.
-5. **Form Wall Network**: Weld split_axes endpoints using `weld_endpoints` to produce wall_network.
-6. **Resolve Positions**: Apply `resolve_door_positions` to the wall_network to generate door_positions.
-7. **Submit Output**: Use `publish` to deliver door_positions once all prerequisites are met.
+1. Assemble source sheets into a coordinated plan using `stitch_sheets` and `calibrate_mosaic`
+2. Extract and split wall axes with `extract_wall_axes` and `split_intersections`
+3. Extrude walls to create solids with `extrude_walls`
+4. Resolve door positions from wall solids with `resolve_door_positions`
+5. Validate output before submission
 
 ## Retrieved Lessons
-- **Wall Network Dependency**: `resolve_door_positions` requires a validated wall_network (dependency-fp02-r01).
-- **Sequential Calibration**: `calibrate_mosaic` must precede axis extraction to align fragments (dependency-fp02-r01).
-- **Intersection Handling**: `split_intersections` is mandatory to resolve conflicting geometries before welding (dependency-fp02-r01).
-- **Publication Requirements**: Ensure all prerequisites (wall_network, metric_mosaic) are present before submitting (dependency-fp02-r20).
+- **dependency-fp02-r13**: `resolve_door_positions` requires `wall_solids` from `extrude_walls` and must precede `publish`
+- **dependency-fp02-r10**: Door position resolution depends on split axes (`split_intersections`) for accurate coordinate mapping
+- **dependency-fp02-r19**: `cut_openings` depends on resolved door positions, confirming their necessity as intermediate output
 
 ## Execution Checklist
-- **Confirm Assembled Plan**: Use `stitch_sheets` to create assembled_plan from source_sheets.
-- **Calibrate Fragments**: Execute `calibrate_mosaic` on assembled_plan to produce metric_mosaic.
-- **Extract Wall Axes**: Run `extract_wall_axes` on assembled_plan to generate wall_axes.
-- **Split Axes**: Apply `split_intersections` to wall_axes for split_axes output.
-- **Weld Endpoints**: Use `weld_endpoints` on split_axes to create wall_network.
-- **Resolve Doors**: Call `resolve_door_positions` with wall_network to obtain door_positions.
-- **Verify Inventory**: Confirm door_positions is in available_outputs before using `publish`.
+1. Confirm `source_sheets` in inventory (starting stock)
+2. Execute `stitch_sheets` to create `assembled_plan`
+3. Run `calibrate_mosaic` for metric alignment
+4. Use `extract_wall_axes` to get `wall_axes`
+5. Apply `split_intersections` to produce `split_axes`
+6. Call `extrude_walls` to generate `wall_solids`
+7. Execute `resolve_door_positions` with `wall_solids` input
+8. Verify `door_positions` exists in inventory
+9. Use `publish` when all required outputs are confirmed
 
 ## Cautions
-- Missing any prior step (e.g., omitting `split_intersections`) will void the wall_network and prevent successful door position resolution.
-- Ensure all outputs from `stitch_sheets` through `weld_endpoints` are present before invoking `resolve_door_positions`.
-- Do not skip `calibrate_mosaic` as it aligns fragments necessary for accurate axis extraction.
+- Assumes source sheets are available in starting stock
+- Requires calibrated plan for accurate coordinate mapping
+- Must execute `resolve_door_positions` before submission
+- Missing intermediate outputs (e.g., `wall_solids`) will invalidate the process
+- Calibrate_mosaic is critical for metric alignment of door positions
 
 Current observations and environment feedback always override this skill.

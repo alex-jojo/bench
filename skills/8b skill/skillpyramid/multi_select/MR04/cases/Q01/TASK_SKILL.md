@@ -1,37 +1,39 @@
-# Room Setup with Attribute-Based Configuration
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices based on booking attributes and initial device states when no specific flags are active, ensuring required devices are on and others are off.
+Configure room devices based on meeting attributes and venue policy when no flags are active, ensuring the room is ready with exactly the required devices.
 
 ## Possible Strategies
-1. Evaluate booking attributes to determine required device states
-2. Compare current device states with target states derived from attributes
-3. Adjust switches for devices in incorrect states
-4. Confirm room readiness when all requirements are met
+1. Evaluate all five attributes (presentation, remote_attendees, training, large_meeting, breakout_groups)
+2. Determine device requirements based on attribute combinations
+3. Enable required devices one at a time
+4. Confirm room readiness with final check
 
 ## Retrieved Lessons
-- **Always-on devices**: Devices `a` and `d` are always required (from room-setup-training-breakout-groups)
-- **Adjust initial states**: Device `e` should be off if initially on (from room-setup-training-breakout-groups)
-- **Attribute policy**: Use up to two attributes per device (from set-device-states-by-attributes)
+- Device requirements are conditional on attribute values, not defaults
+- Main lighting (a) is only required when explicitly needed by attributes
+- Video conferencing terminal (d) requires remote_attendees = true
+- Projector (c) and lectern amplification (e) require presentation = true
+- Shared whiteboard link (f) requires breakout_groups = true
+- Door occupancy sign (b) requires large_meeting = true
+- Training sessions (training = true) may have additional requirements
 
 ## Execution Checklist
-1. **Verify initial state**: Confirm devices `a`, `b`, `d`, `e` are on (as per observation)
-2. **Check requirements**:
-   - Device `a` must remain on (always required)
-   - Device `d` must remain on (always required)
-   - Device `b` should be off (not required with no active flags)
-   - Device `e` should be off (needs explicit adjustment)
-3. **Execute adjustments**:
-   - Call `set_device("b", false)` if currently on
-   - Call `set_device("e", false)` if currently on
-4. **Confirm completion**: Call `ready()` when all required devices are correctly configured
+1. Verify all attributes are false: 
+   - presentation = false
+   - remote_attendees = false
+   - training = false
+   - large_meeting = false
+   - breakout_groups = false
+2. Confirm no devices are required based on attribute values
+3. Call ready() to confirm room readiness with empty on-list
 
 ## Cautions
-- Assumes devices `a` and `d` are always required when no attributes are active
-- Device `b` and `e` may require explicit adjustment based on policy
-- Verify device states after each adjustment
-- Reserve one call to finish with `ready()`
+- Assume no devices are required by default
+- Avoid enabling devices not explicitly mandated by policy
+- Verify all attributes are false before making decisions
+- Be cautious of implicit assumptions about device requirements
 
 Current observations and environment feedback always override this skill.

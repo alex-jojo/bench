@@ -1,37 +1,26 @@
 ---
 name: multi-select-gb11-r20
 description: |
-  Gift Packing Skill: Profile-Specific Inclusion Rules with Conditional Reuse
+  Gift Packing Skill for Profile-06 with conditional item inclusion
 ---
 
-# Gift Packing Skill: Profile-Specific Inclusion Rules with Conditional Reuse
+## Gift Packing Skill for Profile-06
 
-## Purpose
-Apply conditional item inclusion rules with profile-specific overrides for gift packing.
+### Applicability Rules
+- **a (Tea):** Included when `member` and `first_order` are true
+- **b (Cookies):** Included when `member` and `first_order` are true
+- **d (Tasting sample):** Included when `member` and `first_order` are true
+- **c (Birthday card):** Untested; no evidence in R20
+- **e (Decorative ribbon):** Untested; no evidence in R20
+- **f (Extra cushioning pad):** Untested; no evidence in R20
+- **x (Brand sticker):** Untested; no evidence in R20
+- **y (Coaster):** Untested; no evidence in R20
 
-## When to Use
-- When packing a gift box with conditional item requirements
-- When order attributes like `member`, `first_order`, `gift_wrap`, `courier`, or `birthday` are known
-- When excluding items like `y` (Coaster) based on profile-specific rules
+### Packing & Sealing Procedure
+1. [reuse skill: conditional-item-inclusion | when: `member` is true and `first_order` is true | provides: conditional inclusion of a, b, d]
+2. Call `seal()` only after confirming the box contains exactly these three items.
 
-## Inputs / Expected Context
-- Order attributes: `gift_wrap`, `courier`, `birthday`, `member`, `first_order`
-- Shelf item IDs: a (Tea), b (Cookies), c (Birthday card), d (Tasting sample), e (Decorative ribbon), f (Extra cushioning pad), x (Brand sticker)
-
-## Workflow
-1. [reuse skill: conditional-item-inclusion | when: `member`, `first_order`, `gift_wrap`, `courier`, `birthday` | provides: conditional item inclusion]
-2. **Exclude** `y` (Coaster) from the box if it appears
-3. **Seal** the box after confirming all required items are included (no extra items)
-
-## Verification
-- Confirm items are included exactly when their corresponding attribute is true
-- Ensure no unneeded items like `y` (Coaster) are packed
-- Validate that `a` (Tea) and `b` (Cookies) are included for `member=true` and `first_order=true`
-
-## Constraints / Guardrails
-- Excludes `y` (Coaster) by default
-- Does not handle untested or conflicting rules (e.g., `a` for `gift_wrap`)
-- Assumes no overlap between attribute conditions unless explicitly stated
-
-## Output
-- A box containing only items required by the active order attributes, excluding `y` (Coaster)
+### Unresolved Uncertainty
+- The inclusion of **a, b, d** is tied to `member` and `first_order` in this single example, but no other profiles are available to validate or refute this rule.
+- Other items (**c, e, f, x, y**) may have different conditions not observed here. For instance, `gift_wrap` could influence **e** or **c**, but no data exists to confirm this.
+- A failed attempt with identical attributes (e.g., `member=true`, `first_order=true`) could reveal contradictions, but no such data is provided.

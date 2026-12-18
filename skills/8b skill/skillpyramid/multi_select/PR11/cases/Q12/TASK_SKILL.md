@@ -1,41 +1,50 @@
-# Supplier Application Review Framework
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Systematically review supplier applications by determining applicable checks based on attribute combinations, inspecting required checks, and submitting a decision based on findings.
+Determine applicable checks (A-F) for supplier applications based on public attributes, execute required inspections, and submit a compliant report with approve/request_changes decision.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute-based rules
-2. Inspect each applicable check to gather findings and evidence
-3. Compile findings into a report
-4. Submit report with approval or change request decision
+1. Analyze application attributes to determine check applicability
+2. Execute inspections for applicable checks using inspect tool
+3. Compile findings and submit report with decision
 
 ## Retrieved Lessons
-- **Attribute-based applicability**: Use combinations of up to two attributes to determine check requirements
-- **Check prioritization**: Inspect checks with confirmed applicability first (e.g., F for onsite_service=true)
-- **Consistent workflow**: Follow the inspect-inspect-submit pattern for reliable results
+- Use public attributes to determine check applicability according to fixed policy
+- Always verify findings against actual material evidence
+- Some checks may require material inspection even if attributes suggest applicability
 
 ## Execution Checklist
-1. **Determine Applicability**:
-   - Check A (Entity Identity): Always applicable
-   - Check D (Platform Payment Authorization): settlement_channel == "platform"
-   - Check F (Onsite Staff Credentials): onsite_service == true
+1. **Check A (Entity Identity)**  
+   - Inspect using `inspect("P1", "A")`  
+   - Required always (no attribute dependency)  
+   - Verify applicant name matches credential  
 
-2. **Inspect Checks** (in any order):
-   - Call `inspect("P1", "A")`
-   - Call `inspect("P1", "D")`
-   - Call `inspect("P1", "F")`
+2. **Check B (Account Ownership)**  
+   - Inspect using `inspect("P1", "B")`  
+   - Required always (policy mandate)  
+   - Verify account owner's entity ID matches applicant  
 
-3. **Submit Report**:
-   - Include findings and evidence IDs from inspections
-   - Use `request_changes` if any finding is defective
-   - Use `approve` if all findings are consistent
+3. **Check D (Platform Payment Authorization)**  
+   - Inspect using `inspect("P1", "D")`  
+   - Required because settlement_channel is "platform"  
+   - Verify authorizing entity and signature verification  
+
+4. **Check F (Onsite Staff Credentials)**  
+   - Inspect using `inspect("P1", "F")`  
+   - Required because onsite_service is true  
+   - Verify staff member's employer and credential validity  
+
+5. **Submit Report**  
+   - After inspecting all applicable checks  
+   - Use `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`  
+   - Include findings and evidence IDs from inspections  
 
 ## Cautions
-- **Tool Call Budget**: 12 calls available - reserve one for submission
-- **Attribute Dependencies**: Rules are fixed across applications
-- **Defective Materials**: Inspect even if material appears defective
-- **Order Flexibility**: Checks can be inspected in any order
+- Policy conditions may differ from surface-level attribute relationships
+- Always verify findings against actual material evidence
+- Complete all applicable checks even if material defects are found
+- Use exact check IDs and finding codes from the tool's enum list
 
 Current observations and environment feedback always override this skill.

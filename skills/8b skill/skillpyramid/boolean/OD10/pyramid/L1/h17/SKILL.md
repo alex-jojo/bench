@@ -1,42 +1,38 @@
 ---
 name: od-od10-h17
 description: |
-  Skill for determining promotion based on ordered conditions and default fallback
+  Determines promotion for a member customer who ordered via app but failed to meet subtotal or store-brand conditions, defaulting to "No promotion"
 ---
 
-# OD-od10-h17 Promotion Logic
+# Promotion Decision for App Users with Membership
 
 ## Purpose
-Select the applicable promotion based on ordered conditions and a default fallback when all conditions are false.
+Determine the applicable promotion for a customer who is a member (b) and used the app (c), but failed to meet subtotal (d) or store-brand (e) conditions.
 
 ## When to Use
-When evaluating promotions for orders that meet specific customer and order criteria.
+- When a customer is a member (b) and orders via app (c)
+- When subtotal (d) or store-brand (e) conditions are not met
+- When the order was placed on a weekday (f is false)
 
 ## Inputs / Expected Context
-- Customer membership status (b)
-- Order placement method (c)
-- First order status (a)
-- Subtotal threshold (d)
-- Store-brand item presence (e)
+- Membership status (b)
+- App usage (c)
+- Subtotal amount (d)
+- Store-brand items presence (e)
 - Order day (f)
-- Default promotion label ("No promotion")
+- Promotion conditions in specified order
 
 ## Workflow
-1. [reuse skill: evaluate-conditions-sequentially | when: conditions are ordered | provides: first true condition's promotion]
-   - Conditions:
-     1. (b AND c) → "CNY 20 off"
-     2. (d AND e) → "Free shipping"
-     3. (f) → "Double points"
-   - Default: "No promotion"
-2. Return the promotion determined by the first true condition or the default
+1. [reuse skill: sequential-condition-evaluator | when: conditions are evaluated in order | provides: promotion decision]
 
 ## Verification
-- Confirm "CNY 20 off" is applied when b and c are true (even if other conditions are also true)
-- Validate default behavior when all conditions are false
+- Confirm "Double points" is excluded when conditions (b AND c) are met but d/e/f fail
+- Validate "No promotion" is selected when all conditions fail
+- Ensure conditions are evaluated in the specified order
 
 ## Constraints / Guardrails
-- Conditions must be explicitly ordered
-- Each condition must map to a unique promotion
+- Requires conditions to be explicitly ordered
+- Cannot handle overlapping fact usage
 - Default must be specified for all condition combinations
 
 ## Output

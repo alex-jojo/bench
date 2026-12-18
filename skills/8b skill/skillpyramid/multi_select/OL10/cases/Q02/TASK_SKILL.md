@@ -1,51 +1,36 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Prepare and submit an onboarding letter by selecting required sections based on employee attributes and submitting the completed document with all necessary information.
+Select the required section IDs for an onboarding work order based on employee attributes and company policy.
 
 ## Possible Strategies
-1. Analyze employee attributes (cohort_training, company_equipment, cross_city_move, support_requested, normally_remote)
-2. Determine required sections using catalog rules and attribute combinations
-3. Write sections with exact field values from work order reference
-4. Submit the completed letter with all required sections
+1. Always include **Appointment (a)** as it is mandatory for all onboarding processes.
+2. Include **Training schedule (c)** if the employee is attending cohort training (`cohort_training = true`).
+3. Exclude **Relocation support (e)** when the employee is not moving cities (`cross_city_move = false`) and has not requested support (`support_requested = false`).
+4. Avoid **Equipment handover (d)** when the company is not issuing equipment (`company_equipment = false`).
+5. Do not include **Remote access (f)** if the employee does not usually work remotely (`normally_remote = false`).
+6. Exclude **Referral award (x)** and **Anniversary benefit (y)** unless explicitly tied to the request or policy.
 
 ## Retrieved Lessons
-- Always include sections a (Position, Start Date) and b (Contact Name, Email) regardless of flags
-- Section c (Training Session, Date) is conditionally required when cohort_training = true and support_requested = true
-- Sections d (Handover Method, Date) and e (Relocation Contact, Deadline) are required when cross_city_move = true and support_requested = true
-- Section f (Benefit Name) is required when company_equipment = true and normally_remote = true
-- Avoid duplicate sections and ensure all fields match reference data exactly
+- **Appointment (a)** is always required (confirmed by reward in step 1).
+- **Training schedule (c)** is required when `cohort_training = true` (explicitly stated in the initial request).
+- **Relocation support (e)** is excluded due to `cross_city_move = false` and `support_requested = false`.
+- **Equipment handover (d)** is not required since `company_equipment = false`.
+- **Remote access (f)** is not needed as `normally_remote = false`.
+- **Referral award (x)** and **Anniversary benefit (y)** are excluded due to lack of explicit policy linkage.
 
 ## Execution Checklist
-1. Check employee attributes from work_order.flags:
-   - cohort_training: true
-   - company_equipment: false
-   - cross_city_move: false
-   - support_requested: false
-   - normally_remote: false
-
-2. Write required sections:
-   - Section a (Position, Start Date) with values:
-     - position: "Office Coordinator"
-     - start_date: "2027-01-18"
-   - Section b (Contact Name, Email) with values:
-     - contact_name: "Casey Moss"
-     - contact_email: "casey.moss@example.org"
-
-3. Verify no other sections are required based on attribute combinations:
-   - Since cross_city_move = false and support_requested = false, sections d/e are not needed
-   - Since company_equipment = false and normally_remote = false, section f is not needed
-   - Section c (training) is not required because support_requested = false
-
-4. Submit the completed letter after confirming all required sections are included with correct fields
+1. **Add section "a" (Appointment)** - Mandatory for all onboarding workflows.
+2. **Add section "c" (Training schedule)** - Required when `cohort_training = true`.
+3. **Verify no other sections are added** - Ensure no unneeded sections like "e", "d", "f", "x", or "y" are included.
+4. **Submit** - Finalize the selection once all required sections are added.
 
 ## Cautions
-- Do not include sections not mandated by the attribute combinations
-- Ensure field values exactly match reference data
-- Avoid duplicate sections which invalidate the entire letter
-- Submit only after verifying all required sections are present and correct
-- The current profile (cohort_training = true) does not trigger section c requirements due to support_requested = false
+- Do not assume section requirements based on names alone.
+- Verify policy dependencies between facts.
+- Avoid adding sections not explicitly required by the facts or policy.
+- Prioritize sections tied directly to stated conditions (e.g., `cohort_training`, `support_requested`).
 
 Current observations and environment feedback always override this skill.

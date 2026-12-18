@@ -1,35 +1,40 @@
 ---
-name: od10-h20
+name: od-od10-h20
 description: |
-  Apply promotion based on sequential condition evaluation using shared logic
+  Determines promotion based on ordered condition evaluation with first true condition triggering promotion, defaulting to "No promotion" if none apply
 ---
 
-# Apply Promotion Based on Conditions
+# Promotion Decision Maker
 
 ## Purpose
-Select the applicable promotion by evaluating ordered conditions and applying the first true condition's label, or the default if none are met.
+Evaluate promotion eligibility by sequentially checking conditions and applying the first true condition's promotion, defaulting to "No promotion" if none are satisfied.
 
 ## When to Use
-When determining promotions based on a set of ordered conditions and a default fallback, using the shared condition evaluation process.
+- When promotions depend on ordered condition checks
+- When multiple conditions could apply but only the first true one matters
+- When default behavior is required if no conditions are met
 
 ## Inputs / Expected Context
-- Three ordered conditions (each with one or more facts)
-- A default promotion label
-- A set of facts (a-f) relevant to the conditions
+- Three ordered conditions: (a AND d), (b AND e), (c AND f)
+- Default promotion value: "No promotion"
+- Current state of facts (a-f) for the order
 
 ## Workflow
-1. [reuse skill: evaluate-conditions-sequentially | when: conditions are ordered and need sequential evaluation | provides: first true condition's promotion or default]
-2. Pass the three conditions and default label to the shared evaluation process
-3. Return the determined promotion label
+1. [reuse skill: sequential-condition-evaluator | when: conditions are ordered and mutually exclusive | provides: promotion decision]
+2. The evaluator checks conditions in sequence: (a AND d) → (b AND e) → (c AND f)
+3. Applies the promotion from the first true condition
+4. Defaults to "No promotion" if all conditions fail
 
 ## Verification
-- Confirm the first true condition's promotion is applied
-- Validate the default is used when all conditions are false
+- Confirm promotion from first true condition (a AND d, b AND e, or c AND f) is applied
+- Validate "No promotion" is used when all conditions fail
+- Ensure conditions are evaluated in the specified order
 
 ## Constraints / Guardrails
-- Conditions must be explicitly ordered
-- Each condition must map to a unique promotion
-- Default must be specified for all condition combinations
+- Conditions must be explicitly ordered as (a AND d), (b AND e), (c AND f)
+- Each condition uses distinct facts
+- Default must be specified as "No promotion"
+- Cannot handle conditions with overlapping fact usage
 
 ## Output
 The promotion label determined by the first true condition or the default

@@ -1,36 +1,33 @@
 ---
 name: od-od01-h19
 description: |
-  Evaluates promotion eligibility for store-brand items (e) by reusing the canonical "CNY 20 off" condition check logic. Handles edge cases and overrides.
+  Determines promotion based on store-brand item and other conditions using shared evaluation logic
 ---
 
-# Store-Brand Item Promotion Check
+# OD-od01-h19 Promotion Evaluation
 
 ## Purpose
-Determines promotion eligibility for orders containing store-brand items (e) by reusing the canonical "CNY 20 off" condition check logic. Accounts for edge cases where conditions may not align with expected outcomes.
+Identifies the applicable promotion by evaluating store-brand item (e) and other order facts using a shared condition-checking skill.
 
 ## When to Use
-- When evaluating promotions for orders with store-brand items (e).
-- When the "CNY 20 off" promotion logic needs to be applied with potential overrides.
+When determining promotions for orders containing store-brand items, with priority given to specific conditions.
 
 ## Inputs / Expected Context
-- Order facts: `e` (store-brand item), `d` (subtotal ≥ CNY 200), `f` (Saturday/Sunday).
-- Condition evaluation order: `e` (first), then `d`, then `f`.
+- Fact e: Order includes store-brand item
+- Fact d: Merchandise subtotal before discounts and shipping ≥ CNY 200
+- Fact f: Order placed on Saturday or Sunday
+- Condition order: d → e → f
 
 ## Workflow
-1. [reuse skill: cny-20-off-promotion-condition-check | when: e, d, f | provides: promotion eligibility]
-2. If "CNY 20 off" is applied, confirm it meets all condition criteria.
-3. If "CNY 20 off" is not applied but `e` is true, investigate potential overrides (e.g., membership status, first-order discounts).
+1. [reuse skill: evaluate-promotion-conditions | when: d, e, f facts are available | provides: promotion label]
 
 ## Verification
-- Confirm "CNY 20 off" is applied when `e` is true and no overriding conditions exist.
-- Validate edge cases where `e` is true but other promotions (e.g., "Double points") take precedence.
+Confirm the promotion label matches the first true condition in the evaluation sequence. Validate that "Double points" is applied when store-brand item (e) is true and subtotal (d) is false.
 
 ## Constraints / Guardrails
-- Relies on the canonical "CNY 20 off" condition check for core evaluation.
-- Does not handle complex overrides beyond basic condition checks.
+- Must use the shared skill for condition evaluation
+- Cannot override the shared skill's condition order
+- Only applicable when fact e (store-brand item) is true
 
 ## Output
-- "CNY 20 off" if conditions are met.
-- "Double points" or other promotions if overriding conditions are detected.
-- "No promotion" if all conditions fail.
+The promotion label determined by the shared skill's condition evaluation, specifically "Double points" when store-brand item (e) is true and subtotal (d) is false.

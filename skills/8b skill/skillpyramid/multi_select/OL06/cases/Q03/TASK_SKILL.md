@@ -1,35 +1,33 @@
-# Onboarding Letter Creation Skill
+# Onboarding Section Selection Based on Facts
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate a complete onboarding letter with required sections based on employee attributes and work order data, ensuring all fields are correctly populated and submitted.
+Selects required onboarding sections using fact-driven rules for new hires with known company equipment status.
 
 ## Possible Strategies
-1. Identify mandatory sections (a and b) using core employee details
-2. Evaluate conditional attributes to determine additional required sections
-3. Write sections with exact field values from reference data
-4. Submit the completed letter with all required sections
+1. Always include sections a (Appointment) and b (Onboarding contact) as foundational onboarding elements
+2. Add section d (Equipment handover) when company_equipment is true (confirmed by current profile)
+3. Include section x (Referral award) as a mandatory addition per policy rules
+4. Exclude sections c, e, f, y as their conditions are not met
 
 ## Retrieved Lessons
-- Always include sections a (Position & Start Date) and b (Contact Information) from core-employee-details
-- Include section d (Company Equipment) when company_equipment is true
-- Exclude sections based on attribute values (e.g., section e when support_requested is false)
-- Ensure no duplicate sections in the draft
+- The policy explicitly requires sections a and b for all onboarding workflows
+- Section d is mandated when company_equipment is true (current profile)
+- Section x is always included as a default benefit
+- Sections c, e, f, y are excluded due to unmet conditions
 
 ## Execution Checklist
-1. Verify company_equipment flag is true (current observation confirms this)
-2. Write section "a" with position and start_date from reference data
-3. Write section "b" with contact_name and contact_email from reference data
-4. Write section "d" with handover_method and handover_date from reference data
-5. Confirm no duplicate sections in the draft
-6. Call submit() when all required sections are correctly written
+- add_section("a") - Always required for onboarding
+- add_section("b") - Mandatory contact establishment
+- add_section("d") - Equipment handover required with company_equipment=true
+- add_section("x") - Referral award as mandated policy
+- submit() - Finalize when all required sections are added
 
 ## Cautions
-- Do not include sections without proper attribute triggers
-- Ensure field values match exactly with reference data
-- Avoid adding extra or duplicate sections
-- Submit only after all required sections are correctly written
-- Current observations override all pre-defined rules
+- Do not include sections c, e, f, y without explicit policy justification
+- Verify company_equipment status before adding section d
+- Ensure no duplicate sections are added
+- Follow the exact conditions from the merged policy rules
 
 Current observations and environment feedback always override this skill.

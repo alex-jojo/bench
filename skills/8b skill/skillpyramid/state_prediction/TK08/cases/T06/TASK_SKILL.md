@@ -1,32 +1,34 @@
-# Valve Level Prediction
+# Valve Operation Level Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict tank levels after opening a valve based on comparison rules between connected tanks.
+Predict water levels in four tanks after opening a specified valve (V1/V2/V3) with a known comparison case (LOW/EQUAL/HIGH) between its connected tanks.
 
 ## Possible Strategies
-1. Verify the comparison between the valve's assigned tanks (A-B for V1, B-C for V2, C-D for V3)
-2. Apply the valve's fixed change pattern based on the comparison result
-3. Calculate new levels with zero-flooring for negative values
+1. Identify the valve (V1/V2/V3) and comparison case (LOW/EQUAL/HIGH)
+2. Retrieve the corresponding delta vector from the valve rules
+3. Apply the delta vector to all four tanks simultaneously
+4. Clamp all values to ≥0 using max(0, before[i] + delta[i])
 
 ## Retrieved Lessons
-- For V1 (A & B): 
-  - LOW (A < B): B decreases by 1
-  - EQUAL (A = B): A increases by 1, B decreases by 1
-  - HIGH (A > B): B increases by 1
-- All changes occur simultaneously
-- Clamp values to zero if negative
+- **V1 LOW**: Δ = [0, -1, 0, +1] (from valve-delta-vectors-for-comparison-cases)
+- **Clamping**: Ensure all values ≥0 using max(0, ...) (from state-prediction-tk08-h10)
+- **Delta Application**: Apply full vector to all tanks, not just connected ones (from state-prediction-tk08-h12)
 
 ## Execution Checklist
-- Confirm valve action (V1, V2, or V3)
-- Verify comparison between assigned tanks (A-B for V1)
-- Apply V1's LOW rule: B decreases by 1
-- Ensure all values remain non-negative
+1. **Valve Identification**: Confirm action is V1 (tanks A & B)
+2. **Comparison Check**: Verify A < B (1 < 6) for LOW case
+3. **Delta Application**: 
+   - A: 1 + 0 = 1
+   - B: 6 + (-1) = 5
+   - C: 7 + 0 = 7
+   - D: 10 + 1 = 11
+4. **Clamping**: All values ≥0, no adjustments needed
 
 ## Cautions
-- Only apply V1's rules when comparison is LOW
-- Ensure no other valves are active
-- Verify zero-flooring for all tanks
+- Only apply V1 LOW delta vector when A < B
+- Full vector affects all tanks even if not directly connected
+- No examples exist for V1 EQUAL/HIGH cases
 
 Current observations and environment feedback always override this skill.

@@ -1,35 +1,40 @@
 ---
-name: track-toggle-classification-reference
+name: state-prediction-r01-h08
 description: |
-  Delegates track relationship classification and toggle logic to a reusable skill for consistent state analysis
+  Skill that evaluates pre-press relationships for K3 (BE) using shared connectivity logic
 ---
 
-# Track Toggle Classification Reference
+### Skill: State Prediction H08  
+**Purpose**  
+Determines the pre-press relationship (direct/indirect/disconnected) for inspection pair BE before pressing K3, using shared track presence and connectivity logic.  
 
-## Purpose
-Delegates track relationship classification and toggle logic to the track-toggle-classification skill for consistent state analysis across all workflows.
+**When to Use**  
+- When analyzing the pre-press state of BE for K3  
+- Before applying a K3 press that toggles the BE track  
 
-## When to Use
-- When assessing the state of a track before a button press
-- When determining the effect of a button press on connectivity
+**Inputs / Expected Context**  
+- Current track configuration (e.g., ["AD", "BD", "CE"])  
+- Inspection pair BE  
+- Button action K3  
 
-## Inputs / Expected Context
-- Current map state (track presence/absence)
-- Inspection pair (e.g., "AB", "CD", "BE")
+**Workflow**  
+1. [reuse skill: track-presence-and-connectivity-checker | when: checking pre-press relationship | provides: classification of direct/indirect/disconnected]  
+2. **Apply K3 Rule**:  
+   - If BE is absent → Pressing K3 adds it.  
+   - If BE is present → Pressing K3 removes it.  
+3. **Verify Consistency**:  
+   - Confirm classification matches track state and connectivity rules.  
+   - Note intermediate edits (e.g., DE removal) as external factors.  
 
-## Workflow
-[reuse skill: track-toggle-classification | when: inspection pair | provides: classification and toggle]
-Invoke the classification and toggle logic from the referenced skill to determine the relationship state before the toggle. The referenced skill handles all classification logic and track modification operations.
+**Verification**  
+- Ensure classification aligns with observed transitions (e.g., H05, H12).  
+- Validate K3 toggle behavior against track state changes.  
 
-## Verification
-- Confirm the classification aligns with the map state before the press
-- Validate the toggle action's effect on track presence through the referenced skill's output
+**Constraints / Guardrails**  
+- Requires accurate track configuration input.  
+- Cannot resolve connectivity without explicit track data.  
+- Assumes undirected tracks (BE = EB).  
 
-## Constraints / Guardrails
-- Relies entirely on the referenced skill's track toggle behavior
-- Assumes the same button and relationship always select the same edit
-- Does not implement classification logic independently
-
-## Output
-- The classification of the inspection pair (direct, indirect, disconnected) before the toggle
-- The updated track state after the toggle, as provided by the referenced skill
+**Output**  
+- **Classification**: Direct/Indirect/Disconnected for BE pre-press.  
+- **Action Outcome**: Confirmed K3 toggles BE.

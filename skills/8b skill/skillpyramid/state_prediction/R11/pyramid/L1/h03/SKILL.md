@@ -1,51 +1,38 @@
 ---
 name: state-prediction-r11-h03
 description: |
-  Skill: Track Connectivity Classification Based on Button Effects
+  Determines pre-press relationships using track-relationship-classifier for consistency
 ---
 
-### Skill: Track Connectivity Classification Based on Button Effects
+# Track Toggle and Connectivity Classification
 
-**Supported Rules:**
-1. **Direct Connection:** If the track corresponding to the button's assigned pair is present in the current map, the pair is classified as *direct*.  
-   - Example: In trajectory H03, pressing **K1** (AB) when AB is present (before step 1) results in a *direct* classification.  
-   - **Applicability:** When the button's track is explicitly present in the map before the press.
+## Purpose
+Classifies the relationship between inspection pair stations as direct, indirect, or disconnected before a button press, using the track-relationship-classifier skill for standardized evaluation.
 
-2. **Indirect Connection:** If the track is absent but the stations are connected via other tracks, the pair is classified as *indirect*.  
-   - Example: Before pressing **K3** (BE) in step 3, BE is absent, but B and E are connected through B-C-D-E. This results in an *indirect* classification.  
-   - **Applicability:** When the button's track is absent but alternative paths exist.
+## When to Use
+- Before pressing any button to determine the pre-press relationship of its inspection pair.
+- When evaluating connectivity between stations for track edit decisions.
 
-3. **Disconnected:** If the track is absent and no alternative paths exist, the pair is classified as *disconnected*.  
-   - Example: Before pressing **K2** (CD) in step 2, CD is absent, and C/D are not connected via other tracks. This results in a *disconnected* classification.  
-   - **Applicability:** When the button's track is absent and no indirect routes exist.
+## Inputs / Expected Context
+- Current track configuration (explicit tracks present).
+- Inspection pair (e.g., "AB", "CD", "BE").
+- Map state (stations and existing tracks).
 
-**Unresolved Cases:**
-- **Multiple Paths:** If multiple routes exist (e.g., AB and AC both present), the classification remains *direct* as long as the direct track exists.  
-- **Dynamic State Changes:** The same button can toggle the track's presence, altering classifications between steps (e.g., K1 toggles AB, leading to *direct* → *indirect* transitions).  
+## Workflow
+1. [reuse skill: track-relationship-classifier | when: pre-press classification | provides: relationship type]
+   - Classifies relationship based on track presence and connectivity without modifying the map.
+   - Handles all three cases: direct (track exists), indirect (connected via other tracks), or disconnected (no path exists).
 
-**Evidence from Trajectory H03:**  
-- **K1 (AB):** Direct (step 1), Indirect (step 4).  
-- **K2 (CD):** Disconnected (step 2), Direct (step 5).  
-- **K3 (BE):** Indirect (step 3), Direct (step 6).  
+## Verification
+- Confirm classification matches the current map state.
+- Validate that indirect paths are detected when stations are connected through other tracks.
 
-**Workflow:**
-1. [reuse skill: toggle-track-between-stations | when: button press | provides: updated track state]
-2. Identify the button press and its assigned station pair (e.g., K1 → AB).  
-3. Check the presence of the track between the pair in the updated map.  
-4. Evaluate connectivity based on the updated state:  
-   - If the track is present → *direct*.  
-   - If the track is absent but alternative paths exist → *indirect*.  
-   - If the track is absent and no alternative paths exist → *disconnected*.  
+## Constraints / Guardrails
+- Only evaluates the current map state; does not modify tracks.
+- Assumes undirected tracks (AB = BA).
+- Does not account for future track changes (only pre-press state).
 
-**Verification:**  
-- Confirm the classification matches the updated track state.  
-- Ensure no other tracks are modified beyond the inspection_pair assignment.  
-
-**Constraints / Guardrails:**  
-- Only the track specified in `inspection_pairs` is modified.  
-- The toggle behavior is deterministic and applies only to the track specified in `inspection_pairs`.  
-- The same button always toggles the same track, regardless of prior state.  
-
-**Output:**  
-- Classification result (*direct*, *indirect*, or *disconnected*) based on the updated track state.  
-- No changes to tracks outside the inspection_pair assignment.
+## Output
+- "direct" if the inspection pair's track exists.
+- "indirect" if stations are connected via other tracks but the direct track is absent.
+- "disconnected" if no path exists between the stations.

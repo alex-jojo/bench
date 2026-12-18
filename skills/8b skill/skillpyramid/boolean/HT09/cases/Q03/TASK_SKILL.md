@@ -1,36 +1,29 @@
-# Hotel Selection by Conditions
+# Hotel Selection Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate hotel based on the company's travel policy conditions, prioritizing the first true condition from a, b, c, or default logic.
+Select the correct hotel based on the company's travel policy by evaluating conditions a, b, c in order and applying the first true condition's mapping.
 
 ## Possible Strategies
-1. Evaluate conditions in order: a (meeting before 09:00), b (train intercity leg), c (three consecutive nights)
-2. If any condition is true, select the corresponding hotel
-3. If all conditions are false, apply default logic based on d (arrival ≥22:00), e (first visit), f (group size)
+1. Evaluate conditions in strict order: a → b → c.
+2. If condition c (three consecutive nights) is true, select Yunbo Hotel.
+3. If all conditions are false, use the default logic.
 
 ## Retrieved Lessons
-- **ht-ht09-h05**: Prioritize Songting Hotel for late arrivals (d=true)
-- **ht-ht09-h19**: Yunbo Hotel is preferred for first-time visitors (e=true)
-- **ht-ht09-h09**: Consider lead guest travel method (flight) and trip characteristics
-- **ht-ht09-h04**: Exclude Qinglan Hotel for single-occupancy first-time visitors arriving after 22:00
+- **HT-ht09-h19**: Selects Yunbo Hotel when condition c (three consecutive nights) is true.
+- **condition-to-hotel-selector**: Evaluates conditions sequentially and applies the first true condition's mapping.
+- **HT-ht09-h05**: Uses condition d (arrival after 22:00) and f (group size ≥2) as fallback, but these are not applicable here.
 
 ## Execution Checklist
-1. **Check condition a**: Meeting starts before 09:00? (Current: False)
-2. **Check condition b**: Train intercity leg? (Current: False - flight)
-3. **Check condition c**: Three consecutive nights? (Current: True)
-4. **If condition c is true**: Select hotel associated with extended stay options
-5. **If all conditions false**: 
-   - Check d (arrival ≥22:00): True (23:00)
-   - Check e (first visit): True
-   - Exclude Qinglan Hotel
-   - Select from Songting, Yunbo, or Hechuan
+1. **Check condition a**: Meeting starts at 09:30 (after 09:00) → **false**.
+2. **Check condition b**: Arrival via flight → **false** (only applies to train).
+3. **Check condition c**: Stay is 3 consecutive nights → **true**.
+4. **Select hotel**: Condition c is true → **Yunbo Hotel**.
 
 ## Cautions
-- Ambiguous condition overlaps (e.g., d and e both true)
-- Ensure evaluation order (a → b → c) is strictly followed
-- Default logic must explicitly exclude Qinglan Hotel for single-occupancy first-time visitors
-- Flight arrival (b=false) affects train-specific mappings
+- Conditions must be evaluated in order: a → b → c.
+- Only applicable when conditions a, b, c are explicitly met or the default applies.
+- Ensure accurate timing and transport type identification.
 
 Current observations and environment feedback always override this skill.

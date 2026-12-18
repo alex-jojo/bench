@@ -1,29 +1,27 @@
 ---
 name: dependency-fp05-r02
 description: |
-  Provisional Skill:
+  Skill: Sequential Processing for Floor Slabs
 ---
 
-### Provisional Skill:  
-**"To deliver floor slabs, first stitch the drawing fragments, extract and split wall axes, weld endpoints into a network, build wall footprints, trace room boundaries, and finally construct floor slabs."**  
+### Skill: Sequential Processing for Floor Slabs  
+**Supported Rule:**  
+To deliver `floor_slabs`, the following steps must be executed in order:  
+1. **Stitch sheets** (`stitch_sheets`) to create an assembled plan.  
+2. **Extract wall axes** (`extract_wall_axes`) from the assembled plan.  
+3. **Split intersections** (`split_intersections`) to refine axes.  
+4. **Weld endpoints** (`weld_endpoints`) to form a wall network.  
+5. **Build wall footprints** (`build_wall_footprints`) using the network.  
+6. **Trace rooms** (`trace_rooms`) to identify room boundaries.  
+7. **Build floor slabs** (`build_floor_slabs`) based on room boundaries.  
 
----
+**Applicability:**  
+This sequence is valid when starting stock includes `east_metric`, `west_metric`, and `source_sheets`, and the target is `floor_slabs`. The trajectory (R02) confirms this workflow produces the required output without voiding candidates.  
 
-### Observations & Applicability  
-1. **Stitching Sheets**: The trajectory begins with `stitch_sheets` to combine east and west fragments into an `assembled_plan`, which is a prerequisite for subsequent wall-related processing. This step is necessary when starting stock includes separate fragments.  
-2. **Axis Processing**: `extract_wall_axes` → `split_intersections` → `weld_endpoints` creates a coherent `wall_network`, enabling wall footprints and room tracing. This sequence ensures geometric consistency for walls and rooms.  
-3. **Room Boundaries**: `trace_rooms` identifies enclosed spaces, directly linking to the final `build_floor_slabs` step. This dependency is critical for aligning slabs with room boundaries.  
+**Unresolved Cases:**  
+- **Alternative order:** Could `trace_rooms` be executed before `build_wall_footprints`? The trajectory rules this out, as `wall_footprints` is a prerequisite for `trace_rooms`.  
+- **Missing steps:** If `split_intersections` is skipped, `wall_network` cannot be formed, blocking subsequent steps.  
+- **Parallel paths:** No evidence exists to confirm if steps like `calibrate_mosaic` or `resolve_door_positions` could substitute for this sequence.  
 
----
-
-### Untested Possibilities vs. Ruled-Out Cases  
-- **Untested**: Alternative orders (e.g., skipping `split_intersections` or `weld_endpoints`) might work in other contexts, but this trajectory confirms their necessity for the observed outcome.  
-- **Ruled Out**: Skipping `stitch_sheets` would leave fragmented sheets uncalibrated, preventing wall axis extraction. Similarly, omitting `trace_rooms` would leave no basis for floor slab placement.  
-
----
-
-### Alternative Explanations  
-- **Tool Reuse**: Some steps (e.g., `calibrate_east_sheet`, `calibrate_west_sheet`) are not used here, suggesting they are optional in this instance.  
-- **Resource Constraints**: The workflow uses 5 work units for `build_floor_slabs`, implying resource allocation depends on prior steps.  
-
-This skill applies to instances with split drawing fragments and requires room boundary tracing for floor slabs. It does not generalize to cases where sheets are already assembled or where room boundaries are inferred differently.
+**Observation Cite:**  
+Trajectory R02’s success validates the sequence, while missing any step (e.g., omitting `stitch_sheets`) would leave `assembled_plan` unavailable, halting downstream processing.

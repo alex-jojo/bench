@@ -1,35 +1,31 @@
-# Promotion Selection Framework
+# Promotion Selection Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion based on the first true condition in the evaluation sequence of a, d, e, with a default rule for f.
+Select the correct promotion based on order conditions evaluated in sequence, with the first true condition determining the promotion.
 
 ## Possible Strategies
-1. Check if the customer's first order (a) is true
-2. If not, check if the subtotal meets the threshold (d)
-3. If not, check for store-brand items (e)
-4. If all conditions are false, apply the default rule (f)
+1. Check if the order is a first-time purchase (a). If true, apply "Double points".
+2. Verify if the order includes a store-brand item (e). If true, apply "Free shipping".
+3. Confirm if the order was placed on a weekend (f). If true, apply "CNY 20 off".
+4. If none of the above, default to "No promotion".
 
 ## Retrieved Lessons
-- When a (first order) is true, apply "CNY 20 off" promotion (OD-od07-h17)
-- When d (subtotal ≥200) is true, apply "CNY 20 off" promotion (CNY-20-off-promotion)
-- When e (store-brand item) is true, apply "CNY 20 off" promotion (OD-od07-h04)
-- When f (weekend) is true and all other conditions fail, apply "No promotion" (framework default)
+- **OD-od07-h14**: Store-brand items (e) and weekend orders (f) trigger "Free shipping".
+- **OD-od07-h09**: Weekend orders (f) associate with "CNY 20 off".
+- **OD-od07-h02**: Subtotal ≥ CNY 200 (d) maps to "CNY 20 off".
+- **OD-od07-h10**: First-time orders (a) apply "Double points".
 
 ## Execution Checklist
-1. Check if prior_completed_orders = 0 (condition a)
-   - If true, apply "CNY 20 off"
-2. If condition a is false, check if merchandise_subtotal_cny_before_discounts_excluding_shipping ≥ 200 (condition d)
-   - If true, apply "CNY 20 off"
-3. If conditions a and d are false, check if product_brands includes store-brand item (condition e)
-   - If true, apply "CNY 20 off"
-4. If all conditions a, d, e are false, apply "No promotion" (default)
+1. **Check first-time order (a)**: If true, promote "Double points".
+2. **Check store-brand item (e)**: If true, promote "Free shipping".
+3. **Check weekend order (f)**: If true, promote "CNY 20 off".
+4. **Default**: If none apply, select "No promotion".
 
 ## Cautions
-- Conditions are evaluated in strict order: a → d → e
-- The default rule (f) only applies if all conditions are false
-- Ensure accurate calculation of subtotal excluding shipping and discounts
-- Verify store-brand item status is correctly identified
+- Conflicting mappings between conditions and labels exist; prioritize the first true condition in the ordered sequence.
+- Feedback rules out "Double points" for this instance, so evaluate subsequent conditions.
+- Ensure conditions are evaluated in the order: a → e → f.
 
 Current observations and environment feedback always override this skill.

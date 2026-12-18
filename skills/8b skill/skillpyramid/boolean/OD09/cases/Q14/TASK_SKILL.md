@@ -1,28 +1,38 @@
-# Promotion Evaluation Skill
+# Promotion Selection Condition Evaluator
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Applies the correct promotion based on sequential condition checks using shared evaluation logic for specific order characteristics.
+Selects the applicable promotion by evaluating ordered conditions against order facts and selecting the first matching promotion rule.
 
 ## Possible Strategies
-Evaluate conditions in sequence: first check if the order includes a store-brand item (e) and was placed via app (c). If true, apply "Double points". If not, check if the order was placed via app (c) and has a subtotal ≥ CNY 200 (d). If true, apply "CNY 20 off". If neither, check if the order includes a store-brand item (e). If true, apply "CNY 20 off". If all fail, default to "No promotion".
+1. Evaluate the three prioritized conditions in sequence using order facts.
+2. Map the first true condition to the corresponding promotion label.
+3. Use the default promotion ("No promotion") if none of the conditions are met.
 
 ## Retrieved Lessons
-- **od-od09-h06**: "Double points" applies when app (c) and store-brand (e) are both true.
-- **od-od09-h08**: "CNY 20 off" applies when app (c) and subtotal ≥200 (d) are true.
-- **od-od09-h13**: "CNY 20 off" applies when store-brand (e) is true.
+- **od-od09-h06**: Use app (c) and store-brand (e) conditions for Double points.
+- **od-od09-h13**: Prioritize store-brand (e) or weekend (f) for CNY 20 off.
+- **od-od09-h08**: Apply CNY 20 off for subtotal ≥200 (d) when evaluated first.
 
 ## Execution Checklist
-1. **Check if store-brand item (e) and app (c) are both true**:
-   - If true → Apply "Double points".
-2. **If not, check if app (c) and subtotal ≥200 (d) are true**:
-   - If true → Apply "CNY 20 off".
-3. **If not, check if store-brand item (e) is true**:
-   - If true → Apply "CNY 20 off".
-4. **If all conditions fail** → Apply "No promotion".
+1. **Identify true facts**: 
+   - a (first order): `prior_completed_orders = 0` → **True**
+   - b (member): `membership_status = "Member"` → **True**
+   - c (app): `order_channel = "App"` → **True**
+   - d (subtotal ≥200): `218 ≥ 200` → **True**
+   - e (store-brand): `product_brands = "Includes a store-brand item"` → **True**
+   - f (weekend): `order_day = "Wednesday"` → **False**
+
+2. **Evaluate conditions in priority order**:
+   - **Condition 1**: Subtotal ≥200 (d) → **True** (first true condition)
+   - **Condition 2**: Store-brand (e) → **True** (but d is already true)
+   - **Condition 3**: Weekend (f) → **False**
+
+3. **Map first true condition to promotion**:
+   - Since **d (subtotal ≥200)** is the first true condition and matches the priority rule in **od-od09-h08**, apply **"CNY 20 off"**.
 
 ## Cautions
-- Conditions must be evaluated in exact order: e AND c → c AND d → e.
-- Default "No promotion" only applies if all conditions fail.
-- Feedback about incorrect labels must be respected to adjust the evaluation.
+- Conditions must be evaluated in exact priority order as defined by the task structure.
+- Ensure the first true condition is correctly mapped to the promotion label.
+- If all conditions are false, default to "No promotion".

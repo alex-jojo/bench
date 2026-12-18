@@ -1,46 +1,24 @@
-# Onboarding Letter Preparation Skill
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Onboarding Section Selector for Remote Employees with Relocation Support
 
 ## Purpose
-Generate an onboarding letter with conditional sections based on employee attributes, ensuring all required sections are included with accurate fields.
+Determines required onboarding sections based on employee attributes, prioritizing relocation support, remote work requirements, and equipment needs.
 
 ## Possible Strategies
-1. Always include mandatory sections (a and b) regardless of attributes
-2. Use attribute combinations to determine conditional sections (c, d, e, f, g)
-3. Write sections with exact field values from the reference data
-4. Submit the letter once all required sections are included
-
-## Retrieved Lessons
-- **multi-select-ol02-r02**: Sections a (Position/Start Date) and b (Contact Info) are always required
-- **multi-select-ol02-r04**: Use attribute-based rules for conditional sections
-- **multi-select-ol02-r06**: Reuse shared inclusion logic for section determination
-- **multi-select-ol02-r07**: Follow policy constraints for section inclusion
+1. Add "a" (Appointment) and "f" (Remote access) when cross_city_move or normally_remote is true
+2. Add "e" (Relocation support) when support_requested is true
+3. Add "d" (Equipment handover) when company_equipment is true
+4. Add "c" (Training schedule) when cohort_training is true
 
 ## Execution Checklist
-1. **Mandatory Sections** (Always included):
-   - Write section `a` with position and start date from reference
-   - Write section `b` with contact name and email from reference
-
-2. **Conditional Sections** (Based on attributes):
-   - If cross_city_move and support_requested are true: write relocation section with contact and deadline
-   - If cohort_training is true: write training section with session and date
-   - If company_equipment is true: write equipment section with equipment status
-   - If normally_remote is true: write remote work section with remote status
-   - If benefit_name is present: write benefits section with voucher name
-
-3. **Validation**:
-   - Confirm no duplicate sections
-   - Verify fields match reference data
-   - Ensure all required sections are included
-
-4. **Submission**:
-   - Call submit() when all required sections are written
+- [ ] Check if cross_city_move is true → add "a"
+- [ ] Check if normally_remote is true → add "f"
+- [ ] Check if support_requested is true → add "e"
+- [ ] Check if company_equipment is true → add "d"
+- [ ] Check if cohort_training is true → add "c"
 
 ## Cautions
-- Do not include sections outside defined policy conditions
-- Avoid duplicate sections by verifying section IDs
-- Ensure fields match reference data exactly
-- Reserve one call for submission
+- Verify all sections are required by policy even if attributes suggest otherwise
+- Avoid adding sections not explicitly mandated by the policy rules
+- Ensure no duplicate sections are added
 
 Current observations and environment feedback always override this skill.

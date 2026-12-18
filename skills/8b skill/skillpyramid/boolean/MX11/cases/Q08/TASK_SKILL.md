@@ -1,33 +1,50 @@
-# Email Priority Evaluator
+# Email Priority Assessment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the priority (P0-P3) of an email based on predefined conditions related to service failure, business impact, workaround availability, deadlines, executive senders, and urgent requests.
+Assigns priority (P0, P1, P2, P3) based on service failure, customer impact, deadlines, executive urgency, and workaround availability.
 
 ## Possible Strategies
-1. **Check Condition 1**: Evaluate if (service failure AND business impact) OR no workaround is true. If true, assign **P0**.
-2. **Check Condition 2**: If Condition 1 is false, evaluate if (deadline AND executive sender) OR urgent request is true. If true, assign **P1**.
-3. **Check Condition 3**: If Conditions 1 and 2 are false, evaluate if executive sender OR urgent request is true. If true, assign **P2**.
-4. **Default**: If all conditions are false, assign **P3**.
+1. **Check for service failure (a)** and **customer impact (b)** first. If both are true, assign **P0**.
+2. If no service failure but **customer impact (b)** is true, evaluate **deadline (d)** or **executive urgency (e/f)** next.
+3. If **deadline (d)** exists, assign **P1** regardless of other factors.
+4. If **executive sender (e)** or **urgent request (f)** is detected, assign **P2**.
+5. If **no workaround (c)** is available, prioritize as **P0**.
+6. Default to **P3** if none of the above conditions apply.
 
 ## Retrieved Lessons
-- **email-priority-evaluator**: Prioritize conditions in strict order (P0 > P1 > P2 > P3). Use the first true condition to assign priority. Default to P3 if no conditions are met.
+- **mx-priority-check**: Prioritize P0 for service failure (a) and customer impact (b).
+- **priority-assessment**: Use P0 for no workaround (c), P1 for deadlines (d), and P2 for executive urgency (e/f).
+- **mx-email-priority-check**: Evaluate conditions in order: a → b → d/e/f, with P3 as default.
 
 ## Execution Checklist
-- **Condition 1**: Check if the email reports a service failure (a) and business impact (b), or states no workaround (c).  
-  - Example: "Service failure" + "Business impact" → P0.  
-  - Example: "No workaround" → P0.  
-- **Condition 2**: If Condition 1 fails, check if the email states a deadline (d) and sender is an executive (e), or explicitly asks for urgent/immediate action (f).  
-  - Example: "Deadline set" + "Executive sender" → P1.  
-  - Example: "Urgent request" → P1.  
-- **Condition 3**: If Conditions 1 and 2 fail, check if sender is an executive (e) or explicitly asks for urgent/immediate action (f).  
-  - Example: "Executive sender" → P2.  
-  - Example: "Urgent request" → P2.  
-- **Default**: If all conditions fail, assign **P3**.  
+1. **Identify service failure (a)**: Check if the email reports a service failure.  
+   - *If true*: Assign **P0** and skip remaining checks.  
+   - *If false*: Proceed to next condition.  
+
+2. **Check customer impact (b)**: Verify if the customer's business is affected.  
+   - *If true*: Proceed to evaluate **deadline (d)** or **executive urgency (e/f)**.  
+   - *If false*: Proceed to next condition.  
+
+3. **Evaluate deadline (d)**: Check if a deadline is explicitly stated.  
+   - *If true*: Assign **P1** and skip remaining checks.  
+   - *If false*: Proceed to next condition.  
+
+4. **Check executive urgency (e/f)**: Identify if the sender is an executive or explicitly requests urgent action.  
+   - *If true*: Assign **P2** and skip remaining checks.  
+   - *If false*: Proceed to next condition.  
+
+5. **Check workaround availability (c)**: Confirm if no workaround is available.  
+   - *If true*: Assign **P0** and skip remaining checks.  
+   - *If false*: Proceed to default.  
+
+6. **Default to P3**: If none of the above conditions are met, assign **P3**.  
 
 ## Cautions
-- Conditions must be evaluated in strict order (1 > 2 > 3).  
-- Ensure the email explicitly states deadlines, urgent requests, or executive sender roles. Ambiguous language may lead to misclassification.  
-- Avoid overriding higher-priority conditions with lower ones.  
+- **Condition order is critical**: Always evaluate a → b → d/e/f → c before defaulting.  
+- **Avoid overriding**: Service failure (a) or customer impact (b) always take precedence over deadlines (d) or urgency (e/f).  
+- **Deadline urgency**: If a deadline is imminent, prioritize P0 even if d is true.  
+- **Workaround impact**: No workaround (c) triggers P0 regardless of other factors.  
+
 Current observations and environment feedback always override this skill.

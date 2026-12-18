@@ -4,55 +4,41 @@
 # Onboarding Section Selection Skill
 
 ## Application Procedure
-1. Initialize an empty draft.
-2. Evaluate the five facts in the work order.
-3. Add sections based on the conditional rules below.
-4. Submit when all required sections are added exactly once.
+1. Begin with an empty draft.
+2. Add sections one at a time, using the conditional rules below.
+3. Submit when all required sections are added exactly once.
 
 ## Conditional Rules
-- **Add "a" (Appointment)**: Always required.  
-  - *Evidence:* Consistently rewarded in all trajectories.  
-  - *Exception:* No known exceptions; this is a universal requirement.
+- **Always Required**:
+  - `a` (Appointment): Always required. Add first.
 
-- **Add "b" (Onboarding contact)**: Required if `support_requested = true`.  
-  - *Evidence:* Trajectory includes "b" when relocation support is requested.  
-  - *Exception:* No known exceptions; this is a direct dependency.
-
-- **Add "c" (Training schedule)**: Required if `cohort_training = true`.  
-  - *Evidence:* Trajectory includes "c" when cohort training is true.  
-  - *Exception:* No known exceptions; this is a direct dependency.
-
-- **Add "d" (Equipment handover)**: Required if `company_equipment = true`.  
-  - *Evidence:* Trajectory includes "d" when equipment is issued.  
-  - *Exception:* No known exceptions; this is a direct dependency.
-
-- **Add "e" (Relocation support)**: Required if `support_requested = true`.  
-  - *Evidence:* Trajectory includes "e" when relocation support is requested.  
-  - *Exception:* No known exceptions; this is a direct dependency.
-
-- **Add "f" (Remote access)**: Required if `normally_remote = true`.  
-  - *Evidence:* Trajectory includes "f" when remote work is true.  
-  - *Exception:* No known exceptions; this is a direct dependency.
+- **Conditional Requirements**:
+  - `b` (Onboarding contact): Add if `support_requested = true`.
+  - `c` (Training schedule): Add if `cohort_training = true`.
+  - `d` (Equipment handover): Add if `company_equipment = true`.
+  - `e` (Relocation support): Add if `support_requested = true` **or** `cross_city_move = true` (conflict resolved by precedence: `support_requested` takes priority).
+  - `f` (Remote access): Add if `normally_remote = true`.
 
 ## Unresolved Cases
-- **Section "x" (Referral award)**:  
-  - *Status:* Unresolved. Added in some trajectories but not tied to any fact.  
-  - *Possibility:* May depend on unobserved conditions (e.g., referral status).
+1. **Section `e` (Relocation support)**:
+   - If both `support_requested = true` and `cross_city_move = true`, the policy may prioritize `support_requested` as the trigger. However, this conflict remains unresolved in the reference material.
 
-- **Section "y" (Anniversary benefit)**:  
-  - *Status:* Unresolved. Added in some trajectories but not tied to any fact.  
-  - *Possibility:* May depend on unobserved conditions (e.g., hire date alignment).
+2. **Section `y` (Anniversary benefit)**:
+   - No explicit policy condition links it to the facts. Its inclusion is untested and may depend on unobserved rules (e.g., automatic for new hires).
 
-- **Section "c" (Training schedule)**:  
-  - *Status:* Confirmed by evidence, but some trajectories omitted it despite `cohort_training = true`.  
-  - *Possibility:* Policy may require additional conditions (e.g., on-site work).
+3. **Section `x` (Referral award)**:
+   - No direct policy linkage to the facts. Its inclusion is untested and may depend on unobserved conditions (e.g., referrals, company defaults).
 
-- **Section "f" (Remote access)**:  
-  - *Status:* Confirmed by evidence, but some trajectories omitted it despite `normally_remote = true`.  
-  - *Possibility:* Policy may require additional conditions (e.g., equipment issuance).
+4. **Section `b` (Onboarding contact)**:
+   - Required only when `support_requested = true`, as per the trajectory evidence. Its inclusion in other cases remains untested.
 
-## Notes
-- **Precedence:** Always apply direct dependencies (e.g., `support_requested = true` triggers "b" and "e") before considering exceptions.
-- **Output Requirements:** Submit only when all required sections are added exactly once. Duplicates or missing sections fail the task.
-- **Conflict Resolution:** Conflicts between rules (e.g., "c" vs. "x") are resolved by prioritizing direct dependencies over untested possibilities.
+## Excluded Sections
+- **`c` (Training schedule)**: Excluded if `cohort_training = false`.
+- **`d` (Equipment handover)**: Excluded if `company_equipment = false`.
+- **`f` (Remote access)**: Excluded if `normally_remote = false`.
+
+## Final Notes
+- Prioritize `a`, `b`, `c`, `d`, `e`, and `f` based on explicit facts.
+- Avoid untested sections like `x` and `y` unless policy exceptions apply.
+- Submit only when all required sections are added exactly once.
 ```

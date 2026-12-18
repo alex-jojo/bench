@@ -1,53 +1,32 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates an onboarding letter by including required sections based on employee attributes, writing sections with exact field values from reference data, and submitting the completed letter.
+Select exactly the required section IDs for onboarding based on employee attributes and policy rules, ensuring no duplicates or omissions.
 
 ## Possible Strategies
-1. Reuse always-required sections (A and B) for all employees
-2. Add conditional sections based on attribute values:
-   - Section E (Relocation Info) if cross_city_move is true
-   - Section C (Equipment Details) if company_equipment is true
-   - Section D (Remote Setup) if normally_remote is true
-3. Verify all sections match reference data exactly
-4. Submit after all required sections are written
+1. Evaluate cross_city_move status for relocation support (e)
+2. Check company_equipment status for equipment handover (d)
+3. Assess normally_remote status for remote access configuration (f)
+4. Verify support_requested for relocation support necessity (e)
 
 ## Retrieved Lessons
-- Use always-required-sections for foundational content (sections A and B)
-- Include Section E when cross_city_move is true with relocation_contact and relocation_deadline fields
-- Add Section C with benefit_name and referral_code when company_equipment is true
-- Include Section D with access_slot when normally_remote is true
-- Ensure no duplicate sections and all fields match reference data exactly
+- **Relocation Support (e):** Required when `cross_city_move` is true (confirmed by policy and trajectory reward)
+- **Equipment Handover (d):** Mandatory when `company_equipment` is true (explicit policy requirement)
+- **Remote Access (f):** Required when `normally_remote` is true (policy alignment with remote work status)
+- **Appointment (a) and Onboarding Contact (b):** Always required for onboarding (confirmed by policy and trajectory evidence)
 
 ## Execution Checklist
-1. Write section "a" (Position & Start Date) from always-required-sections with:
-   - position: "Project Analyst"
-   - start_date: "2027-03-22"
-
-2. Write section "b" (Contact Details) from always-required-sections with:
-   - contact_name: "Sam Dale"
-   - contact_email: "sam.dale@example.org"
-
-3. Since cross_city_move is true, write section "e" (Relocation Info) with:
-   - relocation_contact: "Chris Lane"
-   - relocation_deadline: "2027-03-29"
-
-4. Since company_equipment is true, write section "c" (Equipment Details) with:
-   - benefit_name: "museum pass"
-   - referral_code: "REF-4351"
-
-5. Since normally_remote is true, write section "d" (Remote Setup) with:
-   - access_slot: "2027-03-22 14:00 UTC"
-
-6. Submit the letter after all sections are written
+1. Add section 'e' (Relocation support) - Required for cross-city move
+2. Add section 'd' (Equipment handover) - Required for company-issued equipment
+3. Add section 'f' (Remote access) - Required for normally remote work
+4. Add section 'a' (Appointment) - Mandatory for onboarding
+5. Add section 'b' (Onboarding contact) - Always required
 
 ## Cautions
-- Ensure sections are written exactly once per condition
-- Verify all fields match reference data exactly
-- Do not include sections for attributes that are false
-- The letter must contain exactly one copy of every required section with correct fields
-- Submit only after all required sections are correctly written
+- Do not assume requirements based on option names; strictly follow policy-based dependencies
+- Verify all five facts even if some appear irrelevant
+- Ensure no duplicates or omissions in the final draft
 
 Current observations and environment feedback always override this skill.

@@ -1,41 +1,32 @@
-# Complete Architectural Model with Door Openings
+# Assemble Complete Model with Door Openings
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a complete architectural model with floors, walls, and all scheduled door openings using validated structural elements and spatial data.
+Assemble a complete architectural model with resolved door openings using existing construction outputs and required processing steps.
 
 ## Possible Strategies
-1. **Validate Starting Stock**: Confirm presence of `wall_network`, `room_boundaries`, and `door_positions` from starting_stock.
-2. **Generate Wall Solids**: If `wall_solids` are missing, extrude walls from `wall_network` to create full-height solids.
-3. **Integrate Door Openings**: Use existing `door_positions` to cut openings in `wall_solids`, producing `walls_with_openings`.
-4. **Construct Floors**: Build floor slabs using `room_boundaries` and door position data for accurate placement.
-5. **Final Validation**: Ensure all required outputs (`walls_with_openings`, `floor_slabs`, `room_boundaries`) are confirmed in inventory before submission.
+1. Verify existing outputs in starting_stock: assembled_plan, door_positions, wall_network, room_boundaries, wall_footprints, split_axes
+2. Extrude wall footprints to create full-height wall solids (wall_solids)
+3. Cut openings in walls using existing door_positions to produce walls_with_openings
+4. Build room floor slabs (floor_slabs)
+5. Confirm all required outputs are available before publishing
 
 ## Retrieved Lessons
-- **Dependency-fp12-r17**: Use pre-resolved `door_positions` for accurate opening placement, avoiding redundant `resolve_door_positions` if positions are already available.
-- **Dependency-fp12-r18**: Prioritize `build_wall_footprints` → `extrude_walls` → `cut_openings` sequence if `wall_solids` are missing, ensuring structural alignment.
-- **Dependency-fp12-r10**: Validate `wall_network` and `room_boundaries` before floor and wall construction to prevent geometry conflicts.
-- **Dependency-fp12-r15**: Leverage existing `door_positions` to streamline `build_floor_slabs` without re-solving door placements.
+- **Extrusion Dependency**: Wall solids must be generated before cutting openings (dependency-fp12-r09)
+- **Door Position Integration**: Existing door_positions from starting_stock eliminate need for separate resolution (dependency-fp12-r18)
+- **Final Verification**: Publish requires floor_slabs, walls_with_openings, and assembled_plan (dependency-fp12-r20)
 
 ## Execution Checklist
-- **Confirm Starting Stock**:  
-  - Check `wall_network`, `room_boundaries`, and `door_positions` are in `available_outputs`.  
-  - If `wall_solids` are missing, execute `extrude_walls` to generate them.  
-- **Process Wall Openings**:  
-  - If `walls_with_openings` is missing, run `cut_openings` using `wall_solids` and `door_positions`.  
-- **Construct Floors**:  
-  - Execute `build_floor_slabs` with `room_boundaries` and door position data for slab placement.  
-- **Final Validation**:  
-  - Use `inspect` to confirm `walls_with_openings`, `floor_slabs`, and `room_boundaries` are present.  
-  - Ensure work_units remain sufficient for publication.  
-- **Submit Model**:  
-  - Execute `publish` only when all required outputs are confirmed in inventory.
+- **Check Inventory**: Confirm wall_footprints and door_positions are present (starting_stock)
+- **Extrude Walls**: Execute `extrude_walls` to produce `wall_solids` if missing
+- **Cut Openings**: Run `cut_openings` with existing `door_positions` to generate `walls_with_openings`
+- **Build Floors**: Use `build_floor_slabs` to create `floor_slabs`
+- **Final Verification**: Ensure `floor_slabs`, `walls_with_openings`, and `assembled_plan` are in inventory
+- **Publish**: Execute `publish` when all required outputs are confirmed
 
 ## Cautions
-- **Avoid Redundancy**: Do not re-execute `resolve_door_positions` if `door_positions` are already in starting_stock.  
-- **Geometry Alignment**: Ensure `wall_network` is validated before extrusion to prevent structural inconsistencies.  
-- **Resource Management**: Monitor work_units; `extrude_walls` and `cut_openings` consume significant resources.  
-- **Order Dependency**: `walls_with_openings` must be finalized before `publish` to meet deliverable requirements.  
-
-Current observations and environment feedback always override this skill.
+- Avoid redundant processing of existing outputs (e.g., don't re-extrude walls if wall_solids are already present)
+- Verify door_positions are correctly aligned with wall_solids before cutting openings
+- Monitor work units (12 available) and remaining calls (14) to optimize operation order
+- Ensure all required outputs are in inventory before submission to prevent workflow voidance

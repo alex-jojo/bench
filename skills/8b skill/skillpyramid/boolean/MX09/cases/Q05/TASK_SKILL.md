@@ -1,40 +1,33 @@
-# Email Priority Assessment Skill
+# Email Priority Evaluation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine email priority (P0-P3) by evaluating service failure, customer impact, deadlines, sender role, and urgency according to organizational policy.
+Assign priority (P0-P3) based on service failure, executive sender, deadlines, and business impact using ordered conditions.
 
 ## Possible Strategies
-1. Check for service failure (a), customer impact (b), or no workaround (c) first
-2. If none apply, evaluate deadlines (d) or executive sender (e)
-3. Finally, check for explicit urgent requests (f)
-4. Default to P3 if no conditions apply
+1. Check for executive sender (e) or service failure (a) first (P0 trigger)
+2. If no P0 trigger, check for deadline (d) or urgent request (f) (P2)
+3. If neither, check business impact (b) or no workaround (c) (P1)
+4. Default to P3 if none apply
 
 ## Retrieved Lessons
-- **priority-assignment-conditions**: Use structured condition evaluation with strict order (a > b > c > d > e > f)
-- **mx-mx09-h16**: Customer impact (b) with workaround (c) defaults to P3
-- **mx-mx09-h03**: Executive sender (e) or urgent request (f) triggers P2 if higher conditions are absent
-- **mx-mx09-h14**: Service failure (a) always takes precedence over other factors
+- **executive-or-service-failure-p0**: P0 if sender is executive (e) or service failure (a)
+- **mx09-h17-deadline-priority**: Deadline (d) assigns P2 unless overridden by e/a
+- **check-executive-or-service-failure**: Core P0 evaluation with executive/service failure check
 
 ## Execution Checklist
-1. **Check Condition 1**: Is there a service failure (a)?  
-   - Email states: "internal processing service has failed and has not yet recovered" → **a = true**
-2. **Check Condition 2**: Is customer business affected (b)?  
-   - Email states: "customer has confirmed that their work is proceeding normally" → **b = false**
-3. **Check Condition 3**: Is workaround unavailable (c)?  
-   - Email states: "workaround is available" → **c = false**
-4. **Check Condition 4**: Is there a deadline (d)?  
-   - Email states: "no delivery date or completion deadline" → **d = false**
-5. **Check Condition 5**: Is sender an executive (e)?  
-   - Email states: "Chief Operating Officer" → **e = true**
-6. **Check Condition 6**: Is urgent action requested (f)?  
-   - Email states: "Please follow up on the usual schedule" → **f = false**
+1. **Check executive sender (e)**: Sender is "Chief Operating Officer" (e = true)
+2. **Check service failure (a)**: "internal processing service has failed" (a = true)
+3. **Check deadline (d)**: "We have not agreed on a delivery date" (d = false)
+4. **Check business impact (b)**: "customer has confirmed their work is proceeding normally" (b = false)
+5. **Check urgent request (f)**: "Please follow up on the usual schedule" (f = false)
+6. **Check workaround (c)**: "workaround is available" (c = false)
 
 ## Cautions
-- **Absolute Priority**: Service failure (a) overrides all other conditions
-- **Executive Override**: Executive sender (e) only triggers if a/b/c are false
-- **Deadline vs Urgency**: Deadline (d) is separate from urgent request (f)
-- **Workaround Importance**: Available workaround (c) prevents P0 even if b is true
+- Executive sender (e) overrides all other factors
+- Service failure (a) triggers P0 even with workaround (c)
+- No deadline (d) or urgent request (f) affects priority when e/a is true
+- Business impact (b) only matters if prior conditions fail
 
 Current observations and environment feedback always override this skill.

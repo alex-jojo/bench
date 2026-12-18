@@ -1,27 +1,36 @@
-# Predict Track State Before Press
+# Track Map Prediction After Button Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the relationship between stations (direct, indirect, or disconnected) before pressing a button, based on the current track configuration and inspection pair assignments.
+Predicts the track map after pressing a button by analyzing the pre-press relationship of its inspection pair and applying the corresponding edit.
 
 ## Possible Strategies
-1. Identify the button press and its assigned station pair (e.g., K1 → AB).
-2. Check if the track between the pair exists in the current map.
-3. If the track is absent, analyze connectivity through other stations to determine indirect or disconnected status.
+1. Classify the pre-press relationship (direct/indirect/disconnected) of the inspection pair using the current track configuration.
+2. Apply the button's edit rule based on the classified relationship.
+3. Predict the resulting track map after the edit.
 
 ## Retrieved Lessons
-- **track-relationship-classification**: Uses track presence and connectivity rules to classify relationships.
-- **state-prediction-r11-h19**: Assumes deterministic toggle behavior for inspection pairs.
-- **state-prediction-r11-h17**: Emphasizes analyzing updated track states for connectivity.
+- **state-prediction-r11-h05**: For K1 (AB), if the relationship is indirect, add BE. If direct, remove AB. If disconnected, add AE.
+- **state-prediction-r11-h13**: Button edits depend on pre-press relationship classification. For K1, indirect paths trigger specific track modifications.
+- **state-prediction-r11-h14**: Toggles tracks based on inspection pairs, using pre-press relationship classification to determine initial state.
 
 ## Execution Checklist
-- **Verify current tracks**: Confirm AB is not present in the initial observation.
-- **Check indirect paths**: A is connected to C/D/E; B is connected to C/D. A and B share common connections (C/D), ensuring indirect connectivity.
-- **Classification**: Since AB is absent but indirect paths exist, classify as "indirect".
+1. **Classify Relationship**: 
+   - Current tracks: AC, AD, AE, BC, BD, CD, DE.
+   - Inspection pair: AB.
+   - AB is not directly connected (no AB track). 
+   - A is connected to C/D/E; B is connected to C/D. 
+   - Path exists via C or D → **indirect** relationship.
+2. **Apply Button Rule**: 
+   - K1 (AB) with **indirect** relationship → **add BE**.
+3. **Predict Resulting Tracks**: 
+   - Original tracks: AC, AD, AE, BC, BD, CD, DE.
+   - Add BE → Final tracks: AC, AD, AE, BC, BD, CD, DE, BE.
 
 ## Cautions
-- The classification is based solely on pre-press state. Post-press changes (e.g., adding AB) are not considered here.
-- Ensure no other tracks are modified during analysis, as the button press only toggles the inspection pair.
+- Assumes consistent edit rules for the same button/relationship pair.
+- Depends on accurate pre-press relationship classification.
+- No future track changes are considered; only the immediate edit is applied.
 
 Current observations and environment feedback always override this skill.

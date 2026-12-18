@@ -1,33 +1,34 @@
-# Wall Openings Assembly Workflow
+# Wall Openings Processing Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate walls_with_openings by resolving door positions, extruding walls, and cutting openings in the correct sequence.
+Generate walls_with_openings by sequentially extruding walls from footprints, resolving door positions using axis data, and cutting openings in wall solids.
 
 ## Possible Strategies
-1. Verify starting stock includes: assembled_plan, east_metric, west_metric, split_axes, wall_axes
-2. Extrude walls to create full-height wall solids (requires build_wall_footprints → extrude_walls)
-3. Resolve door positions using scheduled openings
-4. Cut openings in wall solids using resolved door positions
+1. Use split_intersections and weld_endpoints to form wall_network from available split_axes and wall_axes
+2. Build wall footprints and extrude them to create wall_solids
+3. Resolve door positions using wall_solids and metric calibration
+4. Cut openings in wall_solids using resolved door positions
 
 ## Retrieved Lessons
-- **dependency-fp05-r20**: Requires build_wall_footprints → extrude_walls → cut_openings sequence
-- **sequential-model-assembly-schema**: Wall network formation (split_axes → weld_endpoints) is prerequisite
-- **dependency-fp05-r06**: Door positions must be resolved before cutting openings
+- **floor-plan-model-assembly**: Sequential processing of walls and openings is critical
+- **dependency-fp05-r14**: Split_intersections → weld_endpoints → build_wall_footprints → extrude_walls → resolve_door_positions → cut_openings is the required sequence
+- **dependency-fp05-r19**: Extrude_walls must precede cut_openings; wall_solids are mandatory for door positioning
 
 ## Execution Checklist
-- [ ] Confirm starting_stock contains: assembled_plan, east_metric, west_metric, split_axes, wall_axes
-- [ ] Execute `extrude_walls` if wall_solids not available (requires build_wall_footprints)
-- [ ] Run `resolve_door_positions` to determine opening locations
-- [ ] Perform `cut_openings` using door_positions and wall_solids
-- [ ] Verify walls_with_openings is in confirmed inventory
-- [ ] Use `publish` when all required outputs are available
+1. **Split Intersections**: Use `split_intersections` with `split_axes` (available in starting stock)
+2. **Weld Endpoints**: Apply `weld_endpoints` to `wall_axes` (available in starting stock) to create wall_network
+3. **Build Wall Footprints**: Execute `build_wall_footprints` using wall_network output
+4. **Extrude Walls**: Run `extrude_walls` on wall_footprints output to produce wall_solids
+5. **Resolve Door Positions**: Use `resolve_door_positions` with wall_solids and east/west metric data
+6. **Cut Openings**: Apply `cut_openings` to wall_solids and door_positions outputs
 
 ## Cautions
-- Starting stock lacks direct wall solids; full extrusion required
-- Coordinate calibration (east/west metrics) must precede opening resolution
-- Work unit constraints: 12 units available for extrusion and cutting operations
-- Do not skip door position resolution - it's prerequisite for cutting openings
+- Requires all prerequisite outputs (split_axes, wall_axes) from starting stock
+- Missing any intermediate output (e.g., wall_network) will block subsequent steps
+- Cannot repeat processing steps - each tool is single-use
+- Ensure wall_solids are available before resolving door positions
+- Verify all required outputs are present before using `publish`
 
 Current observations and environment feedback always override this skill.

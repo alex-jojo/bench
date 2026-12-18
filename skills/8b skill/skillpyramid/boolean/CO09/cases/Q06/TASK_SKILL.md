@@ -1,34 +1,36 @@
-# File Ownership Determination Skill
+# SDK File Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file ownership based on path patterns using priority conditions and CODEOWNERS policy.
+Classify file ownership in the SDK repository by evaluating directory structure and filename patterns against prioritized conditions.
 
 ## Possible Strategies
-1. Check if path matches payments directory pattern (sdk/src/payments/ or sdk/tests/payments/)
-2. If not, check if path starts with sdk/tests/
-3. If not, evaluate generated/v2/models directories
-4. If not, check if filename ends with .py
-5. Default to core team if none apply
+1. Check if the path starts with `sdk/tests/payments/` (condition a) → assign to `@example/payments`
+2. If not, check if the path starts with `sdk/tests/` but not `sdk/tests/payments/` (condition b) → assign to `@example/quality`
+3. If neither, check for presence of `generated`, `v2`, or `models` directories at any depth (conditions c/d/e) → assign to `@example/sdk-tooling`
+4. If all else fails, check if the filename ends with `.py` (condition f) → assign to `@example/core`
 
 ## Retrieved Lessons
-- Prioritize payments directory check (condition a) over test paths (condition b)
-- Quality team owns test paths not matching payments directory
-- SDK tooling owns paths with generated/models directories when payments check fails
-- Python files (.py) follow specific ownership rules
+- **sdk-team-ownership-rules**: Prioritize conditions in strict order (a > b > c/d/e > f). Paths under `sdk/tests/payments/` always map to `@example/payments` regardless of deeper directories. `.py` files default to `@example/core` only if no other conditions apply.
 
 ## Execution Checklist
-1. Split path into components: sdk/tests/orders/v1/generated/models/test_dispatch.py
-2. Check condition a: Directory after sdk/tests/ is 'orders' ≠ 'payments' → false
-3. Check condition b: Path starts with sdk/tests/ → true
-4. Apply condition b result: @example/quality
-5. Skip generated/models check since condition b is met
+- **Check condition a**: Does the path start with `sdk/tests/payments/`?  
+  - If yes → select `@example/payments`  
+  - If no → proceed to condition b  
+- **Check condition b**: Does the path start with `sdk/tests/` but not `sdk/tests/payments/`?  
+  - If yes → select `@example/quality`  
+  - If no → proceed to conditions c/d/e  
+- **Check conditions c/d/e**: Is any directory component `generated`, `v2`, or `models`?  
+  - If yes → select `@example/sdk-tooling`  
+  - If no → proceed to condition f  
+- **Check condition f**: Does the filename end with `.py`?  
+  - If yes → select `@example/core`  
 
 ## Cautions
-- Always evaluate condition a before condition b
-- Generated/models checks only occur if payments/test conditions fail
-- .py files follow separate rules when other conditions are not met
-- Default to @example/core only when all conditions fail
+- Conditions are evaluated in strict order: a > b > c/d/e > f. Higher-priority conditions override lower ones.  
+- Paths under `sdk/tests/payments/` always map to `@example/payments` regardless of deeper directories.  
+- `.py` files default to `@example/core` only if no other conditions apply.  
+- This skill assumes standard repository layout; non-standard paths may require manual review.  
 
 Current observations and environment feedback always override this skill.

@@ -3,23 +3,28 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K2 (Red) with a BOTH_LEFT position case, applying color-specific rearrangement rules.
+Predict the queue state after pressing K2 when both Red (R) cards are in the left half (positions 1–3).
 
 ## Possible Strategies
-1. **Classify Position Case**: Confirm both R cards are in the left half (positions 1–3).
-2. **Apply K2 Rule**: Move one R card to the right half (positions 4–6) based on observed patterns.
-3. **Compute Final State**: Adjust the queue to reflect the rearrangement.
+1. Confirm K2's target color (Red, R).
+2. Verify the current queue has both R cards in the left half.
+3. Apply the specific rule for K2's BOTH_LEFT case: move the right R card to the right half (position 4), shifting other cards accordingly.
 
 ## Retrieved Lessons
-- **Color-Position Case Handling**: Use `color-position-case-handling` to validate BOTH_LEFT for R (positions 1 and 2).
-- **K2 Rearrangement**: From `state-prediction-q07-h16`, pressing K2 with BOTH_LEFT R cards moves one R to the right half (e.g., position 2 → 5).
+- **card-halves-rearrangement**: Used for split cases, but not directly applicable here.
+- **state-prediction-q07-h10**: For K2's BOTH_RIGHT case, move both R cards to the left half. By contrast, for BOTH_LEFT, move the right R card to the right half.
+- **state-prediction-q07-h07**: Explicitly states that for K2's BOTH_LEFT case, the right R card is moved to the right half.
 
 ## Execution Checklist
-- **Verify Position Case**: Confirm R cards are at positions 1 (R43) and 2 (R85).
-- **Apply Transformation**: Move R85 (position 2) to position 5.
-- **Output Result**: Queue becomes [B70, R43, G69, B10, R85, G31].
+1. **Verify Target Color**: Confirm K2 corresponds to Red (R).
+2. **Check Position Case**: Ensure both R cards are in positions 1–3 (BOTH_LEFT).
+3. **Identify Cards**: Locate the two R cards in the current queue.
+4. **Move Right R Card**: Transfer the right R card (position 2) to the right half (position 4), shifting cards 3–6 left by one.
+5. **Form New Queue**: Construct the new queue with updated positions.
 
 ## Cautions
-- Assumes consistent movement of the left R card to the right half.
-- No explicit rule for exact target position, relies on observed examples.
+- Assumes the rule for K2's BOTH_LEFT case applies directly.
+- Ensure no other rules (e.g., for K1 or K3) interfere with the movement.
+- Verify the movement logic matches the observed pattern in state-prediction-q07-h07.
+
 Current observations and environment feedback always override this skill.

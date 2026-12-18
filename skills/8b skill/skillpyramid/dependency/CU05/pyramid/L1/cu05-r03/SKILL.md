@@ -1,31 +1,21 @@
 ---
 name: dependency-cu05-cu05-r03
 description: |
-  Installs font with required runtime prerequisite for consistent workflow
+  Installs font component directly after establishing core prerequisites
 ---
 
-### Purpose
-Installs font with required runtime prerequisite for consistent workflow
+### Provisional Skill: Direct Component Installation for Target Output with Core Sequence  
+**Supported Rules:**  
+1. **Execute core-component-installation** to establish runtime, glyph, font, and text prerequisites  
+2. **Install the required component directly** (e.g., `install_font`) to produce the target output (`font_ready`)  
 
-### When to Use
-Use when installing font in workflows requiring `runtime_ready` as a foundational prerequisite.
+**Observations Establish:**  
+- The trajectory confirms that installing `install_font` directly produces `font_ready` after core prerequisites  
+- The success of the task (`task_success`: true) validates that the required output was achieved  
 
-### Inputs / Expected Context
-- `starting_stock` contains no `runtime_ready` (as confirmed by shared part requirements)
-- No prior `runtime` installation in `available_outputs`
+**Workflow Additions:**  
+[reuse skill: core-component-installation | when: "prerequisite sequence" | provides: "runtime, glyph, font, text prerequisites"]  
+1. Execute core-component-installation to establish foundational components  
+2. Install `install_font` to produce `font_ready`  
 
-### Workflow
-1. [reuse skill: runtime-installation | when: installing font | provides: runtime_ready]
-2. Execute `install_font` to produce `font_ready`
-3. Verify `font_ready` is in `available_outputs` after installation
-
-### Verification
-Confirm `runtime_ready` and `font_ready` appear in `available_outputs` after installation. Failure to install runtime voids the image (per shared part constraints).
-
-### Constraints / Guardrails
-- Single-use installation: Installing runtime when already present voids the image
-- Required before: `font` installation
-- No work unit cost for inspection, only for installation
-
-### Output
-`font_ready` component installed with guaranteed `runtime_ready` prerequisite for dependent workflows
+This skill applies when the target output is explicitly produced by a single installation tool after core prerequisites. Always verify dependencies in new contexts.

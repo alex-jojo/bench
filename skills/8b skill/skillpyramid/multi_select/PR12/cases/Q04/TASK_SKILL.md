@@ -1,53 +1,54 @@
-# Supplier Application Review Checks
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate supplier applications by determining applicable checks based on attribute combinations, inspect required materials, and submit findings with decision based on consistency.
+Review supplier applications by identifying applicable checks based on attribute combinations, inspecting materials, and submitting a decision based on policy requirements.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute combinations
+1. Identify applicable checks using attribute combinations from the current profile
 2. Inspect required materials for each applicable check
-3. Collect findings and evidence IDs
-4. Submit report with decision (approve/request_changes)
+3. Aggregate findings and evidence IDs
+4. Submit final report with approval or change request decision
 
 ## Retrieved Lessons
-- Check C (Direct settlement documents) applies if settlement_channel is direct (confirmed in R20)
-- Check E (Data processing terms) applies if data_access is personal (confirmed in R11)
-- Checks A and B are always required (confirmed in R14)
-- Check F (Onsite staff credentials) requires onsite_service=true (confirmed in R20)
+- **Check E (Data processing terms)** is required when `data_access = "personal"` (confirmed in R10/R15)
+- **Check B (Account ownership)** may apply to both standard and premium tiers (observed in R16/R10)
+- **Check C (Direct settlement documents)** is inapplicable when `settlement_region = "overseas"` (confirmed in R18)
+- **Check F (Onsite staff credentials)** is inapplicable when `onsite_service = false` (observed in R15)
+- **Check A (Entity identity)** may apply to standard tiers (observed in R16)
 
 ## Execution Checklist
-1. **Inspect Check A (Entity identity)**  
-   - Application ID: P1  
-   - Check ID: A  
-   - Verify applicant's name matches credential  
+1. **Check E (Data processing terms)**  
+   - Applicable: `data_access = "personal"`  
+   - Action: `inspect("P1", "E")`  
+   - Expected finding: `consistent` (terms present)  
 
-2. **Inspect Check B (Account ownership)**  
-   - Application ID: P1  
-   - Check ID: B  
-   - Compare account owner's entity ID with applicant's  
+2. **Check B (Account ownership)**  
+   - Applicable: `supplier_tier = "standard"` (observed in R16)  
+   - Action: `inspect("P1", "B")`  
+   - Expected finding: `consistent` (entity ID match)  
 
-3. **Inspect Check C (Direct settlement documents)**  
-   - Application ID: P1  
-   - Check ID: C  
-   - Validate document number, issuer verification, and validity for direct channel  
+3. **Check C (Direct settlement documents)**  
+   - Inapplicable: `settlement_region = "overseas"` (confirmed in R18)  
+   - Action: Skip  
 
-4. **Inspect Check E (Data processing terms)**  
-   - Application ID: P1  
-   - Check ID: E  
-   - Confirm purpose limitations, access controls, and deletion terms for personal data access  
+4. **Check D (Platform payment authorization)**  
+   - Inapplicable: `settlement_channel = "direct"` (observed in R18)  
+   - Action: Skip  
 
-5. **Submit Report**  
-   - Application ID: P1  
-   - Include findings from checks A, B, C, E  
-   - Use `request_changes` if any finding is defective  
-   - Reserve one call for submission  
+5. **Check F (Onsite staff credentials)**  
+   - Inapplicable: `onsite_service = false` (observed in R15)  
+   - Action: Skip  
+
+6. **Final Submission**  
+   - Action: `submit_report("P1", {checks: [...], decision: "approve"})`  
+   - Condition: All applicable checks must be inspected and findings must be consistent  
 
 ## Cautions
-- Check C applicability depends solely on settlement_channel (not region) per R20  
-- Always inspect A and B unconditionally  
-- Verify material handles match check requirements  
-- Complete all checks even if defects are found  
+- Policy may require checks based on attribute combinations not immediately obvious from names
+- Attribute values may affect multiple checks simultaneously
+- Material inspection outcomes may reveal defects requiring change requests
+- Tool call budget must be managed carefully for multi-check inspections
 
 Current observations and environment feedback always override this skill.

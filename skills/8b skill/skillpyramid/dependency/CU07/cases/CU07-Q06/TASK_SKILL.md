@@ -1,62 +1,36 @@
-# Install Export, Preview, and Print Workstation
+# Install Export, Preview, and Print Components
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Export, Preview, and Print components on a workstation with pre-installed Font, Glyph, and Runtime components, then submit the completed installation.
+Install Export, Preview, and Print components in the correct sequence to meet the target of having `export_ready`, `preview_ready`, and `print_ready` outputs, leveraging shared prerequisite workflows and ensuring resource constraints are respected.
 
 ## Possible Strategies
-1. Confirm pre-installed components (font_ready, glyph_ready, runtime_ready) from starting_stock.
-2. Install missing components in dependency order: raster → print → preview → export.
-3. Submit once all required outputs (export_ready, preview_ready, print_ready) are available.
+1. **Install Prerequisites**: Install missing components (text, layout, raster, pdf) required for Export, Preview, and Print workflows.
+2. **Install Export**: Use the validated sequence from `glyph_ready` → `font_ready` → `text_ready` → `layout_ready` → `raster_ready` → `pdf_ready` → `export_ready`.
+3. **Install Print**: Depends on `export_ready` being installed first.
+4. **Install Preview**: Requires `layout_ready`, `export_ready`, or other unlisted components; ensure prerequisites are met before installation.
+5. **Submit**: Confirm all required outputs are ready and submit the installation.
 
 ## Retrieved Lessons
-- **runtime-glyph-installation**: Establish baseline with runtime and glyph components (already present in starting_stock).
-- **dependency-cu07-cu07-r13**: Print_ready requires raster installation as a prerequisite.
-- **dependency-cu07-cu07-r06**: Preview_ready may have unresolved dependencies, requiring cautious installation.
-- **dependency-cu07-cu07-r19**: Text installation depends on runtime, glyph, and font, but not directly relevant here.
+- **dependency-cu07-cu07-r01**: Export requires a sequential installation of glyph → font → text → layout → raster → pdf → export. Starting stock includes `font_ready` and `glyph_ready`, so text, layout, raster, and pdf must be installed.
+- **dependency-cu07-cu07-r14**: Print depends on `export_ready` being installed first.
+- **dependency-cu07-cu07-r12**: Preview installation requires unlisted prerequisites like `layout_ready` or `export_ready`; ensure these are installed before attempting `preview_ready`.
 
 ## Execution Checklist
-1. **Verify Starting Stock**  
-   - Confirm `font_ready`, `glyph_ready`, and `runtime_ready` are present in `available_outputs` (starting_stock guarantees this).  
-   - Use `inspect` to validate initial state.
-
-2. **Install Raster (if needed for Print)**  
-   - If `raster_ready` is not in `available_outputs`, install `install_raster` to produce `raster_ready`.  
-   - This is required for `print_ready` per dependency-cu07-cu07-r13.  
-   - Consume 1 work unit (remaining: 10).
-
-3. **Install Print**  
-   - Install `install_print` to produce `print_ready`.  
-   - Ensure `raster_ready` is available (from step 2).  
-   - Consume 1 work unit (remaining: 9).
-
-4. **Install Preview (with caution)**  
-   - Install `install_preview` to produce `preview_ready`.  
-   - Note: dependency-cu07-cu07-r06 indicates unresolved prerequisites for `preview_ready`; proceed only if no errors.  
-   - Consume 1 work unit (remaining: 8).
-
-5. **Install Export**  
-   - Install `install_export` to produce `export_ready`.  
-   - No prerequisites beyond starting_stock.  
-   - Consume 1 work unit (remaining: 7).
-
-6. **Submit Installation**  
-   - Use `submit_installation` only when all required outputs (`export_ready`, `preview_ready`, `print_ready`) are in `available_outputs`.  
-   - Confirm no irreversible failures occurred during installation.
+1. **Verify Starting Stock**: Confirm `font_ready`, `glyph_ready`, and `runtime_ready` are present.  
+2. **Install Text**: Use `install_text` to produce `text_ready` (prerequisite for export).  
+3. **Install Layout**: Use `install_layout` to produce `layout_ready` (prerequisite for export and preview).  
+4. **Install Raster**: Use `install_raster` to produce `raster_ready` (prerequisite for export).  
+5. **Install PDF**: Use `install_pdf` to produce `pdf_ready` (prerequisite for export).  
+6. **Install Export**: Use `install_export` to produce `export_ready` (required for print and preview).  
+7. **Install Print**: Use `install_print` to produce `print_ready` (depends on `export_ready`).  
+8. **Install Preview**: Use `install_preview` to produce `preview_ready` (requires `layout_ready` or `export_ready`).  
+9. **Submit Installation**: Use `submit_installation` when all required outputs (`export_ready`, `preview_ready`, `print_ready`) are ready.  
 
 ## Cautions
-- **Dependency Risks**:  
-  - Installing `print_ready` without `raster_ready` will void the image.  
-  - `preview_ready` may fail due to unlisted dependencies; verify prerequisites before installation.  
-- **Work Unit Limits**:  
-  - Total work unit usage: 4 (initial 11 → final 7).  
-  - Avoid overcommitting if remaining calls (13) are constrained.  
-- **Irreversible Failures**:  
-  - Installing a component already present or missing prerequisites permanently ends the order.  
-  - Use `inspect` after each step to confirm `available_outputs` and `remaining_resources`.  
-- **Order Sensitivity**:  
-  - Raster must precede print; preview may require additional checks.  
-  - Export has no dependencies beyond starting_stock and can be installed last.  
-
+- **Prerequisite Checks**: Missing or reordered components void the image. Always verify `text_ready`, `layout_ready`, and `export_ready` before installing `preview_ready` or `print_ready`.  
+- **Work Unit Limits**: 11 work units are available. Each installation step consumes 1 unit; ensure sufficient units for all steps.  
+- **Resource Constraints**: Do not install duplicate components or skip steps in the sequential workflow.  
+- **Submission Timing**: Submit only when all required outputs are confirmed ready.  
 Current observations and environment feedback always override this skill.

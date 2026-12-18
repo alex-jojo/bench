@@ -1,38 +1,29 @@
 ---
 name: dependency-r01-r06
 description: |
-  Provisional Skill: Mapping Requires Indexing and Dictionary Attachment with Group Expansion
+  Provisional Skill: **Mapped Rows Generation via Indexing and Dictionary Attachment**
 ---
 
-### Provisional Skill: Mapping Requires Indexing and Dictionary Attachment with Group Expansion
+### Provisional Skill: **Mapped Rows Generation via Indexing and Dictionary Attachment**
 
-**Purpose**  
-Perform mapping of source accounts to reporting lines, requiring prior completion of indexing and dictionary attachment. Integrates group expansion via a reusable atomic skill.
+**Supported Rules:**  
+1. **Dependency Chain for `mapped_rows`:**  
+   - [reuse skill: expand-group | when: group expansion required | provides: expanded group]  
+   - `index_accounts` (builds `account_index`) and `load_dictionary` (attaches `dictionary_attached`) are prerequisites for `map_lines`, which produces `mapped_rows`.  
+   - These steps must precede `publish` to fulfill the target deliverable.  
 
-**When to Use**  
-Use this skill when the deliverable requires `mapped_rows` as the output, with group expansion (period, store, or account) already materialized. It abstracts the shared group expansion step into a reusable skill.
+2. **Optimal Call Sequence:**  
+   - When the required output is `mapped_rows`, the minimal call sequence is:  
+     `expand-group` → `index_accounts` → `load_dictionary` → `map_lines` → `publish`.  
+   - This sequence ensures group expansion precedes indexing and mapping, aligning with shared atomic operations.  
 
-**Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch (`base_worksheet`).  
-- The group to expand (period, store, or account) must be explicitly specified.  
-- `index_accounts` and `load_dictionary` must be completed before `map_lines`.  
+**Applicability:**  
+- Valid for work orders requiring `mapped_rows` as the deliverable, provided `source_rows` and `account_expanded` (or similar) are already available in `starting_stock`.  
+- Assumes no prior `account_index` or `dictionary_attached` exists, as these are explicitly created in the trajectory.  
 
-**Workflow**  
-1. **Expand Group**: [reuse skill: expand-group-publish | when: expand group | provides: expanded group]  
-2. **Index Accounts**: Apply `index_accounts` to generate `account_index`.  
-3. **Load Dictionary**: Attach the account dictionary using `load_dictionary`.  
-4. **Map Lines**: Execute `map_lines` to assign reporting lines to original postings, producing `mapped_rows`.  
-5. **Publish**: Submit the worksheet for delivery once `mapped_rows` is complete.  
+**Unresolved Cases:**  
+- **Untested Possibility:** If `account_index` or `dictionary_attached` were already present, could `map_lines` be executed earlier?  
+- **Evidence Rules Out:** Expansions (e.g., `expand_account`) are unnecessary here, as the trajectory succeeds without them. However, their absence may not generalize to all cases (e.g., if grouping is required for aggregation).  
 
-**Verification**  
-- Confirm the specified group is expanded (e.g., `period_expanded`, `store_expanded`, or `account_expanded`) in `available_outputs`.  
-- Validate that `mapped_rows` is generated and publication succeeds with `task_success`: `true` and `publication_accepted`: `true`.  
-
-**Constraints / Guardrails**  
-- **Group Specificity**: Only `period`, `store`, or `account` groups are supported via the `expand-group-publish` skill.  
-- **No Redundancy**: Ensure the group is not already expanded to avoid redundant operations.  
-- **Prerequisite Check**: `index_accounts` and `load_dictionary` must precede `map_lines`.  
-
-**Output**  
-- The expanded group key (e.g., `period_expanded`, `store_expanded`, or `account_expanded`) is available in `available_outputs`.  
-- The `mapped_rows` output is generated and published, fulfilling the deliverable.
+**Caveat:**  
+This skill is derived from a single successful trajectory (R06) and does not account for variations in `starting_stock` or deliverable requirements. Always verify prerequisites before applying.

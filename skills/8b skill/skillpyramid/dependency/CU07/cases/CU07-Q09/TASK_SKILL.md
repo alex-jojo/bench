@@ -3,32 +3,37 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install Preview and Print components when Export is already available, ensuring all required outputs (export_ready, preview_ready, print_ready) are available before submission.
+Install the Export, Preview, and Print components to meet the workstation delivery requirements, ensuring all prerequisites are met before installation.
 
 ## Possible Strategies
-1. Confirm Export is already available from starting_stock
-2. Install Preview component using install_preview tool
-3. Install Print component using install_print tool
-4. Submit the image once all required outputs are confirmed
+1. Verify existing components from starting_stock
+2. Install missing components in sequential order
+3. Submit the completed workstation when all required outputs are available
 
 ## Retrieved Lessons
-- **runtime-glyph-installation**: Critical prerequisites (runtime_ready, glyph_ready) are already in starting_stock, eliminating the need for reinstallation
-- **dependency-cu07-cu07-r13**: Print readiness requires raster_ready (already present) and follows sequential installation patterns
-- **dependency-cu07-cu07-r01**: Export readiness follows similar sequential patterns but is already satisfied in starting_stock
+- Use sequential-prerequisite-installation for component dependencies (from dependency-cu07-cu07-r01, dependency-cu07-cu07-r02, dependency-cu07-cu07-r12)
+- Confirm all prerequisites are met before installing dependent components
+- Monitor work units and remaining calls to avoid exceeding limits
 
 ## Execution Checklist
-- [ ] Inspect available_outputs to confirm export_ready is present (from starting_stock)
-- [ ] Verify preview_ready is not in available_outputs
-- [ ] Execute install_preview to produce preview_ready
-- [ ] Verify print_ready is not in available_outputs
-- [ ] Execute install_print to produce print_ready
-- [ ] Confirm all required outputs (export_ready, preview_ready, print_ready) are in available_outputs
-- [ ] Submit_installation to finalize the work order
+1. **Inspect Initial State**  
+   - Use `inspect` to confirm starting_stock contains: export_ready, font_ready, glyph_ready, layout_ready, pdf_ready, raster_ready, runtime_ready, text_ready
+   - Verify export_ready is already available (no action needed)
+
+2. **Install Preview Component**  
+   - Execute `install_preview` to produce `preview_ready`  
+     *Prerequisites confirmed: All required components (glyph, font, text, layout, raster, pdf, export) are present in starting_stock*
+
+3. **Install Print Component**  
+   - Execute `install_print` to produce `print_ready`  
+     *No explicit prerequisites listed; assume no additional dependencies beyond those already installed*
+
+4. **Submit Installation**  
+   - Execute `submit_installation` when all required outputs (export_ready, preview_ready, print_ready) are confirmed available
 
 ## Cautions
-- Installing already available components (preview_ready/print_ready) will void the image
-- Work units are limited (11 available); each installation consumes 1 unit
-- Ensure all required outputs are confirmed before submission
-- Do not reorder installation steps as prerequisites are already satisfied in starting_stock
-
+- Avoid installing components already present in starting_stock
+- Ensure prerequisite components are installed before dependent components
+- Monitor work units (11 available) and remaining calls (13) to avoid exceeding limits
+- If any installation fails due to missing prerequisites, re-examine the sequential-prerequisite-installation workflow
 Current observations and environment feedback always override this skill.

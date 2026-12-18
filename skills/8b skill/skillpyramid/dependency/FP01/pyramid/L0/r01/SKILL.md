@@ -1,16 +1,19 @@
 ---
 name: dependency-fp01-r01
 description: |
-  Provisional Skill: Door Position Resolution Dependency Chain
+  Skill: Resolving Door Positions Requires a Valid Wall Network
 ---
 
-### Provisional Skill: Door Position Resolution Dependency Chain  
-**Supported Rule**: To deliver `door_positions`, the sequence `calibrate_west_sheet → stitch_sheets → extract_wall_axes → split_intersections → weld_endpoints → resolve_door_positions` is required. This chain ensures wall network alignment and fragment calibration before door placement.  
+### Skill: Resolving Door Positions Requires a Valid Wall Network  
+**Supported Rule**:  
+To produce `door_positions`, the `resolve_door_positions` tool requires the intermediate output `wall_network`. This dependency is confirmed by trajectory **R01**, where `wall_network` was generated via `weld_endpoints` (step 5) after prior steps (stitching sheets, extracting axes, splitting intersections). The successful publication of `door_positions` (step 6) directly depends on `wall_network` being available in the inventory.  
 
-**Applicability**: Valid for trajectories with starting_stock including `east_metric` and `source_sheets`, and requiring `door_positions` as the target.  
+**Applicability**:  
+This rule applies to work orders where `door_positions` is the target output and the `resolve_door_positions` tool is used. It assumes the presence of calibrated sheets (`east_metric`, `west_metric`) and an assembled plan (`assembled_plan`).  
 
 **Unresolved Cases**:  
-- **Alternative Path**: If `wall_solids` or `wall_footprints` are present, could `cut_openings` precede `resolve_door_positions`? (Not tested here.)  
-- **Excluded Possibility**: `build_floor_slabs` or `trace_rooms` are unused; their inclusion would not affect door position resolution in this context.  
+- **Alternative Path**: Could `door_positions` be generated without `wall_network` in other contexts? The evidence from R01 does not rule this out, as the trajectory only demonstrates one valid sequence.  
+- **Missing Inputs**: If `wall_network` is absent, `resolve_door_positions` fails (as seen in R01’s step 6, where `wall_network` was critical).  
 
-**Citation**: Trajectory `R01` (FP01) confirms this sequence works under the given conditions. A single success does not validate universal applicability, but rules out alternative tool usage (e.g., `cut_openings`) for this deliverable.
+**Caveat**:  
+This rule is provisional and derived from R01’s success. It does not establish a universal dependency but reflects the observed workflow for this instance.

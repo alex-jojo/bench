@@ -1,26 +1,26 @@
-# Preview and Print Workstation Submission
+# Confirm and Submit Preview/Print Workstation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Verify `preview_ready` and `print_ready` are available in `available_outputs` and submit the workstation when requirements are met.
+Verify that Preview and Print components are already available in the starting stock and submit the installation when confirmed.
 
 ## Possible Strategies
-1. Directly confirm required outputs are already present in starting_stock
-2. Use inspection to validate output availability before submission
+1. Use `inspect` to confirm `preview_ready` and `print_ready` are in `available_outputs`
+2. Submit the installation immediately since both required outputs are already present in starting_stock
 
 ## Retrieved Lessons
-- **dependency-cu08-cu08-r11**: Install required outputs directly when they are explicitly listed (e.g., `preview_ready` and `print_ready`). Submission is valid when these outputs are confirmed.
-- **dependency-cu08-cu08-r03**: Validate component readiness by checking `available_outputs` rather than installing redundant components.
-- **runtime-glyph-font-text-installation**: Use inspection to verify output availability instead of installing unnecessary dependencies.
+- **sequential-component-installation**: Confirmed that core components like `preview_ready` and `print_ready` are already in starting_stock, eliminating the need for installation
+- **dependency-cu08-cu08-r14**: Validated that `print_ready` depends on foundational components which are already available
+- **dependency-cu08-cu08-r11**: Confirmed `preview_ready` is achievable through core component installation sequence already satisfied in starting_stock
 
 ## Execution Checklist
-- [inspect] Confirm `preview_ready` and `print_ready` are in `available_outputs` (already in starting_stock)
-- [submit_installation] Submit the workstation when both required outputs are confirmed available
+- [ ] **Inspect** available_outputs to verify `preview_ready` and `print_ready` are present (required by task_instruction)
+- [ ] **Submit_installation** when both required outputs are confirmed in available_outputs
 
 ## Cautions
-- Do not install `preview` or `print` components if they are already in starting_stock
-- Ensure no missing prerequisites for required_output (already satisfied by starting_stock)
-- Verify `available_outputs` contains both `preview_ready` and `print_ready` before submission
+- Assumes required outputs are already in starting_stock as per task_instruction
+- No installation steps needed since components are pre-installed
+- Submission is valid only when both `preview_ready` and `print_ready` are confirmed in available_outputs
 
 Current observations and environment feedback always override this skill.

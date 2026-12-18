@@ -1,47 +1,35 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter by selecting required sections based on employee attributes and writing them with correct fields from the reference data.
+Select exactly the required section IDs for an onboarding work order based on employee attributes and company policies.
 
 ## Possible Strategies
-1. Evaluate employee attributes against section inclusion rules
-2. Extract field values from reference data for each required section
-3. Write sections using write_section tool with correct field values
-4. Submit the completed letter when all required sections are properly written
+1. Always include "Appointment" (a) for onboarding workflows
+2. Include "Training schedule" (c) when cohort_training is true
+3. Exclude "Relocation support" (e) when cross_city_move is false and support_requested is false
+4. Avoid "Remote access" (f) when normally_remote is true
+5. Exclude "Referral award" (x) and "Anniversary benefit" (y) unless explicitly tied to policy
 
 ## Retrieved Lessons
-- Sections a (position/start_date) and b (contact_name/email) are always required
-- Section f (access_slot) is required when normally_remote is true
-- Sections c (training), d (handover), e (relocation), and g (benefit) are conditionally required based on other attributes
-- Avoid duplications and ensure all required sections are included
+- From multi-select-ol10-r20: Include "Training schedule" (c) when cohort_training is true
+- From multi-select-ol10-r05: Always include "Appointment" (a) for onboarding
+- From multi-select-ol10-r10: Exclude "Relocation support" (e) when cross_city_move is false
+- From multi-select-ol10-r06: Avoid "Remote access" (f) when normally_remote is true
+- From multi-select-ol10-r02: Exclude "Referral award" (x) and "Anniversary benefit" (y) without explicit policy linkage
 
 ## Execution Checklist
-1. Verify employee attributes: 
-   - cohort_training: true
-   - normally_remote: true
-   - cross_city_move: false
-   - support_requested: false
-   - company_equipment: false
-
-2. Write required sections:
-   - Section a (Position & Start Date):
-     - position: "Design Assistant"
-     - start_date: "2027-02-08"
-   - Section b (Contact Information):
-     - contact_name: "Casey Moss"
-     - contact_email: "casey.moss@example.org"
-   - Section f (Access Slot):
-     - access_slot: "2027-02-08 11:00 UTC"
-
-3. Confirm all required sections are included without duplication
-4. Call submit() when all sections are properly written
+1. Check if cohort_training is true → Add "Training schedule" (c)
+2. Verify normally_remote is true → Skip "Remote access" (f)
+3. Confirm cross_city_move is false and support_requested is false → Skip "Relocation support" (e)
+4. Always add "Appointment" (a) for onboarding
+5. Exclude "Referral award" (x) and "Anniversary benefit" (y) as no policy linkage exists
 
 ## Cautions
-- Ensure sections are not duplicated or omitted based on attribute combinations
-- Verify field values match reference data exactly
-- Reserve submit() call until all required sections are properly written
-- Do not include sections c, d, e, or g as they are not required with current attributes
+- Policy may override direct attribute matches
+- Verify all dependencies before selection
+- Avoid adding sections without explicit policy linkage
+- Always confirm required sections match the current work order facts
 
 Current observations and environment feedback always override this skill.

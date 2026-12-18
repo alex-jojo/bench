@@ -4,28 +4,22 @@ description: |
   Provisional Skill: Sequential Processing for Complete Model Assembly
 ---
 
-### Provisional Skill: Sequential Processing for Complete Model Assembly  
+### Provisional Skill: Sequential Processing for Complete Model Assembly
+
 **Supported Rules:**  
-1. **Wall Construction Hierarchy:**  
-   - `build_wall_footprints` → `extrude_walls` → `cut_openings` is required to generate `walls_with_openings` (confirmed by trajectory R17's steps 1–3).  
-   - `trace_rooms` must precede `build_floor_slabs` to ensure room boundaries (`room_boundaries`) are available for floor slab creation (steps 4–5).  
+1. **Wall Foundation First:** `build_wall_footprints` must precede `extrude_walls` to generate `wall_solids`, which are required for `cut_openings`.  
+2. **Openings Before Rooms:** `cut_openings` (using `door_positions`) must occur before `trace_rooms` to ensure room boundaries account for openings.  
+3. **Floors Last:** `build_floor_slabs` depends on `room_boundaries` from `trace_rooms` and requires prior wall completion.  
+4. **Final Publication:** `publish` is valid only after all components (`floor_slabs`, `walls_with_openings`, `room_boundaries`) are in inventory.  
 
-2. **Final Publication Dependency:**  
-   - `publish` requires all artifacts (`assembled_plan`, `walls_with_openings`, `floor_slabs`, `room_boundaries`, `metric_mosaic`) to be present in the inventory (step 6 in R17).  
+**Observations from Trajectory R17:**  
+- The sequence `build_wall_footprints → extrude_walls → cut_openings → trace_rooms → build_floor_slabs → publish` successfully completes the model, confirming dependencies.  
+- `wall_solids` (from `extrude_walls`) and `walls_with_openings` (from `cut_openings`) are critical intermediates.  
+- `room_boundaries` (from `trace_rooms`) is necessary for `build_floor_slabs`, ruling out alternative orders where floors are built before rooms.  
 
-**Observations Establish:**  
-- The sequence validates that wall footprints must be extruded into solids before openings are cut (R17 step 2–3).  
-- Room boundaries (`room_boundaries`) are a prerequisite for floor slabs (`floor_slabs`), ruling out alternate orders where floor slabs are built first.  
+**Untested Possibilities:**  
+- Could `trace_rooms` be performed before `cut_openings` if openings were already accounted for in `wall_footprints`? The evidence does not address this.  
+- Might `build_floor_slabs` be parallelized with other steps? The trajectory’s linear execution does not confirm or deny this.  
 
-**Untested Possibility:**  
-- Could `split_intersections` or `resolve_door_positions` be interleaved with other steps? (e.g., resolving door positions before extruding walls).  
-
-**Evidence Rules Out:**  
-- Attempting to publish before `floor_slabs` or `room_boundaries` are generated would fail (R17’s successful publish confirms all outputs were present).  
-
-**Alternative Explanations:**  
-- The order of `trace_rooms` and `build_floor_slabs` might vary in other instances, but this trajectory confirms their dependency in this context.  
-- `calibrate_east_sheet`/`calibrate_west_sheet` are absent here, so their role in other workflows remains untested.  
-
-**Applicability:**  
-This skill applies to instances with starting_stock including `assembled_plan`, `door_positions`, `metric_mosaic`, and `wall_network`, but may not generalize to cases requiring calibration or split axes.
+**Reservations:**  
+This sequence is validated in R17 but may not generalize to all cases (e.g., models with pre-existing walls or different opening configurations). Alternative workflows could exist if starting_stock includes `wall_solids` or `room_boundaries` by default.

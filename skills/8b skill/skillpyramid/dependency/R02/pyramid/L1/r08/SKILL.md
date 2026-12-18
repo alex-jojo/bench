@@ -1,49 +1,34 @@
 ---
 name: dependency-r02-r08
 description: |
-  Expand period, store, and account groups in sequence to unlock source_rows for publication.
+  Expand period, store, and account groups after loading dictionary and index accounts, providing source_rows for delivery.
 ---
 
-### Provisional Skill:  
-**"Expand period, store, and account groups in sequence to unlock source_rows for publication."**  
+### Group Expansion Sequence for Source Rows with Prerequisite Loading  
+**Purpose**  
+Expand `period`, `store`, and `account` groups to generate `source_rows`, relying on the foundational `load-dictionary-and-index-accounts` skill for dictionary attachment and account indexing.  
 
-### Observations:  
-- **Applicability**: In trajectory R08, expanding `period_expanded`, `store_expanded`, and `account_expanded` (steps 1–3) enabled `source_rows` to become available in the worksheet. Publishing after these expansions succeeded without requiring additional tools like `map_lines` or `aggregate`.  
-- **Evidence Rules Out**: The absence of `map_lines` or `aggregate` in the trajectory suggests these tools are not prerequisites for this specific deliverable (source_rows) in this context.  
-- **Untested Possibility**: Other workflows might require `map_lines` or `aggregate` if source_rows depend on mapping or aggregation steps. However, this trajectory demonstrates that expanding groups directly unlocks the required output.  
-- **Alternative Explanations**: The availability of `source_rows` could depend on pre-existing data in the base worksheet or the supplier’s batch, not explicitly on the expansions.  
+**When to Use**  
+When `starting_stock` requires `dictionary_attached` and `account_index` as prerequisites, and the deliverable needs `source_rows` with period, store, and source account details.  
 
-### Notes:  
-This skill is context-specific to the deliverable "source_rows" and the starting_stock provided. It does not generalize to all cases, as other workflows may require additional tools or steps.
+**Inputs / Expected Context**  
+- `starting_stock` must include supplier batch and unprocessed data.  
+- No prior `dictionary_attached` or `account_index` outputs.  
 
-# Expand Groups to Unlock Source Rows
+**Workflow**  
+1. [reuse skill: load-dictionary-and-index-accounts | when: dictionary_attached and account_index required | provides: dictionary_attached, account_index]  
+2. **Expand Period**: Apply `expand_period` to open the period group.  
+3. **Expand Store**: Apply `expand_store` to open the store group.  
+4. **Expand Account**: Apply `expand_account` to open the account group.  
+5. **Publish Source Rows**: Submit `source_rows` directly for delivery.  
 
-## Purpose
-Expand period, store, and account groups sequentially to unlock `source_rows` for publication by leveraging the reusable `expand-group-to-expanded-output` skill.
+**Verification**  
+Confirm `dictionary_attached`, `account_index`, and `source_rows` appear in `available_outputs` after execution.  
 
-## When to Use
-- The deliverable explicitly requires `source_rows` derived from expanded group outputs.
-- The worksheet contains the base batch (`starting_stock`).
-- No additional preprocessing (e.g., mapping, indexing) is required for the deliverable.
+**Constraints / Guardrails**  
+- Requires `starting_stock` to contain the supplier's batch.  
+- Fails if `load_dictionary` or `index_accounts` are already applied (redundant operations void the candidate).  
+- Skipping expansions (e.g., omitting `account_expanded`) would fail to produce `source_rows`.  
 
-## Inputs / Expected Context
-- A worksheet containing the supplier's base batch (`starting_stock`).
-- Sufficient work units to execute three `expand_*` operations and `publish`.
-
-## Workflow
-1. **Expand Period**: [reuse skill: expand-group-to-expanded-output | when: expand period | provides: period_expanded]  
-2. **Expand Store**: [reuse skill: expand-group-to-expanded-output | when: expand store | provides: store_expanded]  
-3. **Expand Account**: [reuse skill: expand-group-to-expanded-output | when: expand account | provides: account_expanded]  
-4. **Publish**: Call `publish` to submit the worksheet as the deliverable, as no further processing is required.
-
-## Verification
-- Confirm `period_expanded`, `store_expanded`, and `account_expanded` are present in the worksheet after the three expansions.  
-- Ensure `publish` is called successfully without voiding the candidate.
-
-## Constraints / Guardrails
-- **Sequential Expansion**: Requires expanding all three groups (period, store, account) in sequence.  
-- **No Preprocessing**: Assumes the base worksheet is preloaded and no additional steps (e.g., `load_dictionary`, `map_lines`) are required.  
-- **Irreversible Failure**: If any expansion fails, the candidate is voided, and the task ends.
-
-## Output
-The worksheet containing `source_rows` unlocked through sequential group expansions, published as the deliverable.
+**Output**  
+Provides `source_rows` for publication, bypassing intermediate aggregation or mapping steps.

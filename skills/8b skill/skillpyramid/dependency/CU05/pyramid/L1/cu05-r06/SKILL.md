@@ -1,30 +1,37 @@
 ---
 name: dependency-cu05-cu05-r06
 description: |
-  Installs the `glyph` component after ensuring `runtime_ready` is available via a shared prerequisite skill.
+  Validates component installation prerequisites while delegating sequential installation to core skill
 ---
 
-### Purpose
-Installs the `glyph` component after ensuring `runtime_ready` is available via a shared prerequisite skill.
+### Prerequisite Validation for Component Installation  
+**Purpose**  
+Validates component installation prerequisites while delegating sequential installation to a core skill to ensure dependency satisfaction.
 
-### When to Use
-Use when installing `glyph_ready` and `runtime_ready` is not already present in `starting_stock`.
+**When to Use**  
+When installing components that require runtime, glyph, font, and text as foundational prerequisites, with optional components like preview or print.
 
-### Inputs / Expected Context
-- `starting_stock` contains no `runtime_ready` (as confirmed by skills requiring its installation)
-- No prior `runtime` installation in `available_outputs`
+**Inputs / Expected Context**  
+- `runtime_ready` must be available from starting stock  
+- No prior installations of glyph, font, or text  
+- Optional components (preview, print) may be requested but are not mandatory  
 
-### Workflow
-1. [reuse skill: runtime-installation | when: installing glyph | provides: runtime_ready]
-2. Execute `install_glyph` to produce `glyph_ready` alongside existing `runtime_ready`
+**Workflow**  
+1. [reuse skill: core-component-installation | when: runtime, glyph, font, text required | provides: sequential installation]  
+2. Verify `text_ready` is available in `available_outputs`  
+3. If `preview_ready` or `print_ready` are requested:  
+   - Check for prerequisite availability (e.g., `layout_ready` for preview)  
+   - Only install if prerequisites are met  
+   - Avoid installing unnecessary components to prevent candidate voiding  
 
-### Verification
-Confirm `glyph_ready` appears in `available_outputs` after installation. Ensure `runtime_ready` is available via the shared skill.
+**Verification**  
+Confirm `text_ready` appears in `available_outputs` after core installation. Check for prerequisite availability before installing optional components.
 
-### Constraints / Guardrails
-- Single-use installation: Installing runtime when already present voids the image
-- Required before: glyph installation (as per multiple skills)
-- No work unit cost for inspection, only for installation
+**Constraints / Guardrails**  
+- Must install components in sequence via core skill (runtime → glyph → font → text)  
+- Installing optional components without prerequisites voids the image  
+- Each core installation step consumes 1 work unit  
+- Cannot install components outside core skill's defined sequence  
 
-### Output
-`glyph_ready` component installed and available for dependent workflows
+**Output**  
+Provides `text_ready` as foundational output, with optional `preview_ready`/`print_ready` if prerequisites are met, ensuring dependency satisfaction without image voiding

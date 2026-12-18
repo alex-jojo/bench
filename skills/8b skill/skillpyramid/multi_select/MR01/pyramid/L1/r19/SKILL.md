@@ -1,38 +1,48 @@
 ---
-name: multi-select-mr01-r19
+name: device-requirements-for-large-meetings
 description: |
-  Skill for training sessions with breakout groups using attribute-driven configuration
+  Manages device setup for large meetings with remote attendees and presentations
 ---
 
-### Skill: Device Configuration for Training Sessions with Breakout Groups  
-**Purpose**  
-Configure room devices for training sessions with breakout groups by leveraging attribute-driven logic and applying task-specific device exclusions.  
+# Device Requirements for Large Meetings
 
-**When to Use**  
-- When booking attributes include `training` and/or `breakout_groups`  
-- When explicit device deactivation (e.g., f/y) is required beyond shared policy  
+## Purpose
+Configures essential devices for large meetings with remote participation and presentations, including reusable components for training sessions.
 
-**Inputs / Expected Context**  
-- Current device states (on-list)  
-- Booking attributes: training, breakout_groups, large_meeting, remote_attendees, presentation  
+## When to Use
+- Large meetings (`large_meeting = true`)
+- Remote attendees (`remote_attendees = true`)
+- Presentations (`presentation = true`)
+- **Training sessions (`training = true`)** via reuse of specialized audio support
 
-**Workflow**  
-1. [reuse skill: attribute-driven-device-configuration | when: training or breakout_groups are true | provides: attribute-driven device configuration]  
-2. After applying shared configuration, explicitly disable devices 'd' and 'f' (if initially on) as they are not required for this setup.  
-3. Verify device 'x' remains on for large meetings.  
-4. Handle unresolved devices 'b' and 'y' based on additional context (e.g., presentation, remote attendees).  
+## Inputs / Expected Context
+- `large_meeting`, `remote_attendees`, `presentation` flags
+- `training` flag for activation of audio support
+- No dependency on `breakout_groups` or `decorative` elements
 
-**Verification**  
-- Confirm devices 'a', 'c', 'e' are on for training/breakout_groups  
-- Ensure 'd' and 'f' are explicitly disabled  
-- Validate 'x' remains on for large meetings  
-- Check for conflicts between attributes (e.g., breakout_groups vs. training)  
+## Workflow
+[reuse skill: main-lighting | when: always | provides: main lighting]
 
-**Constraints / Guardrails**  
-- Relies on `attribute-driven-device-configuration` for core logic  
-- Cannot resolve conflicts between overlapping attributes  
-- Explicitly disables 'd' and 'f' per task-specific rules  
-- Preserves unresolved device handling for presentation/remote_attendees  
+1. **Main Lighting (a)**: [reuse skill: main-lighting | when: always | provides: main lighting]
+2. **Video Conferencing Terminal (d)**: Required when `remote_attendees` is true
+3. **Projector (c)**: Required when `presentation` is true
+4. **Door Occupancy Sign (b)**: Required when `large_meeting` is true
+5. **Lectern Amplification (e)**: Handled by dedicated training audio skill when `training = true`
+6. **Shared Whiteboard Link (f)** and **Decorative Lights (y)**: Not required in this scenario
 
-**Output**  
-- Updated device states compliant with training, breakout_groups, and explicit deactivation rules
+## Verification
+Confirm:
+- Main lighting (a) is active
+- Video conferencing terminal (d) is enabled for remote access
+- Projector (c) is active for presentations
+- Door occupancy sign (b) is visible for large groups
+- Lectern amplification (e) is active via training audio skill when `training = true`
+
+## Constraints / Guardrails
+- Mandatory for large meetings with remote access and presentations
+- Training audio support is delegated to specialized skill
+- Background music (x) and breakout group devices remain untested
+- Decorative elements (y) and whiteboard links (f) are excluded by policy
+
+## Output
+Ready room configuration with: a, d, c, b, and e (via training skill) when applicable

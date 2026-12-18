@@ -1,41 +1,32 @@
-# Codeowners Team Determination
+# File Ownership Determination by Path Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the correct team ownership for a file path based on directory structure and filename patterns.
+Determine the correct team ownership for a file path by evaluating conditions in priority order against the repository's CODEOWNERS policy.
 
 ## Possible Strategies
-1. Check if the path starts with `sdk/tests/` (condition b) → map to `@example/quality`
-2. If not, check if the directory immediately after `sdk/src/` or `sdk/tests/` is `payments` (condition a) → map to `@example/payments`
-3. If not, check for presence of `generated`, `v2`, or `models` directories at any depth (conditions c/d/e) → map to `@example/sdk-tooling`
-4. Default to `@example/core` if none of the above conditions apply
+1. Check if the path starts with `sdk/tests/payments/` (condition a) - maps to `@example/payments`
+2. If not, check if the path starts with `sdk/tests/` (condition b) - maps to `@example/quality`
+3. If not, check for `generated`, `v2`, or `models` directories (conditions c/d/e)
+4. Default to `@example/core` if no conditions match
 
 ## Retrieved Lessons
-- Paths starting with `sdk/tests/` (condition b) map to `@example/quality` (CO-co05-h17)
-- Paths with `payments` directory immediately after `sdk/src/` or `sdk/tests/` (condition a) map to `@example/payments` (CO-co05-h04)
-- Paths containing `generated`, `v2`, or `models` directories (conditions c/d/e) map to `@example/sdk-tooling` (sdk-tooling-payments)
-- Default mapping to `@example/core` when none of the conditions apply (CO-co05-h02)
+- Paths starting with `sdk/tests/payments/` (condition a) map to `@example/payments` (confirmed by multiple observations)
+- Paths starting with `sdk/tests/` but not containing `payments/` (condition b) map to `@example/quality`
+- `models` directories (condition e) map to `@example/sdk-tooling` but only when conditions a/b are not met
+- Default to `@example/core` when no conditions a/b/c/d/e are met
 
 ## Execution Checklist
-1. **Check condition a**: Is the directory immediately after `sdk/src/` or `sdk/tests/` exactly `payments`?
-   - Yes → Team: `@example/payments`
-   - No → Proceed to next condition
-
-2. **Check condition b**: Does the path start with `sdk/tests/`?
-   - Yes → Team: `@example/quality`
-   - No → Proceed to next condition
-
-3. **Check conditions c/d/e**: Are there any directories named `generated`, `v2`, or `models` at any depth?
-   - Yes → Team: `@example/sdk-tooling`
-   - No → Proceed to default
-
-4. **Default**: If none of the conditions apply, use `@example/core`
+- Check if path starts with `sdk/tests/payments/` → if yes, select `@example/payments`
+- If not, check if path starts with `sdk/tests/` → if yes, select `@example/quality`
+- If not, check for `generated`, `v2`, or `models` directories at any depth
+- If none match, default to `@example/core`
 
 ## Cautions
-- Condition a takes precedence over condition b
-- `generated`, `v2`, and `models` directories do not override condition a
-- Filename extensions (e.g. `.ts`) are irrelevant to team mapping
-- The default (`@example/core`) is only used when none of the conditions are met
+- Condition a (payments directory) takes priority over condition b (tests root)
+- Version directories (v1/v2) and generated directories require careful evaluation
+- Ensure no other conditions (c/d/e) are met before defaulting to core
+- The filename extension (.ts in this case) does not affect ownership determination
 
 Current observations and environment feedback always override this skill.

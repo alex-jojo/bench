@@ -1,28 +1,31 @@
-# Promotion Chooser Skill
+# Promotion Selection Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion based on sequential condition checks using order facts.
+Select the applicable promotion based on order conditions using a prioritized evaluation of three conditions. If all conditions are false, use the default "No promotion".
 
 ## Possible Strategies
-Evaluate conditions in order: first check if the order includes a store-brand item (e), then verify app placement (c) and subtotal ≥ CNY 200 (d), and finally check membership status (b) and subtotal ≥ CNY 200 (d). Use "CNY 20 off" for store-brand items when e is the first true condition, "Double points" for app orders with sufficient subtotal, and "No promotion" as default.
+1. Evaluate the three ordered conditions using the condition-order-evaluator
+2. Apply the promotion associated with the first true condition
+3. Use "No promotion" as default if all conditions are false
 
 ## Retrieved Lessons
-- Use condition-evaluation-sequence for store-brand items (e) with priority for "CNY 20 off"
-- Apply "Double points" for app orders (c) with store-brand item (e) when both are true
-- Default to "No promotion" if all conditions fail
+- Use condition-order-evaluator to prioritize conditions (d, e, f) for CNY 20 off
+- Apply Double points when app (c) or store-brand (e) conditions are met
+- Ensure store-brand (e) and subtotal (d) conditions are prioritized before weekend (f)
 
 ## Execution Checklist
-1. Check if order includes store-brand item (e): true
-2. Verify app placement (c): false
-3. Confirm subtotal ≥ CNY 200 (d): true
-4. Check membership status (b): false
-5. Evaluate conditions in order: e is true → apply "CNY 20 off"
+- Check if store-brand item (e) is present
+- Verify merchandise subtotal meets CNY 200 threshold (d)
+- Confirm order was not placed on weekend (f)
+- If any of e/d/f are true, apply corresponding promotion
+- If all conditions false, default to "No promotion"
 
 ## Cautions
-- Conditions must be evaluated in exact order
-- Ensure correct interpretation of order facts
-- Feedback about incorrect labels must be respected
-- "CNY 20 off" applies only when e is the first true condition
+- Conditions are evaluated in the order d > e > f
+- Store-brand (e) and subtotal (d) conditions take priority
+- Default selection requires all three conditions to be false
+- Ensure condition-order-evaluator is configured with d, e, f as primary conditions
+
 Current observations and environment feedback always override this skill.

@@ -1,36 +1,20 @@
 ---
 name: dependency-r01-r12
 description: |
-  Provisional Skill: Dictionary Attachment Timing and Dependencies with Group Expansion
+  Provisional Skill: Dictionary Attachment Dependency
 ---
 
-### Provisional Skill: Dictionary Attachment Timing and Dependencies with Group Expansion
+### Provisional Skill: Dictionary Attachment Dependency  
+**Supported Rule**: Loading the `dictionary_attached` output requires prerequisite steps to be completed before attempting the `load_dictionary` tool.  
+**Applicability**: This rule applies when the `load_dictionary` tool fails irreversibly, as observed in trajectory R12. The failure suggests missing prerequisites (e.g., unprocessed account indexing or unexpanded groups) or missing inputs (e.g., the dictionary file itself).  
+**Unresolved Cases**:  
+- **Untested Possibility**: The dictionary might require additional preprocessing (e.g., validation) before attachment.  
+- **Ruled Out**: The failure in R12 invalidates the hypothesis that `load_dictionary` can succeed without prior expansion of account/store groups or completion of `index_accounts`.  
+**Alternative Explanations**:  
+1. The dictionary file was not supplied in `starting_stock`, making `load_dictionary` infeasible.  
+2. The `load_dictionary` tool depends on an unlisted prerequisite (e.g., a specific account format).  
+**Observation Cite**: Trajectory R12's `load_dictionary` step resulted in an irreversible failure, confirming that missing dependencies or inputs can void the candidate.  
 
-**Purpose**  
-Ensure the dictionary is attached before group expansions and validate that expansions do not void critical operations like dictionary loading.
+This skill emphasizes the necessity of verifying prerequisite outputs (e.g., `account_expanded`, `index_accounts`) before attempting `load_dictionary`, while preserving ambiguity around unobserved edge cases.
 
-**When to Use**  
-Use this skill when the deliverable requires attaching a dictionary and expanding groups (period, store, or account). It ensures proper sequencing to avoid voiding the worksheet.
-
-**Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch (`base_worksheet`).  
-- The dictionary must be explicitly attached via `load_dictionary` before group expansions.  
-- No prior expansions of `period`, `store`, or `account` should exist in `available_outputs`.  
-
-**Workflow**  
-1. **Load Dictionary**: Apply `load_dictionary` to attach the dictionary to the workbook.  
-2. **Expand Groups**: Use `[reuse skill: expand-group-publish | when: expand period/store/account | provides: group expansion and publication]` to expand the required group(s) and publish the worksheet.  
-3. **Verify Availability**: Confirm the expanded group key (e.g., `period_expanded`, `store_expanded`, or `account_expanded`) is in `available_outputs` and publication succeeds with `task_success`: `true`.  
-
-**Verification**  
-- Confirm `dictionary_attached` is in `available_outputs` before group expansions.  
-- Validate the expanded group key is present and publication status is successful.  
-
-**Constraints / Guardrails**  
-- **Order Dependency**: `load_dictionary` must precede group expansions to avoid voiding the worksheet.  
-- **No Redundancy**: Ensure no prior expansions of `period`, `store`, or `account` exist to prevent duplicate operations.  
-- **Prerequisite Check**: Fail if `load_dictionary` is not applied before expansions.  
-
-**Output**  
-- The expanded group key (e.g., `period_expanded`, `store_expanded`, or `account_expanded`) is available in `available_outputs`.  
-- The worksheet is published, fulfilling the deliverable.
+[reuse skill: expand-group | when: group expansion prerequisites | provides: period_expanded/store_expanded/account_expanded]

@@ -1,37 +1,34 @@
 ---
-name: ht11-h04-hechuan-selection
+name: HT-ht11-h04
 description: |
-  Selects Hechuan Hotel when condition `a` is true using shared condition evaluation logic
+  Selects Hechuan Hotel when condition `a` (early morning meeting) is true, following the standardized condition evaluation sequence
 ---
 
-# HT-ht11-h04: Hechuan Hotel Selection Rule
+# Hechuan Hotel Selection Rule
 
 ## Purpose
-Selects Hechuan Hotel when condition `a` (meeting before 09:00 on check-in day) is true, using shared condition evaluation logic.
+Selects Hechuan Hotel when a meeting starts strictly before 09:00 on the day after check-in, following the standardized condition evaluation sequence.
 
 ## When to Use
-- When evaluating hotel selection with condition `a` priority
-- As part of condition evaluation workflow
+When evaluating hotel options for a trip where condition `a` (meeting before 09:00) is true, and the strict condition evaluation order applies.
 
 ## Inputs / Expected Context
-- Reuse of shared condition evaluation logic
-- Task-specific hotel options including Hechuan Hotel
+- Trip itinerary with conditions a, b, c, d, e, f
+- Hotel selection criteria based on condition evaluation
+- Reuse of condition evaluation order logic
 
 ## Workflow
-[reuse skill: condition-evaluation-logic | when: condition a is true | provides: Hechuan Hotel selection]
-1. Evaluate conditions a > b > c > d > e > f using shared logic
-2. If condition `a` is true, select **Hechuan Hotel** as per observation H04
-3. If condition `a` is false, follow shared logic for subsequent conditions
+1. [reuse skill: condition-evaluation-order | when: condition check | provides: ordered condition verification]
+2. If condition `a` is true, select **Hechuan Hotel** as the required option
+3. If `a` is false, follow the shared evaluation sequence for other conditions
 
 ## Verification
-- Confirm condition `a` evaluation precedes other conditions
-- Validate Hechuan Hotel selection when `a` is true
-- Ensure no override by other conditions unless explicitly defined
+Confirm that Hechuan Hotel is selected only when condition `a` is true and the evaluation order is strictly followed.
 
 ## Constraints / Guardrails
-- Only applies when condition `a` is true
-- Does not override condition priority order
-- Requires shared logic for full evaluation
+- Must use the shared condition evaluation order
+- Only applies when `a` is true
+- Cannot override the evaluation sequence or default selection logic
 
 ## Output
-Hotel name: **Hechuan Hotel** (when condition `a` is true)
+The hotel selected based on the first true condition in the evaluation sequence, with Hechuan Hotel as the specific outcome for condition `a`

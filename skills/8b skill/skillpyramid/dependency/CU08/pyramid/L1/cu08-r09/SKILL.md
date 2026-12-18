@@ -1,35 +1,33 @@
 ---
 name: dependency-cu08-cu08-r09
 description: |
-  Sequential Component Installation for PDF Readiness with Text Readiness Reuse
+  Installs PDF-ready components by reusing a shared component installation sequence
 ---
 
-### Sequential Component Installation for PDF Readiness with Text Readiness Reuse  
+### PDF-Ready Component Installation
+
 **Purpose**  
-Installs components in a validated order to achieve `pdf_ready`, reusing a shared text readiness sequence for modularity.  
+Installs PDF-ready components by reusing a shared component installation sequence for foundational elements.
 
 **When to Use**  
-- When `pdf_ready` is required as a target output  
-- When starting_stock includes `runtime_ready` but lacks subsequent components  
+When requiring `pdf_ready` with no pre-installed components and needing the full dependency sequence.
 
 **Inputs / Expected Context**  
-- `runtime_ready` from `starting_stock`  
-- No prior `glyph_ready`, `font_ready`, `text_ready`, `layout_ready`, `raster_ready`, or `pdf_ready` components  
+- Starting stock with no pre-installed components  
+- Available work units for installation steps  
+- No prior installation of the seven shared components  
 
 **Workflow**  
-1. [reuse skill: runtime-glyph-font-text-installation | when: runtime_ready | provides: text_ready]  
-2. [reuse skill: install_layout | when: layout_ready | provides: layout_ready]  
-3. [reuse skill: install_raster | when: raster_ready | provides: raster_ready]  
-4. [reuse skill: install_pdf | when: pdf_ready | provides: pdf_ready]  
+1. [reuse skill: sequential-component-installation | when: install shared components | provides: runtime, glyph, font, text, layout, raster, pdf]  
+2. Confirm `pdf_ready` is available in `available_outputs`  
 
 **Verification**  
-- Confirm `text_ready`, `layout_ready`, `raster_ready`, and `pdf_ready` are in `available_outputs`  
-- Ensure no irreversible failures occurred during installation  
+Validate `pdf_ready` exists in `available_outputs` before proceeding to higher-level installations. Submission is only valid when all shared components are installed.
 
 **Constraints / Guardrails**  
-- Must install components in exact sequence (runtime → glyph → font → text → layout → raster → pdf)  
-- Missing any step voids the image and ends the order  
-- Cannot install non-sequential components (e.g., `print`, `export`) without voiding the image  
+- Strict dependency enforcement via reused skill  
+- No direct installation steps allowed  
+- Missing prerequisites at any step causes irreversible failure  
 
 **Output**  
-- `pdf_ready` as the final output of the sequence
+`pdf_ready` component ready for use in downstream tasks

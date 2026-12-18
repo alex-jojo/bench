@@ -1,36 +1,35 @@
 ---
 name: dependency-r09-r10
 description: |
-  Mapping Requires Prerequisite Expansions and Dictionary Attachment
+  Generate mapped_rows by expanding required groups through the expand-group skill, loading the dictionary, and applying mapping logic.
 ---
 
-### Provisional Skill: Mapping Requires Prerequisite Expansions and Dictionary Attachment
+# Dependency R09 R10
 
-**Purpose**  
-Produce `mapped_rows` by ensuring required group expansions and dictionary attachment are completed before mapping.
+## Purpose
+Generate mapped_rows by expanding necessary groups through the expand-group skill, loading the account dictionary, and applying mapping logic to source_rows.
 
-**When to Use**  
-When the deliverable requires `mapped_rows` and the worksheet includes `store_expanded` and `account_index` as starting stock. This skill handles the sequence of expansions and dictionary attachment needed for mapping.
+## When to Use
+When source_rows require group expansions (store, period, account) to become accessible for mapping, and the dictionary must be loaded to link accounts to supplier records.
 
-**Inputs / Expected Context**  
-- Worksheet with `store_expanded` and `account_index` as starting stock  
-- Available tools: `expand-group`, `load_dictionary`, `map_lines`  
-- Required outputs: `period_expanded`, `account_expanded`, `dictionary_attached`  
+## Inputs / Expected Context
+The worksheet must contain the base supplier batch and be in a state where group expansions are required to unlock source_rows.
 
-**Workflow**  
-1. [reuse skill: expand-group | when: expand period group | provides: period_expanded]  
-2. [reuse skill: load_dictionary | when: attach account dictionary | provides: dictionary_attached]  
-3. [reuse skill: expand-group | when: expand account group | provides: account_expanded]  
-4. [reuse skill: map_lines | when: assign reporting lines | provides: mapped_rows]  
-5. [reuse skill: publish | when: worksheet meets deliverable | provides: publication_accepted]  
+## Workflow
+1. [reuse skill: expand-group | when: expand period and account | provides: period_expanded, account_expanded]  
+   Expand the period and account groups to unlock temporal and financial context for source rows.  
+2. Load the account dictionary to establish mappings between accounts and supplier records.  
+3. Apply `map_lines` to assign reporting lines to original postings using the now-accessible source_rows.  
+4. Publish `mapped_rows` as the deliverable once all prerequisites are satisfied.
 
-**Verification**  
-Confirm `mapped_rows` is produced and `publication_accepted` status is achieved through `inspect` after mapping.  
+## Verification
+Confirm `mapped_rows` appears in `available_outputs` after successful execution and all prerequisite expansions/dictionary loading are complete.
 
-**Constraints / Guardrails**  
-- Requires `store_expanded` and `account_index` as starting stock  
-- Only valid for deliverables needing `mapped_rows`  
-- Fails if any prerequisite (expansion/dictionary) is missing  
+## Constraints / Guardrails
+- Group expansions must occur in any order since they are independent.  
+- Dictionary loading is mandatory for accurate mapping.  
+- Reusing `expand-group` ensures atomic expansion operations are applied correctly.  
+- This workflow assumes `source_rows` are not pre-supplied and require explicit expansion.  
 
-**Output**  
-`mapped_rows` with reporting lines assigned to original postings, validated through publication.
+## Output
+The `mapped_rows` dataset with reporting lines assigned to original postings, ready for delivery.

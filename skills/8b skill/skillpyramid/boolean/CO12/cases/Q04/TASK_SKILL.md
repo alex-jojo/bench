@@ -1,31 +1,34 @@
-# File Path to Team Ownership
+# File Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file ownership based on path structure using prioritized conditions mapping to team ownership rules.
+Assign the correct team ownership label based on file path patterns, prioritizing payments directories, tests paths, and generated/v2/models + .py files.
 
 ## Possible Strategies
-1. Parse the file path into directory components and filename
-2. Check conditions in priority order: 
-   - Condition a: Check if path contains "payments" directory immediately after "sdk/src/" or "sdk/tests/"
-   - Condition b: Check if path starts with "sdk/tests/"
-   - Condition d/e: Check if any directory component is "v2" or "models" (at any depth)
-3. Apply default rule if no conditions match
+1. Check if the path matches `sdk/src/payments/` or `sdk/tests/payments/` (condition a) → @example/payments
+2. If not, check if the path starts with `sdk/tests/` (condition b) → @example/quality
+3. If not, check if the path contains `generated`, `v2`, or `models` directories **and** the filename ends with `.py` (conditions c/d/e + f) → @example/core
+4. Default to @example/sdk-tooling if none of the above apply
 
 ## Retrieved Lessons
-- Use prioritized conditions (a > b > d/e) with strict order evaluation
-- Treat "v2" and "models" directories as separate conditions that override lower priority rules
-- Ignore filename extensions for ownership determination except in condition b
+- Prioritize payments directories (a) > tests paths (b) > generated/v2/models + .py (c/d/e + f) > default
+- Maintain original order for non-conflicting cases
+- Do not assume file content or business logic
 
 ## Execution Checklist
-- Split path into components: ["sdk", "src", "orders", "v2", "custom", "models", "dispatch.ts"]
-- Check if any component is "v2" or "models" (found: "v2", "models")
-- Apply condition d/e: Assign to @example/sdk-tooling
+- **Check condition a**: Is the path `sdk/src/payments/` or `sdk/tests/payments/`?  
+  - If yes → select @example/payments
+- **Check condition b**: Does the path start with `sdk/tests/`?  
+  - If yes → select @example/quality
+- **Check condition c/d/e + f**: Does the path contain `generated`, `v2`, or `models` directories **and** filename ends with `.py`?  
+  - If yes → select @example/core
+- **Default**: If all previous conditions fail → select @example/sdk-tooling
 
 ## Cautions
-- Conditions must be evaluated in strict priority order: a → b → d/e
-- The presence of "v2" or "models" directories at any depth triggers sdk-tooling ownership
-- Filename extensions (.ts) are ignored for ownership rules
+- Conditions must be evaluated in strict priority order
+- .py files default to core team unless overridden by higher priority conditions
+- Ensure the filename extension matches exactly (e.g., `.py` not `.PY` or `.pyc`)
+- Avoid assuming file content or business logic
 
 Current observations and environment feedback always override this skill.

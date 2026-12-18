@@ -1,40 +1,36 @@
 ---
 name: dependency-r11-r08
 description: |
-  Expand account, store, and period groups to unlock source_rows for publication using the shared expand-group-output skill.
+  Expand account, store, and period groups using direct-group-expansion before publication
 ---
 
-### Expand Groups for Source Rows
+# Dependency R11-R08: Expand Groups Before Publication
 
-**Purpose**  
-Unlock `source_rows` for publication by sequentially expanding `account`, `store`, and `period` groups using the shared `expand-group-output` skill.
+## Purpose
+Expand account, store, and period groups using the direct-group-expansion skill to prepare the worksheet for publication when the deliverable requires period, store, and source account details.
 
-**When to Use**  
-Use this skill when the deliverable requires `source_rows` with period, store, and source account metadata, and no intermediate mapping or aggregation is needed.
+## When to Use
+When the target deliverable explicitly requires period, store, and source account information, and the workflow necessitates expanding all three groups before publication.
 
-**Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch and any prerequisite outputs (e.g., `dictionary_attached`).  
-- No intermediate steps (e.g., mapping, indexing, or aggregation) are required for the deliverable.  
+## Inputs / Expected Context
+- A worksheet containing the supplier's batch and available outputs.
+- A deliverable requiring period, store, and source account details (e.g., `source_rows`).
+- No prerequisites like `map_lines` or `aggregate`, as this skill focuses solely on group expansion.
 
-**Workflow**  
-1. **Expand Account Group**:  
-   [reuse skill: expand-group-output | when: expand account | provides: account_expanded]  
-2. **Expand Store Group**:  
-   [reuse skill: expand-group-output | when: expand store | provides: store_expanded]  
-3. **Expand Period Group**:  
-   [reuse skill: expand-group-output | when: expand period | provides: period_expanded]  
-4. **Verify Outputs**: Confirm `account_expanded`, `store_expanded`, and `period_expanded` appear in `available_outputs`.  
-5. **Publish Worksheet**: Immediately publish the worksheet to fulfill the deliverable, as no further processing is required.  
+## Workflow
+1. **Expand Account Group**: [reuse skill: direct-group-expansion | when: expand account | provides: account_expanded]  
+2. **Expand Store Group**: [reuse skill: direct-group-expansion | when: expand store | provides: store_expanded]  
+3. **Expand Period Group**: [reuse skill: direct-group-expansion | when: expand period | provides: period_expanded]  
+4. **Publish**: Confirm all three expansions are complete and publish the worksheet.
 
-**Verification**  
-- Check that `account_expanded`, `store_expanded`, and `period_expanded` are in `available_outputs`.  
-- Confirm publication succeeds with no missing prerequisites or errors.  
+## Verification
+- Check that `account_expanded`, `store_expanded`, and `period_expanded` outputs exist on the worksheet.  
+- Ensure no intermediate processing (e.g., `map_lines`, `aggregate`) was performed, as they are unnecessary for this workflow.  
 
-**Constraints / Guardrails**  
-- Only applicable when expanding all three groups (`account`, `store`, `period`) to unlock `source_rows`.  
-- Relies on the `expand-group-output` skill for individual group expansions.  
-- Does not handle workflows requiring mapping, aggregation, or partial expansions.  
+## Constraints / Guardrails
+- **Group-Specific Expansion**: Only expands account, store, and period groups; does not handle other group types.  
+- **Order Flexibility**: While the original trajectory used account → store → period, independent expansions can be reordered as tools allow.  
+- **No Prerequisite Skipping**: Missing any expansion (e.g., omitting `period_expanded`) will prevent successful publication.  
 
-**Output**  
-- The expanded group outputs (`account_expanded`, `store_expanded`, `period_expanded`) materialized on the worksheet.  
-- The worksheet published with the deliverable fulfilled.
+## Output
+The worksheet with expanded account, store, and period groups, ready for publication when the deliverable matches the expanded group outputs.

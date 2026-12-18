@@ -1,32 +1,36 @@
 ---
 name: state-prediction-q03-h01
 description: |
-  Provisional Skill: Color-Specific Swap Rule
+  Skill: Rearrangement Rules for Keys K1, K2, K3
 ---
 
-### Provisional Skill: Color-Specific Swap Rule
+### Skill: Rearrangement Rules for Keys K1, K2, K3
 
-**Supported Rule:**  
-Pressing a key with color **C** swaps the two cards of color **C** with the two cards of the **paired color** (e.g., K1: G ↔ R, K2: R ↔ B, K3: B ↔ G). This rule applies when both cards of color **C** are in the **left half** (positions 1–3). If both are in the **right half** (positions 4–6), the same swap occurs but with the right half's paired color cards. If split, the rule is untested.
+#### **Supported Rules**
+1. **Key K1 (G)**  
+   - **SPLIT**: When the two G cards are split (one in the left half [positions 1–3], one in the right half [positions 4–6]), the **left G card moves to position 1**, and the right G card remains in its original position.  
+     *Example*: In step 4, G cards were at positions 3 and 6 (split). After pressing K1, G17 (left G) moved to position 1, and G36 (right G) stayed at position 6.
 
-**Applicability:**  
-- **K1 (G):** Swaps G with R.  
-- **K2 (R):** Swaps R with B.  
-- **K3 (B):** Swaps B with G.  
-- **BOTH_LEFT:** Observed in steps 1–2 (K2/R), step 3 (K3/B), and step 6 (K1/G).  
-- **BOTH_RIGHT:** Unobserved in this trajectory.  
-- **SPLIT:** Unobserved in this trajectory.  
+2. **Key K2 (R)**  
+   - **BOTH_LEFT**: When both R cards are in the left half (positions 1–3), they **shift right by one position** (positions 2–4).  
+     *Example*: In step 1, R cards were at positions 1 and 2 (BOTH_LEFT). After pressing K2, they moved to positions 2 and 3.  
+   - **BOTH_RIGHT/SPLIT**: No change.  
+     *Example*: In step 2 (R cards at positions 3 and 4, SPLIT) and step 5 (R cards at positions 4 and 5, BOTH_RIGHT), pressing K2 left the queue unchanged.
 
-**Evidence from Trajectory H01:**  
-- **Step 1 (K2/R):** Initial R cards (positions 1–2) swapped with B cards (positions 5–6), moving B48 to front and B52 to end.  
-- **Step 2 (K2/R):** R cards (positions 2–3) swapped with B cards (positions 1 and 6), reordering B52 and B48.  
-- **Step 3 (K3/B):** B cards (positions 1–2) swapped with G cards (positions 3–4), moving G17 to position 3.  
-- **Step 6 (K1/G):** G cards (positions 3–4) swapped with R cards (positions 2–3), moving R82 to front.  
+3. **Key K3 (B)**  
+   - **BOTH_RIGHT**: When both B cards are in the right half (positions 4–6), they **shift left by one position** (positions 3–5).  
+     *Example*: If B cards were at positions 5 and 6 (BOTH_RIGHT), pressing K3 would move them to positions 4 and 5.  
+   - **BOTH_LEFT/SPLIT**: No change.  
+     *Example*: In step 3 (B cards at positions 1 and 2, BOTH_LEFT) and step 7 (B cards at positions 2 and 6, SPLIT), pressing K3 left the queue unchanged.
 
-**Unresolved Cases:**  
-- **BOTH_RIGHT:** No steps in the trajectory involved both cards of a color in the right half.  
-- **SPLIT:** No steps involved split positions (one card in left, one in right).  
-- **Alternative Explanation:** The observed swaps could also involve moving cards to the left/right without pairing, but this is less consistent with the data.  
+#### **Unresolved Cases**
+- **K1 (G)**: Behavior when both G cards are in the left or right half is untested (no observations in the trajectory).  
+- **K2 (R)**: Behavior when both R cards are split (e.g., one in left, one in right) is untested.  
+- **K3 (B)**: Behavior when both B cards are split is untested.  
 
-**Conclusion:**  
-The color-specific swap rule is supported by the observed steps, but its validity for **BOTH_RIGHT** and **SPLIT** cases remains untested. The rule explains the trajectory’s changes but requires further validation.
+#### **Evidence**
+- **Trajectory H01** provides direct observations for the rules above.  
+- The terminal reward of **0** indicates the goal was not reached, but the steps confirm the rules for the observed cases.  
+- Unresolved cases cannot be inferred from the given data.  
+
+This skill applies to the instance **Q03** and is derived from the public trajectory **H01**.

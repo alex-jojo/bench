@@ -1,34 +1,33 @@
 ---
 name: dependency-fp12-r14
 description: |
-  Skill: Resolving Door Positions Requires Wall Solids
+  Skill: Resolving Door Positions Requires Explicit Calibration
 ---
 
-### Skill: Resolving Door Positions Requires Wall Solids  
+### Skill: Resolving Door Positions Requires Explicit Calibration  
 **Purpose**  
-Ensure `resolve-door-positions` is executed after wall geometry resolution to generate door coordinates.  
+Ensure door positions are resolved using wall network data to enable accurate opening scheduling before wall modification steps.
 
 **When to Use**  
-When `door_positions` is required as input for subsequent operations like `cut_openings`, and wall solids or network are available.  
+After wall solids are extruded and wall network geometry is established, but before cutting openings in walls.
 
 **Inputs / Expected Context**  
-- `wall_network` (from `weld_endpoints`) or `wall_solids` (from `extrude_walls`)  
-- Validated wall geometry ensuring no missing intersections or endpoints  
+- `wall_solids` (from `extrude_walls`)  
+- `wall_network` (from `weld_endpoints` or `split_intersections`)  
+- `room_boundaries` (from `trace_rooms`)  
 
 **Workflow**  
-1. Execute `extrude_walls` to produce `wall_solids`  
-2. Execute `weld_endpoints` to produce `wall_network`  
-3. [reuse skill: resolve-door-positions | when: wall_network available | provides: door_positions]  
-4. Proceed to `cut_openings` using generated `door_positions`  
+1. Execute `extrude_walls` to produce `wall_solids`.  
+2. [reuse skill: resolve-door-positions | when: wall_network is available | provides: door_positions]  
+3. Use `door_positions` as input for `cut_openings` to schedule openings.  
+4. Proceed to `walls_with_openings` after openings are cut.  
 
 **Verification**  
-Confirm `door_positions` appears in `available_outputs` after execution.  
+Confirm `door_positions` appears in `available_outputs` after `resolve-door-positions` execution.  
 
 **Constraints / Guardrails**  
-- Requires explicit wall geometry input (network or solids)  
-- Cannot operate on 2D footprints or unconnected axes  
-- Must precede `cut_openings` in workflows requiring physical openings  
-- Failure to invoke `resolve_door_positions` will prevent successful submission  
+- Requires valid wall network geometry; fails if inputs are incomplete.  
+- Single-use tool; cannot be repeated without voiding the workflow.  
 
 **Output**  
-`door_positions` - Coordinates for scheduled door openings in model space
+`door_positions` for scheduled door openings, enabling subsequent wall modification steps.

@@ -1,36 +1,39 @@
-# Source Posting Processing Skill
+# Source Rows Generation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Process source postings to deliver one original posting per row with its period, store, source account, and signed amount by expanding group hierarchies, mapping lines, and validating outputs.
+Generate source_rows by expanding store, period, and account groups, loading the account dictionary, and mapping original postings to their reporting lines.
 
 ## Possible Strategies
-1. Expand account, period, and store groups using the `expand-group` skill to expose dimensional data
-2. Load the account dictionary to enable mapping between source accounts and reporting lines
-3. Map lines to associate postings with dimensional data (period, store, source account)
-4. Verify mapped output contains required fields before publication
+1. Expand the store group to unlock store-level data.
+2. Expand the period group to add temporal context.
+3. Expand the account group to link postings to source accounts.
+4. Load the account dictionary to map accounts to supplier records.
+5. Map lines to assign reporting lines to original postings.
+6. Validate source_rows existence in available_outputs.
+7. Publish when all prerequisites are met.
 
 ## Retrieved Lessons
-- Use `expand-group` for account/period/store expansion (expand_account, expand_period, expand_store)
-- Load dictionary (`load_dictionary`) as prerequisite for mapping
-- Map lines (`map_lines`) to attach dimensional data to source postings
-- Verify outputs via `inspect` before finalizing
+- **Group Expansion Order**: Store → Period → Account (from dependency-r09-r10)
+- **Dictionary Dependency**: Mandatory for accurate mapping (from dependency-r09-r17)
+- **Single-Use Constraints**: Reapplying expansions or mapping voids the candidate (from dependency-r09-r05)
 
 ## Execution Checklist
-1. **Confirm missing outputs**: Use `inspect` to verify absence of `account_expanded`, `period_expanded`, `store_expanded`, and `dictionary_attached`
-2. **Expand groups**: 
-   - Apply `expand-group` for account group → produces `account_expanded`
-   - Apply `expand-group` for period group → produces `period_expanded`
-   - Apply `expand-group` for store group → produces `store_expanded`
-3. **Load dictionary**: Use `load_dictionary` to attach account dictionary (produces `dictionary_attached`)
-4. **Map lines**: Execute `map_lines` to assign reporting lines to postings (produces `mapped_rows`)
-5. **Verify mapping**: Confirm `mapped_rows` contains period, store, source account, and signed amount fields
-6. **Publish**: Submit worksheet via `publish` when all required outputs are present
+1. **Check Initial State**: Confirm `base_worksheet` and `account_index` are available.
+2. **Expand Store**: Use `expand_store` to generate `store_expanded`.
+3. **Expand Period**: Use `expand_period` to generate `period_expanded`.
+4. **Expand Account**: Use `expand_account` to generate `account_expanded`.
+5. **Load Dictionary**: Apply `load_dictionary` to attach the account dictionary.
+6. **Map Lines**: Use `map_lines` to assign reporting lines to original postings.
+7. **Validate Output**: Confirm `source_rows` appears in `available_outputs`.
+8. **Publish**: Use `publish` to submit the worksheet when all requirements are met.
 
 ## Cautions
-- Missing prerequisites (e.g., missing dictionary) will void processing
-- Single-use operations require strict ordering to avoid irreversible failures
-- Verify output format matches exact delivery requirements (period, store, source account, signed amount)
-- Do not perform redundant expansions already handled by supplier
-- Limited to 5 calls and 3 work units - optimize operation sequence carefully
+- **Group Expansion Order**: Must follow store → period → account to avoid data inconsistencies.
+- **Dictionary Attachment**: Required before mapping to ensure accurate account linkage.
+- **Work Unit Limits**: Monitor remaining work units (3 available) to avoid exceeding resource limits.
+- **Publication Validity**: Only publish when `source_rows` is confirmed in `available_outputs`.
+- **Single-Use Operations**: Reapplying expansions or mapping after success voids the candidate.
+
+Current observations and environment feedback always override this skill.

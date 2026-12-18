@@ -1,33 +1,33 @@
 ---
 name: dependency-cu08-cu08-r17
 description: |
-  Sequential Component Installation for Screen Readiness with Reused Text Pipeline
+  Installs screen component after shared core components
 ---
 
-### Sequential Component Installation for Screen Readiness with Reused Text Pipeline  
+### Provisional Skill: Sequential Component Installation for Screen Readiness  
 **Purpose**  
-Installs prerequisite components in a validated order to achieve `screen_ready`, reusing a standardized text pipeline for foundational components.
+Installs the screen component after ensuring all core components are properly installed through a reusable sequence.
 
 **When to Use**  
-- When `screen_ready` is required as a target output  
-- When starting_stock includes `runtime_ready` but lacks subsequent components  
+When `screen_ready` is required and core components (runtime, glyph, font, text) are already installed via `sequential-component-installation`.
 
 **Inputs / Expected Context**  
-- `runtime_ready` from `starting_stock`  
-- No prior `glyph_ready`, `font_ready`, `text_ready`, or `screen_ready` components  
+- `sequential-component-installation` must have successfully installed runtime, glyph, font, text  
+- No pre-existing `screen_ready` component  
+- Available work units for installation  
 
 **Workflow**  
-1. [reuse skill: runtime-glyph-font-text-installation | when: runtime_ready | provides: text_ready]  
-2. [reuse skill: install_screen | when: screen_ready | provides: screen_ready]  
+1. [reuse skill: sequential-component-installation | when: installing core components | provides: runtime_ready, glyph_ready, font_ready, text_ready]  
+2. Install `screen_ready` using `install_screen`  
 
 **Verification**  
-- Confirm `text_ready` from the reused pipeline and `screen_ready` are in `available_outputs`  
-- Ensure no irreversible failures occurred during installation  
+Confirm `screen_ready` is in `available_outputs` and all prerequisites (e.g., `text_ready`, `font_ready`) are met before submission.  
 
 **Constraints / Guardrails**  
-- Must follow the exact sequence: text pipeline → `screen` installation  
-- Missing any step voids the image and ends the order  
-- Cannot install non-sequential components (e.g., `layout` or `pdf`) without voiding the image  
+- Requires prior successful execution of `sequential-component-installation`  
+- Strict installation order: skipping steps voids the image  
+- Each component must be installed exactly once  
+- Missing prerequisites at any step causes irreversible failure  
 
 **Output**  
-- `screen_ready` as the final output of the sequence
+`screen_ready` ready for use in downstream tasks

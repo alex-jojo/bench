@@ -1,34 +1,39 @@
-# Ledger Close: Store Totals Generation
+# Generate Store Totals for Reporting Lines
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate store-level financial totals across periods and reporting lines by sequentially expanding required groups, mapping source data, and aggregating results while respecting resource constraints.
+Generate signed store totals per period and reporting line by expanding necessary groups, mapping source data to reporting lines using an attached dictionary, and aggregating results.
 
 ## Possible Strategies
-1. **Load Dictionary First**: Attach the account dictionary (`load_dictionary`) to enable mapping (as confirmed by dependency-r12-r07)
-2. **Period Expansion**: Expand period group (`expand_period`) to unlock period-level data (per dependency-r12-r03 and dependency-r12-r09)
-3. **Mapping Process**: Use `map_lines` with `account_index` to assign reporting lines to postings (as demonstrated in dependency-r12-r05)
-4. **Aggregation**: Apply `aggregate` to produce final `store_totals` output (validated by dependency-r12-r07)
+1. Load the account dictionary to enable mapping operations
+2. Expand period, store, and account groups to unlock source data
+3. Map source rows to reporting lines using the dictionary
+4. Aggregate mapped data by period, store, and reporting line
+5. Publish the final store totals
 
 ## Retrieved Lessons
-- **Mandatory Sequence**: `load_dictionary → map_lines → aggregate` is required for store_totals (dependency-r12-r07)
-- **Period Expansion Precedence**: `expand_period` must occur before mapping to enable proper grouping (dependency-r12-r03)
-- **Prerequisite Enforcement**: Missing any step (e.g., skipping `load_dictionary`) causes irreversible failure (dependency-r12-r05)
+- **dependency-r12-r07**: Use dictionary-mapped data for totals generation with `map_lines` and `aggregate`
+- **dependency-r12-r08**: Expand groups to produce source_rows before mapping
+- **dependency-r12-r10**: Ensure dictionary attachment before group expansions and mapping
 
 ## Execution Checklist
-1. **Confirm Base Worksheet**: Verify `base_worksheet` is available in `initially_missing_outputs`  
-2. **Expand Period Group**: Apply `expand_period` to produce `period_expanded`  
-3. **Load Dictionary**: Use `load_dictionary` to generate `dictionary_attached`  
-4. **Map Lines**: Execute `map_lines` with `account_index` to create `mapped_rows`  
-5. **Generate Account Index**: Apply `index_accounts` to produce `account_index`  
-6. **Aggregate Totals**: Run `aggregate` to generate `store_totals`  
-7. **Publish Output**: Use `publish` when `store_totals` is in available_outputs  
+1. **Load Dictionary**: Call `load_dictionary` if `dictionary_attached` is missing
+   - Verify `dictionary_attached` appears in `available_outputs` after this step
+2. **Expand Groups**: 
+   - Call `expand_period` to open period group
+   - Call `expand_store` to open store group
+   - Call `expand_account` to open account group (if required for source_rows)
+3. **Map Data**: Execute `map_lines` to assign reporting lines to postings
+   - Confirm `mapped_rows` is produced and `source_rows` is available via `inspect`
+4. **Aggregate Totals**: Run `aggregate` using `mapped_rows` and `store_expanded` to produce `store_totals`
+5. **Publish**: Call `publish` when `store_totals` is confirmed in `available_outputs`
 
 ## Cautions
-- **Resource Limits**: 7 work units remain - avoid unnecessary operations  
-- **Prerequisite Lock**: Missing any output (e.g., `dictionary_attached`) voids all processing  
-- **Order Sensitivity**: `expand_period` must precede mapping; `aggregate` requires `mapped_rows`  
-- **Single-Use Tools**: Each tool can only be applied once per order  
+- Cannot proceed without `dictionary_attached` (ensure it's loaded first)
+- Verify all required groups (`period_expanded`, `store_expanded`, `account_expanded`) are available before mapping
+- Aggregation fails if `mapped_rows` or grouping keys are incomplete
+- Publication ends the order immediately upon submission
+- Work units and calls are limited - optimize step order to avoid exceeding resources
 
 Current observations and environment feedback always override this skill.

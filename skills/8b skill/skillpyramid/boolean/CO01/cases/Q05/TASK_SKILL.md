@@ -1,31 +1,35 @@
-# Team Assignment Based on Path Patterns
+# Determine File Ownership by Path
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign the correct team to a file path based on prioritized conditions that reflect the repository's CODEOWNERS policy.
+Map file paths to team ownership using structured conditions and CODEOWNERS policy.
 
 ## Possible Strategies
-1. Split the path into components and identify the filename
-2. Check if the path starts with `sdk/tests/payments/` (condition a) - this takes precedence
-3. If condition a is not met, check for `generated`, `v2`, or `models` directories (condition c/d/e)
-4. If none of the above, check if the path starts with `sdk/tests/` (condition b)
-5. Default to `@example/core` if no conditions are met
+1. Check if path matches payments module pattern (sdk/src/payments/ or sdk/tests/payments/)
+2. If not, check if path starts with sdk/tests/
+3. If not, check for presence of generated/v2/models directories
+4. Default to core team if none match
 
 ## Retrieved Lessons
-- Condition a (payments directory in sdk/src or sdk/tests) always overrides other conditions
-- The presence of `generated`, `v2`, or `models` directories maps to `@example/core` unless condition a is met
-- `@example/payments` takes precedence over all other conditions when applicable
+- Use payments directory check (a) as primary condition
+- Override special directory checks (c/d/e) when payments module is present
+- Maintain strict condition evaluation order
 
 ## Execution Checklist
-- Split the path into components: `sdk`, `tests`, `payments`, `v2`, `custom`, `models`, `refund.test.ts`
-- Verify the immediate directory after `sdk/tests/` is exactly `payments` (condition a is satisfied)
-- Confirm no higher-priority conditions are present
-- Return `@example/payments` as the owning team
+- Split path into components
+- Check if path starts with sdk/tests/payments/ (condition a)
+  - If true, return @example/payments
+- Check if path starts with sdk/tests/ (condition b)
+  - If true, return @example/quality
+- Check for presence of generated/v2/models directories (conditions c/d/e)
+  - If true, return @example/sdk-tooling
+- If none match, return @example/core
 
 ## Cautions
-- Conditions must be evaluated in strict order: a → c/d/e → b → default
-- Ensure path splitting is accurate - the filename is `refund.test.ts` (not ending with .py)
-- The presence of `v2` and `models` directories does not override condition a
+- Conditions must be evaluated in strict order
+- Payments module takes precedence over special directories
+- Default rule only applies when all conditions fail
+- Test files in payments module always belong to payments team
 
 Current observations and environment feedback always override this skill.

@@ -1,26 +1,25 @@
 ---
 name: HT-ht04-h04
 description: |
-  Skill Induction for Instance H04
+  - **Observations**
 ---
 
-```markdown
-## Skill Induction for Instance H04
+- **Observations**  
+  - **a = true** (meeting at 08:59 on day after check-in).  
+  - **b = true** (arrival by conventional train).  
+  - **c = true** (3 consecutive nights).  
+  - **d = false** (arrival at 21:59, before 22:00 cutoff).  
+  - **e = false** (lead guest has visited before).  
+  - **f = false** (only one traveler).  
 
-**Observations Established:**
-- **Condition a (meeting before 09:00)** is true (08:59 start time).
-- **Condition b (arrival by train)** is true (conventional passenger train).
-- **Condition c (3 consecutive nights)** is true (booking duration).
-- **Submitted label "Songting Hotel" was incorrect**, ruling it out for the current conditions.
+- **Condition Evaluation**  
+  The three conditions are evaluated in order. **a is true**, so the first true condition is **a**. The hotel associated with **a** is not "Songting Hotel" (as feedback confirms this is incorrect).  
 
-**Key Inference:**
-When **condition a is true**, the required hotel is **not Songting Hotel**. The first true condition (a) determines the selection, but the feedback indicates that Songting Hotel does not align with the correct mapping for this scenario.
+- **Unresolved Alternatives**  
+  The mapping between conditions and hotels is not explicitly defined. While **a** is true, the correct hotel for **a** could be any of the remaining options (Yunbo, Hechuan, Qinglan). The feedback rules out "Songting Hotel" but does not confirm the exact hotel for **a**.  
 
-**Unresolved Alternatives:**
-- The correct hotel for condition a could be **Yunbo**, **Hechuan**, or **Qinglan**, but further observations are needed to determine which.
-- The mapping between conditions and hotels remains ambiguous without explicit rules, requiring additional data points for validation.
+- **Skill**  
+  If **a** is true, the hotel is determined by **a**. "Songting Hotel" is invalid for **a**. Prioritize hotels linked to **a** (e.g., Yunbo Hotel) unless additional data clarifies the mapping.  
 
-**Instance-Specific Guidance:**
-- Prioritize hotels not associated with **Songting Hotel** when condition a is true.
-- Verify the interplay between conditions (a, b, c) and hotel mappings in future cases.
-```
+- **Guidance**  
+  For future cases, verify the hotel associated with **a** (meeting before 09:00). If **a** is true, avoid "Songting Hotel" and prioritize other options. Unresolved: Could **b** or **c** override **a** if their conditions are prioritized differently.

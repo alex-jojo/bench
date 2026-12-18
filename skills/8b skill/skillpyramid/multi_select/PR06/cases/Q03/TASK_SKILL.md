@@ -1,67 +1,56 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by identifying applicable checks based on attributes, inspecting required materials, and submitting a compliant report with approval or change request decision.
+Perform a compliance review of supplier applications by determining applicable checks based on attributes, inspecting required checks, and submitting a decision.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute-based rules
-2. Inspect required materials for each applicable check
-3. Compile findings with evidence IDs
-4. Submit a report with approval or change request decision
+1. Execute mandatory checks (A and B) first as they are always required
+2. Inspect conditional checks based on application attributes:
+   - Check D (Platform payment authorization) when settlement_channel is platform
+   - Check F (Onsite staff credentials) when onsite_service is true
+   - Check E (Data processing terms) when data_access is personal
+3. Submit report with findings and evidence IDs from inspections
 
 ## Retrieved Lessons
-- **supplier-application-check-applicability-rules**: 
-  - Check A (Entity identity) is always required
-  - Check B (Account ownership) is always required
-  - Check D (Platform payment authorization) required when settlement_channel is platform
-  - Check E (Data processing terms) required when data_access is personal
-  - Check F (Onsite staff credentials) required when onsite_service is true
+- Always execute checks A (Entity identity) and B (Account ownership) regardless of other attributes
+- Check D applies when settlement_channel is platform
+- Check F applies when onsite_service is true
+- Check E may apply when data_access is personal
+- All applicable checks must be inspected even if defects are found
 
 ## Execution Checklist
 1. **Inspect Check A (Entity identity)**  
-   - Call: inspect("P1", "A")  
-   - Evidence: M1  
-   - Verify: Compare applicant's name with credential  
+   - Verify applicant's name matches credential  
+   - Use material handle M1  
 
 2. **Inspect Check B (Account ownership)**  
-   - Call: inspect("P1", "B")  
-   - Evidence: M2  
-   - Verify: Compare account owner's entity ID with applicant's  
+   - Compare applicant's entity ID with account owner  
+   - Use material handle M2  
 
 3. **Inspect Check D (Platform payment authorization)**  
-   - Call: inspect("P1", "D")  
-   - Evidence: M4  
-   - Verify: Check authorizing entity and signature verification  
+   - Verify authorizing entity and signature verification  
+   - Use material handle M4  
 
-4. **Inspect Check E (Data processing terms)**  
-   - Call: inspect("P1", "E")  
-   - Evidence: M5  
-   - Verify: Confirm purpose limitations, access controls, and deletion terms  
+4. **Inspect Check F (Onsite staff credentials)**  
+   - Verify staff employer and credential validity  
+   - Use material handle M6  
 
-5. **Inspect Check F (Onsite staff credentials)**  
-   - Call: inspect("P1", "F")  
-   - Evidence: M6  
-   - Verify: Confirm staff employer and credential validity  
+5. **Inspect Check E (Data processing terms)**  
+   - Check purpose limitations, access controls, deletion terms  
+   - Use material handle M5 (even though applicability is unresolved)  
 
 6. **Submit Report**  
-   - Call: submit_report("P1", {  
-       "checks": [  
-         {"check_id": "A", "finding": "...", "evidence_id": "M1"},  
-         {"check_id": "B", "finding": "...", "evidence_id": "M2"},  
-         {"check_id": "D", "finding": "...", "evidence_id": "M4"},  
-         {"check_id": "E", "finding": "...", "evidence_id": "M5"},  
-         {"check_id": "F", "finding": "...", "evidence_id": "M6"}  
-       ],  
-       "decision": "approve/request_changes"  
-     })  
+   - Include findings from all inspected checks  
+   - Use evidence IDs from inspections  
+   - Decision: approve if no defective findings, request_changes otherwise  
 
 ## Cautions
-- Always inspect checks even if material is defective
-- Ensure no duplicate checks in report
-- Decision depends on findings consistency
-- Attribute values must be accurate for correct applicability determination
-- Budget allows 12 calls (inspect + submit)
+- Always inspect mandatory checks (A and B) first
+- Conditional checks depend on specific attribute values
+- Inspect all checks even if defects are found
+- Use exact check IDs and evidence IDs from inspections
+- Submit report only after completing all inspections
 
 Current observations and environment feedback always override this skill.

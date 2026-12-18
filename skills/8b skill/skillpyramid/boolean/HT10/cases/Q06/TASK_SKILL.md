@@ -1,31 +1,32 @@
-# Hotel Selection Policy
+# Hotel Selection Based on Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate hotel based on the company's travel policy conditions, prioritizing the first true condition among a, b, c, and using the default if all are false.
+Select the appropriate hotel by evaluating conditions a-f in sequence and applying the first true condition's rule. If all conditions are false, use the default option.
 
 ## Possible Strategies
-1. **Check Condition a**: If the first meeting is strictly before 09:00 on the day after check-in, apply priority rules (Yunbo > Qinglan > Songting) and exclude Hechuan Hotel.
-2. **Check Condition b**: If the lead guest arrives by train (high-speed or conventional), select Yunbo Hotel based on priority rules.
-3. **Check Condition c**: If the booking covers at least three consecutive nights, apply specific rules for extended stays.
-4. **Default**: If none of the above conditions apply, select the default hotel.
+1. Evaluate conditions in order: a → b → c → d → e → f.
+2. Apply the first true condition's hotel selection rule.
+3. If all conditions are false, use the default selection logic.
 
 ## Retrieved Lessons
-- **Condition b (Train Arrival)**: When the lead guest arrives by train (high-speed or conventional), select **Yunbo Hotel** as it aligns with the priority rules for train arrivals.
-- **Priority Rules**: When condition a is false but condition b is true, **Yunbo Hotel** is selected due to its higher priority in train-related scenarios.
-- **Exclusion of Hechuan Hotel**: Hechuan Hotel is excluded when condition a is true or when other priority rules apply, but it is not excluded in this scenario since condition a is false.
+- **Condition b (train arrival)**: When the lead guest arrives via train (high-speed or conventional), select **Yunbo Hotel** as the default.
+- **Condition f (multiple travelers)**: At least two people on the trip, but this does not override condition b.
+- **Arrival time (d)**: Arrival at 20:40 is before 22:00, so d is false.
+- **First visit (e)**: Lead guest has visited before, so e is false.
+- **Meeting time (a)**: Meeting at 14:00 is after 09:00, so a is false.
+- **Trip duration (c)**: Only one night, so c is false.
 
 ## Execution Checklist
-1. **Verify Arrival Method**: Confirm the lead guest's intercity leg is a high-speed train (condition b = true).
-2. **Check Meeting Time**: Confirm the first meeting is at 14:00 (condition a = false).
-3. **Check Booking Duration**: Confirm the trip covers one night (condition c = false).
-4. **Apply Priority Rules**: Since condition b is true and evaluated first, select **Yunbo Hotel** based on the priority rules for train arrivals.
-5. **Ensure No Conflicts**: Validate that no other conditions (d, e, f) override the selection, but in this case, they do not apply.
+1. **Check condition a**: Meeting at 14:00 is after 09:00 → **false**.
+2. **Check condition b**: Lead guest arrives via high-speed train → **true**. Apply rule for train arrival.
+3. **Select hotel**: Since condition b is true and evaluated first, select **Yunbo Hotel**.
+4. **Verify other conditions**: Conditions c, d, e, f are false or irrelevant, so no overrides apply.
 
 ## Cautions
-- **Condition Evaluation Order**: Ensure conditions are evaluated in the order a → b → c. Do not skip or reorder conditions.
-- **Priority Rules**: Use the correct priority order (Yunbo > Qinglan > Songting) when applicable, but exclude Hechuan Hotel only when condition a is true.
-- **Default Rule**: Only use the default if all conditions (a, b, c) are false, which is not the case here.
+- Conditions must be evaluated in strict order (a → b → c → d → e → f).
+- Ensure correct interpretation of arrival times and intercity transport types.
+- Condition b takes precedence over other conditions when evaluated first.
 
 Current observations and environment feedback always override this skill.

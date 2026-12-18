@@ -1,35 +1,32 @@
 ---
-name: od-od02-h06
+name: OD-od02-h06
 description: |
-  Applies "Double points" promotion using shared condition evaluation framework
+  Applies "Double points" promotion when the customer has no prior orders (a = true) using the shared condition evaluation workflow.
 ---
 
-# Double Points Promotion Logic
+# OD-od02-h06: First Order Double Points
 
 ## Purpose
-Applies the "Double points" promotion when specific conditions are met, leveraging a shared condition evaluation framework.
+Applies the "Double points" promotion when the customer has no prior orders (a = true) by leveraging the shared condition evaluation workflow.
 
 ## When to Use
-When determining promotions for customers with membership status and weekend orders.
+When determining promotions for customers with no prior completed orders (a = true) and the first condition in the evaluation sequence.
 
 ## Inputs / Expected Context
-- b: Membership status
-- f: Weekend order placement
-- All six facts (a, b, c, d, e, f) for complete evaluation
+- Boolean fact `a` (first order) must be true.
+- Access to the shared condition evaluation logic for sequential condition checking.
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: checking conditions | provides: ordered condition checks]
-2. If the first true condition is b (membership) or f (weekend), apply "Double points" promotion
-3. If no conditions are met, apply "No promotion" default
+1. Check if `a = true` (first order).
+2. [reuse skill: Condition-Evaluation-Logic | when: a = true | provides: promotion selection]
+3. If the shared logic identifies `a` as the first true condition, apply "Double points" as the promotion.
 
 ## Verification
-Confirm condition evaluation delegates to shared framework. Validate "Double points" is applied when b or f conditions are met.
+Confirm "Double points" is selected when `a = true` and other conditions are not evaluated. Validate that the shared logic correctly prioritizes `a` as the first condition.
 
 ## Constraints / Guardrails
-- Relies on shared condition evaluation framework
-- Cannot modify condition prioritization
-- Requires all facts for accurate promotion mapping
-- "Double points" is explicitly tied to b and f in this context
+- Only valid when `a = true`; other conditions (b, c, d, e, f) are handled by the shared logic.
+- Cannot apply promotions if `a = false` without evaluating subsequent conditions via the shared logic.
 
 ## Output
-[reuse skill: condition-evaluation-order | when: condition evaluation needed | provides: ordered condition checks]
+Promotion label: "Double points" when `a = true`, otherwise delegates to shared logic for further evaluation.

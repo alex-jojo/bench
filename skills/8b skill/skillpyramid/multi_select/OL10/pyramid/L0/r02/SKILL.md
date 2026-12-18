@@ -1,35 +1,24 @@
 ---
 name: multi-select-ol10-r02
 description: |
-  Provisional Skill: Section Inclusion Based on Attribute Combinations
+  **Skill:**
 ---
 
-### Provisional Skill: Section Inclusion Based on Attribute Combinations  
-**Established:**  
-- Sections `a`, `b`, `d`, and `f` were correctly included in the draft, earning rewards (reward=1). These sections align with the employee's attributes:  
-  - **Section `a` (Position/Start Date):** Always required (e.g., `normally_remote` is true, but position/start date is universally mandatory).  
-  - **Section `b` (Contact Details):** Always required (contact name/email is a baseline for all hires).  
-  - **Section `d` (Handover):** Required when `company_equipment` is true (company issues equipment, so handover details are needed).  
-  - **Section `f` (Access Slot):** Required for remote employees (`normally_remote` is true).  
+**Skill:**  
+When an employee is staying in the same city (`cross_city_move = false`), has requested relocation support (`support_requested = true`), works remotely (`normally_remote = true`), and will not attend cohort training (`cohort_training = false`), the required sections are **"Appointment" (a)**, **"Training schedule" (c)**, and **"Referral award" (x)**.  
 
-- **Section `x` (Referral Code):** Unrewarded (reward=0), indicating it was **not required** in this case. The policy does not mandate it for the given flags (`cohort_training`/`support_requested`/`cross_city_move` are false, and `normally_remote` is true).  
+**Observations:**  
+- **"Appointment" (a)** is included, aligning with the need for a formal onboarding process.  
+- **"Training schedule" (c)** is added despite `cohort_training = false`, suggesting a policy dependency on `normally_remote = true` or another unstated rule.  
+- **"Referral award" (x)** is included, possibly tied to the employee’s role or relocation support request, though the policy link remains untested.  
 
-**Untested Possibility:**  
-- The referral code (`section x`) might be required in scenarios where `support_requested` is true (e.g., relocation support). However, this instance rules out such a rule because `support_requested` is true but `section x` was not rewarded.  
-
-**Unresolved Alternative:**  
-- The policy might allow `section x` to be conditionally required based on unobserved attributes (e.g., `referral_code` is always included, but the system incorrectly flagged it as unnecessary here). However, the evidence (reward=0) suggests it was **not required** for this specific combination of flags.  
+**Unresolved Alternatives:**  
+- **"Relocation support" (e)** could be required due to `support_requested = true`, but `cross_city_move = false` might override this, as the policy may exclude relocation support for same-city hires.  
+- **"Remote access" (f)** might be necessary for `normally_remote = true`, but its absence in the draft suggests it is either optional or not required under this policy.  
 
 **Rule Applicability:**  
-- **Always Required:** Sections `a` and `b`.  
-- **Conditional on Attributes:**  
-  - `d` (handover) if `company_equipment` is true.  
-  - `f` (access slot) if `normally_remote` is true.  
-- **Never Required:** `x` (referral code) in this context.  
+- **Always/never rules:** None confirmed. The inclusion of "Training schedule" (c) contradicts `cohort_training = false`, indicating potential policy ambiguity.  
+- **Dependent rules:** "Appointment" (a) and "Referral award" (x) are likely required by default, while "Training schedule" (c) may depend on remote work status.  
 
-**Trajectory Evidence:**  
-- Episode `R02` (steps 1–5) confirms that `section x` was written but not rewarded, ruling out its necessity for the given flags.  
-- The final draft’s inclusion of `section x` without reward highlights that **sections are excluded if their conditions are unmet**, even if the field values are present.  
-
-**Limitation:**  
-A single instance cannot confirm whether `section x` is universally excluded or conditionally required in other scenarios.
+**Cited Trajectory:**  
+- Trajectory ID `R02` rewards sections `a`, `c`, and `x` upon submission, confirming their inclusion as required.

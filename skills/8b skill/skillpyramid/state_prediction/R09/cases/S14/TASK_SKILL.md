@@ -1,32 +1,31 @@
-# Button Press Track Toggle and Connectivity Classification
+# Track Map Prediction for K3 Button Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the track map after pressing a button and classify the connectivity state (direct/indirect/disconnected) of an assigned station pair based on the pre-press state.
+Predict the track map after pressing K3 and classify the pre-press relationship of the inspection pair BE.
 
 ## Possible Strategies
-1. **Identify the Track to Toggle**: Use the inspection_pairs mapping to determine which track the button affects. For K3, the track is BE.
-2. **Check Pre-Press State**: Confirm whether the track (BE) is currently present or absent. In the current observation, BE is present.
-3. **Determine Toggle Action**: Pressing K3 will remove the BE track since it is already present.
-4. **Classify Connectivity**: Analyze the pre-press state to determine the connectivity of the pair BE:
-   - **Direct**: A track exists between BE (confirmed by current tracks).
-   - **Indirect**: No direct track but connected via other paths (not applicable here).
-   - **Disconnected**: No connection (not applicable here).
+1. Identify the inspection pair for K3 (BE)
+2. Determine the pre-press relationship of BE (direct/indirect/disconnected)
+3. Apply the button's toggle effect based on the relationship
+4. Predict the resulting track map
 
 ## Retrieved Lessons
-- **Pre-Press State Priority**: Classification is strictly based on the state before the button press, not the post-press outcome.
-- **Track Toggle Logic**: The button press adds the track if absent or removes it if present. For K3, BE is removed.
-- **Connectivity Rules**: Direct connections exist if a track is present, regardless of alternative paths.
+- **K3 (BE) Rule**: Pressing K3 toggles the BE track. If BE is present (direct), it is removed; if absent (disconnected), it is added. Indirect connections trigger secondary effects (e.g., removing AD) but this is context-dependent.
+- **Current Track State**: BE is explicitly listed in the initial tracks, confirming a direct connection.
+- **Relationship Classification**: Direct connections have an existing track, indirect connections require routing through other stations, and disconnected pairs have no route.
 
 ## Execution Checklist
-- **Verify Current Tracks**: Confirm BE is in the pre-press state (it is).
-- **Classify Connectivity**: Since BE has a direct track, classify as "direct".
-- **Predict Post-Press State**: Remove BE track, resulting in no direct track between B and E. Check if indirect paths exist (e.g., B-A-E or B-C-D-E). However, the classification is only required for the pre-press state.
+1. **Verify Inspection Pair**: K3's inspection pair is BE (from inspection_pairs: {"K1": "AB", "K2": "CD", "K3": "BE"}).
+2. **Check Pre-Press State**: Current tracks include BE (from initial_observation: ["AB", "AC", "AE", "BC", "BD", "BE", "CD"]).
+3. **Classify Relationship**: BE has a direct track (present), so the pre-press relationship is **direct**.
+4. **Apply Toggle Effect**: Pressing K3 removes the BE track (per rule: direct → remove).
+5. **Predict New Map**: Remove BE from the track list, keeping all other tracks intact.
 
 ## Cautions
-- **No Post-Press Classification**: The classification is strictly for the pre-press state. Do not consider the effect of the button press on connectivity during classification.
-- **Track Toggle Consistency**: Ensure the same button-relationship mapping (K3 → BE) is applied consistently.
-- **Alternative Paths**: Indirect connections require alternative routes, but the classification here is direct due to the existing BE track.
+- The rule assumes consistent behavior across states, but secondary effects (e.g., removing AD) may occur in different contexts.
+- Always verify the current track state before applying the toggle.
+- The inspection pair's relationship classification is critical for determining the exact effect.
 
 Current observations and environment feedback always override this skill.

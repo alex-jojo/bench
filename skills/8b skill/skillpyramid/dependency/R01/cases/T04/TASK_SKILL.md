@@ -1,38 +1,36 @@
-# Store Totals Publication Sequence
+# Generate Store Totals with Group Expansion and Mapping
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate signed store totals per period and reporting line by expanding required groups, mapping source lines to reporting structure, and aggregating data.
+Produce `store_totals` by expanding required groups (period, store, account), mapping source postings to reporting lines, and aggregating data for the requested grouping keys.
 
 ## Possible Strategies
-1. Expand period and store groups using `expand-group-publish` to establish grouping keys
-2. Load account dictionary to enable mapping
-3. Map source rows to reporting lines using `map_lines`
-4. Index accounts to link source data to reporting structure
-5. Aggregate data using `aggregate` to produce store_totals
-6. Publish final worksheet with signed totals
+1. **Load Dictionary First**: Attach the account dictionary (`load_dictionary`) to enable mapping operations.
+2. **Sequential Group Expansion**: Expand account (`expand_account`), store (`expand_store`), and period (`expand_period`) groups to expose source data.
+3. **Map Lines**: Use `map_lines` to assign reporting lines to postings after ensuring `account_index` and `source_rows` are available.
+4. **Aggregate Totals**: Apply `aggregate` to compute totals using mapped data.
+5. **Publish Final Output**: Submit `store_totals` once all grouping and mapping operations are complete.
 
 ## Retrieved Lessons
-- **Expand Group and Publish**: Use `expand-group-publish` for period/store expansion (dependency-r01-r02)
-- **Dictionary Attachment**: Load dictionary before mapping (dependency-r01-r07)
-- **Reporting Line Mapping**: Use `map_lines` with account index (dependency-r01-r17)
-- **Aggregation Sequence**: Load dictionary → map lines → aggregate → publish (dependency-r01-r07)
+- **Dictionary Attachment Requirement**: `load_dictionary` is mandatory before `map_lines` (from dependency-r01-r05).
+- **Group Expansion Order**: Account and store groups must be expanded before mapping (from dependency-r01-r07 and dependency-r01-r18).
+- **Single-Use Processing**: Avoid redundant expansions or operations to prevent voiding the candidate (from expand-group).
+- **Prerequisite Validation**: Confirm `account_index` (starting_stock) and expanded groups are available before mapping.
 
 ## Execution Checklist
-1. **Verify Base Worksheet**: Confirm `base_worksheet` is available in `available_outputs`
-2. **Expand Groups**:
-   - Execute `expand_period` to produce `period_expanded`
-   - Execute `expand_store` to produce `store_expanded`
-3. **Load Dictionary**: Use `load_dictionary` to attach account dictionary
-4. **Map Lines**: Apply `map_lines` with `account_index` to produce `mapped_rows`
-5. **Index Accounts**: Use `index_accounts` to build batch index
-6. **Aggregate Totals**: Run `aggregate` to generate `store_totals`
-7. **Publish**: Use `publish` when `store_totals` is available in `available_outputs`
+- **Load Dictionary**: Execute `load_dictionary` to attach the account dictionary.  
+- **Expand Account Group**: Use `expand_account` to expose the account group (required for `map_lines`).  
+- **Expand Store Group**: Use `expand_store` to expose the store group (required for period/store grouping).  
+- **Verify Source Rows**: Inspect `available_outputs` to confirm `source_rows` are accessible after expansions.  
+- **Map Lines**: Run `map_lines` to assign reporting lines to postings using `account_index` (from starting_stock).  
+- **Aggregate Totals**: Apply `aggregate` to compute totals using `mapped_rows` as input.  
+- **Publish**: Submit `store_totals` via `publish` when it appears in `available_outputs`.
 
 ## Cautions
-- Missing group expansions invalidate aggregation
-- Account indexing requires dictionary attachment
-- Aggregation consumes work units; optimize sequence
-- Publish only when all grouping keys (period, store) are present
-- Verify `store_totals` contains signed totals per period/store/reporting line before final submission
+- **No Redundant Expansions**: Reapplying `expand_*` on already expanded groups voids the candidate.  
+- **Prerequisite Checks**: Ensure `load_dictionary` completes before expansion and mapping.  
+- **Resource Limits**: Monitor remaining calls (9) and work units (7) to avoid exceeding limits.  
+- **Order Sensitivity**: Expand groups (account/store/period) before mapping; failure to do so causes publication rejection.  
+
+Current observations and environment feedback always override this skill.

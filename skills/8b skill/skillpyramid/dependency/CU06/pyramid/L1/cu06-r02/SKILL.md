@@ -1,41 +1,30 @@
 ---
 name: dependency-cu06-cu06-r02
 description: |
-  Skill: Export Prerequisite Dependency with shared validation
+  Installs `export_ready` only after verifying the sequential dependency chain via a shared installation process
 ---
 
-### Skill: Export Prerequisite Dependency  
-**Supported Rule**: Installing `export_ready` requires validated prerequisites through shared validation logic.  
-**Applicability**: Applies when `export_ready` installation is attempted with incomplete dependencies.  
-**Unresolved Case**: Prerequisite validation is delegated to shared logic; specific dependency failures are inferred from shared inspection.  
-**Evidence Rules Out**: Missing prerequisites (e.g., `layout_ready`, `pdf_ready`) trigger `missing_processing_prerequisite` via shared validation.  
-**Observation**: Trajectory confirms failure when `export_ready` is installed without validated dependencies.
+### Provisional Skill: Export Installation Prerequisites  
+**Purpose**  
+Installs `export_ready` only after confirming the complete sequential dependency chain required for its prerequisites.  
 
-## Purpose  
-Handles export-specific installation via shared prerequisite validation logic.
+**When to Use**  
+When installing `export_ready` and ensuring all foundational components (runtime, glyph, font, text, layout, pdf) are installed in the correct order.  
 
-## When to Use  
-Before installing `export_ready` when dependency validation is required.
+**Inputs / Expected Context**  
+- `starting_stock` contains `runtime_ready`  
+- `available_outputs` includes previously installed components  
 
-## Inputs / Expected Context  
-- `available_outputs` with `glyph_ready`, `font_ready`, `runtime_ready`  
-- `starting_stock` with base components  
-- `work_units` for installation steps  
+**Workflow**  
+1. [reuse skill: sequential-component-installation | when: dependency_chain_required | provides: full_dependency_chain]  
+2. [reuse skill: install_export | when: export_required | provides: export_ready]  
 
-## Workflow  
-1. [reuse skill: prerequisite-validation-installation | when: validating export dependencies | provides: sequential prerequisite checks]  
-2. If work units are insufficient, skip installation.  
-3. Otherwise, install `export_ready` after dependency validation.  
+**Verification**  
+Confirm `available_outputs` contains `export_ready` and all components in the dependency chain are installed in sequence.  
 
-## Verification  
-- Confirm `export_ready` is in `available_outputs` after successful validation.  
-- Validate failure occurs when prerequisites are unmet via shared inspection.  
+**Constraints / Guardrails**  
+- Installing `export_ready` without completing the full dependency chain voids the image.  
+- The shared sequential installation ensures prerequisite order and completeness.  
 
-## Constraints / Guardrails  
-- Depends on shared validation for prerequisite checks.  
-- Work units required for installation.  
-- No standalone dependency resolution logic.  
-
-## Output  
-- `export_ready` if prerequisites are met  
-- `missing_processing_prerequisite` if dependencies are unmet
+**Output**  
+`export_ready` installed only after verifying the complete sequential dependency chain (runtime → glyph → font → text → layout → pdf → export).

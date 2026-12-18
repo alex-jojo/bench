@@ -1,33 +1,36 @@
-# Product Delivery Sequence
+# Product Delivery Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce and deliver a qualified product by executing core formation, joint shaping, bench calibration, assembly, core treatment, tuning, packaging, and final delivery in sequence.
+Produce and deliver one qualified product by executing core formation, joint shaping, assembly, calibration, tuning, packaging, and final delivery in sequence.
 
 ## Possible Strategies
-Execute the following steps in order: activate_joint → shape_joint → form_core → assemble_unit → calibrate_bench → tune_unit → package_unit → deliver. This sequence ensures all prerequisites are met for each operation.
+1. Execute core formation (`form_core`) and core treatment (`treat_core`) first to establish foundational components.
+2. Shape the joint (`shape_joint`) and activate it (`activate_joint`) to prepare the joint assembly.
+3. Assemble the unit (`assemble_unit`) using the formed core and shaped joint.
+4. Calibrate the bench (`calibrate_bench`) to ensure precision before tuning the unit (`tune_unit`).
+5. Package the completed unit (`package_unit`) to meet delivery requirements.
+6. Submit the product for delivery using the `deliver` tool once all outputs are available.
 
 ## Retrieved Lessons
-- **Joint Shaping Reuse**: Use `shape_joint` after `activate_joint` is available (dependency-w06-r08, dependency-w06-r09).
-- **Sequential Processing**: Core formation (`form_core`) must precede assembly (`assemble_unit`), and calibration (`calibrate_bench`) must precede tuning (`tune_unit`) (dependency-w06-r09).
-- **Resource Management**: Each step consumes 1 work unit, leaving 16 units remaining after 8 steps (task_instruction).
+- **Sequential Dependencies**: `form_core` and `shape_joint` must precede `assemble_unit` (dependency-w06-r09). `calibrate_bench` and `assemble_unit` are prerequisites for `tune_unit` (dependency-w06-r10). `package_unit` requires all prior steps (dependency-w06-r18).
+- **Direct Execution**: Use direct tool execution for each step when prerequisites are met (dependency-w06-r03, dependency-w06-r17).
+- **Final Submission**: `deliver` requires all outputs (`activate_joint`, `form_core`, `shape_joint`, `assemble_unit`, `treat_core`, `tune_unit`, `package_unit`) to be available (dependency-w06-r09).
 
 ## Execution Checklist
-1. **Activate Joint**: Run `activate_joint` to produce `output:activate_joint` (required for `shape_joint`).  
-2. **Shape Joint**: Run `shape_joint` using `output:activate_joint` to produce `output:shape_joint`.  
-3. **Form Core**: Run `form_core` to produce `output:form_core`.  
-4. **Assemble Unit**: Run `assemble_unit` using `output:shape_joint` and `output:activate_joint` to produce `output:assemble_unit`.  
-5. **Calibrate Bench**: Run `calibrate_bench` to produce `output:calibrate_bench`.  
-6. **Tune Unit**: Run `tune_unit` using `output:assemble_unit` and `output:calibrate_bench` to produce `output:tune_unit`.  
-7. **Package Unit**: Run `package_unit` using all prior outputs to produce `output:package_unit`.  
-8. **Deliver**: Run `deliver` to submit the final product (requires all outputs: `assemble_unit`, `calibrate_bench`, `package_unit`, and starting stock items `form_core`, `treat_core`, `activate_joint`).  
+1. **Form Core**: Execute `form_core` to produce `output:form_core` (consumes 1 work unit, 1 call).
+2. **Treat Core**: Execute `treat_core` to produce `output:treat_core` (consumes 1 work unit, 1 call).
+3. **Shape Joint**: Execute `shape_joint` to produce `output:shape_joint` (consumes 1 work unit, 1 call).
+4. **Activate Joint**: Execute `activate_joint` to produce `output:activate_joint` (consumes 1 work unit, 1 call).
+5. **Assemble Unit**: Execute `assemble_unit` to produce `output:assemble_unit` (consumes 1 work unit, 1 call).
+6. **Calibrate Bench**: Execute `calibrate_bench` to produce `output:calibrate_bench` (consumes 1 work unit, 1 call).
+7. **Tune Unit**: Execute `tune_unit` to produce `output:tune_unit` (consumes 1 work unit, 1 call).
+8. **Package Unit**: Execute `package_unit` to produce `output:package_unit` (consumes 1 work unit, 1 call).
+9. **Deliver**: Execute `deliver` to submit the product for delivery (0 work units, 0 calls).
 
 ## Cautions
-- Ensure `output:activate_joint` is available before `shape_joint`.  
-- Do not skip `calibrate_bench` as it is required for `tune_unit`.  
-- Verify all outputs are in `available_outputs` before final delivery.  
-- Avoid redundant operations; repeating a completed step scraps the workpiece.  
-- Use `inspect` if intermediate steps fail to confirm prerequisites.  
-
-Current observations and environment feedback always override this skill.
+- **Order Sensitivity**: Skipping steps like `calibrate_bench` or `tune_unit` will prevent successful delivery (dependency-w06-r09).
+- **Resource Limits**: Monitor remaining work units (24) and calls (32) to avoid exceeding limits.
+- **No Repeats**: Reusing completed operations scraps the workpiece (dependency-w06-r09).
+- **Final Verification**: Use `inspect` to confirm all required outputs are available before submitting via `deliver`.

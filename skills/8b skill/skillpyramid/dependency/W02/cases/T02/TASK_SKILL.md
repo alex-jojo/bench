@@ -1,37 +1,36 @@
-# Product-Luma Assembly Workflow with Sequential Prerequisite Validation
+# Product-Luma Assembly Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Enforces sequential processing with explicit input-output dependencies for product-luma assembly, ensuring all prerequisites are validated before proceeding to subsequent steps.
+Assemble a qualified product-luma by executing core preparation, joint activation, unit assembly, and final submission in the correct sequence.
 
 ## Possible Strategies
-Execute core formation and treatment, joint shaping and activation, unit assembly, tuning, and packaging in sequential dependency order using validated prerequisites. The workflow follows the established sequence: `form_core` → `activate_joint` → `shape_joint` → `calibrate_bench` → `assemble_unit` → `finish_work_order`.
+1. **Core Preparation**: Use `form_core` to create a formed core from the starting stock's treated core.
+2. **Joint Activation**: Activate joints using the treated core from starting stock.
+3. **Joint Shaping**: Shape the activated joints for assembly.
+4. **Fixture Calibration**: Calibrate the bench to align with assembled components.
+5. **Unit Assembly**: Combine formed core, activated joints, and calibrated fixtures into a functional unit.
+6. **Final Submission**: Submit the completed product-luma using `finish_work_order`.
 
 ## Retrieved Lessons
-- **Dependency Validation**: Leverage the `sequential-prerequisite-validation` framework to enforce strict order and input-output dependencies.
-- **Prerequisite Check**: Confirm `treat_core` is not required here since it is not present in the starting stock (contrary to some skills, this workflow assumes it is omitted for this task).
-- **Resource Management**: Track work unit consumption per operation (5 units total) and ensure remaining calls (32) are sufficient for the sequence.
+- **Core Formation First** (from dependency-w02-r05): `form_core` must precede joint operations as the treated core (starting stock) is a prerequisite.
+- **Sequential Processing** (from dependency-w02-r09): Outputs must be generated in order: `form_core` → `activate_joint` → `shape_joint` → `calibrate_bench` → `assemble_unit`.
+- **Direct Submission** (from dependency-w02-r03): Use `finish_work_order` once all required outputs are available, as product-luma acceptance requires all intermediate outputs.
 
 ## Execution Checklist
-1. **Form Core**: Run `form_core` to produce `output:form_core` (consumes 1 work unit).  
-   - Verify `output:form_core` appears in `available_outputs` via `inspect`.  
-2. **Activate Joint**: Run `activate_joint` to produce `output:activate_joint` (consumes 1 work unit).  
-   - Confirm `output:activate_joint` is available.  
-3. **Shape Joint**: Run `shape_joint` to produce `output:shape_joint` (consumes 1 work unit).  
-   - Validate `output:shape_joint` is present.  
-4. **Calibrate Bench**: Run `calibrate_bench` to produce `output:calibrate_bench` (consumes 1 work unit).  
-   - Ensure `output:calibrate_bench` is available.  
-5. **Assemble Unit**: Run `assemble_unit` to produce `output:assemble_unit` (consumes 1 work unit).  
-   - Confirm `output:assemble_unit` is in `available_outputs`.  
-6. **Submit Product**: Use `finish_work_order` to submit the completed product-luma (no work units consumed).  
-   - Verify all required outputs are present before submission.  
+1. **Check Starting Stock**: Confirm `treat_core` (starting stock) is available.
+2. **Form Core**: Execute `form_core` to produce `output:form_core` (1 work unit).
+3. **Activate Joint**: Run `activate_joint` using `treat_core` (1 work unit).
+4. **Shape Joint**: Use `shape_joint` with `output:activate_joint` (1 work unit).
+5. **Calibrate Bench**: Perform `calibrate_bench` (1 work unit).
+6. **Assemble Unit**: Execute `assemble_unit` with `output:form_core`, `output:activate_joint`, `output:shape_joint`, and `output:calibrate_bench` (1 work unit).
+7. **Final Submission**: Use `finish_work_order` to submit `product-luma` (0 work units).
 
 ## Cautions
-- **Strict Order Enforcement**: Rearranging steps (e.g., assembling before calibrating) causes prerequisite failures.  
-- **Missing Prerequisites**: Omitting any step (e.g., skipping `calibrate_bench`) results in rejection.  
-- **Resource Limits**: Ensure remaining work units (24) are sufficient for the 5 operations (5 units used).  
-- **Dynamic Dependencies**: The acceptance rule for product-luma may require additional outputs beyond the sequence.  
-- **Premature Submission**: Submitting without all outputs (e.g., missing `assemble_unit`) results in rejection.  
+- **Strict Order**: Missing steps (e.g., skipping `calibrate_bench`) will scrap the workpiece.
+- **Resource Limits**: 5 work units are consumed (within 24 available), leaving 19 for potential retries.
+- **No Packaging**: This workflow excludes `package_unit` as product-luma acceptance does not require it.
+- **Submission Validation**: Ensure all outputs (`form_core`, `activate_joint`, `shape_joint`, `calibrate_bench`, `assemble_unit`) are available before using `finish_work_order`.
 
 Current observations and environment feedback always override this skill.

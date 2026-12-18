@@ -1,35 +1,33 @@
-# Predict Tank Levels After Valve Action
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Valve Action Prediction for V2-HIGH
 
 ## Purpose
-Predict the resulting water levels in four tanks after opening a specified valve (V1, V2, or V3) based on predefined adjustment rules tied to tank comparisons.
+Predict the resulting water levels in all four tanks after opening valve V2 with a HIGH comparison case, applying standardized delta vectors to all tanks simultaneously.
 
 ## Possible Strategies
-1. **Identify Valve Connections**: Determine which tanks are connected to the valve (V2 connects B and C).
-2. **Compare Tank Levels**: Evaluate the relationship between connected tanks (B=7 vs C=6 → HIGH).
-3. **Apply Valve Rules**: Use the fixed adjustment pattern for V2's HIGH comparison:
-   - **C increases by 1**
-   - **D decreases by 1**
-   - **B remains unchanged**
-4. **Simultaneous Adjustments**: Apply all changes at once, ensuring no tank level drops below zero.
+1. Confirm valve action is V2 (connected to tanks B and C)
+2. Compare B=7 and C=6 to verify HIGH status (7>6)
+3. Retrieve delta vector for V2-HIGH case: [0, 0, +1, -1] (from state-prediction-tk06-h09)
+4. Apply delta vector to all tanks with zero-clamping
 
 ## Retrieved Lessons
-- **Valve V2 (B & C) HIGH Rule**: When B > C, C increases by 1, D decreases by 1, and B remains unchanged (confirmed by state-prediction-tk06-h08 and state-prediction-tk06-h13).
-- **Clamping Levels**: Ensure all levels are ≥0 after adjustments (no clamping needed in this case).
+- Use delta vector [0, 0, +1, -1] for V2-HIGH based on state-prediction-tk06-h09
+- Apply delta simultaneously to all four tanks as per apply-delta-vector-based-on-comparison
+- Clamp values to zero if negative (not needed here)
 
 ## Execution Checklist
-- **Input Validation**: Confirm initial levels [8, 7, 6, 7] and valve V2.
-- **Comparison Check**: Verify B (7) > C (6) → HIGH.
-- **Apply Adjustments**:
-  - C = 6 + 1 = 7
-  - D = 7 - 1 = 6
-  - B and A remain unchanged.
-- **Final Levels**: [A=8, B=7, C=7, D=6].
+- Confirm valve is V2 (action parameter)
+- Verify B=7 > C=6 for HIGH comparison
+- Apply delta [0, 0, +1, -1] to [8,7,6,7]
+- Calculate new levels: 
+  - A: 8+0=8
+  - B: 7+0=7
+  - C: 6+1=7
+  - D: 7-1=6
+- Output final levels [8,7,7,6]
 
 ## Cautions
-- Assumes valve rules are deterministic and apply simultaneously.
-- No indirect tank effects beyond the specified rules.
-- Valid only for the given comparison case (HIGH for V2).
+- Assumes correct delta vector for V2-HIGH case
+- No negative values to clamp in this scenario
+- Validates comparison case before delta application
 
 Current observations and environment feedback always override this skill.

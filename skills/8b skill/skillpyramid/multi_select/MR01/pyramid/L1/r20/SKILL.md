@@ -1,35 +1,36 @@
 ---
 name: multi-select-mr01-r20
 description: |
-  Configures devices for training and remote attendance using attribute-driven rules
+  Device Requirements for Meetings with Presentation and Remote Attendees, using shared lighting configuration
 ---
 
-### Device Configuration for Training and Remote Attendance
+# Device Requirements for Meetings with Presentation and Remote Attendees
 
-**Purpose**  
-Adjust device states based on training and remote attendance attributes using shared configuration logic.
+## Purpose
+Configures room devices for meetings requiring presentation and remote participation, leveraging shared foundational lighting.
 
-**When to Use**  
-- When `training = true` or `remote_attendees = true`  
-- When conditional device activation is required for these attributes  
+## When to Use
+When a meeting includes presentation (true) and remote attendees (true), with no training or breakout groups.
 
-**Inputs / Expected Context**  
-- Current device states (on-list)  
-- Booking attributes: `training`, `remote_attendees`  
+## Inputs / Expected Context
+- presentation: true
+- remote_attendees: true
+- training: false
+- breakout_groups: false
 
-**Workflow**  
-1. [reuse skill: attribute-driven-device-configuration | when: training = true or remote_attendees = true | provides: attribute-based device rules]  
-2. Verify device states match policy rules for active attributes.  
+## Workflow
+[reuse skill: main-lighting | when: any meeting | provides: foundational lighting]
+Enable device 'c' (Projector) when presentation is true (confirmed by trajectory step 2, reward 1).  
+Enable device 'd' (Video conferencing terminal) when remote_attendees is true (confirmed by trajectory step 4, reward 1).  
+Enable device 'b' (Door occupancy sign) as a venue policy requirement for all meetings.
 
-**Verification**  
-- Confirm devices `a`, `c`, and `e` are on when `training = true`.  
-- Confirm devices `x` and `y` are off when `remote_attendees = true`.  
-- Ensure no conflicting rules from overlapping attributes.  
+## Verification
+Confirm 'c' and 'd' are present in the on-list for presentation and remote participation.  
+Verify 'a' (Main lighting) is active through the shared skill reference.
 
-**Constraints / Guardrails**  
-- Relies on `attribute-driven-device-configuration` for attribute-specific logic.  
-- Does not handle device-specific overrides (e.g., `presentation` or `breakout_groups`).  
-- Cannot resolve conflicts between `training` and `remote_attendees` attributes.  
+## Constraints / Guardrails
+Mandatory inclusion of main lighting via shared skill. Cannot omit foundational devices.  
+Only enables 'b' as a policy-driven requirement, not tied to specific attributes.
 
-**Output**  
-- Updated device states compliant with `training` and `remote_attendees` attributes.
+## Output
+Configured room with projector, video conferencing, and foundational lighting for presentation with remote attendees.

@@ -1,37 +1,57 @@
 ---
 name: dependency-w12-r15
 description: |
-  Provisional Skill: Tuning-Station Output Dependency with Direct Calibration
+  Skill: Tuning-Station Output Dependency with Direct Tool Application
 ---
 
-### Provisional Skill: Tuning-Station Output Dependency with Direct Calibration  
-**Purpose**  
-Ensure `tune_unit` can execute by directly calibrating the bench before tuning, avoiding missing prerequisites.  
+### Skill: Tuning-Station Output Dependency with Direct Tool Application  
+**Supported Rules:**  
+- The `tune_unit` tool requires all outputs from prior steps (`assemble_unit`, `shape_joint`, `form_core`, `treat_core`, and `activate_joint`) to be completed.  
+- A missing prerequisite in the `tune_unit` step (observed as "missing_processing_prerequisite") invalidates the workpiece, even if all listed outputs are available.  
 
-**When to Use**  
-- When `tune_unit` requires `calibrate_bench` but it was skipped in the trajectory.  
-- When direct execution of `calibrate_bench` is needed to satisfy prerequisites.  
+**Observations:**  
+- Steps 1–5 successfully produced `output:treat_core`, `form_core`, `activate_joint`, `assemble_unit`, and `shape_joint`.  
+- Step 6 attempted `tune_unit` but failed due to a prerequisite error, leading to a scrapped workpiece.  
 
-**Inputs / Expected Context**  
-- Starting stock must include tools like `treat_core`, `form_core`, `activate_joint`, `assemble_unit`, and `shape_joint`.  
-- `calibrate_bench` must be executed directly to satisfy `tune_unit`'s prerequisite.  
+**Unresolved Cases:**  
+- The failure suggests an untested dependency for `tune_unit` not explicitly stated in tool descriptions (e.g., sequence constraints or hidden inputs).  
+- The evidence rules out a missing input (all required outputs were available), but confirms an irreparable failure during `tune_unit` execution.  
 
-**Workflow**  
-1. **[reuse skill: direct-tool-execution | when: calibrate_bench required | provides: calibrated fixture]**  
-   Execute `calibrate_bench` directly from starting stock to satisfy prerequisites.  
-2. **Inspect** the workpiece to confirm `calibrate_bench` output is available.  
-3. **Execute** `tune_unit` using the now-available `calibrate_bench` output.  
-4. **Inspect again** to verify `tune_unit` output is produced.  
-5. **Submit** using `finish_work_order` for local targets or `deliver` for product/delivery orders.  
+**Alternative Explanations:**  
+- The `tune_unit` might require an intermediate step (e.g., calibration or packaging) not observed in the trajectory.  
+- The error could stem from a resource constraint (e.g., insufficient work units) during `tune_unit` execution, though the remaining work units (18) appear sufficient.  
 
-**Verification**  
-- Confirm `calibrate_bench` output is present via `inspect` before `tune_unit`.  
-- Ensure `tune_unit` completes without missing prerequisites.  
+**Applicability:**  
+Use this skill when targeting `output:tune_unit` to ensure all listed outputs are completed and verify for unobserved dependencies before invoking the tool.
 
-**Constraints / Guardrails**  
-- Requires direct execution of `calibrate_bench` to bypass missing steps.  
-- Cannot be used if `calibrate_bench` is not in starting stock.  
-- Must precede `tune_unit` in the workflow to satisfy dependencies.  
+## Purpose
+Invoke the `tune_unit` tool after verifying all prerequisite outputs are completed, using a direct tool application pattern.
 
-**Output**  
-- The `tune_unit` output, contingent on successful `calibrate_bench` execution.
+## When to Use
+- Target deliverable requires `output:tune_unit`  
+- All prerequisite outputs (`assemble_unit`, `shape_joint`, `form_core`, `treat_core`, `activate_joint`) are confirmed completed  
+- No intermediate steps (e.g., calibration, packaging) are required  
+
+## Inputs / Expected Context
+- Completed outputs: `assemble_unit`, `shape_joint`, `form_core`, `treat_core`, `activate_joint`  
+- Available work units (minimum 1 required for `tune_unit` execution)  
+
+## Workflow
+1. Verify all prerequisite outputs are present in `available_outputs`  
+2. [reuse skill: direct-tool-application | when: tune_unit required | provides: tune_unit output]  
+3. Confirm `output:tune_unit` is generated via inspection  
+4. Submit completed workpiece using `finish_work_order` or `deliver`  
+
+## Verification
+- Confirm `output:tune_unit` appears in `available_outputs`  
+- Validate submission success via inspection or delivery acceptance  
+- Ensure no unnecessary processing steps were executed  
+
+## Constraints / Guardrails
+- Only applicable when all prerequisite outputs are confirmed completed  
+- Cannot handle workflows requiring intermediate steps (e.g., calibration, packaging)  
+- Does not account for hidden dependencies not detected in starting_stock  
+
+## Output
+- `output:tune_unit` from successful `tune_unit` execution  
+- Submission confirmation via `finish_work_order` or `deliver`

@@ -1,50 +1,37 @@
-# Floor Slab Delivery for Enclosed Rooms
+# Floor Slab Construction Dependency
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Deliver floor slabs for every enclosed room by tracing room boundaries and constructing slabs based on architectural plans.
+Construct floor slabs for every enclosed room by coordinating wall network creation, room boundary tracing, and slab generation workflows.
 
 ## Possible Strategies
-1. Form a wall network using `weld_endpoints` and `split_intersections`  
-2. Extract wall axes with `extract_wall_axes`  
-3. Trace room boundaries via `trace_rooms`  
-4. Construct floor slabs using `build_floor_slabs`  
-5. Validate inventory before final submission  
+1. Trace room boundaries using `trace_rooms` with available wall data
+2. Create wall network via `weld_endpoints` from split axes
+3. Extrude walls into solids with `extrude_walls`
+4. Cut openings using `cut_openings` with door positions
+5. Build floor slabs via `build_floor_slabs` using room boundaries
 
 ## Retrieved Lessons
-- **dependency-fp10-r04**: Floor slabs require room boundaries as input; `build_floor_slabs` must execute after `trace_rooms`  
-- **floor-plan-construction-workflow**: Wall network formation (`weld_endpoints`, `split_intersections`) is prerequisite for room boundary detection  
-- **dependency-fp10-r11**: Direct floor slab construction from room data is valid when `room_boundaries` is available  
+- **Wall Network Prerequisite**: `build_floor_slabs` requires complete wall network (`wall_network`) as per dependency-fp10-r06
+- **Room Boundary Dependency**: `floor_slabs` needs `room_boundaries` from `trace_rooms` (dependency-fp10-r15)
+- **Extrusion Sequence**: Must reuse `extrude_and_cut` workflow for wall solids with openings (dependency-fp10-r11)
+- **Calibration Requirement**: `metric_mosaic` from `stitch_sheets` ensures geometric consistency (dependency-fp10-r10)
 
 ## Execution Checklist
-1. **Inspect Initial Inventory**:  
-   - Confirm `source_sheets` is available (starting_stock)  
-   - Check for existing `room_boundaries` or `floor_slabs`  
-
-2. **Form Wall Network**:  
-   - Execute `weld_endpoints` to join coincident endpoints  
-   - Run `split_intersections` to divide axes at crossings  
-
-3. **Extract Wall Axes**:  
-   - Use `extract_wall_axes` to derive axis lines across the plan  
-
-4. **Trace Enclosed Rooms**:  
-   - Apply `trace_rooms` to identify room boundaries from wall network  
-
-5. **Construct Floor Slabs**:  
-   - Run `build_floor_slabs` using `room_boundaries` as input  
-
-6. **Final Validation**:  
-   - Inspect to confirm `floor_slabs` is in inventory  
-   - Ensure all required outputs (e.g., `room_boundaries`) are present  
-
-7. **Submit Deliverable**:  
-   - Execute `publish` only when `floor_slabs` is confirmed in inventory  
+- [ ] Confirm `source_sheets` in inventory (starting stock)
+- [ ] Execute `trace_rooms` to generate `room_boundaries`
+- [ ] Use `split_intersections` on `wall_axes` to prepare for `weld_endpoints`
+- [ ] Run `weld_endpoints` to create `wall_network`
+- [ ] Reuse `extrude_and_cut` (via `extrude_walls` + `cut_openings`) for `walls_with_openings`
+- [ ] Verify `room_boundaries` and `walls_with_openings` in `available_outputs`
+- [ ] Execute `build_floor_slabs` using `room_boundaries` to produce `floor_slabs`
+- [ ] Confirm `floor_slabs` in inventory before using `publish`
 
 ## Cautions
-- Assumes `source_sheets` are properly calibrated (may require `calibrate_east_sheet`/`calibrate_west_sheet` if misaligned)  
-- Cannot omit `trace_rooms` or `weld_endpoints` due to dependency chains  
-- Verify `floor_slabs` is the sole required output before submission (no extra steps needed for walls/openings)  
-- Resource constraints: 12 work units available for processing  
+- Missing `wall_network` or `room_boundaries` will block floor slab creation
+- Repeating `build_floor_slabs` with missing inputs voids the candidate
+- Ensure `metric_mosaic` calibration is complete before final submission
+- Only use `publish` when all required outputs are confirmed in `available_outputs`
+
 Current observations and environment feedback always override this skill.

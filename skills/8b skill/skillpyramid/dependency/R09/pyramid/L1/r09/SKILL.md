@@ -1,36 +1,32 @@
 ---
 name: dependency-r09-r09
 description: |
-  Generate account index by expanding account group and indexing accounts
+  Create account index by expanding account group and applying indexing
 ---
 
-### Skill: Account Index Generation via Expansion and Indexing
+# Account Index Creation via Expansion and Indexing
 
-**Purpose**  
-Produce an account index by expanding the account group and applying indexing logic.
+## Purpose
+Create an account index by first expanding the account group and then applying the indexing operation.
 
-**When to Use**  
-- Required when `account_index` is the target output  
-- Valid when `account_expanded` is missing from `available_outputs`  
+## When to Use
+When the deliverable requires generating an `account_index` from the base supplier batch.
 
-**Inputs / Expected Context**  
-- `base_worksheet` from `starting_stock`  
-- `period_expanded` and `store_expanded` from `starting_stock`  
-- No `account_expanded` in `available_outputs`  
+## Inputs / Expected Context
+The worksheet must contain the base supplier batch and any necessary prerequisites for the group expansion.
 
-**Workflow**  
-1. [reuse skill: expand-group | when: account group missing | provides: account expansion]  
-2. Apply `index_accounts` to produce `account_index`  
-3. Use `publish` to submit the deliverable  
+## Workflow
+1. [reuse skill: expand-group | when: account | provides: account_expanded] to expand the account group.
+2. Apply `index_accounts` on the base worksheet using the expanded account data.
+3. Publish the resulting `account_index` when the worksheet meets the deliverable requirements.
 
-**Verification**  
-- Confirm `account_expanded` is present after expansion  
-- Validate `account_index` is generated before publication  
+## Verification
+Check that `account_expanded` appears in `available_outputs` after expansion, and confirm `account_index` is produced by `index_accounts`.
 
-**Constraints / Guardrails**  
-- Requires `period_expanded` and `store_expanded` from starting stock  
-- Only applicable when `account_expanded` is initially missing  
-- Fails if `expand-group` cannot produce `account_expanded`  
+## Constraints / Guardrails
+- The account group must be the outermost remaining group.
+- The `expand-group` skill must be used for account expansion.
+- This operation is single-use and voids the candidate if reapplied.
 
-**Output**  
-- `account_index` as the final deliverable
+## Output
+The `account_index` as required by the deliverable.

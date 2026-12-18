@@ -1,35 +1,29 @@
-# Gift Box Packing Based on Order Attributes
+# Gift Box Packing Conditional Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine which items to include in a gift box using conditional rules tied to order attributes like gift wrapping and customer status.
+Determine required items for gift packing based on order attributes, ensuring exactly one unit of each required item is packed and sealed.
 
 ## Possible Strategies
-1. **Evaluate attributes**: Check `gift_wrap`, `member`, and other order attributes.
-2. **Conditional inclusion**:
-   - Pack `e` (Decorative ribbon) and `d` (Tasting sample) if `gift_wrap`=true.
-   - Pack `a` (Tea) and `b` (Cookies) if `member`=true.
-3. **Avoid extras**: Ensure no unneeded items are added.
-4. **Seal** the box only after confirming exact item counts match required rules.
+1. Use conditional rules from retrieved skills to identify required items based on `gift_wrap`, `member`, and other attributes.
+2. Prioritize items governed by explicit attribute checks (e.g., `gift_wrap` requiring decorative ribbon).
+3. Include items from historical profiles with matching attributes (e.g., `member=true` and `gift_wrap=true`).
 
 ## Retrieved Lessons
-- **Gift wrapping rules**: When `gift_wrap`=true, include `d` (Tasting sample) and `e` (Decorative ribbon) as observed in historical records (R12, R16).
-- **Member-specific rules**: When `member`=true, include `a` (Tea) and `b` (Cookies) as inferred from R02 and R12.
-- **Fixed policy**: Follow the store's fixed packing policy, which ties items to at most two attributes.
+- **conditional-item-inclusion**: Items `c` (Birthday card), `e` (Decorative ribbon), and `f` (Extra cushioning pad) are included when `birthday`, `gift_wrap`, or `courier` attributes are true, respectively.
+- **multi-select-gb01-r06**: Items `a` (Tea) and `b` (Cookies) are always required, regardless of other attributes.
+- **multi-select-gb01-r02**: Item `b` (Cookies) is required if `gift_wrap` is false, but this does not apply here since `gift_wrap` is true.
 
 ## Execution Checklist
-- **Check attributes**: Confirm `gift_wrap`=true and `member`=true.
-- **Pack required items**:
-  - `pack("d")` for Tasting sample (gift_wrap=true)
-  - `pack("e")` for Decorative ribbon (gift_wrap=true)
-  - `pack("a")` for Tea (member=true)
-  - `pack("b")` for Cookies (member=true)
-- **Seal the box**: Call `seal()` after confirming exactly these four items are present.
+1. **Check `gift_wrap` status**: Since `gift_wrap=true`, pack `e` (Decorative ribbon).
+2. **Check `member` status**: Since `member=true`, include `a` (Tea) and `b` (Cookies) as per historical profiles.
+3. **Avoid extraneous items**: Do not include `c`, `f`, `x`, or `y` unless explicitly required by other rules.
+4. **Seal the box**: Confirm the box contains exactly `a`, `b`, and `e` before calling `seal()`.
 
 ## Cautions
-- **Avoid overpacking**: Do not include items like `c` (Birthday card) or `f` (Padding) unless explicitly required by attributes.
-- **Reserve final call**: Ensure one call remains for sealing.
-- **No untested combinations**: Stick to rules validated in historical records (e.g., R12, R16).
+- **Attribute conflicts**: Ensure rules from different skills do not contradict (e.g., `a` and `b` may always be required despite `member=true`).
+- **Unresolved uncertainty**: Items like `d` (Tasting sample) and `x` (Brand sticker) lack clear inclusion rules and should be excluded unless required by other attributes.
+- **Profile alignment**: Verify that historical profiles (e.g., `member=true`, `gift_wrap=true`) match the current order attributes before applying their rules.
 
 Current observations and environment feedback always override this skill.

@@ -1,34 +1,34 @@
-# Source Posting Expansion and Publication
+# Source Posting Register
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate source postings with period, store, source account, and signed amount data by expanding necessary groups and publishing when the worksheet meets the source_rows requirements.
+Generate source_rows with period, store, source account, and signed amount from base worksheet and period_expanded inputs.
 
 ## Possible Strategies
-1. Load the account dictionary to enable mapping operations
-2. Expand store and account groups to unlock detailed reporting
-3. Publish the worksheet once all required expansions are complete
+1. Expand store group to access store-level data
+2. Load account dictionary for mapping
+3. Expand account group to enable mapping
+4. Map lines to assign required fields
+5. Verify output meets source_rows requirements
 
 ## Retrieved Lessons
-- **Dependency-r01-r20**: Loading the dictionary and expanding store/account groups directly enables source_rows publication
-- **Expand-group-publish**: Reusable pattern for expanding groups (period, store, account) and immediate publication
-- **Dependency-r01-r02**: Store expansion alone can satisfy certain deliverables, but account expansion is required for full source_rows
+- Use expand-group for sequential store/account expansion
+- Load dictionary before mapping operations
+- Map_lines requires expanded groups for field assignment
+- Publish only when source_rows are fully formed
 
 ## Execution Checklist
-1. **Load Dictionary**: Use `load_dictionary` to attach the account dictionary (required prerequisite for mapping)
-2. **Expand Store**: Apply `expand_store` to materialize store group details
-3. **Expand Account**: Apply `expand_account` to materialize account group details
-4. **Publish**: Submit the worksheet once all required expansions are complete
+1. **Check Period Expansion**: Confirm period_expanded is available (already in starting_stock)
+2. **Expand Store Group**: Use `expand_store` to expose store group
+3. **Load Dictionary**: Attach account dictionary via `load_dictionary`
+4. **Expand Account Group**: Use `expand_account` to expose account group
+5. **Map Lines**: Apply `map_lines` to assign reporting lines with required fields
+6. **Verify Output**: Use `inspect` to confirm source_rows contains period, store, source account, and signed amount
+7. **Publish**: Submit worksheet with `publish` when requirements are met
 
 ## Cautions
-- Limited to 4 calls and 2 work units: 
-  - `load_dictionary` (1 call, 1 work unit)
-  - `expand_store` (1 call, 1 work unit)
-  - `expand_account` (1 call, 1 work unit)
-  - `publish` (1 call, 0 work units)
-- Must avoid redundant expansions of already present groups
-- Requires proper group expansion before any mapping operations
-- Verify `store_expanded` and `account_expanded` are in `available_outputs` before publishing
-
-Current observations and environment feedback always override this skill.
+- Limited work units (2) require efficient processing
+- Ensure all prerequisites (dictionary, expanded groups) are met before mapping
+- Monitor remaining calls (4) and avoid redundant operations
+- Verify `source_rows` contains all required fields before publication

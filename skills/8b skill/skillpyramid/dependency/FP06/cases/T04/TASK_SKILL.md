@@ -1,41 +1,40 @@
-# Deliver Walls with Openings
+# Create Walls with Openings Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `walls_with_openings` by validating wall solids and door positions, then cutting openings in walls.
+Generate walls_with_openings by extruding wall network into solids, resolving door positions, and cutting openings according to architectural plan
 
 ## Possible Strategies
-1. Validate wall solids and assembled plan prerequisites
-2. Resolve door positions using assembled_plan and wall_network
-3. Cut openings with validated door positions
-4. Submit final output
+1. Extrude wall_network to create wall_solids (required for openings)
+2. Resolve door positions using metric_mosaic and wall_axes
+3. Cut openings in wall_solids using resolved door positions
+4. Validate completion before submission
 
 ## Retrieved Lessons
-- **Validate Wall Prerequisites**: Ensure `wall_solids` (from `extrude_walls`) and `assembled_plan` are available before cutting openings (dependency-fp06-r04)
-- **Sequential Wall Preparation**: Build wall footprints → extrude walls → validate door positions → cut openings (sequential-wall-prep-with-door-validation)
-- **Dependency Validation**: Confirm `wall_network` and `assembled_plan` are present for door position resolution (dependency-fp06-r01)
+- **complete-model-sequence**: Requires extrusion before openings (extrude_walls → cut_openings)
+- **dependency-fp06-r04**: Missing wall_solids prevents successful openings (extrude_walls is mandatory)
+- **dependency-fp06-r12**: Wall_network is prerequisite for floor slabs (validated as available in starting_stock)
 
 ## Execution Checklist
-1. **Verify Wall Solids**: 
-   - Check if `wall_solids` exists in inventory
-   - If missing: Execute `build_wall_footprints` (from source_sheets) → `extrude_walls` to generate `wall_solids`
-
-2. **Validate Door Prerequisites**: 
-   - Confirm `assembled_plan` (available from starting stock) and `wall_network` (available from starting stock) are present
-   - Execute `resolve_door_positions` to generate `door_positions`
-
-3. **Cut Openings**: 
-   - Use `cut_openings` with `wall_solids` and `door_positions` to produce `walls_with_openings`
-
-4. **Submission**: 
-   - Verify `walls_with_openings` is in inventory
-   - Execute `publish` to deliver the final output
+1. **Inspect initial inventory** to confirm wall_network is available
+2. **Extrude walls** using `extrude_walls` (consumes 1 work unit)
+   - Requires wall_network from starting_stock
+   - Produces wall_solids (critical prerequisite for openings)
+3. **Resolve door positions** using `resolve_door_positions` (consumes 1 work unit)
+   - Uses metric_mosaic and wall_axes from starting_stock
+   - Produces door_positions (required for openings)
+4. **Cut openings** using `cut_openings` (consumes 1 work unit)
+   - Requires wall_solids and door_positions from prior steps
+   - Produces final walls_with_openings
+5. **Final inspection** to confirm walls_with_openings in inventory
+6. **Publish** using `publish` tool when all required outputs are available
 
 ## Cautions
-- Requires `wall_network` and `assembled_plan` in starting stock
-- Missing `wall_solids` necessitates `build_wall_footprints` and `extrude_walls` steps
-- Ensure all prerequisites are validated before executing `cut_openings` to avoid irreversible failures
-- Monitor remaining work units (12 available) and calls (14 remaining) to optimize resource usage
+- Cannot skip extrusion step (wall_solids required for openings)
+- Door positions must be resolved before cutting openings
+- Verify all outputs exist before submission
+- Work units: 3 steps × 1 unit = 3 units (leaves 9 units remaining)
+- Remaining calls: 14 calls available for validation and submission
 
 Current observations and environment feedback always override this skill.

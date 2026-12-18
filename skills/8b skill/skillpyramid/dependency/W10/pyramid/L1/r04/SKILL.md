@@ -1,35 +1,30 @@
 ---
 name: dependency-w10-r04
 description: |
-  Provisional Skill: Direct Shaping of Joint When Activated Joint is Available
+  Provisional Skill: Direct Shaping from Activated Joint
 ---
 
-### Provisional Skill: Direct Shaping of Joint When Activated Joint is Available  
-**Purpose**  
-Shape a joint directly using the shape_joint tool when the activated joint (output:activate_joint) is pre-existing in starting_stock, bypassing intermediate steps.  
+## Purpose
+Executes the `shape_joint` tool directly when `output:activate_joint` is present in starting_stock, producing `output:shape_joint` without intermediate steps.
 
-**When to Use**  
-- When the target output is `output:shape_joint`  
-- When `output:activate_joint` is confirmed in `starting_stock` via inspection  
-- For local orders requiring only the shaped joint output  
+## When to Use
+When the `output:activate_joint` is confirmed to be present in starting_stock and no intermediate processing is required for the target `output:shape_joint`.
 
-**Inputs / Expected Context**  
-- `starting_stock` containing `output:activate_joint`  
-- A work order targeting `output:shape_joint`  
+## Inputs / Expected Context
+- `output:activate_joint` must be present in starting_stock.
+- The work order's target is `output:shape_joint`.
 
-**Workflow**  
-1. [reuse skill: direct-tool-application | when: activate_joint is in starting_stock | provides: shape_joint]  
-2. Confirm `output:shape_joint` appears in `available_outputs` via inspection.  
-3. Submit via `finish_work_order` for local targets.  
+## Workflow
+1. [reuse skill: execute-tool-directly | when: `output:activate_joint` is in starting_stock | provides: direct tool execution]
+2. Execute the `shape_joint` tool using the verified prerequisite.
+3. Confirm `output:shape_joint` appears in available_outputs after execution.
 
-**Verification**  
-- Ensure `output:shape_joint` is in `available_outputs` after execution.  
-- Confirm no intermediate steps (e.g., calibration, core formation) are required.  
+## Verification
+Check that `output:shape_joint` is listed in available_outputs following the tool execution.
 
-**Constraints / Guardrails**  
-- Requires explicit presence of `output:activate_joint` in `starting_stock`.  
-- Single-use: Repeating the tool after success scrapes the workpiece.  
-- Only applicable when `output:shape_joint` is the sole target output.  
+## Constraints / Guardrails
+- Only valid when `output:activate_joint` is present in starting_stock; otherwise, this operation is invalid.
+- Cannot be used if additional processing steps (e.g., calibration) are required for `output:shape_joint`.
 
-**Output**  
-`output:shape_joint` ready for submission via `finish_work_order`.
+## Output
+The `output:shape_joint` produced by directly executing the `shape_joint` tool.

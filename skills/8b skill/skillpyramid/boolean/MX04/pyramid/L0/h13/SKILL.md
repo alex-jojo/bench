@@ -5,12 +5,12 @@ description: |
 ---
 
 **Skill:**  
-If the sender explicitly requests urgent or immediate action (f), prioritize as **P0**. This is supported by the current instance where the email stated "This is urgent. Please act immediately" (f = true), leading to the correct label **P0**.  
+If the email reports a service failure (a), indicates the customer's business is affected (b), or states no workaround is available (c), prioritize **P0**. If the email mentions a deadline (d) or the sender is an executive (e), prioritize **P1**. If the sender explicitly requests urgent action (f), prioritize **P2**. Default to **P3** if none apply.  
 
-**Observations:**  
-- **f = true** (explicit urgent request) triggers **P0**.  
-- Other conditions (e.g., c = true, d = false) are irrelevant here due to the priority order.  
-- **Unresolved alternative:** If multiple conditions (e.g., f and c) are true, the first condition (f) overrides the others.  
+**Observations for H13:**  
+- **Condition 1 (a OR b OR c)** is true due to "no workaround available" (c).  
+- **Condition 3 (f)** is also true ("urgent" request), but it is overridden by Condition 1.  
+- **Unresolved Alternative:** The email’s urgency (f) could independently justify P2, but the presence of c (no workaround) elevates priority to P0.  
 
 **Guidance:**  
-Prioritize **P0** when the email explicitly demands urgent action, regardless of other factors. Always check for f first in the condition order.
+Prioritize **P0** when **c** is true, even if **f** is also present. Ensure **a**, **b**, or **c** are evaluated first to avoid overruling higher-priority conditions.

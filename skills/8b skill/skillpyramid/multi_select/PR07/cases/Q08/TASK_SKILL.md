@@ -1,51 +1,55 @@
-# Supplier Application Review Framework
+# Supplier Application Review Checklist
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Systematically review supplier applications by determining applicable checks, inspecting required validations, and submitting a decision based on findings.
+Evaluate supplier applications by applying conditional checks based on attributes while reusing mandatory entity verification operations. The review includes inspecting checks A, B, D, and E based on the application's attributes.
 
 ## Possible Strategies
-1. Use attribute-based rules to identify applicable checks (A-F)
-2. Inspect each applicable check to obtain findings and evidence
-3. Compile findings into a structured report
-4. Submit decision based on consistency of findings
+1. Execute mandatory checks A (Entity Identity) and B (Account Ownership) first
+2. Inspect conditional checks based on attributes:
+   - Check D (Platform Payment Authorization) for platform settlement channel
+   - Check E (Data Processing Terms) for personal data access
+3. Aggregate findings from all applicable checks
+4. Submit report with findings and evidence IDs
 
 ## Retrieved Lessons
-- **supplier-application-check-applicability-rules**: 
-  - Always inspect Check A (Entity Identity)
-  - Check B (Account Ownership) required for premium tier
-  - Check D (Platform Authorization) required for platform settlements
-  - Check E (Data Terms) required for non-none data access
-  - Check F (Onsite Credentials) required for onsite services
+- **Mandatory Checks**: Always execute A and B through shared skill for entity verification
+- **Conditional Logic**: 
+  - Check D applies when settlement_channel is platform
+  - Check E applies when data_access is personal
+- **Order Requirement**: Mandatory checks must precede conditional evaluations
+- **Defect Handling**: Request changes if any check has defective findings
 
 ## Execution Checklist
-1. **Determine Applicability**:
-   - Check A: Always required
-   - Check B: Supplier tier is premium ✅
-   - Check D: Settlement channel is platform ✅
-   - Check E: Data access is personal (not none) ✅
-   - Check F: Onsite service is false ❌
+1. **Inspect Check A (Entity Identity)**:
+   - Command: `inspect("P1", "A")`
+   - Expected Finding: "consistent" if applicant's name matches credential
+   - Evidence ID: From inspect call
 
-2. **Inspect Required Checks** (max 12 calls):
-   - Call `inspect("P1", "A")` → Verify entity identity consistency
-   - Call `inspect("P1", "B")` → Validate account ownership match
-   - Call `inspect("P1", "D")` → Confirm platform authorization
-   - Call `inspect("P1", "E")` → Check data terms completeness
+2. **Inspect Check B (Account Ownership)**:
+   - Command: `inspect("P1", "B")`
+   - Expected Finding: "consistent" if entity IDs match
+   - Evidence ID: From inspect call
 
-3. **Compile Findings**:
-   - Collect `finding` (consistent/defective) and `evidence_id` from inspections
-   - Example: `{"check_id": "A", "finding": "consistent", "evidence_id": "M1"}`
+3. **Inspect Check D (Platform Payment Authorization)**:
+   - Command: `inspect("P1", "D")`
+   - Expected Finding: "consistent" if authorizing entity and signature are valid
+   - Evidence ID: From inspect call
 
-4. **Submit Report** (final call):
-   - Use `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
-   - Decision logic: Approve if all findings are consistent, otherwise request changes
+4. **Inspect Check E (Data Processing Terms)**:
+   - Command: `inspect("P1", "E")`
+   - Expected Finding: "consistent" if purpose limitations, access controls, and deletion terms are present
+   - Evidence ID: From inspect call
+
+5. **Submit Report**:
+   - Command: `submit_report("P1", {checks: [...], decision: "approve" or "request_changes"})`
+   - Include all applicable checks with findings and evidence IDs
+   - Decision: "approve" if all checks are consistent, else "request_changes"
 
 ## Cautions
-- Premium tier applications always require Check B
-- Platform settlements require Check D regardless of region
-- Data access type (personal) triggers Check E
-- Never skip mandatory checks (A, E)
-- Reserve one call for submission (12th call)
-
+- Policy depends on exact attribute pairs (settlement_channel, data_access, supplier_tier)
+- Assume no defaults for required checks (A and B must always be executed)
+- Conditional checks (D and E) are attribute-specific and must be validated against current application attributes
+- If any check has defective findings, use "request_changes" but continue inspecting remaining checks
 Current observations and environment feedback always override this skill.

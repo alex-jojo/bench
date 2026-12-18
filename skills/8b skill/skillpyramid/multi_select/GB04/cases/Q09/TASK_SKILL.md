@@ -1,37 +1,33 @@
-# Conditional Gift Packing Based on Attributes
+# Gift Box Packing Strategy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required shelf items for a gift box using order attributes (birthday, member, first_order, gift_wrap, courier) and pack exactly one unit of each required item before sealing.
+Determine the required shelf items for gift wrapping based on order attributes (birthday, gift_wrap, first_order, member, courier) and pack them exactly once, then seal the box.
 
 ## Possible Strategies
-1. Evaluate each shelf item against order attributes using conditional rules.
-2. Pack one unit of each required item based on attribute combinations.
-3. Seal the box only after confirming all required items are included and no extras are present.
+1. **Base Gift Wrap Items**: When `gift_wrap` is true, pack `a` (Tea), `b` (Cookies), and `e` (Decorative ribbon) as core requirements.
+2. **Birthday Condition**: When `birthday` is true, add `c` (Birthday card).
+3. **First Order Condition**: When `first_order` is true, confirm `a` (Tea) and `b` (Cookies) are included (already covered by base items).
+4. **Courier Condition**: When `courier` is true, add `f` (Extra cushioning pad).
+5. **Sealing**: Only seal when the box contains exactly the required items with no extras or omissions.
 
 ## Retrieved Lessons
-- **conditional-item-inclusion-based-on-attributes**: Use attribute-driven logic to determine item inclusion.
-- **multi-select-gb04-r10**: Include 'x' (Brand sticker) when `first_order` is true.
-- **multi-select-gb04-r11**: Include 'd' (Tasting sample) and 'y' (Coaster) when `courier` is true.
-- **multi-select-gb04-r15**: Include 'a' (Tea) when `first_order` or `member` is true.
-- **multi-select-gb04-r16**: Exclude items not explicitly required by attribute conditions.
+- **Core Gift Wrap Items**: Always include `a`, `b`, and `e` when `gift_wrap` is true (from `gift-wrap-base-items`).
+- **Birthday Card**: Required when `birthday` is true (from `gift-wrap-required-items`).
+- **Courier Cushioning**: Required when `courier` is true (from `multi-select-gb04-r02`).
+- **Avoid Overpacking**: Ensure no duplicates or unneeded items (from historical task_success criteria).
 
 ## Execution Checklist
-1. **Check order attributes**: birthday=true, member=true, first_order=true, gift_wrap=true, courier=true.
-2. **Pack required items**:
-   - **a (Tea)**: Pack if `first_order` or `member` is true (both are true).
-   - **b (Cookies)**: Pack if `first_order` or `member` is true (both are true).
-   - **c (Birthday card)**: Pack if `birthday` is true (it is).
-   - **d (Tasting sample)**: Pack if `gift_wrap` is true (it is).
-   - **e (Decorative ribbon)**: Pack if `gift_wrap` is true (it is).
-   - **f (Extra cushioning pad)**: Pack if `courier` is true (it is).
-   - **x (Brand sticker)**: Pack if `first_order` is true (it is).
-   - **y (Coaster)**: Pack if `courier` is true (it is).
-3. **Verify box contents**: Ensure exactly one unit of each required item (a, b, c, d, e, f, x, y) and no extras.
-4. **Seal the box**: Call `seal()` only after confirming the box meets the criteria.
+- **Check `gift_wrap`**: If true, pack `a`, `b`, `e`.
+- **Check `birthday`**: If true, pack `c`.
+- **Check `courier`**: If true, pack `f`.
+- **Verify Quantities**: Ensure exactly one unit of each required item.
+- **Seal Box**: Call `seal()` only after confirming the box contains the correct items.
 
 ## Cautions
-- **Attribute prioritization**: If multiple conditions apply, prioritize rules from higher-relevance skills (e.g., `first_order` overrides `gift_wrap` for 'x').
-- **Avoid extras**: Do not pack items not specified in conditional rules (e.g., 'b' and 'd' are optional in some profiles but required here).
-- **Sealing timing**: Reserve one call to seal; do not seal until all required items are confirmed in the box.
+- **Attribute Conflicts**: Avoid adding items unnecessarily (e.g., `a` and `b` are already included in base items).
+- **Courier Dependency**: `f` is required only when `courier` is true, even if `gift_wrap` is also true.
+- **Task Success**: Ensure no extra items are packed; historical data shows task_success depends on exact item counts.
+
+Current observations and environment feedback always override this skill.

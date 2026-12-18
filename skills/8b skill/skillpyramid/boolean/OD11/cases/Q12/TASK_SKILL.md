@@ -1,40 +1,42 @@
-# Promotion Evaluation Schema
+# Promotion Evaluation Logic
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate promotion based on ordered condition evaluation and fact matching.
+Selects the correct promotion based on sequential condition evaluation, prioritizing the first true condition or defaulting to "No promotion".
 
 ## Possible Strategies
-Evaluate conditions in priority order (a > b > c > d > e > f). Apply the first true condition's mapped promotion. If all conditions are false, default to "No promotion".
+1. Check if the order meets the "CNY 20 off" condition (app usage or subtotal ≥200)
+2. Check if the order meets the "Free shipping" condition (Saturday order)
+3. Check if the order meets the "Double points" condition (first-time member with store-brand item)
+4. Default to "No promotion" if none of the conditions apply
 
 ## Retrieved Lessons
-- **od-od11-h13**: "No promotion" applies when all conditions are unmet.
-- **condition-order-prioritization-schema**: Use fixed condition order and promotion mapping.
-- **od-od11-h18**: App-channel (c) and store-brand (e) combination prioritizes "Double points".
-- **od-od11-h07**: Weekend (f) with store-brand (e) triggers "Free shipping".
+- **od-od11-h08**: Apply "CNY 20 off" when app (c) or subtotal ≥200 (d) is the first true condition
+- **od-od11-h17**: Use condition d (subtotal ≥200) as the first true condition for "CNY 20 off"
+- **od-11-h07**: Handle Saturday orders (f) with "CNY 20 off" feedback rules
+- **od-od11-h01**: Use shared condition evaluation logic for member (b), app (c), and store-brand (e) combinations
 
 ## Execution Checklist
-1. **Check order facts**: 
-   - `a` (first order): false (prior orders = 2)
-   - `b` (member): false (regular customer)
-   - `c` (app): true
-   - `d` (subtotal ≥200): false (86 CNY)
-   - `e` (store-brand): false (third-party only)
-   - `f` (weekend): true (Saturday)
-2. **Evaluate conditions in order**:
-   - `a` is false → proceed to next condition
-   - `b` is false → proceed to next condition
-   - `c` is true → apply mapped promotion for app-channel
-3. **Select promotion**:
-   - If `c` (app) is true and no conflicting conditions (e.g., `e`), apply "Free shipping" as default for app-channel
-   - If `f` (weekend) is true but `e` is false, "Free shipping" does not apply
-4. **Verify conditions**:
-   - Confirm `c` is true and no higher-priority conditions are true
-   - Ensure "No promotion" is not selected unless all conditions are false
+1. **Check "CNY 20 off" condition**:
+   - Is the order placed via app (c)? → Yes
+   - Is the subtotal ≥200 (d)? → No
+   - **Result**: "CNY 20 off" applies as app (c) is the first true condition
+
+2. **Verify conditions**:
+   - Conditions a (first order): False (prior orders = 2)
+   - Conditions b (member): False (Regular customer)
+   - Conditions c (app): True
+   - Conditions d (subtotal ≥200): False (86 < 200)
+   - Conditions e (store-brand): False (Third-party brands only)
+   - Conditions f (Saturday): True
+
+3. **Final Decision**:
+   - Since app (c) is the first true condition, apply "CNY 20 off"
 
 ## Cautions
-- Conditions must be evaluated in exact priority order (a > b > c > d > e > f)
-- "Free shipping" requires explicit mapping for app-channel (`c`) or weekend/store-brand combination (`e` and `f`)
+- Conditions must be evaluated in strict order
+- "CNY 20 off" takes precedence over other promotions when app (c) is true
 - Default to "No promotion" only if all conditions are false
-- Conflicts between conditions (e.g., `c` and `d`) must be resolved by priority order
+- Ensure feedback rules are applied if "CNY 20 off" is invalidated
+Current observations and environment feedback always override this skill.

@@ -1,28 +1,34 @@
 ---
 name: dependency-cu03-cu03-r03
 description: |
-  Font Installation Dependency Chain with Runtime/Glyph Foundation
+  Installs font component using shared prerequisite validation workflow
 ---
 
-### Provisional Skill: Font Installation Dependency Chain  
-**Supported Rule**: To achieve `font_ready`, the installation of `runtime_ready` and `glyph_ready` must precede `font_ready`.  
-**Applicability**: This rule applies when the required output is `font_ready` and the starting state has no pre-installed components.  
+# Font Installation and Submission Workflow
 
-## Inputs / Expected Context
-- No pre-installed `font_ready`  
-- Available work units for installation  
+## Purpose  
+Installs the font component using a shared prerequisite validation workflow to ensure installation success and avoid irreversible failures.
 
-## Workflow
-1. [reuse skill: install-runtime-and-glyph | when: runtime_and_glyph_required | provides: runtime_ready and glyph_ready]  
-2. [reuse skill: install_font | when: font_required | provides: font_ready]  
+## When to Use  
+Use this skill when installing the font component (`install_font`) and submitting the workflow. It relies on a shared validation mechanism to ensure prerequisites are met before installation.
 
-## Verification
-Confirm `font_ready` is in available_outputs after installation.  
+## Inputs / Expected Context  
+- `available_outputs`: List of pre-installed components from `starting_stock` or prior installations.  
+- `install_font`: The specific tool for installing the font component.  
+- `font_ready`: The output produced by the font installation.  
 
-## Constraints / Guardrails
-- Must install runtime and glyph foundations before font (handled by reused skill)  
-- Installing either component with missing prerequisites voids the image  
-- Cannot be used for components that do not require these foundational elements  
+## Workflow  
+1. [reuse skill: component-installation-prerequisite-validation | when: install font | provides: font installation with validation]  
+2. **Submit Installation**: Once `font_ready` is confirmed in `available_outputs`, use `submit_installation` to finalize the work order.  
 
-## Output
-Provides `font_ready` as the final output after ensuring runtime and glyph prerequisites are met
+## Verification  
+- Confirm `font_ready` is in `available_outputs` after successful installation.  
+- Ensure no prerequisite violations occurred during the installation process.  
+
+## Constraints / Guardrails  
+- **Single-Use Rule**: Installing with missing prerequisites voids the image and ends the order.  
+- **No Redundant Installations**: Only install components explicitly required for `font_ready`.  
+
+## Output  
+- `font_ready` produced by the installed font component.  
+- A valid `available_outputs` list with no missing_processing_prerequisite errors.

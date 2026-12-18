@@ -1,31 +1,63 @@
 
 
-```markdown
-## Priority Decision Skill
+To determine the priority of an email, evaluate the following conditions in order, and assign the priority based on the first true condition:
 
-**Rule Order:**  
-1. **P0** if:  
-   - `(a AND b)` (service failure + customer impact) **OR**  
-   - `c` (no workaround) is true.  
-2. **P1** if:  
-   - `d` (deadline), `e` (executive sender), or `f` (urgent request) is true **AND**  
-   - none of the above conditions (a, b, c) are met.  
-3. **P2** if:  
-   - `e` (executive) **OR** `f` (urgent request) is true **AND**  
-   - `d` (deadline) is true **AND**  
-   - `a` (service failure) is true (but `b` is false or `c` is true).  
-4. **P3** (default) if none of the above apply.  
+---
 
-**Instance-Specific Guidance:**  
-- **P0** is prioritized over deadlines (d), urgency (f), or executive involvement (e) if no workaround (c) or service failure + customer impact (a + b) is present.  
-- **P1** applies to deadlines (d), executives (e), or urgent requests (f) when lower-priority conditions (a, b, c) are unmet.  
-- **P2** is triggered by executive urgency (e + f) or deadlines (d) with service failure (a) but no customer impact (b) or workaround (c).  
-- **Unresolved Alternative:** The exact mapping of `d`, `e`, and `f` to P1/P2 is ambiguous; further data is needed to clarify if deadlines (d) alone or executive urgency (e + f) override other factors.  
+### **Priority Decision Rules**
+1. **Condition 1**: `(a AND b) OR c`  
+   - **Priority**: **P0**  
+   - **Explanation**: A service failure (a) affecting the customer’s business (b) or no workaround (c) triggers the highest urgency.  
+   - **Example**: If a service failure blocks the customer’s business (a = true, b = true) or no workaround exists (c = true), prioritize **P0**.
 
-**Key Conflicts:**  
-- `c` (no workaround) consistently overrides all other conditions for P0.  
-- `d`, `e`, and `f` may map to P1 or P2 depending on context (e.g., urgency vs. deadline).  
-- `a` (service failure) alone does not trigger P0 unless paired with `b` (customer impact) or `c` (no workaround).  
-``` 
+2. **Condition 2**: `(d AND e) OR f`  
+   - **Priority**: **P1**  
+   - **Explanation**: A deadline (d) with an executive sender (e) or an explicit urgent request (f) elevates priority to **P1**.  
+   - **Example**: If a deadline (d = true) is tied to an executive (e = true) or an urgent request (f = true) is made, prioritize **P1**.
 
-This skill synthesizes the priority hierarchy, emphasizes `c` as the highest trigger, and clarifies unresolved ambiguities in mapping `d`, `e`, and `f` to P1/P2.
+3. **Condition 3**: `e OR f`  
+   - **Priority**: **P2**  
+   - **Explanation**: An executive sender (e) or an urgent request (f) alone can trigger **P2**, even if no service failure or deadline is present.  
+   - **Example**: If the sender is an executive (e = true) or an urgent request (f = true) is made, prioritize **P2**.
+
+4. **Default**:  
+   - **Priority**: **P3**  
+   - **Explanation**: If none of the above conditions are met, default to **P3**.
+
+---
+
+### **Instance-Specific Guidance**
+- **Condition 1 overrides all others**: If `(a AND b) OR c` is true, **P0** is the priority regardless of deadlines (d) or urgency (f).  
+- **Executive involvement (e) and urgency (f)**: These factors may elevate priority to **P1** or **P2**, but only if Condition 1 is false.  
+- **No workaround (c)**: Even without a service failure or deadline, a lack of workaround (c = true) triggers **P0**.  
+- **Deadline (d) without urgency (f)**: A deadline alone does not elevate priority unless paired with an executive (e) or urgency (f).  
+
+---
+
+### **Example Evaluation**
+**Email Facts**:  
+- **a = true** (service failure)  
+- **b = true** (customer business affected)  
+- **c = false** (workaround exists)  
+- **d = false** (no deadline)  
+- **e = false** (sender is not executive)  
+- **f = true** (urgent request)  
+
+**Conditions Evaluation**:  
+1. **Condition 1**: `(a AND b) OR c` → `(true AND true) OR false` → **true** → **P0**  
+2. **Condition 2**: `(d AND e) OR f` → `(false AND false) OR true` → **true** → **P1** (but Condition 1 is already true)  
+3. **Condition 3**: `e OR f` → `false OR true` → **true** → **P2** (but Condition 1 is already true)  
+
+**Priority**: **P0** (Condition 1 is met first).  
+
+---
+
+### **Unresolved Alternatives**
+- **Conflict between deadlines (d) and urgency (f)**: If both are true but Condition 1 is false, prioritize **P1** over **P2**.  
+- **Executive sender (e) without urgency (f)**: Executive involvement alone does not elevate priority unless urgency (f) is explicitly stated.  
+- **Workaround availability (c)**: A workaround (c = true) overrides all other conditions, even if a service failure (a) or deadline (d) is present.  
+
+---
+
+### **Final Answer**
+**Label**: **P0** (if Condition 1 is true), **P1** (if Condition 2 is true but Condition 1 is false), **P2** (if Condition 3 is true but Conditions 1 and 2 are false), or **P3** (if all conditions are false).

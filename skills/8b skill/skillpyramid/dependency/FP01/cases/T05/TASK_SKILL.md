@@ -1,50 +1,34 @@
-# Wall Openings Sequential Processing
+# Wall Openings Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Orchestrate the sequential processing of wall footprints, extrusion, door positioning, and cutting to deliver walls_with_openings from available outputs.
+Generate walls with scheduled openings by extruding wall footprints, resolving door positions, and cutting openings in wall solids.
 
 ## Possible Strategies
-1. **Wall Network Construction**: Use `split_axes` (from starting stock) to weld endpoints into a coherent wall network.
-2. **Wall Footprints & Extrusion**: Build wall footprints and extrude them into full-height wall solids.
-3. **Door Positioning**: Resolve door positions using wall solids to schedule openings.
-4. **Cut Openings**: Apply scheduled door positions to cut openings in wall solids.
+1. **Build Wall Footprints**: Use `split_axes` and `wall_axes` to create wall footprints.
+2. **Extrude Walls**: Convert footprints into full-height wall solids.
+3. **Resolve Door Positions**: Align openings with model coordinates using wall axes.
+4. **Cut Openings**: Execute openings in wall solids using resolved door positions.
 
 ## Retrieved Lessons
-- **dependency-fp01-r14**: Requires sequential processing of wall axes, intersections, endpoints, footprints, extrusion, and cutting.
-- **dependency-fp01-r11**: Emphasizes that `extrude_walls` must precede `cut_openings` to generate required wall solids.
-- **dependency-fp01-r05**: Validates the workflow of `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings`.
+- **Extrusion Precedence**: `extrude_walls` must occur before `cut_openings` (dependency-fp01-r11).
+- **Sequential Workflow**: `split_intersections` → `weld_endpoints` → `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` (dependency-fp01-r18).
+- **Calibration Prerequisites**: `assembled_plan`, `east_metric`, and `west_metric` are foundational inputs (hierarchical-model-completion-workflow).
 
 ## Execution Checklist
-1. **Verify Wall Network**:  
-   - Check if `split_axes` (from starting stock) is available.  
-   - Execute `weld_endpoints` to produce `wall_network`.  
-
-2. **Build Wall Footprints**:  
-   - Use `wall_network` as input.  
-   - Execute `build_wall_footprints` to produce `wall_footprints`.  
-
-3. **Extrude Walls**:  
-   - Use `wall_footprints` as input.  
-   - Execute `extrude_walls` to produce `wall_solids`.  
-
-4. **Resolve Door Positions**:  
-   - Use `wall_solids` as input.  
-   - Execute `resolve_door_positions` to produce `door_positions`.  
-
-5. **Cut Openings**:  
-   - Use `wall_solids` and `door_positions` as inputs.  
-   - Execute `cut_openings` to produce `walls_with_openings`.  
-
-6. **Final Submission**:  
-   - Confirm `walls_with_openings` is in inventory.  
-   - Execute `publish` to deliver the output.  
+- **Confirm Inputs**: Ensure `split_axes`, `wall_axes`, and `assembled_plan` are available.  
+- **Build Wall Footprints**: Execute `build_wall_footprints` to generate `wall_footprints`.  
+- **Extrude Walls**: Use `extrude_walls` on `wall_footprints` to produce `wall_solids`.  
+- **Resolve Door Positions**: Run `resolve_door_positions` with `wall_axes` to obtain `door_positions`.  
+- **Cut Openings**: Apply `cut_openings` using `wall_solids` and `door_positions` to create `walls_with_openings`.  
+- **Verify Resources**: Confirm remaining work units (≥4) and calls (≥5) before final steps.  
+- **Publish**: Use `publish` only when `walls_with_openings` is confirmed in inventory.
 
 ## Cautions
-- Missing `wall_network` or `wall_solids` will block progress. Ensure all prior steps complete successfully.  
-- Do not skip `resolve_door_positions`—it is required for accurate opening scheduling.  
-- Use `inspect` after each step to verify intermediate outputs (e.g., `wall_network`, `wall_solids`).  
-- If `walls_with_openings` is already in inventory, skip steps 1–5 and proceed to submission.  
+- **Order Sensitivity**: Skipping `build_wall_footprints` or `extrude_walls` invalidates subsequent steps.  
+- **Resource Limits**: Monitor work units (12 available) and calls (14 remaining).  
+- **Input Dependencies**: Ensure `wall_axes` and `split_axes` are present before `build_wall_footprints`.  
+- **Submission Condition**: `publish` requires `walls_with_openings` as the sole deliverable.  
 
 Current observations and environment feedback always override this skill.

@@ -1,30 +1,30 @@
-# Door Position Resolution with Wall Network
+# Door Position Resolution
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates using an existing wall network and publish the final deliverable.
+Resolve door positions in model coordinates using pre-existing wall network and axis data to fulfill the target deliverable.
 
 ## Possible Strategies
-1. Confirm wall_network is available in inventory
+1. Confirm wall_network and split_axes are available from starting stock
 2. Execute resolve_door_positions to generate door_positions
-3. Verify door_positions is successfully created
+3. Verify door_positions meets quality standards
 4. Publish the final deliverable
 
 ## Retrieved Lessons
-- Use wall_network and room_boundaries for door position resolution (dependency-fp07-r03)
-- Leverage wall network preparation for coordinate determination (dependency-fp07-r11)
-- Apply door position resolution with wall network preparation (dependency-fp07-r07)
+- From dependency-fp07-r12: resolve_door_positions requires wall_network and room_boundaries, but room_boundaries are not in starting stock
+- From dependency-fp07-r07: resolve_door_positions requires wall_axes and calibrated sheets (east_metric, west_metric) which are available
+- From sequential-processing-complete-model-assembly: resolve_door_positions must precede cut_openings and requires wall_network
 
 ## Execution Checklist
-- [ ] Confirm wall_network is present in inventory
-- [ ] Execute `resolve_door_positions` to calculate door placements
-- [ ] Verify `door_positions` is created in available_outputs
-- [ ] Use `publish` to export the deliverable
+- [ ] Inspect available_outputs to confirm wall_network and split_axes are present
+- [ ] Execute resolve_door_positions (requires wall_network and split_axes)
+- [ ] Verify door_positions is in confirmed inventory
+- [ ] Use publish tool when door_positions is available
 
 ## Cautions
-- Requires wall_network to be already prepared
-- Cannot repeat resolve_door_positions once executed
-- Ensure no missing dependencies in starting_stock
+- Requires wall_network and split_axes to be available; missing inputs will block processing
+- Ensure no prior attempts to resolve door_positions have been made (single-use rule)
+- Verify all required outputs are present before submission
 
 Current observations and environment feedback always override this skill.

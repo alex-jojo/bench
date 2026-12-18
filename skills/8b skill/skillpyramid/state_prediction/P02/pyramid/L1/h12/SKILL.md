@@ -1,43 +1,41 @@
 ---
 name: state-prediction-p02-h12
 description: |
-  Applies glyph-specific toggling rules using a shared toggle-cell operation for consistent state transitions
+  Skill for Instance P02 with toggled cell reuse
 ---
 
-# Skill: Glyph-Specific Toggle
+# Skill for Instance P02
 
 ## Purpose
-Applies glyph-specific toggling rules using a shared toggle-cell operation for consistent state transitions.
+Apply glyph-specific rules to toggle cells using the shared toggle-cell operation for state prediction.
 
 ## When to Use
-- When a cell with any glyph (g1/g2/g3) is clicked
-- When the task requires glyph-specific toggling beyond basic cell inversion
+When solving the P02 instance, where cell toggling follows glyph-specific patterns with shared atomic operations.
 
 ## Inputs / Expected Context
-- A 3x3 grid with cells labeled A-I (row-major order)
-- Each cell has a value (0 or 1) and a glyph (g1/g2/g3)
-- The original board state must be used for simultaneous updates
+- Board state with 3x3 grid labeled A-I
+- Glyph type (g1, g2, g3) for the clicked cell
+- Current cell value (0 or 1) for the clicked cell
 
 ## Workflow
-1. Identify the clicked cell's position (A-I), glyph, and original value
-2. [reuse skill: toggle-cell | when: cell is clicked | provides: toggle cell]
-3. If the glyph is **g1** and original value was **1**, toggle the cell directly below (if within bounds)
-4. For **g3**, if original value was **0**, no additional action is needed (already handled by toggle-cell)
-5. For **g2**, no additional actions are required
+1. **Identify Glyph**: Determine the glyph of the clicked cell.
+2. **Apply Rule**:  
+   - **g1**: [reuse toggle-cell | when: clicked cell is g1 | provides: toggle clicked cell]  
+     Then flip the cell directly below (if it exists).  
+   - **g2/g3**: [reuse toggle-cell | when: clicked cell is g2/g3 | provides: toggle clicked cell]  
+3. **Boundary Handling**:  
+   - For g1, ignore the "cell below" if at the bottom row (row 3).  
+   - For all glyphs, apply changes simultaneously using the original board state.
 
 ## Verification
-- Confirm the clicked cell's value has flipped
-- Ensure neighboring cells remain unchanged
-- Validate that all updates occur simultaneously
-- Check for g1-specific below-cell toggling when applicable
+- Confirm the clicked cell's value is toggled (0↔1) via toggle-cell.  
+- For g1, verify the cell directly below is flipped (0↔1) if it exists.  
+- Ensure no other cells are modified except those explicitly specified.
 
 ## Constraints / Guardrails
-- No boundary-specific effects (edges behave like interior cells)
-- No cascading or chained interactions
-- Only the clicked cell and its direct below cell (for g1) are modified
-- Glyph-specific rules override basic toggle behavior
+- No chained clicks or delayed effects.  
+- Neighbor interactions are only specified for g1.  
+- All operations are applied simultaneously to the original board state.
 
 ## Output
-- The clicked cell's value is inverted (0 ↔ 1)
-- Additional toggles for g1 cells (below) when original value was 1
-- All other cells remain in their original state
+The clicked cell's value is inverted (0↔1) with specified neighbor modifications for g1, using the shared toggle-cell operation.

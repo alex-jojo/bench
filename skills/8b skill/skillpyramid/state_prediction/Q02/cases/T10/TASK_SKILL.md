@@ -1,27 +1,31 @@
-# Predict Blue Rearrangement
+# Predict K1 Press on Blue Cards in Left Half
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill provides a step-by-step guide to predict the queue state after pressing K1 when both blue cards are in the left half (positions 1-3). The solution leverages observed patterns from multiple trajectories to ensure consistency.
 
 ## Purpose
-Predict the queue state after pressing K1 (color B) with both cards in the left half (BOTH_LEFT) configuration.
+Determine the queue state after pressing K1 with both blue cards in the left half by applying the observed rearrangement rule for this specific case.
 
 ## Possible Strategies
-1. Identify the positions of both blue cards in the queue.
-2. Apply the BOTH_LEFT rearrangement rule for K1: move the rightmost blue card to the right half (position 6).
-3. Validate the transformation against observed patterns from retrieved skills.
+1. Confirm the inspection color for K1 is Blue.
+2. Verify both blue cards are in positions 1-3 (BOTH_LEFT case).
+3. Apply the rule: swap the second blue card (position 2) with the card in position 5.
+4. Generate the new queue state based on the swap.
 
 ## Retrieved Lessons
-- **color-based-card-rearrangement-rule**: For BOTH_LEFT, move the rightmost card of the target color to the right half (position 6).
-- **state-prediction-q02-h03**: Confirms that pressing K1 on BOTH_LEFT positions moves the rightmost card to the right end.
-- **state-prediction-q02-h04**: Demonstrates that K1 in BOTH_LEFT scenarios consistently shifts cards to the right half.
+- **Rule for K1 BOTH_LEFT**: Swap position 2 (second blue card) with position 5 (as observed in trajectory H08).
+- **Consistency Check**: Ensure the same rule applies for identical key/case combinations.
+- **Action Cost**: The press consumes one action even if the queue remains unchanged.
 
 ## Execution Checklist
-- **Current Queue**: B48 (pos1), B31 (pos2), R77 (pos3), G63 (pos4), R86 (pos5), G1 (pos6)
-- **Step 1**: Confirm both blue cards (B48, B31) are in positions 1–3 (BOTH_LEFT).
-- **Step 2**: Move the rightmost blue card (B31 at pos2) to position 6.
-- **Predicted Queue**: B48 (pos1), R77 (pos2), G63 (pos3), R86 (pos4), G1 (pos5), B31 (pos6)
+1. **Verify Inspection Color**: Confirm K1 inspects Blue.
+2. **Identify Blue Cards**: Locate both blue cards in the current queue.
+3. **Check Position Case**: Ensure both blue cards are in positions 1-3.
+4. **Apply Swap Rule**: Exchange the card at position 2 with the card at position 5.
+5. **Generate New State**: Construct the next_state by rearranging the queue.
 
 ## Cautions
-- Assumes consistent behavior for K1 in BOTH_LEFT cases as per problem constraints.
-- No action_space available for execution; this is a predictive model.
-- Verify against environment feedback if discrepancies arise.
+- **Rule Specificity**: The rule applies only to K1 with BOTH_LEFT cases; other cases may behave differently.
+- **Action Budget**: Always account for the action cost, even if the queue remains unchanged.
+- **Unobserved Cases**: If the rule does not apply, further exploration may be required.
+
+Current observations and environment feedback always override this skill.

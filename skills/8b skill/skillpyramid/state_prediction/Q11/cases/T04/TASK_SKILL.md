@@ -1,30 +1,31 @@
-# Predict Queue After K1 Press
+# Card Rearrangement for K1(R) in BOTH_LEFT Case
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill predicts the queue state after pressing K1 when both red cards are in the left half (positions 1-3). The transformation follows fixed rules derived from observed patterns.
 
 ## Purpose
-Predict the queue state after pressing K1 with a BOTH_LEFT position case for color R.
+Predict the queue configuration after applying the specific rearrangement rule for K1/R in BOTH_LEFT position case.
 
 ## Possible Strategies
-1. **Verify Position Case**: Confirm both R cards are in positions 1–3 (BOTH_LEFT).
-2. **Execute Color-Position Swap**: Move both R cards to the right half (positions 4–6) while maintaining their original order.
-3. **Predict Result**: Calculate the new queue configuration based on the rearrangement rules.
+1. Confirm K1 inspects color R
+2. Verify both R cards are in positions 1-3 (BOTH_LEFT)
+3. Apply the rule: swap the second R card with position 6
+4. Generate the new queue state
 
 ## Retrieved Lessons
-- **color-position-swap**: For BOTH_LEFT, move both cards to the right half (positions 4–6) while preserving their original order.
-- **state-prediction-q11-h02**: Apply key-color mapping (K1/R) and use the atomic skill for rearrangement.
-- **state-prediction-q11-h06**: Delegate to color-position-swap based on position state and key color.
+- **K1/R BOTH_LEFT Rule**: Swap the second red card with position 6 (observed in multiple trajectories)
+- **Consistent Transformation**: Maintains the left card's position while moving the right card to the right half
+- **Position Mapping**: Positions are numbered 1-6 from front to back
 
 ## Execution Checklist
-1. **Check Current Queue**: Confirm the queue is `[R6, B22, R23, G12, G41, B52]`.
-2. **Identify R Cards**: Locate R6 (position 1) and R23 (position 3) in the left half.
-3. **Apply BOTH_LEFT Rule**: Move R6 to position 4 and R23 to position 5, maintaining their order.
-4. **Reconstruct Queue**: 
-   - Left half (positions 1–3): Remaining non-R cards: B22, G12, G41.
-   - Right half (positions 4–6): R6, R23, B52.
-5. **Validate Output**: Final queue should be `[B22, G12, G41, R6, R23, B52]`.
+- **Input Verification**: Confirm current queue has both R cards in positions 1-3
+- **Rule Application**: 
+  - Identify second R card (rightmost in left half)
+  - Swap it with position 6
+- **Output Generation**: Construct new queue with updated positions
 
 ## Cautions
-- Assumes consistent application of BOTH_LEFT rules for K1/R.
-- Requires verification that movement preserves order and replaces only the specified cards.
-- No overlapping moves or simultaneous key presses are handled.
+- Assumes the observed rule applies consistently
+- Requires accurate initial position detection
+- Does not account for potential rule variations in untested scenarios
+
+Current observations and environment feedback always override this skill.

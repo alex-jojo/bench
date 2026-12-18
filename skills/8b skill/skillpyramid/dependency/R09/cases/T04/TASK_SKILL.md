@@ -1,37 +1,57 @@
-# Deliver Store Totals via Aggregation
+# Ledger Close Workflow for Store Totals
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate store_totals output by expanding period/store groups, mapping reporting lines, and aggregating data using grouping keys.
+Generate store_totals output with period-store-reporting line dimensional structure by expanding groups, mapping account lines, and aggregating totals.
 
 ## Possible Strategies
-1. Expand period and store groups using `expand-group` for required outputs
-2. Load account dictionary to enable mapping
-3. Map source data to reporting lines
-4. Aggregate mapped data into store_totals
-5. Publish final deliverable
+1. Load account dictionary for mapping (load_dictionary)
+2. Expand period group (expand_period) as outermost group
+3. Expand store group (expand_store) after period expansion
+4. Index source accounts (index_accounts) for mapping
+5. Map postings to reporting lines (map_lines) using dictionary and indexes
+6. Aggregate totals by period/store/reporting line (aggregate)
+7. Publish final store_totals output
 
 ## Retrieved Lessons
-- Use `expand-group` with "period" parameter to produce `period_expanded` (from expand-period-via-expand-group)
-- Use `expand-group` with "store" parameter to produce `store_expanded` (from dependency-r09-r01)
-- Load dictionary before mapping lines (from dependency-r09-r07)
-- Map lines to create `mapped_rows` prerequisite for aggregation
-- Aggregate using `aggregate` tool to produce `store_totals`
+- **Period Expansion Prerequisites**: Must expand period group first (dependency-r09-r11) as outermost group
+- **Reporting-Line Mapping**: Requires dictionary attachment and account indexing (dependency-r09-r05)
+- **Store Totals Sequencing**: Needs expanded groups, mapping, and aggregation (dependency-r09-r07)
 
 ## Execution Checklist
-1. **Check for missing groups**: Use `inspect` to confirm `period_expanded` and `store_expanded` are missing
-2. **Expand period group**: Apply `expand-group` with "period" parameter to create `period_expanded`
-3. **Expand store group**: Apply `expand-group` with "store" parameter to create `store_expanded`
-4. **Load dictionary**: Use `load_dictionary` to attach account dictionary
-5. **Map lines**: Execute `map_lines` to produce `mapped_rows`
-6. **Aggregate totals**: Run `aggregate` to generate `store_totals` by period/store/reporting line
-7. **Publish results**: Use `publish` when worksheet contains `store_totals`
+1. **Load Dictionary**: Use `load_dictionary` to attach account dictionary (required for mapping)
+   - Verify `dictionary_attached` appears in `available_outputs`
+
+2. **Expand Period Group**: Apply `expand_period` to open period group
+   - Confirm period group is outermost remaining group
+   - Check `period_expanded` in `available_outputs`
+
+3. **Expand Store Group**: Use `expand_store` after period expansion
+   - Ensure store group is outermost remaining group
+   - Verify `store_expanded` appears in `available_outputs`
+
+4. **Index Accounts**: Execute `index_accounts` to build account index
+   - Confirm `account_index` is available in `available_outputs`
+
+5. **Map Lines**: Apply `map_lines` with dictionary and index
+   - Check `mapped_rows` appears in `available_outputs`
+   - Ensure no missing prerequisites (dictionary, index)
+
+6. **Aggregate Totals**: Use `aggregate` to produce `store_totals`
+   - Verify grouping keys include period, store, and reporting line
+   - Confirm `store_totals` appears in `available_outputs`
+
+7. **Publish Output**: Use `publish` when worksheet meets deliverable requirements
+   - Ensure all required outputs (store_totals) are present
+   - Check work units remain sufficient for publication
 
 ## Cautions
-- Requires both period and store expansions before mapping
-- Missing `dictionary_attached` will prevent `map_lines`
-- Premature aggregation without `mapped_rows` voids the candidate
-- Only valid when `store_totals` is the required output
-- Ensure all group expansions are complete before aggregation
-Current observations and environment feedback always override this skill.
+- Group expansions must occur before mapping operations
+- Aggregation requires complete `mapped_rows` output
+- Work units limit operation sequence (7 units available)
+- Publication requires valid `store_totals` with correct dimensions
+- Single-use operations: Reapplying any tool voids the candidate
+- Period/store expansions must be outermost groups
+- Missing prerequisites (dictionary, index) invalidate mapping
+- Inspect `available_outputs` after each operation to confirm success

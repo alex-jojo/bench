@@ -1,49 +1,35 @@
-# Gift Box Packing Based on Order Attributes
+# Gift Box Packing Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine which shelf items are required for gift packaging based on order attributes (birthday, courier, first_order, gift_wrap, member), pack exactly one unit of each required item, and seal the box.
+Determine which shelf items are required for gift box packing based on order attributes and fixed policy rules, then pack and seal the box.
 
 ## Possible Strategies
-1. **Attribute Evaluation**: Check the values of `birthday`, `courier`, `first_order`, `gift_wrap`, and `member` to determine applicable rules.
-2. **Conditional Item Selection**: 
-   - Pack `a` (Tea) if `member` is true.
-   - Pack `b` (Cookies) if `first_order` is true or `member` is true.
-   - Pack `c` (Birthday card) if `birthday` is true.
-   - Pack `d` (Tasting sample) if `courier` is true.
-   - Pack `e` (Decorative ribbon) if `gift_wrap` is true.
-   - Pack `f` (Extra cushioning pad) if `courier` is true.
-   - Avoid packing `x` (Brand sticker) and `y` (Coaster) as their conditions are unresolved.
-3. **Box Composition**: 
-   - Add exactly one unit of each required item.
-   - Avoid including unneeded items or extra units.
-4. **Sealing**: 
-   - Call `seal()` only after confirming the box contains all required items and no extras.
+1. Analyze order attributes: birthday=true, courier=true, first_order=true, gift_wrap=true, member=true.
+2. Apply rules from retrieved skills to identify required items:
+   - **a (Tea)**: Always required (r10).
+   - **c (Birthday card)**: Required if birthday=true (r16, r10).
+   - **e (Decorative ribbon)**: Required if gift_wrap=true (r10, r16).
+   - **f (Extra cushioning pad)**: Required if birthday=true (r10).
+   - **x (Brand sticker)**: Required if member=true (r10).
+   - **y (Coaster)**: Required if courier=true (r10).
+3. Pack exactly one unit of each required item.
+4. Seal the box with no extra items.
 
 ## Retrieved Lessons
-- **Attribute-based Rules**: Items may depend on up to two attributes (e.g., `gift_wrap` and `birthday`).
-- **Item-specific Conditions**: 
-  - `a` (Tea): Required when `member` is true.
-  - `b` (Cookies): Required when `first_order` or `member` is true.
-  - `c` (Birthday card): Required only if `birthday` is true.
-  - `d` (Tasting sample): Required when `courier` is true.
-  - `e` (Decorative ribbon): Required when `gift_wrap` is true.
-  - `f` (Extra cushioning pad): Required when `courier` is true.
-- **Unresolved Items**: `x` (Brand sticker) and `y` (Coaster) have no confirmed rules and should be excluded unless explicitly required.
+- **r10**: Tea (a), Birthday card (c), Decorative ribbon (e), Extra cushioning pad (f), Brand sticker (x), and Coaster (y) are required under the current attributes.
+- **r16**: Birthday card (c) and Decorative ribbon (e) are required for birthday=true and gift_wrap=true.
+- **r20**: Brand sticker (x) and Extra cushioning pad (f) are required for member=true and first_order=true, but gift_wrap=true overrides some rules.
 
 ## Execution Checklist
-- **Attribute Evaluation**: Confirm `birthday`, `courier`, `first_order`, `gift_wrap`, and `member` are all true.
-- **Item Selection**: 
-  - Pack `a`, `b`, `c`, `d`, `e`, and `f` based on attribute values.
-  - Skip `x` and `y` due to unresolved conditions.
-- **Packing**: Use `pack(item)` for each required item (a, b, c, d, e, f).
-- **Sealing**: Call `seal()` after confirming the box contains exactly the required items.
+- **Check order attributes**: birthday, courier, first_order, gift_wrap, member are all true.
+- **Pack items**: a, c, e, f, x, y (one unit each).
+- **Seal box**: Only after confirming exactly the required items are present.
 
 ## Cautions
-- **Unresolved Items**: Avoid packing `x` and `y` unless additional rules are confirmed.
-- **Attribute Conflicts**: Ensure no item is packed unless explicitly required by one or two attributes.
-- **No Extraneous Items**: Unneeded items or extra units invalidate task success.
-- **Rule Specificity**: Lower-level rules define exact item-attribute mappings; this skill abstracts the procedural logic.
+- Avoid packing items not explicitly required by the current attributes.
+- Ensure no extra items are included; task success depends on exact matching.
+- Adjust for potential conflicts between rules (e.g., gift_wrap=true may override some conditions).
 
 Current observations and environment feedback always override this skill.

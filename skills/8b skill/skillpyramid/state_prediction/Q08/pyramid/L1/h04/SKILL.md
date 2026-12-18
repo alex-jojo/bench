@@ -1,38 +1,46 @@
 ---
 name: state-prediction-q08-h04
 description: |
-  Skill: Task-specific card rearrangement rules for K1 (G) and K2 (R) using position-case detection
+  Applies key-specific rearrangement rules using position-based transformations
 ---
 
-### Skill: Task-specific card rearrangement rules for K1 (G) and K2 (R) using position-case detection
+# Key-Specific Rearrangement Rules for Q08
 
-**Supported Rules:**
-1. **K2 (R) with BOTH_RIGHT (cards in positions 4–6):**  
-   - [reuse skill: detect-position-case-and-move | when: R cards in positions 4–6 | provides: position-case detection and movement]  
-   - *Observed in Step 1 (initial R positions 4 and 6 → swapped with positions 3 and 5).*
+## Purpose
+Execute color-based queue transformations for K1 (Green), K2 (Red), and K3 (Blue) using position-specific logic.
 
-2. **K1 (G) with BOTH_RIGHT (cards in positions 5–6):**  
-   - [reuse skill: detect-position-case-and-move | when: G cards in positions 5–6 | provides: position-case detection and movement]  
-   - *Observed in Step 4 (G at position 5 → moved to position 1).*
+## When to Use
+- When applying key presses for color-based card rearrangement
+- When the queue contains exactly two cards of the target color (G, R, or B)
+- When the color's cards are in positions 1-3 (left half), 4-6 (right half), or split across halves
 
-3. **K1 (G) with SPLIT (one card in left half, one in right):**  
-   - [reuse skill: detect-position-case-and-move | when: G cards in split positions | provides: position-case detection and movement]  
-   - *Observed in Step 2 (G at position 5 → moved to position 6).*
+## Inputs / Expected Context
+- Current queue state (6-card sequence)
+- Target key (K1, K2, or K3) mapping to a color (G, R, B)
+- Color-position relationship determined by [reuse skill: card-position-based-rearrangement | when: color-position-check | provides: card-position-analysis]
 
-**Applicability:**  
-These rules apply to the specific cases and key presses in the trajectory **H04**, which achieved the goal state within the budget. Other cases (e.g., SPLIT for K2) are untested and may follow different rules.  
+## Workflow
+1. **Identify Key-Color Mapping**: Map K1→G, K2→R, K3→B based on inspection_colors.
+2. **Detect Card Positions**: Use [reuse skill: card-position-based-rearrangement | when: color-position-check | provides: card-position-analysis] to find both cards of the target color.
+3. **Classify Position Case**:
+   - **BOTH_LEFT**: Both cards in positions 1-3
+   - **BOTH_RIGHT**: Both cards in positions 4-6
+   - **SPLIT**: One card in each half
+4. **Apply Key-Specific Transformation**:
+   - **K1 (Green)**: Follow [reuse skill: card-position-based-rearrangement | when: BOTH_LEFT | provides: position-specific transformation] for all cases
+   - **K2 (Red)**: Follow [reuse skill: card-position-based-rearrangement | when: BOTH_LEFT | provides: position-specific transformation] for all cases
+   - **K3 (Blue)**: [reuse skill: card-position-based-rearrangement | when: BOTH_LEFT | provides: position-specific transformation] (unresolved cases require further testing)
 
-**Unresolved Cases:**  
-- **K2 (R) in SPLIT (cards in left and right halves):**  
-  - Observed in Step 3 (R at positions 3 and 5 → swapped with positions 2 and 4).  
-  - Alternative explanations (e.g., shifting left/right) remain possible.  
-- **K1 (G) in SPLIT (cards in positions 1 and 6):**  
-  - Observed in Step 5 (G at position 1 → moved to position 4).  
-  - Rule ambiguity persists (e.g., middle shift vs. end placement).  
+## Verification
+- Confirm position case classification matches [reuse skill: card-position-based-rearrangement | when: color-position-check | provides: card-position-analysis]
+- Validate transformation follows defined case rules for the key
+- Ensure queue length remains 6 cards after transformation
 
-**Caveats:**  
-- Rules are provisional and derived from a single trajectory.  
-- Other color/key combinations (e.g., K3/B) and cases are untested.  
-- Unrecorded transitions in failed episodes may suggest additional rules.  
+## Constraints / Guardrails
+- Requires exactly two cards of the target color
+- Cannot be used for colors with fewer/more than two cards
+- Unresolved cases for K3 require additional testing
 
-This skill is applicable to future tasks in the same instance **Q08** under the observed conditions.
+## Output
+- Modified queue state after applying key-specific position transformations
+- [reuse skill: card-position-based-rearrangement | when: color-position-check | provides: card-position-analysis]

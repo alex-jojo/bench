@@ -1,32 +1,53 @@
 ---
 name: state-prediction-q09-h06
 description: |
-  Skill: Card Rearrangement via Color-Specific Rules with Position State Delegation
+  Skill: Rearrangement Rules for Keys K1, K2, K3 with position-based framework reuse
 ---
 
-### Skill: Card Rearrangement via Color-Specific Rules with Position State Delegation
+## Skill: Rearrangement Rules for Keys K1, K2, K3
 
-**Purpose**  
-Applies color-specific card rearrangement rules using position state analysis to achieve target configurations.
+### Supported Rules
+- **K1 (Red)**:
+  - **Split**: Move both cards to the left half (as per position-based-rearrangement framework).
+  - **Untested**: Behavior for `BOTH_LEFT` or `BOTH_RIGHT` cases.
 
-**When to Use**  
-- When a key press requires rearranging cards based on their position relative to the queue halves, using predefined movement patterns for K1, K2, and K3.
+- **K2 (Blue)**:
+  - **BOTH_LEFT**: Move one card to the right half (as per position-based-rearrangement framework).
+  - **BOTH_RIGHT**: No change (as per position-based-rearrangement framework).
+  - **Untested**: Behavior for `SPLIT` cases.
 
-**Inputs / Expected Context**  
-- Key (K1, K2, K3)  
-- Color (R, B, G)  
-- Current positions of the two cards of the color in the queue  
+- **K3 (Green)**:
+  - **BOTH_RIGHT**: Move one card to the left half (as per position-based-rearrangement framework).
+  - **Untested**: Behavior for `BOTH_LEFT` or `SPLIT` cases.
 
-**Workflow**  
-1. [reuse skill: card-position-state-and-movement | when: position state analysis | provides: position state detection and movement rules]  
-2. Verify the queue state after movement matches the expected rearrangement based on the key and state.  
+### Observations
+- **K1**'s split rule reliably moves both cards to the left, as seen in Step 2. However, Step 4 shows no change when pressing K1 in a split state, suggesting possible exceptions or untested scenarios.
+- **K2**'s `BOTH_LEFT` rule successfully moves a card to the right (Step 7), but its `BOTH_RIGHT` rule appears inert (Step 3).
+- **K3**'s `BOTH_RIGHT` rule consistently moves one card left (Step 1), but no other cases are tested.
 
-**Verification**  
-- Confirm the queue state after movement matches the expected rearrangement based on the key and state.  
+### Unresolved Cases
+- **K1**: Behavior for `BOTH_LEFT` or `BOTH_RIGHT` is untested.
+- **K2**: Behavior for `SPLIT` cases is untested.
+- **K3**: Behavior for `BOTH_LEFT` or `SPLIT` cases is untested.
 
-**Constraints / Guardrails**  
-- Assumes the same key and case use consistent rules.  
-- No effect if cards are already in target positions (e.g., K3 in step 4).  
+### Evidence
+- **Trajectory H06** (ID: H06) demonstrates the rules for `K1` (split → left), `K2` (BOTH_LEFT → right), and `K3` (BOTH_RIGHT → left). The terminal reward confirms the goal was achieved within the budget.
 
-**Output**  
-- Updated queue state after applying the movement rule for the key and state.
+## Workflow
+1. [reuse skill: position-based-rearrangement | when: identifying card position cases | provides: split/both-left/both-right detection]
+2. Apply color-specific movement rules:
+   - **K1 (Red)**: For split cases, move both cards to the left half.
+   - **K2 (Blue)**: For BOTH_LEFT, move one card to the right half; for BOTH_RIGHT, leave unchanged.
+   - **K3 (Green)**: For BOTH_RIGHT, move one card to the left half.
+3. Execute position swaps according to specific color rules.
+
+## Verification
+Confirm card positions match expected rearrangement patterns for the identified case and color-specific rules.
+
+## Constraints / Guardrails
+- Movement rules are color-specific and must be implemented in separate skills
+- Always apply the same rule for a given key and case
+- Actions that leave the queue unchanged still cost an action
+
+## Output
+Rearranged queue with cards moved according to position-based rules and color-specific logic for the identified case.

@@ -1,34 +1,32 @@
-# Path to Team Ownership
+# File Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file ownership by applying prioritized path conditions to select the correct team from allowed labels.
+Classify file ownership into teams based on directory structure and filename patterns, prioritizing payments directories, tests paths, and generated/v2/models + .py files.
 
 ## Possible Strategies
-1. Parse the file path into components and extract the filename
-2. Check if the path matches condition a (payments directory)
-3. If not, check if the path matches condition b (tests root)
-4. If not, check if any directory component matches generated/v2/models
-5. If none match, use the default (filename extension check for .py files)
+1. Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` → @example/payments
+2. If not, check if path starts with `sdk/tests/` → @example/quality
+3. If not, check for `generated`, `v2`, or `models` directories **and** `.py` filename → @example/core
+4. Default to @example/sdk-tooling if none apply
 
 ## Retrieved Lessons
-- Uses prioritized conditions (a > b > c/d/e) with filename fallback
-- Generated directories (`generated`), versioning directories (`v2`), and `models` directories at any depth trigger `@example/sdk-tooling` team
-- The filename suffix (e.g., `.py`, `.ts`) is only relevant for condition b (`.py` files under `sdk/tests/`)
+- Prioritize payments directories (sdk/src/payments/ or sdk/tests/payments/) for @example/payments
+- Assign @example/quality to all files in sdk/tests/ directories
+- Use @example/core for files in generated/v2/models directories with .py filenames
+- Default to @example/sdk-tooling for all other cases
 
 ## Execution Checklist
-- **Check condition a**: Is the path `sdk/src/payments/` or `sdk/tests/payments/`?  
-  - If yes → select `@example/payments`
-- **Check condition b**: Does the path start with `sdk/tests/`?  
-  - If yes → select `@example/quality`
-- **Check conditions c/d/e**: Is any directory component `generated`, `v2`, or `models`?  
-  - If yes → select `@example/sdk-tooling`
-- **Default**: If no conditions match and filename ends with `.py` → select `@example/core`
+- Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` → if yes, select @example/payments
+- If not, check if path starts with `sdk/tests/` → if yes, select @example/quality
+- If not, check if any directory component is `generated`, `v2`, or `models` **and** filename ends with `.py` → if yes, select @example/core
+- If none of the above, select @example/sdk-tooling
 
 ## Cautions
-- Conditions must be evaluated in strict order: a → b → c/d/e
-- Filename extension check (f) is only used when all prior conditions fail
-- Generated/v2/models directories at any depth trigger sdk-tooling team
+- Conditions must be evaluated in order; payments directories take priority over tests paths
+- .ts files do not trigger .py-specific rules unless the file ends with .py
+- Do not assume file content or business logic, only use path patterns
+- The filename extension must match exactly (e.g., .py, .ts, .test.ts)
 
 Current observations and environment feedback always override this skill.

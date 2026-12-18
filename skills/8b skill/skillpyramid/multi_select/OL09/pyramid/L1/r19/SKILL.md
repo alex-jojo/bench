@@ -1,36 +1,63 @@
 ---
 name: multi-select-ol09-r19
 description: |
-  Provisional Skill: Onboarding Letter Section Inclusion Rules with Reuse
+  Provisional Skill: Onboarding Section Requirements Based on Facts
 ---
 
-# Provisional Skill: Onboarding Letter Section Inclusion Rules  
+### Provisional Skill: Onboarding Section Requirements Based on Facts
+
+**Supported Rules:**  
+- **Section "a" (Appointment)** is always required.  
+- **Section "b" (Onboarding contact)** is always required.  
+- **Section "c" (Training schedule)** is required if `cohort_training` is true.  
+- **Section "d" (Equipment handover)** is required if `company_equipment` is true.  
+- **Section "e" (Relocation support)** is required if `support_requested` is true.  
+
+**Observations from Trajectory (R19):**  
+- Adding **"a"** and **"b"** was rewarded, confirming their mandatory inclusion.  
+- Adding **"f" (Remote access)** was rewarded, but the evidence (`normally_remote` is false) does not support its necessity. This is an **untested possibility**.  
+- Sections **"c"**, **"d"**, and **"e"** were omitted, leading to task failure. Their absence contradicts the policy rules derived from the facts.  
+
+**Unresolved Alternatives:**  
+- The inclusion of **"f"** may be an error or a policy exception not covered by the given rules.  
+- The task failure highlights that **"c"**, **"d"**, and **"e"** are required but were not added, indicating a gap in the initial selection.  
+
+**Citation:**  
+- Trajectory R19's steps (adding "a", "b", "f") and outcome (task_success: false) validate the necessity of "c", "d", and "e" under the given facts. The reward for "f" suggests it may be an untested policy edge case.
+
+# Onboarding Section Requirements Based on Facts
+
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, delegating foundational sections to a reusable skill.
+Determines required onboarding sections based on employee attributes and policy rules.
 
 ## When to Use
-- When generating an onboarding letter with conditional section requirements.
-- After reusing the always-required-sections-a-b skill for mandatory sections.
+When selecting sections for a new employee's onboarding work order.
 
 ## Inputs / Expected Context
-- Employee attributes: `cohort_training`, `company_equipment`, `support_requested`, `cross_city_move`, `normally_remote`.
-- Reference data for all sections, including conditional ones.
+- `cohort_training` (boolean)
+- `company_equipment` (boolean)
+- `support_requested` (boolean)
+- `normally_remote` (boolean)
 
 ## Workflow
-1. [reuse skill: always-required-sections-a-b | when: foundational sections required | provides: Position & Start Date, Contact Name & Email]
-2. If `cohort_training` is true, write section "c" (Training Session & Date).
-3. If `company_equipment` is true or `support_requested` is true, write section "d" (Handover Method & Date).
-4. For other sections, include based on attribute combinations not covered by the shared parts.
+[reuse skill: appointment-onboarding | when: onboarding initiated | provides: mandatory appointment]
+Add section "a" (Appointment) as the first required step in every onboarding workflow.
+
+Add section "b" (Onboarding contact) as a mandatory requirement.
+
+If `cohort_training` is true, add section "c" (Training schedule).
+
+If `company_equipment` is true, add section "d" (Equipment handover).
+
+If `support_requested` is true, add section "e" (Relocation support).
 
 ## Verification
-- Confirm sections a and b are delegated via reuse, with no duplicate entries.
-- Validate conditional sections c and d appear only when their triggers are true.
-- Ensure all fields match reference data for correctness.
+Confirm sections "a" and "b" are included in the draft before proceeding with conditional sections.
 
 ## Constraints / Guardrails
-- Cannot include sections a or b without using the reuse reference.
-- Conditional sections must follow exact attribute rules; no exceptions.
-- Duplicates or missing sections invalidate the draft.
+- "a" and "b" are always required.
+- Conditional sections depend on specific facts.
+- "f" (Remote access) may be added but is not policy-mandated.
 
 ## Output
-- A completed onboarding letter with mandatory sections a and b delegated, and conditional sections c/d included based on employee attributes.
+Sections "a", "b", and conditionally "c", "d", or "e" added to the onboarding work order.

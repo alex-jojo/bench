@@ -1,42 +1,36 @@
 ---
 name: dependency-cu03-cu03-r08
 description: |
-  Skill: Layout Installation Dependency with Runtime/Glyph Foundation
+  Installs target components with prerequisite validation using shared atomic skill
 ---
 
-### Skill: Layout Installation Dependency with Runtime/Glyph Foundation  
-**Supported Rules**:  
-- Install `layout_ready` **only after** `font_ready`, `glyph_ready`, and `text_ready` are installed (observed in steps 2–4).  
-- `layout_ready` does not require `runtime_ready` (already present in starting stock, but not explicitly tied to layout installation).  
-- Installing `layout_ready` consumes 1 work unit and reduces remaining calls by 1.  
+# Component Installation Order and Prerequisite Validation
 
-**Applicability**:  
-This rule applies when the target is `layout_ready` and the starting stock includes `runtime_ready`. Independent installations (e.g., `raster_ready`, `preview_ready`) may interfere with task success if they trigger irreversible failures (e.g., step 6’s `preview` failure voids the candidate).  
+## Purpose  
+Installs target components (e.g., `layout_ready`) while reusing a shared atomic skill for prerequisite validation and installation.
 
-**Unresolved Cases**:  
-- **Untested Possibility**: Could `layout_ready` be installed without `text_ready`? The evidence does not confirm or deny this (steps 2–4 install `text` before `layout`).  
-- **Evidence Rules Out**: Installing `layout_ready` after missing `font_ready` or `glyph_ready` would fail (steps 2–4 show dependencies).  
+## When to Use  
+Use this skill when installing components that require prerequisite validation, such as `layout_ready`, while avoiding unnecessary installations of unrelated components like `raster_ready` or `preview_ready`.
 
-**Preserved Alternatives**:  
-- The task failure in step 6 (preview) does not invalidate `layout_ready` installation, but it terminates the order.  
-- `layout_ready` may be achievable independently, but subsequent steps could override the outcome.  
+## Inputs / Expected Context  
+- `available_outputs`: List of pre-installed components from `starting_stock` or prior installations.  
+- `install_tool`: The specific tool (e.g., `install_layout`) for the target component.  
+- `required_output`: The output produced by the installation (e.g., `layout_ready`).  
 
-**Observations**:  
-- After step 4, `layout_ready` is confirmed in `available_outputs` (process_score 0.8).  
-- The failure in step 6 is unrelated to `layout_ready` but invalidates the entire order.  
+## Workflow  
+1. **Reuse Shared Validation**: [reuse skill: component-installation-prerequisite-validation | when: installing component with prerequisites | provides: prerequisite validation and installation]  
+2. **Prioritize Target Output**: Focus on installing the required output (`layout_ready`) while skipping non-essential components to prevent irreversible failures.  
+3. **Handle Failures**: If prerequisites are missing, restart the workflow to address dependencies before attempting installation.  
 
-**Conclusion**:  
-Install `layout_ready` sequentially after `font`, `glyph`, and `text` components. Avoid installing unrelated components (e.g., `preview`) that may trigger irreversible failures.
+## Verification  
+- Confirm the target output (e.g., `layout_ready`) is in `available_outputs` after successful installation.  
+- Ensure no prerequisite violations occurred during the installation process.  
 
-## Workflow
-1. [reuse skill: install-runtime-and-glyph | when: runtime_required | provides: runtime_ready]
-2. Install `layout_ready` only after `font_ready`, `glyph_ready`, and `text_ready` are installed (observed in steps 2–4).  
+## Constraints / Guardrails  
+- **Single-Use Rule**: Installing a component with missing prerequisites voids the image and ends the order.  
+- **No Redundant Installations**: Only install components explicitly required for the target output.  
+- **Dependency Hierarchy**: Avoid installing components after the target output is achieved to prevent unintended failures.  
 
-## Verification
-Confirm `layout_ready` is in `available_outputs` after installation. Verify `runtime_ready` and `glyph_ready` are available from the shared foundation.
-
-## Constraints / Guardrails
-- Must install runtime and glyph foundation before layout (as per shared_part requirements)
-- Installing layout with missing `font_ready`, `glyph_ready`, or `text_ready` voids the image
-- Cannot be used for components that do not require these foundational elements
-- Work units are consumed for layout installation
+## Output  
+- The required output (e.g., `layout_ready`) produced by the installed component.  
+- A valid `available_outputs` list with no missing_processing_prerequisite errors.

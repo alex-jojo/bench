@@ -3,42 +3,29 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Export, Preview, and Print components to meet the target output requirements while ensuring all prerequisites are satisfied.
+Install Export, Preview, and Print components to meet the target output requirements while reusing existing base components.
 
 ## Possible Strategies
-1. Verify `runtime_ready` is available (already in starting_stock)
-2. Install `export_ready`, `preview_ready`, and `print_ready` in parallel when prerequisites are satisfied
-3. Submit the completed workstation once all required outputs are available
+1. Verify starting_stock components (font_ready, glyph_ready, runtime_ready) are available
+2. Install missing text component to satisfy prerequisites for target outputs
+3. Install Export, Preview, and Print components in parallel where possible
+4. Submit installation when all required outputs are confirmed
 
 ## Retrieved Lessons
-- **Runtime Prerequisite**: Confirm `runtime_ready` is available before proceeding (already present in starting_stock)
-- **Dependency Validation**: Verify dependencies before installation to avoid voiding the image
-- **Single-Use Constraint**: Installing components with missing prerequisites will void the image
+- Use core-component-installation to ensure text_ready is available
+- Install target components (export, preview, print) after base components
+- Verify work unit availability before installation attempts
 
 ## Execution Checklist
-1. **Inspect Initial State**: 
-   - Confirm `runtime_ready` is in `available_outputs` (already present)
-   - Check `available_outputs` contains `font_ready`, `glyph_ready`, and `runtime_ready` from starting_stock
-
-2. **Install Export Component**:
-   - Execute `install_export` to produce `export_ready`
-   - Verify `export_ready` appears in `available_outputs` after installation
-
-3. **Install Preview Component**:
-   - Execute `install_preview` to produce `preview_ready`
-   - Verify `preview_ready` appears in `available_outputs` after installation
-
-4. **Install Print Component**:
-   - Execute `install_print` to produce `print_ready`
-   - Verify `print_ready` appears in `available_outputs` after installation
-
-5. **Submit Installation**:
-   - Execute `submit_installation` when all required outputs (`export_ready`, `preview_ready`, `print_ready`) are available
-   - Confirm submission completes successfully
+1. **Inspect initial state**: Confirm font_ready, glyph_ready, runtime_ready are available
+2. **Install text**: Execute `install_text` to create text_ready (consumes 1 work unit)
+3. **Install export**: Execute `install_export` to create export_ready (consumes 1 work unit)
+4. **Install preview**: Execute `install_preview` to create preview_ready (consumes 1 work unit)
+5. **Install print**: Execute `install_print` to create print_ready (consumes 1 work unit)
+6. **Submit installation**: Execute `submit_installation` when all three target outputs are confirmed
 
 ## Cautions
-- Installing components with missing prerequisites will void the image
-- Ensure no duplicate installations (check `available_outputs` before installing)
-- Work units are limited (11 available; this workflow uses 3 units for installations)
-- Verify all required outputs are present before submission
-Current observations and environment feedback always override this skill.
+- Do not install already-ready components (font, glyph, runtime)
+- Verify work units remain above zero before installation attempts
+- Confirm all required outputs (export_ready, preview_ready, print_ready) are available before submission
+- Maintain installation order to avoid voiding the image

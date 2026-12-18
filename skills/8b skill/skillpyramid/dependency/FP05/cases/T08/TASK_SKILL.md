@@ -1,37 +1,43 @@
-# Deliver Floor Slabs for Enclosed Rooms
+# Floor Slab Delivery Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct floor slabs for every enclosed room by processing source sheets into room boundaries, wall footprints, and final slabs.
+Deliver floor slabs for every enclosed room by assembling drawings, tracing rooms, and constructing slabs in the correct sequence.
 
 ## Possible Strategies
-1. **Stitch fragmented drawings** to create an assembled plan for geometric alignment.
-2. **Extract and process wall axes** to form a coherent wall network.
-3. **Trace room boundaries** to identify enclosed spaces.
-4. **Build wall footprints** and **construct floor slabs** using room data.
+1. Assemble plan fragments using `stitch_sheets` to create an assembled_plan
+2. Extract wall axes with `extract_wall_axes` from the assembled plan
+3. Split axes at intersections using `split_intersections`
+4. Weld endpoints into a wall network with `weld_endpoints`
+5. Build wall footprints from the network using `build_wall_footprints`
+6. Trace rooms to identify boundaries with `trace_rooms`
+7. Construct floor slabs from room boundaries using `build_floor_slabs`
+8. Verify all required outputs are available before publishing
 
 ## Retrieved Lessons
-- **Critical Dependency**: `build_floor_slabs` is mandatory for deliverable completion (dependency-fp05-r03).  
-- **Prerequisite Sequence**: Wall networks (`weld_endpoints`) and room boundaries (`trace_rooms`) are required before floor slabs (dependency-fp05-r12).  
-- **Fragment Calibration**: Source sheets must be stitched and calibrated before wall processing (dependency-fp05-r02).  
+- **dependency-fp05-r02**: Requires full sequence from sheet stitching to slab construction
+- **floor-plan-model-assembly**: Emphasizes wall network formation before room tracing
+- **dependency-fp05-r18**: Confirms room boundaries are critical prerequisite for slabs
+- **dependency-fp05-r07**: Validates that trace_rooms must precede build_floor_slabs
 
 ## Execution Checklist
-1. **Stitch Sheets**: Use `stitch_sheets` to combine source_sheets into `assembled_plan`.  
-2. **Calibrate Fragments**: Execute `calibrate_east_sheet` and `calibrate_west_sheet` to produce `east_metric`/`west_metric`.  
-3. **Extract Axes**: Run `extract_wall_axes` to generate `wall_axes`.  
-4. **Split Intersections**: Use `split_intersections` to create `split_axes`.  
-5. **Weld Endpoints**: Apply `weld_endpoints` to form `wall_network`.  
-6. **Build Wall Footprints**: Execute `build_wall_footprints` to produce `wall_footprints`.  
-7. **Trace Rooms**: Run `trace_rooms` to identify `room_boundaries`.  
-8. **Build Floor Slabs**: Use `build_floor_slabs` to generate `floor_slabs`.  
-9. **Verify Inventory**: Inspect `available_outputs` to confirm `floor_slabs` is present.  
-10. **Publish**: Use `publish` to export the deliverable once all steps are complete.  
+1. **Confirm starting stock**: Ensure `source_sheets` is available (already confirmed)
+2. **Assemble plan**: Use `stitch_sheets` to create `assembled_plan` (required for calibration)
+3. **Extract axes**: Execute `extract_wall_axes` to get `wall_axes`
+4. **Split intersections**: Run `split_intersections` to produce `split_axes`
+5. **Weld endpoints**: Apply `weld_endpoints` to form `wall_network`
+6. **Build footprints**: Use `build_wall_footprints` with `wall_network` input
+7. **Trace rooms**: Execute `trace_rooms` to generate `room_boundaries`
+8. **Construct slabs**: Run `build_floor_slabs` using `room_boundaries`
+9. **Verify inventory**: Confirm `floor_slabs` is in available_outputs
+10. **Publish deliverable**: Use `publish` when all requirements are met
 
 ## Cautions
-- **Fragmented Sheets**: If source_sheets are not stitched, wall axes extraction will fail.  
-- **Missing Prerequisites**: Skipping `trace_rooms` or `build_wall_footprints` will prevent floor slab construction.  
-- **Resource Limits**: The workflow consumes 5 work units for `build_floor_slabs`; ensure sufficient `work_units` (minimum 5).  
-- **Calibration**: Avoid omitting `calibrate_east_sheet`/`calibrate_west_sheet` if metric alignment is required for walls.  
+- Missing any step (e.g., skipping `stitch_sheets`) will block downstream processing
+- Resource limits (12 work units) require efficient sequencing
+- Do not reorder steps like `trace_rooms` before `build_wall_footprints`
+- Inspect inventory after each operation using `inspect` tool
+- Ensure all prerequisites are met before executing each step
 
 Current observations and environment feedback always override this skill.

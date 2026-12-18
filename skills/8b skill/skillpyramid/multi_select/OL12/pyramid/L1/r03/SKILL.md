@@ -1,44 +1,42 @@
 ---
 name: multi-select-ol12-r03
 description: |
-  Section Inclusion Rules Based on Employee Attributes with Reused Mandatory Sections
+  Onboarding Section Selection with Appointment Delegation
 ---
 
-# Multi-Select OL12 R03: Section Inclusion Rules Based on Employee Attributes
+# Onboarding Section Selection with Appointment Delegation
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, reusing mandatory foundational sections from a shared skill.
+Selects required onboarding sections based on employee attributes while ensuring mandatory appointment inclusion through skill reuse.
 
 ## When to Use
-When generating an onboarding letter for an employee with attributes that determine section requirements.
+- When processing an onboarding work order with defined employee attributes
+- When policy requires standardized appointment inclusion as a foundational step
 
 ## Inputs / Expected Context
-- Employee's position and start date
-- Employee's contact name and email address
-- Boolean attributes: cohort_training, company_equipment, support_requested, normally_remote, cross_city_move
+- Employee attributes: cohort_training, company_equipment, support_requested, normally_remote
+- Onboarding workflow initiation
 
 ## Workflow
-[reuse skill: always-required-sections | when: onboarding letter generation | provides: Position & Start Date, Contact Info]
-
-1. If `cohort_training` is true, include Section C (Training Session & Date)
-2. If `company_equipment` is true, include Section D (Handover Method & Date)
-3. If `support_requested` is true, include Section E (Relocation Contact & Deadline)
-4. If `normally_remote` is true, include Section F (Access Slot)
-5. Note: Section A and B are always included via the reused skill
+[reuse skill: always-appointment | when: onboarding workflow starts | provides: mandatory appointment inclusion]
+- Automatically adds section 'a' (Appointment) to the draft
+- Evaluates conditional sections based on employee attributes:
+  - Adds 'e' (Relocation support) if support_requested is true
+  - Adds 'c' (Training schedule) if cohort_training is true
+  - Adds 'd' (Equipment handover) if company_equipment is true
+  - Leaves 'f' (Remote access) unresolved due to policy ambiguity
+  - Excludes 'x' (Referral award) and 'y' (Anniversary benefit) as irrelevant
 
 ## Verification
-Confirm:
-- Sections A and B are present with correct field values from the reused skill
-- Conditional sections (C-F) are included exactly when their attributes are true
-- No duplicate sections or missing required fields
+- Confirm section 'a' is present via reuse reference
+- Validate conditional sections (e, c, d) align with policy rules
+- Ensure 'x' and 'y' are excluded as per evidence
 
 ## Constraints / Guardrails
-- Must delegate Section A/B to the always-required-sections skill
-- Conditional sections may only depend on up to two attributes
-- Cannot override the mandatory inclusion of Sections A and B
-- Must preserve attribute-based conditional logic for other sections
+- 'a' (Appointment) must be included before evaluating conditional sections
+- 'f' (Remote access) remains unresolved due to policy ambiguity
+- 'x' and 'y' are never required based on given facts
 
 ## Output
-A complete onboarding letter containing:
-- Always-required Sections A (Position & Start Date) and B (Contact Info)
-- Conditional sections C-F based on employee attributes
+- Mandatory 'a' (Appointment) section added
+- Conditional sections (e, c, d) added based on employee attributes

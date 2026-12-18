@@ -1,41 +1,37 @@
-# Promotion Selection Skill
+# Promotion Evaluator
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the applicable promotion based on order conditions and facts, using a prioritized evaluation of conditions.
+Select the correct promotion based on evaluated conditions in a specific order, using a default fallback when no conditions are met.
 
 ## Possible Strategies
-1. **Identify applicable facts**: Check which of the six facts (a-f) apply to the order.
-2. **Evaluate conditions in order**: Use the first true condition to select the promotion.
-3. **Default to "No promotion"**: If all conditions are false, apply the default.
+1. Extract order facts: 
+   - `a` (first order): False (prior orders = 2)
+   - `b` (member): True
+   - `c` (app): True
+   - `d` (subtotal ≥200): False (86 < 200)
+   - `e` (store-brand item): True
+   - `f` (Saturday): True
+2. Evaluate conditions in sequence:
+   - **Condition 1**: `(a OR b)` → True (b is true) → Apply "Double points"
+   - **Condition 2**: `(c OR d)` → True (c is true) → Apply "CNY 20 off"
+   - **Condition 3**: `(e OR f)` → True (e and f are true) → Apply "Free shipping"
+3. Select the first true condition's promotion.
 
 ## Retrieved Lessons
-- **Condition priority**: The first true condition among the three ordered conditions determines the promotion. 
-- **Store-brand items (e)**: Often trigger "CNY 20 off" if evaluated before other conditions.
-- **App usage (c)**: May trigger "Double points" or "Free shipping" depending on condition order.
-- **Subtotal threshold (d)**: Triggers "CNY 20 off" if true and evaluated first.
-- **Weekend orders (f)**: May override other conditions if evaluated first.
+- **OD-od03-h04**: Rules out "Double points" if `a`, `c`, `d`, `e`, and `f` are true. However, in this case, `a` is false, so "Double points" remains valid.
+- **Promotion-Evaluation-Workflow**: Conditions are evaluated in sequence, with the first true condition determining the promotion. "Double points" applies if `(a OR b)` is true.
+- **OD-od03-h18**: Confirms the default "No promotion" applies only if all conditions fail. Here, condition 1 is met.
 
 ## Execution Checklist
-1. **Check facts**:
-   - **a**: Prior orders = 2 → **False** (not first order)
-   - **b**: Membership = "Member" → **True**
-   - **c**: Order channel = "App" → **True**
-   - **d**: Subtotal = 86 < 200 → **False**
-   - **e**: Includes store-brand item → **True**
-   - **f**: Order day = "Saturday" → **True**
-2. **Evaluate conditions**:
-   - If **c (app)** is true → Check if it maps to "Double points" or "Free shipping".
-   - If **e (store-brand)** is true → Consider "CNY 20 off".
-   - If **f (Saturday)** is true → Consider "Free shipping" or "Double points".
-3. **Select promotion**:
-   - The first true condition among **c, e, f** determines the label.
-   - Since **e (store-brand)** is true and likely prioritized, map to **"CNY 20 off"**.
+1. **Check `a` and `b`**: Since `b` (membership) is true, condition 1 is satisfied.
+2. **Apply "Double points"**: This is the first true condition, so select it immediately.
+3. **Skip remaining conditions**: No need to evaluate further conditions once a true condition is found.
 
 ## Cautions
-- **Condition order** is critical; conflicting mappings require explicit prioritization.
-- The default "No promotion" applies only if all conditions are false.
-- Feedback invalidating a label rules it out but does not confirm the correct one.
+- Ensure conditions are evaluated in the specified order to avoid incorrect promotions.
+- Verify that facts are correctly mapped to conditions (e.g., `a` is false, so it does not override `b`).
+- The default "No promotion" is only used if all conditions are explicitly false, which is not the case here.
 
 Current observations and environment feedback always override this skill.

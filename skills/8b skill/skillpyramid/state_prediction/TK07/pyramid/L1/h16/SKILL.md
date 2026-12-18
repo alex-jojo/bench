@@ -1,47 +1,55 @@
 ---
 name: state-prediction-tk07-h16
 description: |
-  Applies validated valve effect rules for specific comparisons, delegating other cases to a shared atomic skill for consistent behavior.
+  Determines valve-comparison cases and selects delta vectors for delta application via reuse
 ---
 
-# Valve Effect Rules from Observed Trajectory
+### Skill: Valve Action Delta Rules with Delta Application Reuse
 
-## Purpose
-Applies validated rules for V1's LOW and V2's HIGH/EQUAL comparisons, delegating other cases to a shared atomic skill for consistent behavior.
+**Purpose**  
+Identify valve-comparison cases (HIGH/EQUAL/LOW) and select appropriate delta vectors for tank updates, delegating the actual delta application to the `valve-delta-application` skill.
 
-## When to Use
-- When analyzing valve effects with observed trajectory data
-- For specific comparisons with validated rules (V1 LOW, V2 HIGH/EQUAL)
-- When unresolved cases require fallback to general comparison logic
+**When to Use**  
+- When analyzing valve actions based on tank level comparisons.  
+- When selecting delta vectors for tank updates based on valve-comparison cases.  
+- When the task requires determining rules for specific valve-comparison scenarios.  
 
-## Inputs / Expected Context
-- Current tank levels [A, B, C, D]
-- Valve to open (V1, V2, or V3)
-- Comparison result (HIGH, EQUAL, LOW) between the valve's connected tanks
+**Inputs / Expected Context**  
+- Current water levels of tanks A, B, C, D in [A, B, C, D] order.  
+- Specified valve (V1, V2, or V3) to open.  
+- Predefined delta vectors for each valve-comparison case (HIGH/EQUAL/LOW).  
 
-## Workflow
-1. **Determine comparison**: Check the comparison state between the valve's connected tanks.
-2. **Apply specific rules**:
-   - [reuse skill: valve-adjustment-based-on-comparison | when: V1 LOW | provides: B decreases by 1]
-   - [reuse skill: valve-adjustment-based-on-comparison | when: V2 HIGH | provides: C decreases by 1]
-   - [reuse skill: valve-adjustment-based-on-comparison | when: V2 EQUAL | provides: A decreases by 1 and D increases by 1]
-3. **Handle unresolved cases**:
-   - [reuse skill: valve-adjustment-based-on-comparison | when: unresolved | provides: general adjustment]
-   - For V1 HIGH/EQUAL, V2 LOW, V3 comparisons: Use the shared skill's general rules
-   - For unobserved tank interactions: Apply the shared skill's default behavior
-4. **Clamp levels**: Set any negative tank level to zero.
-5. **Return new levels**: Output the adjusted [A, B, C, D] after all changes.
+**Workflow**  
+1. **Determine Comparison Case**:  
+   - For the specified valve, compare the levels of its connected tanks:  
+     - V1 (A-B): Compare A and B.  
+     - V2 (B-C): Compare B and C.  
+     - V3 (C-D): Compare C and D.  
+   - Classify as HIGH (left > right), EQUAL (left == right), or LOW (left < right).  
 
-## Verification
-- Confirm specific rules match observed trajectory data
-- Validate that unresolved cases use the shared skill's general logic
-- Ensure no tank level is below zero
+2. **Select Delta Vector**:  
+   - Retrieve the predefined delta vector for the valve and comparison case:  
+     - **Valve V1 (A and B):**  
+       - **LOW (A < B):** `[0, -1, 0, 0]` (B decreases by 1).  
+     - **Valve V2 (B and C):**  
+       - **HIGH (B > C):** `[0, 0, -1, 0]` (C decreases by 1).  
+       - **EQUAL (B == C):** `[-1, 0, 0, +1]` (A decreases by 1, D increases by 1).  
 
-## Constraints / Guardrails
-- Only the specified valve is active; others remain unchanged
-- Specific rules apply only to validated cases
-- Unresolved cases must use the shared skill's general behavior
-- Zero-clamping is mandatory for all tanks
+3. **Delegate Delta Application**:  
+   ```text
+   [reuse skill: valve-delta-application | when: delta vector selected | provides: simultaneous tank updates]
+   ```  
+   - Pass the selected delta vector and current tank levels to `valve-delta-application` for simultaneous updates.  
 
-## Output
-Adjusted tank levels [A, B, C, D] after applying validated rules and delegating unresolved cases to the shared skill.
+**Verification**  
+- Confirm the comparison case is correctly identified based on tank levels.  
+- Validate the selected delta vector matches the valve-comparison rules.  
+- Ensure the delta application is delegated to `valve-delta-application` for execution.  
+
+**Constraints / Guardrails**  
+- Only supports tested comparison cases with predefined delta vectors.  
+- Untested cases (e.g., V1-HIGH, V2-LOW) cannot be inferred.  
+- Requires `valve-delta-application` to handle simultaneous delta application.  
+
+**Output**  
+- Updated water levels of tanks A, B, C, D in [A, B, C, D] order after delta application via `valve-delta-application`.

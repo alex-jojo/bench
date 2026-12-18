@@ -1,36 +1,42 @@
 ---
-name: multi-select-pr04-r03
+name: multi-select-pr04-r03-reused
 description: |
-  Apply conditional checks to supplier applications after entity identity verification
+  Determine check applicability by reusing attribute-based rules from a shared skill
 ---
 
-# Provisional Skill for Supplier Application Review
+# Supplier Application Check Applicability
 
 ## Purpose
-Execute conditional checks for supplier applications following mandatory entity identity verification.
+Identify applicable checks for supplier applications by reusing standardized attribute-based rules from a canonical skill.
 
 ## When to Use
-For supplier applications requiring conditional check execution after confirming entity identity.
+- When evaluating check applicability for a supplier application
+- When determining which checks to inspect based on attribute values
 
 ## Inputs / Expected Context
-- Application ID
-- Supplier attributes (settlement_channel, data_access, etc.)
-- Credential records for entity verification
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region
 
 ## Workflow
-1. [reuse skill: check-entity-identity | when: name verification | provides: entity match confirmation]
-2. Inspect Check E if `data_access == "personal"`:
-   - Verify presence of purpose_limitation, access_control, and deletion terms
-3. Skip Check C if `settlement_channel == "platform"`
-4. Submit report with applicable checks and findings
+[reuse skill: check-applicability-attribute-rules | when: attributes are available | provides: check applicability rules]
+
+1. **Inspect checks based on attribute conditions**  
+   - Use the shared skill's defined rules for all checks (A-F)  
+   - Follow the workflow in `check-applicability-attribute-rules` for attribute-based decisions
+
+2. **Submit report**:  
+   - Include only applicable checks with their findings and evidence IDs  
+   - Use `approve` if all applicable checks are consistent; otherwise, use `request_changes`
 
 ## Verification
-Confirm entity identity verification is complete and conditional checks have appropriate findings.
+- Confirm attribute values match defined conditions in the shared skill
+- Validate that only applicable checks are inspected
+- Ensure findings align with attribute-based rules from the shared skill
 
 ## Constraints / Guardrails
-- Entity identity check is mandatory for all applications
-- Conditional checks (E, C) follow defined attribute dependencies
-- No attribute dependencies for entity identity verification
+- Delegates to a canonical skill for attribute-based applicability decisions
+- Preserves all workflow constraints from the original skill
+- No standalone attribute rules are reimplemented
 
 ## Output
-Evidence ID from entity identity verification and findings from applicable conditional checks
+- List of applicable checks with evidence IDs from the shared skill
+- Findings for each applicable check based on attribute conditions

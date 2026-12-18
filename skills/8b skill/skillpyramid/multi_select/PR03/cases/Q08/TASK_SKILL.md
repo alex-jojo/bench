@@ -1,56 +1,37 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review the supplier application by evaluating checks based on attribute combinations, inspecting materials, and submitting a report with findings and decision.
+Evaluate supplier applications by inspecting required checks based on attribute combinations and submitting a compliant report with approval or amendment decision.
 
 ## Possible Strategies
-1. Use attribute combinations to determine applicable checks (e.g., `data_access` + `supplier_tier` for Check E).
-2. Inspect applicable checks using the `inspect` tool, collecting findings and evidence IDs.
-3. Submit a report with findings and decision based on material consistency.
+1. Always execute Check A (Entity identity) first as a mandatory prerequisite
+2. Inspect conditional checks based on attribute values:
+   - Check B (Account ownership) if supplier_tier is premium
+   - Check D (Platform payment authorization) if settlement_channel is platform
+   - Check E (Data processing terms) if data_access is personal
+3. Collect findings from all applicable checks
+4. Submit report with findings and decision based on compliance
 
 ## Retrieved Lessons
-- **Check E (Data processing terms)** applies when `data_access = "personal"` and `supplier_tier = "premium"` (confirmed in trajectory R05).
-- **Check B (Account ownership)** applies when `supplier_tier = "premium"` (confirmed in trajectory R05).
-- **Check D (Platform payment authorization)** applies when `settlement_channel = "platform"` (confirmed in trajectory R05).
-- **Check A (Entity identity)** is always applicable (confirmed in trajectory R14).
-- **Check F (Onsite staff credentials)** does not apply since `onsite_service = false`.
+- Check A is always required and must be executed first
+- Check B applies when supplier_tier is premium
+- Check D applies when settlement_channel is platform
+- Check E applies when data_access is personal
+- All applicable checks must be inspected before submission
 
 ## Execution Checklist
-1. **Check A (Entity identity)**  
-   - **Condition**: Always applicable.  
-   - **Action**: `inspect("P1", "A")`  
-   - **Evidence ID**: M1  
-
-2. **Check B (Account ownership)**  
-   - **Condition**: `supplier_tier = "premium"`.  
-   - **Action**: `inspect("P1", "B")`  
-   - **Evidence ID**: M2  
-
-3. **Check D (Platform payment authorization)**  
-   - **Condition**: `settlement_channel = "platform"`.  
-   - **Action**: `inspect("P1", "D")`  
-   - **Evidence ID**: M4  
-
-4. **Check E (Data processing terms)**  
-   - **Condition**: `data_access = "personal"` and `supplier_tier = "premium"`.  
-   - **Action**: `inspect("P1", "E")`  
-   - **Evidence ID**: M5  
-
-5. **Submit Report**  
-   - **Action**: `submit_report("P1", {  
-       "checks": [  
-         {"check_id": "A", "finding": "consistent", "evidence_id": "M1"},  
-         {"check_id": "B", "finding": "consistent", "evidence_id": "M2"},  
-         {"check_id": "D", "finding": "consistent", "evidence_id": "M4"},  
-         {"check_id": "E", "finding": "data_terms_missing", "evidence_id": "M5"}  
-       ],  
-       "decision": "request_changes"  
-     })`  
+1. Call `inspect("P1", "A")` to verify entity identity
+2. Call `inspect("P1", "B")` to check account ownership (supplier_tier=premium)
+3. Call `inspect("P1", "D")` to verify platform payment authorization (settlement_channel=platform)
+4. Call `inspect("P1", "E")` to check data processing terms (data_access=personal)
+5. After collecting findings, call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
 
 ## Cautions
-- Ensure checks are evaluated based on exact attribute combinations (e.g., `data_access` and `supplier_tier` for Check E).  
-- Reserve one call for `submit_report` and avoid exceeding the 12-call budget.  
-- Use `request_changes` if any check has a defective finding (e.g., `data_terms_missing` for Check E).  
+- Always execute Check A first regardless of other attributes
+- Do not skip any applicable checks even if defects are found
+- Ensure all findings are collected before making a decision
+- Use exact evidence IDs from inspection results
+
 Current observations and environment feedback always override this skill.

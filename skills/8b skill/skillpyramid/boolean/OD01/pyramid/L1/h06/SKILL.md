@@ -1,35 +1,37 @@
 ---
 name: od-od01-h06
 description: |
-  Applies the "No promotion" default when all conditions (a–f) are false, reusing the CNY 20 off promotion condition check for structured evaluation.
+  Applies "No promotion" default when all conditions (a-f) are false by reusing shared condition evaluation logic.
 ---
 
-# No Promotion Default Check
+# OD-od01-h06 Promotion Decision
 
 ## Purpose
-Applies the "No promotion" default when none of the specified conditions (a–f) are met. Reuses the CNY 20 off promotion condition check for structured evaluation.
+Applies the default promotion "No promotion" when all conditions (a-f) are false by reusing shared condition evaluation logic.
 
 ## When to Use
-- When evaluating promotions for orders where all conditions (a–f) are false.
-- As a fallback when no other promotion rules apply.
+When all six facts (a-f) are false, and the default promotion needs to be applied through shared condition evaluation.
 
 ## Inputs / Expected Context
-- Order facts: `a` (first order), `b` (member), `c` (app), `d` (subtotal ≥200), `e` (store-brand), `f` (weekend).
-- Condition evaluation order: `e` → `d` → `f` (from CNY 20 off promotion logic).
+- Fact a: First order (always false in this case)
+- Fact b: Membership status (not "Member")
+- Fact c: Order placed via app (not applicable here)
+- Fact d: Subtotal ≥200 (false)
+- Fact e: Store-brand item (false)
+- Fact f: Weekend placement (false)
 
 ## Workflow
-1. [reuse skill: cny-20-off-promotion-condition-check | when: conditions e,d,f are evaluated | provides: promotion logic]
-2. If the result is "CNY 20 off", apply "CNY 20 off".
-3. Else, apply "No promotion".
+1. [reuse skill: evaluate-promotion-conditions | when: d, e, f facts are false | provides: condition sequence evaluation]
+2. Confirm all three conditions (d, e, f) are false
+3. Apply default promotion "No promotion" as per shared logic
 
 ## Verification
-- Confirm "No promotion" is selected when all conditions (a–f) are false.
-- Ensure the CNY 20 off condition check is correctly referenced for evaluation.
+Confirm the reuse skill returns "No promotion" when all three conditions are false. Validate the default is correctly applied.
 
 ## Constraints / Guardrails
-- Relies on the CNY 20 off promotion condition check for structured evaluation.
-- Does not handle promotions other than "No promotion" or "CNY 20 off".
+- Requires the evaluate-promotion-conditions skill to be available
+- Only applicable when all six facts are false
+- Maintains the original workflow's default promotion outcome
 
 ## Output
-- "CNY 20 off" if any condition (e, d, f) is true and evaluated first.
-- "No promotion" if all conditions are false.
+The promotion label "No promotion" when all conditions (a-f) are false.

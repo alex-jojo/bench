@@ -3,30 +3,39 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on service failure (a), customer impact (b), no workaround (c), deadline (d), executive sender (e), and urgent action (f) according to organizational policy.
+Evaluates email priority by leveraging shared condition-checking logic to assign P0-P3 based on service failure, business impact, deadlines, and urgency.
 
 ## Possible Strategies
-1. Check for service failure (a) and customer impact (b) → **P0**
-2. If no service failure/customer impact, check for no workaround (c) → **P2**
-3. If no workaround, check for deadline (d) or executive sender (e) or urgent action (f) → **P1**
-4. Default to **P3** if none of the above conditions are met
+1. Extract key facts from the email content.
+2. Evaluate conditions in order: 
+   - (a AND b) OR (d AND e) → P0
+   - (c OR f) → P1
+   - (e OR f) → P2
+3. Default to P3 if all conditions are false.
 
 ## Retrieved Lessons
-- **mx-mx02-h11**: Service failure (a) and customer impact (b) trigger **P0** regardless of other conditions
-- **priority-determinant-e-d**: Executive sender (e) and deadline (d) trigger **P1**
-- **mx-mx02-h06**: No workaround (c) triggers **P2** when other conditions are absent
+- **mx-email-priority**: Use standardized condition-checking framework for priority mapping.
+- **condition-priority-evaluation**: Apply ordered condition checks with clear priority mapping.
+- **mx-mx02-h16**: Prioritize emails with no workaround (c = true) when other conditions fail.
 
 ## Execution Checklist
-1. **Check service failure (a)**: "internal processing service is running normally" → **false**
-2. **Check customer impact (b)**: "customer's work is blocked" → **true**
-3. **Check no workaround (c)**: "no workaround available" → **true**
-4. **Check deadline (d)**: "delivery must be completed by 09:00 on November 10" → **true**
-5. **Check executive sender (e)**: "Chief Operating Officer" → **true**
-6. **Check urgent action (f)**: "This is urgent" → **true**
+- **Check condition 1**: (a AND b) OR (d AND e) → P0
+  - a = false (service is running normally)
+  - b = true (customer's work is blocked)
+  - d = true (deadline: 09:00 November 10)
+  - e = true (sender is executive)
+  - (d AND e) = true → **Assign P0**
+- **If condition 1 false**, check condition 2: (c OR f) → P1
+  - c = true (no workaround available)
+  - f = true (explicit urgent request)
+  - (c OR f) = true → **Assign P1**
+- **If condition 2 false**, check condition 3: (e OR f) → P2
+  - e = true → **Assign P2**
+- **Default**: If all conditions false, assign P3.
 
 ## Cautions
-- **P2 takes precedence over P1** when no workaround (c) is explicitly stated
-- **Deadline (d) and executive (e) conditions are secondary** to service failure/customer impact (a/b) and no workaround (c)
-- **Urgent action (f)** only overrides if not following usual schedule (not applicable here)
+- Executive sender (e) and urgent requests (f) override other factors when true.
+- Ensure all six facts (a, b, c, d, e, f) are evaluated exactly once in order.
+- Ambiguous conditions may require re-evaluation based on explicit email content.
 
 Current observations and environment feedback always override this skill.

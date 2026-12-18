@@ -1,42 +1,37 @@
-# Promotion Selection Logic
+# Promotion Selection by Order Facts
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate promotion based on the evaluation of ordered conditions against the order attributes.
+Select the correct promotion based on the order's facts by evaluating conditions in sequence and applying the first true condition.
 
 ## Possible Strategies
-1. Evaluate conditions in sequence: a → b → c → d → e → f
-2. Apply the promotion associated with the first true condition
-3. Default to "No promotion" if all conditions are false
+Evaluate the order facts in the specified sequence: first check if the order was placed on Saturday (f), then check the subtotal (d), and finally check for a store-brand item (e). Use the first true condition's promotion. If all are false, default to "No promotion".
 
 ## Retrieved Lessons
-- **OD-od07-h09**: Applies "CNY 20 off" when the first true condition is membership (b) or app order (c)
-- **CNY-20-off-promotion**: Applies "CNY 20 off" when subtotal ≥200 (d) is the first true condition
-- **OD-od07-h11**: Applies "Double points" when membership (b) and weekend (f) are both true
-- **OD-od07-h04**: Applies "CNY 20 off" when store-brand item (e) is the first true condition
+- **OD-od07-h09**: If the order is placed on Saturday (f), the promotion is "CNY 20 off".
+- **OD-od07-h14**: If the order includes a store-brand item (e) and is placed on Saturday (f), the promotion is "Free shipping".
+- **OD-od07-h19**: If the order is placed on Saturday (f) and the subtotal is ≥ CNY 200 (d), the promotion is "Free shipping".
+- **OD-od07-h02**: If the subtotal is ≥ CNY 200 (d), the promotion is "CNY 20 off".
+- **OD-od07-h10**: If the order is the customer's first (a), the promotion is "Double points".
 
 ## Execution Checklist
-1. **Check condition a (first order)**: 
-   - `prior_completed_orders` = 2 → **false**
-2. **Check condition b (membership)**: 
-   - `membership_status` = "Member" → **true**
-3. **Check condition c (app order)**: 
-   - `order_channel` = "App" → **true** (but b is already true)
-4. **Check condition d (subtotal ≥200)**: 
-   - `merchandise_subtotal_cny_before_discounts_excluding_shipping` = 218 → **true** (but b is already true)
-5. **Check condition e (store-brand item)**: 
-   - `product_brands` = "Includes a store-brand item" → **true** (but b is already true)
-6. **Check condition f (weekend)**: 
-   - `order_day` = "Saturday" → **true** (but b is already true)
+1. **Check if the order was placed on Saturday (f):**  
+   - If true, apply "CNY 20 off" (from OD-od07-h09).  
+   - If false, proceed to the next condition.
 
-**First true condition**: `b` (membership)
+2. **Check if the subtotal is ≥ CNY 200 (d):**  
+   - If true, apply "CNY 20 off" (from OD-od07-h02).  
+   - If false, proceed to the next condition.
 
-**Promotion applied**: "CNY 20 off" (from OD-od07-h09)
+3. **Check if the order includes a store-brand item (e):**  
+   - If true, apply "Free shipping" (from OD-od07-h14).  
+   - If false, default to "No promotion".
 
 ## Cautions
-- Assumes conditions are evaluated in the specified order (a → b → c → d → e → f)
-- Requires accurate mapping of order attributes to condition facts
-- "Double points" (OD-od07-h11) is not applied because b is the first true condition, overriding the combination of b and f
-- "CNY 20 off" is prioritized over other promotions when b or c are the first true conditions
-- "No promotion" is only used if all conditions are false
+- **Condition Order Matters:** The promotion is determined by the first true condition in the sequence (f → d → e).  
+- **Saturday (f) Conflicts:** If f is true, it may trigger "CNY 20 off" or "Free shipping" depending on other conditions.  
+- **Default Rule:** If all conditions are false, use "No promotion" as the default.  
+- **Ambiguity in Mapping:** The exact mapping of conditions to promotions may require further data, but the examples guide the selection.  
+
+Current observations and environment feedback always override this skill.

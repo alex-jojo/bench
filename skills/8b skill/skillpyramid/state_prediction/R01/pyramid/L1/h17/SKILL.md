@@ -1,35 +1,52 @@
 ---
 name: state-prediction-r01-h17
 description: |
-  Skill: Track Toggle and Connectivity Classification with reuse of track-toggle-classification
+  Determines button press effects using pre-press relationship checks
 ---
 
-# Track Toggle and Connectivity Classification
+### Skill: Button Press Effects Based on Pre-Press Relationship
 
-## Purpose
-Classifies the relationship between stations in an inspection pair before toggling their track using a reusable classification skill.
+**Purpose**  
+Applies toggle actions to tracks based on pre-press relationship classifications (direct/indirect/disconnected) for inspection pairs.
 
-## When to Use
-- When assessing the state of a track before a button press.
-- When determining the effect of a button press on connectivity.
+**When to Use**  
+- When handling button presses that modify track presence for inspection pairs (AB, CD, BE).  
+- After classifying the pre-press relationship via `track-presence-and-connectivity-checker`.  
 
-## Inputs / Expected Context
-- The current map state (track presence/absence).
-- The inspection pair assigned to the button (e.g., "AB", "CD", "BE").
+**Inputs / Expected Context**  
+- Current track configuration (e.g., ["AB", "AC", "CD", "DE"])  
+- Inspection pair (e.g., AB, CD, BE)  
+- Pre-press relationship classification (direct/indirect/disconnected) from `track-presence-and-connectivity-checker`  
 
-## Workflow
-1. [reuse skill: track-toggle-classification | when: assessing track state | provides: classification and toggle]
-2. Use the classification result from the reused skill to determine the relationship state.
+**Workflow**  
+1. [reuse skill: track-presence-and-connectivity-checker | when: pre-press evaluation | provides: direct/indirect/disconnected classification]  
+2. Apply button press effect based on classification:  
+   - **For K1 (AB):**  
+     - If **direct** (track AB exists) → Remove AB  
+     - If **disconnected** (no track AB and no indirect route) → Add AB  
+   - **For K2 (CD):**  
+     - If **direct** (track CD exists) → Remove CD  
+     - If **disconnected** → Add CD  
+   - **For K3 (BE):**  
+     - If **indirect** (connected via other stations) → Add BE  
+     - If **disconnected** → Add BE  
 
-## Verification
-- Confirm the classification aligns with the map state before the toggle.
-- Validate the toggle action aligns with the track's presence/absence change.
+**Unresolved Cases:**  
+- **Indirect → Disconnected transitions:** Trajectory H17 shows pressing K3 (BE) when BE is **indirect** (via D) adds BE, connecting B and E directly. However, the after-state in H17’s first step removes DE, which is unrelated to the inspection pair, suggesting potential inconsistencies in the data.  
 
-## Constraints / Guardrails
-- Only affects the track specified in the inspection pair.
-- Assumes the same button and relationship always select the same edit.
-- Does not account for indirect paths unless explicitly tracked.
+**Observations from Trajectory H17:**  
+- Pressing **K3 (BE)** when BE is **indirect** (via D) adds BE.  
+- Pressing **K1 (AB)** when AB is **direct** removes AB.  
+- Pressing **K2 (CD)** when CD is **direct** removes CD.  
 
-## Output
-- The classification of the inspection pair (direct, indirect, disconnected) before the toggle.
-- The updated track state after the toggle.
+**Verification**  
+- Confirm the classification matches the current map state and connectivity rules.  
+- Validate against observed transitions in trajectories (e.g., H05, H12).  
+
+**Constraints / Guardrails**  
+- Requires accurate pre-press relationship classification from `track-presence-and-connectivity-checker`.  
+- Cannot handle unresolved side effects (e.g., DE removal in H17) without additional rules.  
+- Assumes tracks are undirected (AB = BA).  
+
+**Output**  
+- Modified track configuration after applying the button press effect.

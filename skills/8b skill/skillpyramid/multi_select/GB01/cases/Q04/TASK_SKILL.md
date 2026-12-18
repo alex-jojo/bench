@@ -1,47 +1,53 @@
-# Gift Box Packing Based on Customer Profile and Order Attributes
+# Gift Box Packing Skill with Conditional Item Inclusion
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine which items to include in a gift box using conditional rules tied to order attributes like customer profile (first_order, member) and order specifics (birthday, gift_wrap).
+Determine required shelf items based on order attributes, pack exactly one unit of each required item, and seal the box according to the store's fixed packing policy.
 
 ## Possible Strategies
-1. **Evaluate core attributes**: Check `first_order`, `member`, and other order attributes
-2. **Apply profile-specific rules**:
-   - For `first_order`=true: Include Tea (a) and Tasting sample (d)
-   - For `member`=true: Include Cookies (b)
-   - For `gift_wrap`=false: Exclude Decorative ribbon (e)
-   - For `courier`=false: Exclude Extra cushioning pad (f)
-3. **Verify exclusions**: Ensure no unneeded items (like Brand sticker x or Coaster y) are added
-4. **Seal** only when the box contains exactly the required items
+1. Analyze order attributes (member, first_order, gift_wrap, birthday, courier)
+2. Apply conditional rules to identify required items
+3. Pack exactly one unit of each required item using `pack(item)` 
+4. Seal the box using `seal()` when all required items are included and no extras exist
 
 ## Retrieved Lessons
-- From *gift-box-packing-by-attributes*: 
-  - `first_order` requires Tea (a) and Tasting sample (d)
-  - `member` requires Cookies (b)
-  - `gift_wrap`=false excludes Decorative ribbon (e)
-- From *multi-select-gb01-r11*: 
-  - `first_order` and `member` combination confirms a, b, d as required
-  - `courier`=false excludes f
-- From *multi-select-gb01-r06*: 
-  - Tasting sample (d) is always included for first_order
-  - Brand sticker (x) and Coaster (y) have unresolved rules but should be excluded unless explicitly required
+- **Conditional Inclusion Rules**: 
+  - `a` (Tea) is required when `member` is true and `first_order` is true
+  - `b` (Cookies) is required when `member` is true and `first_order` is true
+  - `d` (Tasting sample) is required when `first_order` is true
+  - `e` (Decorative ribbon) is required when `gift_wrap` is true
+  - `f` (Extra cushioning pad) is required when `courier` is true
+  - `c` (Birthday card) is required when `birthday` is true
+  - `x` (Brand sticker) and `y` (Coaster) are never required in this profile
 
 ## Execution Checklist
-1. **Check attributes**: Confirm `first_order`=true, `member`=true, `gift_wrap`=false, `courier`=false
+1. **Verify order attributes**: 
+   - `member` is true
+   - `first_order` is true
+   - `gift_wrap` is false
+   - `birthday` is false
+   - `courier` is false
+
 2. **Pack required items**:
-   - `pack("a")` (Tea) for first_order
-   - `pack("b")` (Cookies) for member status
-   - `pack("d")` (Tasting sample) for first_order
-3. **Verify exclusions**:
-   - Do **not** pack e (Decorative ribbon) due to `gift_wrap`=false
-   - Do **not** pack f (Extra cushioning pad) due to `courier`=false
-   - Do **not** pack x (Brand sticker) or y (Coaster) as they lack confirmed rules
-4. **Seal** the box after confirming exactly 3 items (a, b, d) are present
+   - Call `pack('a')` (Tea) - required for member=true and first_order=true
+   - Call `pack('b')` (Cookies) - required for member=true and first_order=true
+   - Call `pack('d')` (Tasting sample) - required for first_order=true
+
+3. **Confirm no extra items**:
+   - Do not include `c` (Birthday card) - birthday is false
+   - Do not include `e` (Decorative ribbon) - gift_wrap is false
+   - Do not include `f` (Extra cushioning pad) - courier is false
+   - Do not include `x` (Brand sticker) or `y` (Coaster) - never required
+
+4. **Seal the box**:
+   - Call `seal()` only after confirming the box contains exactly `a`, `b`, and `d`
 
 ## Cautions
-- Avoid adding extra items even if they appear on the shelf
-- Double-check attribute values against the order slip
-- If unsure about an item, skip it to prevent incorrect inclusion
-- Reserve one call to seal the box after confirming exact item counts
-- This strategy assumes standard attribute-to-item mappings; adjust for unique combinations
+- Do not assume item requirements based on attribute names
+- Verify all conditions explicitly stated in policy
+- Avoid adding extra items even if attributes suggest possible inclusion
+- Ensure no items are missed due to attribute combinations
+- Reserve one call to seal the box (total of 3 pack calls + 1 seal call = 4 calls used)
+
+Current observations and environment feedback always override this skill.

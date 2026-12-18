@@ -1,38 +1,39 @@
 ---
 name: multi-select-ol09-r01
 description: |
-  Defines conditional section inclusion rules for onboarding letters based on employee attributes, reusing foundational sections from always-required-sections-a-b
+  Onboarding workflow with mandatory appointment and conditional sections
 ---
 
-# Multi-Select Onboarding Letter Section Inclusion Rules (R01)
+# Onboarding Workflow
 
 ## Purpose
-Determines which conditional sections (e, f, etc.) should be included in onboarding letters based on employee attributes, while reusing foundational sections a and b from always-required-sections-a-b.
+Manages the core onboarding process including mandatory appointment and conditional section additions based on organizational policies.
 
 ## When to Use
-- When generating an onboarding letter and evaluating conditional section requirements
-- When `cross_city_move` or `normally_remote` attributes are present
+When initiating an onboarding workflow for an employee with defined attributes like equipment provision, relocation status, and remote work patterns.
 
 ## Inputs / Expected Context
-- Employee's attributes: `cross_city_move`, `normally_remote`, `cohort_training`, `company_equipment`, `support_requested`
-- Reference data for conditional sections (e, f, etc.)
+- `cohort_training` (boolean)
+- `company_equipment` (boolean)
+- `cross_city_move` (boolean)
+- `support_requested` (boolean)
+- `normally_remote` (boolean)
 
 ## Workflow
-[reuse skill: always-required-sections-a-b | when: foundational sections required | provides: Position & Start Date, Contact Name & Email]
-1. Evaluate `cross_city_move`: If true, include section "e" (Relocation Contact & Deadline)
-2. Evaluate `normally_remote`: If true, include section "f" (Access Slot)
-3. For other sections (c, d, g, h), check attribute combinations (up to two attributes) as per policy
-4. Ensure all sections are written with exact field values from reference data
+[reuse skill: appointment-onboarding | when: onboarding initiated | provides: mandatory appointment]
+Add section "a" (Appointment) as the first required step.  
+If `company_equipment` is false, add section "d" (Equipment handover).  
+If `support_requested` is true and `cross_city_move` is true, add section "e" (Relocation support).  
+If `normally_remote` is true, add section "f" (Remote access).  
+Monitor for additional requirements based on policy triggers.
 
 ## Verification
-- Confirm sections a and b are included via reuse with correct fields
-- Validate conditional sections e and f appear only when their respective attributes are true
-- Ensure no duplicates and all required fields match reference data
+Confirm section "a" is included. Verify conditional sections match policy rules.
 
 ## Constraints / Guardrails
-- Sections a and b must always be included via the shared skill
-- Conditional sections may only appear if their attribute conditions are met
-- Field values must exactly match reference data to pass verification
+- "a" (Appointment) is always required.
+- "e" (Relocation support) only adds when both `support_requested` and `cross_city_move` are true.
+- No section may be added without policy validation.
 
 ## Output
-- Onboarding letter containing mandatory sections a and b, plus conditional sections e and f when applicable
+Onboarding work order with mandatory appointment and conditionally required sections.

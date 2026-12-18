@@ -1,35 +1,40 @@
-# Gift Box Packing for Courier & Gift Wrap
+# Gift Box Packing Policy for Courier + Gift Wrap
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Pack exactly one unit of each required item for an order with `courier: true` and `gift_wrap: true`, then seal the box.
+Determine required shelf items for a gift box when courier delivery and gift wrap are enabled, then pack and seal the box according to the store's fixed policy.
 
 ## Possible Strategies
-1. **Identify Required Items**: 
-   - `d` (Tasting sample) required when `courier` is true (from multi-select-gb08-r04).
-   - `f` (Extra cushioning pad) required when `courier` is true (from multi-select-gb08-r04).
-   - `e` (Decorative ribbon) required when `gift_wrap` is true (from multi-select-gb08-r04).
-2. **Pack Items**: Add one unit of each required item using `pack(item)` calls.
-3. **Seal Box**: Call `seal()` after confirming the box contains only the required items.
+1. **Identify required items** based on order attributes (`gift_wrap=true`, `courier=true`):
+   - **a (Tea)**: Always required (confirmed by multiple historical records).
+   - **e (Decorative ribbon)**: Required when `gift_wrap=true` (explicitly stated in skill r10).
+   - **y (Coaster)**: Required when `courier=true` (explicitly stated in skill r10).
+2. **Pack exactly one unit** of each required item using `pack(item)` calls.
+3. **Seal the box** with `seal()` after confirming no extras or omissions.
 
 ## Retrieved Lessons
-- **Attribute Dependencies**: Items `d`, `f`, and `e` are explicitly tied to `courier` and `gift_wrap` attributes (from multi-select-gb08-r04 and multi-select-gb08-r20).
-- **No Extraneous Items**: Avoid adding items not explicitly required by the attributes (from gift-box-packing-policy-based-on-order-attributes).
-- **Sealing Condition**: Seal only when the box contains exactly the required items (from conditional-gift-box-packing-framework).
+- **Skill r10**: 
+  - `a` is always required.
+  - `e` is required for `gift_wrap=true`.
+  - `y` is required for `courier=true`.
+- **Skill r19**: 
+  - Confirms `e` and `y` are conditionally required for `gift_wrap=true` and `courier=true`.
+- **Skill r07**: 
+  - Reinforces that `y` is tied to `courier=true`, not `first_order`.
 
 ## Execution Checklist
-- **Check Order Attributes**: Confirm `courier: true` and `gift_wrap: true`.
-- **Pack Required Items**: 
-  - Call `pack("d")` for Tasting sample (courier required).
-  - Call `pack("f")` for Extra cushioning pad (courier required).
-  - Call `pack("e")` for Decorative ribbon (gift_wrap required).
-- **Verify Box Contents**: Ensure no additional items are present.
-- **Seal Box**: Call `seal()` after packing all required items.
+- **Check order attributes**: Confirm `gift_wrap=true` and `courier=true`.
+- **Pack items**:
+  - Call `pack("a")` (Tea) first (always required).
+  - Call `pack("e")` (Decorative ribbon) for `gift_wrap=true`.
+  - Call `pack("y")` (Coaster) for `courier=true`.
+- **Seal** only after confirming the box contains exactly `["a", "e", "y"]` with no extras.
+- **Avoid** packing `b`, `c`, `d`, `f`, `x` unless explicitly required by other attributes (not applicable here).
 
 ## Cautions
-- **Attribute Overlaps**: Ensure no item is packed based on untested attribute combinations (e.g., `courier` and `gift_wrap` together).
-- **Unlisted Items**: Avoid including items not explicitly tied to the current attributes (e.g., `c`, `x`, `y` are not required here).
-- **Call Limits**: Reserve one call for sealing; use remaining calls for packing.
+- **Do not assume** `b` (Cookies) is required for `gift_wrap=true` (skill r10 explicitly states it is not).
+- **Avoid overpacking** by strictly following the fixed policy; extras (e.g., `d`, `f`) may invalidate the box.
+- **Reserve one call** for `seal()` to ensure the box contains exactly the required items.
 
 Current observations and environment feedback always override this skill.

@@ -1,42 +1,34 @@
-# Account Index Delivery Workflow
+# Generate Account Index
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate the `account_index` output by expanding the account group and applying the `index_accounts` tool, ensuring compliance with the required deliverable.
+Generate the `account_index` deliverable by expanding the account group and building the batch index from the base worksheet data.
 
 ## Possible Strategies
-1. Load the account dictionary to enable account expansion and indexing.
-2. Expand the account group to produce `account_expanded`.
-3. Use `index_accounts` to build the `account_index` from the expanded group.
-4. Publish the worksheet once the `account_index` is available.
+1. Check if `account_expanded` is available via inspection
+2. Expand the account group using `expand_account` if needed
+3. Execute `index_accounts` to create the batch index
+4. Verify `account_index` is in `available_outputs`
+5. Publish the final deliverable
 
 ## Retrieved Lessons
-- **dictionary_attached prerequisite**: The `load_dictionary` tool must be used first to attach the account dictionary, as it is required for account expansion and indexing (from `dependency-r10-r04`).
-- **Group expansion sequence**: The `expand_account` tool directly produces `account_expanded`, which is a prerequisite for `index_accounts` (from `dependency-r10-r03` and `expand-group`).
-- **Single-step indexing**: The `index_accounts` tool directly generates `account_index` without requiring intermediate mapping steps (from `dependency-r10-r04`).
+- Use `expand_account` to expand the account group when `account_expanded` is missing
+- Directly apply `index_accounts` to build the batch index from the base worksheet
+- Always verify `account_index` availability before publishing
 
 ## Execution Checklist
-1. **Load Dictionary**:  
-   - Use `load_dictionary` to attach the account dictionary.  
-   - Verify `dictionary_attached` appears in `available_outputs`.  
-
-2. **Expand Account Group**:  
-   - Apply `expand_account` to generate `account_expanded`.  
-   - Confirm `account_expanded` is present in `available_outputs`.  
-
-3. **Build Account Index**:  
-   - Execute `index_accounts` to produce `account_index`.  
-   - Ensure `account_index` is available in `available_outputs`.  
-
-4. **Publish Output**:  
-   - Call `publish` once `account_index` meets the deliverable criteria.  
-   - Validate publication succeeds with the correct output.  
+- [ ] Inspect worksheet to confirm `base_worksheet` is available
+- [ ] Check if `account_expanded` exists in `available_outputs`
+- [ ] If `account_expanded` is missing: 
+  - Execute `expand_account` to generate it
+- [ ] Execute `index_accounts` to create `account_index`
+- [ ] Confirm `account_index` appears in `available_outputs`
+- [ ] Publish worksheet to submit deliverable
 
 ## Cautions
-- **Irreversible Steps**: Once `load_dictionary` or `expand_account` is applied, reusing them is invalid and voids the candidate.  
-- **Prerequisite Dependencies**: `dictionary_attached` must be present before `expand_account` is used.  
-- **No Extra Steps**: Avoid unnecessary operations like `map_lines` or `aggregate` as they are unrelated to the target `account_index`.  
-- **Call Limit**: This workflow uses 4 calls (load_dictionary, expand_account, index_accounts, publish), matching the allowed `remaining_calls` of 4.  
-
-Current observations and environment feedback always override this skill.
+- Requires 2 work units for expansion and indexing
+- Assumes base worksheet contains necessary source account data
+- Publication ends the order immediately after submission
+- Cannot be used with other grouping expansions or mappings
+- Verify all prerequisites are met before executing `index_accounts`

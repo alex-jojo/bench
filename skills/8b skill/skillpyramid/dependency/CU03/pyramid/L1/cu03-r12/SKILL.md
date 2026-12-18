@@ -1,37 +1,35 @@
 ---
 name: dependency-cu03-cu03-r12
 description: |
-  Skill: Prerequisite Validation for Preview Installation with Runtime/Glyph Foundation
+  Validates prerequisites for preview installation using shared validation mechanism
 ---
 
-### Skill: Prerequisite Validation for Preview Installation with Runtime/Glyph Foundation  
-**Supported Rules:**  
-- **Foundation First:** Install `runtime_ready` and `glyph_ready` as mandatory prerequisites before validating other dependencies.  
-- **Dependency Check:** Confirm `layout_ready`, `text_ready`, or other required components are present in `available_outputs`.  
-- **Single-Use Constraint:** Installing a component with missing prerequisites voids the image, so validate dependencies before installation.  
-- **Resource Management:** Use `inspect` to verify `available_outputs` and `remaining_calls` before proceeding.  
+# Provisional Skill: Preview Installation Prerequisites  
+## Purpose  
+Validates dependencies for installing `preview_ready` by reusing the shared component-installation-prerequisite-validation skill to ensure prerequisite checks before installation.
 
-**Applicability:**  
-This rule applies when the target output (`preview_ready`) requires unobserved dependencies. The trajectory shows `install_preview` failed due to a prerequisite missing, even though `text_ready` was installed.  
+## When to Use  
+Use this skill when installing `preview_ready` to validate dependencies using the shared prerequisite validation mechanism. It applies to workflows requiring dependency checks before installing `preview_ready`.
 
-**Unresolved Cases:**  
-- **Untested Possibility:** The failure could stem from an unlisted dependency (e.g., `layout_ready` or `export_ready`).  
-- **Evidence-Ruled Out:** The failure was not caused by already installed components (e.g., `runtime_ready` or `text_ready`).  
+## Inputs / Expected Context  
+- `available_outputs`: List of pre-installed components from `starting_stock` or prior installations.  
+- `install_tool`: The `install_preview` tool for the target component.  
+- `required_output`: The output `preview_ready` produced by the installation.  
 
-**Preserved Alternatives:**  
-- The missing prerequisite might be a component not explicitly mentioned in the trajectory (e.g., `layout_ready`).  
-- The failure could also relate to resource limits (e.g., work units) rather than dependencies, though the observation explicitly cites a prerequisite issue.  
+## Workflow  
+1. **Check Dependencies**: Use `[reuse skill: component-installation-prerequisite-validation | when: installing preview_ready | provides: prerequisite validation]` to validate dependencies and ensure all prerequisites are met.  
+2. **Install Preview**: Execute `install_preview` to produce `preview_ready` only after successful validation.  
+3. **Verify Completion**: Confirm `preview_ready` appears in `available_outputs` and no prerequisite violations occurred.  
 
-**Action Guidance:**  
-Use `inspect` to confirm `available_outputs` after foundational installations before attempting `install_preview`.
+## Verification  
+- Confirm `preview_ready` is in `available_outputs` after successful installation.  
+- Ensure no prerequisite violations occurred during the installation process.  
 
-## Workflow
-1. [reuse skill: install-runtime-and-glyph | when: runtime_required | provides: runtime_ready]
-2. Use `inspect` to verify `available_outputs` and `remaining_calls`  
-3. Confirm `layout_ready`, `text_ready`, or other required components are present in `available_outputs` before proceeding with `install_preview`
+## Constraints / Guardrails  
+- **Single-Use Rule**: Installing `preview_ready` with missing prerequisites voids the image.  
+- **Prerequisite Validation**: Delegates to `component-installation-prerequisite-validation` for dependency checks.  
+- **No Redundant Installations**: Only install `preview_ready` after confirming all dependencies are satisfied.  
 
-## Constraints / Guardrails
-- Must install runtime and glyph foundations before validating other dependencies  
-- Installing any component with missing prerequisites voids the image  
-- Cannot be used for components that do not require these foundational elements  
-- Work units must be available for both foundation installations and dependency checks
+## Output  
+- `preview_ready` produced by `install_preview`  
+- Valid `available_outputs` with no `missing_processing_prerequisite` errors

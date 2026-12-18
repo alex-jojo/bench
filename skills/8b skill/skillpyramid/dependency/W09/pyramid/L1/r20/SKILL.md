@@ -1,40 +1,36 @@
 ---
 name: dependency-w09-r20
 description: |
-  Provisional Skill: **Product Delivery Requires Packaging**
+  Ensure delivery acceptance by completing all required processing steps, including packaging, before submission.
 ---
 
-### Provisional Skill: **Product Delivery Requires Packaging**
+### Provisional Skill: **Delivery Requires Full Processing Chain Including Packaging**
 
 **Purpose**  
-Ensure packaging is completed before delivery, following required workflow dependencies.
+Ensure delivery acceptance by completing all required processing steps, including packaging, before submission.
 
 **When to Use**  
-- When submitting a product for delivery, all acceptance rule outputs must be completed, including packaging-station output (`output:package_unit`).  
-- After core-forming, assembly, calibration, and tuning operations.
+- When delivering a product that requires the full processing chain (form_core, assemble_unit, calibrate_bench, tune_unit, package_unit).  
+- When prerequisites for all outputs are confirmed via inspection.  
 
 **Inputs / Expected Context**  
-- Starting stock must include `shape_joint`, `treat_core`, and `activate_joint` (as per system constraints).  
-- Prior completion of `form_core`, `assemble_unit`, `calibrate_bench`, and `tune_unit`.
+- A confirmed `available_outputs` state via `inspect` that includes all prerequisites for the target tools.  
+- The workpiece must have all required outputs defined in the product's acceptance rule.  
 
 **Workflow**  
-1. [reuse skill: treat-core-operation | when: treat_core needed | provides: treat_core]  
-2. Apply `form_core` tool to generate `output:form_core`.  
-3. Apply `assemble_unit` tool to generate `output:assemble_unit`.  
-4. Apply `calibrate_bench` tool to generate `output:calibrate_bench`.  
-5. Apply `tune_unit` tool to generate `output:tune_unit`.  
-6. Apply `package_unit` tool to generate `output:package_unit`.  
-7. Submit product for delivery using `deliver` tool.
+1. **Inspect** the workpiece to verify all prerequisites for required tools (e.g., `form_core`, `assemble_unit`, `calibrate_bench`, `tune_unit`, `package_unit`).  
+2. [reuse skill: direct-tool-execution | when: prerequisites confirmed | provides: direct tool execution]  
+3. **Re-inspect** to confirm all target outputs (`form_core`, `assemble_unit`, `calibrate_bench`, `tune_unit`, `package_unit`) are available.  
+4. **Submit** via `deliver` for product delivery.  
 
 **Verification**  
-- Confirm `output:package_unit` is in `available_outputs` after step 6.  
-- Ensure all prerequisite outputs (`form_core`, `assemble_unit`, etc.) are completed.  
-- Validate `episode_completed_operations` includes all required steps.
+- Confirm all outputs in the product's acceptance rule are in `available_outputs` after execution.  
+- Ensure no prerequisites are missing, as indicated by inspection reports.  
 
 **Constraints / Guardrails**  
-- Single-use: Repeating any operation after success scraps the workpiece.  
-- Packaging is mandatory: Missing `package_unit` results in delivery rejection.  
-- No implicit prerequisites: Assumes prior completion of required steps unless restricted by context.
+- **Mandatory Steps**: `package_unit` must be executed to satisfy delivery acceptance rules.  
+- **Tool-Specific**: Direct execution of tools (e.g., `package_unit`) must follow prerequisite confirmation.  
+- **No Redundancy**: Avoid executing this skill if prerequisites are unverified, as it may fail with `missing_processing_prerequisite`.  
 
 **Output**  
-- `output:package_unit` produced by packaging-station, enabling delivery acceptance.
+- A fully processed product with all required outputs (`form_core`, `assemble_unit`, `calibrate_bench`, `tune_unit`, `package_unit`) available for delivery.

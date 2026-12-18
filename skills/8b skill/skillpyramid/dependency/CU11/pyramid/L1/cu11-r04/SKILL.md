@@ -1,33 +1,36 @@
 ---
 name: dependency-cu11-cu11-r04
 description: |
-  Provisional Skill: PDF Installation Prerequisites with Runtime Dependency
+  Skill: Font Installation Dependency and Prerequisite Validation
 ---
 
-### Provisional Skill: PDF Installation Prerequisites with Runtime Dependency  
+### Skill: Font Installation Dependency and Prerequisite Validation  
 **Supported Rules:**  
-- Installing the PDF component requires unobserved prerequisites that were not fulfilled in this case.  
-- The failure of `install_pdf` (due to `missing_processing_prerequisite`) rules out the possibility of installing PDF without additional components or dependencies.  
-
-**Applicability:**  
-This rule applies to any instance where PDF installation is attempted but fails with a prerequisite error. It does not apply to the Font installation task, which succeeded without such issues.  
+1. **Font Installation Requires Glyph**: The trajectory confirms that `install_font` succeeds only after `install_glyph` is completed (steps 1–2). This establishes a dependency chain where `glyph_ready` must precede `font_ready`.  
+2. **Prerequisite Enforcement**: Installing `install_pdf` failed due to a `missing_processing_prerequisite` (step 4), indicating that components like PDF may depend on unmet requirements (e.g., `layout_ready`, `raster_ready`, or others not installed). This rules out installing PDF without its prerequisites in this context.  
 
 **Unresolved Cases:**  
-- The specific prerequisites for PDF are not identified in this trajectory.  
-- The interaction between PDF and other components (e.g., Layout, Export, or Runtime) remains untested.  
+- **PDF Dependency Ambiguity**: The failure of `install_pdf` does not definitively rule out its installability in other scenarios where its prerequisites (e.g., `layout_ready`, `raster_ready`, or `print_ready`) are met.  
+- **Independent Installations**: The trajectory allows reordering of independent installations (e.g., `install_text` after `install_font`), but dependencies like `glyph_ready` for `font_ready` must be strictly followed.  
 
-**Observations:**  
-- The trajectory confirms that `install_pdf` failed after successfully installing Font, Glyph, and Text.  
-- The failure does not invalidate prior steps (Font installation was completed).  
-- No evidence exists to suggest PDF depends on components already installed (e.g., `runtime_ready`).  
+**Observations Preserved:**  
+- `install_font` succeeds when `glyph_ready` is available.  
+- `install_pdf` failure is tied to unmet prerequisites, not the Font installation itself.  
+- The starting stock included `runtime_ready`, which was not required for the Font task.  
 
-**Alternative Explanations:**  
-1. PDF may require a missing component (e.g., `layout_ready` or `export_ready`) not installed in this case.  
-2. The failure could stem from a system-wide constraint (e.g., insufficient work units or resource limits) unrelated to prerequisites.  
+This skill applies to workflows requiring sequential component installation with explicit dependencies, while preserving flexibility for untested prerequisites in other contexts.
 
-**Note:** This skill does not establish an "always" or "never" rule for PDF installation. It highlights the need to verify prerequisites before attempting PDF installation in future tasks.
+## Workflow
+1. [reuse skill: install-runtime-glyph-font-sequence | when: runtime → glyph → font foundation required | provides: sequential component readiness]
+2. Verify `font_ready` is available in available_outputs
+3. Attempt `install_font` if `glyph_ready` is present
+4. Check for prerequisite failures in dependent components like `install_pdf`
 
-### Workflow
-1. [reuse skill: install-runtime | when: before installing PDF | provides: runtime readiness]
-2. Use the `install_pdf` tool to install the locked PDF component on the work image.
-3. Confirm `pdf_ready` is added to `available_outputs` via inspection.
+## Constraints / Guardrails
+- Depends on sequential foundation installation from `install-runtime-glyph-font-sequence`
+- Must ensure `glyph_ready` is available before `install_font`
+- PDF installation failures indicate unmet prerequisites, not Font installation issues
+- Independent installations may reorder non-dependent components
+
+## Output
+Available_outputs containing runtime_ready, glyph_ready, and font_ready

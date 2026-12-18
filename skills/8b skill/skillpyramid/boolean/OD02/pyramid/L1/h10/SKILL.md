@@ -1,38 +1,33 @@
 ---
-name: od-od02-h10
+name: OD-od02-h10
 description: |
-  Applies promotions by reusing condition evaluation order to determine eligible promotions
+  Applies "CNY 20 off" promotion when subtotal meets threshold and condition is evaluated first.
 ---
 
-# Promotion Application
+# OD-od02-h10: CNY 20 off Promotion Rule
 
 ## Purpose
-Applies promotions by reusing the condition-evaluation-order skill to determine eligible promotions based on order characteristics.
+Applies the "CNY 20 off" promotion when the order subtotal meets the CNY 200 threshold and this condition is evaluated before other competing conditions.
 
 ## When to Use
-When a promotion needs to be applied based on customer order attributes and condition priority rules.
+When determining promotions for orders with a subtotal of at least CNY 200, and this condition is prioritized in the evaluation sequence.
 
 ## Inputs / Expected Context
-- a: First order status
-- b: Membership status
-- c: App channel usage
-- d: Subtotal ≥ CNY 200
-- e: Store-brand item inclusion
-- f: Weekend order placement
+- Order subtotal (d) ≥ CNY 200
+- Condition evaluation order where d is checked before other conditions (e.g., weekend status f)
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: condition evaluation needed | provides: ordered condition checks]
-2. Use the first true condition from the evaluation to select the applicable promotion
-3. If no conditions are met, apply "No promotion" default
+1. [reuse skill: Condition-Evaluation-Logic | when: d is true and evaluated first | provides: promotion decision]
+2. If the evaluation confirms d is the first true condition, apply "CNY 20 off" promotion.
+3. If d is not met or overridden by higher-priority conditions, defer to other promotion rules.
 
 ## Verification
-Confirm promotion is applied based on the first true condition from the condition-evaluation-order skill. Validate that the condition order (d > e > f > a > b > c) is enforced through the referenced skill.
+Confirm "CNY 20 off" is applied when d = true and no higher-priority condition (e.g., f) is met first.
 
 ## Constraints / Guardrails
-- Relies on condition-evaluation-order to enforce strict condition priority
-- Cannot modify condition prioritization
-- Requires all six facts to be available for complete evaluation
-- Does not include promotion logic - only condition checking
+- Requires d to be the first condition in the evaluation sequence.
+- Cannot apply promotion if d is false or another condition is met earlier.
+- Assumes other conditions (a, b, c, e, f) are evaluated in separate rules.
 
 ## Output
-Promotion label based on first true condition from condition-evaluation-order skill
+Promotion label: "CNY 20 off" if d is the first true condition, otherwise defer to other rules.

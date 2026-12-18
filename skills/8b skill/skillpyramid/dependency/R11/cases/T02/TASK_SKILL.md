@@ -1,30 +1,39 @@
-# Attach Dictionary and Publish
+# Dictionary Attachment Handoff Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Attach the account dictionary to the worksheet and publish the deliverable once `dictionary_attached` is confirmed.
+Attach the account dictionary to the worksheet and publish the deliverable when the `dictionary_attached` output is achieved.
 
 ## Possible Strategies
-1. **Check for Dictionary Attachment**: Use `inspect` to verify if `dictionary_attached` is already in `available_outputs`.  
-2. **Load Dictionary if Missing**: If `dictionary_attached` is missing, apply `load_dictionary` to attach the dictionary.  
-3. **Publish Worksheet**: Confirm `dictionary_attached` is present and publish the worksheet to fulfill the deliverable.
+1. Inspect the worksheet to confirm `dictionary_attached` is missing
+2. Load the account dictionary using `load_dictionary` to produce `dictionary_attached`
+3. Verify the dictionary is now attached via inspection
+4. Publish the worksheet once the required output is confirmed
 
 ## Retrieved Lessons
-- **Avoid Redundant Operations**: Use `inspect` before applying `load_dictionary` to prevent unnecessary tool calls (from `dependency-r11-r14`).  
-- **Prerequisite Validation**: Ensure `dictionary_attached` is present before publishing (from `dependency-r11-r09`).  
+- **Avoid redundant dictionary loading** (from dependency-r11-r14): Check if `dictionary_attached` exists before calling `load_dictionary`
+- **Direct publication** (from dependency-r11-r04): Publish immediately after confirming `dictionary_attached` is present
+- **No group expansion needed** (from dependency-r11-r09): The deliverable only requires dictionary attachment, not group expansions
 
 ## Execution Checklist
-- **Step 1: Inspect Outputs**  
-  Use `inspect` to confirm `dictionary_attached` is in `available_outputs` or `starting_stock`.  
-- **Step 2: Load Dictionary (if needed)**  
-  If `dictionary_attached` is missing, execute `load_dictionary` to attach the dictionary.  
-- **Step 3: Publish Worksheet**  
-  Once `dictionary_attached` is confirmed, use `publish` to submit the worksheet.  
+1. **Inspect Initial State**: Use `inspect` to confirm `dictionary_attached` is not in `available_outputs`  
+   - Expected: `dictionary_attached` should be in `initially_missing_outputs`
+
+2. **Load Dictionary**: Execute `load_dictionary` to attach the account dictionary  
+   - Produces: `dictionary_attached`  
+   - Cost: 1 call, 1 work unit  
+
+3. **Verify Attachment**: Use `inspect` again to confirm `dictionary_attached` is now present  
+   - Success criteria: `dictionary_attached` appears in `available_outputs`  
+
+4. **Publish Worksheet**: Execute `publish` to submit the completed worksheet  
+   - Cost: 1 call  
+   - Final check: Ensure `dictionary_attached` is the only required output met  
 
 ## Cautions
-- **Work Unit Constraints**: Ensure sufficient work units (2 available) for `load_dictionary` (1 work unit) and `publish` (0).  
-- **Call Limits**: Use remaining calls (4) efficiently; avoid redundant operations.  
-- **Prerequisite Checks**: Always verify `dictionary_attached` before publishing to prevent voiding the candidate.  
+- **No group expansions**: This workflow does not require `expand_account`, `expand_store`, or `expand_period`  
+- **Single-use processing**: `load_dictionary` can only be applied once; repeated calls will void the candidate  
+- **Work unit management**: With 2 work units available, this workflow uses 1 unit for `load_dictionary` and leaves 1 unit for potential verification steps  
 
 Current observations and environment feedback always override this skill.

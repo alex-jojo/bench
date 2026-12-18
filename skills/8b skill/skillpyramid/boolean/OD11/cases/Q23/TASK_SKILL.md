@@ -1,35 +1,37 @@
-# Promotion Evaluation Schema
+# Promotion Conditional Evaluation Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects a promotion by evaluating conditions in a fixed order using the condition-order-prioritization-schema, mapping met conditions to promotions while respecting priority ordering.
+Select the correct promotion from the given options based on sequential condition evaluation of order attributes.
 
 ## Possible Strategies
-1. Check if order meets first-priority condition (app + store-brand)
-2. Verify second-priority condition (store-brand + weekend)
-3. Confirm third-priority condition (first order + membership)
-4. Apply default "No promotion" if all conditions fail
+1. Evaluate conditions in the order: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (Saturday)
+2. Apply the first true condition's mapped promotion
+3. Default to "No promotion" if all conditions are false
 
 ## Retrieved Lessons
-- **od-od11-h18**: App + store-brand → "Double points" (prioritized over subtotal/day combinations)
-- **od-od11-h07**: Store-brand + weekend → "Free shipping" (validated against other conditions)
-- **od-od11-h13**: Unmet conditions → "No promotion" (default fallback)
-- **condition-order-prioritization-schema**: Fixed condition order and promotion mapping framework
+- Conditions must be evaluated in exact order (a → b → c → d → e → f)
+- "CNY 20 off" applies when app (c) or subtotal ≥200 (d) is the first true condition
+- Store-brand (e) and Saturday (f) combinations trigger "CNY 20 off" but require validation
+- First-time members (a) with store-brand items (e) default to "No promotion" if no other conditions apply
 
 ## Execution Checklist
-1. **Check first-priority condition**: Is the order placed via app (c) and includes store-brand item (e)?  
-   - Current order: c = false (Website), e = true → Condition false  
-2. **Verify second-priority condition**: Does the order include store-brand item (e) and was placed on weekend (f)?  
-   - Current order: e = true, f = true → Condition true → Apply "Free shipping"  
-3. **Confirm third-priority condition**: Is this a first order (a) with membership (b)?  
-   - Current order: a = true, b = true → Condition true (but superseded by earlier true condition)  
-4. **Default fallback**: If all conditions fail, apply "No promotion"  
+1. Check if the order is the customer's first order (a): 
+   - Yes → Consider "Double points" promotion
+2. If a is false, check membership status (b): 
+   - Member → Consider "CNY 20 off" or other promotions
+3. If b is false, check app usage (c): 
+   - App → Apply "CNY 20 off"
+4. If c is false, check subtotal ≥200 (d): 
+   - ≥200 → Apply "CNY 20 off"
+5. If d is false, check store-brand (e) and Saturday (f): 
+   - Both true → Apply "CNY 20 off" (with validation)
+6. If all conditions fail, default to "No promotion"
 
 ## Cautions
-- Conditions must be evaluated in exact order: app/store-brand > store-brand/weekend > first order/membership  
-- Ensure correct mapping between conditions and promotion labels  
-- Validate feedback to confirm correctness of selected promotion  
-- Subtotal/day conditions are secondary to app/store-brand combinations  
-
-Current observations and environment feedback always override this skill.
+- Conditions must be evaluated in strict order; skipping or reordering invalidates results
+- "CNY 20 off" requires explicit validation when store-brand/Saturday conditions are met
+- "Double points" is only applicable for first-time orders (a)
+- Default to "No promotion" only when all conditions are explicitly false
+- Feedback about "CNY 20 off" invalidity must be handled separately

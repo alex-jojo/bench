@@ -1,36 +1,40 @@
 ---
 name: multi-select-gb11-r12
 description: |
-  Skill: Gift Box Packing Rules for Profile-21 with conditional item inclusion
+  Skill: Gift Box Packing Rules Based on Order Attributes with Conditional Item Inclusion
 ---
 
-# Gift Box Packing Rules for Profile-21 with Conditional Item Inclusion
+# Gift Box Packing Rules Based on Order Attributes
 
 ## Purpose
-Apply conditional item inclusion logic for Profile-21, delegating core rules to a shared skill while adding unique requirements for first_order.
+Apply conditional item inclusion rules to pack items based on order attributes like first_order, courier, and gift_wrap.
 
 ## When to Use
-- When packing a gift box for Profile-21 with conditional item requirements
-- When order attributes like `first_order` or `courier` are known
+- When packing a gift box with conditional requirements tied to order attributes
+- When items need to be included/excluded based on boolean attributes
 
 ## Inputs / Expected Context
-- Order attributes: `first_order`, `courier`, `gift_wrap`, `birthday`, `member`
-- Shelf item IDs: a (Tea), b (Cookies), c (Birthday card), d (Tasting sample), e (Decorative ribbon), f (Extra cushioning pad), x (Brand sticker)
+- Order attributes: `first_order`, `courier`, `birthday`, `gift_wrap`
+- Shelf item IDs: a (Tea), b (Cookies), c (Birthday card), d (Tasting sample), f (Extra cushioning pad)
 
 ## Workflow
-1. **Reuse Conditional Logic:**  
-   [reuse skill: conditional-item-inclusion | when: first_order or courier | provides: conditional item inclusion]  
-2. **Add Unique Rule:** If `first_order` is true, pack `a` (Tea).  
-3. **Sealing:** Call `seal()` only after confirming the box contains exactly the required items.  
+1. [reuse skill: conditional-item-inclusion | when: first_order is true | provides: pack a]
+2. [reuse skill: conditional-item-inclusion | when: first_order is true | provides: pack b]
+3. [reuse skill: conditional-item-inclusion | when: courier is true | provides: pack d]
+4. [reuse skill: conditional-item-inclusion | when: courier is true | provides: pack f]
+5. Pack **c (Birthday card)** only if `birthday` is true **and** `gift_wrap` is true.
+6. Seal the box only after confirming all required items are included.
 
 ## Verification
-- Confirm items are included exactly when their corresponding attribute is true
-- Ensure no unneeded items are packed
+- Confirm **a**, **b**, **d**, and **f** are packed when `first_order` and `courier` are true.
+- Ensure **c** is included only when both `birthday` and `gift_wrap` are true.
+- Validate no extra items are added to the box.
 
 ## Constraints / Guardrails
-- Assumes `conditional-item-inclusion` handles base rules for `gift_wrap`, `birthday`, and `member`
-- Does not include items like `y` (Coaster) which are never required
-- Assumes no overlap between attribute conditions unless explicitly stated
+- Requires explicit attribute-value pairs for conditional logic
+- Does not handle items with complex attribute dependencies
+- Must be used with complementary rules for full packing logic
 
 ## Output
-- A box containing only items required by the active order attributes
+- A gift box containing exactly the required items based on order attributes
+- Sealed box with no extra or missing items

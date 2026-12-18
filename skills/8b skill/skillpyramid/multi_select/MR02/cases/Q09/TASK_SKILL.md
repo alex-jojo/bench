@@ -1,34 +1,35 @@
-# Meeting Room Setup by Booking Attributes
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices according to booking attributes using predefined device policies and verify the final state.
+Configures essential devices for training sessions with large in-person attendance based on attribute-based policy evaluation.
 
 ## Possible Strategies
-1. Analyze booking attributes (`training`, `large_meeting`) and apply device rules from the policy.
-2. Identify devices that need to be turned on/off based on attribute values.
-3. Adjust devices one at a time using `set_device`, confirming each change.
-4. Call `ready()` when all required devices are on and others are off.
+1. Enable main lighting for visibility in training sessions
+2. Activate door occupancy sign for large group visibility
+3. Enable lectern amplification for audio support in training sessions
+4. Exclude video conferencing terminal for in-person-only attendance
+5. Avoid whiteboard links without breakout group requirements
 
 ## Retrieved Lessons
-- **Training sessions** require devices `a`, `b`, and `c` to be **on** (from `device-configuration-policy`).
-- **Large meetings** require device `e` to be **on** (from `device-configuration-policy`).
-- Devices `f` and `y` are **not explicitly required** for `training` and `large_meeting` but may remain as-is if not overridden.
+- Main lighting (a) is required for training sessions and large meetings
+- Door occupancy sign (b) is required for large in-person meetings
+- Lectern amplification (e) is required for training sessions
+- Video conferencing terminal (d) is excluded when remote attendees are false
+- Shared whiteboard link (f) is not required without breakout groups
 
 ## Execution Checklist
-1. **Check Initial State**: Devices `c`, `e`, `f`, `y` are on. Devices `a` and `b` are off.
-2. **Activate Required Devices**:
-   - Turn **`a` on** (required for `training`).
-   - Turn **`b` on** (required for `training`).
-   - Confirm `c` and `e` are already on (required for `training` and `large_meeting`).
-3. **Verify Non-Required Devices**:
-   - Leave `f` and `y` as-is (no policy rule mandates changes for `training` and `large_meeting`).
-4. **Final Confirmation**: Call `ready()` when all required devices are on and others are off.
+1. Enable device `a` (Main lighting) for training and large meeting visibility
+2. Enable device `b` (Door occupancy sign) for large in-person attendance
+3. Enable device `e` (Lectern amplification) for training audio support
+4. Confirm no other devices are enabled (exclude d and f)
+5. Call `ready()` to finalize configuration
 
 ## Cautions
-- Ensure no conflicting rules override the policy (e.g., `presentation` or `remote_attendees` are false, so their rules do not apply).
-- If `f` or `y` need adjustment, check for unaccounted policy rules (e.g., `breakout_groups` or `remote_attendees`).
-- Reserve one call to `ready()` for final confirmation.
+- Do not enable video conferencing terminal (d) for in-person-only sessions
+- Avoid adding unnecessary devices beyond the required three
+- Verify all required devices are enabled before final confirmation
+- This configuration assumes no presentation or remote attendees
 
 Current observations and environment feedback always override this skill.

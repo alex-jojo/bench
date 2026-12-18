@@ -1,38 +1,57 @@
 ---
 name: multi-select-pr08-r19
 description: |
-  Supplier Application Review Rules with reuse of settlement-channel-check-applicability
+  Supplier Application Check Applicability Rules with Reused Mandatory Checks
 ---
 
-# Supplier Application Review Rules
+# Supplier Application Check Applicability Rules
 
 ## Purpose
-Defines the workflow for reviewing supplier applications, including reuse of a shared skill to determine applicability of settlement-channel-specific checks.
+Determines which checks apply to a supplier application based on settlement_region, settlement_channel, data_access, onsite_service, and supplier_tier attributes, reusing mandatory checks for entity identity (A) and account ownership (B).
 
 ## When to Use
-Use this skill when evaluating supplier applications with attributes `settlement_channel`, `onsite_service`, `data_access`, and `supplier_tier`.
+- When evaluating check applicability for supplier applications
+- When settlement_channel is "direct" (Check C)
+- When onsite_service is true (Check F)
+- When data_access is "anonymous" (Check E)
+- Always requires checks A and B for entity verification and account ownership
 
 ## Inputs / Expected Context
-- settlement_channel: "direct" or "platform"
-- onsite_service: boolean
-- data_access: "none", "anonymous", or "personal"
-- supplier_tier: "standard" or "premium"
+- Application ID
+- Settlement_region (domestic/overseas)
+- Settlement_channel (direct/platform)
+- Data_access (none/anonymous/personal)
+- Onsite_service (true/false)
+- Supplier_tier (standard/premium)
+- Applicant's name and credential name
+- Applicant's entity ID and account owner's entity ID
 
 ## Workflow
-1. [reuse skill: settlement-channel-check-applicability | when: evaluating settlement_channel | provides: check applicability for C/D]
-2. Inspect checks A (Entity identity) and B (Account ownership) always required.
-3. Inspect check E (Data processing terms) when `data_access` is "anonymous".
-4. Inspect check F (Onsite staff credentials) when `onsite_service` is true.
-5. Submit report with findings and decision (`approve` if no defects, `request_changes` if any check fails).
+1. [reuse skill: always-required-checks-a-b | when: always required | provides: entity identity and account ownership verification]
+2. **Check C (Direct settlement documents)**  
+   - Apply if `settlement_channel == "direct"`  
+   - Use `inspect(application_id, "C")` to verify document number, issuer verification, and validity
+3. **Check F (Onsite staff credentials)**  
+   - Apply if `onsite_service == true`  
+   - Use `inspect(application_id, "F")` to verify staff credentials
+4. **Check E (Data processing terms)**  
+   - Apply if `data_access == "anonymous"`  
+   - Use `inspect(application_id, "E")` to verify purpose limitations, access controls, and deletion terms
+5. **Check D (Platform payment authorization)**  
+   - Apply if `settlement_channel == "platform"`  
+   - Use `inspect(application_id, "D")` to verify authorizing entity and signature
 
 ## Verification
-Confirm all required checks are inspected based on attribute values. Validate that the shared skill correctly delegates to C or D based on `settlement_channel`.
+- Confirm mandatory checks A and B are always executed
+- Validate conditional checks (C, E, F, D) based on attribute values
+- Ensure all findings are properly documented with evidence IDs
 
 ## Constraints / Guardrails
-- Requires complete attribute values for proper evaluation
-- Does not handle checks beyond A, B, E, F
-- Shared skill handles C/D applicability exclusively
+- **Mandatory Checks**: A and B must always be executed regardless of other attributes
+- **Conditional Checks**: C, E, F, D apply based on specific attribute values
+- **No Attribute Dependencies**: A and B are not conditionally tied to settlement_region, settlement_channel, etc.
+- **Defective Material**: Invalid findings in conditional checks require `request_changes` but do not affect mandatory checks
 
 ## Output
-- Check results for A, B, E, F
-- Decision: "approve" or "request_changes"
+- Findings for all applicable checks (A, B, C, D, E, F) with evidence IDs
+- Decision: `approve` if all mandatory checks pass and conditional checks are valid; `request_changes` if any defective findings exist

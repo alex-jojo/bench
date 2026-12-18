@@ -1,36 +1,43 @@
 ---
 name: multi-select-mr09-r14
 description: |
-  Skill: Provisional Setup Rules for Training with Remote Attendees (with breakout group adjustments)
+  Device Requirements for Large Meetings with Remote Attendees and Breakout Groups (reusing foundational setup)
 ---
 
-### Skill: Provisional Setup Rules for Training with Remote Attendees (with breakout group adjustments)
+### Device Requirements for Large Meetings with Remote Attendees and Breakout Groups
 
-**Supported Rules:**  
-- **Device `c`**: Required when `remote_attendees` is true (confirmed by reward for turning it on in R14).  
-- **Device `e`**: Required when `training` is true (confirmed by reward for turning it on in R14).  
-- **Device `y`**: Should be off when `remote_attendees` is true (confirmed by reward for turning it off in R14).  
-- **Device `x`**: Must be off when `breakout_groups` is true (reused from device-x-off-breakout-groups).  
+**Purpose**  
+Provide device requirements for large meetings with remote attendees and breakout groups, building on the foundational large-meeting setup.
 
-**Applicability:**  
-These rules apply to bookings where `training` is true, `remote_attendees` is true, and `large_meeting` is false.  
+**When to Use**  
+- When `large_meeting = true`  
+- When `remote_attendees = true`  
+- When `breakout_groups = true`  
+- As an extension of the `large-meeting-foundational-devices` skill for additional configuration needs
 
-**Workflow:**  
-1. [reuse skill: device-x-off-breakout-groups | when: breakout_groups is true | provides: device x off]  
-2. Check if `remote_attendees` is true. If yes, turn on device `c` (reward 1).  
-3. Check if `training` is true. If yes, turn on device `e` (reward 1).  
-4. Check if `remote_attendees` is true. If yes, turn off device `y` (reward 1).  
+**Inputs / Expected Context**  
+- `large_meeting = true`  
+- `remote_attendees = true`  
+- `breakout_groups = true`  
+- Implicit dependency on `large-meeting-foundational-devices` for core devices
 
-**Verification:**  
-- Confirm device `x` is off in the final on-list when `breakout_groups` is true.  
-- Confirm devices `c` and `e` are on when `remote_attendees` and `training` are true.  
-- Confirm device `y` is off when `remote_attendees` is true.  
+**Workflow**  
+1. [reuse skill: large-meeting-foundational-devices | when: large_meeting = true | provides: a, b]  
+2. Enable **Shared whiteboard link (f)** for `breakout_groups` (confirmed by step 1).  
+3. Enable **Video conferencing terminal (d)** for `remote_attendees` (confirmed by step 2).  
+4. Enable **Projector (c)** for `presentation` (confirmed by step 3).  
+5. Do not enable **Lectern amplification (e)**, **Decorative lights (y)**, or **Background music (x)** unless explicitly required by other attributes.  
 
-**Constraints / Guardrails:**  
-- Only applies when `training` is true, `remote_attendees` is true, and `large_meeting` is false.  
-- Device `x` rule is conditionally applied via reuse when `breakout_groups` is true.  
-- Assumes device `x` is part of the device catalog.  
-- Does not affect other devices or attributes.  
+**Verification**  
+- Confirm `a` and `b` are enabled via `large-meeting-foundational-devices`.  
+- Ensure `f`, `d`, and `c` are enabled for their respective attributes.  
+- Validate no unnecessary devices are included (reward system confirms correctness).  
 
-**Output:**  
-- Devices `c` and `e` are on, device `y` is off, and device `x` is off when `breakout_groups` is true, aligning with policy for training with remote attendees and breakout groups.
+**Constraints / Guardrails**  
+- Requires `large_meeting = true` as a prerequisite.  
+- Does not override or conflict with `large-meeting-foundational-devices` logic.  
+- Additional attributes like `presentation` may trigger further device requirements.  
+
+**Output**  
+- `a` (Main lighting), `b` (Door occupancy sign) from `large-meeting-foundational-devices`.  
+- `f` (Shared whiteboard link), `d` (Video conferencing terminal), and `c` (Projector) enabled for specific attributes.

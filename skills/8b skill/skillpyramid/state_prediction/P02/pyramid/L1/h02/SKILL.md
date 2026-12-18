@@ -1,52 +1,41 @@
 ---
 name: state-prediction-p02-h02
 description: |
-  Skill for Transition Rules of Glyphs g1, g2, g3 with toggle-cell reuse
+  Skill for P02: Transition Rules for Glyphs g1, g2, g3 with shared toggle operation
 ---
 
-# Skill for Transition Rules of Glyphs g1, g2, g3
+# Skill for P02: Transition Rules for Glyphs g1, g2, g3
 
 ## Purpose
-Apply glyph-specific transition rules using a reusable toggle-cell operation for cell state changes.
+Define transition rules for glyphs g1, g2, and g3, using a shared toggle operation for base cell flips.
 
 ## When to Use
-- When handling cell interactions with glyphs g1, g2, or g3
-- When the task requires glyph-specific state transitions
+When applying transition rules to cells with glyphs g1, g2, or g3 in the P02 task.
 
 ## Inputs / Expected Context
-- A 3x3 grid with cells labeled A-I (row-major order)
-- Each cell has a value (0 or 1) and a glyph (g1/g2/g3)
-- The original board state must be used for simultaneous updates
+- The clicked cell's current value (0 or 1)
+- The cell's position on the board (row, column)
+- The glyph type (g1, g2, or g3)
 
 ## Workflow
-1. Identify the clicked cell's position (A-I) and current value
-2. Determine the glyph type (g1, g2, or g3)
-3. For **g1**:
-   [reuse skill: toggle-cell | when: g1 cell clicked | provides: cell toggle]
-   - Toggle the clicked cell's value
-4. For **g2/g3**:
-   - Check if the clicked cell is 1
-   - If yes: 
-     [reuse skill: toggle-cell | when: g2/g3 cell is 1 | provides: cell toggle]
-     - Toggle the clicked cell's value
-     - Toggle the right neighbor's value (if within bounds)
-   - If no: 
-     - Leave the cell and neighbors unchanged
-5. Apply all changes using the original state as the reference
+1. **For g1/g2**:  
+   [reuse skill: toggle-cell | when: cell is g1 or g2 | provides: base toggle]  
+   Flip the clicked cell's value (0→1 or 1→0).  
+2. **For g3**:  
+   - Flip the clicked cell's value (0→1 or 1→0).  
+   - If the clicked cell is 1, flip its right neighbor (if it exists).  
+3. **Boundary Handling**: Neighbors outside the board are ignored.
 
 ## Verification
-- Confirm g1 cells toggle their value
-- Confirm g2/g3 cells toggle themselves and right neighbors when value is 1
-- Ensure neighboring cells are only modified when specified
-- Validate that all updates occur simultaneously
+- Confirm the clicked cell's value has changed for g1/g2.  
+- Verify the clicked cell's value and right neighbor (if applicable) for g3.  
+- Ensure no other cells are modified.
 
 ## Constraints / Guardrails
-- No boundary-specific effects (edges behave like interior cells)
-- No cascading or chained interactions
-- Only the clicked cell and its right neighbor are modified for g2/g3
-- The toggle-cell operation is used as a foundational step
+- No boundary-specific behavior for base toggle.  
+- Neighbor flips for g3 only occur when the cell is 1.  
+- Applies simultaneously to all cells in the board state.
 
 ## Output
-- g1 cells: Value flipped (0 ↔ 1)
-- g2/g3 cells: Value flipped and right neighbor flipped if original value was 1
-- All other cells remain unchanged
+- For g1/g2: Clicked cell's value is inverted (0↔1) with no neighbor changes.  
+- For g3: Clicked cell's value is inverted, and its right neighbor (if exists) is also inverted if the cell was 1.

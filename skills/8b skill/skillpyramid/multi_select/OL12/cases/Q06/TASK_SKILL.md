@@ -1,33 +1,29 @@
-# Onboarding Letter Preparation
+# Onboarding Remote Employee Sections Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates an onboarding letter with mandatory and conditional sections based on employee attributes, ensuring all fields match reference data exactly.
+Select required onboarding sections for remote employees based on policy rules and fact dependencies, prioritizing mandatory appointment inclusion.
 
 ## Possible Strategies
-1. Reuse always-required-sections for foundational sections (Position/Start Date, Contact Information)
-2. Include conditional sections based on normally_remote=true attribute
-3. Verify all fields match reference data before submission
+1. Confirm mandatory appointment section (a) through policy rules
+2. Evaluate remote access requirements (f) based on normally_remote flag
+3. Exclude conditional sections not triggered by current facts
 
 ## Retrieved Lessons
-- Always include Sections A (Position/Start Date) and B (Contact Information) via reused skill
-- Include Section F (Access Slot) when normally_remote is true
-- Include Section X (Referral Code) when normally_remote is true
-- Ensure all fields match reference data exactly
-- Avoid duplicate sections or incorrect field entries
+- From multi-select-ol12-r12: Mandatory appointment (a) must be included
+- From multi-select-ol12-r05: Remote access (f) required when normally_remote = true
+- From multi-select-ol12-r08: Conditional sections x and y are excluded as untested
 
 ## Execution Checklist
-1. Write Section A with position and start_date from reference data
-2. Write Section B with contact_name and contact_email from reference data
-3. Since normally_remote is true, write Section F with access_slot value
-4. Since normally_remote is true, write Section X with referral_code value
-5. Submit draft after verifying all required sections are correctly included
+- Add section 'a' (Appointment) - mandatory for all onboarding workflows
+- Add section 'f' (Remote access) - required when normally_remote = true
+- Exclude sections b, c, d, e, x, y - no triggering conditions met
+- Verify no duplicates or missing sections before submission
 
 ## Cautions
-- Do not include sections not required by attribute conditions
-- Verify field values match reference data exactly
-- Avoid duplicate sections or incorrect field entries
-- Reserve one call for submit action
+- Do not assume requirements based on section names
+- Strictly follow policy dependencies rather than default assumptions
+- Ensure no untested sections (x, y) are included
 
 Current observations and environment feedback always override this skill.

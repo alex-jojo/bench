@@ -1,51 +1,36 @@
-# Door Position Resolution Workflow
+# Deliver Door Positions in Model Coordinates
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates by sequentially processing wall data, calibrating fragments, and preparing openings.
+Generate door positions in model coordinates from architectural drawings by constructing a wall network and resolving door placements.
 
 ## Possible Strategies
-1. Assemble fragmented drawings into a coherent plan using `stitch_sheets` and calibrate fragments with `calibrate_east_sheet`, `calibrate_west_sheet`, and `calibrate_mosaic`.
-2. Extract and refine wall axes via `extract_wall_axes`, split them at intersections with `split_intersections`, and weld endpoints into a network using `weld_endpoints`.
-3. Generate full-height walls with `extrude_walls` and cut openings with `cut_openings` to produce `walls_with_openings`.
-4. Resolve door positions using `resolve_door_positions` with the prepared wall data.
-5. Submit the final output via `publish`.
+1. **Stitch Fragments**: Register source sheets into an assembled plan using `stitch_sheets`.
+2. **Extract Wall Axes**: Derive wall axes from the assembled plan via `extract_wall_axes`.
+3. **Split Intersections**: Break axes at crossings with `split_intersections`.
+4. **Form Wall Network**: Join endpoints into a network using `weld_endpoints`.
+5. **Resolve Positions**: Locate door openings in model coordinates with `resolve_door_positions`.
+6. **Publish Output**: Export the final `door_positions` artifact.
 
 ## Retrieved Lessons
-- **Wall Openings Dependency** (`dependency-fp01-r07`): `resolve_door_positions` requires `walls_with_openings`, which depends on `cut_openings` after `extrude_walls`.
-- **Axis Preparation** (`dependency-fp01-r16`): Splitting wall axes (`split_intersections`) and welding endpoints (`weld_endpoints`) are prerequisites for accurate door positioning.
-- **Sequential Processing** (`dependency-fp01-r14`): Wall extrusion (`extrude_walls`) and opening cuts (`cut_openings`) must precede door resolution to ensure structural alignment.
+- **Wall Network Dependency**: `resolve_door_positions` requires `wall_network` (from `weld_endpoints`) as a prerequisite (dependency-fp01-r01).
+- **Sequential Processing**: Wall axes must be split and welded before resolving door positions (dependency-fp01-r13).
+- **Fragment Alignment**: Source sheets must be stitched into an assembled plan before wall processing (hierarchical-model-completion-workflow).
 
 ## Execution Checklist
-1. **Assemble Plan**: Use `stitch_sheets` to register source_sheets into `assembled_plan`.  
-   - *Check*: Confirm `assembled_plan` is in available_outputs.  
-
-2. **Calibrate Fragments**: Execute `calibrate_east_sheet`, `calibrate_west_sheet`, and `calibrate_mosaic` to align fragments.  
-   - *Check*: Verify `east_metric`, `west_metric`, and `metric_mosaic` are present.  
-
-3. **Extract Wall Axes**: Run `extract_wall_axes` to generate `wall_axes`.  
-   - *Check*: Ensure `wall_axes` is available.  
-
-4. **Split and Weld Axes**: Use `split_intersections` to create `split_axes`, then `weld_endpoints` to form `wall_network`.  
-   - *Check*: Confirm `split_axes` and `wall_network` are in inventory.  
-
-5. **Extrude Walls**: Apply `extrude_walls` to produce `wall_solids`.  
-   - *Check*: Validate `wall_solids` exists.  
-
-6. **Cut Openings**: Execute `cut_openings` to generate `walls_with_openings`.  
-   - *Check*: Ensure `walls_with_openings` is available.  
-
-7. **Resolve Door Positions**: Use `resolve_door_positions` to calculate `door_positions`.  
-   - *Check*: Confirm `door_positions` is in available_outputs.  
-
-8. **Submit Output**: Call `publish` to deliver `door_positions` as the final deliverable.  
-   - *Check*: Ensure all required outputs are present before submission.  
+- **Confirm Input**: Ensure `source_sheets` is available in starting_stock.
+- **Stitch Sheets**: Use `stitch_sheets` to create `assembled_plan` (required for wall axis extraction).
+- **Extract Axes**: Run `extract_wall_axes` on `assembled_plan` to generate `wall_axes`.
+- **Split Axes**: Apply `split_intersections` to `wall_axes` for `split_axes`.
+- **Weld Endpoints**: Use `weld_endpoints` on `split_axes` to produce `wall_network`.
+- **Resolve Doors**: Execute `resolve_door_positions` with `wall_network` to obtain `door_positions`.
+- **Publish Output**: Call `publish` only when `door_positions` is confirmed in inventory.
 
 ## Cautions
-- **Starting Stock Assumption**: This workflow assumes `source_sheets` are available in starting_stock. If missing, adjust steps to account for absent inputs.
-- **Sequential Dependency**: Skipping any step (e.g., omitting `split_intersections`) will fail `resolve_door_positions`. Process steps in strict order.
-- **Resource Limits**: Monitor remaining calls and work units to avoid exceeding limits during sequential operations.
-- **Calibration Requirement**: Calibration steps (`calibrate_east_sheet`, etc.) are critical for aligning fragments; omitting them will invalidate wall data.  
+- **Missing Fragments**: If `source_sheets` are incomplete, stitching will fail, halting subsequent steps.
+- **Invalid Order**: Skipping `stitch_sheets` or `weld_endpoints` will prevent `resolve_door_positions` from succeeding.
+- **Resource Limits**: Monitor remaining calls (14 available) and work units (12) to avoid exceeding limits during sequential steps.
+- **No Reuse**: All steps must be executed from scratch; prior outputs cannot be reused due to single-use processing rules.
 
 Current observations and environment feedback always override this skill.

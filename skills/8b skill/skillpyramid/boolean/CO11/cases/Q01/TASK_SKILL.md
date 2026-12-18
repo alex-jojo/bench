@@ -1,37 +1,35 @@
-# File Team Identifier Skill
+# Team Ownership Rules
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file ownership by evaluating path components and filename extensions according to priority rules.
+Assigns the correct team to a file path based on predefined conditions and prioritization rules.
 
 ## Possible Strategies
-1. Check for presence of `generated`, `v2`, or `models` directories at any depth (highest priority)
-2. Check if path starts with `sdk/tests/` (second priority)
-3. Check if payments directory follows `sdk/src/` or `sdk/tests/` (third priority)
-4. Default to `.py` files as core team if no other conditions match
+1. Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a). If true, assign to `@example/payments`.
+2. If condition a is not met, check if the path starts with `sdk/tests/` (condition b). If true, assign to `@example/quality`.
+3. If conditions a and b are not met, check for any directory component being `generated`, `v2`, or `models` (conditions c/d/e). If true, assign to `@example/sdk-tooling`.
+4. If none of the above conditions apply, use the default rule (filename ends with `.py`, condition f) and assign to `@example/core`.
 
 ## Retrieved Lessons
-- **Generated/v2/models directories** override other conditions (CO-co11-h18)
-- **Payments directory** under `sdk/tests/` maps to `@example/payments` (CO-co11-h08)
-- **Test files** in `sdk/tests/` may map to `@example/sdk-tooling` or `@example/core` (CO-co11-h13)
-- **Models directory** directly maps to `@example/core` (CO-co11-h07)
+- **team-ownership-rules**: Conditions are evaluated in strict order (a → b → c/d/e → default). The first matching condition determines the team. Filename extensions are irrelevant unless part of conditions c/d/e.
 
 ## Execution Checklist
-1. Split the path into components and identify all directory names
-2. Check if any directory is exactly `generated`, `v2`, or `models` (conditions c/d/e)
-   - If yes → assign `@example/sdk-tooling`
-3. If not, check if path starts with `sdk/tests/` (condition b)
-   - If yes → assign `@example/quality`
-4. If not, check if payments directory follows `sdk/src/` or `sdk/tests/` (condition a)
-   - If yes → assign `@example/payments`
-5. If none match, check if filename ends with `.py` (condition f)
-   - If yes → assign `@example/core`
+- **Check condition a**: Does the path start with `sdk/src/payments/` or `sdk/tests/payments/`?  
+  - If yes → submit `@example/payments`.  
+  - If no → proceed to next condition.  
+- **Check condition b**: Does the path start with `sdk/tests/`?  
+  - If yes → submit `@example/quality`.  
+  - If no → proceed to next condition.  
+- **Check conditions c/d/e**: Is there a directory component `generated`, `v2`, or `models` at any depth?  
+  - If yes → submit `@example/sdk-tooling`.  
+  - If no → proceed to default.  
+- **Default**: Is the filename ending with `.py`?  
+  - If yes → submit `@example/core`.
 
 ## Cautions
-- Prioritize directory checks over filename extensions
-- `generated`, `v2`, and `models` directories take precedence over tests/payments
-- `.py` files default to core team when no other conditions match
-- Test files in `sdk/tests/` may require additional validation for team ownership
+- Conditions are evaluated in strict order. Overlapping conditions (e.g., a path matching both a and b) will use the first matched condition.  
+- The filename's business purpose or later directories named `payments` are ignored.  
+- Ensure the path is split correctly into directory components before evaluation.  
 
 Current observations and environment feedback always override this skill.

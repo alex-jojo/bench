@@ -1,51 +1,43 @@
 ---
 name: multi-select-ol02-r02
 description: |
-  Onboarding Letter Section Inclusion with Delegated Rules
+  Onboarding Section Selection Based on Employee Attributes with Atomic Reuse
 ---
 
-### Provisional Skill: Onboarding Letter Section Inclusion with Delegated Rules
-
-**Supported Rules:**  
-1. **Section A (Position & Start Date):** Always included regardless of employee attributes.  
-   - *Evidence:* Observed in all successful attempts (trajectory R02).  
-   - *Applicability:* Mandatory for all work orders.  
-
-2. **Section B (Contact Information):** Always included regardless of employee attributes.  
-   - *Evidence:* Observed in all successful attempts (trajectory R02).  
-   - *Applicability:* Mandatory for all work orders.  
-
-[reuse skill: section-inclusion-rules | when: determining section inclusion | provides: atomic section inclusion logic]
+# Provisional Skill: Onboarding Section Selection Based on Employee Attributes
 
 ## Purpose
-Defines mandatory sections for onboarding letters and delegates complex inclusion logic to a shared skill, ensuring consistency across workflows.
+Selects required onboarding sections based on employee attributes using atomic capabilities for appointments and remote access.
 
 ## When to Use
-Triggered when determining which sections to include in an onboarding letter based on employee attributes.
+- When selecting sections for new hires
+- When attributes like `cross_city_move` or `normally_remote` are known
 
 ## Inputs / Expected Context
-- `cross_city_move`: Boolean indicating cross-city relocation
-- `support_requested`: Boolean indicating relocation support request
-- `normally_remote`: Boolean indicating remote work status
-- `cohort_training`: Boolean indicating training participation
-- `company_equipment`: Boolean indicating equipment provision
+- `cross_city_move` (boolean)
+- `normally_remote` (boolean)
+- `support_requested` (boolean)
+- `company_equipment` (boolean)
+- `cohort_training` (boolean)
 
 ## Workflow
-1. Always include sections `a` (Position/Start Date) and `b` (Contact Info)
-2. Delegate section inclusion logic to `section-inclusion-rules` for all other sections
-3. Ensure each section is written exactly once through delegated validation
+1. [reuse skill: appointment-remote-access | when: cross_city_move or normally_remote | provides: a and/or f]
+2. Add "b" (Onboarding contact) regardless of attributes
+3. Add "d" (Equipment handover) if `company_equipment` is true
+4. Add "c" (Training schedule) if `cohort_training` is true
+5. Exclude "f" (Remote access) when `normally_remote` is false (handled by reused skill)
+6. Never add "x" (Referral award) or "y" (Anniversary benefit) for new hires
 
 ## Verification
-- Confirm sections `a` and `b` are always present
-- Validate no duplicate sections exist
-- Check delegated logic matches reference data when included
+Confirm "a" is present when cross_city_move is true
+Confirm "f" is present when normally_remote is true
+Ensure "b", "d", and "c" are added based on their conditions
+Verify "x" and "y" are excluded
 
 ## Constraints / Guardrails
-- Sections must be written exactly once
-- Inclusion depends on up to two attributes per section
-- Always include sections `a` and `b` regardless of attributes
+- Relies on atomic skill for conditional sections
+- Does not handle non-atomic sections like "b", "d", or "c"
+- Must be used with clear attribute values
 
 ## Output
-- Mandatory sections `a` and `b` with correct field values
-- Delegated sections from `section-inclusion-rules` with accurate conditions
-- No duplicate sections
+Set containing "a", "b", "c", "d", and/or "f" based on attribute values

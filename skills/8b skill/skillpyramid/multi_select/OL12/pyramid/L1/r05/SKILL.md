@@ -1,37 +1,41 @@
 ---
 name: multi-select-ol12-r05
 description: |
-  Onboarding letter section inclusion rules with delegated mandatory sections
+  Provisional Skill: Relocation Support (Section e) and Remote Access (Section f) Applicability
 ---
 
-# Onboarding Letter Section Inclusion Rules
+# Provisional Skill: Relocation Support (Section e) and Remote Access (Section f) Applicability
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, delegating mandatory sections to a reusable skill.
+Determines applicability of relocation support (e) and remote access (f) based on employee attributes, while reusing the always-appointment skill for mandatory appointments.
 
 ## When to Use
-When generating an onboarding letter for an employee with specific attributes affecting section requirements.
+- When evaluating section requirements for employees with relocation requests or remote work attributes
+- As part of onboarding workflows requiring conditional section inclusion
 
 ## Inputs / Expected Context
-- Employee's position and start date (handled by always-required-sections)
-- Employee's contact name and email address (handled by always-required-sections)
-- Employee's normally_remote status
-- Employee's cross_city_move status
-- Employee's support_requested status
+- `cross_city_move` (boolean)
+- `support_requested` (boolean)
+- `normally_remote` (boolean)
+- `cohort_training` (boolean)
+- `company_equipment` (boolean)
 
 ## Workflow
-1. [reuse skill: always-required-sections | when: onboarding letter generated | provides: position & start date, contact info]
-2. If employee is normally_remote: Include section "f" (Access Slot)
-3. If employee requires relocation support: Include relocation sections (handover method, relocation contact)
-4. Exclude section "y" (Benefit Name) as it was incorrectly included in previous attempts
+[reuse skill: always-appointment | when: onboarding | provides: appointment]
+1. If `cross_city_move` is true, add section e ("Relocation support") regardless of `support_requested` status
+2. If `normally_remote` is true, consider adding section f ("Remote access") based on policy implications
+3. Evaluate other sections (b, c, d) through separate policy checks
 
 ## Verification
-Confirm mandatory sections are included via reuse, conditional sections are added based on attributes, and excluded sections are omitted.
+- Confirm section a is delegated via reuse
+- Validate conditional additions of e and f against policy rules
+- Ensure no direct section a inclusion remains
 
 ## Constraints / Guardrails
-- Must delegate mandatory sections to always-required-sections
-- Conditional sections depend on specific attribute values
-- Cannot include excluded sections like "y" (Benefit Name)
+- Cannot override the always-appointment skill's mandatory inclusion
+- Relocation support (e) depends on cross-city move policy, not just requests
+- Remote access (f) requires explicit policy linkage to `normally_remote`
 
 ## Output
-Onboarding letter with mandatory sections from always-required-sections and attribute-dependent sections as applicable
+- Delegated appointment section (a)
+- Conditional additions of e and f based on employee attributes

@@ -1,24 +1,47 @@
 ---
-name: multi-select-mr04-r15
+name: device-requirements-large-meeting
 description: |
-  Configure devices for large training meetings using attribute-based rules
+  Manages device setup for large meetings with remote attendees, presentations, and breakout groups by reusing main lighting enabling logic
 ---
 
-### Provisional Skill: Device Configuration for Large Training Meetings  
-**Supported Rules:**  
-1. **Large meetings (large_meeting=true) with training (training=true) require attribute-based device state determination.**  
-   - Evidence: The shared logic in `set-device-states-by-attributes` handles critical device states like `a`, `b`, and `e` being on, while ensuring `x` is off for this scenario.  
-   - Applicability: Valid when `large_meeting=true` and `training=true`.  
+### Skill: Device Requirements for Large Meetings with Remote Attendees, Presentations, and Breakout Groups
 
-**Unresolved Alternatives:**  
-- **Device d and f:** Their final on-state remains unexplained, but the shared skill's logic will handle these based on attribute combinations.  
-- **Breakout groups (breakout_groups=false):** Unified configuration is assumed, but no explicit testing was performed.  
+**Purpose**  
+Configures room devices for large meetings with remote participation, presentations, and breakout groups, reusing main lighting activation logic.
 
-**Excluded Possibility:**  
-- **Remote attendees (remote_attendees=false):** No remote tools are modified, as expected.  
+**When to Use**  
+When `large_meeting` is true, and any combination of `remote_attendees`, `presentation`, or `breakout_groups` attributes apply.
 
-**Caveat:** This skill delegates to `set-device-states-by-attributes` and applies only to the observed case. Further testing is needed for other attribute combinations.  
+**Inputs / Expected Context**  
+- `large_meeting` flag  
+- `remote_attendees` flag  
+- `presentation` flag  
+- `breakout_groups` flag  
 
-**Trajectory Reference:** R15 (steps 1–5, reward 0 on final `ready()` call).
+**Workflow**  
+1. [reuse skill: main-lighting-enabling | when: large_meeting | provides: main lighting]  
+2. If `remote_attendees` is true, enable video conferencing terminal (d)  
+3. If `presentation` is true, enable projector (c) and lectern amplification (e)  
+4. If `presentation` or `breakout_groups` is true, enable shared whiteboard link (f)  
+5. If `large_meeting` is true, enable door occupancy sign (b)  
 
-[reuse skill: set-device-states-by-attributes | when: large_meeting=true and training=true | provides: attribute-based device state determination]
+**Verification**  
+- Main lighting (a) must be confirmed via the reused skill  
+- Video conferencing terminal (d) enabled when `remote_attendees` is true  
+- Projector (c) and lectern amplification (e) enabled for `presentation`  
+- Shared whiteboard link (f) enabled for `presentation` or `breakout_groups`  
+- Door occupancy sign (b) enabled for `large_meeting`  
+
+**Constraints / Guardrails**  
+- Main lighting (a) is always required through the reused skill  
+- Cannot override or omit main lighting (a)  
+- Other devices follow attribute-based conditional logic  
+- Must ensure all devices are enabled in a single workflow  
+
+**Output**  
+The on-list must include:  
+- Device a (Main lighting) via reused skill  
+- Device d (Video conferencing terminal) if `remote_attendees` is true  
+- Devices c and e (Projector, Lectern amplification) if `presentation` is true  
+- Device f (Shared whiteboard link) if `presentation` or `breakout_groups` is true  
+- Device b (Door occupancy sign) if `large_meeting` is true

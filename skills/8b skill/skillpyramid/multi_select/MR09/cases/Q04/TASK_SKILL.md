@@ -1,35 +1,32 @@
-# Room Setup for Breakout Groups, Presentation, and Remote Attendees
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the meeting room based on breakout groups, presentation, and remote attendees attributes using device policies, then validate against initial observation.
+Configure the meeting room by enabling required devices based on attributes like presentation, remote attendance, breakout groups, and others.
 
 ## Possible Strategies
-1. Ensure device x is off for breakout groups using the `device-x-off-breakout-groups` skill.
-2. Turn on device f for remote attendees and breakout groups as per multi-select-mr09-r05.
-3. Verify devices a, b, d, e are on (initial state) and confirm no other devices are required.
+1. Enable **Projector (c)** for **presentation** (true).
+2. Enable **Video Conferencing Terminal (d)** for **remote_attendees** (true).
+3. Enable **Shared Whiteboard Link (f)** for **breakout_groups** (true).
+4. Confirm room readiness with `ready()`.
 
 ## Retrieved Lessons
-- **Breakout Groups (breakout_groups = true):** Device x must be off (from `device-x-off-breakout-groups`).
-- **Remote Attendees (remote_attendees = true):** Device f must be on (from multi-select-mr09-r05).
-- **Presentation (presentation = true):** Device a must be on (from multi-select-mr09-r20).
-- **Initial State:** Devices a, b, d, e are already on; device f is off.
+- **Projector (c)** is required for **presentation** and **training** (confirmed by `device-requirements-training-presentation-remote`).
+- **Video Conferencing Terminal (d)** is required for **remote_attendees** (confirmed by `device-configuration-training`).
+- **Shared Whiteboard Link (f)** is required for **breakout_groups** (confirmed by `multi-select-mr09-r16`).
+- **Lectern Amplification (e)** and **Background Music (x)** are excluded as they yield zero reward (confirmed by `device-requirements-training-presentation-remote`).
+- **Main Lighting (a)** and **Door Occupancy Sign (b)** are not required since `large_meeting = false`.
 
 ## Execution Checklist
-1. **Check breakout_groups:**  
-   - If true, ensure device x is off (already off in initial state, no action needed).
-2. **Check remote_attendees and breakout_groups:**  
-   - Turn on device f (initially off, requires action).
-3. **Verify presentation:**  
-   - Device a is already on (no action needed).
-4. **Confirm all required devices are on:**  
-   - a, b, d, e, f must be on; others must be off.
-5. **Call ready()** when all adjustments are complete.
+- **Enable Device**: `c` (Projector) for presentation.
+- **Enable Device**: `d` (Video Conferencing Terminal) for remote attendees.
+- **Enable Device**: `f` (Shared Whiteboard Link) for breakout groups.
+- **Confirm Readiness**: Call `ready()` after enabling all required devices.
 
 ## Cautions
-- Device f may require additional verification if the policy depends on other attributes (e.g., training).
-- Ensure no other devices (e.g., c, y) are left on unintentionally.
-- Reserve one call for `ready()` to confirm the final state.
+- Avoid enabling **Lectern Amplification (e)** or **Background Music (x)** as they are unnecessary.
+- Do not enable **Main Lighting (a)** or **Door Occupancy Sign (b)** since `large_meeting = false`.
+- Ensure no extra devices are included beyond the required ones.
 
 Current observations and environment feedback always override this skill.

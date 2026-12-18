@@ -1,50 +1,37 @@
-# Floor-Plan Complete Model Construction
+# Complete Floor-Wall Model Assembly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct a complete floor plan model with room floors, full-height walls, and scheduled door openings by following critical operational dependencies.
+Construct a complete architectural model with room floors and walls, including all scheduled door openings, by following an optimized processing sequence.
 
 ## Possible Strategies
-1. Build foundational floor slabs and wall footprints
-2. Extrude walls into solids and resolve door positions
-3. Cut openings in walls using resolved door positions
-4. Validate all required outputs before final submission
+1. Resolve door positions in model coordinates using `resolve_door_positions`
+2. Extrude walls from footprints to create `wall_solids`
+3. Cut openings in wall solids using resolved door positions
+4. Trace room boundaries for floor slab alignment
+5. Build floor slabs within identified room boundaries
+6. Validate all required outputs before final submission
 
 ## Retrieved Lessons
-- **floor-plan-construction-workflow**: Modular operation sequencing with strict dependency order
-- **dependency-fp10-r04**: Floor slabs are mandatory prerequisite for complete_model
-- **dependency-fp10-r17**: Door position resolution must precede opening creation
-- **dependency-fp10-r09**: Wall extrusion is critical for complete_model
-- **dependency-fp10-r20**: Verified sequence of operations for successful publication
+- **Extrude-and-Cut Sequence**: Wall extrusion must precede opening cuts (from `extrude-and-cut`)
+- **Floor Slab Prerequisite**: Floor slabs must be constructed before submission (from `dependency-fp10-r04`)
+- **Door Position Dependency**: Door positions are required for accurate opening cuts (from `extrude-walls-before-cut-openings`)
 
 ## Execution Checklist
-1. **Build Floor Slabs**  
-   - Use `build_floor_slabs` to generate `floor_slabs` from source sheets  
-   - Verify `floor_slabs` appears in inventory via `inspect`
-
-2. **Construct Wall Footprints & Extrude Walls**  
-   - Execute `build_wall_footprints` to create `wall_footprints`  
-   - Run `extrude_walls` to produce `wall_solids`  
-   - Confirm `wall_solids` exists through `inspect`
-
-3. **Resolve Door Positions**  
-   - Apply `resolve_door_positions` to generate `door_positions`  
-   - Validate `door_positions` in inventory with `inspect`
-
-4. **Cut Openings in Walls**  
-   - Execute `cut_openings` using `door_positions` to create `walls_with_openings`  
-   - Verify `walls_with_openings` appears via `inspect`
-
-5. **Final Validation & Submission**  
-   - Confirm inventory contains: `floor_slabs`, `wall_solids`, `walls_with_openings`, `room_boundaries`  
-   - Execute `publish` to deliver `complete_model` when all required outputs are confirmed
+1. **Resolve Door Positions**: Use `resolve_door_positions` to determine opening locations
+2. **Extrude Walls**: Execute `extrude_walls` to generate `wall_solids` from existing footprints
+3. **Cut Openings**: Apply `cut_openings` with `wall_solids` and `door_positions` to produce `walls_with_openings`
+4. **Trace Rooms**: Run `trace_rooms` to identify `room_boundaries` for slab alignment
+5. **Build Floor Slabs**: Use `build_floor_slabs` with `room_boundaries` to create floor slabs
+6. **Final Validation**: Inspect `available_outputs` to confirm `floor_slabs` and `walls_with_openings` are present
+7. **Submit Model**: Use `publish` when all required outputs are validated
 
 ## Cautions
-- **Order Sensitivity**: Strict sequence is required (floor slabs → walls → door positions → openings)  
-- **Inventory Verification**: Always use `inspect` after major operations to confirm outputs  
-- **No Repeats**: Avoid reusing completed processing operations  
-- **Critical Dependencies**: Missing any required output (e.g., `floor_slabs`) will invalidate the model  
-- **Submission Condition**: Only use `publish` when all artifacts are confirmed in inventory  
+- Work units are limited (12 available), prioritize critical operations
+- Ensure `wall_solids` exists before attempting `cut_openings`
+- Verify all required outputs are in inventory before submission
+- Do not reuse unavailable tools like `split_intersections` or `weld_endpoints` unless confirmed present
+- Monitor remaining calls (14 available) to avoid exceeding limits
 
 Current observations and environment feedback always override this skill.

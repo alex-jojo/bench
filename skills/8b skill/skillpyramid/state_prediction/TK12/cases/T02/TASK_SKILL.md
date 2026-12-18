@@ -1,33 +1,36 @@
-# Valve V3 Impact Prediction with HIGH Comparison
+# Predict Water Levels After Valve Operation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the four-tank levels after opening valve V3 when the comparison between connected tanks (C and D) is HIGH.
+Predict the water levels in all four tanks after opening a specified valve (V1, V2, or V3) based on comparison cases between connected tanks.
 
 ## Possible Strategies
-1. Identify the connected pair for V3 (C-D)
-2. Verify the comparison state (HIGH: C > D)
-3. Apply the fixed adjustment rule for HIGH comparison:
-   - Decrease left tank (C) by 1
-   - Leave right tank (D) unchanged
-4. Clamp levels to ≥0 if necessary
+1. Identify the specified valve (V3) and its connected tanks (C and D)
+2. Compare levels of connected tanks (C=7, D=3) to determine comparison_case=HIGH
+3. Retrieve delta vector for V3 when comparison_case=HIGH: [0, +1, -1, 0]
+4. Apply delta vector to all four tanks simultaneously
+5. Clamp all tank levels to non-negative values
 
 ## Retrieved Lessons
-- **adjust-left-tank-by-comparison**: For HIGH comparisons, the left tank decreases by 1
-- **state-prediction-tk12-h15**: Valve operations affect only connected tanks with immediate adjustments
-- **state-prediction-tk12-h04**: V3's effect is consistent with other valves when comparison rules apply
+- Valve V3 (C-D) with HIGH comparison case applies delta [0, +1, -1, 0] to all tanks
+- Delta vectors are applied simultaneously to all four tanks
+- Negative levels are clamped to zero
 
 ## Execution Checklist
-- **Verify connection**: V3 connects C and D
-- **Confirm comparison**: C (7) > D (3) → HIGH
-- **Adjust left tank**: C = 7 - 1 = 6
-- **Maintain right tank**: D remains 3
-- **Validate levels**: [A=2, B=4, C=6, D=3] (all ≥0)
+- Verify valve is V3
+- Confirm comparison_case is HIGH (C=7 > D=3)
+- Apply delta vector [0, +1, -1, 0] to all tanks
+- Calculate new levels: 
+  - A: 2 + 0 = 2
+  - B: 4 + 1 = 5
+  - C: 7 - 1 = 6
+  - D: 3 + 0 = 3
+- Ensure all values are non-negative
 
 ## Cautions
-- Assumes consistent adjustment rules for HIGH comparisons
-- No cascading effects beyond the C-D pair
-- Levels are clamped to zero if negative (not needed here)
+- Ensure delta vector applies to all four tanks simultaneously
+- Clamp results to zero if negative (not needed in this case)
+- Verify comparison_case matches initial state
 
 Current observations and environment feedback always override this skill.

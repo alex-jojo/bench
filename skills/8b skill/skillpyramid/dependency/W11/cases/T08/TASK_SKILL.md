@@ -1,34 +1,30 @@
-# Product-Orion Assembly Workflow
+# Product Orion Assembly Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce a qualified product-orion by completing required processing steps using available starting stock and submitting via the designated tool.
+Assemble a qualified product-orion using pre-existing core and joint components from starting_stock, following optimized processing steps.
 
 ## Possible Strategies
-1. Execute `shape_joint` first to satisfy its prerequisite `activate_joint` (already in starting stock)
-2. Follow with `calibrate_bench` to prepare the fixture
-3. Complete `tune_unit` for final adjustments
-4. Submit via `finish_work_order` once all required outputs are available
+1. Execute `calibrate_bench` to generate calibrated fixture (prerequisite for tuning)
+2. Run `tune_unit` to refine the assembly using calibrated fixture
+3. Submit the completed product-orion via `finish_work_order`
 
 ## Retrieved Lessons
-- **dependency-w11-r07**: product-orion requires `shape_joint`, `calibrate_bench`, and `tune_unit` with pre-existing `activate_joint`
-- **dependency-w11-r08**: Valid sequence `shape_joint → calibrate_bench → tune_unit` confirms minimal viable path
-- **dependency-w11-r12**: `shape_joint` requires `activate_joint` (already present in starting stock)
-- **dependency-w11-r02**: `form_core` and `treat_core` are already available in starting stock
+- **Direct Processing**: Use `calibrate_bench` and `tune_unit` directly since prerequisites (shape_joint, formed_core, treat_core) are already in starting_stock
+- **Submission Rule**: Require `finish_work_order` when product-orion acceptance rule is met with activated_joint, shape_joint, calibrate_bench, and tune_unit outputs
+- **Resource Management**: Use 2 work units for processing, leaving 22 units remaining
 
 ## Execution Checklist
-- [ ] Confirm `activate_joint` is present in starting stock (already verified)
-- [ ] Run `shape_joint` to produce `output:shape_joint` (requires `activate_joint`)
-- [ ] Run `calibrate_bench` to produce `output:calibrate_bench`
-- [ ] Run `tune_unit` to produce `output:tune_unit`
-- [ ] Verify all required outputs (`shape_joint`, `calibrate_bench`, `tune_unit`, and `activate_joint`) are available
-- [ ] Submit via `finish_work_order` when product-orion acceptance criteria are met
+- **Precondition Check**: Confirm starting_stock contains treated_core, formed_core, activated_joint, and shaped_joint
+- **Calibrate Bench**: Execute `calibrate_bench` to produce calibrated fixture output
+- **Tune Unit**: Run `tune_unit` after calibration to refine assembly
+- **Final Submission**: Use `finish_work_order` to submit product-orion when all required outputs are available
 
 ## Cautions
-- Work units are limited (24 total) - 3 units will be consumed by required steps
-- Do not repeat completed operations or attempt processing with missing prerequisites
-- Submission requires all product-orion outputs to be available
-- Avoid unnecessary steps like `assemble_unit` or `package_unit` not required for this deliverable
+- **No Redundancy**: Avoid repeating steps with already present outputs (e.g., shape_joint is already in starting_stock)
+- **Order Dependency**: Ensure calibration occurs before tuning as per acceptance rules
+- **Resource Limit**: Monitor work_units (24 available, 2 used in this workflow)
+- **Submission Validity**: Verify all product-orion acceptance rule outputs are present before final submission
 
 Current observations and environment feedback always override this skill.

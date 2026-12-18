@@ -1,34 +1,48 @@
 ---
-name: multi-select-mr04-r05
+name: device-requirements-training-breakout
 description: |
-  Configure devices for large meetings with breakout groups and remote attendees using attribute-based rules
+  Skill: Device Requirements for Training with Breakout Groups and Large Attendees after extracting main lighting
 ---
 
-### Provisional Skill: Device Configuration for Large Meetings with Breakout Groups
+### Skill: Device Requirements for Training with Breakout Groups and Large Attendees
 
 **Purpose**  
-Configure room devices based on booking attributes using a reusable attribute-based state determination system.
+Configures room devices for training sessions with breakout groups and large attendees, delegating baseline lighting to a dedicated skill.
 
 **When to Use**  
-- When setting up rooms with `large_meeting: true` and `breakout_groups: true`  
-- When `remote_attendees: true` requires specific device configurations  
+For training sessions (`training = true`) with large groups (`large_meeting = true`) and breakout groups (`breakout_groups = true`).
 
 **Inputs / Expected Context**  
-- Booking attributes: `presentation`, `remote_attendees`, `training`, `large_meeting`, `breakout_groups`  
-- Initial device states from the room observation  
+- `training` flag indicating a training session  
+- `large_meeting` flag for group size  
+- `breakout_groups` flag for splitting into smaller groups  
+- `presentation` flag for slide content  
+- `remote_attendees` flag for virtual participation  
 
 **Workflow**  
-1. [reuse skill: set-device-states-by-attributes | when: large_meeting and breakout_groups | provides: attribute-driven device configuration]  
-2. Confirm completion with `ready()` after applying attribute-based rules  
+1. [reuse skill: main-lighting-enabling | when: any meeting | provides: main lighting]  
+2. Enable device `b` (Door occupancy sign) if `large_meeting = true`  
+3. Enable device `d` (Video conferencing terminal) if `training = true` or `breakout_groups = true`  
+4. Enable device `e` (Lectern amplification) if `training = true`  
+5. Enable device `f` (Shared whiteboard link) if `breakout_groups = true`  
+6. Skip device `c` (Projector) if `presentation = false`  
+7. Confirm activation via system status check  
 
 **Verification**  
-- Ensure devices match the final on-list after applying attribute-based rules  
-- Validate that `c` is off and `a`, `b` remain on as per policy  
+- Main lighting (a) must be in the on-list from the reused skill  
+- Door occupancy sign (b) present if `large_meeting = true`  
+- Video conferencing terminal (d) present for training or breakout groups  
+- Lectern amplification (e) active for training sessions  
+- Shared whiteboard link (f) enabled for breakout groups  
+- Projector (c) omitted if `presentation = false`  
 
 **Constraints / Guardrails**  
-- Only use attributes explicitly defined in the booking context  
-- Prioritize rules based on attribute specificity  
-- Maintain device states for `a` and `b` regardless of other attributes  
+- Cannot omit main lighting (a) due to mandatory reuse  
+- Video conferencing terminal (d) required for breakout groups even without remote attendees  
+- No device enables beyond specified conditions  
 
 **Output**  
-- A list of devices in the correct state based on the booking attributes and policy requirements
+The on-list must include:  
+- `a` (Main lighting) from the reused skill  
+- `b`, `d`, `e`, and/or `f` based on attribute values  
+- Exclude `c` when `presentation = false`

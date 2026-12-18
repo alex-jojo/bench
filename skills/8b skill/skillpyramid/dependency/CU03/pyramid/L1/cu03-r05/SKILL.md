@@ -1,41 +1,34 @@
 ---
 name: dependency-cu03-cu03-r05
 description: |
-  Installs required component after foundational prerequisites via shared foundation
+  Skill: Direct Component Installation for Required Output with Prerequisite Validation
 ---
 
-### Provisional Skill: Direct Installation of Required Component
+# Skill: Direct Component Installation for Required Output  
+## Purpose  
+Installs components directly required for the target output while reusing the shared prerequisite validation mechanism.  
 
-**Supported Rules:**  
-1. **Reuse the shared foundation** [reuse skill: install-runtime-and-glyph | when: runtime_and_glyph_required | provides: runtime_ready, glyph_ready] as mandatory prerequisite before installing required component.  
-2. **Use `inspect` to confirm** that the required output (e.g., `glyph_ready`) is available before submission.  
-3. **Submit immediately** once the required output is ready, regardless of other installed components (e.g., `runtime_ready`).  
+## When to Use  
+Use this skill when installing a component (e.g., `install_glyph`) that directly produces the required output (`glyph_ready`). It applies when no intermediate components (like `runtime_ready`) are needed and prerequisite validation has already been handled by the shared skill.  
 
-**Applicability:**  
-This skill applies when the required output (e.g., `glyph_ready`) is explicitly listed in the work order, and the shared foundation (runtime and glyph) is already installed via the canonical skill. It assumes that installing the required component directly is sufficient to meet the task goal, even if other components (e.g., `runtime`) are installed as part of the process.  
+## Inputs / Expected Context  
+- `available_outputs`: List of pre-installed components from `starting_stock` or prior installations.  
+- `install_tool`: The specific tool (e.g., `install_glyph`) for the target component.  
+- `required_output`: The output produced by the installation (e.g., `glyph_ready`).  
 
-**Unresolved Cases:**  
-- **Untested Possibility:** Could installing additional components (e.g., `runtime`) inadvertently create conflicts or dependencies that invalidate the required output?  
-- **Evidence Rules Out:** The trajectory shows that installing `runtime` first did not prevent the successful installation of `glyph_ready`, indicating no direct dependency between them in this context.  
+## Workflow  
+1. **Reuse Prerequisite Validation**: Use `[reuse skill: component-installation-prerequisite-validation | when: install_glyph | provides: prerequisite-checked installation]` to validate prerequisites before installation.  
+2. **Install Component**: Execute the supplier-locked installation tool (e.g., `install_glyph`) to produce the required output (e.g., `glyph_ready`).  
+3. **Submit if Complete**: Submit the work image when all required outputs (e.g., `glyph_ready`) are ready.  
 
-**Preserved Alternatives:**  
-- Other components (e.g., `font`, `layout`, `pdf`) may still have hidden dependencies not observed here.  
-- The order of installation for unrelated components (e.g., `runtime` vs. `glyph`) may vary without affecting the outcome.  
+## Verification  
+- Confirm the target output (e.g., `glyph_ready`) is in `available_outputs` after successful installation.  
+- Ensure no prerequisite violations occurred during the installation process.  
 
-**Observations:**  
-- The trajectory successfully achieved the goal by reusing the shared foundation and installing `glyph` directly, then submitting.  
-- `inspect` confirmed availability of `glyph_ready` before submission.  
-- No irreversible failures occurred, and the task was accepted.  
+## Constraints / Guardrails  
+- **Single-Use Rule**: Installing a component with missing prerequisites voids the image and ends the order.  
+- **No Redundant Installations**: Only install components explicitly required for the target output.  
 
-## Workflow
-1. [reuse skill: install-runtime-and-glyph | when: runtime_and_glyph_required | provides: runtime_ready, glyph_ready]
-2. Use `inspect` to confirm availability of `glyph_ready` in available_outputs
-3. Submit immediately upon confirmation of `glyph_ready`
-
-## Constraints / Guardrails
-- Must use the shared foundation for runtime and glyph installations
-- Cannot bypass foundational prerequisite installation
-- Submission is only valid when `glyph_ready` is confirmed
-
-## Output
-Provides required component (e.g., `glyph_ready`) after successful installation of foundational prerequisites
+## Output  
+- The required output (e.g., `glyph_ready`) produced by the installed component.  
+- A valid `available_outputs` list with no missing_processing_prerequisite errors.

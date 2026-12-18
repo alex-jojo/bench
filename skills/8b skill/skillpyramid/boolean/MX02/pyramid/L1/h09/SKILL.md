@@ -1,43 +1,30 @@
 ---
 name: mx-mx02-h09
 description: |
-  Evaluates email priority using shared executive/deadline logic with fallback condition checks
+  Evaluates email priority using standardized condition-checking logic from condition-priority-evaluation
 ---
 
-# Email Priority Evaluation (H09)
-
 ## Purpose
-Determines email priority by reusing shared executive sender (e) and deadline (d) logic, while preserving task-specific priority mappings for fallback conditions.
+Determines email priority by leveraging the standardized condition-checking framework from condition-priority-evaluation.
 
 ## When to Use
-- Emails with potential priority conflicts
-- When executive sender (e) or deadline (d) factors are present
-- For cases where default priority (P3) might override other conditions
+- When assessing email urgency based on service failure, business impact, workaround availability, deadlines, executive involvement, or urgent requests.
 
 ## Inputs / Expected Context
-- Email content with potential priority indicators
-- Sender's executive status (e)
-- Presence of deadline (d)
-- Other conditions (a, b, c, f) as needed
+- Facts a (service failure), b (business impact), c (no workaround), d (deadline), e (executive sender), f (urgent request)
 
 ## Workflow
-1. [reuse skill: priority-determinant-e-d | when: e or d present | provides: executive/deadline priority]
-2. If priority determined by e/d → use result
-3. Else evaluate remaining conditions:
-   - (a AND b) → P0
-   - c → P2
-   - f → P1
-   - Default → P3
+1. [reuse skill: condition-priority-evaluation | when: email priority evaluation | provides: standardized condition-checking]
+2. Apply the returned priority level (P0-P3) to the email classification
 
 ## Verification
-- Confirm priority aligns with executive/deadline logic first
-- Validate fallback conditions (a, b, c, f) when e/d are absent
-- Ensure P3 default only applies when no conditions are met
+- Confirm the priority level matches the first true condition from condition-priority-evaluation
+- Ensure no local condition checks are performed after delegating to the shared skill
 
 ## Constraints / Guardrails
-- Prioritizes executive/deadline logic over other conditions
-- Maintains original P0/P1/P2/P3 mappings for non-e/d cases
-- Preserves original condition precedence when e/d are not present
+- Must use the exact condition-priority-evaluation skill for priority determination
+- Cannot implement condition checks independently
+- Preserves the original skill's task-specific context while delegating logic
 
 ## Output
-- Priority level (P0, P1, P2, or P3) based on shared executive/deadline logic and fallback conditions
+- Priority level P0, P1, P2, or P3 based on the standardized condition-checking process

@@ -1,31 +1,30 @@
-# Track State Prediction for K3 Press
+# Predict Track Relationship for K3 Button Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the track configuration after pressing K3 and classify the BE pair's relationship before the press.
+Predict the track map after pressing K3 and classify the pre-press relationship for inspection pair BE using track presence and connectivity analysis.
 
 ## Possible Strategies
-1. **Classify Pre-Press Relationship**: Determine if BE is directly connected, indirectly connected, or disconnected using current tracks.
-2. **Apply K3 Toggle**: Add the BE track since it is absent in the current state.
-3. **Predict Post-Press Tracks**: Include the newly added BE track in the updated map.
+1. Verify current track presence for BE pair
+2. Check indirect connectivity through other stations
+3. Apply K3's track modification (add/remove BE)
+4. Predict post-press track configuration
 
 ## Retrieved Lessons
-- **state-prediction-r01-h16**: Classifies relationships based on track presence and connectivity paths.
-- **state-prediction-r01-h13**: Confirms K3 toggles the BE track.
-- **state-prediction-r01-h04**: Ensures only the BE track is modified.
+- **BE Track Status**: The current tracks [AB, AD, BC, BD, CE, DE] do not include BE. 
+- **Connectivity Analysis**: B is connected to D (BD), and D is connected to E (DE), creating an indirect path between B and E.
+- **K3 Rule**: Pressing K3 toggles the BE track. Since BE is absent, it will be added.
 
 ## Execution Checklist
-1. **Check Current Tracks**: Confirm BE is absent (current tracks: AB, AD, BC, BD, CE, DE).
-2. **Classify BE Relationship**: 
-   - BE is not directly connected.
-   - Path exists via BD and DE (B-D-E), so relationship is **indirect**.
-3. **Apply K3 Toggle**: Add BE track.
-4. **Update Track Map**: New tracks include BE.
+- **Verify Track Presence**: Confirm BE is not in the current track list
+- **Check Indirect Path**: Validate B-D-E connectivity exists
+- **Apply K3 Edit**: Add BE track to the map
+- **Update Track Configuration**: Include BE in the final track list
 
 ## Cautions
-- Ensure no other tracks are modified besides BE.
-- Verify connectivity paths are correctly identified.
-- Maintain other tracks (AB, AD, BC, BD, CE, DE) unchanged.
+- Ensure no other track modifications occur during the press
+- Verify connectivity rules assume undirected tracks (BE = EB)
+- The addition of BE creates a direct connection between B and E
 
 Current observations and environment feedback always override this skill.

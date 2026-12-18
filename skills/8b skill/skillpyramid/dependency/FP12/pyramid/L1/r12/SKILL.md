@@ -1,38 +1,35 @@
 ---
 name: dependency-fp12-r12
 description: |
-  Provisional Skill: Sequence of Operations for Complete Model Assembly
+  Assembles a complete model by sequentially executing core construction operations with resolved door positions.
 ---
 
-# Provisional Skill: Sequence of Operations for Complete Model Assembly
+### Provisional Skill:  
+**Sequence of Processing Steps for Complete Model Assembly**  
+In the trajectory R12, the successful completion of the work order required the following ordered processing steps:  
+1. **Trace rooms** to establish `room_boundaries`.  
+2. **Build floor slabs** using `floor_slabs`.  
+3. **Construct wall footprints** to generate `wall_footprints`.  
+4. **Extrude walls** into full-height solids (`wall_solids`).  
+5. [reuse skill: resolve-door-positions | when: wall network is complete | provides: door_positions]  
+6. **Cut openings** in walls to produce `walls_with_openings`.  
+7. **Publish** the final deliverable `complete_model` once all prerequisites are met.  
 
-## Purpose
-Assemble a complete architectural model by sequentially executing core operations with verified dependencies.
+**Observations Establish:**  
+- The sequence ensures all required outputs (`floor_slabs`, `wall_solids`, `walls_with_openings`, etc.) are generated and available for the final publication.  
+- The starting_stock included `assembled_plan` and `metric_mosaic`, which were not modified, indicating they are prerequisites or intermediate artifacts.  
+- The order of operations (e.g., extruding walls before cutting openings) aligns with logical dependencies (walls must exist before openings are cut).  
 
-## When to Use
-When constructing a full model from raw plan data, requiring room tracing, wall extrusion, and door positioning before final publication.
+**Untested Possibilities:**  
+- Alternative sequences (e.g., resolving door positions before extruding walls) might still work in other cases, but this trajectory does not validate or invalidate them.  
+- The role of `split_axes` or `wall_network` in this instance is untested; their absence from the final deliverable suggests they are intermediate steps not required for publication.  
 
-## Inputs / Expected Context
-- `assembled_plan` from `stitch_sheets` or `metric_mosaic` from `calibrate_mosaic`
-- `split_axes` and `wall_network` from prior intersection handling
-- Validated wall geometry ensuring no missing intersections or endpoints
+**Ruled Out in This Case:**  
+- Repeating completed steps (e.g., recalibrating sheets) would void the candidate, as confirmed by the irreversible failure mechanism.  
+- Missing inputs (e.g., lacking `door_positions` before `cut_openings`) would prevent the workflow from proceeding, but this trajectory avoided such errors.  
 
-## Workflow
-1. **Trace rooms** (`trace_rooms`) to establish `room_boundaries`.  
-2. **Build floor slabs** (`build_floor_slabs`) and **wall footprints** (`build_wall_footprints`).  
-3. **Extrude walls** (`extrude_walls`) to generate `wall_solids`.  
-4. [reuse skill: resolve-door-positions | when: extrude_walls | provides: door_positions]  
-5. **Cut openings** (`cut_openings`) to produce `walls_with_openings`.  
-6. **Publish** (`publish`) the final model.  
+**Unresolved Cases:**  
+- The necessity of `metric_mosaic` and `assembled_plan` for the final deliverable remains untested; their inclusion in starting_stock may be coincidental or required for alignment.  
+- The exact criteria for "complete_model" acceptance (e.g., whether all outputs must be present) are not explicitly defined in the trajectory.  
 
-## Verification
-Confirm `walls_with_openings` appears in `available_outputs` after execution. Validate that `door_positions` is correctly referenced as an intermediate output.
-
-## Constraints / Guardrails
-- Requires `assembled_plan` or `metric_mosaic` for calibration context
-- Cannot proceed without validated `wall_network` or `wall_solids`
-- `resolve-door-positions` must execute before `cut_openings` to ensure accurate openings
-- Skipping `split_intersections` or `weld_endpoints` is permitted if `wall_network` is already available
-
-## Output
-`walls_with_openings` - Complete wall structure with precisely located door openings
+This skill applies specifically to the instance R12 and cannot be generalized as an absolute rule. Alternative workflows may exist, but this trajectory demonstrates a valid path.

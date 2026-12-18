@@ -1,36 +1,45 @@
-# Supplier Application Review Skill
+# Supplier Application Review Checks
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on attribute combinations, inspecting required checks, and submitting findings with a decision (approve/request_changes).
+Determine applicable checks for supplier applications using attribute-based conditions, inspect materials, and submit a decision based on findings.
 
 ## Possible Strategies
-1. **Determine Applicable Checks**: Use attribute-based rules from historical trajectories to identify which checks apply to the current application.
-2. **Inspect Materials**: Perform `inspect` calls for applicable checks using material handles from the application profile.
-3. **Submit Report**: Compile findings and evidence IDs for all applicable checks, then submit a report with a decision based on defect presence.
+1. Always execute **Check A (Entity Identity)** as a mandatory prerequisite.
+2. Inspect **Check C (Direct Settlement Documents)** if `settlement_channel == "direct"`.
+3. Inspect **Check E (Data Processing Terms)** if `data_access == "personal"`.
+4. Inspect **Check F (Onsite Staff Credentials)** if `onsite_service == true`.
+5. Skip **Check B (Account Ownership)** and **Check D (Platform Payment Authorization)** unless specific conditions (e.g., `supplier_tier == "premium"`, `settlement_channel == "platform"`) are met.
+6. Collect findings and evidence IDs from all applicable checks.
+7. Submit a report with findings and decision (`approve` or `request_changes`).
 
 ## Retrieved Lessons
-- **Check Applicability**: 
-  - Check C (Direct settlement documents) applies when `settlement_channel == "direct"` (current value).
-  - Check F (Onsite staff credentials) applies when `onsite_service == true` (current value).
-  - Check E (Data processing terms) applies when `data_access == "personal"` (current value).
-  - Check A (Entity identity) is always applicable.
-  - Check B (Account ownership) applies when `settlement_channel == "direct"` (current value).
-- **Defect Handling**: If any check returns a defective finding (e.g., `account_owner_mismatch`), use `request_changes`. Otherwise, approve.
+- **Check A** is always required, regardless of attributes (from `multi-select-pr03-r17` and `multi-select-pr03-r19`).
+- **Check C**, **E**, and **F** are conditionally required based on `settlement_channel`, `data_access`, and `onsite_service` (from `multi-select-pr03-r07` and `multi-select-pr03-r17`).
+- **Check B** and **D** are not required for this application due to `supplier_tier == "standard"` and `settlement_channel == "direct"` (from `multi-select-pr03-r04`).
 
 ## Execution Checklist
-1. **Inspect Check A** (Entity identity) using material handle `M1`.
-2. **Inspect Check B** (Account ownership) using material handle `M2`.
-3. **Inspect Check C** (Direct settlement documents) using material handle `M3`.
-4. **Inspect Check E** (Data processing terms) using material handle `M5`.
-5. **Inspect Check F** (Onsite staff credentials) using material handle `M6`.
-6. **Submit Report** with findings and evidence IDs from inspections. Use `request_changes` if any findings are defective.
+1. **Inspect Check A** (Entity Identity) using `inspect("P1", "A")`:
+   - Verify applicant name matches credential.
+   - Evidence ID: `M1`.
+2. **Inspect Check C** (Direct Settlement Documents) using `inspect("P1", "C")`:
+   - Validate document number, issuer verification, and validity on application date.
+   - Evidence ID: `M3`.
+3. **Inspect Check E** (Data Processing Terms) using `inspect("P1", "E")`:
+   - Confirm purpose limitations, access controls, and deletion terms are present.
+   - Evidence ID: `M5`.
+4. **Inspect Check F** (Onsite Staff Credentials) using `inspect("P1", "F")`:
+   - Verify staff member's employer and credential validity.
+   - Evidence ID: `M6`.
+5. **Submit Report** using `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`:
+   - Include findings and evidence IDs from all applicable checks.
+   - Decision: `approve` if all findings are consistent; `request_changes` if any defective findings exist.
 
 ## Cautions
-- **Attribute Conflicts**: Ensure checks are applied based on the current application's attributes (e.g., `data_access: personal`, `settlement_channel: direct`).
-- **Defective Materials**: Defective findings (e.g., `data_terms_missing`) do not invalidate applicability but may trigger `request_changes`.
-- **Check Order**: Inspect all applicable checks before submission to ensure completeness.
-- **Policy Consistency**: The review policy is fixed across applications, so rules must be applied uniformly.
+- **Check A must always be executed first** and cannot be skipped (from `multi-select-pr03-r17`).
+- **Conditional checks depend strictly on attribute values** (e.g., `settlement_channel == "direct"` for Check C).
+- **Do not inspect irrelevant checks** (e.g., Check B or D) unless their conditions are explicitly met.
+- **Budget constraints**: Reserve one call for submission; avoid redundant inspections.
 
 Current observations and environment feedback always override this skill.

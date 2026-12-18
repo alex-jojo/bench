@@ -1,32 +1,41 @@
-# Promotion Evaluation Conditions
+# Promotion Evaluation Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate the three ordered conditions derived from the six facts (a-f) in sequence to determine the applicable promotion. If all conditions are false, use the default.
+Select the correct promotion based on sequential condition evaluation using the six facts (a-f) and their prioritized order.
 
 ## Possible Strategies
-1. Check if the customer's first order (a) is true. If yes, apply "Double points" if membership (b) is also true.
-2. If a is false, evaluate membership (b) and app placement (c). If either is true, apply "CNY 20 off".
-3. If b, c, and d are false, evaluate store-brand item (e) and weekend order (f). If either is true, apply "Free shipping".
-4. If all conditions are false, default to "No promotion".
+1. Evaluate conditions in the order: **b (membership) → f (weekend) → a (first order)** 
+2. Check for combinations of facts that trigger specific promotions:
+   - **b and f** → "CNY 20 off" (OD-od12-h13)
+   - **e and f** → "Free shipping" (OD-od12-h20)
+   - **a** → "Double points" (OD-od12-h14)
+   - Default → "No promotion"
 
 ## Retrieved Lessons
-- **condition-evaluation-cny20off**: Prioritizes membership (b), app (c), and subtotal (d) for "CNY 20 off".
-- **OD-od12-h10**: Uses store-brand (e) and weekend (f) as fallback conditions after checking b/c/d.
-- **OD-od12-h08**: Links first-order (a) and membership (b) to "Double points".
+- **OD-od12-h13**: Member (b) + Weekend (f) → "CNY 20 off"
+- **OD-od12-h20**: Store-brand (e) + Weekend (f) → "Free shipping"
+- **OD-od12-h14**: New customer (a) + Member (b) + Store-brand (e) → "Double points"
+- **OD-od12-h07**: Member (b) as fallback → "CNY 20 off"
+- **OD-od12-h04**: New member (a and b) → "CNY 20 off"
+- **od-od12-h16**: Subtotal (d) as first condition → "CNY 20 off"
 
 ## Execution Checklist
-- **Check a (first order)**: If true, verify b (membership). If both are true, apply "Double points".
-- **Check b (membership)**: If true, apply "CNY 20 off".
-- **Check c (app placement)**: If true, apply "CNY 20 off".
-- **Check d (subtotal ≥ CNY 200)**: If true, apply "CNY 20 off".
-- **Check e (store-brand)**: If true, apply "Free shipping".
-- **Check f (weekend)**: If true, apply "Free shipping".
-- **Default**: If all conditions are false, apply "No promotion".
+1. **Check membership status (b)**: 
+   - If true → Evaluate **weekend (f)** next
+2. **Check weekend (f)**: 
+   - If true → Apply "CNY 20 off"
+3. **If membership (b) is true but weekend (f) is false**: 
+   - Evaluate **first order (a)** next
+4. **If no conditions are met**: 
+   - Default to "No promotion"
 
 ## Cautions
-- Conditions must be evaluated in strict order (a > b > c > d > e > f).
-- "Free shipping" applies only if e or f is true and all higher-priority conditions (b/c/d) are false.
-- "Double points" requires both a and b to be true.
-- Feedback rules out incorrect labels, so verify alignment with task structure.
+- Conditions must follow the exact order: **b → f → a**
+- Ensure all six facts (a-f) are used exactly once across conditions
+- Verify weekend (f) is correctly identified as Saturday
+- Avoid overriding promotions from higher-priority conditions (b and f)
+- If subtotal (d) or store-brand (e) are true but not prioritized, default to "No promotion"
+
+Current observations and environment feedback always override this skill.

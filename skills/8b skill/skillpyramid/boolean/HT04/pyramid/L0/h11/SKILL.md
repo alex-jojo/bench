@@ -1,31 +1,17 @@
 ---
 name: HT-ht04-h11
 description: |
-  **Skill Induction**
+  **Skill Induction:**
 ---
 
-**Skill Induction**  
-**Observations:**  
-- **Fact e (first visit)**: True.  
-- **Fact c (three consecutive nights)**: True.  
-- **Fact d (arrival at 22:00)**: True.  
-- **Fact f (two people)**: True.  
-- **Fact a (meeting before 09:00)**: False.  
-- **Fact b (arrival by train)**: False.  
-
-**Condition Evaluation:**  
-The three conditions are evaluated in order. The first true condition determines the hotel. For this instance:  
-1. **Condition a** (meeting before 09:00): False.  
-2. **Condition c** (three consecutive nights): True.  
-
-**Mapping to Hotels:**  
-Assuming condition **c** maps to **Hechuan Hotel** (as submitted), but feedback indicates this is incorrect. This rules out **Hechuan Hotel**. The remaining valid hotel must correspond to another condition. Since **d** (arrival at 22:00) is also true, and **d** could map to **Qinglan Hotel**, this is a plausible alternative.  
-
-**Unresolved Alternatives:**  
-- **Condition d** might map to **Qinglan Hotel** (correct), or **e** (first visit) to another hotel.  
-- **Default** (if all conditions fail) could also influence the outcome, but no evidence is provided.  
+**Skill Induction:**  
+In the instance where the booking covers three consecutive nights (condition **c = true**) and the arrival time is exactly 22:00 (condition **d = true**), the first true condition is **c**, which would typically map to a specific hotel. However, the submitted label "Hechuan Hotel" was marked incorrect, indicating that **condition c does not directly map to Hechuan Hotel** in this context. This rules out a direct association between **c** and **Hechuan Hotel**. The true conditions **c** and **d** may instead point to a different hotel, such as **Qinglan Hotel**, which is associated with arrival times at or after 22:00 (condition **d**). The unresolved alternative is that the mapping of conditions to hotels may involve **d** (arrival time) as the decisive factor here, with **c** and **d** both contributing to the selection.  
 
 **Instance-Specific Guidance:**  
-Prioritize **condition d (arrival at 22:00)** as a strong indicator for **Qinglan Hotel**. However, without explicit mapping rules, **Qinglan Hotel** is the most likely correct choice, as **Hechuan Hotel** was ruled out.  
+- **Condition c (3 consecutive nights)** and **condition d (arrival at 22:00)** are both true.  
+- The submitted "Hechuan Hotel" is incorrect, so the correct hotel likely corresponds to **d** (arrival time) or another untested condition.  
+- **Condition a (meeting before 09:00)** is false, and **condition b (train arrival)** is false, so they are not decisive.  
+- **Condition e (first visit)** and **f (multiple travelers)** are true but not part of the evaluated conditions in this case.  
 
-**Label:** Qinglan Hotel
+**Unresolved Alternative:**  
+The mapping between **d** (arrival time) and the correct hotel remains unconfirmed, as the feedback does not explicitly link it to a specific hotel. Further observations are needed to clarify this relationship.

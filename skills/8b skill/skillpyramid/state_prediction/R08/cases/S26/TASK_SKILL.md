@@ -1,32 +1,32 @@
-# Track Toggle Classification
+# Button Track Toggle Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify the relationship between stations in an inspection pair (direct, indirect, disconnected) before a button press, based on the current track map and toggle rules.
+Predict the track map after a button press and classify the pre-press relationship between inspection pair stations.
 
 ## Possible Strategies
-1. **Verify current track presence** for the inspection pair (AB for K1).  
-   - The current tracks include AB, so the direct track exists.  
-2. **Check for indirect connectivity** through other stations:  
-   - A is connected to C, D, E; B is connected to C, D.  
-   - A and B are already directly connected via AB, so indirect paths are irrelevant for classification.  
-3. **Apply toggle rule**: Pressing K1 will remove AB, but classification is based on pre-press state.  
+1. Verify current track existence for inspection pair (AB for K1)
+2. Apply toggle operation to AB track (remove since it exists)
+3. Predict resulting track configuration by excluding AB
+4. Classify pre-press relationship based on track state and connectivity
 
 ## Retrieved Lessons
-- **track-toggle-classification**: Use track presence/absence and connectivity rules to determine relationship categories.  
-  - Direct: Track exists (AB is present).  
-  - Indirect: No direct track but connected via other tracks (not applicable here).  
-  - Disconnected: No track or indirect path exists (not applicable here).  
+- Button presses toggle the inspection pair's track (AB for K1)
+- Pre-press relationship classification depends on track presence and alternative routes
+- Track removal requires checking connectivity through remaining tracks
 
 ## Execution Checklist
-- **Current track state**: AB is present.  
-- **Classification**: Direct (track exists between A and B).  
-- **Toggle effect**: Pressing K1 will remove AB, but pre-press classification remains direct.  
+- Confirm AB track exists in current state (yes)
+- Remove AB track (toggled by K1 press)
+- Verify remaining tracks: AC, AD, AE, BC, BD, CD
+- Classify pre-press relationship: direct (AB track exists)
+- Ensure no unintended edits to non-inspection-pair tracks
 
 ## Cautions
-- The classification is based solely on the pre-press state, not post-press outcomes.  
-- Ensure the inspection pair's track is explicitly checked for presence/absence.  
-- Indirect paths are irrelevant if a direct track exists.  
+- Assumes consistent button behavior across states
+- Requires accurate initial track state verification
+- Post-press connectivity may change through alternative routes
+- Anomalies in trajectory data are considered untested edge cases
 
 Current observations and environment feedback always override this skill.

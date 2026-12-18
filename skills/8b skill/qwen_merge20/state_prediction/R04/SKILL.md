@@ -1,69 +1,76 @@
 
 
-# Skill: Button Press Toggle Rules for Track Relationships
-
-## **Application Procedure**  
-1. **Identify the button pressed** (K1, K2, or K3) and its inspection pair (AB, CD, or BE).  
-2. **Determine the pre-press relationship** between the inspection pair stations:  
-   - **Direct**: The inspection pair track (AB, CD, or BE) exists.  
-   - **Disconnected**: The inspection pair track is absent, and no other path connects the stations.  
-   - **Indirect**: The inspection pair track is absent, but other tracks form a path between the stations.  
-3. **Apply the toggle action**:  
-   - If the inspection pair track is absent (disconnected or indirect), add it (direct).  
-   - If the inspection pair track is present (direct), remove it (disconnected).  
-4. **Output the post-press relationship** based on the updated track state.  
+# **Skill: Button Press Effects and Track Relationship Classification**
 
 ---
 
-## **Conditional Rules**  
-| Button | Inspection Pair | Target Track | Pre-Press Relationship | Post-Press Relationship |  
-|--------|------------------|--------------|-------------------------|--------------------------|  
-| **K1** | AB               | AB           | Direct (AB exists)      | Disconnected (AB removed)|  
-| **K1** | AB               | AB           | Disconnected (AB absent)| Direct (AB added)        |  
-| **K1** | AB               | AB           | Indirect (AB absent, but path exists)| Direct (AB added)|  
-| **K2** | CD               | CD           | Direct (CD exists)      | Disconnected (CD removed)|  
-| **K2** | CD               | CD           | Disconnected (CD absent)| Direct (CD added)        |  
-| **K2** | CD               | CD           | Indirect (CD absent, but path exists)| Direct (CD added)|  
-| **K3** | BE               | BE           | Direct (BE exists)      | Disconnected (BE removed)|  
-| **K3** | BE               | BE           | Disconnected (BE absent)| Direct (BE added)        |  
-| **K3** | BE               | BE           | Indirect (BE absent, but path exists)| Direct (BE added)|  
+## **Application Procedure**
 
-**Key Assumptions**:  
-- The toggle action always targets the inspection pair track (AB, CD, or BE).  
-- The pre-press relationship is determined by the presence of the inspection pair track and existing connectivity.  
-- Indirect relationships are only valid if the inspection pair track is absent but other tracks provide a path.  
+1. **Identify the Button and Inspection Pair**:  
+   - For each button press (K1, K2, K3), determine the inspection pair (AB, CD, BE) and the target track (e.g., K1 toggles AB).
 
----
+2. **Determine Pre-Press Relationship**:  
+   - **Direct**: The inspection pair’s track exists directly (e.g., AB is present).  
+   - **Indirect**: The inspection pair’s track is absent, but the stations are connected via other tracks (e.g., A–B via A–C–B).  
+   - **Disconnected**: No direct or indirect route exists between the stations (e.g., AB is absent, and no other paths connect A and B).  
 
-## **Unresolved Cases**  
-1. **Non-Inspection Pair Edits**:  
-   - Trajectory data shows buttons affecting tracks not in their inspection pair (e.g., K1 toggling CE, K3 toggling DE).  
-   - **Resolution**: These discrepancies may stem from trajectory errors or untested rules. The skill assumes the inspection pair track is the sole target unless explicitly contradicted.  
+3. **Apply the Toggle Rule**:  
+   - If the inspection pair’s track is **present**, remove it (disconnected).  
+   - If the inspection pair’s track is **absent**, add it (direct).  
 
-2. **Indirect Path Ambiguity**:  
-   - Classifying indirect relationships requires analyzing the full track set.  
-   - **Resolution**: If the inspection pair track is absent and no path exists, the relationship is disconnected. If a path exists, it is indirect.  
-
-3. **Button Behavior Variability**:  
-   - Some trajectories show inconsistent outcomes (e.g., K1 removing AB but leaving other tracks unchanged).  
-   - **Resolution**: The skill assumes the toggle rule is deterministic for the inspection pair track, with other edits considered anomalies.  
+4. **Classify the Post-Press Relationship**:  
+   - The new relationship depends on the updated track state (e.g., AB added → direct; AB removed → disconnected or indirect).  
 
 ---
 
-## **Example Workflow**  
-**Scenario**: Press K3 (BE) when BE is absent and no path exists between B and E.  
-1. **Pre-Press**: BE is absent → **Disconnected**.  
-2. **Action**: Add BE (direct).  
-3. **Post-Press**: BE exists → **Direct**.  
+## **Conditional Rules**
 
-**Scenario**: Press K1 (AB) when AB exists and A and B are connected via C.  
-1. **Pre-Press**: AB exists → **Direct**.  
-2. **Action**: Remove AB.  
-3. **Post-Press**: AB is absent, but A and B are connected via C → **Indirect**.  
+| Button | Inspection Pair | Target Track | Pre-Press Relationship | Post-Press Action | Post-Press Relationship |  
+|--------|------------------|--------------|-------------------------|-------------------|--------------------------|  
+| **K1** | AB               | AB           | Direct (AB exists)      | Remove AB         | Disconnected (if no indirect path) |  
+|        |                  |              | Indirect (AB absent, but connected via other tracks) | Add AB         | Direct                   |  
+|        |                  |              | Disconnected (AB absent, no indirect path) | Add AB         | Direct                   |  
+| **K2** | CD               | CD           | Direct (CD exists)      | Remove CD         | Disconnected (if no indirect path) |  
+|        |                  |              | Indirect (CD absent, but connected via other tracks) | Add CD         | Direct                   |  
+|        |                  |              | Disconnected (CD absent, no indirect path) | Add CD         | Direct                   |  
+| **K3** | BE               | BE           | Direct (BE exists)      | Remove BE         | Disconnected (if no indirect path) |  
+|        |                  |              | Indirect (BE absent, but connected via other tracks) | Add BE         | Direct                   |  
+|        |                  |              | Disconnected (BE absent, no indirect path) | Add BE         | Direct                   |  
 
 ---
 
-## **Notes**  
-- This skill assumes the inspection pair track is the only target for toggling.  
-- Unresolved cases involving non-Inspection Pair edits are treated as potential errors or untested rules.  
-- The skill is validated by majority of trajectory data but requires further evidence for edge cases.
+## **Unresolved Cases**
+
+1. **Indirect Path Ambiguity**:  
+   - If the inspection pair’s track is absent but other tracks form an indirect route (e.g., A–C–B for AB), the relationship is **indirect**.  
+   - **Uncertainty**: Determining indirect connectivity requires analyzing the full track state, which may vary between scenarios.  
+
+2. **Trajectory Anomalies**:  
+   - Some trajectories (e.g., H06, H18) show buttons affecting non-inspection pair tracks (e.g., K3 toggling DE instead of BE).  
+   - **Resolution**: These are likely errors in the trajectory or untested edge cases. The core rule (toggling the inspection pair’s track) remains valid.  
+
+3. **Disconnection vs. Indirect**:  
+   - If the inspection pair’s track is absent and no indirect path exists, the relationship is **disconnected**.  
+   - **Uncertainty**: In some cases, the presence of other tracks may create indirect routes, but this depends on the initial map state.  
+
+---
+
+## **Observations and Examples**
+
+- **Example 1 (K1, AB)**:  
+  - **Pre-Press**: AB is absent, and A–B are connected via A–C–B → **Indirect**.  
+  - **Post-Press**: AB is added → **Direct**.  
+
+- **Example 2 (K3, BE)**:  
+  - **Pre-Press**: BE is present → **Direct**.  
+  - **Post-Press**: BE is removed → **Disconnected** (if no indirect path exists).  
+
+- **Example 3 (K2, CD)**:  
+  - **Pre-Press**: CD is absent, and C–D are connected via C–B–D → **Indirect**.  
+  - **Post-Press**: CD is added → **Direct**.  
+
+---
+
+## **Conclusion**
+
+This skill provides a consistent framework for predicting track changes and classifying relationships based on button presses. While some edge cases remain unresolved, the core rule (toggling the inspection pair’s track) is validated by multiple trajectories. Agents should prioritize checking the inspection pair’s track presence and indirect connectivity to determine the pre-press relationship.

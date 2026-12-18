@@ -1,17 +1,43 @@
 ---
 name: state-prediction-q02-h02
 description: |
-  Skill:
+  Skill: Rearrangement Rules for Keys K1, K2, K3 in Instance Q02
 ---
 
-### Skill:  
-**Rule:** Pressing a key swaps the two cards of its assigned color.  
-**Applicability:** This rule applies when both cards of the color are in the same half (positions 1–3 or 4–6) or split across halves. Pressing the key swaps their positions, potentially moving them to the opposite half or rearranging within the same half.  
-**Unresolved Cases:** If both cards are in the same half, the swap may result in one card moving to the opposite half (e.g., green cards in the first step). If both cards are in the opposite half, the swap might not change their positions (e.g., step 4 for green).  
-**Evidence:**  
-- **Step 1 (K2/Green):** Swapped G78 (pos 1) and G50 (pos 2) to G78 (pos 1) and G50 (pos 6), suggesting a move to the right half.  
-- **Step 6 (K3/Red):** Swapped R43 (pos 1) and R26 (pos 5), directly swapping positions.  
-- **Step 3 (K1/Blue):** Swapped B24 (pos 3) and B89 (pos 5), aligning with the rule.  
-**Limitation:** The rule does not fully explain all observed outcomes (e.g., step 4 for green), but it aligns with the terminal goal and majority of steps.  
+### Skill: Rearrangement Rules for Keys K1, K2, K3 in Instance Q02
 
-**Citation:** Trajectory H02, steps 1–6.
+#### **Supported Rules**
+1. **Key K2 (Green, G)**  
+   - **BOTH_LEFT**: Move the second G card to the end of the queue.  
+     - *Example*: Initial positions [1, 2] → [1, 6] (Step 1).  
+   - **BOTH_RIGHT**: Move the second G card to position 3.  
+     - *Example*: Initial positions [2, 6] → [2, 3] (Step 4).  
+   - **SPLIT**: Unresolved (not observed in trajectory).  
+
+2. **Key K1 (Blue, B)**  
+   - **BOTH_LEFT**: Move the first B card to position 5 (start of second half).  
+     - *Example*: Initial positions [2, 3] → [5, 3] (Step 2).  
+   - **BOTH_RIGHT**: Move the first B card to position 3, and the second B card to position 6.  
+     - *Example*: Initial positions [4, 5] → [3, 6] (Step 5).  
+   - **SPLIT**: Move the first B card to position 4 (second half).  
+     - *Example*: Initial positions [3, 5] → [4, 5] (Step 3).  
+
+3. **Key K3 (Red, R)**  
+   - **SPLIT**: No change to the queue.  
+     - *Example*: Initial positions [1, 4] → unchanged (Step 6).  
+
+#### **Unresolved Cases**
+- **K2 (SPLIT)**: No observed examples.  
+- **K1 (BOTH_LEFT)**: Only one example (Step 2).  
+- **K1 (SPLIT)**: Only one example (Step 3).  
+
+#### **Observations**
+- The rules are derived from the trajectory **H02**, where the goal was achieved within the budget.  
+- Pressing a key that leaves the queue unchanged (e.g., K3 in Step 6) still consumes an action.  
+- The terminal state matches the goal, confirming the rules' validity for observed cases.  
+
+#### **Caveats**
+- Untested cases (e.g., K2's SPLIT) may require further validation.  
+- The rules assume consistent behavior for the same key and case.  
+
+This skill provides actionable rules for future tasks in the same instance, prioritizing observed patterns while acknowledging limitations.

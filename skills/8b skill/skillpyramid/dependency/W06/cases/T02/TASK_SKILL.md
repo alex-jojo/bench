@@ -1,32 +1,37 @@
-# Product-Vela Assembly Skill
+# Product-Vela Assembly Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the `product-vela` by completing the required outputs `shape_joint` and `calibrate_bench`, then submitting via `finish_work_order`.
+Produce a qualified product-vela by executing core formation, joint shaping, assembly, tuning, and packaging in sequence using direct tool execution, ensuring all prerequisites are met.
 
 ## Possible Strategies
-1. Use `shape_joint` to generate the shaped joint (requires `activate_joint` from starting stock)
-2. Inspect to verify intermediate state compliance
-3. Calibrate the bench to produce `calibrate_bench`
-4. Submit the product via `finish_work_order`
+1. Execute core formation (`form_core`) and treatment (`treat_core`) sequentially.
+2. Shape and activate joints (`shape_joint` → `activate_joint`).
+3. Assemble unit with calibrated fixture (`calibrate_bench` → `assemble_unit`).
+4. Tune assembled unit (`tune_unit`).
+5. Package final product (`package_unit`).
+6. Submit completed product-vela via `finish_work_order`.
 
 ## Retrieved Lessons
-- **shape-joint**: Requires `output:activate_joint` in starting_stock to produce `output:shape_joint`
-- **dependency-w06-r06**: Confirmed that `shape_joint` and `calibrate_bench` suffice for `product-vela` acceptance
-- **inspect**: Mandatory for state validation even if not explicitly required by the acceptance rule
+- **Prerequisite Validation**: Use `inspect` to confirm starting_stock includes `treat_core` and `activate_joint` (as per dependency-w06-r19).
+- **Sequential Execution**: Follow the order `form_core` → `shape_joint` → `assemble_unit` → `calibrate_bench` → `tune_unit` → `package_unit` (as per dependency-w06-r09).
+- **Resource Management**: Monitor work units (24 available) and remaining calls (32) to avoid overuse (as per dependency-w06-r08).
 
 ## Execution Checklist
-- **Check starting_stock contains `output:activate_joint`**
-- **Run `shape_joint`** to produce `output:shape_joint`
-- **Run `inspect`** to verify `output:shape_joint` availability
-- **Run `calibrate_bench`** to produce `output:calibrate_bench`
-- **Run `finish_work_order`** to submit product-vela
+1. **Verify Starting Stock**: Confirm `treat_core` and `activate_joint` are available via `inspect`.  
+2. **Form Core**: Execute `form_core` (consumes 1 work unit, 1 call).  
+3. **Shape Joint**: Execute `shape_joint` (consumes 1 work unit, 1 call).  
+4. **Calibrate Bench**: Execute `calibrate_bench` (consumes 1 work unit, 1 call).  
+5. **Assemble Unit**: Execute `assemble_unit` (consumes 1 work unit, 1 call).  
+6. **Tune Unit**: Execute `tune_unit` (consumes 1 work unit, 1 call).  
+7. **Package Unit**: Execute `package_unit` (consumes 1 work unit, 1 call).  
+8. **Submit Product**: Use `finish_work_order` to deliver `product-vela` (costs 0 work units, 0 calls).  
 
 ## Cautions
-- Repeating any completed operation will scrap the workpiece
-- Requires `output:activate_joint` in starting_stock
-- `inspect` is mandatory for state validation
-- Ensure both `shape_joint` and `calibrate_bench` are available before submission
+- **Prerequisite Checks**: Skip steps if outputs like `form_core` or `shape_joint` are already in starting_stock.  
+- **Resource Limits**: Ensure at least 5 work units remain for the 5-step sequence (24 - 5 = 19 remaining).  
+- **No Redundancy**: Avoid repeating steps; each tool is single-use.  
+- **Submission Validity**: Confirm all outputs (`form_core`, `shape_joint`, `assemble_unit`, `tune_unit`, `package_unit`) are in `available_outputs` before using `finish_work_order`.  
 
 Current observations and environment feedback always override this skill.

@@ -1,35 +1,43 @@
 ---
 name: dependency-r08-r14
 description: |
-  Avoid Redundant Indexing with Group Expansion
+  Ensures proper sequencing of operations for account indexing with reusable group expansion
 ---
 
-### Provisional Skill: Avoid Redundant Indexing  
+### Order of Operations for Indexing Accounts
+
 **Purpose**  
-Prevent unnecessary calls to `index_accounts` by reusing the `expand-group` skill to ensure prerequisite group expansion before indexing.
+Guarantees `index_accounts` is executed only after required prerequisites, including group expansion and dictionary attachment, to prevent candidate voiding.
 
 **When to Use**  
-- When `account_index` is already present in `available_outputs` (e.g., from `starting_stock`).  
-- When the worksheet lacks the expanded account group output (`account_expanded`) and requires it as a prerequisite for indexing.  
+When processing account-related indexing tasks that require materializing group keys before applying `index_accounts`.
 
 **Inputs / Expected Context**  
-- A group type (`account`) to expand.  
-- The worksheet must not already contain `account_expanded` in `available_outputs`.  
-- The `account` group must be the outermost remaining group to avoid voiding the candidate.  
+- Supplier's batch data with `dictionary_attached`  
+- No prior expansion of the `account` group by the supplier or during this order  
+- Available outputs: `dictionary_attached`  
 
 **Workflow**  
-1. **Check for Existing Index**: Verify if `account_index` is explicitly listed in `starting_stock` or previously generated.  
-2. **Reuse Group Expansion**: [reuse skill: expand-group | when: account group needs expansion | provides: account_expanded]  
-3. **Proceed**: Use `account_expanded` as a prerequisite for subsequent steps (e.g., `map_lines`, `aggregate`).  
+1. **Materialize account group key**  
+   [reuse skill: expand-group-to-materialize-key | when: account expansion required | provides: account_expanded]  
+   - Applies `expand_account` via the shared group expansion skill  
+   - Verifies `account_expanded` appears in `available_outputs`  
+
+2. **Attach account dictionary**  
+   - Ensures `load_dictionary` is executed before `index_accounts`  
+   - Confirms `dictionary_attached` is available in `available_outputs`  
+
+3. **Index accounts**  
+   - Executes `index_accounts` only after prerequisites are met  
+   - If failed, voids candidate as observed in trajectory R14  
 
 **Verification**  
-- Confirm `account_expanded` appears in `available_outputs` after expansion.  
-- Ensure no irreversible failures occur during expansion (e.g., expanding a non-outermost group).  
+Confirm `account_expanded` and `dictionary_attached` are present in `available_outputs` before attempting `index_accounts`. Failure to meet prerequisites will void the candidate.
 
 **Constraints / Guardrails**  
-- **Outermost Group Requirement**: Expanding a non-outermost group voids the candidate. Always verify the group is the outermost remaining.  
-- **Prerequisite Check**: This skill assumes `account_expanded` is missing from `available_outputs`. If it is already present, this skill is unnecessary.  
-- **No Redundancy**: This skill does not handle indexing; it only ensures prerequisite expansion.  
+- **Single-use**: Reusing `expand-group-to-materialize-key` for the same group voids the candidate  
+- **Prerequisites**: Requires `dictionary_attached` for successful `index_accounts` execution  
+- **Irreversibility**: Failed expansion or indexing permanently voids the candidate  
 
 **Output**  
-- The expanded account output (`account_expanded`) added to `available_outputs`.
+The `account_index` output, produced only after successful group expansion and dictionary attachment, enabling downstream processing.

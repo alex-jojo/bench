@@ -1,30 +1,27 @@
-# Predict Split Color Rearrangement
+# Predict K3 Split Rearrangement
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing a key (K3) that inspects a color (G) with a split positional state (one card in each half).
+Predict the queue state after pressing K3 (Green) with a SPLIT position case by applying predefined rearrangement rules.
 
 ## Possible Strategies
-1. Identify both instances of the inspected color (G) in the current queue.
-2. Confirm the positional state is SPLIT (one card in first half, one in second half).
-3. Execute split-case rearrangement using standardized rules: swap the positions of the two cards (left card to right half, right card to left half).
-4. Predict the resulting queue configuration after the action.
+1. Confirm K3's target color is Green (G)
+2. Verify current queue has one G in first three positions (positions 1-3) and one in last three positions (positions 4-6)
+3. Apply Green card rearrangement rule for SPLIT case: move left G to position 2, right G to position 5
 
 ## Retrieved Lessons
-- **color-position-rearrangement**: Standardized rules for split cases involve swapping cards between halves.
-- **state-prediction-q05-h20**: Split cases require swapping cards between halves, with edge cases noted.
-- **state-prediction-q05-h13**: Color-specific split configurations are rearranged to left and right halves.
+- For K3 (Green) in SPLIT case: move left G to position 2, right G to position 5 (H01, H07, H14)
+- Actions cost one press regardless of queue change
 
 ## Execution Checklist
-1. **Identify G cards**: In the current queue [R46, G54, R95, B14, B30, G1], the G cards are at positions 2 (G54) and 6 (G1).
-2. **Confirm SPLIT state**: One card (G54) is in the first half (positions 1–3), and the other (G1) is in the second half (positions 4–6).
-3. **Apply split-case rule**: Swap the positions of the two G cards:
-   - Move G54 (position 2) to the right half (position 4).
-   - Move G1 (position 6) to the left half (position 3).
-4. **Predict new queue**: After rearrangement, the queue becomes [R46, R95, G1, G54, B30, B14].
+- Confirm Green cards are in SPLIT positions (one in 1-3, one in 4-6)
+- Apply rule: move left G to position 2, right G to position 5
+- Verify new queue state reflects the rearrangement
 
 ## Cautions
-- Assumes consistent behavior for the same key-color pair and positional state.
-- May require verification for edge cases where movement rules deviate from standard swaps.
-- Action costs one action regardless of queue change.
+- Assumes consistent rule application for same key/case pairs
+- Requires accurate initial state observation
+- Unobserved cases may behave differently
+
+Current observations and environment feedback always override this skill.

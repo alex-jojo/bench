@@ -1,34 +1,32 @@
 ---
-name: ht11-h01-hechuan-hotel
+name: HT-ht11-h01
 description: |
-  Selects Hechuan Hotel when condition c (three consecutive nights) is the first true condition in the evaluation sequence using shared logic.
+  Selects Hechuan Hotel when condition `c` (three consecutive nights) is true
 ---
 
-# HT-ht11-h01: Hechuan Hotel Selection
+# HT-ht11-h01: Hechuan Hotel Selection Rule
 
 ## Purpose
-Selects **Hechuan Hotel** when condition c (three consecutive nights) is the first true condition in the evaluation sequence using shared condition-evaluation-logic.
+Selects **Hechuan Hotel** when the booking covers at least three consecutive nights (`c` is true), following the shared condition evaluation order.
 
 ## When to Use
-- When evaluating hotel options based on trip itinerary details
-- Specifically when condition c (three consecutive nights) is true and no higher-priority condition (a > b) is met
+When evaluating hotel selection and condition `c` (three consecutive nights) is true, after verifying the prioritized condition order.
 
 ## Inputs / Expected Context
-- Observations about stay duration (c)
-- Task-specific hotel options (Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel)
+- Trip itinerary with conditions `a`, `b`, `c`, `d`, `e`, `f`
+- Evidence that condition `c` is true and no higher-priority conditions (`a`, `b`) are true
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: condition c | provides: hotel selection]
-2. If condition c is true and no higher-priority condition (a > b) has been met, select **Hechuan Hotel**
+1. [reuse skill: condition-evaluation-order | when: checking conditions | provides: a → b → c priority]
+2. If condition `c` (three consecutive nights) is true, select **Hechuan Hotel**
 
 ## Verification
-- Confirm condition c is true and no higher-priority condition (a > b) is met
-- Validate hotel selection matches **Hechuan Hotel**
+Confirm that the selection aligns with the first true condition in the evaluation sequence (here, `c`), and that no higher-priority conditions (`a`, `b`) override it.
 
 ## Constraints / Guardrails
-- Only applies when condition c is true and no higher-priority condition (a > b) is met
-- Does not override hotel selections from other conditions in the evaluation framework
-- Relies on condition-evaluation-logic to handle condition prioritization and mapping
+- Only applies when `c` is true and no higher-priority conditions (`a`, `b`) are true
+- Requires strict adherence to the shared condition evaluation order
+- Does not apply if `c` is false or if other conditions (`a`, `b`, `d`, `e`, `f`) are true
 
 ## Output
-**Hechuan Hotel** when condition c is the first true condition in the evaluation sequence
+**Hechuan Hotel** when condition `c` is the first true condition in the evaluation sequence

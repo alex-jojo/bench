@@ -3,31 +3,30 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate hotel based on condition evaluation logic for business trip itineraries, prioritizing conditions a → b → c and applying default logic if necessary.
+Select a hotel based on sequential evaluation of conditions a, b, c, and a default logic, mapping to one of four hotels.
 
 ## Possible Strategies
-1. Evaluate conditions a (meeting time), b (intercity transport), and c (nights) in order.
-2. Use condition-specific mappings for train arrivals (b), early meetings (a), and extended stays (c).
-3. Apply default logic if all conditions fail, prioritizing late arrivals (d) and first-time visitors (e).
+1. Parse trip details into condition parameters (a, b, c, e, f).
+2. Evaluate conditions in order: a → b → c.
+3. Map the first true condition to the corresponding hotel selection.
+4. If all conditions are false, use the default logic.
 
 ## Retrieved Lessons
-- **Condition d (arrival ≥22:00)** triggers Songting Hotel selection (ht-ht09-h05).
-- **Condition b (train arrival)** requires train-specific mapping (ht-ht09-h09).
-- **Condition a (early meeting)** selects Yunbo Hotel (ht-ht09-h17).
-- **Condition c (three nights)** prioritizes extended stay options (ht-ht09-h12).
+- When `b = true` (train arrival) is the first true condition, select **Qinglan Hotel** (from `ht-ht09-h01`).
+- When `d = true` (arrival ≥ 22:00) and `f = true` (group ≥ 2), select **Songting Hotel** (from `HT-ht09-h05`).
+- When `a = true` (meeting before 09:00), select **Yunbo Hotel** (from `ht-ht09-h07`).
 
 ## Execution Checklist
-1. **Check condition a**: Meeting at 14:00 → **false** (after 09:00).
-2. **Check condition b**: High-speed train arrival → **true** (train qualifies for b).
-3. **Check condition c**: One night → **false** (requires three nights).
-4. **Condition d**: Arrival at 00:20 (day after check-in) → **true** (after 22:00 cutoff).
-5. **Fact e**: Lead guest has visited before → **false** (not first visit).
-6. **Fact f**: Only one traveler → **false** (no group).
+- **Check condition a**: Meeting starts before 09:00?  
+  - Trip meeting is at 14:00 → **a = false**.
+- **Check condition b**: Lead guest arrives via train?  
+  - Final intercity leg is a high-speed train → **b = true**.
+- **Check condition c**: Booking covers ≥3 nights?  
+  - Trip covers one night → **c = false**.
+- **Map first true condition**: Since `b = true` is the first true condition, select **Qinglan Hotel**.
 
 ## Cautions
-- Condition **b** (train arrival) takes precedence over **d** (arrival time) due to evaluation order.
-- **Condition d** (arrival ≥22:00) overrides default logic if applicable.
-- **Train-specific mapping** (ht-ht09-h09) applies to condition b, but no direct hotel mapping exists for b alone.
-- **Default logic** is only applied if all conditions (a, b, c) are false.
-
+- Conditions must be evaluated in strict order (a → b → c).
+- Ensure accurate parsing of arrival time and group size.
+- If `b = true` but other conditions override, re-evaluate priority.
 Current observations and environment feedback always override this skill.

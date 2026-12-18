@@ -1,35 +1,35 @@
 ---
 name: dependency-w09-r13
 description: |
-  Provisional Skill: Assemble Unit Requires Formed Core with Treated Core
+  Skill: Assembly Prerequisite Dependency with Direct Tool Execution
 ---
 
-### Provisional Skill: Assemble Unit Requires Formed Core with Treated Core
+### Skill: Assembly Prerequisite Dependency with Direct Tool Execution  
+**Purpose**  
+Ensure `assemble_unit` is executed directly when its prerequisites (`form_core` and `treat_core`) are confirmed via inspection, leveraging the shared direct-tool-execution pattern.  
 
-**Supported Rules:**  
-- **Rule 1:** `assemble_unit` requires `form_core` as a prerequisite.  
-- **Rule 2:** Processing dependencies must be fulfilled in the correct order (e.g., `form_core` → `[reuse skill: treat-core-operation | when: treat_core | provides: treated core]` → `assemble_unit`).  
-
-**Applicability:**  
-This rule applies to work orders targeting `output:assemble_unit` where the acceptance rule explicitly requires all outputs in its rule (e.g., a product or delivery order). Independent operations like `calibrate_bench` or `shape_joint` can be reordered if they do not conflict with dependencies.  
+**When to Use**  
+- When `assemble_unit` is the target output and both `form_core` and `treat_core` are confirmed in `available_outputs`.  
+- When no intermediate steps (e.g., calibration or shaping) are mandated by the acceptance rule.  
 
 **Inputs / Expected Context**  
-- Starting stock must include any required prerequisites for `form_core` (if applicable).  
-- No prior `output:treat_core` in starting stock unless explicitly allowed.  
+- A confirmed `available_outputs` state via `inspect` that includes `form_core` and `treat_core`.  
+- The work order explicitly requires `output:assemble_unit`.  
 
 **Workflow**  
-1. **Execute `form_core` tool** to generate `output:form_core`.  
-2. **Reuse `treat-core-operation`** to produce `output:treat_core` (as a prerequisite for `form_core`).  
-3. **Execute `assemble_unit` tool** to generate `output:assemble_unit`.  
-4. **Verify output availability** via inspection.  
+1. **Inspect** the workpiece to verify `form_core` and `treat_core` are present in `available_outputs`.  
+2. [reuse skill: direct-tool-execution | when: form_core and treat_core are confirmed | provides: direct execution of assemble_unit]  
+3. **Re-inspect** to confirm `assemble_unit` is now available.  
+4. **Submit** via `finish_work_order` for local targets or `deliver` for product delivery.  
 
 **Verification**  
-- Confirm `output:form_core` and `output:treat_core` are in `available_outputs` after execution.  
-- Ensure the operation is recorded in `episode_completed_operations`.  
+- Confirm `assemble_unit` is in `available_outputs` after execution.  
+- Ensure no prerequisites are missing, as indicated by inspection reports.  
 
 **Constraints / Guardrails**  
-- Single-use: Repeating `form_core` or `treat_core` after success scraps the workpiece.  
-- No implicit prerequisites: Assumes `treat_core` can be applied directly unless restricted by context.  
+- **Instance-specific**: This rule applies only when `form_core` and `treat_core` are explicitly confirmed via inspection.  
+- **No Redundancy**: Avoid executing this skill if prerequisites are unverified, as it may fail with `missing_processing_prerequisite`.  
+- **Tool-Specific**: The target tool must be `assemble_unit`.  
 
 **Output**  
-- `output:assemble_unit` produced by the assembly station.
+- The `output:assemble_unit` produced directly by the tool, ready for reuse or submission.

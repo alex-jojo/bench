@@ -1,34 +1,35 @@
 ---
-name: mx-mx09-h17
+name: mx09-h17-deadline-priority
 description: |
-  Determines email priority by reusing the priority-assignment-conditions skill to evaluate six conditions in order
+  Assign P2 priority to emails with deadlines unless overridden by executive sender or service failure
 ---
 
-# MX-mx09-h17 Priority Assignment
+# Deadline-Driven Priority Assignment (with Overrides)
 
 ## Purpose
-Assigns email priority (P0-P3) by evaluating six conditions using the standardized priority-assignment-conditions skill.
+Assign **P2** priority to emails with stated deadlines (d) unless overridden by executive sender (e) or service failure (a), which trigger **P0** priority.
 
 ## When to Use
-- When assessing email priority based on service failure, customer impact, deadlines, executives, or urgent requests
-- When the priority-assignment-conditions skill is available for reuse
+- The email contains a stated deadline (d)
+- No override conditions (e or a) are present
 
 ## Inputs / Expected Context
-- Email content with facts a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request)
-- Organizational priority policy (P0 > P1 > P2 > P3)
+- Email content with a stated deadline (d)
+- Verification of override conditions (e or a) via a dedicated skill
 
 ## Workflow
-1. [reuse skill: priority-assignment-conditions | when: email priority evaluation | provides: P0-P3 assignment]
-2. Return the priority level determined by the referenced skill
+1. [reuse skill: check-executive-or-service-failure | when: e or a | provides: P0]: Check for executive sender (e) or service failure (a). If true, assign **P0**.
+2. If no override is detected, check for a stated deadline (d). If true, assign **P2**.
+3. If neither condition is met, evaluate remaining factors (b, c, f) or use default priority.
 
 ## Verification
-- Confirm the referenced skill's output matches the expected priority level
-- Validate that conditions are evaluated in the correct order (a/b/c > d/e > f)
+- Confirm the reuse skill returns false when no executive sender (e) or service failure (a) is detected.
+- Verify that a stated deadline (d) is present and no override conditions are met.
 
 ## Constraints / Guardrails
-- **Mandatory Reuse**: Must use the priority-assignment-conditions skill for consistent evaluation
-- **Non-Negotiable**: Cannot override the referenced skill's condition order or outcome mapping
-- **Ordered Evaluation**: Conditions are strictly evaluated in sequence (1 > 2 > 3) as defined in the referenced skill
+- Deadline (d) takes precedence over urgent requests (f) but is overridden by executive sender (e) or service failure (a).
+- Does not handle cases where multiple override conditions (e, a, f) are simultaneously true.
 
 ## Output
-- **P0**, **P1**, **P2**, or **P3** based on the referenced skill's evaluation
+- **P0** if executive sender (e) or service failure (a) is detected.
+- **P2** if a stated deadline (d) is present and no override conditions are met.

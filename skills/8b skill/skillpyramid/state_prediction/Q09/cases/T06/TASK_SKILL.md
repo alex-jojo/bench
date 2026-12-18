@@ -1,30 +1,28 @@
-# Predict Queue After K3 Press
+# Predict K3 Rearrangement for Q09
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K3 with color G in BOTH_RIGHT position case.
+Predict the queue state after pressing K3 (color G) with a BOTH_RIGHT position case using color-specific rearrangement rules.
 
 ## Possible Strategies
-1. Confirm G cards are in BOTH_RIGHT position (positions 4-6)
-2. Apply K3's rearrangement rule for color G
-3. Predict new queue state after movement
+1. Confirm G cards are in BOTH_RIGHT positions (positions 4-6)
+2. Apply K3's rearrangement rule for BOTH_RIGHT case
+3. Generate next_state by reordering cards according to rule
 
 ## Retrieved Lessons
-- **card-position-state-and-movement**: K3 (G) in BOTH_RIGHT moves left card to left half.
-- **state-prediction-q09-h09**: K3 (G) in BOTH_RIGHT triggers movement of left card to left half.
-- **state-prediction-q09-h15**: Delegates movement logic to atomic skill for consistent behavior.
+- **state-prediction-q09-h04**: For K3 (G) in BOTH_RIGHT, move the leftmost G card to position 2
+- **position-based-rearrangement**: Framework for identifying position cases and applying standardized movement rules
 
 ## Execution Checklist
-1. **Verify Position State**: Confirm G cards (G81, G70) are in positions 5 and 6 (BOTH_RIGHT).
-2. **Apply K3 Rule**: Move left card (G81 in position 5) to left half (positions 1-3).
-3. **Update Queue**: 
-   - Move G81 from position 5 to position 3.
-   - Shift B33 (original position 3) to position 4.
-   - Maintain G70 in position 6.
-4. **Final Queue**: [R15, R56, G81, B33, B96, G70]
+1. **Confirm Position Case**: Verify G cards (G81, G70) are in positions 5 and 6 (BOTH_RIGHT)
+2. **Apply Rule**: Move leftmost G card (G81 at position 5) to position 2
+3. **Generate Next State**: Rearrange queue by placing G81 at position 2 while maintaining other card positions
 
 ## Cautions
-- Assumes consistent rearrangement rules for K3 and G.
-- Requires valid action budget (1 press).
-- No effect if cards are already in target positions.
+- Assumes rule table availability for K3's BOTH_RIGHT case
+- Requires accurate position case detection
+- Actions that leave the queue unchanged still cost an action
+- No action_space commands available for execution
+
+Current observations and environment feedback always override this skill.

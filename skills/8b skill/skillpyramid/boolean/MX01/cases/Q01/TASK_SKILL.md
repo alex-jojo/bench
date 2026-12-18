@@ -1,43 +1,31 @@
-# Email Priority Evaluation
+# Priority Determination via Condition-Based Ordering
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classifies email priority into P0-P3 based on organizational policies, prioritizing urgent requests, executive involvement, deadlines, and service impact.
+Assigns email priority based on a predefined condition hierarchy that prioritizes urgency, deadlines, and critical factors over other considerations.
 
 ## Possible Strategies
-1. Check for explicit urgent request (f) first
-2. Evaluate deadline (d) or executive sender (e) next
-3. Assess service failure (a), business impact (b), or workaround availability (c) if needed
-4. Default to P3 if no conditions apply
+Evaluate conditions in order of urgency: explicit urgency request (f) > stated deadline (d) > no workaround (c) > executive sender (e) > business impact (b) > service failure (a). Default to P3 if all conditions are false.
 
 ## Retrieved Lessons
-- Condition-evaluation-priority: Use ordered condition checks (f > d/e > a/b/c)
-- mx-mx01-h09: Executive sender (e) + business impact (b) combination triggers P0
-- mx-mx01-h16: No workaround (c) with no urgent conditions defaults to P3
-- mx-mx01-h10: Shared condition evaluation framework for consistent prioritization
-- mx-mx01-h06: Policy-compliant delegation to standardized condition evaluation
+- **Deadline Priority**: Stated deadlines (d) trigger P0 if urgency (f) is absent, overriding business impact (b) and service failure (a) when applicable.
+- **Executive Sender**: Executive status (e) only elevates priority if combined with explicit urgency (f) or critical conditions like deadlines (d) and no workaround (c).
+- **Business Impact**: Customer business impact (b) is secondary to deadlines (d) and urgency (f) but can justify P0 when combined with no workaround (c) and executive sender (e).
 
 ## Execution Checklist
-1. **Check urgent request (f)**: 
-   - Look for explicit "urgent", "immediate", or "asap" requests
-   - The email says "Please follow up on the usual schedule" → f is **false**
-
-2. **Check deadline (d) or executive (e)**: 
-   - Deadline: "delivery must be completed by 09:00 on November 10" → d is **true**
-   - Sender: "Chief Operating Officer" → e is **true**
-   - Since both d and e are true, this triggers **P1** priority
-
-3. **Check service impact (a/b/c)**: 
-   - Service failure (a): "internal processing service is running normally" → a is **false**
-   - Business impact (b): "customer's work is blocked" → b is **true**
-   - Workaround (c): "workaround is available" → c is **false**
-   - These would trigger P2 if d/e were false, but since d/e are true, they are irrelevant
+1. **Check for explicit urgency (f)**: Does the email contain phrases like "urgent request" or "act immediately"? If true → **P0**.
+2. **Check for stated deadlines (d)**: Is a specific deadline (e.g., "delivery by 09:00 on November 10") explicitly mentioned? If true → **P0**.
+3. **Check for no workaround (c)**: Does the email state "no alternative solutions" or similar? If true → **P0**.
+4. **Check for executive sender (e)**: Is the sender an executive (e.g., COO)? If true and higher conditions are false → **P1**.
+5. **Check for customer impact (b)**: Is the customer's business blocked or disrupted? If true and higher conditions are false → **P1**.
+6. **Check for service failure (a)**: Is there a reported system outage or failure? If true and higher conditions are false → **P2**.
+7. **Default to P3**: If none of the above apply, assign **P3**.
 
 ## Cautions
-- Always evaluate conditions in strict order: f > d/e > a/b/c
-- Deadline (d) and executive (e) have higher priority than business impact (b)
-- The presence of a workaround (c) does not override d/e conditions
-- Default to P3 only when all conditions (f, d/e, a/b/c) are explicitly false
+- **Deadline Priority**: Deadlines (d) override business impact (b) even if both are true.
+- **Executive Sender**: Executive status (e) only triggers urgency if combined with explicit request (f) or critical conditions.
+- **Workaround Availability**: No workaround (c) takes precedence over deadlines (d) in priority determination.
+- **Feedback Override**: Current observations and environment feedback always override this skill.
 
 Current observations and environment feedback always override this skill.

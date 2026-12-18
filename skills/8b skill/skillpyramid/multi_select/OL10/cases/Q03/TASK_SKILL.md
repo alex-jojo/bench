@@ -1,32 +1,29 @@
-# Onboarding Letter Preparation for OL10 Work Order Q03
+# Onboarding Section Selection for Company Equipment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Prepare an onboarding letter for OL10 work order Q03 with company equipment provided, ensuring all required sections are included with correct field values.
+Select required onboarding sections based on employee attributes and company policies when company equipment is provided.
 
 ## Possible Strategies
-1. Analyze work_order flags and reference data
-2. Determine required sections based on company_equipment=true
-3. Write sections with correct field values
-4. Submit final letter with all required sections
+1. Always include "Appointment (a)" as a mandatory section
+2. Include "Equipment handover (d)" when company_equipment is true
+3. Exclude sections not directly tied to explicit facts
 
 ## Retrieved Lessons
-- **Always Required Sections (a & b):** Position/start_date and contact_name/email are always included (multi-select-ol10-r16, multi-select-ol10-r05)
-- **Conditional Sections:** No additional sections are required for company_equipment=true when cross_city_move=false and support_requested=false (multi-select-ol10-r19, multi-select-ol10-r05)
+- Section "a" (Appointment) is always required for onboarding workflows
+- Section "d" (Equipment handover) is required when company_equipment is true
+- Avoid adding sections based on name similarity alone
+- Verify all dependencies before final submission
 
 ## Execution Checklist
-1. **Write Section a (Position & Start Date):**
-   - Fields: position, start_date
-   - Values: "Office Coordinator", "2027-01-25"
-2. **Write Section b (Contact Information):**
-   - Fields: contact_name, contact_email
-   - Values: "Robin Hale", "robin.hale@example.org"
-3. **Submit the completed letter**
+1. Add "a" (Appointment) - Required for all onboarding processes
+2. Add "d" (Equipment handover) - Required when company_equipment is true
+3. Submit when draft contains exactly these sections
 
 ## Cautions
-- Avoid duplicate sections (section a was duplicated in trajectory R19, leading to failure)
-- Ensure no sections are omitted for company_equipment=true when cross_city_move=false
-- Verify field values match reference data exactly
+- Do not add sections based on name similarity to attributes
+- Verify all dependencies before final submission
+- Company equipment flag directly determines equipment handover section
 
 Current observations and environment feedback always override this skill.

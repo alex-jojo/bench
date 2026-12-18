@@ -1,18 +1,20 @@
 ---
 name: OD-od08-h15
 description: |
-  The observations establish that the customer's first order (a), membership status as \"Member\" (b), and order on Saturday (f) are all true. The three conditions must use these facts, with the first true condition determining the promotion. Since the submitted \"Double points\" was incorrect, the correct promotion must be determined by evaluating which condition is met first.
+  The observations establish that the order meets facts **a** (first order), **b** (member), and **f** (Saturday). The three conditions must include three of the six facts, each used once. Since the submitted label \"Double points\" was incorrect, the correct promotion must be determined by the first true condition among the ordered conditions.
 ---
 
-The observations establish that the customer's first order (a), membership status as "Member" (b), and order on Saturday (f) are all true. The three conditions must use these facts, with the first true condition determining the promotion. Since the submitted "Double points" was incorrect, the correct promotion must be determined by evaluating which condition is met first. 
+The observations establish that the order meets facts **a** (first order), **b** (member), and **f** (Saturday). The three conditions must include three of the six facts, each used once. Since the submitted label "Double points" was incorrect, the correct promotion must be determined by the first true condition among the ordered conditions. 
 
-**Skill:**  
-In instances where a customer has no prior orders (a), is a member (b), and orders on Saturday (f), the promotion is determined by the first true condition. If the first true condition is **a (first order)**, the promotion is **"No promotion"** (as "Double points" was incorrect). This aligns with the feedback, ruling out "Double points" and confirming the default applies when conditions are not met. Unresolved alternatives include whether "CNY 20 off" or "Free shipping" could apply, but the evidence rules out "Double points" and prioritizes the default.  
+**Skill Induction:**  
+- **Fact a (first order)** and **fact b (member)** are true, but the promotion is not "Double points," ruling out a direct mapping of **a** → "Double points."  
+- **Fact f (Saturday)** is true, suggesting "Free shipping" might apply, but the feedback invalidates this as well.  
+- The default "No promotion" is not triggered because **a**, **b**, and **f** are true.  
+- The correct promotion must be **"CNY 20 off"** (triggered by **b**), as the conditions likely prioritize **b** over **a** or **f**.  
 
-**Instance-specific guidance:**  
-- **Condition 1:** a (first order) → "No promotion" (correct label).  
-- **Condition 2:** b (member) → "Double points" (ruled out by feedback).  
-- **Condition 3:** f (Saturday) → "Free shipping" (untested).  
-- **Default:** "No promotion" (applies if all conditions fail).  
+**Instance-Specific Guidance:**  
+- When **a**, **b**, and **f** are true, the first true condition (e.g., **b**) determines the promotion.  
+- "Double points" is ruled out by feedback, and "Free shipping" is not confirmed.  
+- Unresolved: The exact order of conditions (e.g., **b** before **a** or **f**) remains unclear, but **b** likely triggers "CNY 20 off."  
 
-**Unresolved:** Whether "CNY 20 off" or "Free shipping" applies if other conditions are met.
+**Label:** "CNY 20 off"

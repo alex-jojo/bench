@@ -1,47 +1,47 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Systematically evaluate check applicability using attribute interactions, gather verification evidence, and generate compliant submission reports for supplier applications.
+Evaluate check applicability using attribute combinations, inspect relevant checks, compile findings, and submit decision based on results.
 
 ## Possible Strategies
-1. Determine applicable checks based on attribute values:
-   - Check A (Entity identity): Always required
-   - Check B (Account ownership): Always required
-   - Check C (Direct settlement documents): Required when settlement_channel == "direct"
-   - Check E (Data processing terms): Required when data_access == "personal"
-   - Check F (Onsite staff credentials): Required when onsite_service == true
+1. **Identify Applicable Checks**: 
+   - Always execute Checks A (Entity Identity) and B (Account Ownership) 
+   - Inspect Check C (Direct Settlement Documents) if `settlement_channel` is `direct`
+   - Inspect Check E (Data Processing Terms) if `data_access` is `personal`
+   - Inspect Check F (Onsite Staff Credentials) if `onsite_service` is `true`
 
-2. Execute inspections for all applicable checks in parallel within tool call budget
+2. **Execute Inspections**:
+   - Use `inspect` for each applicable check in any order
+   - Prioritize checks with clear attribute dependencies (C, E, F)
+   - Reserve final call for `submit_report`
 
-3. Compile findings with evidence IDs from inspection results
-
-4. Submit comprehensive review report with decision based on findings consistency
+3. **Submit Report**:
+   - Include findings from all inspected checks
+   - Use `request_changes` if any finding is defective
+   - Complete all checks even after defects are found
 
 ## Retrieved Lessons
-- From supplier-application-check-applicability-rules: 
-  - Check C applies when settlement_channel is direct (current value: direct)
-  - Check E applies when data_access is personal (current value: personal)
-  - Check F applies when onsite_service is true (current value: true)
-  - Checks A and B are always required regardless of attributes
+- **Check A (Entity Identity)**: Always required (from multi-select-pr06-r18)
+- **Check B (Account Ownership)**: Always required (from multi-select-pr06-r15)
+- **Check C (Direct Settlement Documents)**: Applicable when `settlement_channel` is `direct` (from multi-select-pr06-r03)
+- **Check E (Data Processing Terms)**: Applicable when `data_access` is `personal` (from multi-select-pr06-r18)
+- **Check F (Onsite Staff Credentials)**: Applicable when `onsite_service` is `true` (from multi-select-pr06-r06)
 
 ## Execution Checklist
-1. Call inspect(P1,A) to verify entity identity
-2. Call inspect(P1,B) to verify account ownership
-3. Call inspect(P1,C) to validate direct settlement documents
-4. Call inspect(P1,E) to confirm data processing terms
-5. Call inspect(P1,F) to check onsite staff credentials
-6. After collecting all findings:
-   - If any finding is defective (e.g., "subject_identity_mismatch"), use request_changes
-   - If all findings are consistent, use approve
-7. Call submit_report(P1,report) with collected checks, findings, and evidence IDs
+1. **Check A**: `inspect("P1", "A")` - Verify entity identity
+2. **Check B**: `inspect("P1", "B")` - Verify account ownership
+3. **Check C**: `inspect("P1", "C")` - Validate direct settlement documents
+4. **Check E**: `inspect("P1", "E")` - Confirm data processing terms
+5. **Check F**: `inspect("P1", "F")` - Verify onsite staff credentials
+6. **submit_report**: Final call to submit findings and decision
 
 ## Cautions
-- Stay within 12 tool call budget (reserve 1 call for submission)
-- Inspect all applicable checks even if material is defective
-- Verify findings match material_handles in initial observation
-- Ensure no duplicate checks in report
-- Watch for attribute interactions affecting multiple checks
+- Always execute Checks A and B first
+- Attribute dependencies may change between applications
+- Reserve final call for `submit_report`
+- Handle defective findings with `request_changes` even if other checks pass
+- Do not inspect irrelevant checks to conserve budget
 
 Current observations and environment feedback always override this skill.

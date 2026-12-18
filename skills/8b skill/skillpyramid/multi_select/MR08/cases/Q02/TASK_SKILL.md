@@ -1,44 +1,32 @@
-# Meeting Room Setup Configuration
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure meeting rooms by applying attribute-driven device policies, ensuring required devices are on and others are off based on booking attributes.
+Select and enable the required devices for a meeting room setup based on the provided attributes, ensuring the room is ready for the event.
 
 ## Possible Strategies
-1. Evaluate booking attributes (presentation, remote_attendees, training, large_meeting, breakout_groups)
-2. Determine required device states using attribute combinations
-3. Compare with initial observation state
-4. Sequentially adjust switches to match target configuration
-5. Confirm readiness when all requirements met
+1. **Evaluate Presentation Needs**: Since `presentation` is true, enable the **Projector (c)** as it is always required for presentations.
+2. **Check Remote Attendees**: `remote_attendees` is false, so the **Video Conferencing Terminal (d)** is not required.
+3. **Assess Meeting Size**: `large_meeting` is false, so avoid enabling devices for large groups.
+4. **Training Status**: `training` is false, so exclude training-specific devices.
+5. **Breakout Groups**: `breakout_groups` is false, so no need for shared whiteboard links or breakout-specific equipment.
 
 ## Retrieved Lessons
-- **Attribute-Driven Policy**: Use the fixed setup policy to determine device states based on attribute combinations (e.g., presentation requires devices a, b, d, e).
-- **State Comparison**: If initial state matches target configuration, call `ready()` immediately.
-- **Device Adjustment**: For each device, check if it should be on/off based on attributes and adjust accordingly.
-- **Call Limit**: Reserve one call for final `ready()` confirmation.
+- **Projector (c)** is always required for a presentation (`presentation = true`).
+- **Video Conferencing Terminal (d)** is never required when `remote_attendees = false`.
+- **Main Lighting (a)** and **Door Occupancy Sign (b)** are not explicitly required by the attributes and should be excluded to avoid unnecessary enablement.
+- **Lectern Amplification (e)** and **Shared Whiteboard Link (f)** are not required for small meetings without breakout groups.
+- **Background Music (x)** and **Decorative Lights (y)** are explicitly excluded based on historical task failure evidence.
 
 ## Execution Checklist
-1. **Check Booking Attributes**: 
-   - presentation: true
-   - remote_attendees: false
-   - training: false
-   - large_meeting: false
-   - breakout_groups: false
-
-2. **Determine Required Devices**: 
-   - For `presentation: true`, ensure devices `a`, `b`, `d`, `e` are on (already on in initial state).
-   - For `remote_attendees: false`, ensure devices not related to remote participation are off (no action needed as initial state matches).
-
-3. **Verify Initial State**: 
-   - Confirm devices `a`, `b`, `d`, `e` are already on.
-   - Ensure no other devices are on (none reported in initial state).
-
-4. **Final Confirmation**: 
-   - Call `ready()` since all required devices are on and others are off.
+1. **Enable Projector (c)**: Confirm `presentation = true` requires this device.
+2. **Verify No Unnecessary Devices**: Ensure `d`, `a`, `b`, `e`, `f`, `x`, and `y` are not enabled.
+3. **Call ready()**: Confirm the room is ready once all required devices are enabled.
 
 ## Cautions
-- If initial state already matches target configuration, no adjustments are needed.
-- Avoid changing devices not specified by the policy to prevent unintended state changes.
-- Reserve one call for the final `ready()` confirmation.
+- Avoid enabling devices not explicitly required by the attributes.
+- Do not assume device requirements based on names; strictly follow policy constraints.
+- Exclude `x` and `y` to prevent task failure as they are not required here.
+
 Current observations and environment feedback always override this skill.

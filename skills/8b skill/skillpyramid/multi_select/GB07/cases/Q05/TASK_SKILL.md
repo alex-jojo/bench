@@ -1,31 +1,36 @@
-# Gift Box Packing with Gift Wrap
+# Gift Wrap Item Selection Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Pack exactly one unit of each required shelf item for a gift wrap order and seal the box based on conditional item inclusion rules.
+Determine required items for a gift box when gift wrapping is enabled, based on order attributes and shelf inventory.
 
 ## Possible Strategies
-1. Identify required items based on `gift_wrap=true` and other order attributes.
-2. Pack exactly one unit of each required item using `pack(item)`.
-3. Seal the box only when it contains exactly the required items.
+1. **Confirm gift_wrap status**: Verify `gift_wrap: true` requires decorative and protective elements.
+2. **Apply conditional rules**:
+   - **Always include** `f` (Extra cushioning pad) for structural integrity.
+   - **Include** `e` (Decorative ribbon) when `gift_wrap: true`.
+   - **Exclude** `c` (Birthday card) when `birthday: false`.
+   - **Exclude** `d` (Tasting sample) as no rule mandates it for this profile.
+   - **Exclude** `a`, `b`, `x`, `y` due to missing attribute triggers.
+3. **Execute pack operations** for required items `e` and `f`.
+4. **Seal** only after confirming exactly these items.
 
 ## Retrieved Lessons
-- **Item e (Decorative ribbon)**: Required when `gift_wrap` is true (confirmed in R13 and R07). 
-- **Items a (Tea) and b (Cookies)**: May be included for gift wrap orders, but their inclusion is uncertain without additional attributes like `birthday` or `first_order`.
-- **Items c, d, f, x, y**: Not required for `gift_wrap=true` based on current evidence.
+- **conditional-item-inclusion-policy**: Always include `f`; include `e` for `gift_wrap: true`.
+- **multi-select-gb07-r10**: `e` is required for `gift_wrap: true`; `a`/`b` depend on `first_order` (false here).
+- **multi-select-gb07-r06**: `e` is required for `gift_wrap: true`; `f` is required for `courier: true` (but not needed here).
 
 ## Execution Checklist
-- **Check `gift_wrap` status**: Confirm `gift_wrap` is true (current observation: `gift_wrap=true`).
-- **Pack required items**:
-  - Call `pack("e")` to include the decorative ribbon (mandatory for gift wrap).
-  - Consider `pack("a")` and `pack("b")` only if additional attributes like `birthday` or `first_order` are true (not applicable here).
-- **Verify no extras**: Ensure no unneeded items (e.g., `d`, `f`, `x`, `y`) are included.
-- **Seal the box**: Call `seal()` only when the box contains exactly the required items (no omissions or extras).
+- **Check gift_wrap status**: Confirm `gift_wrap: true` (current observation).
+- **Pack `e` (Decorative ribbon)**: Required for gift wrapping.
+- **Pack `f` (Extra cushioning pad)**: Always required.
+- **Verify no extras**: Ensure only `e` and `f` are in the box.
+- **Seal**: Call `seal()` after packing exactly `e` and `f`.
 
 ## Cautions
-- **Avoid overpacking**: Do not include items like `a`, `b`, or `f` unless their conditions are explicitly met.
-- **No default items**: Items are only required based on the specified attributes (e.g., `gift_wrap=true`).
-- **Seal only once**: Reserve one call to `seal()` and ensure the box contains exactly the required items before finalizing.
+- **Avoid assumptions**: Do not include items without explicit rules (e.g., `d` is untested).
+- **No partial seals**: Only seal when the box contains exactly `e` and `f`.
+- **Adapt to changes**: If attributes change (e.g., `courier: true`), adjust inclusion rules accordingly.
 
 Current observations and environment feedback always override this skill.

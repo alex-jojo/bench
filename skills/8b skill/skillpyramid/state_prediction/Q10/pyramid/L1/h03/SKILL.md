@@ -1,38 +1,36 @@
 ---
 name: state-prediction-q10-h03
 description: |
-  Skill: Color-Specific Rearrangement Rules for Key Presses with Shared Position Logic
+  Skill: Applies Position-Case-Based Rearrangement Rules using shared detection logic
 ---
 
-### Skill: Color-Specific Rearrangement Rules for Key Presses with Shared Position Logic
+# Skill: Applies Position-Case-Based Rearrangement Rules
 
-**Purpose**  
-Apply color-specific card rearrangement rules using a shared position-based framework for key presses.
+## Purpose
+Executes key-specific rearrangement actions based on detected card position cases (BOTH_LEFT/SPLIT/BOTH_RIGHT) for K1 (G), K2 (B), and K3 (R) by reusing shared detection logic.
 
-**When to Use**  
-- When a key (K1/K2/K3) is pressed for a color with two cards in the queue  
-- When the cards are in BOTH_LEFT (positions 1–3), BOTH_RIGHT (positions 4–6), or SPLIT (one in each half)  
+## When to Use
+- When applying K1, K2, or K3 actions in trajectory H03
+- When the color's cards are in positions 1-3 (left half), 4-6 (right half), or split between halves
 
-**Inputs / Expected Context**  
-- Queue state with six distinct cards  
-- Color assigned to the pressed key (K1: G, K2: B, K3: R)  
-- Card positions relative to the queue halves  
+## Inputs / Expected Context
+- Current queue of six cards with distinct IDs
+- Target key (K1, K2, or K3)
+- Predefined rules for position-case transformations (contained in position-case-detection-and-rearrangement)
 
-**Workflow**  
-1. Map the pressed key to its assigned color:  
-   - K1 → Green  
-   - K2 → Blue  
-   - K3 → Red  
-2. [reuse skill: position-based-card-rearrangement | when: color-specific key press | provides: position-based swaps]  
+## Workflow
+1. **Detect Position Case**: Identify whether the key's color cards are BOTH_LEFT, SPLIT, or BOTH_RIGHT.
+2. [reuse skill: position-case-detection-and-rearrangement | when: detected case | provides: key-specific rearrangement]
+3. **Update Queue**: Apply the transformation rule for the key and case to reorder the queue.
 
-**Verification**  
-- Confirm card positions change according to the case rule  
-- Ensure the same key-case pair follows the same rearrangement logic  
+## Verification
+- Confirm the new queue matches expected transformations from recorded examples (e.g., K2 BOTH_LEFT → B94 to position 5)
+- Ensure consistent application of rules within the same instance
 
-**Constraints / Guardrails**  
-- Requires exactly two cards of the target color in the queue  
-- Does not handle card swaps beyond the defined cases  
-- Assumes consistent behavior for the same key-case pair  
+## Constraints / Guardrails
+- Relies on the shared position-case detection skill for rule application
+- Unresolved cases (e.g., K2 SPLIT) require additional observations
+- Rules are consistent within an instance but may vary between instances
 
-**Output**  
-- Updated queue state with cards rearranged per the position case rule
+## Output
+- Updated queue after applying the key's rearrangement rule for the detected case

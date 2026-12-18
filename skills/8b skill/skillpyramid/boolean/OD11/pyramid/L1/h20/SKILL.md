@@ -1,41 +1,35 @@
 ---
 name: od-od11-h20
 description: |
-  Applies the condition-order-prioritization-schema to evaluate promotions for instance H20 with specific condition mappings and prioritization.
+  Determines promotion based on condition evaluation using shared logic
 ---
 
-# OD-od11-h20 Promotion Evaluation
+## Skill: 
+Determines promotion based on condition evaluation using shared logic
 
 ## Purpose
-Selects a promotion for instance H20 by evaluating three paired conditions against the condition-order-prioritization-schema.
+Applies promotion rules by evaluating ordered conditions and defaulting to "No promotion" when no conditions are met.
 
 ## When to Use
-- Evaluating promotions for orders meeting H20's condition structure
-- When conditions require paired facts (a+b, c+d, e+f)
-- Default "No promotion" applies if no conditions are met
+When selecting promotions based on ordered conditions (a-f) and a default fallback.
 
 ## Inputs / Expected Context
-- Observations: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend)
-- Conditions: (a and b), (c and d), (e and f)
-- Promotion mapping: (a+b → "Double points"), (c+d → "CNY 20 off"), (e+f → "Free shipping")
-- Default: "No promotion"
+- Conditions a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (Saturday)
+- Promotion options: "Double points", "CNY 20 off", "Free shipping", "No promotion"
 
 ## Workflow
-1. [reuse skill: condition-order-prioritization-schema | when: (a and b) > (c and d) > (e and f) | provides: promotion selection]
-2. Validate that conditions use all six facts exactly once
-3. Confirm default applies when no conditions are satisfied
-4. Check that standalone facts (a, d, f) alone do not trigger promotions
+[reuse skill: condition-evaluation-logic | when: conditions a-f are evaluated | provides: promotion selection]
+1. Delegate condition evaluation to the shared condition-evaluation-logic skill
+2. Return the promotion label determined by the first true condition or "No promotion" default
 
 ## Verification
-- Confirm "No promotion" when none of (a+b), (c+d), (e+f) are true
-- Ensure conditions are evaluated in specified order
-- Verify feedback rules out standalone fact triggers
+Confirm the reused condition-evaluation-logic skill correctly determines the promotion based on the first true condition or defaults. Validate that the output matches expected promotion labels.
 
 ## Constraints / Guardrails
-- Conditions must use all six facts exactly once
-- Promotion mappings must match schema's format
-- Default must be distinct from condition mappings
-- Condition order is fixed as (a+b) > (c+d) > (e+f)
+- Conditions must use all six facts (a-f) exactly once
+- Evaluation order is strictly sequential
+- Default "No promotion" only applies when all conditions are false
+- Promotion-specific logic must be handled separately
 
 ## Output
-Selected promotion label from: ["Double points", "CNY 20 off", "Free shipping", "No promotion"]
+The promotion label based on the first true condition or "No promotion" as default

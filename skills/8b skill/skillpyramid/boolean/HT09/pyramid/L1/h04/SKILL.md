@@ -1,44 +1,33 @@
 ---
 name: ht-ht09-h04
 description: |
-  Hotel selection for first-time visitors arriving after 22:00 with single occupancy
+  Selects hotel using shared condition-to-hotel logic with first-true condition prioritization.
 ---
 
-# Hotel Selection for First-Time Visitors
+# Hotel Selection with Condition Priority
 
 ## Purpose
-Selects appropriate hotel for first-time visitors arriving after 22:00 with single occupancy using standardized condition evaluation.
+Selects a hotel by reusing shared condition evaluation logic with first-true condition prioritization.
 
 ## When to Use
-- First-time visitor to destination city
-- Arrival after 22:00 on check-in date
-- Single occupant with no group travel
+When conditions a, b, c must be evaluated sequentially to determine a hotel selection, with fallback to default logic.
 
 ## Inputs / Expected Context
-- Condition a status (meeting before 09:00 post-check-in)
-- Condition b status (train intercity leg)
-- Condition c status (three consecutive nights)
-- Condition d status (arrival ≥22:00)
-- Condition e status (first visit)
-- Default hotel option
+- Conditions a, b, c (boolean flags)
+- Hotel mappings for conditions a, b, c, and default (d)
+- Lead guest's travel details (intercity leg, arrival time, visit status)
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: conditions a-c | provides: ordered condition check]
-2. If default is triggered:
-   a. Check condition d (arrival ≥22:00)
-   b. Check condition e (first visit)
-   c. Select hotel with late-check-in flexibility and first-time visitor amenities
-   d. Exclude Qinglan Hotel based on historical feedback
+1. [reuse skill: condition-to-hotel-selector | when: conditions a,b,c are evaluated | provides: hotel selection based on first true condition]
+2. Return the hotel selected by the shared logic.
 
 ## Verification
-- Confirm condition evaluation order delegation
-- Validate default logic application when all conditions fail
-- Ensure late arrival (d) and first visit (e) factors are considered
+Confirm the selected hotel matches the first true condition's mapping or the default logic from the shared skill.
 
 ## Constraints / Guardrails
-- Requires condition-evaluation-order skill for condition checking
-- Must use explicit default logic for single-occupancy first-time visitors
-- Qinglan Hotel is invalid for this scenario
+- Conditions must be evaluated in the strict order: a → b → c.
+- Default logic is only used when all three conditions are false.
+- Must be paired with condition-specific hotel mappings for accurate results.
 
 ## Output
-- Selected hotel from Songting, Yunbo, or Hechuan based on arrival timing and first-time visitor needs
+The hotel selected based on the first true condition or default logic from the shared skill.

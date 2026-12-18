@@ -1,29 +1,28 @@
-# Predict Queue After K3 Press
+# Predict K3 Rearrangement for BOTH_RIGHT Case
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K3 (color B) with a BOTH_RIGHT position case.
+Predict the queue state after pressing K3 (color B) with BOTH_RIGHT position case, applying deterministic rearrangement rules.
 
 ## Possible Strategies
-1. Confirm B cards are in BOTH_RIGHT positions (4-6)
-2. Execute K3's rearrangement rule for BOTH_RIGHT case
-3. Generate predicted queue state
+1. Confirm K3 inspects color B via inspection_colors map
+2. Identify B card positions in current queue (positions 5 and 6)
+3. Apply BOTH_RIGHT transformation rule: move left B card to position 1
+4. Maintain other cards in original order
 
 ## Retrieved Lessons
-- **detect-position-case-and-move**: Used to verify position cases and movement logic
-- **state-prediction-q08-h17**: Specifies K3/B BOTH_RIGHT movement rules
-- **state-prediction-q08-h18**: Confirms B card movement to left half for BOTH_RIGHT case
+- Use card-position-based-rearrangement logic for position-specific transformations
+- Apply K3's BOTH_RIGHT rule by moving left B card to position 1
+- Maintain queue length of 6 cards through deterministic shifts
 
 ## Execution Checklist
-1. **Verify Position Case**: Confirm B cards (B13, B50) are in positions 5 and 6 (BOTH_RIGHT)
-2. **Apply Movement Rule**: 
-   - Move leftmost B card (B13) to front of queue
-   - Keep rightmost B card (B50) in position 6
-3. **Generate Output**: 
-   - New queue: [B13, R74, G22, G99, R55, B50]
+- Verify B cards are in positions 5 and 6 (current queue: B13 at 5, B50 at 6)
+- Move left B card (B13) from position 5 to position 1
+- Keep right B card (B50) at position 6
+- Ensure other cards (R74, G22, G99, R55) retain original order
 
 ## Cautions
-- Movement rules are task-specific and depend on exact implementation
-- Verify position case detection before applying movement
-- Current observations always override this skill's predictions
+- Assumes consistent application of BOTH_RIGHT rule for K3
+- Requires accurate initial position detection of B cards
+- No additional actions needed as transformation is deterministic

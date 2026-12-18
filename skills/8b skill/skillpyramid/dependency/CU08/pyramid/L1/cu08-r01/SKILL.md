@@ -1,37 +1,33 @@
 ---
 name: dependency-cu08-cu08-r01
 description: |
-  Sequential Component Installation for Export Readiness with Text Prerequisites
+  Installs export-ready components using shared core dependencies
 ---
 
-### Sequential Component Installation for Export Readiness with Text Prerequisites
+### Sequential Export Component Installation
 
 **Purpose**  
-Installs prerequisite components in a validated order to achieve `export_ready`, leveraging a shared text installation sequence for modularity.
+Installs `export_ready` after ensuring all foundational components are in place via a shared dependency chain.
 
 **When to Use**  
-- When `export_ready` is required as the sole output  
-- When `text_ready` is a prerequisite for `export_ready`  
+When `export_ready` is the target output and the shared core components (runtime, glyph, font, text, layout, raster, pdf) are not already installed.
 
 **Inputs / Expected Context**  
-- `runtime_ready` from `starting_stock`  
-- No prior `glyph_ready`, `font_ready`, `text_ready`, `layout_ready`, `raster_ready`, or `pdf_ready` components  
+- Starting stock with no pre-installed components  
+- Available work units for installation steps  
+- No prior installation of the seven shared components  
 
 **Workflow**  
-1. [reuse skill: runtime-glyph-font-text-installation | when: runtime_ready | provides: text_ready]  
-2. [reuse skill: install_layout | when: layout_ready | provides: layout_ready]  
-3. [reuse skill: install_raster | when: raster_ready | provides: raster_ready]  
-4. [reuse skill: install_pdf | when: pdf_ready | provides: pdf_ready]  
-5. [reuse skill: install_export | when: export_ready | provides: export_ready]  
+1. [reuse skill: sequential-component-installation | when: installing core components | provides: runtime, glyph, font, text, layout, raster, pdf]  
+2. Install `export_ready` using `install_export`  
 
 **Verification**  
-- Confirm `text_ready`, `layout_ready`, `raster_ready`, `pdf_ready`, and `export_ready` are in `available_outputs`  
-- Ensure no irreversible failures occurred during installation  
+Confirm `export_ready` is in `available_outputs` and all shared components are present before submission. Submission is only valid when all prerequisites are met.  
 
 **Constraints / Guardrails**  
-- Must install components in exact sequence (text → layout → raster → pdf → export)  
-- Missing any step voids the image and ends the order  
-- Cannot install non-sequential components (e.g., `glyph` or `font`) without voiding the image  
+- Strict order enforced by the shared skill's workflow  
+- Missing prerequisites at any step causes irreversible failure  
+- Cannot install `export_ready` without completing the shared dependency chain  
 
 **Output**  
-- `export_ready` as the final output of the sequence
+`export_ready` component ready for use, with all foundational components installed via the shared skill

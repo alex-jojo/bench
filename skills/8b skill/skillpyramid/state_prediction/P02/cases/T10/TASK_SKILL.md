@@ -1,26 +1,32 @@
-# Skill: Predict Board State After Glyph g3 Click
+# Predict Board State for P02 (g3 Clicked as 1)
 
 ## Purpose
-Predict the board state after clicking a glyph g3 cell with a known pre-click value of 1, applying glyph-specific transition rules while preserving the original board state for simultaneous updates.
+Calculate the board state after clicking a g3 glyph cell with value 1, applying glyph-specific transition rules while preserving other cells.
 
 ## Possible Strategies
-1. Confirm the clicked cell (G) has glyph g3 and pre-click value 1
-2. Apply g3's transition rule for value 1: toggle the cell to the right (H)
-3. Calculate new board state using original values for all cells
+1. Confirm the clicked cell's glyph (g3) and value (1)
+2. Apply the rule: toggle the clicked cell and its right neighbor
+3. Use original board values for simultaneous updates
+4. Clip at board boundaries for edge cells
 
 ## Retrieved Lessons
-- Use toggle-cell for base value inversion (0 ↔ 1)
-- For glyph g3 with pre-click value 1, toggle the cell to the right (H) per state-prediction-p02-h18
-- Maintain original board state for simultaneous updates
+- **toggle-cell**: Flips clicked cell value (0↔1) without affecting neighbors
+- **state-prediction-p02-h17**: g3 glyphs require toggling clicked cell and right neighbor when value is 1
+- **state-prediction-p02-h20**: Right neighbor rule applies for g3 when clicked as 1
 
 ## Execution Checklist
-- Verify clicked cell G has glyph g3 and pre-click value 1
-- Toggle cell G's value (1 → 0)
-- Toggle cell H's value (0 → 1) due to g3's value 1 rule
-- Keep all other cells unchanged (A=1, B=1, C=0, D=0, E=0, F=1, I=1)
-- Confirm new state is 110001011
+- Verify clicked cell G (row 3, column 1) has value 1
+- Confirm G's glyph is g3
+- Toggle G's value: 1 → 0
+- Toggle right neighbor H (row 3, column 2): 0 → 1
+- Keep all other cells unchanged
+- Apply changes simultaneously using original board state
+- Clip at boundaries (no right neighbor for column 3)
 
 ## Cautions
-- Assumes consistent glyph transition rules
-- Requires exact pre-click value verification
-- No cascading effects from this single click
+- Assumes g3 rules are defined as toggle clicked cell and right neighbor
+- Requires original board state for accurate calculation
+- Boundary conditions may affect neighbor interactions
+- No neighbor modifications for g3 when clicked as 0
+
+Current observations and environment feedback always override this skill.

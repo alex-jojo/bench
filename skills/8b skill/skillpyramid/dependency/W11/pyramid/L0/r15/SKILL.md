@@ -1,28 +1,30 @@
 ---
 name: dependency-w11-r15
 description: |
-  Skill: Tuning-Station Output Requires Shape_Joint Before Assemble_Unit
+  Provisional Skill: Tuning-Station Output Production
 ---
 
-### Skill: Tuning-Station Output Requires Shape_Joint Before Assemble_Unit
+### Provisional Skill: Tuning-Station Output Production  
+**Supported Rules**:  
+- To produce `output:tune_unit`, the following steps must be completed in sequence:  
+  1. `treat_core` → generates `output:treat_core`.  
+  2. `form_core` → generates `output:form_core`.  
+  3. `activate_joint` → generates `output:activate_joint`.  
+  4. `assemble_unit` → generates `output:assemble_unit`.  
+  5. `shape_joint` → generates `output:shape_joint`.  
+  6. `tune_unit` → requires **all prior outputs** (`output:assemble_unit`, `output:shape_joint`, `output:form_core`, `output:treat_core`, `output:activate_joint`) and **no missing prerequisites** to succeed.  
 
-**Supported Rules:**  
-- **Dependency Order:** The `tune_unit` tool requires the `shape_joint` output to be completed **before** the `assemble_unit` output. This is inferred from the failure of the `tune_unit` step after both `assemble_unit` and `shape_joint` were completed in the trajectory.  
-- **Prerequisite Completion:** The `tune_unit` tool requires the `assemble_unit` and `shape_joint` outputs to be available, but the order of their completion affects the success of the tool.  
+**Observations**:  
+- The trajectory completed steps 1–5 successfully, producing all intermediate outputs.  
+- Step 6 (`tune_unit`) failed due to a **missing processing prerequisite**, indicating **at least one required input was absent** despite prior outputs being available.  
+- The failure does not confirm or deny dependencies beyond the listed steps.  
 
-**Observations Establish:**  
-- The trajectory failed at the `tune_unit` step with a `missing_processing_prerequisite` error, despite having completed `assemble_unit` (step 4) and `shape_joint` (step 5).  
-- The `assemble_unit` and `shape_joint` outputs were both available at the time of the failed `tune_unit` attempt.  
+**Unresolved Cases**:  
+- **Untested Possibility**: `tune_unit` might require an additional unobserved input (e.g., a combined output or external resource).  
+- **Evidence Rules Out**: The failure was not due to resource exhaustion (work units remained at 18) or tool misapplication (tool `tune_unit` was correctly invoked).  
 
-**Untested Possibility:**  
-- The `tune_unit` might require additional outputs (e.g., `activate_joint`, `form_core`, or `treat_core`) not explicitly mentioned in the tool's description. This remains untested as the failure was attributed to dependency order rather than missing inputs.  
+**Alternative Explanations**:  
+- The prerequisite for `tune_unit` could involve an unlisted dependency (e.g., calibration via `calibrate_bench` or a specific order of operations).  
+- The failure might stem from a **non-observed interaction** between intermediate outputs (e.g., `assemble_unit` and `shape_joint` needing to be processed together).  
 
-**Evidence Rules Out:**  
-- The `tune_unit` does not require any outputs beyond `assemble_unit` and `shape_joint`, as those were present but the order of completion was incorrect.  
-
-**Preserved Alternative Explanations:**  
-- The `tune_unit` could require a different combination of outputs (e.g., `form_core` or `treat_core`), but this is not ruled out by the current evidence.  
-- The failure might be due to a system-specific rule (e.g., `assemble_unit` must be completed after `shape_joint`), which aligns with the observed dependency order.  
-
-**Applicability:**  
-This skill applies to work orders requiring the `tune_unit` output, where the `shape_joint` and `assemble_unit` steps must be ordered correctly.
+**Applicability**: This skill applies to work orders requiring `output:tune_unit`, but **additional steps or prerequisites** may be needed in other contexts.

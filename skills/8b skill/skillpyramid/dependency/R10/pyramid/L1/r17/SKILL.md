@@ -1,36 +1,33 @@
 ---
 name: dependency-r10-r17
 description: |
-  Ensure correct tool ordering for mapped_rows deliverables while reusing group expansion capabilities via expand-group.
+  Ensures proper sequence of operations for group expansion and publication using reusable atomic skill
 ---
 
-### Purpose  
-Guarantee `map_lines` is applied after `index_accounts` and `load_dictionary` (if needed), while safely reusing group expansion operations via `expand-group`.
+### Order of Operations for Group Expansion and Publication  
+**Purpose**  
+Guarantees the correct sequence of operations when expanding a grouping key and publishing the result, leveraging the reusable `expand-group-and-publish` atomic skill.
 
-### When to Use  
-- When the deliverable is `mapped_rows` and requires `map_lines` after prerequisite indexing.  
-- When group expansion operations (`store_expanded`, `period_expanded`, or `account_expanded`) are needed as part of the workflow.  
+**When to Use**  
+When the deliverable requires direct expansion of a single grouping key (store, period, or account) followed by publication, without intermediate mapping or aggregation steps.
 
-### Inputs / Expected Context  
-- The worksheet must contain `index_accounts` or `load_dictionary` (if applicable).  
-- The target output must be `mapped_rows` or a group expansion (`store_expanded`, `period_expanded`, or `account_expanded`).  
+**Inputs / Expected Context**  
+- A preloaded `base_worksheet` from `starting_stock`  
+- A specific grouping key (store, period, or account) to expand  
+- No prerequisites like `mapped_rows` or `account_index` required for this atomic step  
 
-### Workflow  
-1. **Precondition Check**: Verify `index_accounts` is applied and `load_dictionary` is attached if `mapped_rows` is the deliverable.  
-2. **Group Expansion (if needed)**:  
-   [reuse skill: expand-group | when: group expansion required | provides: direct group expansion]  
-3. **Map Lines**: Execute `map_lines` after all prerequisites are satisfied.  
-4. **Aggregate (if applicable)**: Use `aggregate` only if `store_totals` is explicitly required.  
-5. **Publish**: Submit the worksheet once the deliverable (`mapped_rows` or expanded group) is confirmed.  
+**Workflow**  
+1. **Expand and publish via shared atomic skill**:  
+   [reuse skill: expand-group-and-publish | when: group expansion required | provides: direct output generation]  
+   - The `expand-group-and-publish` skill handles the expansion (store, period, or account) and immediate publication based on the specified grouping key.  
 
-### Verification  
-- Confirm `mapped_rows` or expanded group output is in `available_outputs`.  
-- Validate `map_lines` executes after required preconditions.  
+**Verification**  
+Ensure the expanded group output (e.g., `store_expanded`) appears in `available_outputs` and publication succeeds without prerequisites missing for the deliverable.
 
-### Constraints / Guardrails  
-- `aggregate` must not be applied prematurely to avoid voiding the candidate.  
-- `expand-group` must be used for group expansions to maintain atomicity.  
-- Cannot be used for aggregated outputs (`store_totals`) without explicit requirement.  
+**Constraints / Guardrails**  
+- **Single Expansion Only**: This operation is strictly for expanding one group. Multiple expansions or additional steps (e.g., `map_lines`, `aggregate`) must be handled in separate skills.  
+- **No Reusability**: Cannot be applied to workflows requiring intermediate outputs like `mapped_rows` or `store_totals`.  
+- **Irreversible**: Publication ends the order; no further processing is allowed after this step.  
 
-### Output  
-- The deliverable `mapped_rows` or an expanded group (`store_expanded`, `period_expanded`, `account_expanded`) as specified.
+**Output**  
+The expanded group output (e.g., `store_expanded`) and a finalized worksheet ready for submission.

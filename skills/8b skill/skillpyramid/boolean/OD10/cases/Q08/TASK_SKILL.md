@@ -1,35 +1,41 @@
-# Promotion Selection via Sequential Condition Evaluation
+# Promotion Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the applicable promotion by evaluating three ordered conditions in sequence and applying the first true condition's promotion. If all conditions are false, use the default promotion.
+Determine the applicable promotion for an order by sequentially evaluating conditions and applying the first true condition or defaulting to "No promotion".
 
 ## Possible Strategies
-1. Evaluate the first condition: Check if the customer has no prior orders (a) and is a member (b). If true, apply "CNY 20 off".
-2. If the first condition is false, evaluate the second condition: Check if the order was placed through the app (c) and the subtotal meets CNY 200 (d). If true, apply "Double points".
-3. If the second condition is false, evaluate the third condition: Check if the order includes a store-brand item (e) or was placed on a weekend (f). If true, apply "Free shipping".
-4. If all conditions are false, apply the default promotion "No promotion".
+Evaluate the order's attributes in the specified sequence: first-time app order (a and c), subtotal and store-brand criteria (d and e), and weekend placement (f). Apply the corresponding promotion based on the first true condition.
 
 ## Retrieved Lessons
-- **od-od10-h03**: Apply "CNY 20 off" when a (no prior orders) and b (member) are true.
-- **od-od10-h13**: Use "Double points" for first-order app users (a and c).
-- **od-od10-h16**: Apply "CNY 20 off" if the subtotal meets CNY 200 (d) first.
-- **od-od10-h08**: Use "No promotion" if a, b, and c are all false.
-- **od-od10-h02**: "Free shipping" applies if e (store-brand) and f (weekend) are true.
-- **od10-h05**: Sequential evaluation prioritizes conditions (a AND b) OR c, then f, then (d AND e).
+- **od-od10-h17**: Member app orders without subtotal/store-brand conditions default to "No promotion".
+- **od-od10-h03**: Subtotal ≥200 and store-brand items trigger "CNY 20 off".
+- **od-od10-h02**: Store-brand items or weekend orders trigger specific promotions.
 
 ## Execution Checklist
-- **Check Condition 1**: Is the customer's first order (a) and a member (b)?  
-  - If **true**, apply **"CNY 20 off"**.
-- **Check Condition 2**: Was the order placed via the app (c) and subtotal ≥ CNY 200 (d)?  
-  - If **true**, apply **"Double points"**.
-- **Check Condition 3**: Does the order include a store-brand item (e) or was it placed on a weekend (f)?  
-  - If **true**, apply **"Free shipping"**.
-- **Default**: If all conditions are false, apply **"No promotion"**.
+1. **Check first-time app order (a and c)**:  
+   - `prior_completed_orders` = 0 (a) and `order_channel` = "App" (c) → **True**  
+   - Apply "Double points" (from od-od10-h13 and od-od10-h17).  
+   - **Stop evaluation** as this is the first true condition.
+
+2. **If first condition fails**:  
+   - Check subtotal and store-brand criteria (d and e):  
+     - `merchandise_subtotal_cny_before_discounts_excluding_shipping` = 218 (d) → **True**  
+     - `product_brands` = "Third-party brands only" (e) → **False**  
+     - Condition fails.  
+
+3. **If second condition fails**:  
+   - Check weekend placement (f):  
+     - `order_day` = "Wednesday" (f) → **False**  
+     - Condition fails.  
+
+4. **Default**:  
+   - If all conditions fail, select "No promotion".
 
 ## Cautions
-- Ensure conditions are evaluated in the exact order specified.  
-- The default promotion "No promotion" applies only if all conditions fail.  
-- Environmental feedback may override pre-defined condition mappings.  
-- Avoid assuming condition order unless explicitly stated in the task structure.
+- Conditions must be evaluated in the exact order specified.  
+- Ensure all six facts (a–f) are uniquely applied without overlap.  
+- The first true condition overrides subsequent checks.  
+
+Current observations and environment feedback always override this skill.

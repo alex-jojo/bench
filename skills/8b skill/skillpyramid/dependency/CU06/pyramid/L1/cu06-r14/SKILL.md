@@ -1,32 +1,31 @@
 ---
 name: dependency-cu06-cu06-r14
 description: |
-  Skill: Print Installation Prerequisite Dependency with shared validation
+  Skill: Print Installation Prerequisite Dependency
 ---
 
 ### Skill: Print Installation Prerequisite Dependency  
-**Supported Rules**:  
-- **Install Layout before Print**: The failure to install `print_ready` (step 5) indicates a missing prerequisite. The available outputs at step 4 included `font_ready`, `glyph_ready`, `runtime_ready`, `screen_ready`, and `text_ready`, but **Layout** (`layout_ready`) was absent. This suggests `print_ready` depends on `layout_ready`, which was not installed.  
-- **No Work Units Exhaustion**: The remaining work units (6) and calls (8) after step 5 imply the failure was due to a prerequisite check, not resource depletion.  
+**Purpose**  
+Ensures Print installation requires a complete dependency chain up to Layout, leveraging a standardized sequential installation process.  
 
-**Applicability**:  
-- **Relevant**: If `layout_ready` is required for `print_ready`, installing `layout` before `print` avoids failure.  
-- **Unresolved**: The evidence does not confirm whether `layout_ready` is the sole missing prerequisite or if other components (e.g., `export_ready`, `preview_ready`) are also required.  
+**When to Use**  
+When installing Print and verifying that all prerequisite components (runtime → glyph → font → text → layout) are installed in sequence.  
 
-**Unresolved Cases**:  
-- **Alternative Dependencies**: The failure could stem from unobserved dependencies (e.g., `pdf_ready` or `raster_ready`).  
-- **Runtime Readiness**: While `runtime_ready` was present, its role in `print_ready` is unclear (e.g., does `print` require `runtime` to be active?).  
+**Inputs / Expected Context**  
+- `starting_stock` contains `runtime_ready`  
+- `available_outputs` includes previously installed components from the sequential chain  
 
-**Observations**:  
-- **Confirmed**: `print_ready` installation failed due to a prerequisite check, not resource limits.  
-- **Ruled Out**: Components like `text_ready` and `runtime_ready` were present, so their absence was not the cause.  
+**Workflow**  
+1. [reuse skill: sequential-component-installation | when: dependency_chain_required | provides: layout_ready]  
+2. [reuse skill: install_print | when: print_required | provides: print_ready]  
 
-**Action Guidance**:  
-Install `layout_ready` before attempting `print_ready` to align with inferred dependencies. Verify if additional components are required via inspection.
+**Verification**  
+Confirm `available_outputs` contains `layout_ready` before installing Print. Validate that the sequential chain completes successfully before proceeding.  
 
-### Workflow
-1. [reuse skill: prerequisite-validation-installation | when: layout_ready is required | provides: prerequisite checks and sequential installation]  
-2. Confirm `layout_ready` is in `available_outputs` via inspection.  
-3. Install `print_ready` only after validating all prerequisites.  
-4. Track work units; installation consumes one unit per step.  
-5. Submit only when `print_ready` and all dependencies are confirmed in `available_outputs`.
+**Constraints / Guardrails**  
+- Requires full dependency chain up to Layout (no shortcuts).  
+- Work unit exhaustion during sequential installation will block Print installation.  
+- Prerequisite failures during the chain void the image.  
+
+**Output**  
+Print-ready image with verified dependency chain up to Layout, ensuring installation success.

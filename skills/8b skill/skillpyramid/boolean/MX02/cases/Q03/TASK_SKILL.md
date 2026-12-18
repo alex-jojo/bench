@@ -3,30 +3,34 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on service failure, customer impact, workaround availability, deadlines, executive senders, and urgent requests using ordered conditions.
+Evaluates email priority by assessing service failure, deadlines, executive involvement, and urgent requests using a standardized condition-checking process to assign P0-P3.
 
 ## Possible Strategies
-1. Check for service failure (a) - P0 if true
-2. Check for customer impact (b) or no workaround (c) - P1 if true
-3. Check for deadline (d), executive (e), or urgent request (f) - P2 if true
-4. Default to P3 if none apply
+1. Extract facts from the email content:
+   - **a (service failure)**: "internal processing service has failed and has not yet recovered" → **true**
+   - **b (business impact)**: "customer has confirmed that their work is proceeding normally and is unaffected" → **false**
+   - **c (no workaround)**: "we have verified that a workaround is available for this request" → **false**
+   - **d (deadline)**: "delivery must be completed by 09:00 on November 10" → **true**
+   - **e (executive sender)**: "sender is Chief Operating Officer" → **true**
+   - **f (urgent request)**: "Please follow up on the usual schedule" → **false** (request to follow usual schedule negates urgency)
+
+2. Apply conditions in sequence:
+   - **Condition 1**: `(a AND b) OR (d AND e)` → `(true AND false) OR (true AND true)` → **true** (d AND e)
+   - **Priority**: **P0** (first true condition)
 
 ## Retrieved Lessons
-- Service failure (a) triggers P0 regardless of other factors
-- Executive senders (e) and deadlines (d) are secondary conditions
-- Customer impact (b) and workaround (c) are tertiary conditions
-- Urgent requests (f) override usual schedules but not P0
+- **mx-email-priority**: Prioritize emails with deadlines and executive involvement (P0).
+- **condition-priority-evaluation**: Conditions are evaluated in fixed order, with `(d AND e)` triggering P0.
+- **mx-email-deadline-priority**: Explicit deadlines (d) and executive senders (e) combine to override other factors.
 
 ## Execution Checklist
-- Check if service failure (a) is reported
-- If not, check if customer impact (b) or no workaround (c) exists
-- If not, check for deadline (d), executive (e), or urgent request (f)
-- Default to P3 if none of the above conditions are met
+- Confirm **d (deadline)** and **e (executive sender)** are both true.
+- Verify **f (urgent request)** is false due to "usual schedule" instruction.
+- Apply **P0** as the first true condition (d AND e).
 
 ## Cautions
-- Service failure (a) takes precedence over all other conditions
-- Executive senders (e) and deadlines (d) are only evaluated if a is false
-- Urgent requests (f) do not override P0 if service failure (a) is present
-- Always verify condition order precedence as defined in the task structure
+- Do not override **P0** if conditions (d AND e) are met, even if other factors (e.g., f) suggest urgency.
+- Ensure **f** is explicitly false when the sender requests adherence to the usual schedule.
+- Default to **P3** only if all conditions (a, d, e) are false.
 
 Current observations and environment feedback always override this skill.

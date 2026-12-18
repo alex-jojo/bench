@@ -1,46 +1,46 @@
 ---
 name: state-prediction-p08-h12
 description: |
-  Skill: Transition Rules for Glyphs g1, g2, and g3 with Reused Toggle Operation
+  Skill for Transition Rules of Glyphs g1, g2, g3 using shared toggle operation
 ---
 
-# Transition Rules for Glyphs g1, g2, and g3
+# Skill for Transition Rules of Glyphs g1, g2, g3
 
 ## Purpose
-Define transition rules for glyphs g1, g2, and g3 based on their state and position, using a reusable toggle operation.
+Applies glyph-specific transition rules using a shared cell toggle operation for g1, g2, and g3 glyphs.
 
 ## When to Use
-- When handling cell transitions for glyphs g1, g2, or g3
-- As part of state prediction tasks for the 3x3 grid
+- When handling transition rules for glyphs g1, g2, or g3
+- After identifying the clicked cell's glyph and value
 
 ## Inputs / Expected Context
-- The current state of the 3x3 grid (cells A-I)
-- The glyph type (g1, g2, or g3) of the clicked cell
-- The cell's value (0 or 1) before the click
-- The cell's position on the 3x3 grid
+- The clicked cell's current value (0 or 1)
+- The cell's glyph (g1, g2, or g3)
+- The board state before the click
+- [reuse skill: toggle-cell-value | when: cell toggle needed | provides: 0↔1 flip]
 
 ## Workflow
-1. **For g1**:  
-   - [reuse skill: toggle-cell-value | when: g1 cell is clicked as 1 | provides: toggles the clicked cell's value]  
-   - If the cell is 0, do nothing.  
-
-2. **For g2**:  
-   - [reuse skill: toggle-cell-value | when: g2 cell is clicked | provides: toggles the clicked cell's value]  
-
-3. **For g3**:  
-   - [reuse skill: toggle-cell-value | when: g3 cell is clicked | provides: toggles the clicked cell's value]  
-   - If the cell was 0, toggle the cell to the right (if within bounds).  
-   - If the cell was 1, toggle the cell to the right (if within bounds).  
+1. **Identify Glyph**: Determine the glyph of the clicked cell (g1, g2, or g3)
+2. **Check Cell Value**: 
+   - For **g1** and **g3**, check if the cell was 1 before the click
+   - For **g2**, no value check is needed
+3. **Apply Shared Toggle**:
+   - [reuse skill: toggle-cell-value | when: cell toggle needed | provides: 0↔1 flip]
+4. **Apply Glyph-Specific Rules**:
+   - **g1**: If original value was 1, toggle down neighbor
+   - **g3**: If original value was 1, toggle right neighbor
+5. **Boundary Handling**: Clip at board boundaries (e.g., no right neighbor for column 3 cells)
 
 ## Verification
-- Confirm the clicked cell's value is toggled according to its glyph's rule
-- Ensure neighboring cells are only modified as specified
-- Validate that the grid state is updated simultaneously using the original board
+- Confirm the clicked cell's value has changed via shared toggle
+- Ensure neighboring cells are toggled as per glyph-specific rules
+- Validate boundary conditions prevent out-of-bounds modifications
 
 ## Constraints / Guardrails
-- Does not affect cells outside the 3x3 grid
-- Does not trigger chained clicks
-- Preserves original behavior for glyph-specific rules
+- Relies on [reuse skill: toggle-cell-value] for core cell toggle
+- Maintains glyph-specific neighbor interaction logic
+- Applies only to g1, g2, and g3 glyphs
+- Respects board boundaries for neighbor operations
 
 ## Output
-The grid state is updated according to the transition rules for the clicked glyph.
+- The updated board state with cell and neighbor changes as per glyph rules

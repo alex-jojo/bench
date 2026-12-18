@@ -1,36 +1,36 @@
 ---
 name: od-od11-h12
 description: |
-  Evaluates promotion eligibility using the condition-order-prioritization-schema with specific condition combinations and default fallback.
+  Determines promotion based on condition evaluation and default logic using shared condition-checking framework
 ---
 
-# Promotion Evaluation for OD-od11-h12
+# Promotion Selection Logic
 
 ## Purpose
-Determines the applicable promotion by evaluating customer order conditions against a prioritized schema, defaulting to "No promotion" if no conditions are met.
+Applies promotion rules by evaluating ordered conditions and defaulting to "No promotion" when no conditions are met, using a shared condition-evaluation-logic.
 
 ## When to Use
-- Orders with specific combinations of facts (a, b, c, d, e, f)
-- Requires strict condition ordering and default fallback logic
+When selecting promotions based on customer order characteristics and predefined condition priority.
 
 ## Inputs / Expected Context
-- Observations: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend)
-- Condition order: a > b > c > d > e > f (or other fixed sequence)
-- Promotion mapping: condition → label (e.g., a → "Double points", d → "CNY 20 off")
+- Conditions a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (Saturday)
+- Promotion options: "Double points", "CNY 20 off", "Free shipping", "No promotion"
 
 ## Workflow
-1. [reuse skill: condition-order-prioritization-schema | when: a, b, c, d, e, f | provides: promotion selection]
-2. Validate output against observed feedback to confirm correctness
+[reuse skill: condition-evaluation-logic | when: conditions a-f are evaluated | provides: promotion selection]
+
+1. Trigger condition-evaluation-logic with all six conditions
+2. Receive promotion label from evaluation result
+3. Return the determined promotion label
 
 ## Verification
-- Confirm "No promotion" is selected when all conditions are false
-- Ensure condition order consistency with schema
-- Check default fallback behavior
+Check that promotion selection follows the documented condition evaluation order and defaults correctly.
 
 ## Constraints / Guardrails
-- Must use all six facts exactly once in conditions
-- Default must be distinct from all condition mappings
-- Condition order determines outcome, not individual fact truth
+- Must use all six conditions exactly once
+- Evaluation order is strictly sequential
+- Default only applies when all conditions are false
+- Promotion-specific logic must be handled separately
 
 ## Output
-Selected promotion label from: ["Double points", "CNY 20 off", "Free shipping", "No promotion"]
+The promotion label based on the first true condition or "No promotion" as default

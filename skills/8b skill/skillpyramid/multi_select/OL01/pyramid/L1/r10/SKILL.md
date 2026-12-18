@@ -1,37 +1,36 @@
 ---
-name: multi-select-ol01-r10
+name: section-inclusion-based-on-fact-conditions
 description: |
-  Provisional Skill: Onboarding Letter Section Inclusion Rules with Mandatory Sections Delegation
+  Determines required sections based on employee attributes and policy rules
 ---
 
-# Provisional Skill: Onboarding Letter Section Inclusion Rules
+# Section Inclusion Based on Fact Conditions
 
 ## Purpose
-Determines which sections to include in onboarding letters based on employee attributes, delegating foundational sections to a reusable skill.
+Identifies which onboarding sections are required based on employee attributes and company policies.
 
 ## When to Use
-- When generating an onboarding letter with conditional section inclusion
-- After ensuring mandatory sections are handled by a dedicated skill
+When determining which sections (a, c, d, e, f, x, y) to include in an onboarding work order.
 
 ## Inputs / Expected Context
-- Employee attributes: `cohort_training`, `company_equipment`, `cross_city_move`, `support_requested`, `normally_remote`
-- Reference data for all sections
+- Employee attributes: cohort_training, cross_city_move, normally_remote, support_requested, company_equipment
+- Work order requiring onboarding sections
 
 ## Workflow
-1. [reuse skill: position-start-date-contact-details | when: always | provides: position/start_date and contact details]
-2. If `cross_city_move` and `support_requested` are true, include Section e (relocation details)
-3. If `normally_remote` is true, include Section f (access slot)
-4. Exclude Section c (training details) when `cohort_training` is false
+[reuse skill: appointment-scheduling | when: new employee starts | provides: appointment scheduling]
+1. Confirm "a (Appointment)" is required as a mandatory section
+2. Evaluate "c (Training schedule)" inclusion based on cohort_training status
+3. Check "e (Relocation support)" requirement when support_requested is true
+4. Determine "d (Equipment handover)" exclusion when company_equipment is false
+5. Include "f (Remote access)" when normally_remote is true
+6. Consider "x (Referral award)" and "y (Anniversary benefit)" as optional based on additional criteria
 
 ## Verification
-- Confirm mandatory sections are included via reuse reference
-- Validate conditional sections match attribute values
-- Ensure no duplicate or missing sections
+- Check the work order draft contains required sections
+- Confirm section exclusions align with company_equipment status
+- Validate appointment scheduling is handled by the dedicated skill
 
 ## Constraints / Guardrails
-- Cannot modify mandatory sections logic - must use delegated skill
-- Conditional rules must follow exact attribute combinations
-- No changes to reference data structure
-
-## Output
-- Onboarding letter with mandatory sections handled by reusable skill and conditional sections based on employee attributes
+- Must follow policy rules for section inclusion/exclusion
+- Cannot override mandatory sections like "a"
+- Requires accurate employee attribute data for proper evaluation

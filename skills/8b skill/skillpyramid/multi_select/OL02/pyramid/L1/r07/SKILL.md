@@ -1,39 +1,62 @@
 ---
 name: multi-select-ol02-r07
 description: |
-  Onboarding letter section inclusion logic using shared rules
+  Onboarding Section Selection Based on Employee Attributes with Reuse
 ---
 
-# Onboarding Letter Section Inclusion Rules
+**Skill: Onboarding Section Selection Based on Employee Attributes**
+
+**Supported Rules:**
+1. **Appointment (a)** and **Remote Access (f)** are determined by the `appointment-remote-access` skill based on employee attributes.
+2. **Training Schedule (c)** is required if the employee is not attending cohort training.
+3. **Referral Award (x)** is always included in onboarding workflows.
+4. **Anniversary Benefit (y)** is included for all new hires, regardless of tenure.
+
+**Unresolved Cases:**  
+- **Relocation Support (e):** Not added despite `cross_city_move` being true. This could reflect a policy exception (e.g., no support requested) or an untested rule.  
+- **Equipment Handover (d):** Not added even though `company_equipment` is true. This may depend on unobserved conditions (e.g., equipment type) or an untested policy.  
+
+**Observations:**  
+- The trajectory confirms that sections a, c, x, and y are required under the given facts.  
+- The policy allows for fixed sections (x) and conditionally dependent ones (c).  
+- Untested possibilities (e.g., d or e) remain unresolved due to lack of explicit rules or evidence.  
+
+**Citations:**  
+- Trajectory IDs: R07 (steps 1–5, submission).  
+- Observations: All added sections were rewarded, confirming their inclusion.
+
+# Onboarding Section Selection Based on Employee Attributes
 
 ## Purpose
-Determines required sections for onboarding letters using shared inclusion rules based on employee attributes.
+Selects onboarding sections based on employee attributes, delegating mandatory sections to a reusable skill.
 
 ## When to Use
-Triggered when generating an onboarding letter and needing to determine which sections to include based on employee attributes.
+- When selecting onboarding sections for an employee with known attributes.
 
 ## Inputs / Expected Context
-- `cross_city_move`: Boolean indicating cross-city relocation
-- `support_requested`: Boolean indicating relocation support request
-- `normally_remote`: Boolean indicating remote work status
-- `cohort_training`: Boolean indicating training participation
-- `company_equipment`: Boolean indicating equipment provision
-- `benefit_name`: String value for benefit sections
+- `cross_city_move` (boolean)
+- `normally_remote` (boolean)
+- `support_requested` (boolean)
+- `company_equipment` (boolean)
+- `cohort_training` (boolean)
 
 ## Workflow
-[reuse skill: section-inclusion-rules | when: determining section inclusion based on employee attributes | provides: applying section inclusion rules based on employee attributes]
+1. [reuse skill: appointment-remote-access | when: cross_city_move or normally_remote | provides: a and/or f]
+2. If `cohort_training = false`, add "c" (Training Schedule)
+3. Add "x" (Referral Award)
+4. Add "y" (Anniversary Benefit)
+5. Exclude other sections based on policy rules
 
 ## Verification
-- Confirm section inclusion follows shared rules
-- Validate no duplicate sections are created
-- Ensure fields match reference data when included
+Confirm "a" and/or "f" are present based on attribute values
+Confirm "c" is present when cohort_training is false
+Confirm "x" and "y" are always included
+Ensure no other sections are included
 
 ## Constraints / Guardrails
-- Must follow exactly the shared section inclusion logic
-- Cannot override or modify the shared rules
-- Always includes sections a and b as defined in the shared skill
+- Relies on `appointment-remote-access` for mandatory sections
+- Does not handle conditional requirements for other sections
+- Must be used in conjunction with other section rules
 
 ## Output
-- List of required sections with correct field values from the shared skill
-- No duplicate sections
-- All included sections meet policy conditions as defined in the shared skill
+Set containing "a", "f", "c", "x", and "y" based on attribute values

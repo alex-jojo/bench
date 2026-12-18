@@ -1,26 +1,39 @@
-# Predict Queue After K2 Press with SPLIT Configuration
+# Predict K2 Split Color G Queue
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K2 (G) in a SPLIT configuration by relocating the right card of the inspected color to the left half.
+Predict the queue configuration after pressing K2 with a split case for color G using standardized rearrangement rules.
 
 ## Possible Strategies
-1. Confirm the SPLIT case for inspected color G (one card in left half, one in right half).
-2. Identify the right card of G (G85 at position 4).
-3. Execute the right-to-left relocation per the split-case rule, moving G85 to the left half while preserving the left card's position (G50 at position 3).
+1. Confirm split case for color G by verifying one card in left half (positions 1-3) and one in right half (positions 4-6).
+2. Identify the right card of color G (in right half) and apply the split-case rearrangement rule for K2.
+3. Generate the predicted queue state after the press using the defined position transformation.
 
 ## Retrieved Lessons
-- **split-case-right-to-left**: Moves the right card of the inspected color from the right half to the left half during SPLIT configuration.
-- **state-prediction-q04-h04**: SPLIT case rearrangement protocol delegates to `split-case-right-to-left` to move the right card to the left half.
-- **state-prediction-q04-h02**: K2 handling in SPLIT cases delegates to the shared skill for left-half relocation.
+- **move-right-card-to-left-half-in-split-cases**: For K2 (G) in split cases, move the right card to position 3 in the left half.
+- **state-prediction-q04-h20**: Confirms K2 split-case behavior moves the right card to left half.
+- **state-prediction-q04-h16**: Demonstrates K2 split-case rules with position mapping between source and target halves.
 
 ## Execution Checklist
-- **Verify SPLIT case**: Confirm one G card in left half (G50 at position 3) and one in right half (G85 at position 4).
-- **Identify right card**: Locate G85 at position 4.
-- **Relocate right card**: Move G85 to the left half (position 3), preserving G50's original position.
-- **Adjust queue**: Resulting queue: [B9, R90, G85, G50, R75, B45].
+1. **Confirm Split Case**: 
+   - Left half (positions 1-3): Check for one G card.
+   - Right half (positions 4-6): Check for one G card.
+   - Current queue: G50 (position 3) and G85 (position 4) → Valid split case.
+
+2. **Identify Target Positions**: 
+   - Right card of G: G85 at position 4.
+   - Target position: Position 3 (left half).
+
+3. **Apply Rearrangement**: 
+   - Move G85 (position 4) to position 3.
+   - Shift existing position 3 (G50) to position 4.
+   - Maintain other cards in original positions.
+
+4. **Generate Predicted Queue**: 
+   - New queue: [B9, R90, G85, G50, R75, B45].
 
 ## Cautions
-- Assumes consistent behavior for SPLIT cases; verify the right card moves to the left half without altering the left card's position.
-- Requires valid SPLIT case verification; does not handle BOTH_LEFT or BOTH_RIGHT configurations.
+- Assumes standardized rearrangement rules for K2 split cases.
+- Requires verified position mapping between source (right half) and target (left half) halves.
+- No evidence for K2 behavior in BOTH_LEFT or BOTH_RIGHT cases; this skill only applies to split cases.

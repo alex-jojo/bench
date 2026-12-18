@@ -1,20 +1,21 @@
 ---
 name: dependency-fp08-r18
 description: |
-  Skill: Wall Openings Require Door Position Resolution
+  Provisional Skill: Wall Extrusion and Door Openings
 ---
 
-### Skill: Wall Openings Require Door Position Resolution  
-**Supported Rules**:  
-- **Mandatory Sequence**: `extrude_walls` → `resolve_door_positions` → `cut_openings` is required to produce `walls_with_openings`, a critical component of `complete_model`.  
-- **Dependency Check**: The absence of `door_positions` (produced by `resolve_door_positions`) invalidates the possibility of directly creating `walls_with_openings` from `wall_solids` alone.  
+### Provisional Skill: Wall Extrusion and Door Openings  
+**Supported Rule:**  
+To achieve the required deliverable (`complete_model`), wall extrusion (`extrude_walls`) must be followed by `cut_openings` and `resolve_door_positions` to incorporate scheduled door openings.  
 
-**Applicability**:  
-- **Valid in this instance**: The trajectory failed to execute `resolve_door_positions` or `cut_openings`, leaving `walls_with_openings` uncreated. This rules out the possibility of completing `complete_model` without these steps.  
-- **Unresolved Cases**: If `door_positions` were already available (e.g., from prior steps not recorded), `cut_openings` might be optional. However, the evidence here shows these steps were omitted, making their inclusion a provisional necessity.  
+**Applicability:**  
+This rule applies in cases where the target deliverable explicitly requires door openings (e.g., `complete_model` in this instance). The trajectory `R18` failed because `cut_openings` and `resolve_door_positions` were omitted, leaving walls without openings.  
 
-**Observations**:  
-- **Trajectory R18** (ID: FP08) confirms `wall_solids` was produced but `walls_with_openings` was not, leading to `publish` rejection.  
-- **Excluded Alternative**: The workflow does not support generating `walls_with_openings` from `wall_solids` without `door_positions`.  
+**Unresolved Cases:**  
+- If the deliverable does not require door openings (e.g., a non-residential structure), this step may be unnecessary.  
+- Alternative workflows might use `stitch_sheets` or `calibrate_mosaic` to address gaps, but this trajectory’s failure rules out such substitutions for this instance.  
 
-**Caveat**: This rule applies to cases where door openings are scheduled. If no openings exist, `resolve_door_positions` and `cut_openings` may be skipped.
+**Citation:**  
+Trajectory `R18` (step 6) failed publication due to missing door openings, despite `wall_solids` being present. This confirms that `cut_openings` and `resolve_door_positions` are prerequisites for `complete_model` in this context.  
+
+**Note:** This rule is provisional and applies only to the observed conditions in `FP08`.

@@ -1,35 +1,44 @@
 ---
 name: multi-select-mr04-r10
 description: |
-  Provisional Skill: Device Configuration Based on Booking Attributes using Attribute Rules
+  Provisional Skill: Training with Presentation and No Remote Attendees
 ---
 
-### Provisional Skill: Device Configuration Based on Booking Attributes using Attribute Rules
+### Provisional Skill: Training with Presentation and No Remote Attendees  
+**Supported Rules:**  
+- **Required Devices:** `b` (Door occupancy sign), `e` (Lectern amplification), `f` (Shared whiteboard link), and `c` (Projector) when `training` is true and `presentation` is true.  
+- **Excluded Devices:** `d` (Video conferencing terminal) when `remote_attendees` is false.  
 
-**Purpose**  
-Configure room devices using pre-defined attribute-based rules, delegating device state determination to a reusable atomic skill.
+**Evidence from Trajectory R10:**  
+- Enabled `d` (Video conferencing terminal) despite `remote_attendees` being false, which is inconsistent with the policy.  
+- Missed `c` (Projector), which is critical for a presentation, leading to a failed final check.  
+- `b`, `e`, and `f` were correctly enabled, aligning with the setup for a small in-person training session.  
 
-**When to Use**  
-- When setting up a room with attribute-driven device configurations.  
-- When relying on the `set-device-states-by-attributes` skill to handle attribute-to-device mappings.  
+**Unresolved Alternatives:**  
+- **Possibility:** `y` (Decorative lights) might be optional, but the trajectory included it without clear justification.  
+- **Rule Exclusion:** The absence of `c` (Projector) in the final on-list directly caused failure, confirming its necessity for a presentation.  
 
-**Inputs / Expected Context**  
-- Booking attributes: `presentation`, `remote_attendees`, `training`, `large_meeting`, `breakout_groups`.  
-- Initial device states from the room observation.  
+**Applicability:**  
+This rule applies when `training` is true, `presentation` is true, `remote_attendees` is false, and `large_meeting` is false. It does not apply to sessions without a presentation or with remote attendees.  
 
-**Workflow**  
-1. **Evaluate attributes**: Identify which attributes are true (e.g., `training: true`, `breakout_groups: true`).  
-2. **Delegate configuration**: Use [reuse skill: set-device-states-by-attributes | when: attributes are known | provides: attribute-to-device mapping] to determine target device states.  
-3. **Confirm completion**: Call `ready()` when all required devices are correctly configured.  
+**Citations:**  
+- Trajectory R10: Enabled `d` (unnecessary) and omitted `c` (necessary), resulting in task failure.  
+- Policy: Devices are required based on attributes, not names.
 
-**Verification**  
-- Confirm devices match the final on-list after applying attribute-based rules from the referenced skill.  
-- Ensure no device is left in an incorrect state (e.g., `x` must be off for `large_meeting`).  
+## Workflow
+1. [reuse skill: main-lighting-enabling | when: any meeting | provides: main lighting]  
+2. If `training` is true and `presentation` is true: enable `c` (Projector).  
+3. Enable `b` (Door occupancy sign), `e` (Lectern amplification), and `f` (Shared whiteboard link) unconditionally.  
+4. If `remote_attendees` is false: exclude `d` (Video conferencing terminal).  
 
-**Constraints / Guardrails**  
-- Only use attributes explicitly defined in the booking context.  
-- Avoid modifying devices not covered by the referenced skill's attribute rules.  
-- If multiple rules apply to a device, prioritize the most specific attribute combination.  
+## Verification
+- Main lighting (a) must be in the on-list via the reused skill.  
+- `c` (Projector) must be enabled when `training` and `presentation` are true.  
+- `b`, `e`, and `f` must be present.  
+- `d` must be excluded when `remote_attendees` is false.  
 
-**Output**  
-- A list of devices in the correct state based on the booking attributes.
+## Constraints / Guardrails
+- Cannot omit `b`, `e`, or `f` for any valid configuration.  
+- `c` is conditional on `training` and `presentation`.  
+- `d` is excluded when `remote_attendees` is false.  
+- No attributes (e.g., `training`, `remote_attendees`) influence the necessity of main lighting (handled by the reused skill).

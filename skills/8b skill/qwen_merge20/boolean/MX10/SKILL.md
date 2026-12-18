@@ -3,34 +3,26 @@
 ```markdown
 ## Skill: Priority Determination Based on Email Content
 
-### Priority Rules
-1. **P0 (Urgent)**:  
-   - **If** the email **reports a service failure (a)**, prioritize **P0**.  
-   - **If** the email includes a **deadline (d)** and **no service failure (a)**, prioritize **P1**.  
-   - **If** the customer's business is **affected (b)** or **no workaround exists (c)**, and **no service failure (a)** and **no deadline (d)**, prioritize **P2**.  
-   - **If** the sender is an **executive (e)** or explicitly requests **urgent action (f)**, and **no service failure (a)**, **no deadline (d)**, **no customer impact (b)**, and **no no workaround (c)**, prioritize **P2**.  
-   - **Default**: If none of the above apply, assign **P3**.
+**Conditions in Order:**
+1. **Service Failure & Customer Impact (a AND b):** If the email reports a service failure (a) and the customer's business is affected (b), prioritize **P0**.
+2. **No Workaround or Deadline (c OR d):** If no workaround exists (c) or a deadline is stated (d), prioritize **P1**.
+3. **Executive Sender or Urgent Request (e OR f):** If the sender is an executive (e) or explicitly requests urgent action (f), prioritize **P2**.
+4. **Default:** If none of the above conditions are met, prioritize **P3**.
 
-### Key Considerations
-- **Service failure (a)** always takes precedence over deadlines (d), customer impact (b), or workarounds (c).  
-- **Deadlines (d)** trigger **P1** unless a service failure (a) is present.  
-- **Customer impact (b)** or **no workaround (c)** trigger **P2** if service failure (a) and deadlines (d) are absent.  
-- **Executive status (e)** or **urgent request (f)** trigger **P2** only if all higher-priority conditions (a, d, b, c) are false.  
-- **Unresolved Conflicts**:  
-  - If a deadline (d) and urgent request (f) coexist, **d** (deadline) takes precedence.  
-  - If service failure (a) and customer impact (b) coexist, **a** (service failure) determines priority.  
-  - Executive status (e) does not override service failure (a) or deadline (d) unless explicitly stated in policy.  
+**Priority Logic:**
+- Evaluate conditions in order. The first true condition determines the priority.
+- **Service failures (a)** and **customer impact (b)** take precedence over deadlines (d), workarounds (c), or sender role (e/f).
+- **Deadlines (d)** and **urgent requests (f)** are secondary to service failures and customer impact.
+- **Executive status (e)** and **urgent requests (f)** are evaluated only if earlier conditions are false.
 
-### Example Scenarios
-- **Service failure (a)** → **P0**.  
-- **Deadline (d)** without service failure (a) → **P1**.  
-- **Customer impact (b)** or **no workaround (c)** without a, d → **P2**.  
-- **Executive (e)** or **urgent request (f)** without a, d, b, c → **P2**.  
-- **No a, b, c, d, e, f** → **P3**.  
+**Instance-Specific Guidance:**
+- **P0** is the highest priority for service failures with customer impact.
+- **P1** applies to critical issues like no workaround or tight deadlines, even without customer impact.
+- **P2** is for urgent requests or executive involvement, but only if earlier conditions are unmet.
+- **P3** is the default for routine issues with no urgent factors.
 
-### Instance-Specific Guidance
-- Always evaluate **a** first, as it is the highest priority.  
-- **Deadlines (d)** and **urgent requests (f)** are secondary to service failures (a) but override lower-priority conditions.  
-- **Executive status (e)** and **customer impact (b)** are tied to **P2** unless higher-priority conditions are met.  
-- **Avoid assumptions**: Confirm all conditions explicitly stated in the email.  
+**Unresolved Conflicts:**
+- **Deadline (d) vs. Service Failure (a):** Some cases (e.g., H04) suggest deadlines alone may trigger P0, but this is ambiguous. Prioritize service failures over deadlines unless explicitly stated otherwise.
+- **Executive (e) vs. Urgent Request (f):** Executive status (e) alone does not override P1/P2 unless paired with deadlines or urgent requests.
+- **Ambiguity in Condition Mapping:** The exact mapping of facts to conditions (e.g., d → P0, f → P1) requires further validation in edge cases.
 ```

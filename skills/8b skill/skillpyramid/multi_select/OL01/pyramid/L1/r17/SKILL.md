@@ -1,42 +1,26 @@
 ---
 name: multi-select-ol01-r17
 description: |
-  Provisional Skill: Onboarding Letter Section Inclusion Rules with Mandatory Sections Reused
+  Onboarding Section Selection Based on Employee Attributes with Appointment Scheduling
 ---
 
-# Provisional Skill: Onboarding Letter Section Inclusion Rules
+**Skill: Onboarding Section Selection Based on Employee Attributes with Appointment Scheduling**
 
-## Purpose
-Determines which sections to include in onboarding letters based on employee attributes, reusing mandatory sections from `position-start-date-contact-details`.
+**Supported Rules:**  
+1. [reuse skill: appointment-scheduling | when: onboarding required | provides: appointment scheduling]  
+2. **Training schedule (c)** is required if the employee is moving from another city (`cross_city_move = true`), regardless of cohort training attendance.  
+3. **Remote access (f)** is required if company equipment is issued (`company_equipment = true`) and the employee is relocating.  
+4. **Referral award (x)** and **Anniversary benefit (y)** are included by default in all onboarding workflows, as no explicit exclusion rules exist in the policy.  
 
-## When to Use
-- When generating an onboarding letter for any employee
-- After reusing mandatory sections from `position-start-date-contact-details`
+**Applicability:**  
+- **Excluded:** Section **e (Relocation support)** is not added because the employee did not request support (`support_requested = false`).  
+- **Unresolved Alternatives:**  
+  - **Referral award (x)** and **Anniversary benefit (y)** could depend on tenure or other factors not specified in the facts, but the evidence shows they were included in the successful submission.  
+  - **Training schedule (c)** might be redundant if cohort training is skipped, but the policy allows it as a standalone requirement for relocating employees.  
 
-## Inputs / Expected Context
-- Employee's position name
-- Start date of employment
-- Contact name
-- Email address
-- `cross_city_move` flag
-- `support_requested` flag
-- `company_equipment` flag
+**Trajectory Evidence:**  
+- Sections `c`, `f`, `x`, and `y` were rewarded (reward = 1) and included in the final draft.  
+- The submission succeeded (`task_success = true`), confirming these sections are required under the given conditions.  
 
-## Workflow
-1. [reuse skill: position-start-date-contact-details | when: generating base letter | provides: position/start date and contact details]
-2. If `cross_city_move` is true, include Section "d" (Handover Details)
-3. If `support_requested` is true or `cross_city_move` is true, include Section "c" (Relocation Support)
-4. If `company_equipment` is true, include Section "e" (Equipment Details)
-
-## Verification
-- Confirm mandatory sections "a" and "b" are included via reuse
-- Validate conditional sections are added based on attribute values
-- Ensure no duplicate sections are included
-
-## Constraints / Guardrails
-- Always reuse `position-start-date-contact-details` for base sections
-- Conditional sections must follow exact attribute rules
-- Cannot modify mandatory sections from the reused skill
-
-## Output
-- A completed onboarding letter with mandatory sections "a" and "b" plus conditionally required sections based on employee attributes
+**Untested Possibility:**  
+- The inclusion of `x` and `y` might depend on unobserved factors (e.g., employee eligibility for anniversary benefits). However, the policy does not rule out their inclusion in this case.

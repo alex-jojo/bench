@@ -1,31 +1,31 @@
-# Attribute-Driven Room Configuration
+# Setup Room with No Active Flags
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices based on booking attributes and initial device states, ensuring all required devices are on and others are off.
+Configures room devices for standard meetings with no active flags (presentation, remote_attendees, training, large_meeting, breakout_groups all false).
 
 ## Possible Strategies
-1. Evaluate all booking attributes (presentation, remote_attendees, training, large_meeting, breakout_groups)
-2. Determine target device states using venue policy rules
-3. Compare target states with current device states
-4. Adjust switches to match target states
-5. Confirm room readiness when all required devices are properly configured
+- Analyze inactive flags to identify minimal device requirements
+- Enable devices based on venue policy and reference material
+- Confirm room readiness with final check
 
 ## Retrieved Lessons
-- Use attribute-driven rules from `attribute-driven-device-configuration` for core logic
-- When no attributes are active, default to turning off all devices that are initially on
-- Explicitly verify final state matches policy requirements
+- **multi-select-mr01-r18**: Training sessions with breakout groups require foundational lighting and door sign, but these flags are false here.
+- **device-requirements-for-large-meetings**: Large meetings require main lighting and door sign, but large_meeting is false.
+- **multi-select-mr01-r06**: Small meetings without training/presentations/remote attendees require main lighting and door sign.
+- **multi-select-mr01-r20**: Meetings with presentation/remote attendees require projector and video conferencing, but these flags are false.
 
 ## Execution Checklist
-- Check current device states: a, b, d, e are on
-- Since no attributes are active (all false), target state requires all devices to be off
-- Call `set_device(a, false)`, `set_device(b, false)`, `set_device(d, false)`, `set_device(e, false)` sequentially
-- After all adjustments, call `ready()` to confirm configuration
+1. **Verify flags**: Confirm all flags (presentation, remote_attendees, training, large_meeting, breakout_groups) are false
+2. **Enable main lighting (a)**: Required for basic room illumination (supported by multiple skills)
+3. **Enable door occupancy sign (b)**: Required by venue policy for all meetings (per trajectory R06 and R18)
+4. **Confirm readiness**: Call `ready()` when on-list contains exactly the required devices
 
 ## Cautions
-- Default policy applies when no attributes are active
-- Must account for initial device states (a, b, d, e already on)
-- Limited to 12 tool calls including final ready() confirmation
-- Avoid turning off devices not in the initial on-list
+- No active flags may require minimal or no devices
+- Avoid assuming device requirements from flag names
+- Venue policy may require door occupancy sign for all meetings
+- Main lighting is mandatory for basic room function
+
 Current observations and environment feedback always override this skill.

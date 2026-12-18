@@ -1,32 +1,34 @@
 ---
 name: od-od09-h14
 description: |
-  Applies "CNY 20 off" promotion when fact d is the first true condition in the evaluation sequence
+  Applies "CNY 20 off" promotion when fact d (subtotal ≥200) is the first true condition in the evaluation sequence.
 ---
 
-# CNY 20 Off Promotion Rule
+# Promotion Decision for Subtotal ≥200
 
 ## Purpose
-Applies the "CNY 20 off" promotion when the subtotal meets the threshold and is evaluated first in the condition sequence.
+Applies "CNY 20 off" promotion when fact d (subtotal ≥200) is the first true condition in the evaluation sequence.
 
 ## When to Use
-When fact d (subtotal ≥200) is the first true condition in the evaluation sequence, triggering the "CNY 20 off" promotion.
+When evaluating promotions where fact d takes precedence over other conditions (e.g., e, f).
 
 ## Inputs / Expected Context
-- Fact d (subtotal ≥200)
-- Condition evaluation sequence (via reuse)
+- Three ordered conditions: [d, e, f]
+- Default promotion: "No promotion"
+- Fact d (subtotal ≥200) is the highest priority condition
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: fact d is first true condition | provides: promotion decision]
-If the first true condition in the sequence is fact d, apply "CNY 20 off" promotion.
+1. [reuse skill: condition-order-evaluator | when: evaluating promotion conditions | provides: first true condition result]
+2. If the first true condition is d, apply "CNY 20 off"
+3. If no conditions are true, apply default "No promotion"
 
 ## Verification
-Confirm "CNY 20 off" is applied when fact d is true and all prior conditions (a-e) are false.
+Confirm "CNY 20 off" is applied when fact d is the first true condition, with default used otherwise.
 
 ## Constraints / Guardrails
-- Depends on correct condition ordering in the evaluation sequence
-- Only applies when fact d is the first true condition
-- Requires proper subtotal calculation context
+- Requires conditions to be ordered as [d, e, f]
+- Only applies "CNY 20 off" for fact d; other conditions do not trigger promotions
+- Fact d must be explicitly checked first
 
 ## Output
-"CNY 20 off" promotion when fact d is the first true condition in the evaluation sequence
+The promotion applied based on the first true condition or the default

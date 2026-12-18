@@ -1,41 +1,37 @@
-# Install Preview and Print for Export Workstation
+# Install Export, Preview, and Print Components
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install Preview and Print components to meet the workstation's target output requirements while optimizing resource usage.
+Install the Export, Preview, and Print components to meet the target workstation requirements, ensuring all required outputs are ready for use.
 
 ## Possible Strategies
-1. Verify `export_ready` is already present from starting_stock.
-2. Install `preview_ready` using `install_preview` after confirming prerequisites.
-3. Install `print_ready` using `install_print` after confirming prerequisites.
-4. Submit installation when all required outputs (`export_ready`, `preview_ready`, `print_ready`) are available.
+1. Confirm `export_ready` is already available from starting stock.
+2. Install `preview_ready` after verifying `runtime_ready` is present (already in starting stock).
+3. Install `print_ready` after verifying `runtime_ready` is present.
+4. Submit the work image once all required outputs are ready.
 
 ## Retrieved Lessons
-- **Print Installation (dependency-cu10-cu10-r13):** Requires `runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, and `raster_ready` (all present in starting_stock). Install `print_ready` after these are confirmed.
-- **Preview Readiness (dependency-cu10-cu10-r11):** Direct installation is valid if prerequisites (e.g., `runtime_ready`, `font_ready`, `glyph_ready`) are met. Starting_stock includes these.
-- **Export Dependency (dependency-cu10-cu10-r01):** `export_ready` is pre-installed and does not require additional steps.
+- **Runtime Prerequisite**: `preview_ready` and `print_ready` require `runtime_ready` (already present in starting stock).
+- **Single-Use Constraint**: Installing components with missing prerequisites voids the image. Ensure all dependencies are met before installation.
+- **Prerequisite Check**: Verify `runtime_ready` is present before attempting `install_preview` or `install_print`.
 
 ## Execution Checklist
-1. **Inspect Initial State**  
-   - Use `inspect` to confirm `export_ready` is present and no other required outputs are missing.  
-   - Verify `available_outputs` includes `export_ready`, `font_ready`, `glyph_ready`, `raster_ready`, `runtime_ready`, `text_ready` (all from starting_stock).  
-
-2. **Install Preview**  
+1. **Check `export_ready`**: Confirm it is present in `available_outputs` (already in starting stock).  
+2. **Install `preview_ready`**:  
+   - Ensure `runtime_ready` is in `available_outputs` (already present).  
    - Execute `install_preview` to produce `preview_ready`.  
-   - Check `available_outputs` post-installation to confirm `preview_ready` is added.  
-
-3. **Install Print**  
+3. **Install `print_ready`**:  
+   - Ensure `runtime_ready` is in `available_outputs` (already present).  
    - Execute `install_print` to produce `print_ready`.  
-   - Ensure `available_outputs` includes `print_ready` after installation.  
-
-4. **Submit Installation**  
-   - Use `submit_installation` only when `export_ready`, `preview_ready`, and `print_ready` are all present in `available_outputs`.  
+4. **Submit Installation**:  
+   - Verify `export_ready`, `preview_ready`, and `print_ready` are all in `available_outputs`.  
+   - Execute `submit_installation` to finalize the work order.
 
 ## Cautions
-- **Avoid Redundant Installs:** Do not install `export_ready` as it is already in starting_stock.  
-- **Work Unit Management:** Ensure sufficient work_units (starting at 11; 2 units used for installations, leaving 9).  
-- **Prerequisite Checks:** Use `inspect` before each installation to confirm missing components (e.g., `preview_ready` depends on `runtime_ready`, `font_ready`, `glyph_ready`).  
-- **Error Handling:** If `install_print` fails, verify all prerequisites (e.g., `raster_ready`) are present and work_units are sufficient.  
+- **Avoid Redundant Installs**: Do not install components already present in starting stock (e.g., `export_ready`).  
+- **Runtime Dependency**: Ensure `runtime_ready` is available before installing `preview_ready` or `print_ready`.  
+- **Work Unit Limits**: Each installation consumes 1 work unit. Confirm sufficient units (11 available) for required steps.  
+- **Prerequisite Validation**: If `preview_ready` or `print_ready` fail, inspect `available_outputs` to identify missing dependencies (e.g., `layout_ready`, `raster_ready`).  
 
 Current observations and environment feedback always override this skill.

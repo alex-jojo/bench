@@ -1,31 +1,25 @@
 ---
 name: multi-select-mr06-r08
 description: |
-  Skill: Device Configuration for Training and Large Meetings
+  **Skill: Provisional Device Requirements for Training Sessions with Remote Attendees and Presentations**
 ---
 
-### Skill: Device Configuration for Training and Large Meetings  
-**Rules:**  
-- When `training` is true **and** `large_meeting` is true, **require devices `a` and `b` to be on** (tested in R08).  
-- When `training` is true **and** `large_meeting` is true, **require device `f` to be off** (tested in R08).  
-- Devices `d` and `e` are left unchanged from initial state (initially on, remained on in final state).  
+**Skill: Provisional Device Requirements for Training Sessions with Remote Attendees and Presentations**
 
-**Applicability:**  
-- Applies only to bookings with `training: true` and `large_meeting: true`.  
-- Does not apply to cases with `breakout_groups: true` or `presentation: true` (untested).  
+**Supported Rules:**  
+- **Video Conferencing Terminal (d):** Required when `remote_attendees` is true (confirmed by trajectory step 3, reward 1).  
+- **Projector (c):** Required when `presentation` is true (confirmed by trajectory step 2, reward 1).  
+- **Main Lighting (a):** Likely always required (enabled in step 4, reward 1; no explicit attribute rule, but standard for visibility).  
+- **Lectern Amplification (e):** Required for presentations (enabled in step 5, reward 1; inferred from context).  
 
 **Unresolved Alternatives:**  
-- **Device `f`'s off state** may depend on `remote_attendees: true` (untested; this instance does not isolate this dependency).  
-- **Devices `d` and `e`** could be required by `remote_attendees: true` or other attributes (untested).  
-- **Device `a` and `b`** might relate to audiovisual equipment for remote attendees (untested).  
+- **Door Occupancy Sign (b):** Enabled in step 1 (reward 1), but its necessity is untested. The evidence does not explicitly link it to attributes like `remote_attendees` or `training`. It may be a default inclusion or a contextual choice.  
 
-**Evidence:**  
-- R08: `training: true`, `large_meeting: true`, `remote_attendees: true` → `a` and `b` turned on, `f` turned off.  
-- No conflicting evidence in this instance.  
+**Excluded Possibility:**  
+- **Shared Whiteboard Link (f) and Background Music (x):** Not enabled, and the trajectory’s success confirms no need for these under the given conditions.  
 
-**Exclusions:**  
-- `breakout_groups: false` does not rule out other configurations (e.g., `f` could be on in other cases).  
-- `presentation: false` does not affect device rules here.  
+**Applicability:**  
+These rules apply to training sessions (`training = true`) with remote attendees (`remote_attendees = true`) and presentations (`presentation = true`). Breakout groups (`breakout_groups = false`) and small group size (`large_meeting = false`) do not affect this setup.  
 
-**Limitation:**  
-This skill is derived from a single episode and cannot generalize to all scenarios. Other attributes (e.g., `remote_attendees`) may influence device states in different contexts.
+**Citation:**  
+Trajectory R08 steps 1–5 and the terminal success confirm the inclusion of devices `b`, `c`, `d`, `a`, and `e`. The exclusion of `f` and `x` is supported by the final on-list.

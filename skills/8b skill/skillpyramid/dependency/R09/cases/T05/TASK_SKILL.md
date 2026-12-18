@@ -1,46 +1,32 @@
-# Assign Reporting Lines to Source Accounts
+# Reporting-Line Assignment with Group Expansion
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign reporting lines to source accounts to produce the required mapped_rows output for financial reporting deliverables.
+Generate `mapped_rows` by expanding required groups (account, period, store), loading the account dictionary, and applying mapping logic to source_rows.
 
 ## Possible Strategies
-1. Expand account group to enable mapping (using expand-group)
-2. Load account dictionary for mapping reference (load_dictionary)
-3. Map source postings to reporting lines (map_lines)
-4. Verify completion before publishing
+1. **Group Expansion**: Use `expand_account` to unlock account-level data (required for mapping). 
+2. **Dictionary Loading**: Attach the account dictionary via `load_dictionary` to link accounts to supplier records. 
+3. **Mapping**: Apply `map_lines` to assign reporting lines to original postings using expanded groups and dictionary data. 
+4. **Publication**: Submit `mapped_rows` as the deliverable once all prerequisites are satisfied.
 
 ## Retrieved Lessons
-- Use expand-group for account expansion when account_expanded is missing
-- Load dictionary before mapping operations
-- Map_lines requires both account_expanded and dictionary_attached
-- Publish only when mapped_rows is confirmed
+- **Group Expansion**: `expand_account` is mandatory for account-level mapping (from `dependency-r09-r17` and `dependency-r09-r10`). 
+- **Dictionary Dependency**: `load_dictionary` is required to establish account-supplier links (from `dependency-r09-r06`). 
+- **Single-Use Constraints**: Reusing `map_lines` or other tools after success voids the candidate (from `dependency-r09-r05`). 
 
 ## Execution Checklist
-1. **Confirm account_expanded availability**:  
-   `inspect` to verify account_expanded is not already present
-
-2. **Expand account group**:  
-   Apply `expand_account` to generate account_expanded output
-
-3. **Load account dictionary**:  
-   Use `load_dictionary` to attach dictionary_attached output
-
-4. **Map source postings**:  
-   Execute `map_lines` to produce mapped_rows output
-
-5. **Verify completion**:  
-   `inspect` to confirm mapped_rows is available and matches requirements
-
-6. **Publish deliverable**:  
-   Use `publish` to submit worksheet with mapped_rows output
+1. **Verify Prerequisites**: Confirm `store_expanded` is available from `starting_stock`. 
+2. **Expand Account Group**: Apply `expand_account` to produce `account_expanded`. 
+3. **Load Dictionary**: Use `load_dictionary` to create `dictionary_attached`. 
+4. **Map Lines**: Execute `map_lines` to generate `mapped_rows` from source_rows. 
+5. **Publish**: Submit `mapped_rows` via `publish` when all prerequisites are met. 
 
 ## Cautions
-- Ensure account_expanded is available before mapping operations
-- Verify dictionary_attachment is complete before mapping
-- Monitor remaining work units (5 available) and calls (7 remaining)
-- Do not skip expansion steps that are prerequisites for mapping
-- Avoid applying operations already performed by the supplier
+- **Group Order**: Expand `account` group before mapping to ensure data availability. 
+- **Dictionary Attachment**: Skip `load_dictionary` only if `dictionary_attached` is already present. 
+- **Work Unit Limits**: Monitor `work_units` and `remaining_calls` to avoid exceeding resource limits. 
+- **Irreversible Failure**: Omitting `expand_account` or `load_dictionary` will invalidate the workflow. 
 
 Current observations and environment feedback always override this skill.

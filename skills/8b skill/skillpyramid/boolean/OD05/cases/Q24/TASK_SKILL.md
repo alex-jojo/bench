@@ -1,46 +1,35 @@
-# Promotion Determination Skill
+# Promotion Selection by Condition Priority
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion based on the first true condition from a set of ordered criteria or the default option.
+Select the correct promotion by evaluating conditions in priority order (a → d → f) and applying the corresponding promotion label.
 
 ## Possible Strategies
-1. **Check Membership Status (b):** If the customer is a member, prioritize this condition.
-2. **Evaluate Weekend Orders (f):** If the order was placed on Saturday/Sunday, consider this condition.
-3. **Verify App-Based Orders (c):** If the order was placed via the app, apply relevant promotions.
-4. **Subtotal Threshold (d):** If the subtotal meets or exceeds CNY 200, apply applicable discounts.
-5. **Store-Brand Items (e):** If the order includes store-brand items, trigger specific promotions.
-6. **Default to No Promotion:** If none of the conditions are met, apply the default.
+1. Check if the order is the customer's first order (a).
+2. Verify if the subtotal meets the threshold (d).
+3. Confirm if the order was placed on a weekend (f).
+4. Assign promotions based on the first true condition; default to "No promotion" if all are false.
 
 ## Retrieved Lessons
-- **OD-od05-h15:** Prioritize conditions in the order of a (first order), b (membership), c (app), d (subtotal), e (store-brand), f (weekend). The first true condition determines the promotion.
-- **OD-od05-h02:** If no prior orders (a) is true, "Double points" is the default promotion. However, in this case, a is false.
-- **OD-od05-h20:** If the order is placed via the app (c) or on a weekend (f), consider "Free shipping" or "CNY 20 off" as potential promotions.
-- **OD-od05-h14:** If the subtotal meets the threshold (d) or includes store-brand items (e), "CNY 20 off" or "Free shipping" may apply.
-- **OD-od05-h04:** If the order is placed on a weekend (f), the promotion could be "Free shipping" or "No promotion," depending on condition mapping.
+- **od-od05-h15**: Prioritize conditions a, d, f for promotion evaluation.
+- **od-od05-h13**: Map condition d to "CNY 20 off".
+- **od-od05-h16**: Use a reusable condition evaluator for priority logic.
 
 ## Execution Checklist
-1. **Check Membership Status (b):** Confirm if the customer is a member.  
-   - **If true:** Apply "Double points" (assuming b is the first true condition).  
-   - **If false:** Proceed to next condition.  
-2. **Evaluate Weekend Orders (f):** Confirm if the order was placed on Saturday/Sunday.  
-   - **If true:** Consider "Free shipping" or "No promotion" based on condition mapping.  
-   - **If false:** Proceed to next condition.  
-3. **Verify App-Based Orders (c):** Confirm if the order was placed via the app.  
-   - **If true:** Apply "Double points" (if c is the first true condition).  
-   - **If false:** Proceed to next condition.  
-4. **Subtotal Threshold (d):** Check if the subtotal meets or exceeds CNY 200.  
-   - **If true:** Apply "CNY 20 off" or "Free shipping" based on condition priority.  
-   - **If false:** Proceed to next condition.  
-5. **Store-Brand Items (e):** Confirm if the order includes store-brand items.  
-   - **If true:** Apply "CNY 20 off" or "Free shipping" based on condition priority.  
-   - **If false:** Proceed to default.  
-6. **Default to No Promotion:** If all conditions are false, apply "No promotion."
+- **Check Condition a**: Is this the customer's first order?  
+  - `prior_completed_orders` = 2 → **False**.
+- **Check Condition d**: Is the subtotal ≥ CNY 200?  
+  - `merchandise_subtotal_cny_before_discounts_excluding_shipping` = 86 → **False**.
+- **Check Condition f**: Was the order placed on a weekend?  
+  - `order_day` = "Saturday" → **True**.
+- **Assign Promotion**:  
+  - First true condition is **f** → Apply **"Free shipping"**.
 
 ## Cautions
-- **Ambiguity in Condition Mapping:** Feedback only rules out submitted labels, so the correct promotion remains uncertain without explicit condition-label mappings.  
-- **Condition Order Dependency:** The promotion depends on the sequence of conditions. Ensure the correct order is followed.  
-- **Feedback Limitations:** Incorrect feedback (e.g., "CNY 20 off" is invalid) rules out only the submitted label, leaving other options unresolved.  
+- Ensure conditions are evaluated in the correct order (a → d → f).  
+- Verify that the subtotal and order day are correctly interpreted.  
+- Avoid assuming conditions not explicitly stated in the order.  
+- The default "No promotion" applies only if all conditions are false.  
 
 Current observations and environment feedback always override this skill.

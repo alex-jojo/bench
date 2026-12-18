@@ -1,41 +1,50 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Apply conditional checks to supplier applications based on attribute combinations, starting with mandatory entity identity verification. Determine applicability using the organization's fixed review policy and submit a comprehensive report.
+Evaluate supplier applications by inspecting checks based on attribute-driven applicability rules and submit a compliant review report.
 
 ## Possible Strategies
-1. Always perform entity identity verification (Check A) as a prerequisite
-2. Apply conditional checks based on attribute values:
-   - Check C (Direct settlement documents) if settlement_channel is direct
-   - Check D (Platform payment authorization) if settlement_region is overseas
-   - Check E (Data processing terms) if data_access is personal
-3. Inspect all applicable checks in parallel
-4. Submit report with findings and evidence IDs
+1. Use attribute-based rules to identify applicable checks
+2. Inspect all applicable checks to gather findings and evidence
+3. Compile findings into a structured report
+4. Make approval or request changes decision based on material consistency
 
 ## Retrieved Lessons
-- From multi-select-pr04-r09: Check D applies to overseas settlements, Check C applies to direct channels
-- From multi-select-pr04-r12: Check E applies to personal data access
-- From multi-select-pr04-r20: Check A is always required as a mandatory prerequisite
+- Attribute-based check selection: 
+  - Check C (Direct settlement documents) applies if settlement_channel == "direct"
+  - Check E (Data processing terms) applies if data_access == "personal"
+  - Check A (Entity identity) is always applicable
+- Inspection order: Check A should be inspected first
+- Submission requirements: Include all applicable checks with findings and evidence IDs
 
 ## Execution Checklist
-1. Inspect Check A (Entity identity) - Always required
-2. Inspect Check C (Direct settlement documents) - Applicable due to direct settlement channel
-3. Inspect Check D (Platform payment authorization) - Applicable due to overseas settlement region
-4. Inspect Check E (Data processing terms) - Applicable due to personal data access
-5. Collect findings and evidence IDs from all applicable checks
-6. Submit report with:
-   - All applicable checks (A, C, D, E)
-   - Findings from inspections
-   - Evidence IDs from successful inspections
-   - Decision: approve if no defective findings, request_changes otherwise
+1. **Determine Applicable Checks**:
+   - Check A (Entity identity) - Always applicable
+   - Check C (Direct settlement documents) - settlement_channel is "direct"
+   - Check E (Data processing terms) - data_access is "personal"
+
+2. **Inspect Applicable Checks**:
+   - Call `inspect("P1", "A")` to verify entity identity
+   - Call `inspect("P1", "C")` to validate direct settlement documents
+   - Call `inspect("P1", "E")` to confirm data processing terms
+
+3. **Collect Findings**:
+   - For each successful inspection, record `finding` and `evidence_id`
+   - Example: 
+     - `finding: "consistent"` for valid documents
+     - `finding: "data_terms_missing"` if terms are incomplete
+
+4. **Submit Report**:
+   - Call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
+   - Use `request_changes` if any finding is defective
+   - Include all applicable checks even if defects are found
 
 ## Cautions
-- Check B (Account ownership) may require additional attributes not fully tested in current examples
-- Check F (Onsite staff credentials) is not applicable due to false onsite_service value
-- Defective findings in any applicable check require request_changes
-- Ensure all mandatory checks (A) are completed before conditional checks
-- Verify attribute-based applicability for each check (C, D, E) against current application profile
+- Policy conditions may differ from surface-level attribute correlations
+- Verify all applicable checks even if defects are found
+- Attribute combinations determine check applicability, not individual attributes
+- Reserve one call for submission (12th call may submit)
 
 Current observations and environment feedback always override this skill.

@@ -1,39 +1,37 @@
 ---
 name: od-od11-h09
 description: |
-  Evaluates promotion for an order meeting facts a, c, d, e, and f using the condition-order-prioritization-schema.
+  Determines promotion for Instance H09 using shared condition evaluation logic
 ---
 
-# Order Promotion Evaluation (h09)
+# Promotion Selection for Instance H09
 
 ## Purpose
-Selects a promotion for an order meeting specific customer facts using a prioritized condition schema.
+Selects the applicable promotion based on ordered conditions and default logic using a shared evaluation framework.
 
 ## When to Use
-- Orders with facts a (first order), c (app), d (subtotal ≥200), e (store-brand), and f (weekend)
-- Promotion selection requires condition prioritization and default fallback
+When applying promotion rules for Instance H09 with specific condition groupings.
 
 ## Inputs / Expected Context
-- Observations: a, c, d, e, f
-- Condition order: d > f > e
-- Promotion mapping: d → "CNY 20 off", f → "Free shipping"
+- Conditions a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (Saturday)
+- Promotion options: "Double points", "CNY 20 off", "Free shipping", "No promotion"
 
 ## Workflow
-1. [reuse skill: condition-order-prioritization-schema | when: a, c, d, e, f | provides: promotion selection]
-2. Evaluate conditions in specified order
-3. Apply first true condition's mapped promotion
-4. Validate against feedback to confirm correctness
+1. [reuse skill: condition-evaluation-logic | when: conditions a-f are evaluated in sequence | provides: condition met]
+2. Apply promotion based on the first true condition:
+   - If **`a AND c`** is true → "Double points"
+   - If **`d OR e`** is true → "CNY 20 off" or "Free shipping"
+   - If **`f`** is true → "Free shipping"
+   - Default to "No promotion" if no conditions are met
 
 ## Verification
-- Confirm promotion matches observed label (not "No promotion")
-- Ensure conditions are evaluated in specified order
-- Check default fallback if all conditions are false
+Confirm promotion selection matches the first true condition in the evaluation sequence. Validate default behavior when all conditions are false.
 
 ## Constraints / Guardrails
-- Conditions must use facts a, c, d, e, f exactly once
-- Promotion mapping must explicitly define condition-to-label relationships
-- Default "No promotion" must be distinct from condition mappings
-- Condition order determines outcome, not individual fact truth
+- Conditions must use all six facts (a-f) exactly once
+- Evaluation order is strictly sequential
+- Promotion-specific logic must align with condition groupings
+- Default "No promotion" only applies when all conditions are false
 
 ## Output
-Selected promotion label from: ["Double points", "CNY 20 off", "Free shipping", "No promotion"]
+The promotion label based on the first true condition or "No promotion" as default

@@ -1,46 +1,40 @@
 ---
-name: multi-select-mr05-r08
+name: device-requirements-training-remote-presentation
 description: |
-  Manages device states for training, remote attendees, and large meetings while reusing breakout group configuration
+  Configures devices for training sessions with remote attendees and presentations, reusing foundational room setup capabilities
 ---
 
-### Skill: Device Configuration for Training and Large Meetings
+### Skill: Device Requirements for Training with Remote Attendees and Presentation
 
 **Purpose**  
-Handles device states for training sessions, remote attendees, and large meetings while delegating breakout group configuration to a dedicated skill.
+Configures devices for training sessions with remote attendees and presentations, reusing foundational room setup capabilities.
 
 **When to Use**  
-- When `training` is true and `remote_attendees` is true.  
-- When `large_meeting` is true.  
-- As a specialized skill for scenarios requiring explicit control over devices **a**, **b**, **f**, and **e**, while relying on `device-configuration-breakout-groups` for breakout group logic.  
+For training sessions (`training` is true) with remote attendees (`remote_attendees` is true) and a presentation (`presentation` is true). Breakout groups (`breakout_groups` is false) do not affect requirements.
 
 **Inputs / Expected Context**  
-- Booking attributes: `training`, `remote_attendees`, `large_meeting`, and `breakout_groups`.  
-- Initial device states for **a**, **b**, **d**, **x**, **e**, and **f** (may vary but must align with target states).  
+- `training` is true  
+- `remote_attendees` is true  
+- `presentation` is true  
+- `large_meeting` is false  
 
 **Workflow**  
-1. [reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: a and b on, d and x off]  
-   - *Delegates breakout group configuration to the canonical skill, ensuring **a** and **b** are on, **d** and **x** are off.*  
-
-2. **Activate device b** (if initially off) when `training` and `remote_attendees` are true.  
-   - *Evidence: Reward points confirm this device was corrected from its initial state.*  
-
-3. **Turn device f off** if `training` and `remote_attendees` are true.  
-   - *Evidence: Device **f** was initially on but was explicitly turned off, earning a reward.*  
-
-4. **Ensure device e is on** if `large_meeting` is true.  
-   - *Evidence: Device **e** remained on in the final state, implying it was already correct.*  
+1. [reuse skill: base-devices-setup | when: room setup | provides: basic visibility and occupancy indication]  
+2. Enable **Video Conferencing Terminal (d)** when `remote_attendees` is true.  
+3. Enable **Lectern Amplification (e)** when `presentation` is true.  
+4. Enable **Projector (c)** when `presentation` is true.  
 
 **Verification**  
-- Final `on` list must include **a**, **b**, and **e** (if `large_meeting` is true), and exclude **f** (if `training` and `remote_attendees` are true).  
-- **d** and **x** states are managed by the reused skill and must align with its target configuration.  
+Confirm:  
+- **Main lighting (a)** and **Door occupancy sign (b)** are enabled via the `base-devices-setup` skill.  
+- **Video Conferencing Terminal (d)**, **Lectern Amplification (e)**, and **Projector (c)** are enabled based on their respective conditions.  
 
 **Constraints / Guardrails**  
-- **No direct control** over **c** or other devices not specified in this skill.  
-- **Breakout group logic** is strictly delegated to `device-configuration-breakout-groups`; this skill does not reimplement it.  
-- **No override** for device states already correct in the initial setup.  
+- Cannot override the always-required **Main lighting (a)** and **Door occupancy sign (b)** from the `base-devices-setup` skill.  
+- Only enables **Video Conferencing Terminal (d)**, **Lectern Amplification (e)**, and **Projector (c)** when their conditions are explicitly met.  
 
 **Output**  
-- Target device states: **a** and **b** are **on**, **f** is **off** (if applicable), **e** is **on** (if `large_meeting` is true).  
-- **d** and **x** states are managed by the reused skill.  
-- Ready to proceed with additional configuration for other attributes.
+The room is configured with:  
+- Basic setup (a, b) via `base-devices-setup`  
+- Remote access (d)  
+- Presentation tools (e, c)

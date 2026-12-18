@@ -1,24 +1,21 @@
 ---
 name: dependency-fp05-r19
 description: |
-  Provisional Skill: **Floor Slabs and Wall Extrusion are Required for Complete Model**
+  Skill: Completing a Floor-Plan Model Requires Extruding Walls and Building Floors
 ---
 
-### Provisional Skill: **Floor Slabs and Wall Extrusion are Required for Complete Model**
+### Skill: Completing a Floor-Plan Model Requires Extruding Walls and Building Floors  
+**Supported Rules**:  
+1. **Wall Solids are Mandatory**: The `extrude_walls` tool must be used to generate `wall_solids` before cutting openings (`cut_openings`) or resolving door positions (`resolve_door_positions`). The absence of `wall_solids` in the final inventory (trajectory R19) directly rules out the possibility of completing the model.  
+2. **Floor Slabs are Required**: The `build_floor_slabs` tool must be executed to produce `floor_slabs`, as the target deliverable explicitly includes "room floors." Trajectory R19 omitted this step, leaving `floor_slabs` unproduced.  
+3. **Door Openings Depend on Wall Solids**: `cut_openings` requires `wall_solids` as input (observed in step 6 of R19, where `walls_with_openings` was not generated). The missing `wall_solids` invalidates the possibility of resolving door positions.  
 
-**Supported Rules:**  
-1. **Floor Slabs and Wall Solids are Mandatory:** The trajectory's rejection upon `publish` indicates that the `complete_model` requires outputs from `build_floor_slabs` and `extrude_walls`, which were not executed in this instance. These steps are critical to satisfy the work order's target of delivering "room floors and walls with all scheduled door openings."  
-   - *Evidence:* The final inventory included `wall_network` but not `floor_slabs` or `wall_solids`. The `publish` step failed, implying missing artifacts for the deliverable.  
+**Unresolved Cases**:  
+- **Alternative Path**: Could `resolve_door_positions` be applied to `wall_axes` instead of `wall_solids`? The evidence rules this out, as `cut_openings` explicitly depends on wall solids (step 6 of R19 shows `walls_with_openings` was never produced).  
+- **Order of Operations**: The trajectory assumed `weld_endpoints` and `split_intersections` were sufficient for wall networks, but the absence of `wall_solids` suggests that wall extrusion must precede these steps.  
 
-2. **Door Openings Require Prior Steps:** The absence of `door_positions` or `walls_with_openings` in the final inventory suggests that resolving door positions (`resolve_door_positions`) and cutting openings (`cut_openings`) were not performed. These steps depend on prior wall solids (`wall_solids`) and door positions, which were not completed.  
-   - *Evidence:* The trajectory omitted these steps, and the `complete_model` explicitly requires door openings.  
+**Citations**:  
+- Trajectory R19’s failed publication confirms that `floor_slabs` and `wall_solids` were missing (step 6 observation).  
+- The absence of `walls_with_openings` and `door_positions` in the final inventory (step 6) rules out door-related processing as a viable alternative.  
 
-**Untested Possibilities:**  
-- **Alternative Pathways:** It is untested whether other combinations of tools (e.g., `trace_rooms` or `calibrate_mosaic`) could substitute for missing steps. However, the trajectory’s failure rules out the possibility that the existing steps alone suffice for the deliverable.  
-- **Dependency Order:** The sequence of `build_floor_slabs` and `extrude_walls` may not be fixed (e.g., walls could be extruded before floors), but the evidence does not confirm or refute this.  
-
-**Resolving Ambiguity:**  
-- The trajectory’s failure confirms that `build_floor_slabs` and `extrude_walls` are prerequisites for `complete_model`, but their order or interaction with other tools (e.g., `cut_openings`) remains unexplored.  
-- The absence of `door_positions` and `walls_with_openings` highlights a dependency chain that must be explicitly addressed in future attempts.  
-
-**Trajectory ID Reference:** R19 (FP05) demonstrates that omitting `build_floor_slabs`, `extrude_walls`, and related steps leads to publication rejection, establishing these as required but unexecuted operations.
+**Applicability**: This skill applies to instances where the starting stock includes fragmented sheets (e.g., `source_sheets`, `west_metric`) but lacks wall solids or floor slabs. It does not apply to cases where walls are already extruded or floors are pre-built.

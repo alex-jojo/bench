@@ -1,39 +1,33 @@
 ---
-name: ht-ht09-h11
+name: HT-ht09-h11
 description: |
-  Select Songting Hotel when condition a (early morning meeting) is true
+  Selects Songting Hotel when condition **a** is true, delegating condition evaluation to a shared logic module.
 ---
 
-# Hotel Selection for Condition a
+# Hotel Selector for Condition a
 
 ## Purpose
-Selects **Songting Hotel** when condition **a** (a meeting starts strictly before 09:00 on the morning after check-in) is true. This skill delegates condition evaluation to a standardized process while retaining specific mapping for condition **a**.
+Selects Songting Hotel when condition **a** (meeting before 09:00 on check-in day) is true, using shared condition-evaluation logic.
 
 ## When to Use
-- Condition **a** is true (meeting time < 09:00 post-check-in)
-- Hotel selection requires prioritization of condition **a** over other conditions
+When evaluating trip itineraries where a meeting starts strictly before 09:00 on the day after check-in.
 
 ## Inputs / Expected Context
-- Condition **a** status (meeting time)
-- Condition **b** status (train intercity leg)
-- Condition **c** status (three consecutive nights)
-- Default hotel option
+- Conditions a, b, c (boolean flags)
+- Hotel mapping rules for each condition (specifically, **a → Songting Hotel**)
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: conditions a/b/c | provides: ordered evaluation]
-2. If condition **a** is true, select **Songting Hotel**
-3. If condition **a** is false, let the evaluation order handle subsequent conditions
+[reuse skill: condition-to-hotel-selector | when: conditions a/b/c are evaluated | provides: sequential condition-checking]
+1. Evaluate conditions a, b, and c in order using the shared selector.
+2. If condition **a** is true, select **Songting Hotel** (mapped to condition a).
 
 ## Verification
-- Confirm **Songting Hotel** is selected when meeting time < 09:00 post-check-in
-- Validate condition **a** takes precedence over **b** and **c** in the sequence
-- Ensure no other conditions override **a** in this specific case
+Confirm **Songting Hotel** is selected when condition **a** is true, and other conditions are evaluated in sequence.
 
 ## Constraints / Guardrails
-- Only applies when condition **a** is true
-- Relies on standardized condition evaluation order
-- Does not handle condition **d** or **e** logic
+- Only condition **a** is explicitly mapped to **Songting Hotel** in this skill.
+- Shared logic ensures strict condition order: a → b → c.
+- Assumes other conditions (b, c) are handled by other skills or default logic.
 
 ## Output
-- **Songting Hotel** when condition **a** is true
-- Falls back to condition-evaluation-order results if **a** is false
+**Songting Hotel** when condition **a** is true; otherwise, result of shared logic evaluation.

@@ -1,34 +1,32 @@
-# Meeting Room Setup Skill
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
-
-## Purpose
-Configure room devices according to booking attributes and initial device states, ensuring all required devices are on and others are off.
-
-## Possible Strategies
-1. Analyze booking attributes (presentation: true, others: false)
-2. Apply policy rules for presentation attribute
-3. Adjust devices from initial on-list to match target states
-4. Confirm readiness using ready() call
-
-## Retrieved Lessons
-- Use device 'a' for presentation (from multi-select-mr10-r11)
-- Turn off non-essential devices when no specific requirements apply
-- Follow the fixed setup policy for device states
-
-## Execution Checklist
-1. **Verify Presentation Requirement**: 
-   - Confirm device 'a' is on (already on in initial state)
-2. **Turn Off Non-Essential Devices**:
-   - Set device 'b' to off
-   - Set device 'd' to off
-   - Set device 'e' to off
-3. **Confirm Readiness**:
-   - Call ready() when all required devices are on and others are off
-
-## Cautions
-- Assumes device 'a' is the only required device for presentation
-- May need adjustment if additional devices are required for unobserved policies
-- Final device states depend on the fixed setup policy not fully specified in retrieved skills
-
+# Device Requirements for Presentation Room Setup  
+  
+## Purpose  
+Configures room devices for meetings featuring presentations, prioritizing lighting, presentation equipment, and occupancy indicators based on fixed setup policies.  
+  
+## Possible Strategies  
+1. Verify `presentation = true` and other attributes (`remote_attendees = false`, `training = false`, etc.)  
+2. Enable foundational devices:  
+   - Main lighting (a) for basic illumination  
+   - Door occupancy sign (b) for attendance tracking  
+   - Projector (c) for visual presentation support  
+3. Avoid enabling non-essential devices like video conferencing terminal (d) or shared whiteboard link (f) due to false `remote_attendees` and `breakout_groups` flags  
+4. Confirm readiness with final check  
+  
+## Retrieved Lessons  
+- **device-enablement-training-presentation**: Lighting/occupancy basics are always required for training sessions, which aligns with foundational setup here  
+- **device-enablement-for-presentations-breakout**: Presentation core equipment (projector) is required when `presentation = true`, even without breakout groups  
+  
+## Execution Checklist  
+- **Verify presentation status**: Confirm `presentation = true` in booking details  
+- **Enable main lighting (a)**: Required for all meetings, including presentations  
+- **Activate door occupancy sign (b)**: Mandatory for attendance tracking per venue policy  
+- **Enable projector (c)**: Necessary for visual presentation support  
+- **Call ready()**: Final confirmation after enabling all required devices  
+  
+## Cautions  
+- Do not include video conferencing terminal (d) or shared whiteboard link (f) despite their utility in other scenarios, as `remote_attendees = false` and `breakout_groups = false`  
+- Avoid enabling decorative lights (y) or background music (x) as they are not part of foundational setup  
+- Ensure no extra devices are enabled beyond [a, b, c] to prevent configuration errors  
+- Always verify the on-list contains exactly ['a', 'b', 'c'] before final confirmation  
+  
 Current observations and environment feedback always override this skill.

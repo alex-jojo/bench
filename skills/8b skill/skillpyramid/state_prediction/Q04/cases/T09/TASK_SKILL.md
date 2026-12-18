@@ -1,29 +1,31 @@
-# Predict K3 (B) Rearrangement in BOTH_RIGHT Configuration
+# Predict Queue After K3 Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts the queue state after pressing K3 (color B) when both cards are in the right half (positions 4-6).
+Predict the queue state after pressing K3 (color B) when both B cards are in the right half (positions 4-6).
 
 ## Possible Strategies
-- Apply the observed rule for K3 (B) in BOTH_RIGHT by moving the right card to the left half, similar to SPLIT case handling but prioritizing right-half cards.
+1. Confirm K3 inspects color B.
+2. Verify both B cards are in positions 4-6.
+3. Apply BOTH_RIGHT rearrangement rule for K3.
+4. Move the right B card to the left half using the shared split-case delegation rule.
 
 ## Retrieved Lessons
-- **split-case-right-to-left**: Moves the right card of the inspected color to the left half during SPLIT configuration.
-- **state-prediction-q04-h15**: Notes an exception for K3 (B) in SPLIT cases, but applies the same logic for BOTH_RIGHT by moving the right card to the left half.
-- **state-prediction-q04-h02**: Demonstrates that pressing K2 (G) in BOTH_RIGHT swaps the right card to position 1 and the left card to position 5. This pattern is adapted for K3 (B).
+- **move-right-card-to-left-half-in-split-cases**: Relocates the right card of the target color to the left half during split cases.
+- **state-prediction-q04-h04**: For K3 in split cases, move the right B card to position 4 (left half).
+- **state-prediction-q04-h20**: For K3 in BOTH_RIGHT, shift both B cards left by one position.
 
 ## Execution Checklist
-1. **Confirm Position Case**: Verify both B cards are in positions 4-6 (right half).  
-   - Current queue: B80 (pos 4), B31 (pos 5).  
-2. **Execute K3 Press**: Trigger the action for color B.  
-3. **Apply Rearrangement Rule**:  
-   - Move the right card (B31 at pos 5) to the left half (pos 1).  
-   - Move the left card (B80 at pos 4) to the right half (pos 5).  
-4. **Adjust Queue**:  
-   - New queue: [B31, R17, G84, G21, B80, R93].
+1. **Identify Key and Color**: K3 inspects color B.
+2. **Verify Position Case**: Both B cards are in positions 4-6 (B80 at 4, B31 at 5).
+3. **Apply BOTH_RIGHT Rule**: 
+   - Move the right B card (B31 at position 5) to the left half.
+   - The card previously at position 3 (G21) shifts right to position 5.
+4. **Generate Next State**: 
+   - New queue: [R17, G84, B31, B80, G21, R93].
 
 ## Cautions
-- Assumes the same logic as SPLIT cases but prioritizes moving the right card to the left half.  
-- Verify action_space constraints if additional steps are required.  
-- This rule is specific to the observed trajectory and may not generalize to other instances.
+- Assumes correct rule application for BOTH_RIGHT cases.
+- Depends on accurate position case identification.
+- The exact movement logic is inferred from split-case delegation rules.

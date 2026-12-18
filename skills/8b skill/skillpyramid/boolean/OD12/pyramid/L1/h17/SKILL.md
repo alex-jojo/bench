@@ -1,38 +1,32 @@
 ---
 name: OD-od12-h17
 description: |
-  Determines promotion for instance H17 using shared condition-evaluation-cny20off logic for CNY 20 off promotion.
+  Applies "Double points" promotion when the customer's first order (a = true) is detected, using shared condition evaluation logic.
 ---
 
-# Promotion Evaluation for Instance H17
+# Promotion Decision for First Order
 
 ## Purpose
-Evaluate promotion eligibility for an order by checking conditions in priority order: first order (a), then CNY 20 off (via shared logic), then free shipping (d/e/f).
+Apply "Double points" promotion when the customer's first order (a = true) is detected, using shared condition evaluation logic.
 
 ## When to Use
-When determining promotion eligibility for an order, check conditions in the priority order: first order (a) > CNY 20 off (b/c/d) > free shipping (d/e/f).
+When evaluating promotions for a customer's first order, prioritizing condition a over other conditions.
 
 ## Inputs / Expected Context
-- Customer is first order (a)
-- Membership status (b)
-- Order placement method (c)
-- Merchandise subtotal (d)
-- Store-brand item (e)
-- Weekend order (f)
+- A set of six facts (a-f) with boolean values.
+- Predefined condition order: a, b, c, d, e, f.
 
 ## Workflow
-1. Check if the customer's first order (a). If true, apply **"Double points"**.
-2. If a is false, evaluate CNY 20 off promotion using [reuse skill: condition-evaluation-cny20off | when: b/c/d | provides: CNY 20 off eligibility].
-3. If CNY 20 off is not applicable, check if (d OR e OR f). If true, apply **"Free shipping"**.
-4. If all conditions are false, return **"No promotion"**.
+1. [reuse skill: condition-evaluation-in-order | when: conditions a-f are checked | provides: first true condition name]
+2. If the first true condition is "a", return "Double points".
+3. If no conditions are true, return "No promotion".
 
 ## Verification
-Confirm "Double points" applies when a is true. Validate CNY 20 off is applied via shared logic when b/c/d conditions are met. Ensure free shipping is applied when (d/e/f) is true and CNY 20 off is not applicable. Default to "No promotion" when all conditions fail.
+Confirm "Double points" is selected when a is the first true condition and no other conditions override it.
 
 ## Constraints / Guardrails
-- Conditions must be evaluated in strict order: a > CNY 20 off > free shipping.
-- Store-brand items (e) and weekend orders (f) are only evaluated after CNY 20 off logic.
-- This skill delegates CNY 20 off logic to the shared skill for consistency.
+- Only evaluates condition a in this skill; other conditions are handled by dedicated skills.
+- Maintains evaluation order as defined in Condition-Evaluation-In-Order.
 
 ## Output
-Promotion label: "Double points" if a is true, "CNY 20 off" if shared logic applies, "Free shipping" if (d/e/f) is true and CNY 20 off is not applicable, otherwise "No promotion".
+"Double points" if a is the first true condition, otherwise "No promotion".

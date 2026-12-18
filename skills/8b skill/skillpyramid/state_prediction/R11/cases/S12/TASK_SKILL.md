@@ -1,31 +1,29 @@
-# Button Press Track Prediction and Classification
+# Track Map Prediction for K2 Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the track map state after pressing K2 and classify the station pair CD relationship based on the current track configuration before the press.
+Predict the track map after pressing K2 by evaluating the pre-press relationship of inspection pair CD and applying the button's toggle effect.
 
 ## Possible Strategies
-1. Identify the track associated with K2 (CD)
-2. Confirm CD's presence in the current track list
-3. Determine toggle effect (removal of CD)
-4. Classify CD's relationship before the press using direct/indirect/disconnected criteria
+1. Classify the pre-press relationship of CD (direct/indirect/disconnected)
+2. Apply K2's toggle operation to the CD track
+3. Generate the updated track list
 
 ## Retrieved Lessons
-- **track-relationship-classification**: Direct classification requires an existing track between stations
-- **state-prediction-r11-h17**: Toggle operation affects only the inspection_pair track
-- **state-prediction-r11-h08**: Track presence determines direct connection status
+- **state-prediction-r11-h05**: K2 removes CD if it's direct, adds CD if disconnected
+- **state-prediction-r11-h16**: K2 toggles CD track presence
+- **state-prediction-r11-h13**: For K2, direct relationship triggers CD removal
 
 ## Execution Checklist
-- **Current Tracks**: AB, AC, AD, BD, BE, CD, CE, DE
-- **Button Press**: K2 (CD)
-- **Track State Before Press**: CD is present
-- **Classification**: Direct (track exists between C and D)
-- **Toggle Effect**: CD will be removed after pressing K2
+1. **Verify current tracks**: Confirm CD is present in initial state
+2. **Classify relationship**: Since CD track exists, relationship is "direct"
+3. **Apply toggle**: Remove CD track as per K2's effect
+4. **Generate result**: All tracks except CD remain
 
 ## Cautions
-- The classification is based on the state before the button press
-- Track removal affects connectivity for other pairs
-- Direct classification requires an existing track, not just potential paths
+- Assumes consistent button behavior based on pre-press state
+- Does not account for indirect path modifications beyond inspection pair
+- Final tracks will exclude CD due to direct relationship
 
 Current observations and environment feedback always override this skill.

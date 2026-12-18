@@ -1,40 +1,32 @@
-# Generate Account Index
+# Account Index Delivery Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate the `account_index` output by expanding the account group and invoking the `index_accounts` tool to link source accounts to supplier record keys.
+Generate an account index by expanding the account group and executing the index_accounts tool to create the required output.
 
 ## Possible Strategies
-1. Expand the account group to unlock source data.
-2. Apply the `index_accounts` tool to produce the required `account_index` output.
-3. Publish the worksheet once the deliverable is fulfilled.
+1. Expand the account group using `expand_account` to produce `account_expanded`
+2. Execute `index_accounts` to generate the `account_index` output
+3. Publish the completed worksheet once the deliverable is confirmed
 
 ## Retrieved Lessons
-- **expand-group-output**: Use `expand_account` to materialize `account_expanded` before indexing.
-- **dependency-r11-r19**: Explicitly invoke `index_accounts` after ensuring prerequisite outputs are available.
-- **dependency-r11-r08**: Group expansion unlocks source data required for indexing.
+- **Account Expansion Requirement**: The `account_expanded` output must be generated before `index_accounts` can be executed (from dependency-r11-r19)
+- **Direct Publication**: If `index_accounts` produces the required `account_index` and confirmed via `inspect`, publication can be executed immediately (from dependency-r11-r04)
+- **Single-Group Expansion**: The `direct-group-expansion` pattern applies for expanding account groups (from direct-group-expansion)
 
 ## Execution Checklist
-1. **Expand Account Group**:  
-   - Use `expand_account` to generate `account_expanded`.  
-   - Confirm `account_expanded` appears in `available_outputs`.  
-   - (1 call, 1 work unit)
-
-2. **Index Accounts**:  
-   - Invoke `index_accounts` to produce `account_index`.  
-   - Verify `account_index` is added to `available_outputs`.  
-   - (1 call, 1 work unit)
-
-3. **Publish Worksheet**:  
-   - Submit the worksheet with `publish` to fulfill the deliverable.  
-   - Ensure no missing prerequisites or errors.  
-   - (1 call, 0 work units)
+1. **Check for Account Expansion**: Confirm `account_expanded` is not already available in `starting_stock`  
+   - If missing: Execute `expand_account` to generate `account_expanded`  
+2. **Verify Prerequisites**: Ensure no missing dependencies for `index_accounts`  
+3. **Execute Index Accounts**: Run `index_accounts` to produce `account_index`  
+4. **Confirm Output**: Use `inspect` to verify `account_index` is present and valid  
+5. **Publish**: Submit the worksheet for delivery using `publish` when all requirements are met
 
 ## Cautions
-- **Work Unit Limit**: Only 2 work units are available; avoid unnecessary steps.  
-- **Prerequisite Checks**: Confirm `account_expanded` is generated before invoking `index_accounts`.  
-- **No Redundant Expansions**: Avoid expanding groups if they are already available in `starting_stock`.  
-- **Single Deliverable**: Only `account_index` is required; do not include additional outputs.  
+- **Work Unit Limit**: Requires exactly 2 work units (1 for expansion, 1 for indexing)  
+- **No Parallel Processing**: Steps must be executed sequentially to avoid voiding the candidate  
+- **Prerequisite Dependency**: Missing `account_expanded` will cause `index_accounts` to fail  
+- **Direct Publication Only**: Can only publish if `account_index` is directly generated and confirmed  
 
 Current observations and environment feedback always override this skill.

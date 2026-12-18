@@ -1,41 +1,42 @@
-# Email Priority Assessment Skill
+# Email Priority Assessment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine email priority (P0-P3) by evaluating six conditions in a predefined order based on organizational policy.
+Assign **P0**, **P1**, **P2**, or **P3** priority based on the email's content and organizational policy.
 
 ## Possible Strategies
-1. Check for service failure (a), customer impact (b), or no workaround (c) first as these always trigger P0
-2. If none of a/b/c apply, check for deadline (d) or executive sender (e) for P1
-3. If no conditions apply, check for explicit urgent request (f) for P2
-4. Default to P3 if no conditions are met
+1. Check if the sender is an executive (e) or reports a service failure (a) → **P0**
+2. If not, check for explicit deadline (d) → **P2**
+3. If not, check if customer's business is affected (b) → **P1**
+4. Default to **P3** if none of the above apply
 
 ## Retrieved Lessons
-- **priority-assignment-conditions**: Use structured condition evaluation with strict priority order (a/b/c > d/e > f)
-- **mx-mx09-h03**: Executives (e) get P2 only when a/b/c/d are absent
-- **mx-mx09-h16**: Customer impact (b) with workaround (c=false) defaults to P3 unless overridden by a/b/c
+- **executive-or-service-failure-p0**: P0 for executives/service failures
+- **mx09-h17-deadline-priority**: P2 for deadlines unless overridden
+- **check-executive-or-service-failure**: Base condition evaluation
 
 ## Execution Checklist
-1. **Check Condition 1**: 
-   - Is service failure (a) reported? 
-   - Is customer business affected (b)? 
-   - Is no workaround available (c)? 
-   → If any true → Assign **P0**
-2. **Check Condition 2**: 
-   - Is there a stated deadline (d)? 
-   - Is sender an executive (e)? 
-   → If true but Condition 1 failed → Assign **P1**
-3. **Check Condition 3**: 
-   - Is urgent action requested (f)? 
-   → If true but Conditions 1-2 failed → Assign **P2**
-4. **Default**: 
-   → Assign **P3** if no conditions met
+1. **Check Executive/Service Failure (P0)**:
+   - Is the sender an executive? (Yue Lin is COO → **Yes**)
+   - Does the email report a service failure? ("internal processing service has failed" → **Yes**)
+   - **Result**: P0 priority (executive + service failure)
+
+2. **Deadline Check (P2)**:
+   - Is there a stated deadline? ("delivery must be completed by 09:00 on November 10" → **Yes**)
+   - However, **P0 takes precedence** over deadlines
+
+3. **Business Impact Check (P1)**:
+   - Is the customer's business affected? ("customer has confirmed their work is blocked" → **Yes**)
+   - But **P0 is already triggered**, so this is not evaluated
+
+4. **Default (P3)**:
+   - No conditions apply here
 
 ## Cautions
-- Assume deadline dates are valid unless explicitly disputed
-- The phrase "follow usual schedule" negates urgent request (f)
-- Workaround availability (c) only matters if a/b are false
-- Executive sender (e) gets P2 only when no higher conditions apply
+- Executive/service failure (e/a) overrides deadlines (d)
+- Urgent requests (f) are not explicitly stated here
+- Workaround availability (c) is not relevant when P0 is triggered
+- Always verify sender role and service failure explicitly in the email content
 
 Current observations and environment feedback always override this skill.

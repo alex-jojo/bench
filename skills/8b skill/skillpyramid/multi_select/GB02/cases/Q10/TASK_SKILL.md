@@ -1,35 +1,30 @@
-# Gift Box Packing Logic for Birthday, Courier, and Member Profiles
+# Gift Box Packing for Birthday, Member, and Courier Profile
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine and pack exactly one unit of each required shelf item for orders with birthday, courier, and member attributes, following the store's fixed packing policy.
+Determine which items to pack based on the order attributes: birthday, member, and courier.
 
 ## Possible Strategies
-1. Always include Tea (a) and Cookies (b) as base items
-2. Add Birthday card (c) when birthday is true
-3. Add Extra cushioning pad (f) for courier delivery
-4. Add Brand sticker (x) for store members
-5. Seal the box after confirming all required items are included
+1. Pack **c** (Birthday card) when `birthday` is true.
+2. Pack **a** (Tea) and **b** (Cookies) when `member` is true.
+3. Pack **f** (Extra cushioning pad) when `courier` is true.
+4. Seal the box only after confirming exactly one unit of each required item.
 
 ## Retrieved Lessons
-- Tea (a) and Cookies (b) are always required (from multi-select-gb02-r09)
-- Birthday card (c) is required when birthday is true (from multi-select-gb02-r17)
-- Extra cushioning pad (f) is required for courier delivery (from multi-select-gb02-r06)
-- Brand sticker (x) is required for store members (from multi-select-gb02-r06)
+- **Birthday Requirement**: When `birthday` is true, include `c` (Birthday card) as confirmed by historical records.
+- **Member Requirement**: When `member` is true, include `a` (Tea) and `b` (Cookies) as per conditional-item-inclusion rules.
+- **Courier Requirement**: When `courier` is true, include `f` (Extra cushioning pad) as specified in multi-select-gb02-r05.
+- **Exclusion Rules**: Avoid packing `e` (Decorative ribbon), `x` (Brand sticker), `y` (Coaster), or `d` (Tasting sample) unless explicitly required by active attributes.
 
 ## Execution Checklist
-- [ ] Pack "a" (Tea) - Always required
-- [ ] Pack "b" (Cookies) - Always required
-- [ ] Pack "c" (Birthday card) - Required when birthday is true
-- [ ] Pack "f" (Extra cushioning pad) - Required when courier is true
-- [ ] Pack "x" (Brand sticker) - Required when member is true
-- [ ] Seal() - Only after confirming exactly the required items are present
+- **Pack `c`** (Birthday card) for `birthday` = true.
+- **Pack `a`** (Tea) for `member` = true.
+- **Pack `b`** (Cookies) for `member` = true.
+- **Pack `f`** (Extra cushioning pad) for `courier` = true.
+- **Seal** the box only after confirming the box contains exactly `a`, `b`, `c`, and `f` with no extras.
 
 ## Cautions
-- Ensure no extra items are added beyond the required list
-- Verify attribute conditions match the current order profile
-- Reserve one call for sealing (total 5 pack calls + 1 seal = 6 calls)
-- Do not include items like "e" (ribbon) or "y" (coaster) as they are not required with gift_wrap: false
-
-Current observations and environment feedback always override this skill.
+- Ensure no unneeded items (e.g., `e`, `x`, `y`) are included, as they did not earn rewards in historical records.
+- Verify the box contains exactly one unit of each required item before sealing.
+- Do not add items beyond those specified by the active attributes.

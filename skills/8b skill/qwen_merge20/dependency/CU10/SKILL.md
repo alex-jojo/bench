@@ -1,80 +1,68 @@
 
 
-```markdown
-# Skill: Sequential Component Installation with Dependency Validation for Target Output
+# Skill: Component Installation Workflow for Target Output  
 
-## Application Procedure
-1. **Inspect Initial State**: Use `inspect` to identify `starting_stock` and available_outputs. Note all pre-installed components and work unit count.
-2. **Identify Required Output**: Confirm the target output (e.g., `export_ready`, `font_ready`, `pdf_ready`) from the task's `required_output`.
-3. **Install Prerequisites**: Install components in an order that satisfies dependencies inferred from observed trajectories (e.g., `runtime`, `font`, `glyph`, `text` for `export_ready` or `preview` for `print_ready`). Avoid redundant installations.
-4. **Validate Prerequisites**: Before installing the target output, verify all inferred prerequisites are present in `available_outputs` using `inspect`.
-5. **Install Target Output**: Execute `install_<component>` for the target output only if all prerequisites are met.
-6. **Submit Installation**: Call `submit_installation` **only** when the target output is in `available_outputs` and no prerequisites are missing. Ensure all required outputs are explicitly achieved.
+## Application Procedure  
+1. **Inspect Available Outputs**: Use `inspect` to confirm `available_outputs` and `remaining_resources`.  
+2. **Install Missing Components**: Install components in an order that satisfies prerequisites for the target output (e.g., `export_ready`, `font_ready`, etc.).  
+3. **Verify Dependencies**: Ensure all prerequisites for the target output are installed before attempting its installation.  
+4. **Submit When Ready**: Call `submit_installation` only when the required output is in `available_outputs` and no prerequisites are missing.  
 
 ---
 
-## Conditional Rules
+## Conditional Rules  
+- **Rule 1: Prerequisite Installation**  
+  If the target output (e.g., `export_ready`, `font_ready`, `text_ready`) requires specific components (e.g., `runtime_ready`, `font_ready`, `glyph_ready`), install those components first.  
+  - **Example**: `text_ready` requires `font_ready`, `glyph_ready`, and `runtime_ready` to be installed.  
+  - **Exception**: If a component is already in `available_outputs` (e.g., from `starting_stock`), skip it.  
 
-### 1. **Prerequisite Validation**
-- **Rule**: Install a component only if its prerequisites (e.g., `runtime_ready` for `glyph_ready`, `preview_ready` for `print_ready`) are already in `available_outputs`.
-- **Evidence**: Trajectories confirm failures when prerequisites are missing (e.g., `install_export` failed without `layout_ready` or `text_ready`).
-- **Exception**: If a prerequisite is not explicitly listed, assume it is inferred from observed success/failure patterns (e.g., `preview_ready` is required for `print_ready`).
+- **Rule 2: Work Unit Management**  
+  If installing a component consumes 1 work unit, ensure `remaining_resources` are sufficient for the installation sequence.  
+  - **Example**: Installing 7 components (e.g., `runtime`, `glyph`, `font`, `text`, `raster`, `pdf`, `export`) consumes 7 work units.  
 
-### 2. **Work Unit Management**
-- **Rule**: Use `inspect` to check remaining work units before installing. Each installation consumes 1 unit.
-- **Exception**: If work units are insufficient, prioritize installing prerequisites for the target output to avoid irreversible voids.
+- **Rule 3: Dependency Chain Validation**  
+  If installing a component fails with `missing_processing_prerequisite`, infer that a prerequisite is missing and install it before retrying.  
+  - **Example**: `install_export` failed due to missing `layout_ready` or `text_ready`.  
 
-### 3. **Submission Trigger**
-- **Rule**: Submit only when the target output (e.g., `font_ready`, `pdf_ready`) is in `available_outputs` and all required outputs are explicitly achieved.
-- **Exception**: If the target output is not in `available_outputs`, the task fails (e.g., `raster_ready` was never installed in a failed trajectory).
+- **Rule 4: Submission Condition**  
+  If the required output (e.g., `export_ready`, `font_ready`) is in `available_outputs` and no prerequisites are missing, call `submit_installation`.  
+  - **Exception**: Submit only after all requested outputs are explicitly achieved.  
 
-### 4. **Component Order Flexibility**
-- **Rule**: Independent components (e.g., `install_glyph`, `install_font`) may be reordered unless a dependency explicitly requires a specific sequence (e.g., `runtime` must precede `glyph`).
-- **Exception**: Some components (e.g., `preview_ready`) are prerequisites for others (e.g., `print_ready`) and must be installed first.
+- **Rule 5: Independent Installations**  
+  If components are not prerequisites for the target output (e.g., `preview_ready` for `export_ready`), they may be installed in any order.  
+  - **Example**: `install_glyph` and `install_font` can be reordered if they are not required for `export_ready`.  
 
-### 5. **Irreversible Voiding**
-- **Rule**: Installing a component with missing prerequisites (e.g., `install_export` without `layout_ready`) permanently voids the image. Use `inspect` to confirm prerequisites before installation.
-- **Exception**: If a component is already in `available_outputs`, reinstallation is redundant and voids the image.
-
----
-
-## Unresolved Cases
-
-### 1. **Exact Prerequisites for `export_ready`**
-- **Uncertainty**: The exact prerequisites for `export_ready` are not explicitly defined. Observed failures suggest dependencies like `layout_ready`, `text_ready`, or `pdf_ready`, but this is unconfirmed.
-- **Action**: Verify all components in `available_outputs` before attempting `install_export`.
-
-### 2. **Dependency Chain for `preview_ready`**
-- **Uncertainty**: `preview_ready` may require components like `layout_ready`, `raster_ready`, or `text_ready`, but the exact sequence is not validated.
-- **Action**: Install `layout_ready` and `raster_ready` before `preview_ready` to mitigate risk.
-
-### 3. **Optional Components**
-- **Uncertainty**: Some components (e.g., `install_screen`, `install_preview`) are not required for the target output but may be installed if they do not void the image.
-- **Action**: Only install components that are missing from `available_outputs` and are not prerequisites for the target output.
-
-### 4. **Alternative Installation Orders**
-- **Uncertainty**: The observed order (e.g., `runtime → glyph → font → export`) may not be the only valid sequence. For example, `export` could be installed first if prerequisites are met.
-- **Action**: Test alternative orders if the task allows reordering, but prioritize known dependencies.
+- **Rule 6: Single-Use Constraint**  
+  If a component is already in `available_outputs`, installing it again voids the image. Avoid redundant installations.  
 
 ---
 
-## Preserved Alternatives
+## Unresolved Cases  
+1. **Export Prerequisites**:  
+   - The exact prerequisites for `export_ready` (e.g., `layout_ready`, `text_ready`, or others) are not explicitly defined.  
+   - The failure of `install_export` in some trajectories rules out `runtime_ready` or `font_ready` as sole prerequisites.  
 
-- **Missing Prerequisites**: If a component fails (e.g., `install_pdf` voided), infer missing prerequisites (e.g., `layout_ready`, `text_ready`) and install them before retrying.
-- **Resource Constraints**: A failed action could stem from insufficient work units, not missing prerequisites. Always check `inspect` output for resource status.
-- **System-Level Dependencies**: Some dependencies (e.g., `layout_ready` for `preview_ready`) may be unlisted in the tools but inferred from failure patterns.
+2. **Alternative Installation Orders**:  
+   - While the observed sequence (e.g., `runtime → glyph → font → text → raster → pdf → export`) works, other orders (e.g., `preview` before `export`) may also be valid if dependencies are met.  
+   - The trajectory’s order may reflect a default or arbitrary choice, not a strict dependency.  
+
+3. **Preview and Print Dependencies**:  
+   - `preview_ready` may require `layout_ready` or `raster_ready`, but this is unconfirmed.  
+   - `print_ready` failed due to a missing prerequisite, likely `preview_ready`, but other components (e.g., `text_ready`) could also be required.  
+
+4. **Component Redundancy**:  
+   - Some components (e.g., `font_ready`, `raster_ready`) may not be strictly required for the target output but were installed as part of a broader process.  
+   - Future tasks may require omitting non-essential components.  
+
+5. **Unlisted Dependencies**:  
+   - Prerequisites for components like `preview_ready` or `screen_ready` may involve components not explicitly listed in the tools (e.g., `layout_ready`, `text_ready`).  
 
 ---
 
-## Example Workflow for `font_ready`
-1. `inspect` → Confirm `font_ready` is not in `available_outputs`.
-2. Install `install_font` (no prerequisites needed if `runtime_ready` is in `starting_stock`).
-3. Submit `submit_installation` once `font_ready` is in `available_outputs`.
+## Caveats  
+- A single successful trajectory does not confirm all valid installation sequences.  
+- The skill assumes that components listed in the trajectory are required, but the rules state to install only missing components.  
+- Conflicts between rules (e.g., dependency order vs. reordering) are resolved by checking conditions, but some ambiguities remain unresolved.  
 
----
-
-## Notes
-- **Generalization**: This skill applies to tasks with a single target output (e.g., `font_ready`, `pdf_ready`). For tasks with multiple outputs, prioritize the required output first.
-- **Validation**: If a trajectory fails, re-examine prerequisites and installation order. Use `inspect` to identify missing components.
-- **Edge Cases**: If the target output is already in `available_outputs`, submit immediately without further installation.
-```
+---  
+This skill is provisional and should be validated against tasks with explicit dependency rules or alternative component sets.

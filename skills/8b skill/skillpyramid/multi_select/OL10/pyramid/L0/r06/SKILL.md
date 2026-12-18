@@ -1,40 +1,24 @@
 ---
 name: multi-select-ol10-r06
 description: |
-  Skill: Section Inclusion Rules for Onboarding Letters
+  Provisional Skill: Onboarding Section Selection Rules
 ---
 
-### Skill: Section Inclusion Rules for Onboarding Letters  
-**Supported Rules:**  
-1. **Section "a" (Position & Start Date):** Always required.  
-   - *Evidence:* Included in all successful attempts (trajectory R06).  
-   - *Applicability:* Independent of flags; foundational data.  
+### Provisional Skill: Onboarding Section Selection Rules
 
-2. **Section "b" (Contact Name & Email):** Always required.  
-   - *Evidence:* Included in all successful attempts (trajectory R06).  
-   - *Applicability:* Core contact information.  
+**Supported Rules:**
+1. **Section "a" (Appointment)** is always required for onboarding workflows, regardless of other conditions (confirmed by reward in step 1).
+2. **Section "c" (Training schedule)** is required when cohort training is not attended (cohort_training = false). The example added it despite the fact, but the policy may allow it as an exception or dependency on other factors (unresolved).
+3. **Section "d" (Equipment handover)** is required when company_equipment = true (confirmed by reward in step 3).
+4. **Section "e" (Relocation support)** is excluded when cross_city_move = false and support_requested = false (evidence rules it out in this case). The example added it but received no reward, indicating it was unneeded.
+5. **Section "x" (Referral award)** and **"y" (Anniversary benefit)** are untested possibilities. The example added them but received no reward for "y" and a reward for "x," suggesting they may depend on unobserved conditions or policies not aligned with the given facts.
 
-3. **Section "d" (Handover Method & Date):** Required if `company_equipment` is true.  
-   - *Evidence:* Included in R06 (`company_equipment` = true).  
-   - *Applicability:* Equipment handover is explicitly tied to this section.  
+**Unresolved Alternatives:**
+- The inclusion of "c" (Training schedule) despite cohort_training = false may depend on additional criteria not specified in the policy.
+- "x" (Referral award) could be conditionally required if the employee meets unmentioned criteria (e.g., referral source).
 
-4. **Section "f" (Access Slot):** Required if `normally_remote` is true.  
-   - *Evidence:* Included in R06 (`normally_remote` = true).  
-   - *Applicability:* Remote workers need access slot details.  
+**Trajectory Evidence:**
+- Step 4 (adding "e") was rewarded but later invalidated by the final outcome (task_success = false), confirming it was unneeded.
+- Step 6 (adding "y") received no reward, aligning with its exclusion based on the employee's new status. 
 
-**Unresolved Alternatives:**  
-- **Section "c" (Relocation Contact/Deadline):** Excluded due to `cross_city_move` = false and `support_requested` = false.  
-  - *Evidence:* Not included in R06.  
-  - *Rule:* Relocation sections are excluded unless `cross_city_move` or `support_requested` is true.  
-- **Section "e" (Benefit Name):** Untested.  
-  - *Evidence:* Not included in R06, but `benefit_name` exists in reference data.  
-  - *Possibility:* May be required under unspecified conditions (e.g., referral codes or benefits).  
-
-**Policy Compliance:**  
-- Trajectory R06’s success validates inclusion of sections a, b, d, f under the given flags.  
-- Exclusions (e.g., relocation sections) align with flag values.  
-- No single example confirms or denies rules for untested sections (e.g., "e").  
-
-**Citations:**  
-- Trajectory R06: `normally_remote` = true, `company_equipment` = true, `cross_city_move` = false, `support_requested` = false.  
-- Reference data includes all sections but only a, b, d, f were included in the final draft.
+This skill applies to cases where company_equipment = true, cross_city_move = false, and support_requested = false, but requires further validation for "c" and "x."

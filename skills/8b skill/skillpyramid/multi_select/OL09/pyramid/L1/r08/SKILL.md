@@ -1,42 +1,40 @@
 ---
 name: multi-select-ol09-r08
 description: |
-  Onboarding Letter Section Inclusion Rules with Reused Foundations
+  Skill for onboarding workflow with relocation support and cohort training requirements
 ---
 
-# Onboarding Letter Section Inclusion Rules
+# Onboarding with Relocation Support and Training
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, reusing foundational sections for all cases.
+Handles onboarding workflows where employees request relocation support and require cohort training, while ensuring mandatory appointment inclusion.
 
 ## When to Use
-- When generating an onboarding letter for an employee with known attributes (normally_remote, cohort_training, etc.)
-- After delegating mandatory sections to the always-required-sections-a-b skill
+When cross_city_move = false, support_requested = true, and cohort_training = true.
 
 ## Inputs / Expected Context
-- Employee's position and start date (for section a)
-- Employee's contact name and email (for section b)
-- Boolean flags: normally_remote, cohort_training, cross_city_move, support_requested, company_equipment
+- cross_city_move: false
+- support_requested: true
+- cohort_training: true
+- normally_remote: false (on-site work)
+- company_equipment: false (equipment not issued)
 
 ## Workflow
-1. [reuse skill: always-required-sections-a-b | when: always | provides: Position & Start Date, Contact Name & Email]
-2. If `cohort_training` is true, write section "C" (Training) with the employee's training details
-3. If `cross_city_move` is true and `support_requested` is true, write section "D" (Relocation Support) with relocation details
-4. If `company_equipment` is true, write section "E" (Equipment) with equipment details
+[reuse skill: appointment-onboarding | when: onboarding initiated | provides: mandatory appointment]
+Add section "a" (Appointment) as the first required step.  
+Add section "b" (Onboarding contact) for all onboarding processes.  
+Add section "c" (Training schedule) due to cohort_training = true.  
+Add section "e" (Relocation support) because support_requested = true.  
 
 ## Verification
-- Confirm sections a and b are present via reuse with correct data
-- Validate section C appears exactly once when `cohort_training` is true
-- Ensure sections D and E appear only when their respective conditions are met
-- Check for no duplicate sections or missing required elements
+Confirm sections "a", "b", "c", and "e" are included in the draft.  
+Verify sections "d", "f", and "x" are excluded as they are not required under these conditions.
 
 ## Constraints / Guardrails
-- Sections a and b must be included exactly once through reuse
-- Section C is conditional on `cohort_training` being true
-- Sections D and E are conditional on both their specific flags
-- No section may appear more than once in the draft
+- Must include "a" (Appointment) via reuse reference.  
+- Excludes "d" (Equipment handover) as company_equipment = false.  
+- Excludes "f" (Remote access) as normally_remote = false.  
+- Excludes "x" (Referral award) as unrelated to the scenario.
 
 ## Output
-- A completed onboarding letter containing:
-  - Mandatory sections a and b (Position & Start Date, Contact Name & Email)
-  - Conditional sections C, D, and E as appropriate
+Sections "a" (Appointment), "b" (Onboarding contact), "c" (Training schedule), and "e" (Relocation support) added to the onboarding work order.

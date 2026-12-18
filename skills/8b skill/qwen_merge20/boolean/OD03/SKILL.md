@@ -1,42 +1,26 @@
 
 
-```markdown
-## Combined Skill for Promotion Determination
-
-**Priority Order of Conditions:**
-
-1. **If the customer is a member (b) AND placed the order via the app (c):**  
-   → **"Double points"**  
-   *(Confirmed in H01, H12, H16. Overrides other conditions if met first.)*
-
-2. **If the order is placed on Saturday or Sunday (f):**  
-   → **"Free shipping"**  
-   *(Confirmed in H02, H06, H11, H19. Applies if no higher-priority condition is met.)*
-
-3. **If the subtotal is ≥ CNY 200 (d):**  
-   → **"CNY 20 off"**  
-   *(Confirmed in H08, H20. Applies if no higher-priority condition is met.)*
-
-**Default (if none of the above conditions are met):**  
-→ **"No promotion"**  
-*(Confirmed in H03, H18. Applies when all three conditions fail.)*
-
----
+**Skill:**  
+If the customer is a member (fact b) and placed the order through the app (fact c), the promotion is **"Double points"**.  
+If the order was placed on Saturday or Sunday (fact f) and the above condition is false, the promotion is **"Free shipping"**.  
+If the merchandise subtotal before discounts and shipping is at least CNY 200 (fact d) and the above conditions are false, the promotion is **"CNY 20 off"**.  
+If none of the above conditions are met, the promotion is **"No promotion"**.  
 
 **Instance-Specific Guidance:**  
-- **Priority Conflicts:**  
-  - If **a (first order)** is true but **b AND c** are false, "Double points" may still apply if **a** is part of a higher-priority condition (e.g., H14, H16).  
-  - **Store-brand items (e)** or **d (subtotal)** may override lower-priority conditions if evaluated first (e.g., H15, H20).  
+- **Prioritize** conditions in the order: `b AND c` → `f` → `d`. This aligns with H01 (b+c → "Double points"), H02 (f → "Free shipping"), H08 (d → "CNY 20 off"), and H20 (d → "CNY 20 off").  
+- **Unresolved Conflicts:**  
+  - **Condition Overlap:** If `d` (subtotal ≥200) and `f` (weekend) are both true, `f` takes precedence due to its earlier evaluation order.  
+  - **Store-brand items (e):** No clear mapping to a promotion in the provided examples; further data is needed to resolve.  
+  - **First-order (a):** H12 and H14 suggest `a` (first order) may trigger "CNY 20 off" or "Double points," but this conflicts with H01's `b+c` priority.  
 
-- **Unresolved Alternatives:**  
-  - The exact condition order for **a (first order)**, **e (store-brand item)**, and **f (weekend)** remains unclear. For example:  
-    - If **a** is prioritized over **f**, "Double points" could override "Free shipping".  
-    - If **e** is prioritized over **d**, "Free shipping" might apply instead of "CNY 20 off".  
+**Unresolved Alternatives:**  
+- If `a` (first order) is true and `b+c` is false, the promotion could be "CNY 20 off" (H12) or "Double points" (H14), depending on condition order.  
+- If `e` (store-brand item) is true and no higher-priority condition is met, the promotion may or may not apply, as seen in H10 and H15.  
 
-- **Key Exceptions:**  
-  - **Membership (b)** and **app usage (c)** are critical for "Double points" but may not always trigger it (e.g., H07).  
-  - **Weekend orders (f)** guarantee "Free shipping" only if no higher conditions are met (e.g., H02, H11).  
+**Label Mapping:**  
+- **Double points** → `b AND c`  
+- **Free shipping** → `f`  
+- **CNY 20 off** → `d`  
+- **No promotion** → All conditions false.  
 
-**Final Note:**  
-Evaluate conditions in the stated priority order. If conflicts arise (e.g., **a** vs. **f**), further data is needed to resolve overrides. Default to "No promotion" only when all conditions fail.  
-```
+This skill synthesizes the majority of observed patterns while acknowledging unresolved ambiguities in condition prioritization and fact mappings.

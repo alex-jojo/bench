@@ -1,34 +1,32 @@
-# Gift Box Packing Logic for Birthday and First Order Profiles
+# Gift Box Packing Rules
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required shelf items for gift box packing based on order attributes, ensuring exactly one unit of each required item is included and the box is sealed correctly.
+Determine which shelf items to pack based on order attributes like birthday and first_order, then seal the box with exactly those items.
 
 ## Possible Strategies
-1. Confirm order attributes: birthday: true, first_order: true
-2. Apply always-required items (tea and cookies)
-3. Add birthday-specific items (birthday card)
-4. Include first_order bonus item (brand sticker)
-5. Verify no extra items are added
+1. Check order attributes to identify required items
+2. Pack one unit of each required item
+3. Seal the box when it contains exactly the required items
 
 ## Retrieved Lessons
-- Always include tea (a) and cookies (b) as base items
-- Add birthday card (c) when birthday is true
-- Include brand sticker (x) for first_order customers
-- Avoid adding extra items not specified by attributes
+- **Conditional Item Inclusion**: 
+  - Pack `c` (Birthday card) if `birthday` is true
+  - Pack `a` (Tea) and `b` (Cookies) if `first_order` is true
+  - Do not pack `e` (Decorative ribbon) when `gift_wrap` is false
+  - Exclude `d`, `f`, `x`, and `y` unless explicitly required by conditions
 
 ## Execution Checklist
-- Confirm `birthday` and `first_order` attributes are true
-- Call `pack("a")` for Tea (always required)
-- Call `pack("b")` for Cookies (always required)
-- Call `pack("c")` for Birthday card (birthday: true)
-- Call `pack("x")` for Brand sticker (first_order: true)
-- Call `seal()` after confirming exactly these items are present
+1. **Check birthday**: True → Include `c` (Birthday card)
+2. **Check first_order**: True → Include `a` (Tea) and `b` (Cookies)
+3. **Verify gift_wrap**: False → Exclude `e` (Decorative ribbon)
+4. **Confirm no extras**: Ensure only `a`, `b`, and `c` are in the box
+5. **Seal** when box contains exactly `a`, `b`, and `c`
 
 ## Cautions
-- Do not add items not specified by attributes
-- Ensure exactly one unit of each required item is packed
-- Reserve one call for sealing
-- Verify no extra items are included in the box
-- This skill assumes standard packing policy; adjust for different attribute combinations
+- Assumes fixed policy; may need adjustment for different attribute combinations
+- Does not include items like `d` (Tasting sample) or `f` (Extra cushioning pad) unless conditions change
+- Ensure no unneeded items are packed (e.g., `x`, `y`)
+
+Current observations and environment feedback always override this skill.

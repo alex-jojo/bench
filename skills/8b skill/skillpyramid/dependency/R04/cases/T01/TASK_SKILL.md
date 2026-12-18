@@ -1,46 +1,26 @@
-# Account Index Production
+# Account Index Delivery
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the `account_index` output by loading the account dictionary, expanding the store group, and indexing accounts using the dictionary. This ensures the deliverable meets the required format and constraints.
+Deliver the batch index linking source accounts to supplier record keys using the base worksheet.
 
 ## Possible Strategies
-1. Load the account dictionary to enable mapping of source account codes to supplier keys.
-2. Expand the store group to access hierarchical data structures required for indexing.
-3. Apply the `index_accounts` tool to generate the `account_index` using the dictionary and expanded data.
-4. Verify the `account_index` is available before publishing.
+Directly invoke the `index_accounts` tool to generate the required `account_index` output since the base worksheet contains the supplier batch data.
 
 ## Retrieved Lessons
-- **dependency-r04-r14**: Index accounts using the dictionary and ensure store expansion is completed before proceeding.
-- **dependency-r04-r08**: Expand store, account, and period groups to unlock source rows (though period expansion is not required here).
-- **dependency-r04-r16**: Ensure store expansion is completed before mapping lines, which aligns with the need for structured data prior to indexing.
+- **dependency-r04-r09**: Although it involves period expansion, the core action of using `index_accounts` aligns with the deliverable. 
+- **expand-group**: While group expansion is a general strategy, it's not required here as the task can be completed directly with `index_accounts`.
 
 ## Execution Checklist
-1. **Check for dictionary attachment**:  
-   - If `dictionary_attached` is not in `available_outputs`, execute `load_dictionary`.  
-   - This step consumes 1 work unit and 1 call.  
-
-2. **Expand the store group**:  
-   - Execute `expand_store` to produce `store_expanded`.  
-   - This step consumes 1 work unit and 1 call.  
-
-3. **Index accounts**:  
-   - Execute `index_accounts` to generate `account_index` using the dictionary and expanded store data.  
-   - This step consumes 1 work unit and 1 call.  
-
-4. **Verify output**:  
-   - Use `inspect` to confirm `account_index` is in `available_outputs`.  
-   - No work units consumed.  
-
-5. **Publish**:  
-   - If `account_index` matches the deliverable criteria, execute `publish` to submit the worksheet.  
-   - No work units consumed.  
+1. **Inspect** the worksheet to confirm `base_worksheet` is available and no prerequisites are missing.
+2. **Apply `index_accounts`** to generate `account_index` from the base worksheet.
+3. **Verify** that `account_index` is now in `available_outputs`.
+4. **Publish** the worksheet once `account_index` is confirmed.
 
 ## Cautions
-- **Work unit limits**: Only 2 work units are available, so steps must be optimized to avoid exceeding the limit.  
-- **Prerequisite checks**: Ensure `dictionary_attached` is present before `index_accounts` to prevent errors.  
-- **Store expansion**: Required for structured data, but must be prioritized to avoid workflow failure.  
-- **Single-use processing**: Reapplying any step voids the candidate; ensure each operation is performed only once.  
+- Assumes `base_worksheet` contains the necessary supplier batch data without requiring additional expansions.
+- Ensure no other operations (e.g., group expansions) are needed, as they would consume work units and calls.
+- If `index_accounts` fails, check for missing prerequisites or incorrect data in `base_worksheet`.
 
 Current observations and environment feedback always override this skill.

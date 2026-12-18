@@ -1,35 +1,39 @@
 ---
-name: hotel-selection-with-condition-evaluation
+name: HT-ht11-h11
 description: |
-  Selects the appropriate hotel based on trip conditions using a shared evaluation framework with task-specific hotel mappings
+  Selects a hotel based on trip conditions using the condition evaluation order
 ---
 
 # Hotel Selection with Condition Evaluation
 
 ## Purpose
-Selects the appropriate hotel based on trip itinerary details using a shared condition evaluation framework with task-specific hotel mappings.
+Selects the appropriate hotel by evaluating trip conditions in a predefined order.
 
 ## When to Use
-- When selecting a hotel based on trip itinerary details
-- When conditions a-f are part of the decision-making framework
+When determining hotel selection for a trip with conditions a, b, c, d, e, f, and the evaluation order is critical to the decision.
 
 ## Inputs / Expected Context
-- Observations about meeting times (a), intercity transport (b), stay duration (c), arrival times (d), first visit status (e), and group size (f)
-- Task-specific hotel options (Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel)
+- Trip itinerary with conditions a, b, c, d, e, f
+- Hotel selection criteria based on condition evaluation
+- Reuse of condition evaluation order logic
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: conditions a-f are available | provides: first true condition priority]
-2. Use the hotel mapping defined in this skill for the identified condition
-3. If no conditions are met, use the default hotel selection
+[reuse skill: condition-evaluation-order | when: evaluating conditions a, b, c | provides: strict evaluation order]
+1. Use the condition-evaluation-order skill to determine the evaluation sequence for conditions a, b, and c.
+2. Evaluate the conditions in the specified order (a → b → c).
+3. If condition `a` (meeting before 09:00) is true, select the corresponding hotel.
+4. If `a` is false, check condition `b` (train intercity arrival).
+5. If `b` is true, select the hotel associated with train arrivals.
+6. If `b` is false, check condition `c` (three consecutive nights).
+7. If all three conditions are false, use the default hotel selection.
 
 ## Verification
-- Confirm the first true condition in the evaluation sequence
-- Validate hotel selection matches the condition's mapped option
+Confirm the hotel selection aligns with the first true condition in the evaluation sequence as dictated by the condition-evaluation-order skill.
 
 ## Constraints / Guardrails
-- Conditions must be evaluated in strict order (a > b > c > d > e > f)
-- Hotel mappings are task-specific and vary across implementations
-- Only the first true condition determines the selection
+- Conditions must be evaluated in the strict order defined by condition-evaluation-order.
+- No condition can override the evaluation sequence.
+- Default selection only applies when all three conditions are false.
 
 ## Output
-Hotel name corresponding to the first true condition in the evaluation sequence
+The hotel selected based on the first true condition in the evaluation sequence, using the shared condition evaluation order.

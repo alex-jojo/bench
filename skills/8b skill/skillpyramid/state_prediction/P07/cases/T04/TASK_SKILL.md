@@ -1,29 +1,30 @@
-# Predict Board State After g2 Click (Value 1)  
+# Predict Board State for P07
 
-## Purpose  
-Predicts the board state after clicking a g2 cell with pre-click value 1, applying glyph-specific transition rules using the original board state.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Possible Strategies  
-1. Confirm the clicked cell (H) has pre-click value 1.  
-2. Toggle the cell's state (0 ↔ 1) using `toggle-cell-state`.  
-3. Apply g2-specific neighbor rules: toggle the cell to the right (I) and down (out of bounds, so only I is toggled).  
-4. Apply all changes simultaneously using the original board state.  
+## Purpose
+Predict the board state after clicking a g2 cell with value 1 in benchmark P07, applying glyph-specific transition rules.
 
-## Retrieved Lessons  
-- **toggle-cell-state**: Inverts the clicked cell's state (0 ↔ 1) without affecting neighbors.  
-- **state-prediction-p07-h06**: For g2 cells with value 1, toggle self, right, and down neighbors (with boundary clipping).  
+## Possible Strategies
+1. Confirm the clicked cell (H) has glyph g2 and value 1
+2. Apply transition rules for g2 when value is 1
+3. Compute new board state with simultaneous updates
 
-## Execution Checklist  
-1. **Verify Pre-Click Value**: Confirm cell H is 1 (original state: `000100111` → H=1).  
-2. **Toggle Self**: Apply `toggle-cell-state` to H, changing it to 0.  
-3. **Toggle Right Neighbor**: Cell I (original value 1) is toggled to 0.  
-4. **Ignore Down Neighbor**: H is at the bottom row (row 3), so no down neighbor exists.  
-5. **Simultaneous Update**: Apply all changes based on the original board state (`000100111`).  
-6. **Final State**: New state is `000100100` (H=0, I=0; others unchanged).  
+## Retrieved Lessons
+- **state-prediction-p07-basic-flip**: Toggle clicked g2 cell's value without neighbor changes
+- **state-prediction-p07-h19**: For g2, if clicked cell is 1, flip diagonally down-left neighbor (but H is in bottom row, so no effect)
+- **state-prediction-p07-h10**: For g2, use basic-flip for universal cell flipping
 
-## Cautions  
-- Ensure all changes use the **original board state** (before the click).  
-- Boundary clipping: Down neighbor for H is ignored.  
-- No chained clicks or partial updates; all changes are applied simultaneously.  
+## Execution Checklist
+1. **Identify Glyph**: Confirm H has glyph g2 (from initial observation)
+2. **Check Value**: Verify clicked cell value is 1 (from initial observation)
+3. **Apply Basic-Flip**: Toggle H from 1 to 0 (no neighbor changes)
+4. **Preserve Neighbors**: Leave all adjacent cells unchanged
+5. **Apply Simultaneously**: Execute changes using original board state
+
+## Cautions
+- Assumes basic-flip applies universally for g2
+- No neighbor interactions for bottom row cells
+- Always use original board state for calculations
 
 Current observations and environment feedback always override this skill.

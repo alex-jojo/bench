@@ -1,26 +1,36 @@
 ---
 name: dependency-w06-r05
 description: |
-  Provisional Skill: Assembly-Station Output Production with Reused Joint Shaping
+  Produce assemble_unit output by reusing direct-tool-execution for prerequisite steps
 ---
 
-### Provisional Skill: Assembly-Station Output Production with Reused Joint Shaping  
-**Supported Rules**:  
-- To produce `output:assemble_unit`, the following steps must be executed in sequence:  
-  1. [reuse skill: reuse-shape-joint | when: activate_joint available | provides: shape_joint]  
-  2. **`form_core`** (independent of other steps).  
-  3. **`treat_core`** (independent of other steps).  
-  4. **`assemble_unit`** (requires `output:activate_joint` and outputs the target).  
-- **Submission**: Use `finish_work_order` after `assemble_unit` is completed.  
+### Skill: Assembly-Station Output Production with Direct Tool Execution  
+**Purpose**  
+Generate `output:assemble_unit` by reusing direct-tool-execution for prerequisite steps and final assembly.
 
-**Observations**:  
-- The trajectory confirms that reusing `reuse-shape-joint` followed by `form_core`, `treat_core`, and `assemble_unit` in sequence successfully meets the target requirement (`output:assemble_unit`).  
-- The starting stock already includes `output:activate_joint`, which is a prerequisite for `assemble_unit` and enables the reused `reuse-shape-joint` operation.  
-- The sequence does not require `calibrate_bench` or `tune_unit`, which are untested possibilities in this context.  
+**When to Use**  
+- When `output:assemble_unit` is required and starting_stock contains all prerequisites for `treat_core`, `form_core`, and `shape_joint`.  
+- When `output:activate_joint` is pre-existing in starting_stock.  
 
-**Unresolved Cases**:  
-- Alternative explanations (e.g., omitting `form_core` or `treat_core`) are not ruled out by this single example.  
-- The necessity of `shape_joint` for `assemble_unit` is inferred but not explicitly validated by the trajectory.  
+**Inputs / Expected Context**  
+- Starting_stock must include:  
+  - All prerequisites for `treat_core`, `form_core`, and `shape_joint`.  
+  - `output:activate_joint` (pre-existing).  
 
-**Applicability**:  
-This skill applies to work orders requiring `output:assemble_unit` where `output:activate_joint` is pre-present. Independent steps like `form_core` and `treat_core` may be optional but were part of the successful path in this case.
+**Workflow**  
+1. **[reuse skill: direct-tool-execution | when: treat_core prerequisites are met | provides: output:treat_core]**  
+2. **[reuse skill: direct-tool-execution | when: form_core prerequisites are met | provides: output:form_core]**  
+3. **[reuse skill: direct-tool-execution | when: shape_joint prerequisites are met | provides: output:shape_joint]**  
+4. **Assemble the unit** (`assemble_unit`) → generates `output:assemble_unit`.  
+
+**Verification**  
+- Confirm `available_outputs` includes `output:assemble_unit`.  
+- Validate all prerequisite outputs were successfully generated via reuse.  
+
+**Constraints / Guardrails**  
+- Requires `output:activate_joint` to be present in starting_stock.  
+- Single-use: Repeating steps after success scraps the workpiece.  
+- Cannot be applied if prerequisites are missing in starting_stock.  
+
+**Output**  
+- `output:assemble_unit` assembled from prerequisite outputs and pre-existing `output:activate_joint`.

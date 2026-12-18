@@ -1,34 +1,32 @@
 ---
 name: dependency-w10-r01
 description: |
-  Provisional Skill: Direct Treated Core Production using Reusable Tool Application
+  Executes treat_core tool using execute-tool-directly for treated core output
 ---
 
-### Provisional Skill: Direct Treated Core Production  
-**Purpose**  
-Produce `output:treat_core` directly when its input is confirmed in starting_stock, leveraging a reusable tool application pattern.
+## Purpose
+Executes the treat_core tool via the execute-tool-directly skill to produce the treated core output when prerequisites are met.
 
-**When to Use**  
-- For work orders requiring only `output:treat_core` without intermediate steps  
-- When `treat_core` input is verified via inspection in starting_stock  
+## When to Use
+When the treat_core tool's prerequisite is confirmed in starting_stock and direct execution is required for treated core output.
 
-**Inputs / Expected Context**  
-- `starting_stock` containing the input for `treat_core`  
-- A work order targeting `output:treat_core` as the sole required output  
+## Inputs / Expected Context
+- The prerequisite output must be present in starting_stock
+- Target output: `output:treat_core`
+- Tool to execute: `treat_core`
 
-**Workflow**  
-1. [reuse skill: direct-tool-application | when: treat_core input confirmed | provides: direct tool execution]  
-2. Reinspect to verify `output:treat_core` in `available_outputs`  
-3. Submit via `finish_work_order` for local targets  
+## Workflow
+1. Confirm the prerequisite is available in starting_stock
+2. [reuse skill: execute-tool-directly | when: "Execute treat_core tool" | provides: "Direct tool execution for treated core"]
+3. Verify `output:treat_core` is listed in available_outputs
 
-**Verification**  
-- Confirm `output:treat_core` appears in `available_outputs` after execution  
-- Ensure no missing prerequisites (e.g., `calibrate_bench` for `form_core`) are required  
+## Verification
+Check that `output:treat_core` appears in available_outputs after execution
 
-**Constraints / Guardrails**  
-- Input must be explicitly present in `starting_stock`; otherwise, direct application fails  
-- Single-use: Repeating the tool after success scrapes the workpiece  
-- Only applicable to tools with direct outputs like `treat_core`  
+## Constraints / Guardrails
+- Prerequisite must be present in starting_stock; otherwise operation fails
+- Cannot execute tools requiring additional steps beyond starting_stock
+- Must specify exact tool name and target output
 
-**Output**  
-`output:treat_core` ready for submission
+## Output
+The treated core output (`output:treat_core`) produced by executing the treat_core tool

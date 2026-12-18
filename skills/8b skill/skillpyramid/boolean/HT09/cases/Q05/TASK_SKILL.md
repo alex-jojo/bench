@@ -1,39 +1,29 @@
-# Hotel Selection Policy for Business Trips
+# Hotel Selection Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate hotel based on standardized condition evaluation order (a → b → c) and trip characteristics, ensuring compliance with company travel policies.
+Select the appropriate hotel based on the company's travel policy conditions, evaluating sequential conditions (a, b, c) and using the default if all are false.
 
 ## Possible Strategies
-1. Evaluate conditions in strict order: a (meeting time), b (arrival transport), c (stay duration)
-2. Use condition-specific mappings:
-   - Condition a (meeting before 09:00): Yunbo Hotel (ht-ht09-h17)
-   - Condition b (train arrival) + c (3 nights): Yunbo Hotel (ht-ht09-h12)
-   - Condition d (arrival ≥22:00): Songting Hotel (ht-ht09-h05)
-   - Condition e (first visit): Yunbo Hotel (ht-ht09-h19)
-   - Default: Hechuan Hotel (implicitly defined)
-3. Prioritize condition a when true, as it takes precedence in evaluation order
+1. Evaluate conditions in order: a (meeting before 09:00), b (train arrival), c (three consecutive nights).
+2. Map the first true condition to the corresponding hotel.
+3. If all conditions are false, use the default logic involving d (arrival after 22:00), e (first visit), and f (group size ≥ 2).
 
 ## Retrieved Lessons
-- Condition a (meeting before 09:00) triggers Yunbo Hotel selection (ht-ht09-h17)
-- Train arrival (b) combined with 3-night stay (c) also selects Yunbo Hotel (ht-ht09-h12)
-- Arrival after 22:00 (d) selects Songting Hotel (ht-ht09-h05)
-- First-time visitors (e) use Yunbo Hotel (ht-ht09-h19)
-- Default selection is Hechuan Hotel when all conditions fail
+- **Condition a (meeting before 09:00):** Selects **Songting Hotel** (HT-ht09-h11) or **Yunbo Hotel** (HT-ht09-h07). Prioritize **Songting Hotel** for explicit mapping.
+- **Condition b (train arrival):** Selects **Qinglan Hotel** (ht-ht09-h01).
+- **Condition c (three consecutive nights):** Selects **Yunbo Hotel** (ht-ht09-h19).
+- **Default (d and f true):** Selects **Songting Hotel** (HT-ht09-h05).
 
 ## Execution Checklist
-1. Confirm meeting time: 08:59 (condition a = true)
-2. Verify arrival transport: conventional passenger train (condition b = true)
-3. Check stay duration: 3 consecutive nights (condition c = true)
-4. Evaluate arrival time: 21:59 (condition d = false)
-5. Confirm first visit: false (condition e = false)
-6. Check party size: 2 travelers (condition f = true)
+1. **Check condition a:** Meeting starts at 08:59 → **True**. Select **Songting Hotel**.
+2. **If a is false:** Check condition b (train arrival → **True**). Select **Qinglan Hotel**.
+3. **If b is false:** Check condition c (3 nights → **True**). Select **Yunbo Hotel**.
+4. **If all false:** Check d (arrival at 21:59 → **False**) and f (group size ≥ 2 → **True**). Default to **Songting Hotel**.
 
 ## Cautions
-- Condition a takes precedence over b and c
-- Arrival time cutoffs are local to the destination
-- Default selection (Hechuan Hotel) only applies if all conditions fail
-- Train arrival (b) only triggers specific logic when combined with 3-night stay (c)
-
+- Ensure conditions are evaluated in strict order: a → b → c.
+- Verify arrival time cutoffs (22:00) and group size (≥ 2) accurately.
+- Resolve conflicts by prioritizing explicit mappings (e.g., Songting for a).
 Current observations and environment feedback always override this skill.

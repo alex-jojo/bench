@@ -1,41 +1,43 @@
-# Email Priority Assessment
+# Email Priority Evaluator
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign the correct priority (P0-P3) to an email based on service failure, business impact, deadlines, sender role, and urgent requests.
+Classify email priority based on service failure, business impact, deadlines, and sender role using organizational policies.
 
 ## Possible Strategies
-1. **Check for service failure (a)**: If the email reports a service failure, assign **P0**.
-2. **Check for business impact with no workaround (b AND c)**: If the customer's business is affected and no workaround exists, assign **P0**.
-3. **Check for deadline, executive sender, or urgent request (d OR e OR f)**: If any of these conditions are met, assign **P2**.
-4. **Default to P3**: If none of the above conditions are met, assign **P3**.
+1. Check for service failure (a) first
+2. If no service failure, evaluate executive sender (e) for P0
+3. If no executive sender, check for urgent request (f) for P0
+4. If no urgent request, assess business impact (b) for P1
+5. If business impact exists, check deadline (d) for P1
+6. If no deadline, default to P2 or P3 based on remaining conditions
 
 ## Retrieved Lessons
-- **MX-mx05-h04**: A deadline (d) and executive sender (e) typically trigger **P1**, but feedback may override this.
-- **MX-mx05-h06**: A deadline (d) alone without urgent request (f) or service failure (a) defaults to **P3**.
-- **email-priority-determination-framework**: Prioritize service failure (a) or business impact (b) over deadlines (d) or executives (e).
-- **priority-determination-framework**: Urgent requests (f) override all conditions if present.
+- Use service failure (a) as primary trigger for P0
+- Prioritize executive senders (e) for P0
+- Check urgent requests (f) before business impact (b)
+- Consider deadlines (d) and workaround availability (c) for P1/P2
 
 ## Execution Checklist
-- **Check condition a**: Is there a service failure?  
-  - If **true**, label as **P0** and stop.  
-  - If **false**, proceed to next condition.  
-
-- **Check condition b AND c**: Is the customer's business affected and is there no workaround?  
-  - If **true**, label as **P0** and stop.  
-  - If **false**, proceed to next condition.  
-
-- **Check condition d OR e OR f**: Is there a deadline, executive sender, or urgent request?  
-  - If **true**, label as **P2** and stop.  
-  - If **false**, proceed to default.  
-
-- **Default**: If all conditions are false, label as **P3**.
+- [CHECK] Is there a service failure (a)? 
+  - If yes → Assign **P0** and exit
+- [CHECK] Is the sender an executive (e)? 
+  - If yes → Assign **P0** and exit
+- [CHECK] Is there an explicit urgent request (f)? 
+  - If yes → Assign **P0** and exit
+- [CHECK] Is the customer's business affected (b)? 
+  - If yes → Assign **P1**
+- [CHECK] Is there a stated deadline (d)? 
+  - If yes → Assign **P1**
+- [CHECK] Is there no workaround (c)? 
+  - If yes → Assign **P0** (overrides previous conditions)
+- [DEFAULT] If none apply → Assign **P2** if deadline (d) exists, else **P3**
 
 ## Cautions
-- **Executive sender (e)** and **deadline (d)** may interact non-linearly; prioritize based on the first true condition.  
-- **Workaround availability (c)** directly affects business impact (b) evaluation.  
-- **Feedback** may override default mappings (e.g., P0 may be incorrect).  
-- **Urgent requests (f)** override all conditions if present.  
+- Conditions must be evaluated in exact order: a → e → f → b → d → c
+- Avoid assuming missing facts; strictly follow observed email content
+- Distinguish between deadline presence (d) and urgency (f)
+- Workaround availability (c) only triggers P0 when business impact (b) is present
 
 Current observations and environment feedback always override this skill.

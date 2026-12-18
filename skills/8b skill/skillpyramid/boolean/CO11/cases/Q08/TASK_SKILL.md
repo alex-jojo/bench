@@ -1,40 +1,30 @@
-# File Ownership Team Determination
+# Team Ownership Rules
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file ownership by evaluating path components against prioritized conditions to map to one of four teams: @example/payments, @example/quality, @example/sdk-tooling, or @example/core.
+Assigns the correct team to a file path based on predefined conditions and prioritization rules.
 
 ## Possible Strategies
-1. **Check condition a**: If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, assign to `@example/payments`.
-2. **Check condition b**: If the path starts with `sdk/tests/`, assign to `@example/quality`.
-3. **Check condition c/d/e**: If any directory component is `generated`, `v2`, or `models` (at any depth), evaluate further:
-   - `v2` directories map to `@example/sdk-tooling`
-   - `models` directories map to `@example/core`
-4. **Default**: If none of the above conditions apply, assign to `@example/sdk-tooling`.
+1. Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a) - assign to `@example/payments`
+2. If condition a fails, check if the path starts with `sdk/tests/` (condition b) - assign to `@example/quality`
+3. If conditions a/b fail, check for any directory component being `generated`, `v2`, or `models` (conditions c/d/e) - assign to `@example/sdk-tooling`
+4. If all conditions fail, use default assignment to `@example/core`
 
 ## Retrieved Lessons
-- **Condition a priority**: Paths under `sdk/src/payments/` or `sdk/tests/payments/` always map to `@example/payments`, overriding other conditions (e.g., `models` or `v2` directories).
-- **Condition d override**: `v2` directories map to `@example/sdk-tooling` but are secondary to condition a.
-- **Condition e mapping**: `models` directories map to `@example/core` unless condition a is met.
-- **Default behavior**: If no conditions match, default to `@example/sdk-tooling`.
+- The path `sdk/src/payments/v1/custom/models/refund.py` matches condition a because the directory immediately after `sdk/src/` is `payments`.
+- Conditions are evaluated in order, so subsequent conditions (b, c/d/e) are not checked after condition a is satisfied.
+- The filename extension `.py` is irrelevant here since it doesn't affect any of the conditions.
 
 ## Execution Checklist
-- **Check condition a**: Does the path start with `sdk/src/payments/` or `sdk/tests/payments/`?  
-  - Yes → Label: `@example/payments`  
-  - No → Proceed to next condition
-- **Check condition b**: Does the path start with `sdk/tests/`?  
-  - Yes → Label: `@example/quality`  
-  - No → Proceed to next condition
-- **Check condition c/d/e**:  
-  - If any directory is `generated`, `v2`, or `models`:  
-    - `v2` → Label: `@example/sdk-tooling`  
-    - `models` → Label: `@example/core`  
-  - No → Default to `@example/sdk-tooling`
+- Verify the path starts with `sdk/src/payments/` - if yes, select `@example/payments`
+- If not, check if path starts with `sdk/tests/` - if yes, select `@example/quality`
+- If not, check for any directory component being `generated`, `v2`, or `models` - if found, select `@example/sdk-tooling`
+- If none of the above, select `@example/core` as default
 
 ## Cautions
-- **Condition priority**: Always evaluate conditions in strict order (a > b > c/d/e > default). Deeper directories like `models` or `v2` do not override higher-priority conditions like `payments`.
-- **Filename extensions**: `.py` files (condition f) do not influence team assignment unless part of a broader directory pattern.
-- **Unresolved overlap**: If a path meets multiple conditions (e.g., `sdk/src/payments/v2/models/`), condition a takes precedence over `v2` or `models`.
+- Conditions must be evaluated in strict order: a → b → c/d/e → default
+- No overlapping conditions are allowed; each path satisfies exactly one condition
+- The filename's business purpose or later directories named `payments` are ignored
 
 Current observations and environment feedback always override this skill.

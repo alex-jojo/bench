@@ -1,26 +1,24 @@
 ---
 name: dependency-w06-r07
 description: |
-  Provisional Skill: Tuning-Station Output Production with Reuse of Shape-Joint
+  Provisional Skill: Tuning-Station Output Production with Direct Tool Execution
 ---
 
-### Provisional Skill: Tuning-Station Output Production with Reuse of Shape-Joint  
+### Provisional Skill: Tuning-Station Output Production with Direct Tool Execution  
 **Supported Rules:**  
-- To produce `output:tune_unit`, the following steps must be completed in sequence:  
-  1. [reuse skill: reuse-shape-joint | when: output:activate_joint | provides: output:shape_joint]  
-  2. **`assemble_unit`** (requires `output:form_core` and `output:shape_joint` from prior steps).  
-  3. **`calibrate_bench`** (independent prerequisite, not derived from starting stock).  
-  4. **`tune_unit`** (requires outputs from steps 1–3 and `output:treat_core` from starting stock).  
-- **Submission** via `finish_work_order` is valid only after all four outputs (`output:tune_unit`, `output:shape_joint`, `output:assemble_unit`, `output:calibrate_bench`) are available.  
+1. **Dependency Chain:** To produce `output:tune_unit`, execute the following steps:  
+   - [reuse skill: direct-tool-execution | when: shape_joint is needed and activate_joint is in starting_stock | provides: output:shape_joint]  
+   - [reuse skill: direct-tool-execution | when: calibrate_bench is needed and form_core is in starting_stock | provides: output:calibrate_bench]  
+   - [reuse skill: direct-tool-execution | when: tune_unit is needed and all prerequisites are met | provides: output:tune_unit]  
+
+2. **Submission Rule:** Use `finish_work_order` after all required outputs are available.  
 
 **Observations:**  
-- The trajectory confirms that `output:tune_unit` was achieved by completing these steps, with no irreversible failures.  
-- The starting stock provided `output:activate_joint`, `output:form_core`, and `output:treat_core`, which were critical for downstream processing.  
-- `output:calibrate_bench` was added via the `calibrate_bench` step, indicating it is not part of the starting stock.  
+- The trajectory confirms that the sequence of operations (shape_joint → calibrate_bench → tune_unit) successfully generates the required `output:tune_unit` when starting stock includes `output:activate_joint`, `output:form_core`, and `output:treat_core`.  
+- The `inspect` tool validates intermediate outputs (e.g., `output:shape_joint`, `output:calibrate_bench`) as prerequisites for subsequent steps.  
 
 **Unresolved Cases:**  
-- The dependency on `output:calibrate_bench` for `tune_unit` is inferred from this instance but not explicitly stated in the tools. Alternative explanations (e.g., `calibrate_bench` being optional) are ruled out by the successful completion of the trajectory.  
-- The role of `output:treat_core` (from starting stock) in the tuning process remains unspecified, though its presence was necessary for the workflow.  
+- **Untested Possibility:** Could `assemble_unit` be omitted if its outputs are already present? The evidence here rules this out, as the starting stock did not include `output:assemble_unit`.  
+- **Alternative Explanation:** The `tune_unit` step might depend on additional hidden constraints (e.g., resource availability or tool order), but the trajectory does not provide evidence to confirm or refute this.  
 
-**Applicability:**  
-This skill applies to work orders targeting `output:tune_unit` where the starting stock includes `output:activate_joint`, `output:form_core`, and `output:treat_core`. Independent operations like `calibrate_bench` may be required, but their necessity depends on the acceptance rules of the deliverable.
+**Applicability:** This skill applies to work orders targeting `output:tune_unit` with the same starting stock configuration. It cannot be generalized to cases where starting stock differs or where dependencies are altered.

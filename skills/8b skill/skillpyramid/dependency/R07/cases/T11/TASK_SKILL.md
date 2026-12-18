@@ -1,34 +1,35 @@
-# Source Posting Mapping
+# Source Posting Expansion for Detailed Reporting
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Financial Data Mapping: Map source rows to reporting lines with period, store, source account, and signed amount fields.
+Generate source_rows with detailed posting metadata (period, store, source account, signed amount) from base worksheet and period_expanded inputs within resource constraints.
 
 ## Possible Strategies
-1. Expand required groups (account and store) since period is already expanded
-2. Create account index linking source accounts to records
-3. Map source rows to reporting lines using expanded groups and account index
-4. Publish when mapped_rows contains all required fields
+1. Expand account group first to unlock store expansion dependency (per dependency-r07-r13)
+2. Load dictionary to enable account mapping (dependency-r07-r06)
+3. Index accounts to create mapping relationships (dependency-r07-r07)
+4. Map lines to assign reporting details (dependency-r07-r20)
+5. Validate output format before publishing
 
 ## Retrieved Lessons
-- Use group-expansion-indexing-prerequisites for core operations when expanding groups and creating indexes
-- Follow dependency-r07-r17 pattern for mapping after expansions/indexing
-- Apply dependency-r07-r05 workflow for reporting line assignment with expanded groups
+- **Account-Store Dependency**: Store expansion requires account expansion (dependency-r07-r13)
+- **Dictionary Requirement**: Dictionary attachment is prerequisite for account mapping (dependency-r07-r06)
+- **Mapping Sequence**: Indexing must precede line mapping (dependency-r07-r07)
+- **Output Validation**: Publication requires exact source_rows format (dependency-r07-r20)
 
 ## Execution Checklist
-1. Inspect worksheet to confirm period_expanded is available (already in starting stock)
-2. Expand account group (expand_account) to produce account_expanded
-3. Expand store group (expand_store) to produce store_expanded
-4. Index accounts (index_accounts) to produce account_index
-5. Map lines (map_lines) to assign reporting lines using store_expanded and account_index
-6. Publish (publish) when mapped_rows contains period, store, source account, and signed amount
+1. **Check Prerequisites**: Confirm period_expanded is available (already in starting_stock)
+2. **Expand Account**: Use `expand_account` (1 call, 1 work unit)
+3. **Load Dictionary**: Use `load_dictionary` (1 call, 1 work unit)
+4. **Index Accounts**: Use `index_accounts` (1 call, 1 work unit)
+5. **Map Lines**: Use `map_lines` (1 call, 1 work unit)
+6. **Validate Output**: Inspect worksheet for required fields (free action)
+7. **Publish**: Submit worksheet if source_rows meets requirements (1 call, 0 work units)
 
 ## Cautions
-- Limited work units (2 available) require efficient use of calls
-- Must confirm account_expanded and store_expanded are available before mapping
-- Period expansion is already provided in starting stock
-- Failure to complete prerequisites voids the candidate
-- Publish only when all required fields are present in mapped_rows
-
-Current observations and environment feedback always override this skill.
+- Expanding groups without required prerequisites voids the order
+- Limited to 4 calls and 2 work units (use work units for processing)
+- Avoid redundant operations (e.g., expanding already expanded groups)
+- Publication requires exact source_rows format with period, store, source account, and signed amount
+- If mapping fails, check dictionary attachment and account indexing status

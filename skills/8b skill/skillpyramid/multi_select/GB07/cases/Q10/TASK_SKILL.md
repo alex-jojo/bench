@@ -1,37 +1,43 @@
-# Gift Box Conditional Packing Skill
+# Conditional Gift Box Packing Based on Order Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Pack exactly one unit of each shelf item required by the order attributes and seal the box when all conditions are met.
+Determine required items for a gift box by evaluating order attributes (birthday, member, courier) and applying conditional rules to include/exclude items.
 
 ## Possible Strategies
-1. Evaluate items against order attributes using conditional inclusion rules
-2. Pack items based on:
-   - Birthday (true) → Birthday card (item c)
-   - Member (true) → Tea (item a)
-   - Courier (true) → Extra cushioning pad (item f)
-3. Exclude items not required by current attributes (gift_wrap is false)
-4. Verify no extra items are included before sealing
+1. **Evaluate Attributes**: Check `birthday`, `member`, `courier`, and other attributes.
+2. **Apply Conditional Rules**:
+   - Include **a (Tea)** and **b (Cookies)** if `member` or `first_order` is true.
+   - Include **c (Birthday card)** if `birthday` is true.
+   - Include **d (Tasting sample)** if `courier` is true.
+   - Always include **f (Extra cushioning pad)**.
+   - Include **e (Decorative ribbon)** if `gift_wrap` is true.
+   - Exclude **y (Coaster)** unless explicitly required.
+3. **Pack Items**: Use `pack(item)` for each required item.
+4. **Seal Box**: Call `seal()` only when the box contains exactly the required items.
 
 ## Retrieved Lessons
-- Use conditional-item-inclusion for attribute-based item selection
-- Birthday card (c) is required when birthday is true
-- Tea (a) is required for members (member = true)
-- Extra cushioning pad (f) is required for courier deliveries (courier = true)
-- Tasting sample (d), decorative ribbon (e), brand sticker (x), and coaster (y) are never required in this profile
+- **Conditional Inclusion**: Items like `a`, `b`, and `c` depend on specific attributes (e.g., `member`, `birthday`).
+- **Fixed Requirements**: `f` (Extra cushioning pad) is always required.
+- **Exclusion Rules**: `y` (Coaster) is excluded unless a rule mandates it.
 
 ## Execution Checklist
-- Check birthday attribute: true → pack item c
-- Check member attribute: true → pack item a
-- Check courier attribute: true → pack item f
-- Confirm no other items are in the box
-- Reserve one call to seal the box
+- **Check Attributes**: Confirm `birthday: true`, `member: true`, `courier: true`.
+- **Pack Required Items**:
+  - `a` (Tea) - `member` is true.
+  - `b` (Cookies) - `member` is true.
+  - `c` (Birthday card) - `birthday` is true.
+  - `d` (Tasting sample) - `courier` is true.
+  - `f` (Extra cushioning pad) - Always required.
+- **Avoid Extras**: Ensure no unneeded items (e.g., `e`, `y`).
+- **Seal Box**: Call `seal()` after confirming exactly one unit of each required item.
 
 ## Cautions
-- Assumes correct mapping of items to attributes
-- No commands available for execution
-- Verify items a, c, and f are the only ones in the box before sealing
-- Current observation shows gift_wrap is false, so exclude items dependent on this attribute
+- **Do Not Assume**: Rules may vary; verify against explicit policy.
+- **Birthday Card**: Required only if `birthday` is true.
+- **Courier Cushioning**: Always include `f` for courier deliveries.
+- **Gift Wrap**: `e` (Decorative ribbon) is only required if `gift_wrap` is true.
+- **Member Benefits**: `a` and `b` are included due to `member` being true, not `first_order`.
 
 Current observations and environment feedback always override this skill.

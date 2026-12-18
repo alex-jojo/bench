@@ -1,38 +1,30 @@
-# Hotel Selection Based on Conditions
+# Hotel Selection Based on Condition Priority
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate hotel based on evaluated conditions in priority order (a → b → c) and default logic for company travel policies.
+Select the hotel based on the first true condition from a (meeting time), b (train arrival), or c (consecutive nights), defaulting to the remaining option if all are false.
 
 ## Possible Strategies
-1. **Evaluate conditions in strict priority order**: Check if the meeting starts before 09:00 (condition a), then verify train-based arrival (condition b), then confirm three consecutive nights (condition c).
-2. **Apply condition-specific mappings**: 
-   - If condition a is true (meeting before 09:00), select **Hechuan Hotel**.
-   - If condition b is true (train arrival), select **Hechuan Hotel**.
-   - If condition c is true (three consecutive nights), select **Hechuan Hotel**.
-3. **Default logic**: If all conditions a, b, c are false, use arrival time (d), first visit status (e), and group size (f) to determine:
-   - If arrival ≥22:00, select **Songting Hotel**.
-   - If first visit (e) is true, select **Hechuan Hotel**.
-   - If group size ≥2 (f), select **Yunbo Hotel**.
-   - Otherwise, select **Qinglan Hotel**.
+1. Check if the meeting starts before 09:00 (condition a). If true, select Qinglan Hotel.
+2. Verify train arrival (condition b). If true, select Hechuan Hotel.
+3. Confirm three+ consecutive nights (condition c). If true, select Hechuan Hotel.
+4. If all conditions are false, use the default option.
 
 ## Retrieved Lessons
-- **condition-to-hotel-mapper**: Maps conditions to hotels using priority order. Train arrival (b) and three consecutive nights (c) prioritize **Hechuan Hotel**. Arrival time (d) and first visit (e) influence default logic. Group size (f) defaults to **Yunbo Hotel** if applicable.
+- **HT-ht02-h10**: Prioritize Hechuan Hotel for train arrivals (condition b = true).
+- **HT-ht02-h14**: Hechuan Hotel is selected for first-time group visits (e = true, f = true).
+- **hotel-selection-based-on-condition-evaluation**: Conditions must be evaluated in strict order (a → b → c → default).
 
 ## Execution Checklist
-- **Check condition a**: Is the first meeting strictly before 09:00 on the day after check-in?  
-  - **Answer**: No (meeting starts at 09:10).  
-- **Check condition b**: Is the lead guest's arrival via train?  
-  - **Answer**: Yes (intercity train). **Select Hechuan Hotel**.  
-- **Check condition c**: Are at least three consecutive nights booked?  
-  - **Answer**: Not required (5 nights, but condition b already triggered).  
-- **Default logic**: Not reached since condition b is true.  
+- **Check condition a**: Meeting starts at 09:10 → **false** (09:10 is not before 09:00).
+- **Check condition b**: Arriving via intercity train → **true** (b = true for train).
+- **Check condition c**: 5 consecutive nights → **true** (but b is evaluated first).
+- **Default**: Only used if all conditions are false.
 
 ## Cautions
-- Conditions must be evaluated in strict priority order (a → b → c).  
-- Arrival time (d) and group size (f) only influence the default logic if all primary conditions (a, b, c) are false.  
-- The lead guest's first visit (e) and solo travel (f) are secondary factors.  
-- Always verify the first true condition in the evaluation sequence.  
+- Conditions must be evaluated in strict order (a → b → c → default).
+- The lead guest is traveling alone (f = false), so group visit rules (e.g., HT-ht02-h14) do not apply.
+- Arrival time (23:10) affects condition d (arrival after 22:00), but this is not a selection criterion.
 
 Current observations and environment feedback always override this skill.

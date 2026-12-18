@@ -1,45 +1,41 @@
 ---
 name: multi-select-gb11-r01
 description: |
-  Gift Packing Skill (Provisional) with conditional item inclusion
+  Skill: Gift Box Packing Policy with Conditional Item Inclusion
 ---
 
-# Gift Packing Skill (Provisional)
+# Skill: Gift Box Packing Policy with Conditional Item Inclusion  
+## Purpose
+Implement conditional item inclusion based on order attributes using reusable logic.
 
-## Applicability Rules
-- **a (Tea)**: Required if `member` is true.  
-  *Observed in R01 (member=true, included).*
-- **b (Cookies)**: Required if `member` is true.  
-  *Observed in R01 (member=true, included).*
-- **d (Tasting sample)**: Required if `courier` is true.  
-  *Observed in R01 (courier=true, included).*
-- **f (Extra cushioning pad)**: Required if `courier` is true.  
-  *Observed in R01 (courier=true, included).*
-- **c (Birthday card)**: Required if `birthday` is true.  
-  *Evidence rules out inclusion here (birthday=false, c not in final box).*
-- **y (Coaster)**: No observed pattern.  
-  *Unresolved uncertainty (not packed in R01, no attribute correlation).*
+## When to Use
+- When applying gift box packing rules with conditional item dependencies
+- When following specific attribute-to-item mappings for inclusion/exclusion
 
-## Packing & Sealing Procedure
-1. [reuse skill: conditional-item-inclusion | when: gift_wrap, courier, birthday, member, first_order | provides: conditional item inclusion based on attributes]
-2. **If `courier` is true**:
-   - Pack `d` (Tasting sample)
-3. Seal only when the box contains exactly the required items (no extras).  
+## Inputs / Expected Context
+- Order attributes: `member`, `first_order`, `courier`, `gift_wrap`
+- Shelf item IDs: `a`, `b`, `d`, `f`, `x`, `y`
 
-## Unresolved Cases
-- **x (Brand sticker)**: Included in R01 despite `gift_wrap=false`, suggesting possible alternative conditions (e.g., `member=true` or `courier=true`).  
-- **y (Coaster)**: No data to determine inclusion criteria.  
-- **e (Decorative ribbon)**: Excluded when `gift_wrap=false`, confirming it is not required under this condition.  
+## Workflow
+1. [reuse skill: conditional-item-inclusion | when: `member` is true | provides: pack `a` (Tea)]
+2. [reuse skill: conditional-item-inclusion | when: `first_order` is false | provides: pack `b` (Cookies)]
+3. [reuse skill: conditional-item-inclusion | when: `courier` is true | provides: pack `d` (Tasting sample)]
+4. [reuse skill: conditional-item-inclusion | when: `gift_wrap` is false | provides: pack `f` (Extra cushioning pad)]
+5. Avoid packing `x` (Brand sticker) unless further evidence confirms its necessity under other conditions.
+6. Seal the box only after confirming all required items are included and no extras are present.
 
-## Verification
-- Confirm items are included exactly when their corresponding attribute is true
-- Ensure no unneeded items are packed
+## Applicability Rules  
+- **a (Tea)**: Conditionally required based on `member` attribute.  
+- **b (Cookies)**: Conditionally required based on `first_order` attribute.  
+- **d (Tasting sample)**: Conditionally required based on `courier` attribute.  
+- **f (Extra cushioning pad)**: Conditionally required based on `gift_wrap` attribute.  
+- **x (Brand sticker)**: Untested possibility; not required in this case (`gift_wrap` false, `member` true).  
+- **y (Coaster)**: Not required in this case (`gift_wrap` false).  
 
-## Constraints / Guardrails
-- Relies on `conditional-item-inclusion` for core conditional logic
-- Does not handle untested or conflicting rules (e.g., `a` for `gift_wrap`)
-- Does not include items like `y` (Coaster) which are never required
-- Assumes no overlap between attribute conditions unless explicitly stated
+## Unresolved Uncertainty  
+- **x (Brand sticker)**: The evidence does not rule out its inclusion under different order attributes (e.g., `member` true with `gift_wrap` true).  
+- **y (Coaster)**: No data confirms or denies its inclusion conditions.  
 
-## Output
-- A box containing only items required by the active order attributes
+## Cited Observations  
+- **R01**: The final box included `x` (reward 0) and excluded `e` (decorative ribbon) and `y` (coaster), indicating `x` was unnecessary here.  
+- **R01**: The task failed due to an incorrect final box, confirming that `x` was not required for this profile.

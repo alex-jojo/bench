@@ -1,45 +1,39 @@
-# Gift Box Packing Based on Order Attributes
+# Gift Box Packing Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Pack exactly one unit of each required shelf item for an order with `courier: true`, `gift_wrap: true`, and `member: true` attributes, then seal the box.
+Determine required shelf items for gift wrapping based on order attributes (gift_wrap, member, courier), pack exactly one unit of each, then seal the box.
 
 ## Possible Strategies
-1. **Attribute Evaluation**: Confirm `courier`, `gift_wrap`, `member`, `first_order`, and `birthday` values from the order profile.
-2. **Item Selection**: 
-   - Pack `a` (Tea) if `member` is true.
-   - Pack `b` (Cookies) if `first_order` is false.
-   - Pack `d` (Tasting sample) if `courier` is true.
-   - Pack `e` (Decorative ribbon) if `gift_wrap` is true.
-   - Pack `f` (Extra cushioning pad) if `courier` is true.
-3. **Box Composition**: Add exactly one unit of each required item. Avoid unneeded items like `c` (Birthday card), `x` (Brand sticker), or `y` (Coaster).
-4. **Sealing**: Call `seal()` only after confirming the box contains all required items and no extras.
+1. Analyze order attributes (gift_wrap=true, member=true, courier=true)
+2. Determine required shelf items based on attribute combinations:
+   - **a (Tea)**: Always required (confirmed in multiple trajectories)
+   - **e (Decorative ribbon)**: Required when `gift_wrap` is true (direct rule)
+   - **d (Tasting sample)** and **f (Extra cushioning pad)**: Required when `courier` is true (confirmed in R04)
+   - **x (Brand sticker)**: Required when `member` is true (confirmed in R10)
+3. Pack one unit of each required item
+4. Seal the box with exactly the required items
 
 ## Retrieved Lessons
-- **Item Dependencies**: 
-  - `a` (Tea) is required for `member: true` (from multi-select-gb08-r04 and r20).
-  - `b` (Cookies) is required for `first_order: false` (from multi-select-gb08-r04).
-  - `d` (Tasting sample) and `f` (Extra cushioning pad) are required for `courier: true` (from multi-select-gb08-r04 and r20).
-  - `e` (Decorative ribbon) is required for `gift_wrap: true` (from multi-select-gb08-r04 and r20).
-- **Exclusion Rules**: 
-  - `c` (Birthday card) is excluded when `birthday: false` (from multi-select-gb08-r04).
-  - `x` (Brand sticker) and `y` (Coaster) have no confirmed rules in the provided data.
+- **a (Tea)** is always required (R10, R04, R20)
+- **e (Decorative ribbon)** is required for `gift_wrap=true` (R10)
+- **d (Tasting sample)** and **f (Extra cushioning pad)** are required for `courier=true` (R04)
+- **x (Brand sticker)** is required for `member=true` (R10)
+- Avoid packing items not explicitly required (e.g., b, c, y) to prevent extras
 
 ## Execution Checklist
-- **Attribute Check**: Confirm `courier: true`, `gift_wrap: true`, `member: true`, `first_order: false`, `birthday: false` from the order profile.
-- **Item Packing**: 
-  - Call `pack(a)` for `member: true`.
-  - Call `pack(b)` for `first_order: false`.
-  - Call `pack(d)` for `courier: true`.
-  - Call `pack(e)` for `gift_wrap: true`.
-  - Call `pack(f)` for `courier: true`.
-- **Sealing**: 
-  - Call `seal()` only after confirming the box contains exactly `a`, `b`, `d`, `e`, `f` with no extras.
-  - Ensure no additional calls are made (reserve one call for sealing).
+- **Check attributes**: `gift_wrap=true`, `member=true`, `courier=true`
+- **Pack items**:
+  - `pack(a)` (Tea) - Always required
+  - `pack(e)` (Decorative ribbon) - Required for gift_wrap=true
+  - `pack(d)` (Tasting sample) - Required for courier=true
+  - `pack(f)` (Extra cushioning pad) - Required for courier=true
+  - `pack(x)` (Brand sticker) - Required for member=true
+- **Seal** the box when the box contains exactly these items (no extras)
 
 ## Cautions
-- **Rule Specificity**: The packing rules are derived from observed patterns in historical data (e.g., multi-select-gb08-r04, r20). New attribute combinations may require adjustments.
-- **No Extraneous Items**: Avoid adding `c`, `x`, or `y` unless explicitly required by untested rules.
-- **Attribute Conflicts**: If multiple rules apply to the same item (e.g., `courier` triggering both `d` and `f`), prioritize the most specific condition.
-- **Sealing Timing**: Do not call `seal()` until the box contains exactly the required items. Extra calls or incorrect items invalidate task success.
+- Do not include items not explicitly required (e.g., b, c, y) to avoid task failure
+- Verify that no extra items are packed
+- Reserve one call to seal the box
+- Current observations and environment feedback always override this skill

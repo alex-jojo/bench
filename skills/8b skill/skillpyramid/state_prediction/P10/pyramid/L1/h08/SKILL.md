@@ -1,48 +1,50 @@
 ---
 name: state-prediction-p10-h08
 description: |
-  Skill: Transition Rules for Glyphs g1, g2, g3 with shared toggle operation
+  Skill for P10: Glyph Transition Rules with Toggle Reuse
 ---
 
-### Skill: Transition Rules for Glyphs g1, g2, g3
+# Skill for P10: Glyph Transition Rules with Toggle Reuse
 
-#### **g1 Rule**
-- **Condition**: Clicking a g1 cell.
-- **Action**: Toggle the cell's value (0 ↔ 1) **regardless of its state**.
-- **Evidence**: 
-  - Step 2: Clicking B (g1, value 1) → B toggled to 0.
-  - Step 4: Clicking B (g1, value 0) → B toggled to 1.
-- **Uncertainty**: No evidence for g1 behavior when the cell is 1 (other than toggling, which is consistent).
+## Purpose
+Applies glyph-specific transition rules using a reusable toggle operation for clicked cells, with boundary-aware neighbor handling.
 
-#### **g2 Rule**
-- **Condition**: Clicking a g2 cell.
-- **Action**: Toggle the cell's value **only if it was 0 before the click**.
-- **Evidence**: 
-  - Step 5: Clicking F (g2, value 0) → F toggled to 1.
-- **Uncertainty**: No evidence for g2 behavior when the cell is 1 (could toggle or have no effect).
+## When to Use
+- When resolving state transitions for P10 grid cells based on glyph type
+- As a specialized skill that delegates core toggle logic to a shared atomic skill
 
-#### **g3 Rule**
-- **Condition**: Clicking a g3 cell.
-- **Action**: Toggle the cell's value **and the cell to its left** (if within bounds).
-- **Evidence**: 
-  - Step 1: Clicking C (g3, value 0) → C and B toggled (0→1).
-  - Step 3: Clicking I (g3, value 1) → I and B toggled (1→0).
-- **Uncertainty**: The left neighbor of I is H, not B. This suggests an untested possibility that the rule may involve diagonal or other neighbors, but the evidence only shows B toggling, which is not adjacent to I. This could be an anomaly or an unobserved rule.
+## Inputs / Expected Context
+- The clicked cell's glyph (g1/g2/g3)
+- The clicked cell's current value (0 or 1)
+- The board state before the click
+- Neighbor cell identifiers for boundary checks
 
----
+## Workflow
+1. **Identify Glyph**: Determine the glyph of the clicked button (g1, g2, g3).  
+2. **Check Value**: Note the clicked cell's value (0 or 1) before the click.  
+3. **Apply Base Toggle**:  
+   [reuse skill: toggle-clicked-cell | when: glyph is g1 or g2 | provides: core toggle operation]  
+   - For **g1/g2**: Execute the toggle operation from the shared skill.  
+4. **Handle g3 Special Case**:  
+   [reuse skill: toggle-clicked-cell | when: glyph is g3 | provides: core toggle operation]  
+   - If glyph is **g3**:  
+     - Execute the toggle operation from the shared skill.  
+     - If original value was **0**:  
+       - Toggle the left neighbor (if it exists).  
+       - For boundary cells (e.g., I), skip non-existent neighbors.  
+     - If original value was **1**:  
+       - No additional neighbor changes.  
+5. **Boundary Handling**: For edge cells (e.g., I), ignore non-existent neighbors.  
 
-### Application Procedure
-1. **For g1**: [reuse skill: toggle-cell-value | when: clicking g1 cell | provides: toggle cell]  
-   Toggle the clicked cell's value (0 ↔ 1).
-2. **For g2**:  
-   - Check if the clicked cell was 0 before the click.  
-   - If yes: [reuse skill: toggle-cell-value | when: clicking g2 cell | provides: toggle cell]  
-     Toggle the clicked cell's value (0 ↔ 1).  
-   - If no: Leave the cell unchanged.
-3. **For g3**:  
-   - [reuse skill: toggle-cell-value | when: clicking g3 cell | provides: toggle cell]  
-     Toggle the clicked cell's value (0 ↔ 1).  
-   - If the cell has a left neighbor (column > 1), toggle the left neighbor's value (0 ↔ 1).
+## Verification
+- Confirm the clicked cell's value has been toggled.  
+- For g3: Verify left neighbor toggle only occurs when original value was 0.  
+- Ensure no unintended modifications to other cells.  
 
-**Unresolved Cases**:  
-- The rule for g3 when the cell is 1 (step 3) involves toggling B, which is not adjacent to I. This could indicate an untested rule (e.g., toggling diagonally or other neighbors) or an error in observation. No further evidence is available to resolve this ambiguity.
+## Constraints / Guardrails
+- Only the clicked cell and its left neighbor (for g3) may change.  
+- Boundary cells must not attempt to modify non-existent neighbors.  
+- Glyph-specific rules take precedence over general toggle logic.  
+
+## Output
+The updated board state with applied glyph-specific transitions.

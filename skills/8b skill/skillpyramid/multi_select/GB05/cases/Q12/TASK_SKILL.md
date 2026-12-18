@@ -1,36 +1,38 @@
-# Gift Box Packing Based on Conditional Attributes
+# Gift Box Packing by Attributes  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Apply attribute-driven item inclusion logic to pack exactly one unit of each required shelf item for an order with `birthday`: true, `courier`: true, `first_order`: true.
+## Purpose  
+Determine which shelf items to pack based on order attributes (birthday, courier, first_order) and ensure the box contains exactly one unit of each required item before sealing.  
 
-## Possible Strategies
-1. **Identify required items** based on the combination of `birthday`, `courier`, and `first_order` attributes.
-2. **Pack exactly one unit** of each required item using the `pack(item)` tool.
-3. **Seal the box** with `seal()` after confirming no unneeded items are included.
+## Possible Strategies  
+1. Evaluate order attributes: `birthday=true`, `courier=true`, `first_order=true`  
+2. Pack items tied to these attributes:  
+   - **c (Birthday card)**: Required for `birthday=true`  
+   - **e (Decorative ribbon)**: Required for `courier=true`  
+   - **b (Cookies)**: Required for `first_order=true`  
+   - **a (Tea)**: Required for `courier=true` or `first_order=true`  
+3. Exclude items not tied to any attribute (e.g., `d`, `f`, `y`, `x`)  
+4. Seal only when the box contains exactly the required items  
 
-## Retrieved Lessons
-- **Birthday requirement**: Item `c` (Birthday card) and `e` (Decorative ribbon) are required when `birthday` is true (from `gift-box-packing-rules`).
-- **Courier requirement**: Items `d` (Tasting sample) and `f` (Extra cushioning pad) are always included for `courier` = true (from `gift-box-packing-policy-for-courier`).
-- **First order requirement**: Item `b` (Cookies) is required when `first_order` is true (from `multi-select-gb05-r15`).
-- **Exclusions**: Items `x` (Brand sticker) and `y` (Coaster) are excluded based on profile-specific rules (from `multi-select-gb05-r15` and `gift-box-packing-profile-06`).
+## Retrieved Lessons  
+- **conditional-item-packing-based-on-order-attributes**: Use attribute-based logic to include/exclude items  
+- **multi-select-gb05-r02**: Explicit rules for `birthday`, `courier`, and `first_order`  
+- **multi-select-gb05-r13**: Validate absence of unneeded items (e.g., `c` when `birthday=false`)  
 
-## Execution Checklist
-1. **Check order attributes**: Confirm `birthday`, `courier`, and `first_order` are true.
-2. **Pack required items**:
-   - `b` (Cookies) for `first_order` = true
-   - `c` (Birthday card) for `birthday` = true
-   - `d` (Tasting sample) for `courier` = true
-   - `e` (Decorative ribbon) for `birthday` = true
-   - `f` (Extra cushioning pad) for `courier` = true
-3. **Avoid packing**:
-   - `x` (Brand sticker) due to profile-specific exclusion
-   - `y` (Coaster) as it is never required for `gift_wrap` = false
-4. **Seal the box** only after confirming the box contains exactly `b`, `c`, `d`, `e`, and `f` with no extras or omissions.
+## Execution Checklist  
+- **Check attributes**: Confirm `birthday=true`, `courier=true`, `first_order=true`  
+- **Pack items**:  
+  - Call `pack("c")` for Birthday card  
+  - Call `pack("e")` for Decorative ribbon  
+  - Call `pack("b")` for Cookies  
+  - Call `pack("a")` for Tea  
+- **Verify**: Ensure no extra items (e.g., `d`, `f`, `y`, `x`) are included  
+- **Seal**: Call `seal()` after confirming exactly one unit of each required item  
 
-## Cautions
-- **Do not include** items outside the required list (e.g., `a`, `x`, `y`).
-- **Verify exclusions** for `x` and `y` based on profile-specific rules.
-- **Reserve one call** to seal the box after all required items are packed.
+## Cautions  
+- Do not include items not explicitly tied to attributes (e.g., `d`, `f`, `y`, `x`)  
+- Avoid packing duplicates or omitting required items  
+- Reserve one call for sealing; do not seal until all required items are confirmed  
+
 Current observations and environment feedback always override this skill.

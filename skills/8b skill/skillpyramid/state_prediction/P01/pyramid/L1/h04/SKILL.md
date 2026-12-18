@@ -1,46 +1,58 @@
 ---
 name: state-prediction-p01-h04
 description: |
-  Transition Rules for Glyphs g1, g2, and g3 with cell toggle reuse
+  Skill for Instance P01 with reusable toggle operation
 ---
 
-# Transition Rules for Glyphs g1, g2, and g3
+# Skill for Instance P01
 
-## Purpose
-Define glyph-specific cell transition rules using a shared cell toggle operation, with distinct neighbor interaction patterns for each glyph.
+## Glyph Transition Rules
 
-## When to Use
-When applying transition rules to cells with glyphs g1, g2, or g3, based on their pre-click state and position.
+### g1 (Buttons H, I)
+**Rule**: Clicking a g1 cell flips its value. No neighbors are affected.  
+**Evidence**:  
+- Clicking **H** (initial value 1) flipped it to 0 (trajectory step 3).  
+- Clicking **I** (initial value 0) flipped it to 1 (trajectory step 2).  
+**Application**:  
+- When a g1 cell is clicked:  
+  [reuse skill: toggle-clicked-cell | when: g1 cell clicked | provides: base toggle operation]  
+  - No neighbors are affected.  
 
-## Inputs / Expected Context
-- The clicked cell's glyph (g1, g2, or g3)
-- The clicked cell's current state (0 or 1)
-- The original board state for simultaneous updates
+---
 
-## Workflow
-1. **For g1:**  
-   [reuse skill: cell-toggle-rule | when: g1 cell clicked | provides: cell toggle without neighbor effects]  
-   Toggle the clicked cell (regardless of its value), with no neighboring cells affected.  
+### g2 (Button G)
+**Rule**: Clicking a g2 cell flips its value. If the original value was **1**, the **right neighbor** flips.  
+**Evidence**:  
+- Clicking **G** (initial value 1) flipped it to 0 and caused its right neighbor **H** to flip from 0 to 1 (trajectory step 1).  
+**Application**:  
+- When a g2 cell is clicked:  
+  [reuse skill: toggle-clicked-cell | when: g2 cell clicked | provides: base toggle operation]  
+  - If the clicked cell was **1**, flip its **right neighbor**.  
 
-2. **For g2:**  
-   [reuse skill: cell-toggle-rule | when: g2 cell clicked | provides: cell toggle without neighbor effects]  
-   Toggle the clicked cell first. If the cell was **1** before the click, also toggle the cell to the right (if it exists).  
+---
 
-3. **For g3:**  
-   [reuse skill: cell-toggle-rule | when: g3 cell clicked | provides: cell toggle without neighbor effects]  
-   Toggle the clicked cell (regardless of its value), with no neighboring cells affected.  
+### g3 (Buttons B, C, D)
+**Rule**: Clicking a g3 cell flips its value. No neighbors are affected.  
+**Evidence**:  
+- Clicking **D** (initial value 0) flipped it to 1 (trajectory step 4).  
+- Clicking **C** (initial value 0) flipped it to 1 (trajectory step 5).  
+**Application**:  
+- When a g3 cell is clicked:  
+  [reuse skill: toggle-clicked-cell | when: g3 cell clicked | provides: base toggle operation]  
+  - No neighbors are affected.  
 
-## Verification
-- Confirm the clicked cell's value has flipped (0 → 1 or 1 → 0)  
-- For g2, verify the cell to the right is toggled only when the original cell was **1**  
-- Ensure all changes are applied simultaneously using the original board state  
+---
 
-## Constraints / Guardrails
-- **Boundary behavior:** If a click is on the rightmost column, the "cell to the right" does not exist. In such cases, only the clicked cell is toggled.  
-- **State independence:** The toggle applies regardless of the cell's initial value (0 or 1).  
-- **No chained interactions:** All changes are applied simultaneously; no subsequent clicks are triggered.  
+## Application Procedure
+1. **Identify the glyph** of the clicked cell (e.g., g1, g2, or g3).  
+2. **Check the original value** of the clicked cell (0 or 1).  
+3. **Apply the rule**:  
+   - For **g1/g3**:  
+     [reuse skill: toggle-clicked-cell | when: g1/g3 cell clicked | provides: base toggle operation]  
+     - No neighbors are affected.  
+   - For **g2**:  
+     [reuse skill: toggle-clicked-cell | when: g2 cell clicked | provides: base toggle operation]  
+     - If the clicked cell was **1**, flip its **right neighbor**.  
+4. **Update the board** using the original state (no chained changes).  
 
-## Output
-- The clicked cell's value is inverted (0 ↔ 1)  
-- Additional right neighbor toggle for g2 cells that were **1** before the click  
-- All other cells remain unchanged
+**Note**: Rules apply simultaneously across all cells. Unresolved cases (e.g., g2 when clicked on 0) require further testing.

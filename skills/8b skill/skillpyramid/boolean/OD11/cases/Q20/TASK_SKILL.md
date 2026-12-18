@@ -1,37 +1,35 @@
-# Promotion Evaluation Schema
+# Promotion Evaluation Logic
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate promotion based on the order's attributes by evaluating conditions in a predefined priority order.
+Condition-based Promotion Selection for orders using sequential condition evaluation
 
 ## Possible Strategies
-1. Evaluate conditions in the order: a (first order) > b (membership) > c (app) > d (subtotal ≥200) > e (store-brand) > f (weekend)
-2. Apply the first true condition's mapped promotion
-3. If all conditions are false, default to "No promotion"
+1. Check if order meets "CNY 20 off" criteria (app or subtotal ≥200)
+2. Check if order meets "Double points" criteria (member, app, store-brand)
+3. Check if order meets "Free shipping" criteria (Saturday/Sunday)
+4. Default to "No promotion" if none apply
 
 ## Retrieved Lessons
-- The condition-order-prioritization-schema dictates the evaluation order and mapping of conditions to promotions
-- "Double points" is triggered by app channel (c) and store-brand items (e) combination
-- "CNY 20 off" is associated with subtotal ≥200 (d) and weekend (f)
-- "Free shipping" is linked to app channel (c) when other conditions are not met
-- "No promotion" is the default when all conditions are false
+- Use app (c) or subtotal ≥200 (d) for "CNY 20 off" promotions
+- Combine member (b), app (c), store-brand (e) for "Double points"
+- Prioritize subtotal ≥200 (d) for "CNY 20 off" when applicable
+- Default to "No promotion" only if all conditions fail
 
 ## Execution Checklist
-1. Check if the order is a first order (a): False (prior orders = 2)
-2. Check if the customer is a member (b): False (membership status = Regular customer)
-3. Check if the order was placed via app (c): True (order_channel = App)
-4. Check if subtotal ≥ CNY 200 (d): False (subtotal = 86 CNY)
-5. Check if order includes store-brand item (e): False (product_brands = Third-party brands only)
-6. Check if order was placed on weekend (f): False (order_day = Wednesday)
-7. Since condition c (app) is true, apply "Free shipping" promotion
-8. Verify no conflicting conditions (d, e, f) are true to avoid misapplication
-9. Confirm "Free shipping" is the correct promotion based on condition prioritization
+1. Check if order was placed via app (c) or subtotal ≥200 (d):
+   - If true, apply "CNY 20 off"
+2. If not, check if customer is member (b), used app (c), and has store-brand (e):
+   - If true, apply "Double points"
+3. If not, check if order was placed on Saturday/Sunday (f):
+   - If true, apply "Free shipping"
+4. If none apply, default to "No promotion"
 
 ## Cautions
-- Ensure conditions are evaluated in the correct order (a > b > c > d > e > f)
-- Avoid applying promotions that conflict with higher-priority conditions
-- The default "No promotion" only applies when all conditions are false
-- Verify that the promotion mapping aligns with the condition-order-prioritization-schema
+- Conditions must be evaluated in strict order
+- Default to "No promotion" only if all conditions fail
+- Verify app (c) is true even if subtotal is below 200
+- Ensure no other conditions override the first true condition
 
 Current observations and environment feedback always override this skill.

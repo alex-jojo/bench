@@ -1,30 +1,36 @@
-# Promotion Selection via Sequential Condition Evaluation
+# Promotion Selector for Orders
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the promotion based on sequential evaluation of three ordered conditions. Apply the promotion associated with the first true condition; if all are false, use the default.
+Select the correct promotion based on sequential condition evaluation of order facts, defaulting to "No promotion" when no conditions are met.
 
 ## Possible Strategies
-1. Evaluate conditions in the specified order: **d (subtotal ≥ CNY 200)** → **e (store-brand item)** → **f (weekend)**.
-2. If **d is true**, apply **"CNY 20 off"**.
-3. If **d is false**, check **e** or **f**.
-4. If all conditions are false, default to **"No promotion"**.
+Evaluate conditions in the specified order: 
+1. Check if (store-brand item **and** subtotal ≥ CNY 200) → "CNY 20 off"
+2. Check if weekend order → "Free shipping"
+3. Check if (first order **and** member) → "Double points"
+Default: "No promotion"
 
 ## Retrieved Lessons
-- **od-od10-h16**: Prioritize **d (subtotal ≥ CNY 200)** as the first condition. If true, apply **"CNY 20 off"**.
-- **od-od10-h17**: Use **d (subtotal ≥ CNY 200)** as a key condition for **"CNY 20 off"**.
-- **od-od10-h08**: Default to **"No promotion"** if all conditions fail.
+- Use "CNY 20 off" when both store-brand items (e) and subtotal ≥ CNY 200 (d) are true
+- Apply "Free shipping" for weekend orders (f)
+- Use "Double points" for first-time members (a **and** b)
+- Default to "No promotion" when all conditions fail
 
 ## Execution Checklist
-- **Check d**: Subtotal is CNY 218 (≥200) → **True**.
-- **Check e**: Products are third-party brands → **False**.
-- **Check f**: Order day is Wednesday → **False**.
-- **Default**: All conditions false → **"No promotion"**.
+1. Check if order includes store-brand item (e) **and** subtotal ≥ CNY 200 (d):
+   - Current state: e = false, d = true → condition fails
+2. Check if order was placed on weekend (f):
+   - Current state: f = false → condition fails
+3. Check if first order (a) **and** member (b):
+   - Current state: a = false, b = false → condition fails
+4. If all conditions fail, apply default promotion:
+   - Default: "No promotion"
 
 ## Cautions
-- Ensure conditions are evaluated in the correct order (d → e → f).
-- Verify the subtotal and product brands match the conditions.
-- If d is true, **"CNY 20 off"** is applied regardless of other conditions.
-
+- Conditions must be evaluated in strict order
+- Ensure facts are explicitly checked (e.g., verify e = false)
+- Default applies only when all conditions are false
+- Cannot apply overlapping promotions
 Current observations and environment feedback always override this skill.

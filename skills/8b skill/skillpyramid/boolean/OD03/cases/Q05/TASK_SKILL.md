@@ -1,35 +1,40 @@
-# Promotion Selection by Conditions
+# Promotion Evaluation Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the correct promotion based on ordered conditions from the customer's order details.
+Select the correct promotion by evaluating ordered conditions against order facts, defaulting to "No promotion" if none apply.
 
 ## Possible Strategies
-1. Evaluate the three ordered conditions (a-f) in sequence.
-2. Identify the first true condition among the three.
-3. Map the first true condition to its corresponding promotion.
-4. Use the default ("No promotion") if all conditions are false.
+1. Evaluate conditions in sequence using the order facts:
+   - Condition 1: (a OR b) → "Double points"
+   - Condition 2: (c OR d) → "CNY 20 off"
+   - Condition 3: (e OR f) → "Free shipping"
+2. If all conditions are false, apply the default "No promotion".
 
 ## Retrieved Lessons
-- **OD-od03-h20**: If condition d (subtotal ≥ CNY 200) is the first true condition, the promotion is "CNY 20 off".
-- **OD-od03-h13**: Conditions c (app), d, and e are evaluated. "No promotion" is incorrect, so the correct label must be one of the other options.
-- **OD-od03-h05**: Condition a (first order) triggers "Double points" if true, but this instance has prior orders (a is false).
+- Use the structured conditions from Promotion-Evaluation-Workflow: (a OR b) → "Double points", (c OR d) → "CNY 20 off", (e OR f) → "Free shipping".
+- Verify that each fact (a, b, c, d, e, f) is used exactly once across conditions.
+- Prioritize evaluating conditions in sequence, with the first true condition determining the promotion.
 
 ## Execution Checklist
-- **Check condition order**: Evaluate conditions in sequence (c, d, e are likely the three conditions here).
-- **Identify first true condition**: 
-  - **Condition c (app)**: True.
-  - **Condition d (subtotal ≥ CNY 200)**: True (218 ≥ 200).
-  - **Condition e (store-brand item)**: True.
-- **Map to promotion**: 
-  - If **d** is the first true condition (as per OD-od03-h20), select "CNY 20 off".
-  - If **c** is first, select "Double points" (OD-od03-h05).
-- **Default**: "No promotion" is invalid here.
+1. **Check Condition 1**: (a OR b) → "Double points"
+   - a = False (prior_completed_orders = 2)
+   - b = False (membership_status = "Regular customer")
+   - **Result**: False
+2. **Check Condition 2**: (c OR d) → "CNY 20 off"
+   - c = True (order_channel = "App")
+   - d = True (merchandise_subtotal_cny_before_discounts_excluding_shipping = 218)
+   - **Result**: True → Apply "CNY 20 off"
+3. **Check Condition 3**: (e OR f) → "Free shipping" (Only if Condition 2 is False)
+   - e = True (product_brands = "Includes a store-brand item")
+   - f = True (order_day = "Saturday")
+   - **Result**: Not evaluated (Condition 2 is True)
 
 ## Cautions
-- Conditions are ordered and must be evaluated sequentially.
-- Conflicting promotions may arise if multiple conditions are true.
-- The exact condition order is critical; prioritize conditions with higher priority (e.g., d over c).
+- Ensure conditions are evaluated in the specified order.
+- Verify that each fact is used exactly once across conditions.
+- The default "No promotion" applies only if all conditions are explicitly false.
+- Historical feedback about incorrect submissions does not affect the current evaluation.
 
 Current observations and environment feedback always override this skill.

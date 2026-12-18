@@ -1,40 +1,37 @@
 ---
 name: state-prediction-p10-h05
 description: |
-  Skill for Transition Rules of Glyphs g1, g2, g3 with cell toggling
+  Skill for P10: Toggle Clicked Cell with Glyph-Specific Rules
 ---
 
-# Skill for Transition Rules of Glyphs g1, g2, g3
+# Skill for P10: Toggle Clicked Cell with Glyph-Specific Rules
 
 ## Purpose
-Apply glyph-specific transition rules by delegating cell toggling to a reusable skill, while maintaining glyph-based behavior patterns.
+Handles toggling of clicked cells based on their glyph (g1/g2/g3) using a shared toggle mechanism.
 
 ## When to Use
-- When handling transition rules for glyphs g1, g2, or g3
-- As a specialized skill for boards with these glyphs
+- When a cell is clicked and its value needs to be inverted, with glyph-specific handling
+- As part of a larger task requiring glyph-based rules
 
 ## Inputs / Expected Context
-- The clicked cell's glyph (g1, g2, or g3)
-- The cell's current value (0 or 1)
-- The cell's position on the board (for boundary checks)
+- The clicked cell's glyph (g1/g2/g3)
+- The clicked cell's current value (0 or 1)
+- The board state before the click
 
 ## Workflow
-1. **Identify Glyph**: Determine the glyph of the clicked cell (g1, g2, or g3)
-2. **Check State**: Observe the current state (0 or 1) of the clicked cell
-3. [reuse skill: toggle-cell-value | when: clicking a cell | provides: toggle value]
-4. **Ignore Neighbors**: No changes are applied to neighboring cells
+1. Identify the clicked cell's glyph
+2. [reuse skill: toggle-clicked-cell | when: glyph identified | provides: toggle]
+3. Handle boundary cases by ignoring non-existent neighbors
+4. Apply the change simultaneously using the original board state
 
 ## Verification
-- Confirm the clicked cell's value has changed (0 ↔ 1)
-- Ensure neighboring cells remain unaffected
-- Validate that glyph-specific behavior remains consistent
+- Confirm the clicked cell's value has been inverted
+- Ensure no neighboring cells have been modified
 
 ## Constraints / Guardrails
-- Only affects the clicked cell
-- Does not modify neighboring cells
-- Respects board boundaries (no wrap-around)
-- Must be applied simultaneously with other cell changes
-- Glyph-specific behavior remains unchanged
+- No neighbor interactions are allowed
+- Applies to all glyphs (g1/g2/g3) uniformly
+- Boundary cells are handled by ignoring non-existent neighbors
 
 ## Output
-The clicked cell's value is flipped (0 ↔ 1) according to its glyph's rules, with no changes to other cells.
+The updated board state with the clicked cell's value toggled

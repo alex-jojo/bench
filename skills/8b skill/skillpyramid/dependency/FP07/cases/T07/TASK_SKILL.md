@@ -1,36 +1,49 @@
-# Wall Openings Delivery Skill
+# Deliver Walls with Scheduled Openings
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `walls_with_openings` by resolving door positions, preparing the wall network, and cutting openings in wall solids.
+Construct walls with all scheduled openings cut by sequentially processing architectural elements, ensuring all prerequisites are met before final publication.
 
 ## Possible Strategies
-1. Prepare the wall network using axis extraction, intersection splitting, and endpoint welding.
-2. Resolve door positions using room boundaries and wall network data.
-3. Extrude wall footprints to create full-height wall solids.
-4. Cut openings in wall solids using resolved door positions.
+1. **Wall Network Formation**: Use `split_intersections` and `weld_endpoints` to create a coherent wall network from available axes.
+2. **Wall Footprint Construction**: Build wall footprints from source sheets using `build_wall_footprints`.
+3. **Extrusion**: Generate full-height wall solids with `extrude_walls`.
+4. **Room Boundaries**: Trace rooms to define spatial relationships using `trace_rooms`.
+5. **Door Positioning**: Resolve door positions using wall network and room boundaries with `resolve_door_positions`.
+6. **Opening Integration**: Cut openings in wall solids based on resolved door positions with `cut_openings`.
+7. **Final Validation**: Confirm all required outputs are present before publishing.
 
 ## Retrieved Lessons
-- **Dependency-FP07-R14**: Wall-network preparation (split_intersections, weld_endpoints, build_wall_footprints, trace_rooms) is required before door position resolution.
-- **Dependency-FP07-R04**: Door positions must be resolved before cutting openings in wall solids.
-- **Dependency-FP07-R09**: `cut_openings` must precede `publish` to ensure valid walls_with_openings.
+- **Sequential Processing**: Steps must execute in strict order (split_intersections → weld_endpoints → build_wall_footprints → extrude_walls → trace_rooms → resolve_door_positions → cut_openings) to ensure dependencies are met.
+- **Calibration Dependency**: The presence of `west_metric` in starting stock implies prior calibration (e.g., `calibrate_west_sheet`) is complete.
+- **Extrusion Requirement**: `cut_openings` requires wall_solids produced by `extrude_walls`, not raw wall footprints.
+- **Door Position Prerequisite**: `resolve_door_positions` depends on both `wall_network` and `room_boundaries`.
 
 ## Execution Checklist
-1. **Check Prerequisites**: Confirm `source_sheets` and `west_metric` are available (starting stock).  
-2. **Extract Wall Axes**: Execute `extract_wall_axes` to generate `wall_axes`.  
-3. **Split Intersections**: Run `split_intersections` to produce `split_axes`.  
-4. **Weld Endpoints**: Use `weld_endpoints` to create `wall_network`.  
-5. **Build Wall Footprints**: Execute `build_wall_footprints` to generate `wall_footprints`.  
-6. **Trace Rooms**: Run `trace_rooms` to produce `room_boundaries`.  
-7. **Resolve Door Positions**: Apply `resolve_door_positions` to create `door_positions` using `wall_network` and `room_boundaries`.  
-8. **Extrude Walls**: Execute `extrude_walls` to generate `wall_solids` from `wall_footprints`.  
-9. **Cut Openings**: Run `cut_openings` to finalize `walls_with_openings` using `wall_solids` and `door_positions`.  
-10. **Publish**: Use `publish` to submit `walls_with_openings` once confirmed in inventory.
+1. **Check Initial Inventory**: Confirm `source_sheets` and `west_metric` are available (starting stock).  
+2. **Form Wall Network**:  
+   - Use `split_intersections` on wall axes (if available) → `split_axes`.  
+   - Apply `weld_endpoints` to join coincident endpoints → `wall_network`.  
+3. **Build Wall Footprints**:  
+   - Execute `build_wall_footprints` using `source_sheets` → `wall_footprints`.  
+4. **Extrude Walls**:  
+   - Run `extrude_walls` on `wall_footprints` → `wall_solids`.  
+5. **Trace Rooms**:  
+   - Use `trace_rooms` to identify room boundaries → `room_boundaries`.  
+6. **Resolve Door Positions**:  
+   - Execute `resolve_door_positions` with `wall_network` and `room_boundaries` → `door_positions`.  
+7. **Cut Openings**:  
+   - Apply `cut_openings` to `wall_solids` using `door_positions` → `walls_with_openings`.  
+8. **Final Validation**:  
+   - Inspect inventory with `inspect` to confirm `walls_with_openings` is present.  
+   - Use `publish` only when `walls_with_openings` is confirmed in `available_outputs`.
 
 ## Cautions
-- Ensure all wall network preparation steps (steps 2–5) complete successfully before resolving door positions.  
-- Verify `wall_solids` and `door_positions` are present before executing `cut_openings`.  
-- Avoid redundant processing; each tool is single-use.  
-- If `walls_with_openings` is missing, recheck prerequisites and restart from the last confirmed step.  
+- **Missing Inputs**: Skipping any prerequisite step (e.g., omitting `split_intersections`) voids the candidate.  
+- **Single-Use Tools**: Repeating completed steps (e.g., re-calibrating `west_metric`) ends the order.  
+- **Resource Limits**: Monitor remaining calls and work units; 14 calls and 12 work units are available.  
+- **Calibration Dependency**: If `assembled_plan` is missing, `stitch_sheets` or `calibrate_mosaic` may be required.  
+- **Order Sensitivity**: `resolve_door_positions` and `cut_openings` must follow extrusion and network formation.  
+
 Current observations and environment feedback always override this skill.

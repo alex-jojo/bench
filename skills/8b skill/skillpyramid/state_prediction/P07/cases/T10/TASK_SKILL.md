@@ -1,33 +1,34 @@
-# Predict Board State After G1 Click
+# Predict Board State for P07 Benchmark
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the board state after clicking a g1 glyph cell with a known pre-click value of 0, following glyph-specific transition rules.
+Predict the board state after clicking a g1 cell with value 0 in the P07 benchmark, applying glyph-specific transition rules.
 
 ## Possible Strategies
-1. Verify the clicked cell (I) is a g1 glyph with pre-click value 0
-2. Toggle the cell's state from 0→1 using the original board state
-3. Apply g1 glyph transition rules (no neighbor changes for value=0)
-4. Compute the new board state with simultaneous updates
+1. Confirm the clicked cell has glyph g1
+2. Verify the clicked cell's original value is 0
+3. Apply transition rules for g1 when clicked=0
+4. Calculate neighbor updates using original board values
+5. Generate new board state with simultaneous updates
 
 ## Retrieved Lessons
-- **toggle-cell-state**: Flips clicked cell's state (0↔1) without affecting neighbors
-- **state-prediction-p07-h08**: For g1 glyphs, value=0 requires no neighbor changes
-- **state-prediction-p07-h19**: Glyph-specific rules must be applied after state inversion
+- **state-prediction-p07-basic-flip**: Toggles the clicked cell without modifying neighbors
+- **state-prediction-p07-h19**: Glyph-specific rules for g1/g2/g3 with neighbor interactions
+- **state-prediction-p07-h05**: Neighbor update logic using original values
 
 ## Execution Checklist
-- Confirm clicked cell is I (row 3, column 3) with glyph g1
-- Verify pre-click value is 0 (original board state: 010010010)
-- Apply toggle-cell-state to flip I from 0→1
-- Ensure no neighbor changes for g1 glyph with value=0
-- Maintain simultaneous updates using original board state
-- Clip boundary cells if necessary (not applicable for cell I)
+1. **Confirm Glyph**: Button I has glyph g1
+2. **Check Value**: Clicked cell value is 0 (original board: 010010010)
+3. **Apply Rule**: For g1 with value 0, flip the cell and its diagonally up-right neighbor (if within bounds)
+4. **Boundary Check**: Cell I (row 3, column 3) has no valid diagonally up-right neighbor
+5. **Simultaneous Update**: Apply changes using original board state (010010010)
+6. **Generate Output**: New board state with clicked cell flipped
 
 ## Cautions
-- Always use the original board state for calculations
-- Do not modify neighbors for g1 glyphs with pre-click value 0
-- Ensure all changes are applied simultaneously
-- Verify the clicked cell's coordinates match the glyph configuration
+- Ensure all updates use original board state values
+- Avoid chained clicks by applying changes simultaneously
+- Clip at board boundaries for edge cells
+- Verify glyph and value before applying rules
 
 Current observations and environment feedback always override this skill.

@@ -1,39 +1,33 @@
-# Hotel Selection Policy
+# Hotel Selection Condition Evaluation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel based on the company's travel policy conditions and the trip itinerary.
+Select the correct hotel by evaluating conditions a-f in sequence based on the trip itinerary and company policy.
 
 ## Possible Strategies
-1. Evaluate conditions in order: **a** (meeting before 09:00), **b** (train arrival), **c** (three consecutive nights).
-2. Use the first true condition to determine the hotel.
-3. If all conditions are false, use the default option.
+Evaluate conditions a-f in order of priority (a → b → c → d → e → f). The first true condition determines the hotel selection. If all conditions are false, use the default option.
 
 ## Retrieved Lessons
-- **Condition a (meeting before 09:00)**: 
-  - Conflicting evidence exists (Qinglan Hotel in HT-ht05-h02 and HT-ht05-h20, Hechuan Hotel in HT-ht05-h11). 
-  - Prioritize **Qinglan Hotel** as the most consistent choice for **a** based on direct alignment with the meeting time (08:59).
-- **Condition b (train arrival)**: 
-  - False in this case (intercity coach, not train).
-- **Condition c (three consecutive nights)**: 
-  - True, but **a** takes precedence in evaluation order.
-- **Default**: 
-  - Only applicable if all conditions are false, which is not the case here.
+- **Condition a (meeting before 09:00)**: Selects **Hechuan Hotel** when true (ht-ht05-h11).
+- **Condition b (train arrival)**: Selects **Yunbo Hotel** when true (ht-ht05-h12, HT-ht05-h16).
+- **Condition c (3 consecutive nights)**: Not explicitly mapped but evaluated in sequence.
+- **Condition d (arrival after 22:00)**: Selects **Yunbo Hotel** when true (ht-ht05-h07).
+- **Condition e (first visit)**: Not explicitly mapped but evaluated in sequence.
+- **Condition f (at least two people)**: Selects **Qinglan Hotel** when true (ht-ht05-h13).
 
 ## Execution Checklist
-1. **Check condition a**: 
-   - Meeting starts at 08:59 (strictly before 09:00) → **True**.
-2. **Check condition b**: 
-   - Lead guest arrived by intercity coach (not train) → **False**.
-3. **Check condition c**: 
-   - Booking covers 3 consecutive nights → **True** (but **a** is already true).
-4. **Select hotel**: 
-   - First true condition is **a** → Choose **Qinglan Hotel** (most consistent with retrieved skills).
+1. **Check condition a**: Meeting starts at 08:59 (before 09:00) → **True**. Select **Hechuan Hotel**.
+2. **Check condition b**: Arrival by intercity coach (not train) → **False**.
+3. **Check condition c**: 3 consecutive nights → **True** (but a is already true).
+4. **Check condition d**: Arrival at 21:59 (before 22:00) → **False**.
+5. **Check condition e**: Lead guest has visited before → **False**.
+6. **Check condition f**: 2 travelers → **True** (but a is already true).
 
 ## Cautions
-- Conflicting signals for **a** in retrieved skills; prioritize **Qinglan Hotel** based on direct alignment with the meeting time.
-- Ensure the evaluation order (a > b > c) is strictly followed.
-- Verify arrival time (21:59) does not affect **d** (arrival before 22:00 is **false**, but **a** already overrides).
+- **Condition a takes precedence** over other conditions (including c and f) due to evaluation order.
+- **Arrival time (21:59)** is before 22:00, so condition d is false.
+- **Train arrival (b)** is false, so Yunbo Hotel is not selected via this path.
+- **Default hotel (Qinglan Hotel)** is only used if all conditions are false.
 
 Current observations and environment feedback always override this skill.

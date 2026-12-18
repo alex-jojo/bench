@@ -1,45 +1,34 @@
-# Complete Floor-Plan Model Assembly
+# Complete Floor-Wall Model
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a complete floor-plan model with rooms, walls, and door openings by verifying existing outputs, building missing components sequentially, and publishing the final deliverable.
+Generate a complete architectural model with floors and walls that include all scheduled door openings, using available outputs from the starting stock.
 
 ## Possible Strategies
-1. **Verify Starting Inventory**: Confirm the presence of `assembled_plan`, `door_positions`, `metric_mosaic`, `room_boundaries`, `split_axes`, `wall_axes`, `wall_footprints`, and `wall_network` from the starting stock.
-2. **Build Missing Components**:
-   - If `floor_slabs` are missing, use `build_floor_slabs` to create them.
-   - Use `extrude_walls` to generate `wall_solids` from existing `wall_footprints`.
-3. **Resolve and Cut Openings**:
-   - Use `resolve_door_positions` to align door openings with `wall_solids` and `door_positions`.
-   - Apply `cut_openings` to create `walls_with_openings` using `wall_solids` and `door_positions`.
-4. **Final Validation**: Ensure all required outputs (`floor_slabs`, `walls_with_openings`, `assembled_plan`, etc.) are present.
-5. **Publish**: Use `publish` to export the `complete_model` once all artifacts are confirmed.
+1. Extrude wall footprints to create full-height wall solids
+2. Cut door openings using existing door positions
+3. Build room floor slabs
+4. Verify all required components are present before final submission
 
 ## Retrieved Lessons
-- **Sequential Dependencies**: `build_floor_slabs` → `extrude_walls` → `resolve_door_positions` → `cut_openings` (dependency-fp04-r16).
-- **Wall Openings Requirement**: `extrude_walls` and `resolve_door_positions` are prerequisites for `cut_openings` (dependency-fp04-r08).
-- **Inventory Validation**: Starting stock includes `wall_network`, `room_boundaries`, and `door_positions`, which are critical for resolving door positions and extruding walls (dependency-fp04-r10).
+- Leverages wall extrusion, door position resolution, and opening cutting workflow from resolve-door-positions-cut-openings-workflow
+- Assumes door_positions are already available in starting_stock
+- Requires sequential execution of wall extrusion, door opening cuts, and floor slab creation
 
 ## Execution Checklist
-1. **Confirm Starting Inventory**:
-   - Check if `floor_slabs` are present. If not, execute `build_floor_slabs`.
-   - Verify `wall_footprints` and `wall_network` are available (already in starting stock).
-2. **Extrude Walls**:
-   - Execute `extrude_walls` to generate `wall_solids` (requires `wall_footprints`).
-3. **Resolve Door Positions**:
-   - Run `resolve_door_positions` (requires `wall_solids` and `door_positions` from starting stock).
-4. **Cut Openings**:
-   - Apply `cut_openings` (requires `wall_solids` and `door_positions`).
-5. **Final Validation**:
-   - Ensure `floor_slabs`, `walls_with_openings`, `assembled_plan`, and `metric_mosaic` are in `available_outputs`.
-6. **Publish**:
-   - Use `publish` only if all required outputs are confirmed.
+- **Check inventory**: Confirm wall_footprints, assembled_plan, metric_mosaic, and door_positions are available
+- **Extrude walls**: Execute `extrude_walls` to produce wall_solids (costs 1 work unit)
+- **Cut openings**: Apply `cut_openings` to wall_solids using door_positions to create walls_with_openings (costs 1 work unit)
+- **Build floors**: Run `build_floor_slabs` to generate floor_slabs (costs 1 work unit)
+- **Inspect inventory**: Use `inspect` to verify floor_slabs and walls_with_openings are in available_outputs
+- **Submit model**: Use `publish` to export complete_model when all required outputs are confirmed (costs 0 work units)
 
 ## Cautions
-- **Work Unit Limitation**: 12 work units are available; avoid redundant steps to conserve resources.
-- **No Repeats**: Cannot re-execute completed operations (e.g., `extrude_walls` after `wall_solids` is already present).
-- **Dependency Risks**: Missing inputs (e.g., `wall_solids` for `resolve_door_positions`) will void the candidate.
-- **Order Sensitivity**: `extrude_walls` must precede `resolve_door_positions`, which must precede `cut_openings`.
+- Requires 3 work units for core operations (extrusion, cutting, flooring)
+- Must execute extrude_walls before cut_openings
+- Cannot omit floor slab construction for complete_model
+- Failure to include wall_footprints or door_positions voids the candidate
+- Ensure 1 remaining call for final submission
 
 Current observations and environment feedback always override this skill.

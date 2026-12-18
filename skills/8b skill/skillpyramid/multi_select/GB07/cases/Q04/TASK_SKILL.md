@@ -3,39 +3,48 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required items for a gift box based on order attributes (birthday, member, etc.), pack exactly one unit of each required item, and seal the box.
+Determine required items for a gift box by evaluating order attributes and applying conditional rules to include/exclude items.
 
 ## Possible Strategies
-1. Evaluate order attributes (birthday=true, member=true) against conditional rules
-2. Pack items based on:
-   - Birthday card (c) when birthday is true
-   - Tea (a) when member is true
-   - Cookies (b) when member is true (uncertain dependency)
-3. Seal the box after confirming all required items are included
+1. Evaluate order attributes: birthday=true, member=true, gift_wrap=false, courier=false, first_order=false
+2. Apply conditional rules from historical patterns:
+   - Include 'a' (Tea) and 'b' (Cookies) when member=true
+   - Include 'c' (Birthday card) when birthday=true
+   - Always include 'f' (Extra cushioning pad)
+   - Exclude 'e' (Decorative ribbon) when gift_wrap=false
+   - Exclude 'y' (Coaster) when no explicit rule applies
+3. Pack exactly one unit of each required item
+4. Seal the box only when containing exactly the required items
 
 ## Retrieved Lessons
-- **Item c (Birthday card)**: Required when `birthday` is true (confirmed in R18)
-- **Item a (Tea)**: Required when `member` is true (confirmed in R18)
-- **Item b (Cookies)**: Potentially required when `member` is true (uncertain dependency)
-- **Items d, e, x, y**: Never required in this profile (confirmed in R18)
-- **Sealing**: Only call `seal()` when the box contains exactly the required items
+- From conditional-item-inclusion-policy: 
+  - Member status drives inclusion of 'a' and 'b'
+  - Birthday status requires 'c'
+  - 'f' is always required
+  - 'e' and 'y' are excluded when their conditions are not met
+- From multi-select-gb07-r18: 
+  - First_order=true would require 'a' and 'b' (though not applicable here)
+  - Courier=true would require 'f' (already enforced)
+- From multi-select-gb07-r06: 
+  - 'e' is conditionally required with gift_wrap=true (not applicable)
+  - 'y' is excluded when gift_wrap=false (confirmed)
 
 ## Execution Checklist
-1. **Check order attributes**: birthday=true, member=true, first_order=false, gift_wrap=false, courier=false
-2. **Pack required items**:
-   - Call `pack("c")` for Birthday card (birthday=true)
-   - Call `pack("a")` for Tea (member=true)
-   - Consider `pack("b")` for Cookies if member=true (uncertain dependency)
-3. **Verify box contents**:
-   - Ensure exactly the required items are present
-   - No extra items (d, e, x, y)
-   - No omissions (c, a, possibly b)
-4. **Seal the box**: Call `seal()` when all required items are confirmed
+1. Verify order attributes: birthday=true, member=true, gift_wrap=false
+2. Confirm shelf items: a (Tea), b (Cookies), c (Birthday card), f (Extra cushioning pad) are available
+3. Execute pack operations in any order:
+   - pack("a")
+   - pack("b")
+   - pack("c")
+   - pack("f")
+4. Confirm box contains exactly: ["a", "b", "c", "f"]
+5. Call seal() when box status is open and contains exactly the required items
 
 ## Cautions
-- **Item b (Cookies)**: Dependency on `member` is uncertain; verify if required
-- **Items d, e, x, y**: Never include in this profile
-- **Sealing**: Only seal when the box contains exactly the required items
-- **Uncertain rules**: Follow confirmed rules first, then handle ambiguous items cautiously
+- Do not include 'e' or 'y' without explicit gift_wrap=true
+- Always include 'f' regardless of attributes
+- Verify the box contains exactly four items before sealing
+- Avoid adding extra units or items not specified in the rules
+- If any attribute changes, re-evaluate required items
 
 Current observations and environment feedback always override this skill.

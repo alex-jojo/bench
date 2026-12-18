@@ -3,38 +3,29 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Export, Preview, and Print components to meet the target output requirements, ensuring all prerequisites are met before installation.
+Install Preview and Print components to satisfy the target output of having Export, Preview, and Print ready, leveraging existing Export component from starting_stock.
 
 ## Possible Strategies
-1. Verify existing components from starting_stock (export_ready is already present)
-2. Install missing components (preview_ready and print_ready) in dependency-aware order
-3. Submit installation when all required outputs are ready
+1. Confirm Export is already available from starting_stock
+2. Install Preview component using install_preview tool
+3. Install Print component using install_print tool
+4. Submit installation when all required outputs are available
 
 ## Retrieved Lessons
-- **Runtime Prerequisite**: The `runtime_ready` component is already present in starting_stock, satisfying prerequisites for Preview and Print installations (from `runtime-installation` skill).
-- **Preview Dependency**: Preview installation requires verification of dependencies (e.g., `layout_ready`, which is already present) before proceeding (from `dependency-cu05-cu05-r12`).
-- **Single-Use Constraint**: Installing components with missing prerequisites voids the image, so careful validation is required (from `dependency-cu05-cu05-r08`).
+- Use direct installation for components with no missing prerequisites
+- Verify available_outputs before submission
+- Avoid redundant installations of already available components
 
 ## Execution Checklist
-1. **Inspect Initial State**:  
-   - Confirm `export_ready` is in `available_outputs` (from starting_stock)  
-   - Verify `preview_ready` and `print_ready` are missing  
-
-2. **Install Preview**:  
-   - Execute `install_preview` to produce `preview_ready`  
-   - Ensure `layout_ready` (already present) and `runtime_ready` (already present) are in `available_outputs`  
-
-3. **Install Print**:  
-   - Execute `install_print` to produce `print_ready`  
-   - Confirm no missing prerequisites (no explicit dependencies documented in this task)  
-
-4. **Submit Installation**:  
-   - Execute `submit_installation` when all required outputs (`export_ready`, `preview_ready`, `print_ready`) are confirmed in `available_outputs`  
+- **Check Export Availability**: Confirm `export_ready` is in `available_outputs` (already provided in starting_stock)
+- **Install Preview**: Execute `install_preview` to produce `preview_ready` (consumes 1 work unit)
+- **Install Print**: Execute `install_print` to produce `print_ready` (consumes 1 work unit)
+- **Submit Installation**: Use `submit_installation` when `export_ready`, `preview_ready`, and `print_ready` are all in `available_outputs`
 
 ## Cautions
-- **Prerequisite Validation**: Always verify `available_outputs` via `inspect` before installing components to avoid irreversible failures.  
-- **Resource Management**: Each installation consumes 1 work unit (total 2 units for preview/print). Remaining work units: 11 → 9 after installation.  
-- **Single-Use Constraint**: Installing a component already in `available_outputs` or with missing prerequisites voids the image.  
-- **Submission Timing**: Submit only when all required outputs (`export_ready`, `preview_ready`, `print_ready`) are confirmed.  
+- Do not install `export_ready` as it is already available
+- Ensure `preview_ready` and `print_ready` have no missing prerequisites (confirmed by starting_stock)
+- Monitor work_units: 11 units available for 2 installation attempts
+- Submit only when all required outputs are present in `available_outputs`
 
 Current observations and environment feedback always override this skill.

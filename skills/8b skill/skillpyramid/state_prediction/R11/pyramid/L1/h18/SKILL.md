@@ -1,40 +1,43 @@
 ---
 name: state-prediction-r11-h18
 description: |
-  Analyzes track toggle effects and classifies station connectivity based on inspection_pairs
+  Determines the pre-press relationship for K3 (BE) inspection pair and applies the button action based on track state.
 ---
 
-### Skill: Track Toggle Effects and Connectivity Classification
+## Purpose
+Determines the pre-press relationship classification (direct/indirect/disconnected) for the K3 (BE) inspection pair and applies the button action to toggle the BE track.
 
-**Purpose**  
-Analyzes how toggling tracks between stations affects connectivity classifications (direct, indirect, disconnected).
+## When to Use
+- When evaluating the effect of pressing K3 (BE) on the track map.
+- Before executing a button press to determine the pre-press relationship state.
 
-**When to Use**  
-- When evaluating the impact of button presses on station connectivity.  
-- When determining whether stations are directly connected, indirectly connected, or disconnected.  
+## Inputs / Expected Context
+- Current track configuration (explicit tracks present).
+- Inspection pair "BE".
+- Map state (stations and existing tracks).
 
-**Inputs / Expected Context**  
-- `inspection_pairs`: Mapping of buttons to station pairs (e.g., {"K1": "AB"}).  
-- Current track state (presence/absence of tracks).  
-- Button press action (e.g., "K3" to toggle BE).  
+## Workflow
+1. [reuse skill: track-relationship-classifier | when: pre-press state | provides: relationship classification]
+   - Classify the pre-press relationship between B and E using the track-relationship-classifier.
+2. **If BE track is absent**:
+   - Classify as "indirect" (connected through other tracks like CD or CE).
+   - Apply K3 action: **Add** the BE track.
+3. **If BE track is present**:
+   - Classify as "direct".
+   - Apply K3 action: **Remove** the BE track.
+4. **If no path exists**:
+   - Classify as "disconnected".
+   - Apply K3 action: **Add** the BE track (as no direct/indirect path exists).
 
-**Workflow**  
-1. [reuse skill: toggle-track-between-stations | when: button press detected | provides: track toggle]  
-2. After toggling the inspection_pair track, assess connectivity between all station pairs.  
-3. Classify relationships as:  
-   - **Direct**: A track directly connects the stations.  
-   - **Indirect**: Stations are connected via other stations.  
-   - **Disconnected**: No route exists between stations.  
+## Verification
+- Confirm the pre-press relationship classification matches the current map state.
+- Validate that the K3 action correctly toggles the BE track based on its absence/presence.
 
-**Verification**  
-- Confirm the toggle operation matches the inspection_pair definition.  
-- Validate connectivity classifications against the updated track state.  
+## Constraints / Guardrails
+- Only evaluates the current map state; does not modify tracks during classification.
+- Assumes undirected tracks (BE = EB).
+- Does not account for future track changes (only pre-press state).
 
-**Constraints / Guardrails**  
-- Only the inspection_pair track is modified; other tracks remain unchanged.  
-- Connectivity classifications must account for all possible routes.  
-- Button presses always toggle the same track for the same inspection_pair.  
-
-**Output**  
-- Updated track state with the toggled track's presence/absence.  
-- Classification of station relationships (direct, indirect, disconnected).
+## Output
+- Updated track configuration after applying K3 action.
+- Relationship classification ("direct", "indirect", or "disconnected") for the BE inspection pair.

@@ -1,39 +1,37 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates an onboarding letter with conditional sections based on employee attributes, reusing foundational sections for all employees.
+Select the required section IDs for an onboarding work order based on employee attributes and company policy.
 
 ## Possible Strategies
-1. Reuse always-required-sections for foundational content (sections a and b)
-2. Add conditional sections based on attribute triggers:
-   - Section c (training) if cohort_training is true
-   - Section e (relocation) if cross_city_move and support_requested are true
-   - Section d (remote setup) if normally_remote is true
-   - Section f (equipment) if company_equipment is true
+1. Check if the employee requires training schedule (c) based on cohort_training
+2. Verify if relocation support (e) is needed for cross_city_move and support_requested
+3. Confirm if appointment (a) and onboarding contact (b) are always required
+4. Evaluate equipment handover (d) based on company_equipment status
+5. Exclude sections not supported by explicit policy rules
 
 ## Retrieved Lessons
-- Always include sections a and b through reuse
-- Write section c with training details when cohort_training is true
-- Write section e with relocation fields when cross_city_move is true
-- Write section d with support details when support_requested is true
-- Avoid duplicate sections and ensure field values match reference data exactly
+- **Appointment (a)** is always required for onboarding (confirmed by multiple trajectories)
+- **Onboarding contact (b)** is always required for onboarding (confirmed by multiple trajectories)
+- **Training schedule (c)** is required when cohort_training is true (explicit policy rule)
+- **Relocation support (e)** is required when cross_city_move or support_requested is true (explicit policy rule)
+- **Equipment handover (d)** is only required when company_equipment is true (explicit policy rule)
 
 ## Execution Checklist
-1. [reuse skill: always-required-sections] - Include sections a (position/start date) and b (contact details)
-2. If `cohort_training: true` - write section "c" with fields: training_session, training_date
-3. If `cross_city_move: true` and `support_requested: true` - write section "e" with fields: relocation_contact, relocation_deadline
-4. If `normally_remote: true` - write section "f" with fields: access_slot
-5. If `company_equipment: true` - write section "d" with fields: benefit_name, referral_code
-6. Validate all sections have correct fields from reference data
-7. Call submit() when all required sections are correctly included
+1. Add section 'a' (Appointment) - Always required
+2. Add section 'b' (Onboarding contact) - Always required
+3. Add section 'c' (Training schedule) - Required due to cohort_training = true
+4. Add section 'e' (Relocation support) - Required due to cross_city_move = true and support_requested = true
+5. Do not add 'd' (Equipment handover) - company_equipment = false
+6. Do not add 'f' (Remote access) - normally_remote = false
+7. Do not add 'x' (Referral award) or 'y' (Anniversary benefit) - No policy link to facts
 
 ## Cautions
-- Do not include sections without proper attribute triggers
-- Ensure field values exactly match reference data
-- Avoid duplicate sections in the draft
-- Submit only after verifying all required sections are present
-- The current observation shows cross_city_move and support_requested are both true, triggering section e
+- Do not assume section requirements based on names alone
+- Verify each section against explicit policy rules
+- Avoid adding sections for false attributes
+- The policy may have exceptions not covered in the reference material
 
 Current observations and environment feedback always override this skill.

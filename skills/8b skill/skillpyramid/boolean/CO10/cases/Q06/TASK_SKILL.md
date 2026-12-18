@@ -1,33 +1,34 @@
-# Path Team Assignment
+# SDK Team Assignment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assigns team ownership to files based on their path structure using a prioritized condition evaluation.
+Classify file ownership by evaluating directory structure and filename patterns against predefined conditions.
 
 ## Possible Strategies
-1. Check if path starts with `sdk/tests/` (condition b) - this takes priority over payments directory detection
-2. If condition b is met, use the shared logic that maps test files to @example/quality
-3. If condition b is not met, check for payments directory (condition a)
-4. If no specific conditions match, default to @example/core
+1. Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a). If true, assign to `@example/payments`.
+2. If condition a is false, check if the path starts with `sdk/tests/` (condition b). If true, assign to `@example/quality`.
+3. If conditions a and b are false, check if any directory component is `generated`, `v2`, or `models` (conditions c/d/e). If true, assign to `@example/sdk-tooling`.
+4. If none of the above conditions are met, default to `@example/core`.
 
 ## Retrieved Lessons
-- Test files in `sdk/tests/` directories (condition b) override payments directory detection
-- Paths starting with `sdk/tests/payments/` require prioritizing condition b over condition a
-- Generated directories (condition c), v2 (d), and models (e) are secondary checks
-- .test files trigger quality team assignment when no higher-priority conditions apply
+- Prioritize directory structure over filename patterns for team assignment.
+- Generated/v2/models directories at any depth trigger `@example/sdk-tooling`.
+- Conditions are evaluated in strict order, with the first match determining the outcome.
 
 ## Execution Checklist
-- Check if path starts with `sdk/tests/` (condition b)
-- If true, assign to @example/quality
-- If false, check if payments directory exists after sdk/src/sdk/tests (condition a)
-- If true, assign to @example/payments
-- If no conditions match, default to @example/core
+- Split the path into components and identify the filename.
+- Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/`:
+  - If yes, select `@example/payments`.
+- If not, check if the path starts with `sdk/tests/`:
+  - If yes, select `@example/quality`.
+- If neither, scan all directory components for `generated`, `v2`, or `models`:
+  - If found, select `@example/sdk-tooling`.
+- If no matching directories, default to `@example/core`.
 
 ## Cautions
-- Condition b (tests directory) takes priority over condition a (payments directory)
-- Generated directories may trigger additional checks but are secondary
-- Filename extensions (condition f) are not used for team assignment
-- Nested payments directories are not considered for team assignment
+- Conditions are evaluated in the order a → b → c/d/e → default.
+- Generated/v2/models directories at any depth override later conditions.
+- Filename extensions (e.g., `.py`) are only considered if all prior conditions fail.
 
 Current observations and environment feedback always override this skill.

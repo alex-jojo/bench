@@ -1,33 +1,28 @@
-# Predict Split Case Rearrangement
+# Predict K1 Split Rearrangement
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing a key with a split color configuration by relocating the right card of the inspected color to the left half.
+Predict the queue state after pressing K1 when the color R is in a split case (one card in each half).
 
 ## Possible Strategies
-1. Confirm the SPLIT configuration for the inspected color (R for K1)
-2. Identify the right card (R10 in position 4) and left card (R25 in position 3)
-3. Execute right-to-left card swap maintaining color duality
+1. Confirm R cards are in split positions (one in left half, one in right half)
+2. Apply K1's split-case rule to move the right R card to position 3 (left half)
+3. Generate next_state by swapping the right R card with the card at position 3
 
 ## Retrieved Lessons
-- **split-case-right-to-left**: Move the right card of the inspected color to the left half while preserving the left card's position
-- **state-prediction-q04-h12**: SPLIT cases require specialized handling for right card relocation
-- **state-prediction-q04-h18**: Position-dependent rearrangement with SPLIT delegation
+- For K1's split case, the right R card (in the right half) is moved to position 3 (left half), swapping with the card originally at position 3.
+- This follows the pattern observed in multiple trajectories where K1's split case involves relocating the right card to the left half.
 
 ## Execution Checklist
-1. **Verify SPLIT case**: Confirm one R card in left half (position 3) and one in right half (position 4)
-2. **Identify cards**: Left card = R25 (position 3), Right card = R10 (position 4)
-3. **Execute rearrangement**: 
-   - Move right card (R10) from position 4 to position 2
-   - Preserve left card (R25) in position 3
-4. **Adjust queue**: 
-   - New positions: [G77, R10, R25, G73, B75, B38]
-   - Verify R cards are now both in left half (positions 2-3)
+- **Confirm Split Case**: Verify one R card is in positions 1-3 (left half) and one in 4-6 (right half).  
+  - Current queue: R25 (position 3) and R10 (position 4) → Valid split case.
+- **Identify Target Card**: Locate the right R card (R10 at position 4).
+- **Swap Positions**: Move R10 to position 3, shifting the card originally at position 3 (R25) to position 4.
+- **Generate Next State**:  
+  - New queue: [G77, G73, R10, R25, B75, B38]
 
 ## Cautions
-- Assumes consistent behavior across keys and colors as observed in trajectories
-- Verify color positions before execution
-- This prediction is specific to the observed trajectory and may not generalize to all scenarios
-
-Current observations and environment feedback always override this skill.
+- Assumes consistent behavior for K1's split case as observed in trajectories.
+- Requires exact position mapping between halves; no adjustments for other colors.
+- Valid only when split case parameters (one card in each half) are met.

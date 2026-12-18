@@ -1,37 +1,38 @@
-# Product Delivery Sequence
+# Product Delivery Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce and deliver a qualified product by sequentially processing core components, joints, and assembly steps using available starting stock.
+Deliver a qualified product by sequentially executing core processing steps using available materials, validating outputs through inspection, and submitting for delivery.
 
 ## Possible Strategies
-1. Confirm availability of `form_core` and `treat_core` from starting stock
-2. Process joint activation and shaping using available cores
-3. Assemble unit with formed core and shaped joint
-4. Calibrate bench before tuning unit
-5. Package final product before delivery
+1. Execute shape_joint to generate shaped_joint from starting_stock
+2. Assemble_unit using formed_core (already present) and shaped_joint
+3. Calibrate_bench before tune_unit to ensure fixture readiness
+4. Tune_unit using calibrated fixture
+5. Package_unit with assembled unit and tuned unit
+6. Validate all required outputs via inspection
+7. Submit for delivery using the deliver tool
 
 ## Retrieved Lessons
-- Use `direct-tool-application` for tools with inputs in starting_stock
-- Follow sequential processing order for delivery acceptance
-- Ensure all prerequisites are met before each processing step
+- Leverage pre-existing treated_core and formed_core from starting_stock
+- Maintain calibrate_bench → tune_unit sequence for fixture readiness
+- Validate all required outputs before submission to avoid rejection
+- Avoid redundant operations like form_core when formed_core is already present
 
 ## Execution Checklist
-1. **Inspect** to confirm `form_core` and `treat_core` are in `starting_stock`
-2. **Run `activate_joint`** using `treat_core` as input
-3. **Run `shape_joint`** using `form_core` as input
-4. **Run `assemble_unit`** with `form_core` and `shape_joint` outputs
-5. **Run `calibrate_bench`** to prepare tuning station
-6. **Run `tune_unit`** with `assemble_unit` output and calibration
-7. **Run `package_unit`** to prepare for delivery
-8. **Deliver** the final product using `deliver` tool
+1. **shape_joint**: Run joint-shaping station to produce shaped_joint (requires no inputs)
+2. **assemble_unit**: Run assembly station to produce assemble_unit (requires formed_core and shaped_joint)
+3. **calibrate_bench**: Run fixture calibration to produce calibrate_bench (required prerequisite for tune_unit)
+4. **tune_unit**: Run tuning station to produce tune_unit (requires calibrate_bench)
+5. **package_unit**: Run packaging station to produce package_unit (requires assemble_unit and tune_unit)
+6. **inspect**: Verify all outputs (shaped_joint, assemble_unit, calibrate_bench, tune_unit, package_unit) are in available_outputs
+7. **deliver**: Submit product for delivery acceptance
 
 ## Cautions
-- Ensure all prerequisites are met before each step (e.g., `calibrate_bench` before `tune_unit`)
-- Avoid repeating completed operations to prevent workpiece scrap
-- Verify all required outputs are in `available_outputs` before submission
-- Use `inspect` to confirm availability of inputs for each tool
-- Monitor remaining calls and work units to optimize resource usage
-
+- Missing any intermediate output will scrap the workpiece
+- Ensure calibrate_bench precedes tune_unit
+- Do not skip validation step before submission
+- Work units are limited (24 available), optimize tool usage
+- Submission fails if any required output is missing
 Current observations and environment feedback always override this skill.

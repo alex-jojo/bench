@@ -1,42 +1,41 @@
-# Product Delivery Workflow with Core Treatment
+# Product Delivery Sequence with Prerequisite Validation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce and deliver a qualified product by executing core treatment, joint shaping, and assembly steps in sequence.
+Produce and deliver a qualified product by executing core preparation, assembly, tuning, and packaging steps in the correct order while validating prerequisites via inspection.
 
 ## Possible Strategies
-1. Execute core treatment (`treat_core`) to generate treated core output
-2. Shape the activated joint (`shape_joint`) using the pre-existing activated joint from starting stock
-3. Calibrate the bench (`calibrate_bench`) to prepare the workstation
-4. Assemble the unit (`assemble_unit`) with treated core and shaped joint
-5. Tune the unit (`tune_unit`) for final adjustments
-6. Package the unit (`package_unit`) for delivery
-7. Submit the completed product using the `deliver` tool
+1. Confirm activated joint availability via inspection (already present in starting stock)
+2. Execute core treatment (treat_core) as prerequisite for core formation (form_core)
+3. Sequentially execute core formation, calibration, assembly, tuning, and packaging
+4. Finalize with delivery submission using the deliver tool
 
 ## Retrieved Lessons
-- **Core treatment first**: `treat_core` must precede joint shaping to satisfy dependency chains (from dependency-w09-r06 and dependency-w09-r08)
-- **Activated joint availability**: The starting stock provides `output:activate_joint` directly (from dependency-w09-r04)
-- **Submission tool**: Use `deliver` as specified in the task context (from dependency-w09-r08)
-- **Sequential processing**: All steps must be completed in order to meet delivery acceptance rules (from dependency-w09-r10)
+- **direct-tool-execution**: Execute tools only after confirming prerequisites via inspection
+- **dependency-w09-r11**: Treat core must precede form core
+- **dependency-w09-r09**: Sequential processing ensures delivery acceptance
+- **dependency-w09-r07**: Tuning requires validated assembly and calibration
 
 ## Execution Checklist
-1. **Confirm starting stock**: Verify `output:activate_joint` is available
-2. **Run treat_core**: Execute core-treatment station to produce `output:treat_core`
-3. **Inspect**: Check availability of `output:treat_core` in available_outputs
-4. **Run shape_joint**: Apply joint-shaping station to `output:activate_joint` for `output:shape_joint`
-5. **Inspect**: Confirm `output:shape_joint` is in available_outputs
-6. **Run calibrate_bench**: Execute fixture calibration to produce `output:calibrate_bench`
-7. **Inspect**: Verify `output:calibrate_bench` availability
-8. **Run assemble_unit**: Combine components using `output:treat_core` and `output:shape_joint`
-9. **Run tune_unit**: Final adjustments to produce `output:tune_unit`
-10. **Run package_unit**: Prepare product for delivery with `output:package_unit`
-11. **Inspect**: Confirm all required outputs are available
-12. **Deliver**: Submit product for delivery acceptance using `deliver` tool
+1. **Inspect** workpiece to confirm activated_joint is available (already present)
+2. **Execute treat_core** (requires no additional prerequisites)
+3. **Inspect** to verify treat_core output is available
+4. **Execute form_core** (requires treat_core)
+5. **Inspect** to confirm form_core output
+6. **Execute calibrate_bench** (no explicit prerequisites needed)
+7. **Execute assemble_unit** (requires activated_joint and form_core)
+8. **Inspect** to validate assemble_unit output
+9. **Execute tune_unit** (requires assemble_unit)
+10. **Execute package_unit** (requires tune_unit)
+11. **Inspect** final outputs: assemble_unit, calibrate_bench, tune_unit, package_unit
+12. **Deliver** product using submission tool 'deliver'
 
 ## Cautions
-- **Resource limits**: 24 work units are available - ensure steps don't exceed this
-- **Single-use constraint**: Repeating any processing step after success will scrap the workpiece
-- **Order dependency**: Missing prerequisites (e.g. untreated core) will prevent subsequent steps
-- **Submission requirement**: Must use `deliver` tool as specified in task context
-- **Inspection criticality**: Always verify output availability after each processing step
+- **Prerequisite dependency**: Treat_core must precede form_core to avoid processing errors
+- **Work unit limitation**: 24 units available - optimize tool execution order
+- **Inspection necessity**: Verify each output before proceeding to next step
+- **Submission requirement**: All outputs (assemble_unit, calibrate_bench, tune_unit, package_unit) must be available for delivery
+- **No parallel processing**: Sequential execution ensures proper dependency resolution
+
+Current observations and environment feedback always override this skill.

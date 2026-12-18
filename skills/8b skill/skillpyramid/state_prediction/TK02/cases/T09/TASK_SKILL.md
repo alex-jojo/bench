@@ -1,36 +1,31 @@
-# Valve-Driven Tank Adjustment via Comparative Analysis
+# Valve Effect Prediction for Tank Levels
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict how opening a valve affects four interconnected tanks by applying comparison-based adjustments to connected tanks and propagating changes to all tanks simultaneously.
+Predicts the resulting water levels in all four tanks after opening a specified valve with a confirmed comparison case, using standardized delta vectors for LOW cases.
 
 ## Possible Strategies
 1. Identify the valve's connected tanks (V3 connects C and D)
-2. Compare C and D levels (before opening) to determine comparison state (LOW)
-3. Apply V3's fixed adjustment rules for LOW comparison
-4. Calculate new levels with minimum 0 enforcement
+2. Confirm the comparison case (C=1 < D=2 = LOW)
+3. Apply the standardized delta vector for V3 LOW case: [-1, 0, -1, 0]
+4. Clamp all values to ≥0 after applying deltas
 
 ## Retrieved Lessons
-- **Valve Adjustment Rules**: For V3 (C-D), LOW comparison (C < D) increases the left tank (C) by 1. This is consistent across multiple skills (valve-comparison-adjustment-pattern, state-prediction-tk02-h19, state-prediction-tk02-h08).
-- **Simultaneous Updates**: All adjustments happen simultaneously, and negative values are clamped to zero.
-- **Comparison Dependency**: Adjustments are strictly based on the comparison state between connected tanks.
+- For V3 LOW case, delta vector is [-1, 0, -1, 0] (from valve-low-delta-v1-v2-v3)
+- All four tanks receive full delta vector simultaneously
+- Negative values are clamped to 0
 
 ## Execution Checklist
-- **Identify Connected Tanks**: V3 connects tanks C and D.
-- **Compare Levels**: Before opening, C=1 and D=2 → comparison is LOW (C < D).
-- **Apply Adjustment**: For LOW comparison with V3, increase C by 1. D remains unchanged.
-- **Calculate New Levels**: 
-  - A: 8 (unchanged)
-  - B: 6 (unchanged)
-  - C: 1 + 1 = 2
-  - D: 2 (unchanged)
-- **Clamp Values**: All levels are non-negative, no clamping needed.
+- Verify valve action is V3
+- Confirm C < D (1 < 2) for LOW case
+- Apply delta [-1, 0, -1, 0] to [A, B, C, D]
+- Clamp values: max(0, before + delta)
+- Output final levels [A, B, C, D]
 
 ## Cautions
-- Assumes correct identification of connected tanks (V3 connects C and D).
-- Requires accurate comparison state evaluation (LOW in this case).
-- Must apply all adjustments simultaneously to all tanks, not just the connected ones.
-- The rule for V3's LOW comparison consistently increases the left tank (C) by 1, as supported by multiple retrieved skills.
+- Assumes delta vector availability for V3 LOW case
+- Requires exact comparison case matching
+- Non-connected tanks (A and B) still receive full delta vector
 
 Current observations and environment feedback always override this skill.

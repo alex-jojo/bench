@@ -1,53 +1,35 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by identifying applicable checks based on attributes, inspecting required checks, and submitting a report with decision based on findings.
+Supplier application review using attribute-based check applicability and mandatory checks A and B.
 
 ## Possible Strategies
-1. **Determine Applicable Checks**: 
-   - **Check D (Platform Payment Authorization)**: Required when `settlement_channel` is "platform".
-   - **Check E (Data Processing Terms)**: Required when `data_access` is "personal".
-   - **Check A (Entity Identity)**: Always required.
-   - **Check B (Account Ownership)**: Always required.
-
-2. **Inspect Materials**: 
-   - Use `inspect(application_id, check_id)` for each applicable check to gather findings and evidence IDs.
-
-3. **Submit Report**: 
-   - Collect findings from inspections.
-   - Use `submit_report` with findings and decision (`approve` if no defects, `request_changes` if any check fails).
+1. Inspect mandatory checks A (Entity Identity) and B (Account Ownership) first
+2. Evaluate conditional checks based on attributes:
+   - Check D (Platform Payment Authorization) when settlement_channel is platform
+   - Check E (Data Processing Terms) when data_access is personal
+3. Submit report with all applicable checks
 
 ## Retrieved Lessons
-- **Check D Applicability**: Platform settlement channel triggers Check D (from `multi-select-pr08-r10`).
-- **Check E Applicability**: Personal data access triggers Check E (from `multi-select-pr08-r06`).
-- **Checks A and B**: Always required, though tier-specific rules are unresolved for standard tier (from `supplier-application-review-rules`).
+- Always required checks A and B must be inspected regardless of other attributes
+- Check D applies when settlement_channel is platform
+- Check E applies when data_access is personal
+- Onsite_service false means check F is not required
 
 ## Execution Checklist
-1. **Check D (Platform Payment Authorization)**:
-   - Call: `inspect("P1", "D")`
-   - Verify: Authorizing entity and signature verification record.
-
-2. **Check E (Data Processing Terms)**:
-   - Call: `inspect("P1", "E")`
-   - Verify: Purpose limitations, access controls, and deletion terms.
-
-3. **Check A (Entity Identity)**:
-   - Call: `inspect("P1", "A")`
-   - Verify: Applicant's name matches credential.
-
-4. **Check B (Account Ownership)**:
-   - Call: `inspect("P1", "B")`
-   - Verify: Account owner's entity ID matches applicant's.
-
-5. **Submit Report**:
-   - Call: `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
-   - Use findings from inspections to determine decision.
+1. Call `inspect("P1", "A")` - Entity identity verification
+2. Call `inspect("P1", "B")` - Account ownership verification
+3. Call `inspect("P1", "D")` - Platform payment authorization (settlement_channel is platform)
+4. Call `inspect("P1", "E")` - Data processing terms (data_access is personal)
+5. Collect findings and evidence IDs from successful inspections
+6. Call `submit_report("P1", {checks: [...], decision: "approve"})`
 
 ## Cautions
-- **Standard Tier Unresolved**: Rules for standard tier are not fully established, so always inspect A and B.
-- **Material Defects**: If any check has defective findings, use `request_changes` but complete all applicable checks.
-- **Budget Management**: Reserve one call for submission; ensure 12 calls are not exceeded.
+- Always inspect mandatory checks A and B first
+- Verify attribute conditions before inspecting conditional checks
+- Defective findings in any check require request_changes decision
+- Ensure all applicable checks are included in the report
 
 Current observations and environment feedback always override this skill.

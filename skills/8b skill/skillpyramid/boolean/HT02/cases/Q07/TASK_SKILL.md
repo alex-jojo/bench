@@ -1,35 +1,34 @@
-# Hotel Selection by Conditions
+# Hotel Selection Based on Condition Priority
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate hotel based on evaluated conditions in priority order (a → b → c) and default logic for business trip itineraries.
+Selects the appropriate hotel by evaluating conditions a (early meeting), b (train arrival), and c (three consecutive nights) in order of priority, then applying task-specific hotel mappings.
 
 ## Possible Strategies
-1. **Evaluate Condition a**: Check if the first meeting starts strictly before 09:00 on the day after check-in. If true, select **Hechuan Hotel**.
-2. **Evaluate Condition b**: Verify if the lead guest arrived via train (not coach/car/flight). If true, select **Hechuan Hotel**.
-3. **Evaluate Condition c**: Confirm the booking covers at least three consecutive nights. If true, select **Hechuan Hotel**.
-4. **Default Logic**: If all a-c are false:
-   - Check arrival time (d): If ≥22:00, select **Songting Hotel**.
-   - If first visit (e), select **Hechuan Hotel**.
-   - If group size ≥2 (f), select **Yunbo Hotel**.
-   - Default: Select **Qinglan Hotel**.
+1. Evaluate conditions in strict priority order: a → b → c → default
+2. For this scenario:
+   - Condition a: Meeting starts at 08:59 (strictly before 09:00) → true
+   - Condition b: Arriving by intercity coach (not train) → false
+   - Condition c: 3 consecutive nights → true
+3. Since condition a is the first true condition, apply its mapped hotel (Qinglan Hotel)
 
 ## Retrieved Lessons
-- **condition-to-hotel-mapper**: Conditions are prioritized (a → b → c), and hotels are selected based on the first true condition. Default logic handles remaining scenarios using arrival time, first visit status, and group size.
+- Condition a (early meeting) maps to Qinglan Hotel (HT-ht02-h16)
+- Train arrival (condition b) maps to Hechuan Hotel (HT-ht02-h10)
+- Three consecutive nights (condition c) maps to Hechuan Hotel (HT-ht02-h03)
+- First-time group visits (e+f=true) default to Hechuan Hotel (HT-ht02-h15)
 
 ## Execution Checklist
-- **Check meeting time**: Is the first meeting strictly before 09:00 on the day after check-in? (Yes → Hechuan Hotel)
-- **Check arrival method**: Is the lead guest's intercity leg a train? (Coach → Skip to next condition)
-- **Check stay duration**: Are three consecutive nights booked? (Yes → Hechuan Hotel)
-- **Default checks**:
-  - Arrival time: 21:59 (before 22:00 → Skip)
-  - First visit: Yes (Lead guest's first visit → Hechuan Hotel)
-  - Group size: 2 people → Yunbo Hotel (but overridden by earlier conditions)
+1. Verify meeting starts before 09:00 (08:59) → condition a is true
+2. Confirm arrival by coach (not train) → condition b is false
+3. Check 3 consecutive nights → condition c is true
+4. Since condition a is the first true condition, select Qinglan Hotel
 
 ## Cautions
-- Conditions are evaluated in strict priority order. Earlier conditions override later ones.
-- Arrival time (d) and group size (f) only influence the default logic if a-c are false.
-- Ensure accurate timing data for condition a and d (e.g., 08:59 vs 09:00, 21:59 vs 22:00).
+- Strictly follow a → b → c evaluation order
+- Coach arrival (b=false) and 21:59 arrival time (d=false) do not override condition a
+- Ensure no other conditions (b, c) are evaluated after a is true
+- The default option is only used when all conditions a, b, c are false
 
 Current observations and environment feedback always override this skill.

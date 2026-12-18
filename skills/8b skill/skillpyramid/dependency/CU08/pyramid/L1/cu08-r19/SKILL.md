@@ -1,32 +1,32 @@
 ---
 name: dependency-cu08-cu08-r19
 description: |
-  Skill: Text Installation Workflow with Shared Sequence
+  Installs text readiness by reusing shared component sequence
 ---
 
-### Skill: Text Installation Workflow  
+### Provisional Skill: Sequential Component Installation for Text Readiness  
 **Purpose**  
-Leverages a validated shared sequence to install prerequisite components and achieve `text_ready`, ensuring dependency fulfillment through modular reuse.  
+Installs text readiness by reusing the shared component installation sequence for foundational elements.
 
 **When to Use**  
-- When `text_ready` is required as a prerequisite for higher-level tasks  
-- When starting_stock includes `runtime_ready` but lacks subsequent components  
+When text readiness is required and the shared component sequence is already available.
 
 **Inputs / Expected Context**  
-- `runtime_ready` from `starting_stock`  
-- No prior `glyph_ready`, `font_ready`, or `text_ready` components  
+- Starting stock with no pre-installed components  
+- Available work units for installation steps  
+- The shared component sequence must be available via reuse  
 
 **Workflow**  
-1. [reuse skill: runtime-glyph-font-text-installation | when: runtime_ready | provides: text_ready]  
+1. [reuse skill: sequential-component-installation | when: core components needed | provides: runtime_ready, glyph_ready, font_ready, text_ready, layout_ready, raster_ready, pdf_ready]  
+2. Confirm all seven components are in `available_outputs` before proceeding  
 
 **Verification**  
-- Confirm `text_ready` is in `available_outputs`  
-- Ensure no irreversible failures occurred during installation  
+Check that `text_ready` and all prerequisite components (`runtime_ready`, `glyph_ready`, `font_ready`, `layout_ready`, `raster_ready`, `pdf_ready`) are present in `available_outputs`.  
 
 **Constraints / Guardrails**  
-- Must use the shared sequence for component installation  
-- Missing any step voids the image and ends the order  
-- Cannot install non-sequential components (e.g., `layout` or `pdf`) without voiding the image  
+- Strict order enforcement via shared skill  
+- Each component must be installed exactly once  
+- Missing prerequisites at any step causes irreversible failure  
 
 **Output**  
-- `text_ready` as the final output of the sequence
+Text readiness (`text_ready`) and all prerequisite components from the shared sequence, ready for downstream tasks

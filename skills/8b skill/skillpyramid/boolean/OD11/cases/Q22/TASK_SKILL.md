@@ -1,31 +1,32 @@
-# Promotion Evaluation Schema
+# Promotion Evaluation Logic
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion by evaluating conditions in priority order and applying the first true condition's mapped promotion. If all conditions fail, default to "No promotion".
+Selects the correct promotion based on sequential condition evaluation and feedback handling.
 
 ## Possible Strategies
-1. Check if order meets condition 1 (app + store-brand item) for "Double points".
-2. If not, check condition 2 (subtotal ≥200 or weekend) for "CNY 20 off" or "Free shipping".
-3. If all fail, apply default "No promotion".
+1. Check if the order meets the first condition (app placement)
+2. If not, check the second condition (store-brand item)
+3. If not, check the third condition (Saturday placement)
+4. If none apply, default to "No promotion"
 
 ## Retrieved Lessons
-- Prioritize "Double points" for app + store-brand combinations (od-od11-h18)
-- Use "No promotion" as default when key conditions fail (od-od11-h13)
-- Consider weekend (Saturday) for "Free shipping" (od-od11-h07)
+- When app placement (c) is the first true condition, apply "CNY 20 off" promotion
+- Store-brand items (e) and Saturday placements (f) are secondary conditions
+- Feedback handling must preserve original condition evaluation order
 
 ## Execution Checklist
-- Check if order was placed via app (c) and includes store-brand item (e)
-- If true, select "Double points" promotion
-- If false, check if subtotal ≥200 (d) or order on weekend (f)
-- If either is true, select "CNY 20 off" or "Free shipping" respectively
-- If all conditions false, select "No promotion" as default
+- Verify order was placed via app (c) - true
+- Check if app placement triggers "CNY 20 off" promotion
+- Confirm subtotal (86 CNY) is below 200 threshold (d false)
+- Ensure no conflicting feedback indicates "CNY 20 off" is invalid
+- Default to "No promotion" only if all conditions fail
 
 ## Cautions
-- Ensure conditions are evaluated in exact order
-- Avoid overlapping condition logic
-- Verify all facts are uniquely mapped
-- Do not assume conditions not explicitly stated in observations
+- Prioritize app placement (c) over other conditions
+- Ensure subtotal calculation excludes shipping costs
+- Do not apply "CNY 20 off" if feedback indicates it's incorrect
+- Maintain sequential condition evaluation order
 
 Current observations and environment feedback always override this skill.

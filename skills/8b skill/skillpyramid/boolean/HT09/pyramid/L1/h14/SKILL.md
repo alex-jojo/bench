@@ -1,37 +1,31 @@
 ---
 name: ht-ht09-h14
 description: |
-  Hotel selection when condition a is true with Yunbo Hotel exclusion
+  Excludes Yunbo Hotel from consideration when condition a is true, using shared condition evaluation logic.
 ---
 
-# Hotel Selection for Condition a with Yunbo Exclusion
-
 ## Purpose
-Selects a hotel when condition a (meeting before 09:00 post-check-in) is true while excluding Yunbo Hotel based on observation.
+Excludes Yunbo Hotel from consideration when condition a (meeting before 09:00) is true, using shared condition evaluation logic.
 
 ## When to Use
-[reuse skill: condition-evaluation-order | when: condition a is true | provides: condition evaluation]
-- Condition a is true (meeting time < 09:00)
-- Yunbo Hotel is explicitly invalid for this scenario
+When evaluating hotel selection and condition a (meeting before 09:00) is true.
 
 ## Inputs / Expected Context
-- Condition a status (meeting before 09:00 post-check-in)
-- Default hotel option (Songting, Hechuan, Qinglan)
+- Conditions a, b, c (boolean flags)
+- Hotel options: Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: condition a is true | provides: condition evaluation]
-2. If selected hotel is Yunbo Hotel, exclude it and choose from remaining options
-3. Select final hotel from Songting, Hechuan, or Qinglan
+1. [reuse skill: condition-to-hotel-selector | when: conditions a, b, c are evaluated | provides: hotel selection based on first true condition]
+2. If condition `a` is true, exclude Yunbo Hotel from the selection.
+3. If condition `a` is false, proceed with the hotel selected by the shared logic.
 
 ## Verification
-- Confirm condition a is true (meeting time < 09:00)
-- Validate Yunbo Hotel is excluded
-- Ensure selection from valid alternatives
+Confirm the selected hotel is not Yunbo Hotel when condition a is true. Validate that the shared logic handles other conditions correctly.
 
 ## Constraints / Guardrails
-- Only applicable when condition a is true
-- Requires explicit default options for fallback
-- Cannot override condition evaluation order
+- Only applicable when condition a is true.
+- Relies on the shared logic for condition evaluation order and default selection.
+- Does not override other conditions (b or c) if they are true.
 
 ## Output
-- Selected hotel from Songting, Hechuan, or Qinglan
+The hotel selected based on the first true condition (excluding Yunbo Hotel when condition a is true).

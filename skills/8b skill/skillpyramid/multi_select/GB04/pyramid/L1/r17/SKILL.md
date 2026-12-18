@@ -1,34 +1,32 @@
 ---
 name: multi-select-gb04-r17
 description: |
-  Skill: Gift Box Packing Rules Based on Order Attributes with Conditional Inclusion
+  Skill: Gift Box Packing Policy for Profile-30 with base gift wrap reuse
 ---
 
-### Skill: Gift Box Packing Rules Based on Order Attributes with Conditional Inclusion
+### Skill: Gift Box Packing Policy for Profile-30
 
 #### Applicability Rules
-- **Item `f` (Extra cushioning pad)**: Required **if** `courier` is true.  
-  *Evidence*: In trajectory R17, `courier` is true, and `f` was included in the sealed box.  
+- **Base Items (gift_wrap = true):**  
+  [reuse skill: gift-wrap-base-items | when: gift_wrap is true | provides: base gift wrap items a, b, e]  
+- **Item `d` (Tasting sample):** Required **only if** `gift_wrap` is true.  
+  *Evidence:* Included in R17’s sealed box when `gift_wrap` was true.  
+- **Item `f` (Extra cushioning pad):** Required **only if** `gift_wrap` is true.  
+  *Evidence:* Included in R17’s sealed box when `gift_wrap` was true.  
 
-- **Item `a` (Tea) and `b` (Cookies)**: Required **if** `member` is true.  
-  *Evidence*: In R17, `member` is true, and `a`/`b` were included.  
-
-- **Item `d` (Tasting sample)**: Required **if** `first_order` is true.  
-  *Evidence*: In R17, `first_order` is true, and `d` was included.  
-
-- **Item `e` (Decorative ribbon)**: **Not required** when `gift_wrap` is true in this profile.  
-  *Evidence*: In R17, `gift_wrap` is true, but `e` was excluded from the sealed box.  
-
-- **Items `c` (Birthday card), `x` (Brand sticker), `y` (Coaster)**: **No evidence** of inclusion or exclusion in this profile.  
-
-#### Packing & Sealing Procedure
-1. [reuse skill: conditional-item-inclusion-based-on-attributes | when: order attributes are known | provides: core conditional item inclusion logic]
-2. **Pack items** as determined by the shared skill's logic for all applicable items.  
-3. **Seal** the box only after confirming it contains exactly the required items (no extra or missing units).  
+#### Packing and Sealing Procedure
+1. **Trigger base gift wrap items** via `gift-wrap-base-items` when `gift_wrap` is true.  
+2. **Pack `d` (Tasting sample)** if `gift_wrap` is true.  
+3. **Pack `f` (Extra cushioning pad)** if `gift_wrap` is true.  
+4. **Seal** the box only after confirming all required items are included and no extras are present.  
 
 #### Unresolved Uncertainty
-- Rules for `c`, `x`, and `y` remain untested due to insufficient data.  
-- The exclusion of `e` in R17 may depend on specific attribute combinations not captured in the provided data.  
+- **Items `c` (Birthday card), `x` (Brand sticker), `y` (Coaster):**  
+  - No evidence in R17 confirms their inclusion conditions.  
+  - Possible dependencies on other attributes (e.g., `birthday`, `member`, `courier`) remain untested.  
 
-#### Cited Evidence
-- **Trajectory R17**: `first_order` and `member` are true, and the sealed box includes `a`, `b`, `d`, and `f`. `e` is excluded despite `gift_wrap` being true.
+#### Notes
+- The policy prioritizes `gift_wrap` as a key trigger for additional items.  
+- A single example cannot establish universal rules (e.g., `a` and `b` might depend on other attributes in other profiles).  
+
+**Cited Trajectory:** R17 (Steps 1–5).

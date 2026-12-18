@@ -1,32 +1,27 @@
 ---
 name: dependency-r09-r05
 description: |
-  Produce mapped_rows by loading the dictionary, expanding the account group via a reusable expand-group operation, and mapping lines.
+  Provisional Skill: **Reporting-Line Assignment via Mapped Rows with Group Expansion using expand-group**
 ---
 
-## Purpose
-Produce `mapped_rows` by loading the dictionary, expanding the account group via a reusable operation, and mapping lines.
+### Provisional Skill: **Reporting-Line Assignment via Mapped Rows with Group Expansion using expand-group**
 
-## When to Use
-When the deliverable requires `mapped_rows` and the worksheet lacks `account_expanded`, with `account_index` and `dictionary_attached` available in `starting_stock`.
+**Supported Rules:**  
+1. **Prerequisite Order:** To produce `mapped_rows`, the sequence `load_dictionary → [reuse skill: expand-group | when: expand account group | provides: account_expanded] → map_lines` must be executed before `publish`.  
+   - *Applicability:* Valid for work orders requiring `mapped_rows` as the deliverable, where `starting_stock` includes `account_index` and `period_expanded/store_expanded`.  
+   - *Observation:* Trajectory R05 successfully achieves `mapped_rows` only after `load_dictionary` (step 1), the expanded account group (step 2), and `map_lines` (step 3).  
 
-## Inputs / Expected Context
-- `account_index` from `starting_stock`  
-- `period_expanded` and `store_expanded` from `starting_stock` (optional)  
-- Externally provided dictionary (via `load_dictionary`)  
+2. **Single-Use Constraints:** Once `map_lines` is applied, reusing it or other tools (e.g., `aggregate`) voids the candidate (as seen in the irreversible failure rule).  
+   - *Applicability:* Critical for avoiding redundant steps in resource-constrained scenarios (e.g., limited `work_units`).  
 
-## Workflow
-1. [reuse skill: expand-group | when: expand account group | provides: account_expanded]  
-2. [reuse skill: map_lines | when: map source rows to reporting lines | provides: mapped_rows]  
-3. [reuse skill: publish | when: worksheet meets deliverable criteria | provides: task_success]  
+**Unresolved Cases:**  
+- **Alternative Paths:** Could `expand_period` or `expand_store` replace `expand_account` in some contexts? The evidence rules this out for this instance, as the expanded account group was explicitly required (step 2).  
+- **Dictionary Dependency:** If `dictionary_attached` is already present (e.g., from prior steps), `load_dictionary` might be skipped. However, this trajectory assumes it is initially missing.  
 
-## Verification
-Confirm `mapped_rows` is generated and `task_success` is achieved via terminal feedback.
+**Caveats:**  
+- This skill applies to the specific case where `mapped_rows` is the target and `account_index` is part of `starting_stock`.  
+- A failed publication (e.g., missing `mapped_rows`) could result from omitting the expanded account group or `map_lines`, as seen in the irreversible failure rule.  
 
-## Constraints / Guardrails
-- Requires `dictionary_attached` as a prerequisite for `map_lines`  
-- `expand-group` must succeed to avoid voiding the candidate  
-- No aggregation needed for this deliverable  
-
-## Output
-`mapped_rows` ready for submission, with `task_success` confirmation.
+**Cited Evidence:**  
+- Trajectory R05 (ID: R05) demonstrates the successful sequence of steps leading to `mapped_rows` and publication.  
+- Observations confirm that `load_dictionary` and the expanded account group are prerequisites for `map_lines` in this context.

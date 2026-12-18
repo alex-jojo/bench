@@ -1,36 +1,37 @@
 ---
 name: dependency-r04-r05
 description: |
-  Mapping with Dictionary and Period Expansion using Expand Store
+  Enable mapping by first ensuring the dictionary is loaded and the period group is expanded via reuse, then generating mapped rows for publication.
 ---
 
-### Provisional Skill: Mapping with Dictionary and Period Expansion
+### Provisional Skill: **Mapping Requires Dictionary and Period Expansion via Reuse**
 
 **Purpose**  
-Map source rows to reporting lines using a dictionary and period expansion, leveraging shared operations like `expand_store` for consistency.
+Enable mapping by first ensuring the dictionary is loaded and the period group is expanded, then generating mapped rows for publication.
 
 **When to Use**  
-Use this skill when the target deliverable is `mapped_rows` and `store_expanded` requires explicit expansion via `expand_store`. Ensure `account_expanded` and `source_rows` are available in `starting_stock`.
+- When the deliverable is `mapped_rows` and `source_rows` are period-grouped but not directly available.  
+- When the workflow requires reusing the `expand-group` skill for period expansion.  
 
 **Inputs / Expected Context**  
-- Base worksheet must be present in `starting_stock`.  
-- `account_expanded` and `store_expanded` must be available, or `expand_store` must be called if missing.  
-- `source_rows` must be accessible via the base worksheet or derived outputs.  
+- A worksheet with `base_worksheet` and `dictionary_attached` as prerequisites.  
+- The need to expand the period group to unlock `source_rows` for mapping.  
 
 **Workflow**  
-1. [reuse skill: expand-store | when: store_expanded is missing | provides: store_expanded]  
-2. Execute `load_dictionary` to attach the account dictionary.  
-3. Execute `expand_period` to open the period group.  
-4. Execute `map_lines` to assign reporting lines.  
-5. Publish the worksheet if `mapped_rows` meets the deliverable criteria.  
+1. **Load the dictionary** (`load_dictionary`) to attach the account dictionary, required for mapping.  
+2. **Reuse** `[reuse skill: expand-group | when: period expansion | provides: period_expanded]` to expand the period group, unlocking `source_rows`.  
+3. **Map lines** (`map_lines`) using the now-accessible `source_rows` and attached dictionary.  
+4. **Publish** the worksheet once `mapped_rows` is generated, fulfilling the deliverable.  
 
 **Verification**  
-Confirm `store_expanded` and `period_expanded` appear in `available_outputs` after their respective operations. Use `inspect` to validate outputs before publication.  
+- Confirm `dictionary_attached` is present before expansion.  
+- Validate `period_expanded` is available after reusing `expand-group`.  
+- Ensure `mapped_rows` is generated and published as the final output.  
 
 **Constraints / Guardrails**  
-- Processing is single-use: Reapplying `expand_store` or other steps voids the candidate.  
-- Requires `starting_stock` to contain the base worksheet.  
-- Cannot be used if other grouping expansions (e.g., `account_expanded`, `period_expanded`) are required alongside `store_expanded`.  
+- **Dependency on `expand-group`**: This skill assumes the `expand-group` skill is available for period expansion.  
+- **Single-step expansion**: The period group must be expandable in isolation; nested expansions are not supported.  
+- **Irreversible failure**: Missing prerequisites (e.g., `dictionary_attached`) will terminate the workflow.  
 
 **Output**  
-The `mapped_rows` output, ready for publication if it matches the deliverable requirement.
+- The `mapped_rows` output, derived from expanded period data and dictionary mapping, ready for publication.

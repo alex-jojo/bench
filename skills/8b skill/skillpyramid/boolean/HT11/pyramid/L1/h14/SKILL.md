@@ -1,35 +1,32 @@
 ---
-name: ht-ht11-h14
+name: HT-ht11-h14
 description: |
-  Selects Hechuan Hotel when condition a is true, leveraging shared condition evaluation logic
+  Selects Hechuan Hotel when condition `a` is true using the condition evaluation order
 ---
 
-# HT-ht11-h14: Hechuan Hotel Selection
+# Hotel Selection for Condition `a`
 
 ## Purpose
-Selects Hechuan Hotel when condition a is true by reusing shared condition evaluation logic.
+Selects **Hechuan Hotel** when condition `a` (meeting before 09:00 on the day after check-in) is true, using the standardized condition evaluation order.
 
 ## When to Use
-- When a meeting starts strictly before 09:00 on the day after check-in
-- As part of hotel selection workflow with condition evaluation logic
+When condition `a` is explicitly true and no higher-priority conditions (e.g., `b` or `c`) are applicable.
 
 ## Inputs / Expected Context
-- Observation about meeting time (a)
-- Access to condition-evaluation-logic skill
-- Task-specific hotel options (Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel)
+- Trip itinerary with condition `a` evaluated as true
+- Hotel selection criteria based on condition evaluation order
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: condition a is true | provides: hotel selection]
-2. Return hotel selected by the shared logic for condition a
+1. [reuse skill: condition-evaluation-order | when: condition `a` is true | provides: ordered condition check]
+2. If condition `a` is the first true condition in the evaluation sequence:
+   - Select **Hechuan Hotel** as the required contract hotel
 
 ## Verification
-- Confirm condition a is the first true condition in the evaluation sequence
-- Validate hotel selection matches Hechuan Hotel when condition a is met
+Confirm the hotel selection aligns with the condition evaluation order and matches the observed outcome for H14.
 
 ## Constraints / Guardrails
-- Only applies when condition a is the first true condition
-- Requires access to condition-evaluation-logic skill
-- Does not handle other conditions or defaults
+- Only applies when `a` is true and no higher-priority conditions override it
+- Relies on the condition-evaluation-order skill for strict condition prioritization
 
 ## Output
-Hotel name: Hechuan Hotel (when condition a is the first true condition)
+**Hechuan Hotel** as the selected contract hotel when condition `a` is true

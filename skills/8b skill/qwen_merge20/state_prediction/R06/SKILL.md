@@ -4,65 +4,81 @@
 # Track Map Button Interaction Skill
 
 ## Application Procedure
+1. **Identify the Button and Inspection Pair**:  
+   - Use `inspection_pairs` to map the button to its assigned track (e.g., K1 → AB, K2 → CD, K3 → BE).  
+   - Determine the **pre-press state** of the inspection pair's track (present/absent).  
 
-1. **Determine Pre-Press Relationship for Inspection Pair**:
-   - **Direct**: If the track between the inspection pair (e.g., AB, CD, BE) exists in the initial state.
-   - **Indirect**: If the track is absent but stations are connected via other tracks (e.g., C and D connected through A).
-   - **Disconnected**: If the track is absent and no alternate route exists between the stations.
+2. **Classify Pre-Press Relationship**:  
+   - **Direct**: Track exists between the inspection pair (e.g., AB is present).  
+   - **Indirect**: Track is absent but stations are connected via other tracks (e.g., AC and AE exist, enabling A-B connectivity).  
+   - **Disconnected**: Track is absent and no indirect route exists (e.g., no tracks connect A-B).  
 
-2. **Apply Button Press Effect**:
-   - **Toggle the Track**: If the inspection pair's track is present, remove it; if absent, add it.
-   - **Preserve Other Tracks**: Only the inspection pair's track is modified; all other tracks remain unchanged.
+3. **Apply Toggle Rule**:  
+   - If the inspection pair's track is **absent**, **add** it.  
+   - If the inspection pair's track is **present**, **remove** it.  
+   - **Keep all other tracks unchanged** during the toggle.  
 
-3. **Classify Post-Press Relationship**:
-   - Re-evaluate connectivity based on the updated track configuration.
+4. **Post-Press Validation**:  
+   - Check if the toggle aligns with the expected behavior (e.g., K2 toggles CD).  
+   - If anomalies occur (e.g., non-inspection tracks are modified), document as unresolved cases.  
+
+---
 
 ## Conditional Rules
+### Button-Specific Behavior
+- **K1 (AB)**:  
+  - Toggles the **AB** track.  
+  - **Pre-press Classification**:  
+    - Direct: AB exists.  
+    - Indirect: AB is absent but connected via other tracks (e.g., AC, AE).  
+    - Disconnected: AB is absent and no indirect route exists.  
 
-### Rule 1: Track Presence Determines Direct Relationship
-- **If** the inspection pair's track (e.g., AB, CD, BE) exists in the initial state:
-  - **Relationship**: Direct.
-  - **Effect**: Pressing the button removes the track.
+- **K2 (CD)**:  
+  - Toggles the **CD** track.  
+  - **Pre-press Classification**:  
+    - Direct: CD exists.  
+    - Indirect: CD is absent but connected via other tracks (e.g., AC, AD).  
+    - Disconnected: CD is absent and no indirect route exists.  
 
-### Rule 2: Indirect Relationship via Existing Tracks
-- **If** the inspection pair's track is absent but stations are connected through other tracks (e.g., C and D via A):
-  - **Relationship**: Indirect.
-  - **Effect**: Pressing the button adds the track.
+- **K3 (BE)**:  
+  - Toggles the **BE** track.  
+  - **Pre-press Classification**:  
+    - Direct: BE exists.  
+    - Indirect: BE is absent but connected via other tracks (e.g., BD, DE).  
+    - Disconnected: BE is absent and no indirect route exists.  
 
-### Rule 3: Disconnected Relationship
-- **If** the inspection pair's track is absent and no alternate route exists:
-  - **Relationship**: Disconnected.
-  - **Effect**: Pressing the button adds the track.
+### Relationship Classification Logic
+- **Direct**: Track exists (e.g., AB is present).  
+- **Indirect**: Track is absent but stations are connected via other tracks (e.g., AC and AE exist, enabling A-B connectivity).  
+- **Disconnected**: Track is absent and no indirect route exists (e.g., no tracks connect A-B).  
 
-### Rule 4: Consistent Toggle Behavior
-- **Always** toggle the inspection pair's track, regardless of the map state.
-- **Example**: Pressing **K1 (AB)** toggles AB; pressing **K2 (CD)** toggles CD; pressing **K3 (BE)** toggles BE.
-
-## Pre-Press Relationship Classification for Instance R06
-
-Given the initial tracks `["AC", "AD", "BE", "CE"]`:
-
-- **K1 (AB)**:
-  - **Track AB**: Absent.
-  - **Indirect Path**: No path exists between A and B (A is connected to C/D; B is connected to E; no shared connections).
-  - **Relationship**: **Disconnected**.
-
-- **K2 (CD)**:
-  - **Track CD**: Absent.
-  - **Indirect Path**: C is connected to A (AC), and D is connected to A (AD). Stations C and D are connected via A.
-  - **Relationship**: **Indirect**.
-
-- **K3 (BE)**:
-  - **Track BE**: Present.
-  - **Relationship**: **Direct**.
+---
 
 ## Unresolved Cases
+1. **Anomalous Track Modifications**:  
+   - **K2 (CD)**: Some trajectories show CD being removed when absent (e.g., initial state lacks CD, but K2 press removes AC). This contradicts the toggle rule and may indicate:  
+     - **Data inconsistency** (e.g., misrecorded track states).  
+     - **Untested rule**: K2 might affect non-inspection tracks (e.g., AC, DE, BC) under specific conditions.  
+   - **K1 (AB)**: In some steps, pressing K1 adds CD instead of AB, suggesting potential misalignment between button actions and track toggles.  
 
-- **Trajectory Discrepancies**: Some steps in the trajectory (e.g., H01, H04) show edits affecting non-inspection pair tracks (e.g., AC, DE). These may indicate data inconsistencies or untested rules, but the problem statement asserts that the same button and relationship always select the same edit. Thus, the toggle rule is prioritized unless explicitly contradicted.
+2. **Indirect Effects**:  
+   - Pressing K2 (CD) may indirectly alter other tracks (e.g., adding DE, BC) when CD is absent. This behavior is not explicitly defined in the problem statement and requires further validation.  
 
-- **Indirect Path Detection**: The classification of indirect paths depends on the current track configuration, which may vary across states. For example, if AB is absent but AC and AE exist, stations A and B are indirectly connected via C and E (if AE and AC are present).
+3. **Initial Track State Ambiguity**:  
+   - If the initial track list is incomplete (e.g., CD or BE not explicitly listed), the pre-press classification may rely on inferred connectivity. This introduces uncertainty in relationship classification.  
+
+---
+
+## Supported Evidence
+- **Consistent Toggle Behavior**:  
+  - K1, K2, and K3 reliably toggle their inspection pair tracks in most steps (e.g., K1 adds AB when absent, removes AB when present).  
+  - Trajectory steps where the inspection pair track is toggled align with the expected rule (e.g., K3 adds BE when absent).  
+
+- **Terminal Goal Validation**:  
+  - If the goal requires specific tracks (e.g., AB and DE), the agent should verify that the toggle sequence achieves the target state.  
+
+---
 
 ## Conclusion
-
-The skill assumes that pressing a button toggles the inspection pair's track. Pre-press relationships are determined by the track's presence and connectivity. Discrepancies in the trajectory data are treated as potential errors or untested cases but do not invalidate the core toggle rule. The classification of relationships follows the presence of the track and the existence of indirect paths. This skill provides a deterministic framework for applying button presses and evaluating connectivity in the track map.
+The primary rule is that each button toggles its inspection pair track. Pre-press relationships depend on the presence of the track and connectivity via other tracks. While most trajectories support this rule, anomalies (e.g., non-inspection track modifications) remain unresolved. The agent should apply the toggle rule consistently and document discrepancies for further investigation.
 ```

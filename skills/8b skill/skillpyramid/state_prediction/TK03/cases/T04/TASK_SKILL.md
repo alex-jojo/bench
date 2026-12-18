@@ -1,37 +1,35 @@
-# Valve Action State Prediction
+# Valve State Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict tank levels after opening a specified valve (V1, V2, or V3) based on pre-action comparisons between connected tanks, applying deterministic adjustment rules for all four tanks simultaneously.
+Predict the resulting levels of all four tanks after opening a specified valve, using comparison-based delta vectors.
 
 ## Possible Strategies
-1. Verify valve assignment (V2 connects tanks B and C)
-2. Confirm comparison type (LOW indicates B < C)
-3. Apply V2's fixed adjustment pattern for LOW comparison: B decreases by 1, C increases by 1
-4. Maintain A and D levels unchanged since V1 and V3 are inactive
-5. Clamp negative values to zero (not needed here but required for other cases)
+1. Identify the specified valve (V2 in this case).
+2. Determine the comparison case between the connected tanks (B and C) based on the initial levels.
+3. Retrieve the fixed delta vector for the valve-comparison case pair.
+4. Apply the delta vector to all four tanks simultaneously, clamping negative values to zero.
 
 ## Retrieved Lessons
-- **Valve V2 (B-C) LOW comparison:** 
-  - B decreases by 1 (3 → 2)
-  - C increases by 1 (9 → 10)
-  - A and D remain unchanged (8 and 9)
-- **Simultaneous adjustments:** All four tanks are updated at once
-- **Zero clamping:** If any tank would drop below zero, set to zero (not applicable here)
+- **Valve Delta Vector Application**: Use predefined delta vectors for specific valve-comparison case pairs.
+- **V2 LOW Case**: The delta vector for V2 LOW is [-1, -1, +1, 0], as determined by the valve-delta-vector-application skill.
+- **Simultaneous Updates**: Ensure all four tanks are updated simultaneously with the delta vector.
 
 ## Execution Checklist
-- Confirm valve action is V2
-- Verify B (3) < C (9) for LOW comparison
-- Apply B↓1 (3→2) and C↑1 (9→10)
-- Maintain A (8) and D (9) unchanged
-- Ensure all changes occur simultaneously
-- Clamp any negative values to zero
+1. **Confirm Valve Identity**: The specified valve is V2, connected to tanks B and C.
+2. **Evaluate Comparison Case**: 
+   - Initial levels: B = 3, C = 9.
+   - Since 3 < 9, the comparison case is LOW.
+3. **Retrieve Delta Vector**: For V2 LOW, the delta vector is [-1, -1, +1, 0].
+4. **Apply Delta Vector**:
+   - A: 8 + (-1) = 7
+   - B: 3 + (-1) = 2
+   - C: 9 + 1 = 10
+   - D: 9 + 0 = 9
+5. **Clamp Values**: All values are non-negative, so no clamping is needed.
 
 ## Cautions
-- Only apply V2 adjustments when B < C
-- Ensure no other valves are active
-- Verify comparison direction matches valve assignment (B-C for V2)
-- Handle zero clamping for edge cases
-
-Current observations and environment feedback always override this skill.
+- Assumes the delta vector for V2 LOW is correctly defined as [-1, -1, +1, 0].
+- Ensures all tanks are updated simultaneously to maintain consistency.
+- No negative values are produced in this case, so clamping is not required.

@@ -1,44 +1,41 @@
 ---
 name: state-prediction-p08-h14
 description: |
-  Skill: Transition Rules for Glyphs g1, g2, g3 with Core Toggle Operation
+  Applies glyph-specific transition rules using a core toggle operation for the clicked cell and glyph-defined neighbor interactions
 ---
 
-### Skill: Transition Rules for Glyphs g1, g2, g3 with Core Toggle Operation
+## Purpose
+Applies glyph-specific transition rules, using a core toggle operation for the clicked cell and additional neighbor toggles based on glyph and original value.
 
-#### **g1 (Buttons: B, E, I)**
-- **Rule**: Clicking a g1 cell toggles itself (via core toggle operation) and, if the state was 0, toggles the cell directly below.
-- **Evidence**:
-  - **Step 1**: Clicking E (g1, state 1) → E toggles from 1 to 0 (no other changes).
-  - **Step 6**: Clicking B (g1, state 0) → B toggles from 0 to 1, and E (directly below B) toggles from 0 to 1.
+## When to Use
+- When a button is clicked and the task requires applying glyph-specific transition rules
+- As part of the general transition logic for the given instance
 
-#### **g2 (Buttons: C, D, G)**
-- **Rule**: Clicking a g2 cell toggles itself (via core toggle operation) and, if the state was 0, toggles the cell to the left.
-- **Evidence**:
-  - **Step 2**: Clicking G (g2, state 1) → G toggles from 1 to 0, and H (right of G) toggles from 1 to 0.
-  - **Step 3**: Clicking C (g2, state 1) → C toggles from 1 to 0 (no other changes; possibly edge case).
+## Inputs / Expected Context
+- The clicked cell's current value (0 or 1)
+- The cell's glyph (g1, g2, or g3)
+- The board state before the click
 
-#### **g3 (Buttons: A, F, H)**
-- **Rule**: Clicking a g3 cell toggles itself (via core toggle operation) and, if the state was 0, toggles the cell to the right.
-- **Evidence**:
-  - **Step 4**: Clicking F (g3, state 0) → F toggles from 0 to 1 (no other changes; possibly edge case).
-  - **Step 7**: Clicking A (g3, state 0) → A toggles from 0 to 1, and B (right of A) toggles from 1 to 0.
+## Workflow
+1. Identify the clicked cell's glyph and value.
+2. [reuse skill: toggle-cell-value | when: clicked cell is toggled | provides: core toggle operation]
+3. For the glyph and original value, apply the following neighbor toggles:
+   - **g1**: If original value was 0, toggle the cell directly below.
+   - **g2**: If original value was 0, toggle the cell directly below.
+   - **g3**: If original value was 0, toggle the cell directly to the right.
+4. Boundary Handling: Clip changes at board boundaries (e.g., no cell below a bottom row).
 
----
+## Verification
+- Confirm the clicked cell's value has changed via the core toggle.
+- Ensure neighbor toggles are applied as per the glyph-specific rules.
+- Check that boundary conditions are respected.
 
-### **Application Procedure**
-1. **Identify the glyph** of the clicked cell (g1, g2, g3).
-2. **Check the current state** of the clicked cell (0 or 1).
-3. [reuse skill: toggle-cell-value | when: cell is clicked | provides: toggle value]
-4. **If the state was 0**:
-   - **g1**: Toggle the cell directly below.
-   - **g2**: Toggle the cell to the left.
-   - **g3**: Toggle the cell to the right.
-5. **Simultaneously apply changes** using the original board state before the click.
-6. **Clip at board boundaries** (e.g., no cell to the left of A or right of I).
+## Constraints / Guardrails
+- Only affects the clicked cell and its specified neighbors.
+- Applies regardless of glyph type.
+- Respects board boundaries.
+- Neighbor toggles are based on the original value of the clicked cell.
+- Delegates cell value flipping to the canonical toggle-cell-value skill.
 
----
-
-### **Unresolved Cases**
-- **g2 and g3 edge cases**: Steps 3 (g2, state 1) and 4 (g3, state 0) show no adjacent changes, which may indicate boundary behavior or additional rules not fully observed.
-- **g1 and g2 state 0 behavior**: Inconsistent results suggest possible dependencies on position or other factors not captured in the provided trajectory.
+## Output
+- The updated board state with the clicked cell's value flipped and any applicable neighbor toggles

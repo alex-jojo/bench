@@ -1,37 +1,31 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selection Based on Employee Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Prepare an onboarding letter with conditionally required sections based on employee attributes, using reference data for field values.
+Selects required onboarding sections based on employee attributes while ensuring mandatory appointment inclusion through policy-based rules.
 
 ## Possible Strategies
-1. Identify required sections using attribute-based rules from retrieved skills
-2. Extract field values from reference data
-3. Write sections using write_section tool
-4. Submit the completed letter
+1. Prioritize mandatory sections (e.g., Appointment) using policy rules
+2. Evaluate conditional dependencies (e.g., cohort training → Training schedule)
+3. Verify remote work requirements (e.g., Remote access)
 
 ## Retrieved Lessons
-- Mandatory sections (Position/Start Date, Contact Info) are always included via a shared skill
-- Section C (Training) is required when cohort_training is true
-- Section F (Benefits) is required when normally_remote is true
-- No other sections are required based on current attribute values
+- Mandatory section 'a' (Appointment) is always required
+- Section 'c' (Training schedule) is required when cohort_training = true
+- Section 'f' (Remote access) is required when normally_remote = true
+- Section 'd' (Equipment handover) is only required when company_equipment = true
+- Section 'e' (Relocation support) is only required when cross_city_move = true and support_requested = true
 
 ## Execution Checklist
-1. Verify cohort_training flag is true (current observation: true)
-2. Write Section C (Training) with fields:
-   - training_session: TR-4803
-   - training_date: 2027-02-09
-3. Verify normally_remote flag is true (current observation: true)
-4. Write Section F (Benefits) with fields:
-   - access_slot: 2027-02-08 11:00 UTC
-5. Ensure mandatory sections (Position/Start Date, Contact Info) are included via reused skill
-6. Call submit() when all required sections are correctly written
+1. Add section 'a' (Appointment) - mandatory
+2. Check if cohort_training = true → add 'c' (Training schedule)
+3. Check if normally_remote = true → add 'f' (Remote access)
+4. Verify no other sections are required based on current facts
 
 ## Cautions
-- Do not include sections for false attributes (cross_city_move, support_requested, company_equipment)
-- Verify all fields match reference data exactly
-- Avoid duplicate sections
-- Reserve one call for submit()
+- Do not add sections not explicitly required by policy
+- Verify all conditions against current facts
+- Avoid adding untested sections like 'x' (Referral award) or 'y' (Anniversary benefit)
 
 Current observations and environment feedback always override this skill.

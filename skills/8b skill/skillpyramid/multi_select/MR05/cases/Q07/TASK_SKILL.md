@@ -1,30 +1,35 @@
-# Setup Training Room MR05
+# Device Requirements for Training Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the room for a training session by adjusting device states according to the booking attributes and policy rules.
+Configure room devices for a training session based on the fixed setup policy and attribute-based dependencies.
 
 ## Possible Strategies
-1. **Check Booking Attributes**: Confirm `training = true` and other attributes (`presentation`, `remote_attendees`, `large_meeting`, `breakout_groups`) are false.
-2. **Identify Required Devices**: Use policy rules to determine which devices must be on/off. For training, ensure device `e` is on (already correct). 
-3. **Adjust Devices**: Turn off devices `f` and `y` if they are on, as they are not required for training sessions.
-4. **Confirm Readiness**: Call `ready()` when all required devices are on and others are off.
+1. Verify training session status (training = true)
+2. Evaluate attribute-based device requirements:
+   - Enable base devices (a, b) for all training sessions
+   - Check if additional devices are required based on attributes
+3. Enable devices sequentially according to policy
+4. Confirm room readiness with final check
 
 ## Retrieved Lessons
-- **Skill: Room Setup for Training with Breakout Groups (multi-select-mr05-r02)**: Ensures device `e` is on for training sessions. Other devices (`c`, `f`, `y`) must be evaluated based on policy.
-- **Skill: Provisional Room Setup Rule for Training and Remote Attendance with Breakout Groups (multi-select-mr05-r14)**: Indicates `f` and `y` should be off for training, even without breakout groups.
-- **Skill: Large Meeting Breakout Group Configuration (multi-select-mr05-r11)**: Suggests turning off `f` and `y` for training, aligning with the observed need to deactivate non-essential devices.
+- Base devices (a, b) are always required for training sessions
+- Additional devices depend on specific attribute combinations
+- Avoid assumptions about device requirements based on attribute names
+- Fixed policy may override intuitive expectations
 
 ## Execution Checklist
-1. **Verify Initial State**: Devices `c`, `e`, `f`, `y` are on.
-2. **Turn Off `f` and `y`**: Use `set_device("f", false)` and `set_device("y", false)` if they are on.
-3. **Confirm Final State**: Ensure only required devices are on (`e`), and others are off.
-4. **Call `ready()`**: Finalize setup when all adjustments are complete.
+1. Confirm training = true (already satisfied)
+2. Enable **Main lighting (a)** for basic room visibility
+3. Enable **Door occupancy sign (b)** to indicate room status
+4. Verify no other attributes (presentation, remote_attendees, etc.) require additional devices
+5. Call ready() to confirm room setup
 
 ## Cautions
-- **Unresolved Device States**: Devices `c` and `d` are not explicitly addressed in the policy. Assume they are correct unless further rules apply.
-- **Policy Ambiguity**: If `f` or `y` are required for other untested attributes, manual verification may be needed.
-- **No Override for Correct States**: Leave devices already in the correct state (e.g., `e` on) unchanged.
+- Training sessions may require devices beyond explicit attributes
+- Avoid enabling devices not specified by the fixed policy
+- Ensure all devices are enabled before calling ready()
+- The policy may require devices not directly indicated by attribute names
 
 Current observations and environment feedback always override this skill.

@@ -1,40 +1,29 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selection for Remote Employees
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes and reference data.
+Selects required onboarding sections for remote employees based on their attributes and organizational policies.
 
 ## Possible Strategies
-1. Identify required sections using attribute-based rules
-2. Extract field values from reference data
-3. Write sections using the write_section tool
-4. Submit the final letter
+1. Always include section "a" (Appointment) as a mandatory first step.
+2. Add section "f" (Remote access) if the employee is normally remote.
+3. Include section "e" (Relocation support) when cross_city_move is false despite support_requested being false (per policy rules).
+4. Exclude sections not required by the current employee attributes.
 
 ## Retrieved Lessons
-- Use attribute-based rules to determine section inclusion
-- Always include mandatory sections "a" and "b" for position/start date and contact details
-- Include Section "f" (Access Slot) when normally_remote is true
-- Ensure fields match reference data exactly
-- Avoid duplicate sections
+- **multi-select-ol01-r01**: Always include "a" (Appointment) and evaluate other sections based on attributes.
+- **multi-select-ol01-r05**: Add "f" (Remote access) if normally_remote is true.
+- **multi-select-ol01-r01**: Include "e" (Relocation support) when cross_city_move is false, regardless of support_requested status.
 
 ## Execution Checklist
-1. Check employee attributes: normally_remote is true, others are false
-2. Write Section "a" (Position/Start Date) with:
-   - position: "Design Assistant"
-   - start_date: "2027-02-15"
-3. Write Section "b" (Contact Details) with:
-   - contact_name: "Sam Dale"
-   - contact_email: "sam.dale@example.org"
-4. Write Section "f" (Access Slot) with:
-   - access_slot: "2027-02-15 09:30 UTC"
-   - benefit_name: "museum pass"
-5. Submit the draft when all required sections are correctly written
+1. **Check "a" (Appointment)**: Always required. Use `add_section("a")`.
+2. **Check "f" (Remote access)**: Required if normally_remote is true. Use `add_section("f")`.
+3. **Check "e" (Relocation support)**: Required if cross_city_move is false (even if support_requested is false). Use `add_section("e")`.
 
 ## Cautions
-- No other sections are required due to false attributes
-- Ensure exact field values match reference data
-- Avoid adding duplicate sections
-- Submit only after verifying all sections are correct
+- Policy may require sections counterintuitive to their names; always verify dependencies between facts and catalog entries.
+- Ensure no duplicates or missing sections. Submit only when all required sections are added exactly once.
+- Relocation support ("e") is included based on policy rules, even if support_requested is false.
 
 Current observations and environment feedback always override this skill.

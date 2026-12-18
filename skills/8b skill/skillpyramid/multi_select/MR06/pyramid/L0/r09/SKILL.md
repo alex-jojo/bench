@@ -1,24 +1,33 @@
 ---
 name: multi-select-mr06-r09
 description: |
-  Skill: Provisional Rule for Large Meetings
+  Skill: Device Requirements for Small Group Meetings with Remote Attendees and Presentations
 ---
 
-### Skill: Provisional Rule for Large Meetings  
-**Supported by Trajectory R09**  
-When `large_meeting` is true, the required devices are **a, b, c** (on) and **d, x** (off). This aligns with the observed steps where these devices were adjusted to match the final on-list `["a", "b", "c"]`.  
+### Skill: Device Requirements for Small Group Meetings with Remote Attendees and Presentations
 
-**Evidence**:  
-- The booking attributes `large_meeting: true` and `presentation: true` (though presentation was not directly tied to device changes).  
-- The initial state had `d` and `x` on, but they were explicitly turned off during the steps, confirming they were not part of the target state.  
-- Devices `a` and `c` were turned on, matching the final on-list.  
+**Supported Rules:**  
+1. **Main Lighting (a)** is always required for any meeting, regardless of attributes.  
+2. **Video Conferencing Terminal (d)** is required when `remote_attendees` is true.  
+3. **Projector (c)** is required when `presentation` is true.  
 
-**Unresolved Alternatives**:  
-- Could `presentation: true` have influenced the need for devices `a` or `c`? The evidence does not explicitly link this, but the rule focuses on `large_meeting` as the primary driver.  
-- Could other attributes (e.g., `training: false`) affect device states? No direct evidence here, but the policy allows for up to two attributes per device.  
+**Applicability:**  
+- Applies to cases where `large_meeting` is false, `training` is false, and `breakout_groups` is false.  
+- **Excludes** devices like `e` (Lectern amplification), `f` (Shared whiteboard link), and `b` (Door occupancy sign), which were enabled in the trajectory but received **zero reward**, indicating they are **not required** under these conditions.  
 
-**Excluded Possibility**:  
-- The evidence rules out the need for `d` or `x` to remain on in this case, as they were explicitly turned off.  
+**Unresolved Cases:**  
+- **Lectern amplification (e)**: The trajectory enabled it but received no reward, suggesting it is **not required** for a small group with a presentation. However, if the presentation involves audio-heavy content (e.g., speeches), it might be needed. This remains unresolved.  
+- **Shared whiteboard link (f)**: Enabled but unnecessary, possibly due to the presence of a projector for visual content.  
+- **Door occupancy sign (b)**: Enabled but unrelated to the stated attributes, indicating it may not follow the fixed setup policy.  
 
-**Limitation**:  
-This rule is provisional and applies only to the observed case. Other scenarios (e.g., `large_meeting: true` with different attributes) may require additional testing.
+**Evidence:**  
+- Trajectory **R09** enabled `a`, `d`, `c` (rewarded 1 each) and `e`, `f`, `b` (rewarded 0). The final failure confirms **extra devices** (e, f, b) were unnecessary.  
+- **Policy alignment**: `d` (remote_attendees = true) and `c` (presentation = true) are required, while `a` is always on.  
+
+**Untested Possibility:**  
+- Could `e` be required if the presentation involves live audio (e.g., Q&A)? The evidence does not confirm this.  
+
+**Rule Summary:**  
+- **Required**: `a`, `d`, `c` (always or based on attributes).  
+- **Excluded**: `e`, `f`, `b` (no reward, likely unnecessary).  
+- **Reserve**: Further testing is needed for `e` in audio-intensive scenarios.

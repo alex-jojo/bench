@@ -3,43 +3,30 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on service failure, business impact, deadlines, and sender authority.
+Assigns priority levels (P0-P3) to emails based on service failure, customer impact, deadlines, executive senders, or urgent requests using a structured evaluation order.
 
 ## Possible Strategies
-1. Check for service failure (a) and business impact (b) or no workaround (c) for P0
-2. Verify deadline (d) for P1
-3. Confirm executive sender (e) and urgent request (f) for P2
-4. Default to P3 if none of the above conditions are met
+1. Check if the sender explicitly requests urgent action (f)
+2. Verify if a deadline exists (d) or if customer impact (b) and no workaround (c) are both true
+3. Confirm if the sender is an executive (e)
+4. Default to P3 if all conditions are false
 
 ## Retrieved Lessons
-- **No workaround (c)** alone triggers P0, but **deadline (d)** overrides other factors (MX-mx03-h10)
-- **Deadline (d)** directly maps to P1 regardless of other conditions (MX-mx03-h15)
-- **Executive (e) + urgent request (f)** combination triggers P2, but is secondary to deadlines (MX-mx03-h16)
-- **Urgent request (f)** without deadline (d) still requires checking all conditions in order (MX-mx03-h05)
+- When both deadline (d) and urgent request (f) are true, prioritize P1 per organizational policy
+- Explicit urgent requests (f) override other conditions only if they appear before (d) in the evaluation order
+- Service failure (a) takes precedence over all other conditions
 
 ## Execution Checklist
-1. **Check for service failure (a) and business impact (b) or no workaround (c)**:
-   - Is there a service failure? (a = false)
-   - Is the customer's business affected? (b = true)
-   - Is there no workaround available? (c = false)
-   - Condition 1: (a AND b) OR c → false
-
-2. **Verify deadline (d)**:
-   - Is there a stated deadline? (d = true - "delivery must be completed by 09:00 on November 10")
-   - Condition 2: d → true
-
-3. **Confirm executive sender (e) and urgent request (f)**:
-   - Is the sender an executive? (e = true)
-   - Is there an explicit urgent request? (f = true)
-   - Condition 3: e AND f → true (but condition 2 already triggered)
-
-4. **Default to P3**:
-   - If all conditions are false, use default P3
+- Check if the email explicitly states "urgent" or "immediate action" (f) - **True**
+- Verify if a deadline is mentioned (d) - **True** (delivery by 09:00 on November 10)
+- Confirm if sender is an executive (e) - **True** (Chief Operating Officer)
+- Check if customer business is affected (b) - **True** (customer work is blocked)
+- Verify if no workaround is available (c) - **False** (workaround exists)
+- Check if service failure is reported (a) - **False** (service is normal)
 
 ## Cautions
-- Prioritize conditions in exact order: condition 1 > condition 2 > condition 3
-- Deadline (d) always overrides executive urgency (e AND f) in priority hierarchy
-- Explicit urgent requests (f) are critical but secondary to deadlines
-- Verify all conditions in sequence - previous conditions take precedence even if later conditions are true
+- Deadline (d) takes precedence over sender role (e) in the evaluation order
+- Explicit urgency (f) only overrides if it appears before (d) in the condition check sequence
+- Always follow the strict evaluation order: a → (b ∧ c) ∨ d → e ∨ f
 
 Current observations and environment feedback always override this skill.

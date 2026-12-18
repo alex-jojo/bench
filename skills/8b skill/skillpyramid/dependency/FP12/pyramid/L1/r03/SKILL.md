@@ -1,38 +1,34 @@
 ---
 name: dependency-fp12-r03
 description: |
-  Generate floor slabs using resolved wall geometry and room boundaries.
+  Provisional Skill: Room Boundary Tracing with Door Position Resolution as a Prerequisite for Floor Slab Construction
 ---
 
-# Generate Floor Slabs Using Resolved Wall Geometry
+### Provisional Skill: Room Boundary Tracing with Door Position Resolution as a Prerequisite for Floor Slab Construction
 
-## Purpose  
-Create floor slabs by leveraging resolved wall networks and room boundaries.  
+**Supported Rule:**  
+To produce `floor_slabs`, the intermediate output `room_boundaries` must be generated via the `trace_rooms` tool. This is evidenced by the successful trajectory (R03) where `trace_rooms` was executed before `build_floor_slabs`, resulting in valid `floor_slabs` and task completion. The workflow now explicitly requires `resolve_door_positions` as a prerequisite to ensure wall network completeness before room boundary tracing.
 
-## When to Use  
-After assembling plan fragments (`stitch_sheets`) and calibrating metric alignment (`calibrate_mosaic`). Requires valid wall geometry and room definitions.  
+**Applicability:**  
+This rule applies to instances where the target deliverable is `floor_slabs` and the starting inventory includes an `assembled_plan` (to infer room enclosures). The workflow assumes that `room_boundaries` are required to define the spatial extents for slab construction, with `resolve_door_positions` ensuring wall network integrity.
 
-## Inputs / Expected Context  
-- `assembled_plan` (from `stitch_sheets`)  
-- `metric_mosaic` (from `calibrate_mosaic`)  
-- `source_sheets` (from `calibrate_east_sheet` and `calibrate_west_sheet`)  
-- `wall_network` (derived from `weld_endpoints`)  
+**Unresolved Cases:**  
+- **Calibration Dependency:** The trajectory did not use `calibrate_east_sheet`, `calibrate_west_sheet`, or `calibrate_mosaic`. While the starting stock includes `metric_mosaic`, the success of the task suggests calibration may not be mandatory here, but this remains untested.  
+- **Alternative Paths:** The absence of `door_positions` or `walls_with_openings` implies that openings are not required for this task, but this could vary across instances.  
 
-## Workflow  
-1. Execute `extract_wall_axes` to derive wall axes from the assembled plan  
-2. Use `split_intersections` to divide axes at crossings  
-3. Run `weld_endpoints` to form continuous wall network  
-4. [reuse skill: resolve-door-positions | when: wall_network formed | provides: door positions]  
-5. Apply `trace_rooms` to identify room boundaries  
-6. Execute `build_floor_slabs` to generate final output  
+**Evidence-Ruled Out:**  
+- Repeating `trace_rooms` or omitting it would fail, as the trajectory’s success depends on its execution before `build_floor_slabs`.  
+- The use of `split_intersections` or `weld_endpoints` is unnecessary for this specific deliverable, as the task succeeded without them.  
 
-## Verification  
-Confirm `floor_slabs` appears in `available_outputs` after execution.  
+**Caveat:**  
+This rule is instance-specific. A single successful trajectory cannot confirm this as a universal requirement. Other workflows might involve different dependencies (e.g., wall solids or door positions).
 
-## Constraints / Guardrails  
-- Requires complete wall network for accurate room tracing  
-- Cannot operate without validated room boundaries  
-- Must follow calibration and assembly steps in sequence  
+## Workflow
+1. [reuse skill: resolve-door-positions | when: wall network geometry is validated | provides: door positions for wall modifications]  
+2. Validate wall network completeness via `weld_endpoints` and `split_intersections`.  
+3. Use `trace_rooms` to calculate room boundaries.  
+4. Execute `build_floor_slabs` using `room_boundaries` as input.  
 
-## Output  
-`floor_slabs` - Constructed floor slabs with defined room boundaries
+## Constraints / Guardrails
+- Requires valid wall network geometry and resolved door positions; fails if inputs are incomplete.  
+- Single-use tool; cannot be repeated without voiding the workflow.

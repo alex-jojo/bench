@@ -1,35 +1,31 @@
 ---
 name: mx-mx02-h19
 description: |
-  Evaluates email priority by leveraging the shared logic of executive sender (e) and deadline (d) through the priority-determinant-e-d skill.
+  Determines email priority by reusing standardized condition evaluation logic
 ---
 
-# Email Priority Evaluation (Executive/Deadline)
-
 ## Purpose
-Determines email priority by leveraging the shared logic of executive sender (e) and deadline (d) through the priority-determinant-e-d skill.
+Assigns email priority using a standardized condition-checking process from a shared skill.
 
 ## When to Use
-- Emails from executives (e)
-- Emails with explicit deadlines (d)
-- When other conditions (a, b, c, f) are ambiguous or conflicting
+- When evaluating email urgency based on service failure, business impact, workaround availability, deadlines, executive involvement, or urgent requests.
 
 ## Inputs / Expected Context
-- Sender's executive status (e)
-- Presence of deadline (d)
-- Other conditions (a, b, c, f) as needed
+- Facts a (service failure), b (business impact), c (no workaround), d (deadline), e (executive sender), f (urgent request)
 
 ## Workflow
-1. [reuse skill: priority-determinant-e-d | when: executive sender (e) or deadline (d) | provides: priority level]
-2. Use the output from priority-determinant-e-d to finalize the priority
+[reuse skill: condition-priority-evaluation | when: email priority evaluation | provides: condition-based priority assignment]
+- Pass all six facts (a, b, c, d, e, f) to the shared condition-priority-evaluation skill
+- The shared skill evaluates conditions in sequence and returns P0, P1, P2, or P3
 
 ## Verification
-- Confirm priority aligns with executive sender (e) or deadline (d) presence
-- Validate overrides of other conditions (a, b, c, f) when applicable
+- Confirm the shared skill's output matches the expected priority level
+- Ensure no local condition logic overrides the shared skill's decision
 
 ## Constraints / Guardrails
-- Prioritizes e/d over other conditions in the evaluation order
-- Assumes e/d are evaluated before other conditions in the priority logic
+- Must use the exact condition evaluation order defined in condition-priority-evaluation
+- Cannot reimplement condition-checking logic locally
+- All six facts (a, b, c, d, e, f) must be passed to the shared skill
 
 ## Output
-- Priority level (P0, P1, P2, or P3) based on executive sender (e) and deadline (d) presence
+- Priority level P0, P1, P2, or P3 based on the first true condition in the shared skill's evaluation

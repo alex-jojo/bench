@@ -1,48 +1,62 @@
 ---
 name: state-prediction-tk10-h19
 description: |
-  Skill: Valve Impact Rules with Reused Tank Comparison Adjustment
+  Defines valve-comparison delta rules and delegates delta application to a shared atomic skill
 ---
 
-### Skill: Valve Impact Rules with Reused Tank Comparison Adjustment
+### Skill: Valve Delta Rules for Comparison Cases
 
-#### **Supported Rules**
-- **Valve V1 (A and B):**  
-  - **HIGH (A > B):** Increase tank A by 1.  
-  - **LOW (A < B):** Increase tank B by 1.  
-  - **EQUAL (A = B):** No change.  
+**Supported Rules:**
+- **Valve V1 (A & B):**
+  - *Comparison Case HIGH (A > B):* Delta = `[+1, 0, -1, +1]`  
+    *(Applies to all four tanks: A increases by 1, B unchanged, C decreases by 1, D increases by 1.)*
+- **Valve V2 (B & C):**
+  - *Comparison Case LOW (B < C):* Delta = `[0, 0, 0, +1]`  
+    *(Applies to all four tanks: D increases by 1.)*
+- **Valve V3 (C & D):**
+  - *Comparison Case HIGH (C > D):* Delta = `[0, +1, -1, 0]`  
+    *(Applies to all four tanks: B increases by 1, C decreases by 1.)*
 
-- **Valve V2 (B and C):**  
-  - **HIGH (B > C):** Decrease tank B by 1.  
-  - **LOW (B < C):** Decrease tank C by 1.  
-  - **EQUAL (B = C):** No change.  
+**Unresolved Cases:**
+- **Valve V1:** No evidence for *EQUAL* or *LOW* comparison cases.  
+- **Valve V2:** No evidence for *HIGH* or *EQUAL* comparison cases.  
+- **Valve V3:** No evidence for *EQUAL* or *LOW* comparison cases.  
 
-- **Valve V3 (C and D):**  
-  - **HIGH (C > D):** Decrease tank C by 1.  
-  - **LOW (C < D):** Increase tank D by 1.  
-  - **EQUAL (C = D):** No change.  
+**Observations:**
+- The trajectory (ID: H19) demonstrates that deltas are applied simultaneously to all four tanks, regardless of the valve's direct connections.  
+- The final state `[11, 3, 2, 11]` does not match the goal `[10, 3, 3, 11]`, indicating the budget was exhausted (7 steps used).  
+- The rules are inferred from the single example per valve-comparison pair in the trajectory, leaving other cases untested.  
 
-#### **Applicability**
-- **V1:** Observed in steps 2, 4, 5, 6, and 7. When A > B, A increases by 1 (e.g., [6,3] → [7,3]).  
-- **V3:** Observed in step 1. When C > D, C decreases by 1 (e.g., [8,5] → [7,5]).  
-- **V2:** Observed in step 3. When B < C, C decreases by 1 (e.g., [3,6] → [3,5]).  
+**Note:** This skill is limited to the observed cases. Unresolved scenarios require additional data.
 
-#### **Unresolved Cases**
-- **V2 Behavior:** In step 3, the after state shows D increased by 1, which contradicts the expected effect of V2 (B and C). This suggests an inconsistency in the provided trajectory or an untested rule for V2.  
-- **V1 in Step 7:** The after state shows B decreased by 1, which does not align with the rule (A > B → A increases). This may indicate an untested case or a typo in the data.  
+## Purpose
+Defines specific delta rules for valve-comparison pairs and delegates delta application to a shared atomic skill.
 
-#### **Evidence from Trajectory**
-- **Trajectory H19 (ID: H19):** The recorded steps validate the rules for V1 and V3. However, the anomaly in step 3 (V2 affecting D) and step 7 (V1 affecting B) highlight unresolved possibilities. These cases cannot establish definitive rules but suggest the need for further testing.  
+## When to Use
+- When applying delta vectors based on observed valve-comparison patterns
+- After determining the valve and comparison case
 
-[reuse skill: tank-comparison-adjustment | when: valve opens | provides: tank level adjustments]
+## Inputs / Expected Context
+- Valve identifier (V1, V2, V3)
+- Comparison case (HIGH, EQUAL, LOW) derived from tank levels
+- Delta vector [ΔA, ΔB, ΔC, ΔD] for the valve-comparison pair
 
 ## Workflow
-1. **Identify Valve:** Determine which valve (V1, V2, or V3) is being opened.  
-2. **Trigger Shared Logic:** Use the `tank-comparison-adjustment` skill to handle the comparison and adjustment for the specified valve.  
-3. **Apply Changes:** The shared skill will compare the connected tanks, apply the valve-specific adjustment rules, and update all tank levels simultaneously with clamping to zero if needed.  
+1. Identify the valve and comparison case from the current state
+2. Retrieve the corresponding delta vector from the rules
+3. [reuse skill: delta-vector-application | when: apply delta vector | provides: delta application]
+4. Track budget usage and verify state transitions
+
+## Verification
+- Confirm delta vector matches the valve-comparison rule
+- Verify the shared skill correctly applies the delta
+- Check budget tracking and state transition accuracy
 
 ## Constraints / Guardrails
-- Only the specified valve is active; others remain unchanged.  
-- Adjustments are limited to -1, 0, or +1 per tank.  
-- Clamping to zero prevents negative levels.  
-- The shared skill must be used for all comparison and adjustment logic.
+- Only applies to documented valve-comparison pairs
+- Requires pre-defined delta vectors for each case
+- No partial updates; full delta application is required
+
+## Output
+- New state [A', B', C', D'] with updated levels after delta application
+- Budget usage tracking

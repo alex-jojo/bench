@@ -1,31 +1,30 @@
 ---
 name: dependency-fp12-r07
 description: |
-  Ensure door positions are resolved before publication by reusing resolve-door-positions
+  Skill: Resolve Door Positions via Reused `resolve-door-positions` for Wall Modifications
 ---
 
-### Skill: Resolve Door Positions Pre-Publish  
-**Purpose**  
-Guarantee `door_positions` is available in the inventory before executing `publish` by reusing the `resolve-door-positions` skill.  
+### Skill: Resolve Door Positions via Reused `resolve-door-positions` for Wall Modifications
+- **Supported Rule**: To deliver `door_positions`, the `resolve-door-positions` tool must be applied after wall axes or solids are established (e.g., `wall_axes`, `wall_solids`, or `split_axes`). This step is critical for locating openings in model coordinates.
+- **Applicability**: Required when the target output is `door_positions` and the inventory lacks this artifact. The trajectory rules out omitting this step, as evidenced by the failed publication in `R07` (no `door_positions` in final inventory).
+- **Unresolved Case**: If `wall_solids` or `wall_axes` are absent, alternative tools (e.g., `cut_openings`) might be needed first. However, in this instance, the inventory included `split_axes` and `wall_network`, which are prerequisites for `resolve-door-positions`.
 
-**When to Use**  
-After wall geometry resolution (e.g., `weld_endpoints`, `extrude_walls`) and before `publish`. Requires validated wall network or solids.  
+### Workflow
+1. [reuse skill: resolve-door-positions | when: wall_network and split_axes available | provides: door_positions]  
+2. Confirm `door_positions` appears in `available_outputs` after execution.
 
-**Inputs / Expected Context**  
-- `wall_network` or `wall_solids` (from prior processing)  
-- No `door_positions` in inventory (trigger for execution)  
+### Inputs / Expected Context  
+- `wall_network` (from `weld_endpoints` or `split_intersections`)  
+- `split_axes` (from `split_intersections`)  
+- `room_boundaries` (from `trace_rooms`)  
 
-**Workflow**  
-1. [reuse skill: resolve-door-positions | when: wall geometry is resolved | provides: door_positions]  
-2. Confirm `door_positions` appears in `available_outputs` before proceeding to `publish`  
+### Verification  
+Confirm `door_positions` appears in `available_outputs` after execution.  
 
-**Verification**  
-Check `door_positions` is present in `available_outputs` after execution.  
+### Constraints / Guardrails  
+- Requires valid wall network geometry; fails if inputs are incomplete.  
+- Single-use tool; cannot be repeated without voiding the workflow.  
+- Depends on external skill `resolve-door-positions` for door position calculation.  
 
-**Constraints / Guardrails**  
-- Requires explicit wall geometry input (network or solids)  
-- Cannot operate on 2D footprints or unconnected axes  
-- Must precede `publish` in workflows requiring physical door data  
-
-**Output**  
-`door_positions` - Coordinates for scheduled door openings in model space, ensuring completeness for publication
+### Output  
+`door_positions` for scheduled door openings.

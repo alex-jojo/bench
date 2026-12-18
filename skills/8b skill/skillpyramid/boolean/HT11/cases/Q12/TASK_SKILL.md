@@ -1,34 +1,26 @@
-# Hotel Selection Based on Business Trip Conditions
+# Hotel Selection Based on Travel Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel based on company travel policy and trip conditions, including meeting times, transportation type, and first-time visitor status.
+Select the contract hotel required by the company's travel policy based on the trip itinerary and condition evaluation.
 
 ## Possible Strategies
-1. Evaluate condition a: Check if the first meeting starts strictly before 09:00 on the day after check-in (false, as meeting is at 09:30).
-2. Evaluate condition b: Determine if the lead guest's final intercity leg is a train (false, as it's a flight).
-3. Evaluate condition c: Verify if the booking covers at least three consecutive nights (false, as stay is one night).
-4. If all conditions are false, use the default mapping based on remaining facts (arrival time, first-time visitor status).
+Evaluate conditions a, b, c in order. If all are false, use the default option. The default is determined by the remaining conditions not covered by a, b, c.
 
 ## Retrieved Lessons
-- When condition b is true (train arrival), select Hechuan Hotel.
-- Exclude Yunbo Hotel when condition a is true (not applicable here).
-- First-time visitor status (e = true) influences default selection.
-- Flight arrival (b = false) uses different logic than train-based arrivals.
+- When condition `a` (meeting before 09:00) is true, select **Yunbo Hotel** (from HT-ht11-h09).
+- When condition `d` (arrival at or after 22:00) is true and conditions a, b, c are false, select **Qinglan Hotel** (from HT-ht11-h02).
+- When conditions `b` (train arrival) and `c` (three-night stay) are true, select **Hechuan Hotel** (from HT-ht11-h06).
+- When conditions a, b, c are false, default to the hotel not covered by these conditions.
 
 ## Execution Checklist
-- Check meeting time against 09:00 threshold (condition a) → false.
-- Identify intercity transport type (flight = b = false).
-- Confirm booking duration (one night = c = false).
-- Verify arrival time relative to 22:00 cutoff (d = false).
-- Confirm first-time visitor status (e = true).
-- Apply default selection when all conditions are false.
+1. **Check condition `a`**: The first meeting starts at 09:30, which is after 09:00 → **False**.
+2. **Check condition `b`**: The lead guest arrived via flight (not train) → **False**.
+3. **Check condition `c`**: The stay is for one night (not three consecutive nights) → **False**.
+4. **Evaluate default**: Since all conditions are false, default to the hotel not covered by a, b, c. The lead guest's first visit (e = true) and single traveler (f = false) suggest the default is **Qinglan Hotel** (as it is the only hotel not explicitly tied to a, b, c).
 
 ## Cautions
-- Conditions must be evaluated in strict order (a → b → c).
-- Default selection depends on untested facts (d, e, f).
-- Flight arrival requires different handling than train-based arrivals.
-- First-time visitor status may override default logic.
-
-Current observations and environment feedback always override this skill.
+- Ensure conditions are evaluated in order (a → b → c).
+- The default applies only when all conditions are false.
+- The default selection is based on implicit criteria (e.g., first visit) not explicitly defined in the task structure.

@@ -1,32 +1,40 @@
-# Hotel Selection Policy
+# Hotel Selection Based on Travel Policy Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the contract hotel required by the company's travel policy based on trip conditions and predefined rules.
+Select the correct hotel by evaluating conditions a-f in sequence, prioritizing the first true condition's mapped hotel. If all conditions are false, use the default option.
 
 ## Possible Strategies
-1. Evaluate conditions in order: **a** (meeting before 09:00), **b** (train intercity leg), **c** (three consecutive nights).
-2. If **a** is true, select **Qinglan Hotel** (confirmed by HT-ht05-h02 and HT-ht05-h20).
-3. If **b** is true (train as final leg), select **Yunbo Hotel** (confirmed by HT-ht05-h16).
-4. If **c** is true (three consecutive nights), select **Hechuan Hotel** (confirmed by HT-ht05-h05).
-5. If all conditions are false, use the default (untested scenario).
+1. **Evaluate Conditions in Order**: Check conditions a (meeting before 09:00), b (train arrival), c (three nights), d (arrival after 22:00), e (first visit), and f (group size ≥2) sequentially.
+2. **Prioritize Train Arrival (b)**: If the lead guest arrives via train (b = true) and no higher-priority condition (a) is met, select **Yunbo Hotel**.
+3. **Handle Default**: If all conditions are false, default to **Qinglan Hotel**.
 
 ## Retrieved Lessons
-- **HT-ht05-h16**: Train intercity leg (**b = true**) directly maps to **Yunbo Hotel**. This is the most relevant rule here, as the lead guest's route is a high-speed train.
-- **HT-ht05-h02**: Meetings before 09:00 (**a = true**) map to **Qinglan Hotel**, but this is irrelevant here since the meeting is at 14:00.
-- **HT-ht05-h05**: Train intercity leg (**b = true**) also maps to **Hechuan Hotel**, but this conflicts with HT-ht05-h16. Prioritize HT-ht05-h16 due to higher relevance and explicit confirmation in the initial observation.
+- **Train Arrival (b)**: When the lead guest's intercity leg is a train (b = true), **Yunbo Hotel** is selected (HT-ht05-h16, ht-ht05-h12). 
+- **Arrival Time (d)**: If arrival is at or after 22:00 (d = true), **Yunbo Hotel** is selected (ht-ht05-h07). 
+- **Condition Order**: Conditions are evaluated strictly in sequence (a → b → c → d → e → f), with the first true condition determining the outcome (condition-evaluation-process).
 
 ## Execution Checklist
-- **Check condition a**: Meeting at 14:00 (after 09:00) → **a = false**.
-- **Check condition b**: High-speed train as final leg → **b = true** (select **Yunbo Hotel**).
-- **Check condition c**: Trip covers one night → **c = false**.
-- **Default**: Not applicable since **b** is true.
-- **Final selection**: **Yunbo Hotel** (confirmed by HT-ht05-h16).
+1. **Parse Trip Details**: 
+   - Arrival time: 20:40 (d = false, since it's before 22:00).
+   - Intercity leg: High-speed train (b = true).
+   - Group size: 3 travelers (f = true).
+   - First visit: Yes (e = true).
+   - Meeting time: 14:00 (a = false, as it's after 09:00).
+2. **Evaluate Conditions**:
+   - **a**: False (meeting at 14:00).
+   - **b**: True (train arrival).
+   - **c**: False (only one night).
+   - **d**: False (arrival at 20:40).
+   - **e**: True (first visit), but **b** is already true and evaluated first.
+   - **f**: True (group size ≥2), but **b** is prioritized.
+3. **Select Hotel**:
+   - Since **b** is the first true condition, select **Yunbo Hotel**.
 
 ## Cautions
-- Conflicting rules for **b** (Yunbo vs. Hechuan) exist, but HT-ht05-h16 has higher relevance and explicit confirmation in the initial observation.
-- Arrival time (20:40) and first visit (**e = true**) do not override **b** in this case.
-- Always verify the lead guest's intercity leg type (train vs. other) to apply the correct rule.
+- **Condition Order**: Always prioritize conditions in the sequence a → b → c → d → e → f. Even if **e** or **f** are true, they are ignored if a higher-priority condition (e.g., **b**) is met first.
+- **Train Arrival**: Confirm the lead guest's intercity leg is a train (b = true) and ignore local transfers (e.g., metro).
+- **Default Hotel**: Only use **Qinglan Hotel** if all conditions are false.
 
 Current observations and environment feedback always override this skill.

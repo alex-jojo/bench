@@ -1,4 +1,4 @@
-# Email Priority Assessment
+# Email Priority Evaluator
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
@@ -6,28 +6,41 @@ This skill is a reference for planning, not a fixed action prescription. The age
 Classify email priority (P0-P3) based on service failure, customer impact, deadlines, and sender role according to organizational policy.
 
 ## Possible Strategies
-1. Check for explicit deadline (d) or urgent request (f) first
-2. If not, evaluate executive sender (e) or business impact (b)
-3. If not, check for no workaround (c)
-4. Default to P3 if none apply
+1. Check for service failure (a) and customer impact (b) or no workaround (c) first
+2. Evaluate explicit urgent requests (f) as P0 override
+3. Check for deadlines (d) or executive sender (e) for P1
+4. Default to P3 if no conditions apply
 
 ## Retrieved Lessons
-- **Deadline/urgency priority**: Emails with stated deadlines (d) or explicit urgent requests (f) are prioritized as P0, overriding other factors (MX-mx07-h13, MX-mx07-h20)
-- **Customer impact**: Blocked customer work (b) triggers P0 if no higher conditions apply (MX-mx07-h16)
-- **Executive sender**: Executive senders (e) trigger P1 if no higher conditions apply (MX-mx07-h19)
-- **Workaround absence**: No workaround (c) triggers P2 if no higher conditions apply (MX-mx07-h10)
+- **detect-explicit-urgent-request**: Explicit urgent requests (f) trigger P0 priority
+- **mx-mx07-h09**: Urgent requests override other conditions (f > a > b > c)
+- **priority-evaluator**: Service failures (a) or urgent requests (f) trigger P0
+- **mx07-h05-priority**: Urgent requests (f) override customer impact (b) and deadlines (d)
 
 ## Execution Checklist
-1. **Check for deadline (d)**: "delivery must be completed by 09:00 on November 10" → ✅ True
-2. **Check for urgent request (f)**: "Please follow up on the usual schedule" → ❌ False (no explicit urgency)
-3. **Check for executive sender (e)**: "Project Specialist" → ❌ False
-4. **Check for customer impact (b)**: "customer has confirmed that their work is blocked" → ✅ True
-5. **Check for no workaround (c)**: "There is currently no workaround available" → ✅ True
+1. **Check for explicit urgent request (f)**: 
+   - Look for "urgent", "immediately", "act now", or "deadline" in email body
+   - This email contains "delivery must be completed by 09:00" (deadline, d) but no explicit urgent request wording
+   - **Result**: f = false
+
+2. **Evaluate service failure (a) and customer impact (b)**:
+   - "internal processing service has failed" (a = true)
+   - "customer has confirmed that their work is blocked" (b = true)
+   - **Condition**: (a AND b) = true
+   - **Priority**: P0 (per policy: (a AND b) OR c → P0)
+
+3. **Check for deadline (d) or executive sender (e)**:
+   - "delivery must be completed by 09:00 on November 10" (d = true)
+   - Sender is "Project Specialist" (e = false)
+   - **Priority**: P1 (d → P1), but overridden by earlier P0 condition
+
+4. **Default to P3**:
+   - Only applicable if all conditions fail
 
 ## Cautions
-- Always prioritize deadlines (d) over customer impact (b) when both are present
-- Verify that "urgent" or "immediate" is explicitly stated for condition f
-- The presence of a deadline (d) alone is sufficient for P0 regardless of other factors
-- Ensure condition order is strictly followed as defined in organizational policy
+- Explicit urgent request (f) always overrides other conditions
+- Service failure (a) and customer impact (b) together trigger P0
+- Deadline (d) is secondary unless no higher conditions apply
+- Sender role (e) only affects priority if no other conditions are met
 
 Current observations and environment feedback always override this skill.

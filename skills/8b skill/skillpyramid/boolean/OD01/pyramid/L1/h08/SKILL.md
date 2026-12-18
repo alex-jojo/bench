@@ -1,32 +1,34 @@
 ---
 name: od-od01-h08
 description: |
-  Determines promotion by reusing CNY-20-off-promotion-condition-check for store-brand items, subtotal thresholds, or weekend orders.
+  Applies "Double points" promotion when store-brand item (fact e) is the first true condition in the evaluation sequence, using shared condition-checking logic.
 ---
 
+# OD-od01-h08: Double Points Promotion Rule
+
 ## Purpose
-Applies the "CNY 20 off" promotion through a reusable skill when store-brand items (e), subtotal ≥ CNY 200 (d), or weekend orders (f) meet the first true condition in evaluation. Defaults to "No promotion" if all conditions fail.
+Applies the "Double points" promotion when a store-brand item (fact e) is the first true condition in the evaluation sequence, using shared condition-checking logic.
 
 ## When to Use
-- For orders involving store-brand items (e), subtotal ≥ CNY 200 (d), or placed on weekends (f).
-- When the first valid condition among these facts determines the promotion.
+When determining promotions based on order facts d (subtotal ≥200), e (store-brand), and f (weekend) in a specific evaluation order, with fact e as the prioritized trigger for "Double points".
 
 ## Inputs / Expected Context
-- Order facts: `e` (store-brand item), `d` (subtotal ≥ CNY 200), `f` (Saturday/Sunday).
-- Condition evaluation order: `e` (first), then `d`, then `f`.
+- Fact e: Order includes store-brand item
+- Condition order: d → e → f (as defined in evaluate-promotion-conditions)
+- Promotion mapping: e → "Double points"
 
 ## Workflow
-1. [reuse skill: cny-20-off-promotion-condition-check | when: e, d, f | provides: promotion result]
-2. Return the result from the cny-20-off-promotion-condition-check skill.
+1. [reuse skill: evaluate-promotion-conditions | when: conditions d, e, f | provides: first true condition result]
+2. If the first true condition is fact e (store-brand item), apply "Double points".
+3. If fact e is not the first true condition, return the result from evaluate-promotion-conditions.
 
 ## Verification
-- Confirm "CNY 20 off" is applied when any of the three conditions (e, d, f) are true and evaluated first.
-- Ensure "No promotion" is selected when all conditions are false.
+Confirm "Double points" is applied when fact e is the first true condition in the evaluation sequence. Validate fallback behavior when e is not prioritized.
 
 ## Constraints / Guardrails
-- The condition order (`e`, `d`, `f`) is fixed as per the shared atomic skill.
-- Does not handle combinations like `b OR d` or `a AND c` (covered in other skills).
+- Relies on evaluate-promotion-conditions for condition ordering and default logic
+- Only applies "Double points" when fact e is the first true condition
+- Cannot override promotion mappings defined in evaluate-promotion-conditions
 
 ## Output
-- "CNY 20 off" if any of the conditions (e, d, f) is true and evaluated first.
-- "No promotion" if all conditions are false.
+The promotion label "Double points" if fact e is the first true condition, otherwise the result from evaluate-promotion-conditions.

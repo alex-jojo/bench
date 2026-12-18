@@ -1,43 +1,34 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selection Based on Employee Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes and company policies, then submit the completed letter.
+Determines required onboarding sections for new hires based on employee attributes while reusing the mandatory appointment skill.
 
 ## Possible Strategies
-1. Analyze employee attributes (cohort_training, company_equipment, cross_city_move, support_requested, normally_remote)
-2. Determine required sections using policy rules:
-   - Always include sections a (position/start date) and b (contact details)
-   - Include section d (handover details) if company_equipment is true
-3. Write sections with correct field values from reference data
-4. Submit the completed letter with all required sections
+1. Always include section "a" (Appointment) via the appointment-required skill
+2. Add section "d" (Equipment handover) when company_equipment is true
+3. Add section "e" (Relocation support) only if both cross_city_move and support_requested are true
+4. Add section "f" (Remote access) when normally_remote is true
+5. Exclude section "c" (Training schedule) when cohort_training is false
 
 ## Retrieved Lessons
-- Sections a and b are always required (position/start date, contact details)
-- Section d (handover details) is required when company_equipment is true
-- Sections c (training), e (relocation), and f (access slot) are conditionally required based on other attributes
-- Incorrect section inclusion or field values will cause failure
-- Duplicate sections result in task failure
+- Mandatory appointment section "a" is always required through the appointment-required skill
+- Equipment handover "d" is required when company_equipment is true
+- Relocation support "e" depends on both cross_city_move and support_requested being true
+- Remote access "f" is required when normally_remote is true
+- Training schedule "c" is excluded when cohort_training is false
 
 ## Execution Checklist
-1. Verify employee attributes from work_order.flags:
-   - company_equipment: true
-   - cohort_training: false
-   - cross_city_move: false
-   - support_requested: false
-   - normally_remote: false
+1. Add section "a" (Appointment) using the appointment-required skill
+2. Add section "d" (Equipment handover) since company_equipment is true
+3. Verify no other sections are required based on the current attribute values
+4. Submit the final selection
 
-2. Write required sections:
-   - Section a (Position & Start Date):
-     - Fields: position, start_date
-   - Section b (Contact Details):
-     - Fields: contact_name, contact_email
-   - Section d (Handover Details):
-     - Fields: handover_method, handover_date
-
-3. Confirm no unneeded sections are included (e.g., section e requires support_requested: true)
-
-4. Call submit() after writing all required sections
+## Cautions
+- Do not add sections based on name alone; strictly follow policy dependencies
+- Prioritize equipment handover when company_equipment is true
+- Ensure all selections comply with the mandatory appointment requirement
+- Avoid including sections like "x" (Referral award) or "y" (Anniversary benefit) without explicit policy linkage
 
 Current observations and environment feedback always override this skill.

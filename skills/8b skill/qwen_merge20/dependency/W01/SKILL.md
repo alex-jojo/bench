@@ -1,65 +1,140 @@
 
 
-```markdown
-# Skill: Comprehensive Work Order Execution for Product and Delivery Targets
-
-## Application Procedure
-1. **Identify Target Deliverable**: Determine if the order is for a local target (e.g., `output:treat_core`), a product (e.g., `product-luma`, `product-nova`), or a delivery order.  
-2. **Check Starting Stock**: Use `inspect` to confirm available outputs and prerequisites.  
-3. **Execute Required Steps**: Follow the sequence of tools based on the target, ensuring all prerequisites are met.  
-4. **Submit via Appropriate Tool**: Use `finish_work_order` for local/product targets or `deliver` for delivery orders.  
-5. **Handle Failures**: If a step fails, discard the workpiece and end the order (per "single-use" constraint).
+# Skill: W01 Work Order Execution Guide  
+**Purpose**: Execute work orders for W01 instance with minimal calls, ensuring compliance with target deliverables, dependencies, and submission rules.  
 
 ---
 
-## Conditional Rules
+## Application Procedure  
+1. **Identify Target Deliverable**:  
+   - Determine if the target is a **local order** (e.g., `output:treat_core`, `output:calibrate_bench`) or a **product/delivery order** (e.g., `product-luma`, `product-nova`, `deliver`).  
+   - Use `inspect` to confirm starting_stock and available_outputs before proceeding.  
 
-### **Local/Single-Output Targets**
-- **Direct Production** (e.g., `output:treat_core`, `output:calibrate_bench`, `output:activate_joint`):  
-  - If `treat_core` is in starting_stock and the target is `output:treat_core`, execute `treat_core` → `finish_work_order` (confirmed in R01).  
-  - If `calibrate_bench` is in starting_stock and the target is `output:calibrate_bench`, execute `calibrate_bench` → `finish_work_order` (confirmed in R06).  
-  - If `activate_joint` is in starting_stock and the target is `output:activate_joint`, execute `activate_joint` → `finish_work_order` (confirmed in R03).  
+2. **Follow Conditional Rules**:  
+   - Execute steps based on the target and prerequisites.  
+   - Use `finish_work_order` for local targets; use `deliver` for product/delivery orders.  
 
-### **Product-Luma Target**  
-- **Required Sequence**:  
-  1. `form_core` (if not in starting_stock) → `assemble_unit` (requires `form_core`) → `finish_work_order` (confirmed in R05).  
-  2. **Prerequisites**: `treat_core` must be in starting_stock (confirmed in R05).  
-  3. **Note**: `calibrate_bench`, `shape_joint`, or `tune_unit` are not required for `product-luma` in this instance (R05).  
+3. **Handle Dependencies**:  
+   - Ensure all prerequisites are met before invoking a tool.  
+   - If a tool fails, scrap the workpiece and end the order (per single-use constraint).  
 
-### **Product-Nova Target**  
-- **Required Sequence**:  
-  1. `treat_core` (if not in starting_stock) → `form_core` (requires `treat_core`) → `activate_joint` (if not in starting_stock) → `shape_joint` (requires `activate_joint`) → `calibrate_bench` → `assemble_unit` (requires `form_core` and `calibrate_bench`) → `tune_unit` (requires `assemble_unit`) → `finish_work_order` (confirmed in R10).  
-  2. **Prerequisites**: `treat_core` and `form_core` must be present (confirmed in R10).  
-  3. **Note**: `tune_unit` is mandatory for `product-nova` (R10).  
-
-### **Delivery Orders**  
-- **Required Sequence**:  
-  1. Execute all steps for the target product (e.g., `product-nova` sequence).  
-  2. `package_unit` (requires `tune_unit`) → `deliver` (confirmed in R20).  
-  3. **Note**: `package_unit` is mandatory for delivery orders (R20).  
+4. **Submit When Ready**:  
+   - Submit via `finish_work_order` or `deliver` only when all required outputs are available.  
 
 ---
 
-## Unresolved Cases
+## Conditional Rules  
 
-### **Dependencies**  
-- **`form_core`**: Requires `calibrate_bench` and `shape_joint` (R11), but failure in R11 suggests additional unobserved prerequisites.  
-- **`assemble_unit`**: Requires `form_core` (R13) and possibly `treat_core` (R14), but exact dependencies are unconfirmed.  
-- **`tune_unit`**: Requires `assemble_unit` (R15) and possibly other steps (R16).  
-- **`package_unit`**: Requires `tune_unit` (R17), but delivery may require additional steps (R20).  
+### **Rule 1: Direct Treated Core Production**  
+- **If**: Target is `output:treat_core` and starting_stock has no processed outputs.  
+- **Then**:  
+  1. Execute `treat_core`.  
+  2. Submit via `finish_work_order`.  
+- **Exception**: If `treat_core` fails, scrap and end.  
 
-### **Tool Variability**  
-- **`finish_work_order` vs. `deliver`**: `finish_work_order` is valid for local/product targets; `deliver` is required for delivery orders (R01, R20).  
-- **Redundant Steps**: Some steps (e.g., `calibrate_bench`) may be optional in certain workflows (R05, R10).  
+### **Rule 2: Form Core via Treated Core Input**  
+- **If**: Target is `output:form_core` and `output:treat_core` is present in starting_stock.  
+- **Then**:  
+  1. Execute `form_core`.  
+  2. Submit via `finish_work_order`.  
+- **Exception**: If `form_core` fails, scrap and end.  
 
-### **Conflicts**  
-- **`form_core` vs. `treat_core`**: `form_core` requires `treat_core` (R05), but `treat_core` is not a prerequisite for `form_core` in all cases (R14).  
-- **`assemble_unit` vs. `tune_unit`**: `assemble_unit` is a prerequisite for `tune_unit` (R15), but `tune_unit` may be optional for some targets (R16).  
+### **Rule 3: Activated Joint Production**  
+- **If**: Target is `output:activate_joint` and no prerequisites are needed.  
+- **Then**:  
+  1. Execute `activate_joint`.  
+  2. Submit via `finish_work_order`.  
+- **Exception**: If `activate_joint` fails, scrap and end.  
+
+### **Rule 4: Shaped Joint via Activated Joint**  
+- **If**: Target is `output:shape_joint` and `output:activate_joint` is in starting_stock.  
+- **Then**:  
+  1. Execute `shape_joint`.  
+  2. Submit via `finish_work_order`.  
+- **Exception**: If `shape_joint` fails, scrap and end.  
+
+### **Rule 5: Product-Luma Assembly Sequence**  
+- **If**: Target is `product-luma` and starting_stock includes `output:treat_core`.  
+- **Then**:  
+  1. Execute `form_core` (requires `treat_core`).  
+  2. Execute `activate_joint`.  
+  3. Execute `shape_joint`.  
+  4. Execute `assemble_unit`.  
+  5. Submit via `finish_work_order`.  
+- **Exception**: If any step fails, scrap and end.  
+
+### **Rule 6: Product-Nova Assembly Sequence**  
+- **If**: Target is `product-nova` and starting_stock includes `output:treat_core` and `output:form_core`.  
+- **Then**:  
+  1. Execute `activate_joint`.  
+  2. Execute `shape_joint`.  
+  3. Execute `calibrate_bench`.  
+  4. Execute `assemble_unit`.  
+  5. Execute `tune_unit`.  
+  6. Submit via `finish_work_order`.  
+- **Exception**: If any step fails, scrap and end.  
+
+### **Rule 7: Delivery Order Requirements**  
+- **If**: Target is `deliver` and all outputs in the acceptance rule are available.  
+- **Then**:  
+  1. Execute `package_unit` (required for delivery).  
+  2. Submit via `deliver`.  
+- **Exception**: If `package_unit` fails or outputs are missing, scrap and end.  
+
+### **Rule 8: Calibrated Fixture Production**  
+- **If**: Target is `output:calibrate_bench` and starting_stock has no pre-existing outputs.  
+- **Then**:  
+  1. Execute `calibrate_bench`.  
+  2. Submit via `finish_work_order`.  
+- **Exception**: If `calibrate_bench` fails, scrap and end.  
+
+### **Rule 9: Assemble Unit Prerequisites**  
+- **If**: Target is `assemble_unit` and `output:form_core` is available.  
+- **Then**:  
+  1. Execute `assemble_unit`.  
+  2. Submit via `finish_work_order`.  
+- **Exception**: If `assemble_unit` fails, scrap and end.  
+
+### **Rule 10: Tune Unit Dependency**  
+- **If**: Target is `tune_unit` and `assemble_unit` output is available.  
+- **Then**:  
+  1. Execute `tune_unit`.  
+  2. Submit via `finish_work_order`.  
+- **Exception**: If `tune_unit` fails, scrap and end.  
+
+### **Rule 11: Package Unit Dependency**  
+- **If**: Target is `package_unit` and `tune_unit` output is available.  
+- **Then**:  
+  1. Execute `package_unit`.  
+  2. Submit via `deliver` (for delivery orders).  
+- **Exception**: If `package_unit` fails, scrap and end.  
 
 ---
 
-## Reservations  
-- This skill applies to the observed instance (W01) and does not generalize to all possible configurations.  
-- Unobserved dependencies (e.g., `calibrate_bench` for `shape_joint`) may affect workflows in other instances.  
-- Failed submissions in this instance do not imply invalidity for other cases (per public task rules).  
-```
+## Unresolved Cases  
+
+1. **Dependency Conflicts**:  
+   - `form_core` may require `calibrate_bench` and `shape_joint` (R11), but some sources suggest it can be done directly if `treat_core` is present (R02). This conflict is unresolved and depends on the target.  
+
+2. **Tool Prerequisites**:  
+   - `assemble_unit` requires `form_core` (R13) and possibly `treat_core` (R14), but evidence is inconclusive.  
+   - `tune_unit` may require `assemble_unit` (R15) or additional steps (R16).  
+
+3. **Submission Tool Choice**:  
+   - `deliver` is valid for product/delivery orders, but its use for local targets (e.g., `product-luma`) is untested (R02).  
+
+4. **Missing Prerequisites**:  
+   - `shape_joint` requires `activate_joint` (R12), but some sources suggest it may not (R04).  
+   - `package_unit` may require `tune_unit` (R17), but its necessity for delivery is unconfirmed (R20).  
+
+5. **Tool Failures**:  
+   - If a tool fails (e.g., `form_core` fails due to unobserved dependencies), the workpiece is scrapped (R11).  
+
+---
+
+## Notes  
+- **Single-Use Constraint**: Repeating a completed tool (e.g., `treat_core`) scrapes the workpiece.  
+- **Resource Limits**: Work units are limited; failed steps reduce available units.  
+- **Inspection**: Use `inspect` to verify outputs and prerequisites before proceeding.  
+
+This skill is provisional and applies only to the observed conditions in W01. Generalization requires further validation.

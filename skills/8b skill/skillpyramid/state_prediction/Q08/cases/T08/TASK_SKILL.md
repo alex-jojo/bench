@@ -1,27 +1,29 @@
-# Predict Queue After K2 Press
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Key-Specific Rearrangement for K2 (Red) with BOTH_LEFT Case
 
 ## Purpose
-Predict the queue configuration after pressing K2 (Red) when both R cards are in the left half (BOTH_LEFT case).
+Apply color-specific transformations to the queue based on card positions when pressing K2 (Red) with BOTH_LEFT case.
 
 ## Possible Strategies
-1. Confirm the position case (BOTH_LEFT) for Red cards.
-2. Apply K2/R-specific movement rules for BOTH_LEFT case.
-3. Predict the resulting queue state.
+1. Identify K2's target color (Red)
+2. Confirm both Red cards are in positions 1-3 (BOTH_LEFT)
+3. Apply K2-specific transformation rules for BOTH_LEFT case
 
 ## Retrieved Lessons
-- **detect-position-case-and-move**: Use position-case detection to identify card locations and apply movement rules.
-- **state-prediction-q08-h17**: For K2/R in BOTH_LEFT, swap the first card in the second half (positions 4–6) to the front, then move the two R cards to positions 2 and 3.
-- **state-prediction-q08-h04**: For K2/R in BOTH_RIGHT, swap R cards in the right half. This pattern suggests swapping R cards in the left half for BOTH_LEFT.
+- **card-position-based-rearrangement**: Use position-based logic to determine card locations and apply transformations
+- **state-prediction-q08-h01**: For K2 (R) in BOTH_LEFT, move left R to position 3 and right R to position 4
+- **state-prediction-q08-h06**: K2's BOTH_LEFT rule confirms left card to position 3 and right card to position 4
 
 ## Execution Checklist
-1. **Confirm Position Case**: Verify both R cards (R92 and R18) are in positions 1–3.
-2. **Apply Movement**:
-   - Move the first card in the second half (G1 at position 4) to the front.
-   - Swap the two R cards (R92 and R18) to positions 2 and 3.
-3. **Resulting Queue**: [G1, R18, R92, B80, B82, G80].
+- **Input Validation**: Confirm queue contains exactly two Red cards (R92, R18) in positions 1-3
+- **Position Analysis**: Verify both Red cards are in left half (positions 1-3)
+- **Apply Transformation**:
+  - Move left Red card (R92 at position 1) to position 3
+  - Move right Red card (R18 at position 2) to position 4
+- **Output**: New queue state after transformation
 
 ## Cautions
-- Movement rules are task-specific and derived from observed patterns. Ensure the position case is correctly identified before applying rules.
-- If the queue state differs from expected, recheck position case classification and movement logic.
+- Assumes consistent application of K2's BOTH_LEFT rule
+- No other card positions are modified except the two Red cards
+- Maintains queue length at 6 cards
+
+Current observations and environment feedback always override this skill.

@@ -1,32 +1,28 @@
-# Configure Room for Training Session
+# Setup Training Room Devices
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices for a training session by turning on required devices and turning off non-required ones based on booking attributes.
+Configure essential devices for training sessions based on profile attributes and policy guidelines.
 
 ## Possible Strategies
-1. Check if device 'a' is on (required for training)
-2. Turn off devices 'e', 'f', and 'y' (non-required when training is true)
-3. Ensure device 'c' remains on (already on in initial state)
-4. Call ready() when all required devices are on and others are off
+1. Enable main lighting (a) for training sessions
+2. Enable door occupancy sign (b) for in-person training sessions
+3. Confirm room readiness with ready()
 
 ## Retrieved Lessons
-- Training sessions require devices 'a' and 'c' to be on
-- Non-required devices (e.g., 'e', 'f', 'y') should be off
-- Verify each device state against the target configuration
+- Main lighting (a) is required for all training sessions
+- Door occupancy sign (b) is required for in-person training sessions (remote_attendees = false)
+- No need for video conferencing terminal (d), projector (c), or shared whiteboard link (f) with current profile attributes
 
 ## Execution Checklist
-- Check if device 'a' is on. If not, turn it on.
-- Verify device 'c' remains on (already on in initial state)
-- Confirm devices 'e', 'f', and 'y' are off. If any are on, turn them off.
-- Ensure no other devices are on (non-required devices should be off)
-- Call ready() when all required devices are on and others are off
+1. Enable device "a" (Main lighting) for training sessions
+2. Enable device "b" (Door occupancy sign) for in-person training
+3. Call ready() to confirm setup
 
 ## Cautions
-- This strategy assumes training sessions always require devices 'a' and 'c'
-- Verify device states after each adjustment
-- The initial observation shows devices 'c', 'e', 'f', 'y' are on - these need verification against the target configuration
-- Reserve one call to finish with ready()
+- Avoid enabling unnecessary devices like projector (c) or video conferencing terminal (d) when not required
+- Ensure no extra devices are enabled beyond the required set
+- Verify final on-list contains exactly "a" and "b" before confirming readiness
 
 Current observations and environment feedback always override this skill.

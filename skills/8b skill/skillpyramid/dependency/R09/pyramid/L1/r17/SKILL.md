@@ -1,33 +1,35 @@
 ---
 name: dependency-r09-r17
 description: |
-  Ensure group expansion precedes aggregation by reusing expand-group for required group type
+  Provisional Skill: Generates `mapped_rows` via `map_lines` after loading the dictionary and expanding required groups using the reusable `expand-group` operation.
 ---
 
-### Provisional Skill: Tool Ordering Dependency for Aggregation with Expand Group Reuse
+# Provisional Skill: Mapped Rows Generation
 
-**Rule**: [reuse skill: expand-group | when: group expansion required | provides: expanded group output] ensures the target group (store, period, or account) is expanded before executing `map_lines`, which is a prerequisite for `aggregate`. This prevents premature aggregation and candidate voids.
+## Purpose
+Generate the `mapped_rows` output by applying `map_lines` after loading the dictionary and expanding required groups.
 
-**Applicability**: Valid when the deliverable requires aggregation (`store_totals`) and the workflow includes `map_lines`, `aggregate`, and group expansion (e.g., `store_expanded`, `period_expanded`, or `account_expanded`). Requires confirmation via `inspect` that the group is not already expanded.
+## When to Use
+When the deliverable requires `mapped_rows` and the worksheet contains `dictionary_attached` and expanded group outputs (`store_expanded`, `period_expanded`, or `account_expanded`).
 
-**Unresolved Cases**:  
-- If `expand-group` is performed after `aggregate`, could it still validate the workflow? (Untested in this trajectory.)  
-- Could `load_dictionary` and `expand-group` be reordered without affecting the outcome? (Not evaluated here.)  
+## Inputs / Expected Context
+- `dictionary_attached` from `load_dictionary`
+- Expanded group outputs (`store_expanded`, `period_expanded`, or `account_expanded`) via `expand-group`
+- Base supplier batch from the worksheet
 
-**Cited Evidence**:  
-- Trajectory R17 failed at step 4 when `aggregate` was applied prematurely, resulting in a candidate void.  
-- The initial `starting_stock` included `account_index` but not `mapped_rows`, confirming that `map_lines` is mandatory for aggregation.  
+## Workflow
+1. [reuse skill: expand-group | when: group expansion needed | provides: expanded group output]
+2. Apply `load_dictionary` to attach the account dictionary.
+3. Use `map_lines` to assign reporting lines to original postings, leveraging expanded groups from step 1.
+4. Apply `aggregate` to produce `store_totals` from `mapped_rows`.
 
-**Workflow**:  
-1. [reuse skill: expand-group | when: group expansion required | provides: expanded group output]  
-2. Execute `map_lines` to produce `mapped_rows`.  
-3. Use `aggregate` to generate `store_totals` from `mapped_rows`.  
+## Verification
+Confirm `mapped_rows` is available in `available_outputs` after `map_lines` succeeds, and `store_totals` is generated via `aggregate`.
 
-**Verification**:  
-- Confirm `inspect` shows the expanded group output (e.g., `store_expanded`) before `map_lines`.  
-- Validate `aggregate` succeeds after `map_lines` completes.  
+## Constraints / Guardrails
+- Group expansion must occur before `map_lines` to ensure prerequisite data availability.
+- `aggregate` requires `mapped_rows` as input; failure to produce it voids the candidate.
+- Single-use operations: Reapplying `expand-group` or `map_lines` after success invalidates the workflow.
 
-**Constraints / Guardrails**:  
-- `expand-group` must precede `map_lines` to avoid voiding the candidate.  
-- Only valid group types (store, period, account) may be expanded via `expand-group`.  
-- If the group is already expanded, `expand-group` is skipped.
+## Output
+The `mapped_rows` dataset, ready for aggregation into `store_totals`.

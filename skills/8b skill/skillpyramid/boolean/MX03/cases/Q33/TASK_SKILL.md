@@ -1,42 +1,33 @@
-# Email Priority Assessment Skill
+# Email Priority Assessment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) by evaluating conditions in sequence: service failure with customer impact or no workaround > deadline > executive urgency.
+Assigns priority levels (P0-P3) to emails based on service failure, customer impact, deadlines, executive senders, and urgent requests using the condition-evaluation-priority framework.
 
 ## Possible Strategies
-1. Identify facts: service failure (a), customer impact (b), no workaround (c), deadline (d), executive sender (e), urgent request (f)
-2. Evaluate conditions in order:
-   - Condition 1: `(a AND b) OR c` → P1 (service failure + customer impact, or no workaround)
-   - Condition 2: `d OR (a AND c)` → P0 (deadline, or service failure + no workaround)
-   - Condition 3: `(e AND f) OR (a AND b)` → P2 (executive urgency, or service failure + customer impact)
-   - Default: P3 (no conditions met)
+1. Check if **a** (service failure) is true → Assign **P0**
+2. If **a** is false, check if **(b ∧ c) ∨ d** (customer impact + no workaround or deadline) is true → Assign **P1**
+3. If both **a** and **(b ∧ c) ∨ d** are false, check if **e ∨ f** (executive sender or urgent request) is true → Assign **P2**
+4. Default to **P3** if none of the above conditions are met
 
 ## Retrieved Lessons
-- **MX-mx03-h10**: No workaround (c) triggers P1 when evaluated first, overriding executive sender (e) without urgent request (f).
-- **MX-mx03-h16**: Service failure (a) directly maps to P0 if paired with no workaround (c) in Condition 2, but Condition 1 takes precedence if true.
-- **condition-priority-mapping-schema**: Ordered condition evaluation ensures service failure (a) and customer impact (b) override other factors when true.
+- **mx-mx03-h03**: Explicit urgent requests (f) trigger P0, overriding other conditions when a is false
+- **mx-mx03-h17**: Deadline (d) and urgent request (f) co-occurrence is handled by organizational policy
+- **condition-evaluation-priority**: Ordered condition checking (a → (b ∧ c) ∨ d → e ∨ f) with strict priority mapping
 
 ## Execution Checklist
-1. **Check Condition 1**: 
-   - Is there a service failure (a) AND customer impact (b)? 
-   - OR is there a no workaround (c)? 
-   - ✅ **Yes** → Assign **P1**
-2. **Check Condition 2** (if Condition 1 is false):
-   - Is there a deadline (d)? 
-   - OR is there a service failure (a) AND no workaround (c)? 
-   - ✅ **Yes** → Assign **P0**
-3. **Check Condition 3** (if Conditions 1-2 are false):
-   - Is the sender an executive (e) AND urgent request (f)? 
-   - OR is there a service failure (a) AND customer impact (b)? 
-   - ✅ **Yes** → Assign **P2**
-4. **Default** (if all conditions are false):
-   - Assign **P3**
+- **Check a**: "internal processing service has failed" → **True**
+- **Check b**: "customer has confirmed their work is blocked" → **True**
+- **Check c**: "no workaround available" → **True**
+- **Check d**: "no delivery date or completion deadline" → **False**
+- **Check e**: "sender is executive (COO)" → **True**
+- **Check f**: "This is urgent. Please act immediately" → **True**
 
 ## Cautions
-- **Condition Order Matters**: Service failure (a) and customer impact (b) override executive urgency (e) when Condition 1 is true.
-- **Urgency Hierarchy**: Explicit urgent requests (f) and deadlines (d) take precedence over service failures (a) only if evaluated in later conditions.
-- **No Default Overrides**: P3 is only used if all conditions (a, b, c, d, e, f) are false.
+- Executive sender (e) only triggers P0 if other higher-priority conditions are false
+- "Urgent" in body must be explicit; requests to follow usual schedule negate f
+- Service failure (a) only triggers P0 if business impact (b) is also present
+- Deadline (d) and no workaround (c) are treated as separate factors in condition 2
 
 Current observations and environment feedback always override this skill.

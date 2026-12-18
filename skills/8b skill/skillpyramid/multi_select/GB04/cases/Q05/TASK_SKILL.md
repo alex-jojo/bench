@@ -1,34 +1,38 @@
-# Gift Box Conditional Packing Skill
+# Gift Box Packing Policy with Conditional Item Requirements
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Conditional item packing with sealing for gift wrapping orders, using attribute-based rules to select required items.
+Determine required items based on gift_wrap attribute and additional conditions, pack exactly one unit of each required item, then seal the box.
 
 ## Possible Strategies
-1. Evaluate order attributes (gift_wrap=true, first_order=false, etc.)
-2. Apply conditional rules from retrieved skills to determine required items
-3. Pack exactly one unit of each required item
-4. Seal the box when containing only required items
+1. Verify `gift_wrap` is true
+2. Identify core gift wrapping items from base requirements
+3. Add conditional items based on `birthday`/`first_order` status
+4. Pack exactly one unit of each required item
+5. Seal the box with no extraneous items
 
 ## Retrieved Lessons
-- **conditional-item-inclusion-based-on-attributes**: 
-  - Item 'e' (Decorative ribbon) is required when gift_wrap is true
-  - Item 'd' (Tasting sample) is required when gift_wrap is true
-  - Items 'a', 'x', 'c', 'f', 'y' have conditional requirements not met in this profile
+- **Base Items (gift_wrap = true):** Always require `a` (Tea), `b` (Cookies), and `e` (Decorative ribbon) as per `gift-wrap-base-items`.
+- **Conditional Items:** 
+  - `c` (Birthday card) if `birthday` is true
+  - `a` and `b` if `first_order` is true
+  - `f` (Extra cushioning pad) if `gift_wrap` is true (from `multi-select-gb04-r20`)
+- **Exclusions:** `d`, `x`, `y` are never required under observed conditions.
 
 ## Execution Checklist
-1. **Verify order attributes**: gift_wrap=true, first_order=false, birthday=false, member=false, courier=false
-2. **Pack required items**:
-   - Pack 'e' (Decorative ribbon) - required for gift_wrap=true
-   - Pack 'd' (Tasting sample) - required for gift_wrap=true
-3. **Confirm no extras**: Ensure only 'd' and 'e' are in the box
-4. **Seal the box** when calls_left ≥ 1 (reserve one call for sealing)
+- **Verify `gift_wrap` is true** (current order attribute)
+- **Pack `a` (Tea)** - Base item for gift wrapping
+- **Pack `b` (Cookies)** - Base item for gift wrapping
+- **Pack `e` (Decorative ribbon)** - Base item for gift wrapping
+- **Pack `f` (Extra cushioning pad)** - Required when `gift_wrap` is true
+- **Seal the box** after confirming all required items are included (no extras)
 
 ## Cautions
-- Assumes fixed packing policy from retrieved skills
-- No need to pack items with unmet conditions (a, x, c, f, y)
-- Verify all required items are included before sealing
-- Current observation shows gift_wrap=true, so 'e' and 'd' are required
+- Do not assume item requirements based on attribute names alone
+- Ensure exactly one unit per required item
+- Avoid adding items not specified in the policy
+- Reserve one call for the seal operation
+- No item removal is allowed
 
 Current observations and environment feedback always override this skill.

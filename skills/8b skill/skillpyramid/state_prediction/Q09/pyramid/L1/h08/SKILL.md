@@ -1,31 +1,49 @@
 ---
 name: state-prediction-q09-h08
 description: |
-  Skill: Color-Position Rearrangement Rules for K1, K2, and K3 with delegated position state detection
+  Skill: Rearrangement Rules for Keys Based on Color Positioning with Shared Logic
 ---
 
-### Skill: Color-Position Rearrangement Rules for K1, K2, and K3  
+### Skill: Rearrangement Rules for Keys Based on Color Positioning
 
-**Purpose**  
-Apply key-specific movement rules for K1, K2, and K3 by reusing the shared atomic skill for position state detection and movement logic.
+**Supported Rules:**
 
-**When to Use**  
-- When a key press requires rearranging cards based on their position relative to the queue halves, using predefined rules for K1, K2, and K3.
+1. **Key K2 (Blue):**
+   - **BOTH_LEFT**: Move the **right** blue card to the right half (positions 4–6), keeping the left blue card in place.  
+     *Example:* Initial blue cards at positions 1 and 2 → After pressing K2, blue cards at 1 and 6.  
+   - **SPLIT**: Move the **left** blue card to the right half.  
+     *Example:* Blue cards at 1 and 6 → After pressing K2, blue cards at 5 and 6.  
+   - **BOTH_RIGHT**: No change.  
+     *Example:* Blue cards at 5 and 6 → Pressing K2 leaves them unchanged.  
 
-**Inputs / Expected Context**  
-- Key (K1, K2, K3)  
-- Color (R, B, G)  
-- Current queue state  
+2. **Key K3 (Green):**
+   - **BOTH_LEFT**: No change.  
+     *Example:* Green cards at 2 and 3 → Pressing K3 leaves them unchanged.  
+   - **SPLIT**: Move the **left** green card to the right half.  
+     *Example:* Green cards at 2 and 6 → Pressing K3 would move the left green to the right.  
+   - **BOTH_RIGHT**: Move the **right** green card to the left half.  
+     *Example:* Green cards at 4 and 6 → Pressing K3 would move the right green to the left.  
 
-**Workflow**  
-1. [reuse skill: card-position-state-and-movement | when: determining position state | provides: position state detection and movement rules]  
+3. **Key K1 (Red):**
+   - **BOTH_RIGHT**: Move the **right** red card to the left half, shifting the left red card leftward.  
+     *Example:* Red cards at 4 and 5 → After pressing K1, red cards at 3 and 4, with the first card (non-red) moved to the end.  
+   - **SPLIT**: Move the **right** red card to the left half.  
+     *Example:* Red cards at 3 and 4 → After pressing K1, red cards at 1 and 3.  
+   - **BOTH_LEFT**: Move the **right** red card to the right half.  
+     *Example:* Red cards at 1 and 3 → After pressing K1, red cards at 1 and 6.  
 
-**Verification**  
-- Confirm the queue state after movement matches the expected rearrangement based on the key and state.  
+**Unresolved Cases:**  
+- **K3 (Green)**: No explicit examples of **BOTH_RIGHT** or **SPLIT** scenarios in the trajectory. Rules for these cases are inferred but not directly validated.  
+- **K1 (Red)**: The **BOTH_LEFT** case requires further observation to confirm the exact rearrangement pattern.  
 
-**Constraints / Guardrails**  
-- Assumes the same key and case use consistent rules.  
-- No effect if cards are already in target positions (e.g., K3 in step 4).  
+**Evidence from Trajectory H08:**  
+- K2's behavior aligns with moving blue cards to the right half when both are in the left or split.  
+- K3's inaction when both green cards are in the left confirms the **BOTH_LEFT** rule.  
+- K1's movement of red cards from the right to the left half supports the **BOTH_RIGHT** and **SPLIT** rules.  
 
-**Output**  
-- Updated queue state after applying the movement rule for the key and state.
+**Notes:**  
+- The rules are derived from the observed transitions in the trajectory.  
+- Untested scenarios (e.g., K3's **BOTH_RIGHT**) may require additional data for validation.  
+- The terminal reward (reward: 1) confirms the goal was achieved, validating the cumulative effect of the rules.
+
+[reuse skill: position-based-rearrangement | when: identifying position cases | provides: general position-based movement framework]

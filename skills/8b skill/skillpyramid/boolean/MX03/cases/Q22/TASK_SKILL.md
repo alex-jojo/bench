@@ -1,38 +1,34 @@
-# Email Priority Assessment Skill
+# Email Priority Assessment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) by evaluating service failure, customer impact, deadlines, and sender authority according to organizational policy.
+Assigns priority levels (P0-P3) to emails based on service failure, customer impact, deadlines, executive senders, and urgent requests using a structured evaluation framework.
 
 ## Possible Strategies
-1. Check for service failure (a) and customer impact (b) together
-2. Verify if no workaround (c) is available
-3. Detect stated deadlines (d) or urgent requests (f)
-4. Identify executive sender (e)
-5. Apply priority mapping based on first true condition
+1. Check if the email reports a service failure (a). If true, assign P0.
+2. If not, evaluate if the customer's business is affected (b) and no workaround exists (c), or if a deadline (d) is stated. If true, assign P1.
+3. If neither of the above, check if the sender is an executive (e) or explicitly requests urgent action (f). If true, assign P2.
+4. If all conditions are false, default to P3.
 
 ## Retrieved Lessons
-- **No workaround (c)** alone triggers **P1** (MX-mx03-h10)
-- **Service failure (a)** with **deadline (d)** would trigger **P0** (MX-mx03-h16)
-- **Executive sender (e)** without **urgent request (f)** does not elevate priority beyond **P1** (MX-mx03-h10)
-- **Deadline (d)** only matters if earlier conditions are false (condition-priority-mapping-schema)
+- **mx-email-priority-assessment**: Use the shared condition-evaluation-priority skill for consistent priority mapping.
+- **mx-mx03-h17**: Override to P1 if both deadline (d) and urgent request (f) are true, but this case does not apply here.
+- **condition-evaluation-priority**: Follow the strict evaluation order: a → (b ∧ c) ∨ d → e ∨ f.
 
 ## Execution Checklist
-1. **Check for no workaround (c)**: "There is currently no workaround available" → **True**
-2. **Evaluate Condition 1**: `(a AND b) OR c` → `False AND True OR True` → **True**
-3. **Check for deadline (d)**: "delivery must be completed by 09:00 on November 10" → **True**
-4. **Check for urgent request (f)**: "Please follow up on the usual schedule" → **False**
-5. **Check for executive sender (e)**: "Chief Operating Officer" → **True**
-6. **Apply priority mapping**: 
-   - Condition 1 (c) → **P1**
-   - Deadline (d) would elevate to **P0** if Condition 1 were false
-   - Executive (e) without urgent request (f) does not override Condition 1
+- **Check service failure (a)**: The email states the internal processing service is running normally → **false**.
+- **Evaluate (b ∧ c) ∨ d**: 
+  - Customer business is affected (b) → **true**.
+  - No workaround available (c) → **true**.
+  - Deadline stated (d) → **true** (delivery must be completed by 09:00 on November 10).
+  - Condition (b ∧ c) ∨ d is **true** → Assign **P1**.
+- **Check e ∨ f**: Sender is an executive (e) → **true**, but since (b ∧ c) ∨ d is already true, this condition is not evaluated.
+- **Default to P3**: Not applicable as (b ∧ c) ∨ d is true.
 
 ## Cautions
-- Deadline (d) only overrides if earlier conditions are false
-- Executive sender (e) requires urgent request (f) to trigger P2
-- Service failure (a) and customer impact (b) must both be true for Condition 1
-- Always verify the first true condition in the ordered evaluation
+- Assumes the email content accurately reflects service status and business impact.
+- Does not account for implicit urgency signals beyond explicit deadlines or requests.
+- Prioritizes explicit conditions over inferred urgency.
 
 Current observations and environment feedback always override this skill.

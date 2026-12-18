@@ -1,27 +1,35 @@
-# Track State Predictor
+# Track Map Prediction for K2 Button Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the classification (direct/indirect/disconnected) of a station pair before a button press by analyzing the current track configuration and connectivity.
+Predict the track map after pressing K2 by determining the pre-press relationship of the inspection pair CD and applying the button's track edit rule.
 
 ## Possible Strategies
-1. Check if the inspection pair track (CD for K2) exists in the current map state
-2. If absent, evaluate indirect connectivity through other stations
-3. Use track-relationship-checker to determine the relationship type
+1. **Identify Inspection Pair**: K2 corresponds to the station pair CD.
+2. **Determine Pre-Press Relationship**:
+   - Check for direct track (CD) in current tracks.
+   - If absent, check for indirect connection via other stations.
+3. **Apply Button Rule**: Based on the relationship, apply the rule for K2 (toggles CD track).
+4. **Predict Post-Press Tracks**: Add/remove CD track and list all tracks.
 
 ## Retrieved Lessons
-- K2 (CD) toggles the CD track: if absent, adding it creates a direct connection
-- Indirect connections exist if stations are linked through other tracks
-- Current tracks: AC, AE, BC, BD, BE, CE, DE
+- **K2 Toggle Rule**: Pressing K2 toggles the CD track (state-prediction-r12-h12).
+- **Relationship Classification**: Indirect connection exists if stations are linked via other tracks (state-prediction-r12-h20).
+- **Track Verification**: Current tracks include BC and BD, creating an indirect path between C and D (state-prediction-r12-h07).
 
 ## Execution Checklist
-- Verify CD track absence in current tracks
-- Check for indirect routes: C-B-D (BC and BD exist)
-- Classify as indirect since no direct track but connected through B
+1. **Verify Current Tracks**: Confirm CD is absent from ["AC", "AE", "BC", "BD", "BE", "CE", "DE"].
+2. **Check Indirect Connection**: 
+   - Station C is connected to B (BC).
+   - Station D is connected to B (BD).
+   - This creates an indirect path C-B-D.
+3. **Apply K2 Rule**: Since CD is absent, pressing K2 adds CD.
+4. **List Post-Press Tracks**: Include all original tracks plus the new CD track.
 
 ## Cautions
-- Button effects depend on current state; indirect routes may exist even without direct track
-- Ensure complete map state analysis before classification
+- Assumes consistent button behavior (K2 toggles CD).
+- Requires accurate initial track state verification.
+- No evidence of secondary effects beyond CD toggle.
 
 Current observations and environment feedback always override this skill.

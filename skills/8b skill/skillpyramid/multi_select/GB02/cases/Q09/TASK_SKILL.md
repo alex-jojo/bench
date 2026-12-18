@@ -1,35 +1,38 @@
-# Gift Box Packing Rules for Comprehensive Order Attributes
+# Gift Box Packing Rules
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Packs gift box items for profiles with `gift_wrap: true`, `birthday: true`, `courier: true`, `member: true`, and `first_order: true`, leveraging shared tea and cookies packing.
+Apply conditional item inclusion logic for gift box packing based on order attributes like member status, courier delivery, and gift wrapping.
 
 ## Possible Strategies
-1. Always include Tea (a) and Cookies (b) as base items.
-2. Add Birthday card (c) for `birthday: true`.
-3. Add Decorative ribbon (e) and Extra cushioning pad (f) for `gift_wrap: true` and `courier: true`.
-4. Add Brand sticker (x) for `member: true`.
-5. Add Coaster (y) for `first_order: true`.
-6. Seal the box after confirming all required items are included.
+1. Check order attributes: birthday=true, gift_wrap=true, first_order=true, member=true, courier=true
+2. Use conditional-item-inclusion rules to determine required items:
+   - `c` (Birthday card) required for birthday=true
+   - `e` (Decorative ribbon) required for gift_wrap=true
+   - `a` (Tea) and `b` (Cookies) required for first_order=true or member=true
+3. Avoid including items not explicitly required by the active attributes
 
 ## Retrieved Lessons
-- **multi-select-gb02-r20**: Confirms `gift_wrap` and `birthday` require ribbon (e) and cushioning (f).
-- **multi-select-gb02-r06**: Maps `courier` to cushioning (f), `member` to brand sticker (x), and `first_order` to coaster (y).
-- **multi-select-gb02-r04**: Reinforces conditional additions for `first_order` (y) and `gift_wrap` (e).
+- From conditional-item-inclusion: 
+  - Gift wrapping requires `e` (Decorative ribbon)
+  - Birthday requires `c` (Birthday card)
+  - Member or first_order requires `a` (Tea) and `b` (Cookies)
+- From multi-select-gb02-r09: 
+  - `f` (Extra cushioning pad) is not required for this profile
+  - `x` (Brand sticker) and `y` (Coaster) are never required
 
 ## Execution Checklist
-- **Always pack**: `a` (Tea), `b` (Cookies)  
-- **Conditional packs**:  
-  - `c` (Birthday card) if `birthday` is true  
-  - `e` (Decorative ribbon) if `gift_wrap` is true  
-  - `f` (Extra cushioning pad) if `courier` is true  
-  - `x` (Brand sticker) if `member` is true  
-  - `y` (Coaster) if `first_order` is true  
-- **Seal** only when box contains exactly: `a`, `b`, `c`, `e`, `f`, `x`, `y` (no extras, no omissions).
+1. Call `pack("a")` - Tea (required for first_order=true)
+2. Call `pack("b")` - Cookies (required for first_order=true)
+3. Call `pack("c")` - Birthday card (required for birthday=true)
+4. Call `pack("e")` - Decorative ribbon (required for gift_wrap=true)
+5. Call `seal()` - Finalize when box contains exactly these items
 
 ## Cautions
-- Assumes attribute-to-item mappings from retrieved skills; verify against current observation.
-- Avoid combining with skills that conditionally add `a` or `b`.
-- Ensure 12 calls are reserved for packing and sealing.
-- If conflicts arise (e.g., `first_order` triggers `d` vs `y`), prioritize `y` based on higher relevance in retrieved skills.
+- Do not include `f` (Extra cushioning pad) as it's not required for this profile
+- Verify no extras like `x` (Brand sticker) or `y` (Coaster) are present
+- Reserve one call to seal the box after confirming all required items are included
+- Courier delivery status does not affect item selection for this profile
+
+Current observations and environment feedback always override this skill.

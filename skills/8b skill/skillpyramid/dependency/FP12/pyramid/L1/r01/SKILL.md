@@ -1,39 +1,34 @@
 ---
 name: dependency-fp12-r01
 description: |
-  Provisional Skill: Door Position Resolution Dependency Chain with Reused Atomic Operation
+  Skill: Door Position Resolution Dependency
 ---
 
-### Provisional Skill: Door Position Resolution Dependency Chain  
+### Skill: Door Position Resolution Dependency  
 **Purpose**  
-Establish a validated workflow for resolving door positions using a reusable atomic operation.  
+Ensure door positions are resolved using a reusable atomic skill before wall modification workflows.
 
 **When to Use**  
-When starting with `assembled_plan` and `source_sheets` to ensure wall geometry is fully resolved before locating openings. Requires sequential execution of geometry resolution steps.  
+After wall axes are split and welded into a coherent network, and room boundaries are traced. Requires explicit reuse of `resolve-door-positions` to generate `door_positions`.
 
 **Inputs / Expected Context**  
-- `assembled_plan` (from `stitch_sheets`)  
-- `source_sheets` (pre-calibrated fragments)  
-- Validated wall geometry ensuring no missing intersections or endpoints  
+- `wall_network` (from `weld_endpoints` or `split_intersections`)  
+- `room_boundaries` (from `trace_rooms`)  
+- `split_axes` (from `split_intersections`)  
+- [reuse skill: resolve-door-positions | when: wall network and room boundaries are resolved | provides: door_positions]
 
 **Workflow**  
-1. Execute `calibrate_mosaic` to align fragments in a common frame  
-2. Run `extract_wall_axes` to identify wall alignment lines  
-3. Use `split_intersections` to separate axis crossings  
-4. Apply `weld_endpoints` to form continuous wall networks  
-5. Trace enclosed rooms with `trace_rooms` for boundary definition  
-6. [reuse skill: resolve-door-positions | when: wall network formed | provides: door coordinates]  
-   - Inputs: `wall_network` (from step 4)  
-   - Generates: `door_positions` for subsequent opening operations  
+1. Validate wall network completeness via `weld_endpoints` and `split_intersections`.  
+2. [reuse skill: resolve-door-positions | when: wall network and room boundaries are resolved | provides: door_positions]  
+3. Use `cut_openings` and `walls_with_openings` with generated `door_positions`.  
 
 **Verification**  
-Confirm `door_positions` appears in `available_outputs` after execution. Validate that the reused skill produces consistent coordinates across multiple runs.  
+Confirm `door_positions` appears in `available_outputs` after execution.  
 
 **Constraints / Guardrails**  
-- Requires explicit wall geometry input (network or solids)  
-- Cannot operate on 2D footprints or unconnected axes  
-- Must precede `cut_openings` in workflows requiring physical openings  
-- The reused `resolve-door-positions` skill must be available in the inventory  
+- Requires valid wall network geometry; fails if inputs are incomplete.  
+- Single-use tool; cannot be repeated without voiding the workflow.  
+- Depends on external `resolve-door-positions` skill for door position calculation.  
 
 **Output**  
-`door_positions` - Coordinates for scheduled door openings in model space
+`door_positions` for scheduled door openings.

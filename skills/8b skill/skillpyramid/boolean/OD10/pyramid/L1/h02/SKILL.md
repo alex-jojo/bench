@@ -1,35 +1,38 @@
 ---
 name: od-od10-h02
 description: |
-  Determine promotion based on ordered conditions using sequential evaluation
+  Determines promotion based on store-brand item (e) or weekend order (f) using sequential condition evaluation.
 ---
 
-# Determine Promotion with Sequential Condition Checks
+# Store Brand or Weekend Promotion Checker
 
 ## Purpose
-Select the applicable promotion by evaluating conditions in a specified order and applying the first true condition's promotion.
+Identify promotions based on store-brand items (e) or weekend orders (f) using ordered condition checks.
 
 ## When to Use
-When selecting a promotion based on a set of ordered conditions and a default fallback, specifically for orders containing store-brand items and placed on weekends.
+- When promotions depend on store-brand items (e) or weekend orders (f)
+- When conditions must be evaluated in a specified priority order
+- When default behavior is required for unmatched cases
 
 ## Inputs / Expected Context
-- Three ordered conditions: (e AND f), (d AND c), and (a OR b)
-- Default promotion label "No promotion"
-- Facts: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (Saturday/Sunday)
+- Order facts: a (first order), b (member status), c (app placement), d (subtotal ≥200), e (store-brand), f (weekend)
+- Promotion options: "CNY 20 off", "Free shipping", "No promotion"
 
 ## Workflow
-[reuse skill: evaluate-conditions-sequentially | when: conditions are evaluated in order | provides: first true condition's promotion]
+[reuse skill: sequential-condition-evaluator | when: "evaluate conditions" | provides: "ordered promotion selection"]
+1. Conditions to evaluate in priority order: e (store-brand item), f (Saturday/Sunday), d (subtotal ≥200)
+2. Default promotion: "No promotion"
+3. Apply first true condition's promotion
 
 ## Verification
-- Confirm "Free shipping" is applied when e and f are true
-- Validate "CNY 20 off" when d and c are true
-- Ensure "Double points" for a or b
-- Confirm "No promotion" when all conditions fail
+- Confirm "CNY 20 off" applies for store-brand items (e)
+- Validate "Free shipping" triggers for weekend orders (f)
+- Ensure "No promotion" defaults when none of e/f/d are met
 
 ## Constraints / Guardrails
-- Conditions must be explicitly ordered as (e AND f) → (d AND c) → (a OR b)
-- Default must be specified for all condition combinations
-- Feedback ruling out "Double points" confirms the first true condition was not related to membership or first-order status
+- Conditions must use distinct facts (e, f, d)
+- Cannot handle overlapping fact usage
+- Requires explicit condition ordering
 
 ## Output
-The promotion label determined by the first true condition or the default
+Promotion label determined by first true condition (e/f/d) or default "No promotion"

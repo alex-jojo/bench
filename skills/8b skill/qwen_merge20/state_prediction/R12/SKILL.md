@@ -1,63 +1,75 @@
 
 
 ```markdown
-## Skill: Button Press Effects and Pre-Press Relationship Classification
+## Skill: Button Action and Pre-Press Relationship Classification for Track Map Updates
 
 ### **Application Procedure**
-1. **Identify the Button and Inspection Pair**:  
-   - Determine the button pressed (K1, K2, or K3) and its associated inspection pair (AB, CD, or BE).  
-   - The button toggles the track between the stations in its inspection pair (e.g., K1 toggles AB, K2 toggles CD, K3 toggles BE).  
+1. **Identify the Button and Inspection Pair**  
+   - Use the `inspection_pairs` mapping to determine the track associated with the pressed button (e.g., K1 → AB, K2 → CD, K3 → BE).  
 
-2. **Classify Pre-Press Relationship**:  
+2. **Determine Pre-Press Relationship**  
    - **Direct**: The inspection pair's track exists (e.g., AB is present).  
-   - **Indirect**: The stations are connected via other tracks (e.g., A and B are connected through E).  
-   - **Disconnected**: No direct or indirect path exists between the stations.  
+   - **Indirect**: The stations are connected via other tracks (e.g., A-B via E).  
+   - **Disconnected**: No direct or indirect route exists between the stations.  
 
-3. **Apply the Toggle Rule**:  
-   - If the inspection pair's track is **present** (direct), remove it.  
-   - If the inspection pair's track is **absent** (disconnected or indirect), add it.  
+3. **Apply the Button Press**  
+   - Toggle the presence of the inspection pair's track:  
+     - If present → remove it.  
+     - If absent → add it.  
 
-4. **Update the Track Map**:  
-   - Toggle the presence of the inspection pair's track.  
-   - If the button's effect deviates from the inspection pair (e.g., K1 adds AE instead of AB), treat this as an unresolved case and document the discrepancy.  
+4. **Update the Track Map**  
+   - After toggling, re-evaluate connectivity for all pairs to ensure indirect routes are accounted for.  
 
 ---
 
 ### **Conditional Rules**
-| Button | Pre-Press Relationship | Action | Result | Notes |
-|--------|------------------------|--------|--------|-------|
-| **K1 (AB)** | Direct (AB exists) | Remove AB | AB is removed | Confirmed in H01, H02, H06. |
-| **K1 (AB)** | Disconnected (AB absent) | Add AB | AB is added | Confirmed in H01, H02, H06. |
-| **K1 (AB)** | Indirect (AB absent, but connected via other tracks) | Add AB | AB is added | Confirmed in H01, H06. |
-| **K2 (CD)** | Direct (CD exists) | Remove CD | CD is removed | Confirmed in H01, H02, H06. |
-| **K2 (CD)** | Disconnected (CD absent) | Add CD | CD is added | Confirmed in H01, H02, H06. |
-| **K3 (BE)** | Direct (BE exists) | Remove BE | BE is removed | Confirmed in H01, H02, H06. |
-| **K3 (BE)** | Disconnected (BE absent) | Add BE | BE is added | Confirmed in H01, H02, H06. |
+| Button | Pre-Press Relationship | Action | Result |  
+|--------|------------------------|--------|--------|  
+| **K1 (AB)** | Direct (AB exists) | Remove AB | AB is removed |  
+| **K1 (AB)** | Indirect (A-B via E) | Add AB | AB is added, creating a direct route |  
+| **K1 (AB)** | Disconnected (AB absent, no indirect path) | Add AB | AB is added |  
+| **K2 (CD)** | Direct (CD exists) | Remove CD | CD is removed |  
+| **K2 (CD)** | Indirect (C-D via A) | Add CD | CD is added, creating a direct route |  
+| **K2 (CD)** | Disconnected (CD absent, no indirect path) | Add CD | CD is added |  
+| **K3 (BE)** | Direct (BE exists) | Remove BE | BE is removed |  
+| **K3 (BE)** | Indirect (B-E via D) | Add BE | BE is added, creating a direct route |  
+| **K3 (BE)** | Disconnected (BE absent, no indirect path) | Add BE | BE is added |  
 
 ---
 
 ### **Unresolved Cases**
-- **K1 (AB) in Step 1 of H01 and H02**:  
-  - Observed effect: AE or AD is added instead of AB.  
-  - **Uncertainty**: This contradicts the toggle rule, suggesting the button may target unrelated tracks. However, this is inconsistent with other steps where K1 toggles AB.  
+- **Ambiguous Track Addition/Removal**:  
+  - If a button press adds a track unrelated to its inspection pair (e.g., K1 adds AE instead of AB), this may indicate an unobserved rule or trajectory error. However, the problem states that the same button and relationship always select the same edit, so such cases are treated as exceptions requiring validation.  
 
-- **K3 (BE) in Step 3 of H02 and H04**:  
-  - Observed effect: BD or CE is added/removed instead of BE.  
-  - **Uncertainty**: The button's effect may depend on the map state, but this is not explicitly defined in the rules.  
+- **Indirect Path Dependencies**:  
+  - The classification of indirect paths depends on the current track set. If multiple indirect routes exist, the agent should prioritize the most direct or recently added tracks.  
 
-- **Indirect Connections**:  
-  - The classification of indirect paths depends on the current track set, which may vary across states.  
+- **State-Dependent Effects**:  
+  - The same button may have varying outcomes in different states (e.g., K2 toggles CD in some steps but removes AC in others). This requires further evidence to generalize.  
 
 ---
 
 ### **Key Assumptions**
-- The toggle rule (add/remove the inspection pair's track) applies in most cases.  
-- The pre-press relationship is determined solely by the current track state, not the button's action.  
-- Deviations from the toggle rule (e.g., K1 adding AE) are considered edge cases and require further validation.  
+- **Deterministic Toggle**: Each button toggles the track corresponding to its inspection pair.  
+- **Pre-Press Classification**: Relationships are determined by the current map state, not the button's action.  
+- **Track Undirectedness**: Tracks like AB and BA are treated as the same.  
 
-### **Output Requirements**
-- For a given button press, classify the pre-press relationship (direct, indirect, disconnected) based on the current track map.  
-- Apply the toggle rule to update the track map.  
-- Document any discrepancies between observed effects and the toggle rule.  
+---
 
+### **Example Workflow**
+1. **Button Pressed**: K1 (AB)  
+2. **Pre-Press Check**:  
+   - Is AB present? → No.  
+   - Is there an indirect path (e.g., A-E-B)? → Yes.  
+   - **Relationship**: Indirect.  
+3. **Action**: Add AB.  
+4. **Result**: AB is added, making the relationship direct.  
+
+---
+
+### **Notes**
+- **Terminal Reward**: If the goal is achieved within the action budget, the reward is 1; otherwise, it is 0.  
+- **Edge Cases**: Unresolved inconsistencies (e.g., K3 adding BD instead of BE) should be flagged for further validation.  
+
+This skill provides a systematic approach to classify pre-press relationships and apply button presses, ensuring consistency with the problem's rules and trajectory observations.
 ```

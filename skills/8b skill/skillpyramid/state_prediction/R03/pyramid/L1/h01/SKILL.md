@@ -1,35 +1,38 @@
 ---
 name: state-prediction-r03-h01
 description: |
-  Evaluates connectivity classification after K3 (BE) toggle using track toggle mechanism
+  Skill that applies button edits based on pre-press track relationships, delegating to track-presence-check for classification
 ---
 
-### Skill: State Prediction Rule 03 H01
+### Skill: Button Edit Rules and Pre-Press Relationship Classification
 
 **Purpose**  
-Determines the connectivity classification (direct/indirect/disconnected) between stations after toggling the BE track via K3 button press.
+Applies button edits to track maps while relying on track-presence-check to classify pre-press relationships (direct/indirect/disconnected).
 
 **When to Use**  
-- When the K3 button is pressed, to assess connectivity changes for the BE pair.  
-- After the track toggle operation completes, to classify the pair's connection status.  
+- When executing button presses that modify track presence.  
+- When determining the initial state of an inspection pair before applying edits.  
 
 **Inputs / Expected Context**  
-- The current track configuration (presence/absence of all tracks).  
-- The inspection_pair mapping (K3 → BE).  
+- Current track map (set of present tracks).  
+- Inspection pair (e.g., AB, CD, BE).  
+- Button action (e.g., K1, K2, K3).  
 
 **Workflow**  
-1. [reuse skill: track-toggle-mechanism | when: K3 pressed | provides: toggle BE track]  
-2. Evaluate connectivity classification (direct/indirect/disconnected) based on the updated map state.  
-3. Consider indirect routes (e.g., via A or C) if the BE track is removed.  
+1. [reuse skill: track-presence-check | when: checking track presence | provides: direct/indirect/disconnected relationship]  
+   - Classify the pre-press relationship using the track-presence-check skill.  
+2. Apply the button's edit (add/remove track) based on the inspection pair.  
+3. Analyze the resulting map state for trajectory consistency.  
 
 **Verification**  
-- Confirm the BE track's presence/absence has changed after K3 press.  
-- Validate classification logic accounts for indirect paths when BE is removed.  
+- Confirm the pre-press relationship classification matches the track-presence-check result.  
+- Validate that the button's edit correctly modifies the track state.  
 
 **Constraints / Guardrails**  
-- Assumes track toggle operation is deterministic (presence → absence, absence → presence).  
-- Does not handle cases where multiple routes exist between B and E.  
+- Depends on track-presence-check for accurate relationship classification.  
+- Assumes the map state is accurate and up-to-date.  
+- Does not handle indirect path analysis directly; requires separate verification.  
 
 **Output**  
-- Classification result (direct/indirect/disconnected) for the BE pair.  
-- Note if indirect connectivity persists despite BE track removal.
+- **Direct/Indirect/Disconnected** classification based on pre-press track presence.  
+- Updated map state after applying the button's edit.

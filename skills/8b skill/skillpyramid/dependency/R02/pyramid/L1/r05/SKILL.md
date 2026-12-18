@@ -1,42 +1,36 @@
 ---
 name: dependency-r02-r05
 description: |
-  Provisional Skill: For a target requiring `mapped_rows`, sequence `index_accounts` → `expand_account` → `map_lines` → `publish` when `dictionary_attached` and `source_rows` are already available. This path avoids unnecessary expansions (e.g., `expand_period`, `expand_store`) if the deliverable does not depend on period/store grouping.
+  Assign reporting lines to source rows by reusing foundational dictionary and index operations
 ---
 
-# Provisional Skill: Generate Mapped Rows via Account Expansion
+### Reporting-Line Assignment Workflow  
+**Purpose**  
+Assign reporting lines to source rows by reusing foundational dictionary and index operations for data preparation and mapping.
 
-## Purpose
-Produce `mapped_rows` by first indexing accounts, expanding the account group, and then mapping lines to the reporting structure.
+**When to Use**  
+When the worksheet requires `mapped_rows` as output and foundational operations like `load_dictionary`, `index_accounts`, `expand_account`, and `map_lines` are needed in sequence.
 
-## When to Use
-- The deliverable explicitly requires `mapped_rows`.
-- The worksheet already contains the base batch (`starting_stock`).
-- No period or store grouping is required for the deliverable.
-- `dictionary_attached` and `source_rows` are already available.
+**Inputs / Expected Context**  
+- `starting_stock` must include the supplier's batch.  
+- No prior `dictionary_attached` or `account_index` outputs.  
+- `source_rows` may be absent, requiring `expand_account` to unlock them.  
 
-## Inputs / Expected Context
-- A worksheet containing the supplier's base batch (`starting_stock`).
-- A pre-attached account dictionary (`dictionary_attached`).
-- Source rows (`source_rows`) available for mapping.
-- Sufficient work units to execute `index_accounts`, `expand_account`, `map_lines`, and `publish`.
+**Workflow**  
+1. [reuse skill: load-dictionary-and-index-accounts | when: starting_stock lacks dictionary_attached or account_index | provides: dictionary_attached, account_index]  
+2. If `source_rows` are not available:  
+   - Apply `expand_account` to unlock `source_rows`  
+3. Apply `map_lines` to assign reporting lines to `source_rows`  
+4. Once `mapped_rows` is generated, use `publish` to finalize the deliverable  
 
-## Workflow
-1. **Index Accounts**: Call `index_accounts` to create an account index (`account_index`) linking source accounts to supplier record keys.
-2. **Expand Account Group**: Reuse the `expand-group-to-expanded-output` skill to expand the account group and generate `account_expanded`.
-3. **Map Lines**: Use `map_lines` to assign reporting lines to each original posting, producing `mapped_rows`.
-4. **Publish**: Finalize the deliverable by calling `publish`.
+**Verification**  
+Confirm `mapped_rows` is present in `available_outputs` after execution.  
+Validate `dictionary_attached` and `account_index` are available from the reused skill.  
 
-## Verification
-- Confirm `mapped_rows` is generated after `map_lines`.
-- Ensure `publish` is called successfully without voiding the candidate.
+**Constraints / Guardrails**  
+- Requires `starting_stock` to contain the supplier's batch.  
+- Fails if `load_dictionary` or `index_accounts` are already applied (redundant operations void the candidate).  
+- Skips `expand_account` only if `source_rows` are already present.  
 
-## Constraints / Guardrails
-- **No Period/Store Expansion**: This skill excludes `expand_period` and `expand_store` to avoid unnecessary steps.
-- **Single Group Expansion**: Only account expansion is supported; period/store grouping requires alternative workflows.
-- **Irreversible Failure**: If `dictionary_attached` or `source_rows` are missing, the candidate is voided.
-
-## Output
-The worksheet containing `mapped_rows` and the deliverable is published as-is.
-
-[reuse skill: expand-group-to-expanded-output | when: account expansion required | provides: account_expanded]
+**Output**  
+Provides `mapped_rows` as the deliverable, with foundational outputs `dictionary_attached` and `account_index` sourced from the reused skill.

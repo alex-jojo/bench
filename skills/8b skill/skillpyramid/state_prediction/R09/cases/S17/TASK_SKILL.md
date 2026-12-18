@@ -1,31 +1,33 @@
-# Button Press Track Toggle and Connectivity Classification
+# Track Map Prediction for K1 Press
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill predicts the track map after pressing K1 by applying the toggle rule for the AB inspection pair. The agent must verify the pre-press relationship and apply the edit to the current track configuration.
 
 ## Purpose
-Predict the track map after pressing a button and classify the inspection pair's connectivity state (direct/indirect/disconnected) based on the pre-press state.
+Determine the track map after pressing K1 by toggling the AB track based on its pre-press relationship.
 
 ## Possible Strategies
-1. **Identify the track to toggle** using `inspection_pairs` (e.g., K1 → AB).
-2. **Check pre-press track existence** for the pair (e.g., AB is already present).
-3. **Classify connectivity** using existing tracks before toggling:
-   - **Direct**: Track exists between the pair (e.g., AB is present).
-   - **Indirect**: No direct track, but stations are connected via other tracks (e.g., A-B via A-C-B).
-   - **Disconnected**: No path exists between stations.
+1. **Classify the pre-press relationship** between A and B:
+   - **Direct**: AB track exists (current state).
+   - **Indirect**: Connected via other stations (not applicable here).
+   - **Disconnected**: No route exists (not applicable here).
+2. **Apply the K1 rule**: 
+   - If AB is **direct**, remove it.
+   - If AB is **indirect/disconnected**, add it.
+3. **Update the track map** by removing AB (since it is present).
 
 ## Retrieved Lessons
-- **Track Toggling**: Pressing K1 removes AB since it is already present.
-- **Connectivity Classification**: Pre-press state determines classification, not post-press outcomes.
-- **Indirect Paths**: Alternative routes (e.g., A-B via A-C-B) do not change direct connection status if the track exists.
+- **K1 (AB)** toggles the AB track (state-prediction-r09-h05, state-prediction-r09-h17).
+- **Pre-press relationship**: AB is **direct** (present in initial tracks) (state-prediction-r09-h08).
+- **Rule consistency**: K1 removes AB when direct (state-prediction-r09-h15).
 
 ## Execution Checklist
-- **Verify current tracks** include AB (yes, per `before` observation).
-- **Classify AB** as **direct** because the track exists pre-press.
-- **Predict post-press state**: AB is removed, but other tracks (AC, AD, AE, BC, BD, BE, CE) remain unchanged.
+- **Verify initial tracks**: Confirm AB is present.
+- **Classify relationship**: AB is **direct** (track exists).
+- **Apply K1 edit**: Remove AB.
+- **Resulting tracks**: AC, AD, AE, BC, BD, BE, CE.
 
 ## Cautions
-- **Do not assume** post-press connectivity for classification.
-- **Ensure all tracks** except the toggled pair remain unchanged.
-- **Double-check alternative paths** only if the direct track is absent.
+- Assumes K1 only affects AB (no indirect effects on other tracks).
+- Valid only if AB is present pre-press; no side effects on unrelated tracks.
 
 Current observations and environment feedback always override this skill.

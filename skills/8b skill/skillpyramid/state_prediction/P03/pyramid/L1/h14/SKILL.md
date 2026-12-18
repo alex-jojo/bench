@@ -1,44 +1,41 @@
 ---
 name: state-prediction-p03-h14
 description: |
-  Skill: Applies glyph-specific toggle rules using atomic cell-value toggle
+  Applies transition rules for glyphs g1, g2, and g3 using the toggle-cell operation
 ---
 
-# Transition Rules for Glyphs g1, g2, g3
+# Skill for Transition Rules in Instance P03
 
 ## Purpose
-Applies glyph-specific toggle rules by reusing a basic cell-value toggle operation.
+Applies glyph-specific transition rules for instance P03 using the toggle-cell operation for cell flipping and neighbor interactions.
 
 ## When to Use
-- When a cell with glyph g1, g2, or g3 is clicked
-- When the task requires applying glyph-specific toggle patterns
+When applying glyph-based transition rules for instance P03, where cell values and neighbor interactions determine state updates.
 
 ## Inputs / Expected Context
-- The clicked cell's current value (0 or 1)
-- The cell's glyph type (g1/g2/g3)
-- The board state before the click
+- Current board state with cell values (0/1)
+- Glyph type of the clicked cell (g1, g2, or g3)
+- Position of the clicked cell on the 3x3 grid
 
 ## Workflow
-1. **Identify the clicked cell** and its current value (0 or 1)
-2. **[reuse skill: toggle-cell-value | when: cell toggle needed | provides: 0 ↔ 1 flip]** 
-   - Toggle the clicked cell's value using the atomic skill
-3. **Apply glyph-specific neighbor toggles**:
-   - **Glyph g1**: Toggle the cell directly below it (if not on the bottom row)
-   - **Glyph g2**: Toggle adjacent cells to the left and right (if not on edges)
-   - **Glyph g3**: Toggle adjacent cells above and below (if not on top/bottom rows)
-4. **Apply all changes simultaneously** using the original board state
+1. **For g1:**  
+   - [reuse skill: toggle-cell | when: cell toggle required | provides: toggle cell]  
+   - Flip right and down neighbors using neighbor_table_00_01_10_11 based on original clicked value and neighbor values  
+
+2. **For g2:**  
+   - [reuse skill: toggle-cell | when: cell toggle required | provides: toggle cell]  
+   - Flip left and up neighbors using neighbor_table_00_01_10_11 based on original clicked value and neighbor values  
+
+3. **For g3:**  
+   - No rules can be applied based on the given trajectory. Further observations are needed.
 
 ## Verification
-- Confirm the clicked cell's value has flipped
-- Validate neighbor cells toggled according to glyph rules
-- Ensure no other cells have been modified
+Confirm cell value changes match the original board state and neighbor interaction rules. Validate that only the clicked cell is toggled by [reuse skill: toggle-cell] and neighbors are updated according to glyph-specific rules.
 
 ## Constraints / Guardrails
-- **No chaining**: Only the clicked cell and its neighbors are affected
-- **Boundary handling**: Edge cells only toggle available directions
-- **State preservation**: All changes are based on the board state before the click
+- Only affects the clicked cell and its neighbors as defined by glyph rules.
+- Neighbor interactions are applied simultaneously using the original board state.
+- g3 rules require additional data for validation.
 
 ## Output
-- The clicked cell's value is flipped (0 ↔ 1)
-- Neighbor cells are toggled according to glyph-specific rules
-- All other cells remain unchanged
+Updated board state with toggled cell and neighbor values based on glyph-specific rules.

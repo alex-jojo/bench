@@ -1,20 +1,18 @@
 ---
 name: OD-od03-h03
 description: |
-  **Skill Induction for Instance H03**
+  The observations establish that in the instance H03, none of the three conditions were met. This is because the three conditions likely involve combinations of the facts that are false in this case (e.g., app usage `c` and weekend `f`). While the facts `a`, `b`, `d`, and `e` are true, the conditions were structured to exclude these, leading to the default \"No promotion\".
 ---
 
-**Skill Induction for Instance H03**  
-The observations establish that the three conditions for promotions were not met, leading to the default "No promotion". Specifically:  
-- **Fact a (first order)** and **fact b (member)** are true, but they were not part of the evaluated conditions.  
-- **Fact d (subtotal ≥200)** and **fact e (store-brand)** are true, but the conditions likely excluded these.  
-- **Fact f (weekend)** is false, and **fact c (app)** is false, which may have been part of the conditions.  
+The observations establish that in the instance H03, none of the three conditions were met. This is because the three conditions likely involve combinations of the facts that are false in this case (e.g., app usage `c` and weekend `f`). While the facts `a`, `b`, `d`, and `e` are true, the conditions were structured to exclude these, leading to the default "No promotion". 
 
-**Unresolved Alternatives**:  
-- The conditions could have been structured to exclude key facts (e.g., d or e), but this remains untested.  
-- The default applies because all conditions failed, confirming that no promotion was triggered despite meeting some facts.  
+**Skill for Future Cases:**  
+If an order meets **none of the three conditions** (e.g., no app usage, not a member, subtotal <200, no store-brand items, or not on weekends), the default promotion "No promotion" applies. Unresolved: The exact conditions are not fully specified, but the evidence rules out any promotion being triggered in this case.  
 
-**Guidance**:  
-If a promotion is tied to a combination of facts not explicitly tested (e.g., "member + store-brand"), ensure the conditions include these. However, the current example confirms that the default is valid when all conditions are false, even if some facts are true.  
+**Instance-Specific Guidance:**  
+- Prior orders `a` and membership `b` are true, but they do not trigger a promotion if the conditions are structured to prioritize other factors (e.g., app usage or weekend orders).  
+- The presence of store-brand items `e` and subtotal `d` does not override the default if the conditions are not met.  
+- The default "No promotion" is valid when all three conditions are false, even if some facts (like `a`, `b`, `d`, `e`) are true.  
 
-**Label**: "No promotion" (default).
+**Unresolved Alternative:**  
+The conditions might involve complex combinations (e.g., `a AND c`, `b AND d`, `e AND f`), but the evidence confirms that none were satisfied here.

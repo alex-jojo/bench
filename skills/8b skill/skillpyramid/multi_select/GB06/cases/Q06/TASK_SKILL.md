@@ -1,33 +1,38 @@
-# Gift Box Packing Rules Based on Order Attributes
+# Gift Box Packing Decision
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required gift box items based on order attributes, pack exactly one unit of each required item, and seal the box.
+Determine which items to include in a gift box based on order attributes and execute packing with exact quantities.
 
 ## Possible Strategies
-1. **Identify required items** using attribute-based rules from historical data
-2. **Pack items** one at a time using the `pack(item)` tool
-3. **Seal the box** after confirming all required items are included
+1. Analyze order attributes to identify required items
+2. Pack exactly one unit of each required item
+3. Seal the box after verification
 
 ## Retrieved Lessons
-- **Item e (Decorative ribbon)** is required when `gift_wrap` is true (gift-wrap-decorative-ribbon)
-- **Items a (Tea) and b (Cookies)** are required when `gift_wrap` is true (multi-select-gb06-r20)
-- **Item x (Brand sticker)** is required when `member` is true (multi-select-gb06-r15)
-- **Item d (Tasting sample)** is not required when `first_order` is false (multi-select-gb06-r15)
+- From gift-box-packing-rules: 
+  - Decorative ribbon (e) is required for gift_wrap
+  - Tasting sample (d) required for member
+  - Cookies (b) required for gift_wrap
+  - Tea (a) required for member
+  - Brand sticker (x) required for member
 
 ## Execution Checklist
-1. **Check order attributes**: `gift_wrap` = true, `member` = true, `birthday` = false, `first_order` = false, `courier` = false
-2. **Pack item a (Tea)** - Required for `gift_wrap` = true
-3. **Pack item b (Cookies)** - Required for `gift_wrap` = true
-4. **Pack item e (Decorative ribbon)** - Required for `gift_wrap` = true
-5. **Pack item x (Brand sticker)** - Required for `member` = true
-6. **Seal the box** - Only after confirming all required items are included (no extras)
+- Verify gift_wrap is true (current: yes)
+- Pack decorative_ribbon (e)
+- Verify member is true (current: yes)
+- Pack tasting_sample (d)
+- Pack cookies (b) due to gift_wrap
+- Pack tea (a) due to member
+- Pack brand_sticker (x) due to member
+- Confirm no other items (like coaster y) are included
+- Reserve one call to seal
 
 ## Cautions
-- **Avoid packing extra items**: Only include items explicitly required by the rules
-- **Reserve one call for sealing**: Ensure 1 call remains after packing all required items
-- **Verify attribute conditions**: Ensure rules apply to current profile (gift_wrap = true, member = true)
-- **No evidence for item y (Coaster)**: No historical examples confirm its inclusion rules
+- Do not include coaster (y) without explicit requirement
+- Ensure exactly one unit of each required item
+- Verify no extra items are packed
+- Seal only after complete verification
 
 Current observations and environment feedback always override this skill.

@@ -1,33 +1,33 @@
 ---
 name: od-od09-h02
 description: |
-  Applies "CNY 20 off" promotion for app orders with ≥CNY 200 subtotal using shared condition evaluation
+  Determines promotion based on condition evaluation order using a shared condition-checking workflow.
 ---
 
-# Promotion Decision for App and Subtotal
+# Promotion Decision Maker
 
 ## Purpose
-Applies "CNY 20 off" promotion when conditions c (app) and d (subtotal ≥ CNY 200) are met, leveraging shared condition evaluation logic.
+Selects the correct promotion by leveraging a shared condition-evaluation workflow to prioritize the first true condition.
 
 ## When to Use
-When evaluating promotions for orders placed via the app with a subtotal of at least CNY 200.
+When resolving promotions based on ordered conditions a-f, with a default fallback if no conditions apply.
 
 ## Inputs / Expected Context
-- Order placement method (app)
-- Subtotal amount (≥ CNY 200)
-- Access to shared condition evaluation logic
+- Three ordered conditions (e.g., a+b, d, e) selected from facts a-f
+- A default promotion (e.g., "No promotion") if all conditions are false
+- The customer's order details including membership status and subtotal
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: c AND d | provides: promotion decision]
-If conditions c (app) and d (subtotal ≥ CNY 200) are true, apply "CNY 20 off" promotion. This follows the shared condition-checking workflow where c AND d directly activates this promotion.
+[reuse skill: condition-order-evaluator | when: conditions a-f are evaluated | provides: first-true-condition promotion]
+Use the result from the condition-order-evaluator to determine the final promotion label.
 
 ## Verification
-Confirm promotion is "CNY 20 off" when conditions c and d are met. Validate that the shared evaluation sequence correctly identifies this combination.
+Confirm the promotion selection follows the condition evaluation order, with the default used if no conditions are met.
 
 ## Constraints / Guardrails
-- Requires proper condition evaluation order
-- Only applies to app orders with ≥ CNY 200 subtotal
-- Does not override other promotions from higher-priority conditions
+- Relies on external condition-to-promotion mapping
+- Requires conditions to be explicitly ordered in the evaluation workflow
+- Cannot handle condition prioritization without the shared evaluation skill
 
 ## Output
-"CNY 20 off" promotion when conditions c and d are satisfied
+The promotion label applied to the order based on the first true condition or default

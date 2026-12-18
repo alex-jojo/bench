@@ -1,29 +1,41 @@
 
 
-**Skill:**  
-When evaluating an email's priority, follow these ordered conditions:  
-1. **If a (service failure)** is true → **P0**.  
-2. **If b AND c (customer's business is affected AND no workaround available)** is true → **P0**.  
-3. **If d AND e (deadline AND sender is an executive)** is true → **P1**.  
-4. **If f (urgent request)** is true → **P2**.  
-Default: **P3**.  
+```markdown
+## Merged Skill for Email Priority Determination
 
-**Guidance:**  
-- **P0** is prioritized for critical issues like service failures (a), customer impact with no workaround (b AND c), or deadlines with executives (d AND e).  
-- **P1** applies to deadlines with executives (d AND e).  
-- **P2** is for explicit urgent requests (f).  
-- **P3** is the default if none of the above conditions are met.  
+**Decision Procedure:**  
+1. **Check Condition 1 (a):** If the email reports a service failure (a = true), prioritize as **P0**.  
+   - *Rationale:* Service failures are explicitly prioritized as the most urgent (H06, H09, H12, H16, H20).  
+   - *Exception:* No other condition overrides this.  
 
-**Unresolved Alternatives:**  
-- **Conflict**: If **d** (deadline) alone is true (e.g., H14), the current structure does not trigger **P0**, but some sources suggest **P0**. This requires further clarification.  
-- **Conflict**: If **b** (customer impact) alone is true (e.g., H04), the structure assumes **P0** only if combined with **c**. This may need adjustment.  
-- **Priority Hierarchy**: Ensure **a** (service failure) takes precedence over all other conditions, even if **d** or **f** are present.  
+2. **Check Condition 2 (b AND c):** If the customer's business is affected (b = true) **and** no workaround is available (c = true), prioritize as **P0**.  
+   - *Rationale:* Blocking customer impact with no workaround triggers the highest priority (H13, H15, H19).  
+   - *Exception:* If a service failure (a) is also true, **P0** takes precedence.  
+
+3. **Check Condition 3 (d AND e OR f):**  
+   - **If** the email includes a deadline (d = true) **and** the sender is an executive (e = true), prioritize as **P1**.  
+   - **If** the sender explicitly requests urgent action (f = true), prioritize as **P2**.  
+   - **If** only a deadline (d = true) is present, prioritize as **P1** (H02, H18).  
+   - *Rationale:* Urgent requests (f) and executive involvement (e) elevate priority, but deadlines (d) alone are secondary to service failures or customer impact.  
+   - *Conflict:* Some sources suggest deadlines (d) could trigger **P0** (H14), but this is inconsistent with other evidence.  
+
+4. **Default:** If none of the above conditions are met, prioritize as **P3**.  
+
+---
 
 **Instance-Specific Guidance:**  
-- Always check **a** first. If true, assign **P0** regardless of other factors.  
-- If **a** is false, evaluate **b AND c** for **P0**.  
-- If **b AND c** is false, check **d AND e** for **P1**.  
-- If **d AND e** is false, check **f** for **P2**.  
-- Default to **P3** if none apply.  
+- **Priority P0** is reserved for service failures (a) or blocking customer impact with no workaround (b AND c).  
+- **Priority P1** applies to deadlines (d) or executive involvement (e) with no higher-priority conditions.  
+- **Priority P2** is reserved for explicit urgent requests (f) when no higher conditions are met.  
+- **P3** is the default when no critical factors (a, b, c, d, e, f) are present.  
 
-**Label:** P0, P1, P2, or P3 based on the first true condition.
+---
+
+**Unresolved Alternatives:**  
+1. **Deadline (d) vs. P0:** Some sources suggest deadlines (d) alone could justify **P0** (H14), but this conflicts with other evidence. Clarify if deadlines are always P0 or only P1.  
+2. **Urgent Request (f) vs. P2:** If urgent language (f) is present without a deadline (d), does it always trigger **P2** (H01, H17) or could it escalate to **P0** if combined with other factors?  
+3. **Condition Order Conflicts:** If multiple conditions (e.g., a AND d) are true, the first true condition determines priority. However, some sources suggest deadlines (d) might override service failures (a) in specific cases (H14).  
+4. **Workaround (c) vs. P0/P2:** While c alone triggers **P0** in some cases (H19), other sources suggest it maps to **P2** (H07). Confirm if c is a standalone **P0** trigger or if it depends on other conditions.  
+
+**Final Note:** Prioritize **P0** for service failures (a) or blocking customer impact (b AND c). Use **P1** for deadlines (d) or executives (e), and **P2** for urgent requests (f). Always verify the first true condition in the ordered hierarchy.  
+```

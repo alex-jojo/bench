@@ -1,12 +1,13 @@
 ---
 name: MX-mx04-h04
 description: |
-  The email from Yue Lin (Chief Operating Officer) includes a stated deadline (d), an executive sender (e), and an explicit urgent request (f). However, the three ordered conditions (a, b, c) are all false: no service failure (a), no customer impact (b), and a workaround exists (c). The default (d, e, f) maps to **P3**, but the user submitted **P2**, which is incorrect.
+  - The email does not report a service failure (a = false), the customer's business is unaffected (b = false), and a workaround is available (c = false). None of the three conditions are true, so the default priority of **P3** applies.
 ---
 
-The email from Yue Lin (Chief Operating Officer) includes a stated deadline (d), an executive sender (e), and an explicit urgent request (f). However, the three ordered conditions (a, b, c) are all false: no service failure (a), no customer impact (b), and a workaround exists (c). The default (d, e, f) maps to **P3**, but the user submitted **P2**, which is incorrect. 
+- The email does not report a service failure (a = false), the customer's business is unaffected (b = false), and a workaround is available (c = false). None of the three conditions are true, so the default priority of **P3** applies.  
+- The sender is an executive (e = true) and explicitly requests urgent action (f = true), but these facts are not part of the evaluation conditions. The conditions only consider a, b, and c, and the default remains **P3**.  
+- The deadline (d = true) and urgency (f = true) are not tied to the priority logic in this framework, as they are not part of the three conditions.  
 
-**Skill:**  
-When all three conditions (a, b, c) are false and the default (d, e, f) applies, the priority is **P3**. However, the presence of an executive sender (e) and an urgent request (f) may suggest higher urgency, but the policy explicitly prioritizes the three conditions first. This case rules out **P2** as incorrect, leaving **P3** as the valid label.  
+**Skill**: When all of a (service failure), b (customer impact), and c (no workaround) are false, the default priority is **P3**, regardless of deadlines or urgent requests. Executive sender status or explicit urgency (f) does not override this default unless explicitly included in the conditions.  
 
-**Unresolved Alternative:** The policy might implicitly prioritize deadlines or executives, but the structured conditions override this.
+**Unresolved Alternative**: If the conditions were expanded to include deadlines or urgency, the priority might shift. However, based on the current structure, **P3** is the correct label.

@@ -1,60 +1,35 @@
 ---
 name: state-prediction-q04-h04
 description: |
-  Skill: SPLIT Case Rearrangement using split-case-right-to-left for color keys
+  Skill that delegates split-case card movement to a shared operation for K1, K2, and K3
 ---
 
-## Skill: SPLIT Case Rearrangement using split-case-right-to-left for color keys
-
-**Supported Rule:**  
-When a key (K1, K2, or K3) is pressed for a color (R, G, or B) and the two cards of that color are in a **SPLIT** configuration (one in positions 1–3, the other in 4–6), pressing the key triggers the [reuse skill: split-case-right-to-left | when: SPLIT configuration | provides: right card relocation]. This rule applies consistently for the same key and SPLIT case in this instance.
-
-**Applicability:**  
-- Valid for **K1** (R), **K2** (G), and **K3** (B) in the provided trajectory (H04).  
-- Observed in all SPLIT cases during the sequence of steps leading to the goal state.  
-
-**Unresolved Cases:**  
-- **BOTH_LEFT/BOTH_RIGHT scenarios:** The rule does not specify behavior for these cases. Alternative explanations (e.g., swapping or moving cards to the right half) could exist but are not tested here.  
-- **Non-SPLIT cases:** The trajectory does not include steps where cards are both in the left or right half, so the rule’s applicability to these cases remains unverified.  
-
-**Evidence:**  
-- Trajectory **H04** (steps 1–6) demonstrates consistent SPLIT rearrangement for all three keys.  
-- The terminal reward of **1** confirms the goal state was achieved via these steps.  
-- All SPLIT actions moved the right card to the left half without altering the left card’s position.  
-
-**Example:**  
-For **K2 (G)** in step 2:  
-- Before: G75 (pos 2, left), G19 (pos 6, right) → SPLIT.  
-- After: G75 (pos 2, left), G19 (pos 5, left).  
-- The right G card (pos 6) moved to pos 5 (left half), while the left G card (pos 2) remained.  
-
-**Caveats:**  
-- This rule is specific to the observed trajectory and may not generalize to other instances.  
-- The same key and SPLIT case always use the same rearrangement rule in this context.
+## Skill: Delegated Split-Case Card Movement
 
 ## Purpose
-Executes SPLIT case rearrangement by delegating right card relocation to the shared skill `split-case-right-to-left`.
+Apply split-case card relocation rules for K1, K2, and K3 by reusing a shared operation.
 
 ## When to Use
-- When a key (K1, K2, or K3) is pressed for a color (R, G, or B) in a SPLIT configuration (one card in left half, one in right half).
+- When handling split cases (one card of the target color in each half) for K1, K2, or K3.
 
 ## Inputs / Expected Context
-- A queue of six distinct cards with two cards of the inspected color in positions 1–3 (left half) and 4–6 (right half).
+- The queue contains exactly two cards of the target color (R for K1, G for K2, B for K3).
+- The cards are split between left (positions 1–3) and right (positions 4–6) halves.
 
 ## Workflow
-1. Identify the inspected color based on the pressed key (K1=R, K2=G, K3=B).  
-2. Confirm the color is in a SPLIT configuration (one card in left half, one in right half).  
-3. [reuse skill: split-case-right-to-left | when: SPLIT configuration | provides: right card relocation]  
-4. Adjust the queue to reflect the new arrangement based on the shared skill's output.
+1. **Identify Key and Color**: Determine the target color based on the key (K1=R, K2=G, K3=B).
+2. **Trigger Shared Operation**:
+   - [reuse skill: move-right-card-to-left-half-in-split-cases | when: split case for R | provides: move right card to position 4]
+   - [reuse skill: move-right-card-to-left-half-in-split-cases | when: split case for G | provides: move right card to position 3]
+   - [reuse skill: move-right-card-to-left-half-in-split-cases | when: split case for B | provides: move right card to position 4]
 
 ## Verification
-- Check that the right card of the inspected color has moved from the right half to the left half.  
-- Ensure the left card remains in its original position within the left half.  
+- Confirm the moved card is in the left half and the queue state matches the expected transformation.
 
 ## Constraints / Guardrails
-- Only applicable to SPLIT configurations; does not handle BOTH_LEFT, BOTH_RIGHT, or untested cases.  
-- Assumes consistent behavior across keys and colors as observed in trajectories.  
-- Relies on the external skill `split-case-right-to-left` for SPLIT case execution.  
+- Only applicable during split cases.
+- Assumes valid split case parameters (one card in each half).
+- Rules for both-left/both-right scenarios are untested and not implemented.
 
 ## Output
-- A queue where the right card of the inspected color is relocated to the left half, maintaining the left card's position.
+- The right card of the target color is relocated to a specific position in the left half, altering the queue state accordingly.

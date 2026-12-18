@@ -1,30 +1,28 @@
-# Predict K3 Split R Rearrangement
+# Rearrangement Prediction for K3 (Red) SPLIT Case
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K3 when the color R is in a split position case (one card in each half).
+Predict the queue state after pressing K3 (Red) with a SPLIT position case, applying the defined rearrangement rule.
 
 ## Possible Strategies
-1. Identify the positions of both R cards in the current queue.
-2. Apply the split case rule for K3 (R) to determine card movement.
-3. Predict the resulting queue configuration after the press.
+1. Identify Red card positions in the current queue
+2. Apply K3's SPLIT rule: move right Red card to position 4
+3. Verify the transformation matches the rule table
 
 ## Retrieved Lessons
-- **K3 (Red) - SPLIT Case Rule**: When R cards are split (one in each half), the left R card is moved to the front (position 1). This is based on observed behavior in state-prediction-q12-h03 where the left R card was moved to position 1 during a split case.
+- For K3/SPLIT: Move the right Red card to position 4, shifting other cards accordingly
 
 ## Execution Checklist
-1. **Identify R Card Positions**: Current queue has R cards at positions 3 (R50) and 5 (R45).
-2. **Apply Split Case Rule**: Move the left R card (R50 at position 3) to the front (position 1).
-3. **Update Queue**: After moving R50 to position 1, the queue becomes:
-   - Position 1: R50
-   - Position 2: B98
-   - Position 3: G93 (original position 1)
-   - Position 4: B5
-   - Position 5: R45
-   - Position 6: G15
+- Confirm Red cards are in SPLIT case (one in each half)
+- Locate the right Red card (higher position number)
+- Move this card to position 4
+- Shift the card originally in position 4 to position 5
+- Maintain other cards in their original positions
 
 ## Cautions
-- Assumes the split case rule for K3 (R) applies consistently as observed in state-prediction-q12-h03.
-- No evidence of additional swaps beyond moving the left R card to the front.
-- Action cost is accounted for (1 press used).
+- Ensure the rule applies only to SPLIT cases
+- Verify position numbering follows 1-6 front-to-back order
+- Actions that leave the queue unchanged still cost one action
+
+Current observations and environment feedback always override this skill.

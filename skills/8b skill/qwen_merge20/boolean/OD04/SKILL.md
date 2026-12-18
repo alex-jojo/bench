@@ -1,17 +1,21 @@
 
 
 **Skill:**  
-The promotion is determined by the first true condition in the evaluation order. If **a (first order)** is true, the promotion is **"Double points"**. If **d (subtotal ≥ CNY 200)** is the first true condition, the promotion is **"CNY 20 off"**. If **f (Saturday/Sunday)** is the first true condition, the promotion is **"Free shipping"**. If none of the three conditions are met, the default is **"No promotion"**.  
+When evaluating promotions, prioritize the following condition order: **d (subtotal ≥ CNY 200)**, **a (first order)**, and **e (store-brand item)**. If any condition is met, the first true condition determines the promotion.  
+- **d (subtotal ≥ CNY 200)** maps to **"Free shipping"** or **"CNY 20 off"** depending on context (e.g., H02, H07, H14).  
+- **a (first order)** maps to **"Double points"** (confirmed in H01, H09, H12, H14).  
+- **e (store-brand item)** may trigger **"CNY 20 off"** or **"Double points"** (H04, H13, H14).  
+- The default **"No promotion"** applies only if all conditions are false.  
+
+**Unresolved Conflicts:**  
+- **d**'s label is ambiguous (e.g., "Free shipping" in H07 vs. "Double points" in H14).  
+- **e**'s promotion depends on condition order (e.g., H04 vs. H13).  
+- **a**'s priority over **d** is inconsistent (H02 vs. H01).  
 
 **Instance-Specific Guidance:**  
-- **Condition a (first order)** is explicitly linked to "Double points" in multiple sources (H01, H09, H12), but conflicts arise when **d** or **f** are prioritized.  
-- **Condition d (subtotal ≥ CNY 200)** maps to **"CNY 20 off"** (H02) or **"Free shipping"** (H07), depending on context.  
-- **Condition f (weekend)** is tied to "Double points" (H19) or "Free shipping" (H20), creating ambiguity.  
-- The exact evaluation order of conditions is unresolved (e.g., **d** vs. **a** vs. **f**).  
+- If **d** is the first true condition, use **"Free shipping"** unless overridden by other evidence.  
+- If **a** is the first true condition, use **"Double points"**.  
+- If **e** is the first true condition, test for **"CNY 20 off"** or **"Double points"** based on additional context.  
+- Verify condition evaluation order in ambiguous cases (e.g., H02, H14).  
 
-**Unresolved Alternatives:**  
-- If **d** is prioritized over **a**, "CNY 20 off" may override "Double points" (H02).  
-- If **f** is evaluated first, "Free shipping" could apply despite **a** or **d** being true (H20).  
-- The mapping of **d** to "Double points" (H14) or "CNY 20 off" (H02) remains inconsistent.  
-
-**Label:** "Double points" (if **a** is the first true condition), "CNY 20 off" (if **d** is first), or "Free shipping" (if **f** is first). Default: "No promotion" if all conditions are false.
+**Label:** "Double points" (if **a** is the first true condition) or "Free shipping" (if **d** is first and unambiguous).

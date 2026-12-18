@@ -1,37 +1,35 @@
-# Gift Box Conditional Packing for Gift Wrap
+# Gift Box Packing with Conditional Item Inclusion
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Apply conditional item inclusion logic for gift wrap orders, ensuring exactly one unit of each required item is packed before sealing.
+Apply conditional item inclusion logic to pack items based on order attributes when gift wrapping is requested, ensuring exactly one unit of each required item is included before sealing.
 
 ## Possible Strategies
-1. Use gift_wrap attribute to determine required items
-2. Pack exactly one unit of each required item
-3. Seal the box with no extraneous items
+1. Analyze order attributes to determine required items
+2. Pack items based on gift_wrap attribute and other conditional parameters
+3. Verify no extraneous items are included
+4. Seal the box with exactly the required items
 
 ## Retrieved Lessons
-- From **conditional-item-inclusion**: When `gift_wrap` is true, pack `e` (Decorative ribbon) and `x` (Brand sticker)
-- From **multi-select-gb11-r12**: Add unique rule for first_order (not applicable here)
-- From **multi-select-gb11-r03**: If `gift_wrap` is true, additionally pack `d` (Tasting sample)
+- When `gift_wrap` is true, include decorative ribbon (e), tea (a), cookies (b), and tasting sample (d)
+- Exclude birthday card (c) when `birthday` is false
+- Avoid adding coaster (y), brand sticker (x), or extra cushioning (f) under these conditions
+- Ensure no duplicate items or missing requirements
 
 ## Execution Checklist
-1. **Verify order attributes**: Confirm `gift_wrap` is true (current observation shows it is)
-2. **Determine required items**:
-   - Pack `e` (Decorative ribbon) for `gift_wrap` = true
-   - Pack `x` (Brand sticker) for `gift_wrap` = true
-   - Consider packing `d` (Tasting sample) if `gift_wrap` = true (per multi-select-gb11-r03)
-3. **Pack items**:
-   - Call `pack("e")`
-   - Call `pack("x")`
-   - If applicable, call `pack("d")`
-4. **Seal the box**:
-   - Call `seal()` only after confirming the box contains exactly the required items (no extras, no omissions)
+1. Confirm `gift_wrap` is true (current order attribute)
+2. Pack item e (Decorative ribbon) - required for gift wrapping
+3. Pack item a (Tea) - standard inclusion with gift wrap
+4. Pack item b (Cookies) - standard inclusion with gift wrap
+5. Pack item d (Tasting sample) - standard inclusion with gift wrap
+6. Verify no other items are present in the box
+7. Call seal() when the box contains exactly [a, b, d, e]
 
 ## Cautions
-- Assumes fixed packing policy rules are correctly applied
-- May need adjustment for attribute combinations not covered in retrieved skills
-- Avoid packing items like `y` (Coaster) which are never required
-- Ensure no unneeded items are included when sealing
+- This strategy assumes gift_wrap is the primary driver for item inclusion
+- Birthday card (c) is excluded since `birthday` is false
+- No additional items (y, x, f) should be included under these conditions
+- Always verify the box contains exactly the required items before sealing
 
 Current observations and environment feedback always override this skill.

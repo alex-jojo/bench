@@ -1,68 +1,49 @@
 ---
 name: multi-select-pr08-r07
 description: |
-  Supplier Review Applicability Rules with Reuse
+  Supplier Application Check Applicability Rules with Reused Mandatory Checks
 ---
 
-### Provisional Skill: Supplier Review Applicability Rules
+# Supplier Application Check Applicability Rules
 
-#### **Applicability Rules Inferred from Trajectory R07**
-1. **Check C/D Applicability**  
-   [reuse skill: settlement-channel-check-applicability | when: settlement_channel is "direct" or "platform" | provides: check C or D applicability]  
-   - **Evidence**: Trajectory R07 (Step 1) inspected Check D for `settlement_channel: "platform"`, earning a reward of 1.  
-   - **Evidence**: Trajectory R07 (Step 2) inspected Check C for `settlement_channel: "direct"`, earning a reward of 1.  
+## Purpose
+Provides rules for determining applicable checks in supplier applications, reusing mandatory checks for entity identity (A) and account ownership (B) from a lower-level skill.
 
-2. **Check E (Data Processing Terms)**  
-   - **Applicability Condition**: `data_access == "personal"`  
-   - **Evidence**: Trajectory R07 (Step 3) inspected Check E for `data_access: "personal"`, earning a reward of 1.  
+## When to Use
+- When evaluating check applicability for supplier applications
+- When verifying entity identity (Check A) and account ownership (Check B) through a reusable skill
+- Always required for all applications regardless of attributes
 
-3. **Check B (Account Ownership)**  
-   - **Applicability Condition**: `supplier_tier == "premium"`  
-   - **Evidence**: Trajectory R07 (Step 4) inspected Check B for `supplier_tier: "premium"`, earning a reward of 1.  
+## Inputs / Expected Context
+- Application ID
+- Applicant's name and credential name
+- Applicant's entity ID and account owner's entity ID
+- Settlement channel, data access, and onsite service attributes
 
-4. **Check A (Entity Identity)**  
-   - **Applicability Condition**: Always applicable (no attribute dependency observed).  
-   - **Evidence**: Trajectory R07 (Step 2) inspected Check A unconditionally.  
+## Workflow
+1. [reuse skill: always-required-checks-a-b | when: verifying mandatory checks | provides: entity identity and account ownership validation]
+2. **Check D (Platform Payment Authorization)**  
+   - Use `inspect(application_id, "D")` when `settlement_channel` is **platform**.  
+   - Verify `authorized_entity_id` matches `applicant_entity_id` and `signature_verified` is true.  
 
-5. **Checks C and F**  
-   - **Applicability**: Untested in this trajectory.  
+3. **Check E (Data Processing Terms)**  
+   - Use `inspect(application_id, "E")` when `data_access` is **personal**.  
+   - Confirm all terms (`purpose_limitation`, `access_control`, `deletion`) are present.  
 
----
+4. **Conditional Checks**  
+   - Inspect **C (Direct Settlement Documents)** if `settlement_channel` is **direct**.  
+   - Inspect **F (Onsite Staff Credentials)** if `onsite_service` is **true**.  
 
-#### **Observations and Exclusions**
-- **Rule Confirmation**:  
-  - Check D is **required when** `settlement_channel` is "platform".  
-  - Check C is **required when** `settlement_channel` is "direct".  
-  - Check E is **required when** `data_access` is "personal".  
-  - Check B is **required when** `supplier_tier` is "premium".  
+5. **Submit Report**  
+   - Include findings for all applicable checks with evidence IDs.  
+   - Use `request_changes` if any finding is defective (e.g., mismatched IDs or missing terms).  
 
-- **Rule Exclusion**:  
-  - Check A’s applicability is not tied to any tested attribute.  
-  - No evidence rules out Check D’s applicability for non-platform settlements.  
+## Verification
+- Confirm mandatory checks (A and B) are delegated to the reusable skill.  
+- Ensure conditional checks (C, D, E, F) are applied based on attribute values.  
+- Validate report includes all applicable checks with correct findings.  
 
----
-
-#### **Procedure for Applying Rules**
-1. **Select Applicable Checks**:  
-   - Use `settlement-channel-check-applicability` to determine Check C or D based on `settlement_channel`.  
-   - Inspect **Check E** if `data_access == "personal"`.  
-   - Inspect **Check B** if `supplier_tier == "premium"`.  
-   - Inspect **Check A** unconditionally.  
-
-2. **Submit Report**:  
-   - Include findings and evidence IDs from successful inspections.  
-   - Use `request_changes` if any finding is defective.  
-   - Complete all applicable checks before submission.  
-
-3. **Unresolved Cases**:  
-   - Check F requires additional data to determine conditions.  
-   - Check A’s dependency remains undetermined.  
-
----
-
-#### **Citations**
-- **Trajectory R07**:  
-  - Step 1: Check D applied for `settlement_channel: "platform"` (reward 1).  
-  - Step 2: Check C applied for `settlement_channel: "direct"` (reward 1).  
-  - Step 3: Check E applied for `data_access: "personal"` (reward 1).  
-  - Step 4: Check B applied for `supplier_tier: "premium"` (reward 1).
+## Constraints / Guardrails
+- **Mandatory Checks**: A and B must always be inspected through the reusable skill.  
+- **No Attribute Overrides**: Applicability of A and B is not dependent on other attributes.  
+- **Conditional Checks**: C, D, E, F depend on specific attribute values (direct/platform, personal, onsite_service).

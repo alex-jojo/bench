@@ -1,17 +1,36 @@
 ---
 name: multi-select-mr01-r07
 description: |
-  Configures devices for large meetings with breakout groups using shared attribute-driven logic
+  Skill: Device Requirements for Large Meetings with Remote Attendees, Presentations, and Breakout Groups
 ---
 
-### Skill: Device Configuration for Large Meetings with Breakout Groups
+# Device Requirements for Large Meetings with Remote Attendees, Presentations, and Breakout Groups
 
-**Supported Rules:**  
-- **Trigger:** When **large_meeting** and **breakout_groups** are both true  
-- **Reuses:** [reuse skill: attribute-driven-device-configuration | when: large_meeting and breakout_groups are true | provides: attribute-driven device configuration]  
+## Purpose
+Ensures all necessary devices are enabled for large meetings with remote participants, presentations, and breakout groups.
 
-**Applicability:**  
-This rule applies when **large_meeting** and **breakout_groups** are both true. It delegates core device state adjustments to the shared skill while retaining task-specific overrides for breakout group dynamics (e.g., explicit deactivation of devices f/y in r04, handling presentation/remote_attendees in r16).  
+## When to Use
+When `large_meeting = true`, `remote_attendees = true`, `presentation = true`, and `breakout_groups = true`.
 
-**Key Takeaway:**  
-This trajectory confirms that the shared skill correctly configures devices `a`, `b`, and `e` to be on, while `d`, `f`, and `y` are off. Task-specific overrides for breakout group workflows are preserved in this skill.
+## Inputs / Expected Context
+- `large_meeting`, `remote_attendees`, `presentation`, and `breakout_groups` must all be `true`.
+- `training` must be `false`.
+
+## Workflow
+[reuse skill: main-lighting | when: any meeting setup | provides: Main lighting]  
+Enable device 'c' (Projector) for visual presentation content.  
+Enable device 'd' (Video conferencing terminal) to accommodate remote participants.  
+Enable device 'e' (Lectern amplification) for audio clarity during presentations.  
+Enable device 'f' (Shared whiteboard link) to support collaboration in breakout groups.  
+Enable device 'b' (Door occupancy sign) to indicate the room is in use.
+
+## Verification
+Confirm the on-list contains 'c', 'd', 'e', 'f', 'b', and the main-lighting skill's output before proceeding.
+
+## Constraints / Guardrails
+- Only applicable when all four conditions are explicitly `true`.
+- Excludes training-specific devices (e.g., specialized hardware).
+- Cannot be used for small meetings or scenarios without remote attendees.
+
+## Output
+Complete device setup for large meetings with remote participants, presentations, and breakout groups.

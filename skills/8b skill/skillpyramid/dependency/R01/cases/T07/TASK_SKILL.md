@@ -1,42 +1,45 @@
-# Reporting-Line Assignment with Group Expansion
+# Reporting-Line Mapping Workflow  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Assign reporting lines to source accounts using group expansion and mapping operations to produce the required `mapped_rows` deliverable.
+## Purpose  
+Map original postings to reporting lines by expanding account/store groups, loading dictionaries, and ensuring `mapped_rows` is generated before publication.  
 
-## Possible Strategies
-1. Expand the account group to access source rows
-2. Load the account dictionary for mapping
-3. Assign reporting lines to original postings using `map_lines`
-4. Publish the final worksheet with `mapped_rows`
+## Possible Strategies  
+1. Expand missing groups (account/store) using `expand_group`  
+2. Load dictionary to enable mapping  
+3. Map lines using `map_lines` with expanded groups  
+4. Validate `mapped_rows` before publishing  
 
-## Retrieved Lessons
-- **Group Expansion First**: Expanding the account group (`expand_account`) is required before mapping lines to ensure source rows are accessible (from dependency-r01-r17).
-- **Dictionary Dependency**: The `load_dictionary` step must precede `map_lines` to enable account translation (from dependency-r01-r05).
-- **Work Unit Management**: The workflow consumes 4 work units (expand_account, load_dictionary, map_lines, publish) within the allocated 4 units.
+## Retrieved Lessons  
+- **Group Expansion**: Use `expand_account` and `expand_store` for missing groups (already present in starting stock as `period_expanded`/`store_expanded`).  
+- **Dictionary Dependency**: `load_dictionary` is required before `map_lines` (confirmed by `dictionary_attached` in starting stock).  
+- **Mapping Prerequisites**: Ensure `account_index` (supplied in starting stock) and expanded groups are available before mapping.  
+- **Resource Management**: Use 4 work units and 6 calls efficiently to avoid exhaustion.  
 
-## Execution Checklist
-1. **Expand Account Group**: Use `expand_account` to generate `account_expanded` (required for source rows).  
-   - Check: `account_expanded` not in `available_outputs`  
-   - Action: `expand_account`  
+## Execution Checklist  
+1. **Verify Starting Stock**:  
+   - Confirm `base_worksheet`, `period_expanded`, `store_expanded` are in `available_outputs` via `inspect`.  
+   - Check `dictionary_attached` is available (from starting stock).  
 
-2. **Load Dictionary**: Attach the account dictionary using `load_dictionary` to enable mapping.  
-   - Check: `dictionary_attached` not in `available_outputs`  
-   - Action: `load_dictionary`  
+2. **Expand Account Group**:  
+   - Execute `expand_account` if `account_expanded` is missing.  
+   - Verify `account_expanded` appears in `available_outputs` via `inspect`.  
 
-3. **Map Lines**: Assign reporting lines to original postings with `map_lines`.  
-   - Check: `mapped_rows` not in `available_outputs` and `source_rows` accessible  
-   - Action: `map_lines`  
+3. **Load Dictionary**:  
+   - Execute `load_dictionary` to attach account dictionary (already in starting stock).  
 
-4. **Publish**: Submit the worksheet with `publish` once `mapped_rows` is available.  
-   - Check: `mapped_rows` in `available_outputs`  
-   - Action: `publish`  
+4. **Map Lines**:  
+   - Execute `map_lines` using `account_index` (from starting stock) and expanded groups.  
+   - Confirm `mapped_rows` appears in `available_outputs` via `inspect`.  
 
-## Cautions
-- **Work Unit Limit**: The workflow uses all 4 work units; no retries allowed.  
-- **Prerequisite Order**: `expand_account` must precede `load_dictionary` to avoid missing source rows.  
-- **No Redundancy**: Skip steps if outputs are already present in `available_outputs`.  
-- **Call Count**: This sequence uses 4 calls (expand_account, load_dictionary, map_lines, publish) within the 6 available calls.  
+5. **Publish**:  
+   - Execute `publish` when `mapped_rows` is the sole required output and all prerequisites are met.  
+
+## Cautions  
+- **Prerequisite Checks**: Missing `dictionary_attached` or unexpanded groups voids the candidate.  
+- **Resource Limits**: 4 work units and 6 calls must not be exceeded.  
+- **No Redundancy**: Already expanded groups (`period_expanded`, `store_expanded`) reduce needed steps.  
+- **Order Sensitivity**: `map_lines` depends on expanded groups and `account_index` being available.  
 
 Current observations and environment feedback always override this skill.

@@ -1,36 +1,40 @@
-# Hotel Selection by Conditions
+# Condition-Based Hotel Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects a hotel based on the company's travel policy by evaluating conditions a (meeting time), b (arrival mode), c (booking duration), and default rules in order of priority.
+Select the correct hotel based on the first true condition among a (early meeting), b (train arrival), c (three consecutive nights), d (arrival after 22:00), e (first visit), and f (group size). If all are false, use the default.
 
 ## Possible Strategies
-1. Check if condition `a` (meeting before 09:00) is true
-2. If `a` is true, apply priority rules: Yunbo Hotel > Qinglan Hotel > Songting Hotel (Hechuan excluded)
-3. If `a` is false, check condition `b` (train arrival)
-4. If `b` is true, apply train arrival rules
-5. If `b` is false, check condition `c` (3-night booking)
-6. If all conditions fail, use default selection
+1. Evaluate conditions in order: a → b → c → d → e → f.
+2. For condition a (meeting before 09:00):
+   - If true and b (train arrival) is false, select **Hechuan Hotel**.
+3. For condition c (three consecutive nights):
+   - If true and a/b are false, select **Qinglan Hotel**.
+4. For condition d (arrival after 22:00) and e (first visit):
+   - If both true and a/b/c are false, exclude **Hechuan Hotel**.
+5. Default: Use the last known valid mapping from condition evaluation.
 
 ## Retrieved Lessons
-- When condition `a` is true (meeting at 08:59), priority order is Yunbo > Qinglan > Songting (Hechuan excluded)
-- Train arrival (b=true) with 3-night booking (c=true) selects Yunbo Hotel
-- Hechuan Hotel is excluded when condition `a` is true
-- Conditions are evaluated in order: a → b → c → d → e → f
+- **Condition a priority**: When a is true, it overrides b/c unless explicitly overridden (e.g., by feedback).
+- **Hechuan exclusion**: Avoid selecting Hechuan Hotel when d is true and a/b/c are false.
+- **Qinglan mapping**: Select Qinglan Hotel only if c is the first true condition.
 
 ## Execution Checklist
-- Check if meeting starts strictly before 09:00 on check-in day (08:59 → true)
-- Confirm lead guest arrives by intercity coach (b=false)
-- Verify 3-night booking (c=true)
-- Compare arrival time (21:59) to 22:00 cutoff (d=false)
-- Confirm lead guest has visited before (e=false)
-- Check if at least two people are traveling (f=false)
+- **Check condition a**: Meeting starts at 08:59 → **true**.
+- **Check condition b**: Arrived by coach → **false**.
+- **Check condition c**: 3 consecutive nights → **true**, but a is already true.
+- **Check condition d**: Arrival at 21:59 → **false**.
+- **Check condition e**: Not first visit → **false**.
+- **Check condition f**: Only one person → **false**.
+- **First true condition**: **a** (meeting before 09:00).
+- **Apply mapping for a**: Since b is false, select **Hechuan Hotel**.
+- **Validate exclusions**: No d/e overrides apply.
 
 ## Cautions
-- Condition `a` takes priority over other conditions
-- Hechuan Hotel is excluded when `a` is true
-- Ensure accurate parsing of arrival time and booking duration
-- Default selection applies only if all conditions are false
+- Prioritize condition a over b/c unless feedback explicitly overrides.
+- Exclude Hechuan Hotel when d is true and a/b/c are false.
+- Ensure no conflicting mappings (e.g., c being true but not first) override a's priority.
+- Default logic only applies if all conditions are false.
 
 Current observations and environment feedback always override this skill.

@@ -1,36 +1,41 @@
-# Product Delivery Workflow with Sequential Prerequisite Validation
+# Product Delivery Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce and deliver a qualified product by sequentially executing required processing steps with prerequisite validation, ensuring all outputs are available before submission.
+Produce and deliver a qualified product by completing all required core processing steps when the treated core is already present in starting stock.
 
 ## Possible Strategies
-1. Validate starting_stock contains `output:treat_core` (already present)
-2. Execute `form_core` to create formed core from treated core
-3. Sequentially process `shape_joint`, `calibrate_bench`, `assemble_unit`, `tune_unit`, and `package_unit`
-4. Inspect final outputs to confirm completion
-5. Submit delivery using `deliver` tool
+1. Confirm the treated core is present in starting stock.
+2. Form the core using the treated core output.
+3. Activate and shape the joint using the formed core.
+4. Calibrate the bench for alignment.
+5. Assemble the unit with the formed core and shaped joint.
+6. Tune the unit for final adjustments.
+7. Package the assembled unit.
+8. Submit the product for delivery acceptance.
 
 ## Retrieved Lessons
-- **dependency-w02-r02**: Directly form core when treated core is available
-- **sequential-prerequisite-validation**: Enforce strict sequential execution with input-output dependencies
-- **dependency-w02-r08**: Delivery workflow requires shape_joint → calibrate_bench → assemble_unit → tune_unit → package_unit sequence
+- **Dependency-w02-r02**: Form the core (`form_core`) when the treated core is available in starting stock.
+- **Dependency-w02-r09**: Sequential processing requires `form_core` before joint operations (`activate_joint`, `shape_joint`).
+- **Dependency-w02-r08**: Delivery workflow requires `shape_joint`, `calibrate_bench`, `assemble_unit`, `tune_unit`, and `package_unit` in sequence.
+- **Dependency-w02-r19**: Product acceptance requires all core processing outputs (`form_core`, `activate_joint`, `shape_joint`, `calibrate_bench`, `assemble_unit`, `tune_unit`).
 
 ## Execution Checklist
-1. **Confirm treated core availability** (already in starting_stock)
-2. **Execute `form_core`** (requires `output:treat_core` from starting_stock)
-3. **Run `shape_joint`** (requires `output:form_core` from previous step)
-4. **Calibrate bench** (`calibrate_bench` requires no additional inputs)
-5. **Assemble unit** (requires `output:form_core` and `output:shape_joint`)
-6. **Tune unit** (requires `output:assemble_unit`)
-7. **Package unit** (requires `output:assemble_unit` and `output:tune_unit`)
-8. **Inspect available_outputs** to confirm all required outputs are present
-9. **Submit delivery** using `deliver` tool when all acceptance rule outputs are completed
+1. **Check Treated Core**: Confirm `output:treat_core` is present in starting stock.  
+2. **Form Core**: Execute `form_core` (requires `output:treat_core`).  
+3. **Activate Joint**: Run `activate_joint` (requires `output:form_core`).  
+4. **Shape Joint**: Run `shape_joint` (requires `output:activate_joint`).  
+5. **Calibrate Bench**: Execute `calibrate_bench` (no prerequisites beyond starting stock).  
+6. **Assemble Unit**: Run `assemble_unit` (requires `output:form_core` and `output:shape_joint`).  
+7. **Tune Unit**: Execute `tune_unit` (no prerequisites beyond starting stock).  
+8. **Package Unit**: Run `package_unit` (requires `output:assemble_unit` and `output:tune_unit`).  
+9. **Deliver**: Submit via `deliver` (requires all core outputs and `output:treat_core`).  
 
 ## Cautions
-- Assumes starting_stock contains `output:treat_core` (explicitly stated)
-- Requires 6 processing steps (6 work units) and 32 calls
-- Failure at any step permanently scraps the workpiece
-- Submission via `deliver` is required for product delivery
-- Ensure all outputs are available before submission to avoid rejection
+- **Prerequisite Order**: Skipping `form_core` or joint activation steps will fail due to missing inputs.  
+- **Work Units**: Ensure 24 work units are available for processing (24 units allocated in starting stock).  
+- **Submission Validity**: `deliver` is valid only after all core processing outputs are completed.  
+- **No Redundancy**: Avoid repeating steps or skipping inspections, as this may trigger irreversible failures.  
+
+Current observations and environment feedback always override this skill.

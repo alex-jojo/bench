@@ -1,31 +1,29 @@
-# Tank Valve Effect Prediction - V2 HIGH
+# Valve State Prediction for Tank Levels
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts the resulting water levels in all four tanks after opening valve V2 when the comparison between its connected tanks (B and C) is HIGH.
+Predicts water levels in all four tanks after opening a specified valve (V1, V2, or V3) based on standardized delta rules derived from tank comparisons (HIGH, EQUAL, LOW).
 
 ## Possible Strategies
-1. **Determine Valve and Connection**: Identify V2 connects tanks B and C.
-2. **Check Comparison**: Confirm B (9) > C (2) = HIGH.
-3. **Apply Valve-Specific Rules**: Use rules from state-prediction-tk05-h18 for V2's HIGH case.
-4. **Simultaneous Changes**: Adjust all tanks based on the comparison result.
-5. **Clamp to Zero**: Ensure no tank level falls below zero.
+1. Identify the valve action (V2 in this case) and its connected tanks (B and C).
+2. Compare the levels of the connected tanks (B=9 vs C=2) to determine the comparison case (HIGH).
+3. Retrieve the delta vector for V2 with HIGH comparison: [0, 0, +1, 0].
+4. Apply the delta vector to all four tanks simultaneously with zero-clamping.
 
 ## Retrieved Lessons
-- **Valve V2 (B-C) HIGH**: Based on state-prediction-tk05-h18, when B > C, C increases by 1 while B remains unchanged. Other tanks (A and D) are unaffected.
-- **Clamping**: If any tank's level drops below zero, set it to zero.
+- **Valve Delta Rules**: Use [0, 0, +1, 0] for V2 HIGH (B > C) as per valve-delta-rule-comparison-cases.
+- **Consistency**: Deltas apply to all four tanks regardless of valve connectivity.
+- **Clamping**: Ensure all levels are ≥0 after updates.
 
 ## Execution Checklist
-- **Verify Connection**: Confirm V2 affects B and C.
-- **Compare Levels**: B (9) > C (2) = HIGH.
-- **Apply Rule**: C increases by 1 → C = 3.
-- **Check Other Tanks**: A and D remain unchanged.
-- **Clamp Levels**: All levels are non-negative.
+- **Valve Identity**: Confirm action is V2 (connected to B and C).
+- **Comparison Case**: Verify B (9) > C (2) = HIGH.
+- **Delta Vector**: Apply [0, 0, +1, 0] to [A, B, C, D].
+- **Zero-Clamping**: Ensure no negative values (already satisfied here).
 
 ## Cautions
-- Assumes fixed adjustments for V2's HIGH case as per retrieved examples.
-- No changes to A or D unless explicitly defined in rules.
-- Ensure all changes occur simultaneously.
+- **Unresolved Cases**: No untested scenarios for V2 HIGH in this context.
+- **Dependency**: Relies on accurate comparison determination between connected tanks.
 
 Current observations and environment feedback always override this skill.

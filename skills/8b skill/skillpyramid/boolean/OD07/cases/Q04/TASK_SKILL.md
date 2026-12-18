@@ -1,33 +1,34 @@
-# Promotion Selection by Condition Evaluation
+# Promotion Selection by Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion based on the evaluation of ordered conditions, applying the first true condition's associated label.
+Determine the applicable promotion by evaluating order conditions in sequence, using the first true condition to select the promotion.
 
 ## Possible Strategies
-1. Check if the customer's first order (`a = true`) is true.
-2. If not, check if membership (`b = true`) or app placement (`c = true`) is true.
-3. If not, check if the subtotal meets the threshold (`d = true`) or includes a store-brand item (`e = true`).
-4. If none of the conditions are met, apply the default "No promotion".
+1. **Check if the order is a first order (a)**: If true, apply the promotion associated with this condition.
+2. **Check if the order includes a store-brand item (e) or was placed on Saturday (f)**: If true, apply the promotion associated with this condition.
+3. **Check if the subtotal meets the threshold (d)**: If true, apply the promotion associated with this condition.
+4. **Default to "No promotion"** if all conditions are false.
 
 ## Retrieved Lessons
-- **OD-od07-h17**: Apply "CNY 20 off" if `a = true` is the first true condition.
-- **CNY-20-off-promotion**: Apply "CNY 20 off" if `d = true` is the first true condition.
-- **od07-h09**: Apply "CNY 20 off" if `b = true` or `c = true` is the first true condition.
-- **OD-od07-h04**: Apply "CNY 20 off" if `e = true` is the first true condition.
-- **OD-od07-h11**: Apply "Double points" if `b = true` and `f = true` are the first true conditions.
+- **OD-od07-h10**: If the order is a first order (a), the promotion is "Double points".
+- **OD-od07-h09**: If the order is placed on Saturday (f), the promotion is "CNY 20 off".
+- **OD-od07-h14**: If the order includes a store-brand item (e) or was placed on Saturday (f), the promotion is "Free shipping".
+- **OD-od07-h02**: If the subtotal meets the threshold (d), the promotion is "CNY 20 off".
 
 ## Execution Checklist
-1. **Check for first order (`a = true`)**:
-   - If true, apply "CNY 20 off".
-2. **If `a = false`, check for membership (`b = true`) or app placement (`c = true`)**:
-   - If true, apply "CNY 20 off".
-3. **If `a = false` and `b = false`/`c = false`, check for subtotal (`d = true`) or store-brand item (`e = true`)**:
-   - If true, apply "CNY 20 off".
-4. **If all conditions are false**, apply "No promotion".
+1. **Check if the order is a first order (a)**: 
+   - If true, select "Double points".
+2. **If the first condition is false, check if the order includes a store-brand item (e) or was placed on Saturday (f)**:
+   - If true, select "Free shipping" (if e) or "CNY 20 off" (if f).
+3. **If the first two conditions are false, check if the subtotal meets the threshold (d)**:
+   - If true, select "CNY 20 off".
+4. **If all conditions are false, default to "No promotion"**.
 
 ## Cautions
-- Conditions must be evaluated in strict order (`a → b/c → d/e/f`). Overlapping truths do not override earlier conditions.
-- Weekend (`f = true`) only affects "Double points" if no prior conditions are met.
-- Ensure accurate tracking of condition truth values to avoid incorrect promotions.
+- Conditions must be evaluated in strict order. The first true condition determines the promotion.
+- Conflicting signals from different conditions may require re-evaluation if the order of conditions is unclear.
+- Ensure that all facts (a, b, c, d, e, f) are correctly mapped to the conditions as per the task structure.
+
+Current observations and environment feedback always override this skill.

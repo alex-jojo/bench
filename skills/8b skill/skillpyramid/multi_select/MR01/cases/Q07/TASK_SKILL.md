@@ -1,30 +1,28 @@
-# Attribute-Driven Training Room Configuration
+# Setup Training Room Devices
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices for training sessions by ensuring required devices are on and non-essential devices are off, following venue policy rules.
+Configure the room for a training session by enabling required devices based on the provided attributes and policy.
 
 ## Possible Strategies
-1. Activate devices required for training sessions (a, b)
-2. Deactivate non-essential devices (f, y) that are initially on
-3. Verify device states match policy requirements for training sessions
+1. **Enable Lectern Amplification (e)**: Mandatory for all training sessions as per the `lectern-amplification-for-training` skill.
+2. **Enable Main Lighting (a)**: Required as foundational lighting, dependent on the `lectern-amplification-for-training` skill.
+3. **Confirm Readiness**: Use `ready()` after enabling all required devices.
 
 ## Retrieved Lessons
-- **attribute-driven-device-configuration**: Training requires devices a and b to be on
-- **multi-select-mr01-r12**: Explicitly ensure devices a and c are on for training
-- **multi-select-mr01-r20**: Devices f and y must be off during training sessions
+- **Lectern Amplification (e)** is always required when `training = true` (Constraint / Guardrails from `lectern-amplification-for-training`).
+- **Main Lighting (a)** is a foundational requirement for training sessions, enabled via dependency on `lectern-amplification-for-training`.
+- **Other Devices (b, c, d, f, x, y)** are excluded due to attribute values (`presentation = false`, `remote_attendees = false`, `large_meeting = false`, `breakout_groups = false`).
 
 ## Execution Checklist
-- Check if device a is on. If not, call `set_device("a", true)`
-- Check if device b is on. If not, call `set_device("b", true)`
-- Check if device f is on. If yes, call `set_device("f", false)`
-- Check if device y is on. If yes, call `set_device("y", false)`
-- Call `ready()` when all required devices are on and others are off
+1. **Enable Main Lighting (a)**: Use `enable_device("a")` to activate foundational lighting.
+2. **Enable Lectern Amplification (e)**: Use `enable_device("e")` for audio support during training.
+3. **Confirm Readiness**: Call `ready()` to finalize the setup.
 
 ## Cautions
-- Initial device states may already match target configuration
-- Training-specific rules override other attribute combinations
-- Verify all devices even if some are already correct
-- Do not activate devices not required for training sessions
-- Reserve one call to finish with `ready()`
+- **Avoid Unnecessary Devices**: Do not enable `b`, `c`, `d`, `f`, `x`, or `y` as they are not required for this configuration.
+- **Policy Compliance**: Strictly follow the policy that device requirements are based on attributes, not names.
+- **Device Dependencies**: Ensure `a` (Main lighting) is enabled before `e` (Lectern amplification) as per the `lectern-amplification-for-training` workflow.
+
+Current observations and environment feedback always override this skill.

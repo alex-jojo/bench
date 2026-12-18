@@ -1,50 +1,48 @@
 ---
 name: state-prediction-r03-h19
 description: |
-  Skill: Button Press Effects and Pair Classification with Track Toggle Reuse
+  Skill: Button Effects and Relationship Classification with Track Presence Check
 ---
 
-## Skill: Button Press Effects and Pair Classification with Track Toggle Reuse
+### Skill: Button Effects and Relationship Classification
 
-### Supported Rules
-1. **Toggle Mechanism**: Pressing a button toggles the track between the stations in its `inspection_pairs` via the `track-toggle-mechanism` skill. For example:
-   - Pressing `K1` (AB) triggers `[reuse skill: track-toggle-mechanism | when: K1 pressed | provides: AB track toggle]`.
-   - Pressing `K2` (CD) triggers `[reuse skill: track-toggle-mechanism | when: K2 pressed | provides: CD track toggle]`.
-   - Pressing `K3` (BE) triggers `[reuse skill: track-toggle-mechanism | when: K3 pressed | provides: BE track toggle]`.
+**Supported Rules:**  
+- **K1 (AB):** Toggles the AB track.  
+- **K2 (CD):** Toggles the CD track.  
+- **K3 (BE):** Toggles the BE track.  
 
-2. **Classification Logic**:
-   - **Direct**: The track between the pair exists (e.g., `BE` in initial state).
-   - **Indirect**: The track does not exist, but the stations are connected via other tracks (e.g., `BE` absent but connected via `BD` and `DE` in step3).
-   - **Disconnected**: No route exists between the pair (e.g., `BE` absent and no alternate paths in step2).
+**Applicability:**  
+Each button press toggles the track corresponding to its inspection pair. The effect depends on the current state of the track (present/absent).  
 
-### Applicability
-- **Toggled Tracks**: The button's effect is deterministic and depends solely on the current state of the track in `inspection_pairs`, managed by `track-toggle-mechanism`.
-- **Route Analysis**: Classification requires evaluating the presence of the direct track and alternative paths (e.g., `BD` and `DE` for `BE` in step3).
+**Pre-Press Relationship Classification:**  
+[reuse skill: track-presence-check | when: pre-press track state evaluation | provides: direct/indirect/disconnected classification]
 
-### Unresolved Cases
-- **Ambiguous Routes**: If the track is absent but alternative paths are unclear (e.g., missing intermediate tracks), the classification may vary. For example, if `DE` were absent in step3, `BE` would be disconnected.
-- **Multiple Buttons**: Interactions between button presses (e.g., `K1` and `K2`) could create complex dependencies not captured in this rule set.
+**Trajectory Evidence (H19):**  
+- **Step 1 (K3):** Before press, BE is present (direct). Pressing K3 removes it (disconnected).  
+- **Step 2 (K3):** Before press, BE is absent (disconnected). Pressing K3 adds it (direct).  
+- **Step 4 (K1):** Before press, AB is present (direct). Pressing K1 removes it (disconnected).  
+- **Step 5 (K2):** Before press, CD is present (direct). Pressing K2 removes it (disconnected).  
 
-### Evidence from Trajectory H19
-- **Step1 (K3)**: `BE` exists → **Direct**.
-- **Step2 (K3)**: `BE` absent, no alternate paths → **Disconnected**.
-- **Step3 (K3)**: `BE` absent, but `BD` and `DE` exist → **Indirect**.
-- **Step4 (K1)**: `AB` exists → **Direct**.
-- **Step5 (K2)**: `CD` exists → **Direct**.
+**Unresolved Case:**  
+- If a track is absent but alternative routes exist (e.g., DE added via K3 in Step 2), the relationship might be **indirect**. However, the trajectory does not clarify how DE is added, suggesting possible untested scenarios where button presses affect non-inspection-pair tracks.  
 
-### Workflow
-1. Detect the button press (K1, K2, or K3) and invoke the corresponding track toggle via `track-toggle-mechanism`.
-2. Evaluate the current track state and alternative paths to classify the pair as direct, indirect, or disconnected.
-3. Record the classification result and update the map state for subsequent steps.
+**Conclusion:**  
+The skill confirms that button presses toggle their inspection-pair tracks. Pre-press relationships are **direct** if the track is present, **disconnected** if absent and no alternate routes exist. Indirect relationships require further analysis of the map's connectivity.
 
-### Verification
-- Confirm the track's presence/absence has flipped after the button press via `track-toggle-mechanism`.
-- Validate the classification matches the expected state based on track connectivity.
+**Workflow**  
+1. Use [reuse skill: track-presence-check] to classify the pre-press relationship of the inspection pair.  
+2. Apply the button press to toggle the inspection-pair track.  
+3. Update the map state based on the toggle operation.  
 
-### Constraints / Guardrails
-- Only the track assigned to the pressed button is modified via `track-toggle-mechanism`.
-- The toggle is deterministic: presence → absence, absence → presence.
-- Classification depends on external logic evaluating the updated map state.
+**Verification**  
+- Confirm the pre-press classification matches the track-presence-check output.  
+- Validate that the button press correctly toggles the inspection-pair track.  
 
-### Output
-- The classification of the pair (direct/indirect/disconnected) based on the updated track state.
+**Constraints / Guardrails**  
+- Relies on track-presence-check for accurate relationship classification.  
+- Assumes the map state is accurate and up-to-date.  
+- Only evaluates inspection-pair tracks for classification; indirect paths require separate analysis.  
+
+**Output**  
+- Updated map state after the button press.  
+- Classification of the pre-press relationship (direct/indirect/disconnected) via track-presence-check.

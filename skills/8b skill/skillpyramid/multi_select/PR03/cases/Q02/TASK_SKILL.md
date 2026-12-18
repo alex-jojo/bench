@@ -1,48 +1,40 @@
-# Supplier Application Review Skill
+# Supplier Application Review
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by evaluating required checks based on settlement parameters, data access, and tier classification, then submit a report with approval or change request.
+Determine applicable checks for supplier applications based on attribute values and submit a findings report with decision.
 
 ## Possible Strategies
-1. Identify applicable checks using attribute combinations
-2. Inspect each applicable check to verify compliance
-3. Compile findings with evidence IDs
-4. Submit final report with approval or change request
+1. Always execute Check A (Entity identity) first
+2. Apply conditional checks based on attribute combinations:
+   - Check C (Direct settlement documents) if settlement_channel = direct
+   - Check E (Data processing terms) if data_access ≠ none
+   - Check B (Account ownership) if settlement_region = overseas
+   - Check F (Onsite staff credentials) if onsite_service = true
+3. Inspect all applicable checks in any order
+4. Submit report with findings and decision
 
 ## Retrieved Lessons
-- Check A (Entity Identity) applies when supplier_tier is premium
-- Check C (Direct Settlement Documents) applies when settlement_channel is direct
-- Check E (Data Processing Terms) applies when data_access is anonymous and supplier_tier is premium
-- Check D (Platform Payment Authorization) does not apply when settlement_channel is direct
-- Check B (Account Ownership) applies when data_access is none
-- Check F (Onsite Staff Credentials) applies when onsite_service is true
+- Check A is always required as a prerequisite
+- Check C applies when settlement_channel is direct
+- Check E applies when data_access is not "none"
+- Check B depends on settlement_region being overseas
+- Check F depends on onsite_service being true
+- All checks must be inspected before submission
 
 ## Execution Checklist
-1. **Check Applicability**:
-   - Check A: supplier_tier == "premium" ✅
-   - Check C: settlement_channel == "direct" ✅
-   - Check E: data_access == "anonymous" AND supplier_tier == "premium" ✅
-   - Check D: settlement_channel != "direct" ❌ (not applicable)
-   - Check B: data_access == "none" ❌ (not applicable)
-   - Check F: onsite_service == true ❌ (not applicable)
-
-2. **Inspect Applicable Checks**:
-   - Call `inspect("P1", "A")` for Entity Identity
-   - Call `inspect("P1", "C")` for Direct Settlement Documents
-   - Call `inspect("P1", "E")` for Data Processing Terms
-
-3. **Submit Report**:
-   - Include findings from all applicable checks
-   - Use `request_changes` if any findings are defective
-   - Use `approve` if all findings are consistent
+1. Call `inspect("P1", "A")` to verify entity identity
+2. Call `inspect("P1", "C")` for direct settlement documents
+3. Call `inspect("P1", "E")` for data processing terms
+4. Collect findings and evidence IDs from all inspections
+5. Call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
 
 ## Cautions
-- Ensure correct check order to avoid budget exhaustion
-- Verify attribute dependencies before inspection
-- Maintain submission within tool_call_budget limit
-- Material defects (e.g., missing terms) trigger request_changes
-- Repeated inspections or zero-reward calls do not confirm inapplicability
+- Check A must be executed unconditionally first
+- Do not assume check requirements based on names
+- Verify applicability using attribute combinations
+- Reserve final call for submission
+- Continue inspecting all checks even if defects are found
 
 Current observations and environment feedback always override this skill.

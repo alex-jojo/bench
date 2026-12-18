@@ -1,41 +1,52 @@
-# Install Preview and Print Workstation
+# Preview and Print Installation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install Preview and Print components on a workstation with existing font, glyph, layout, raster, runtime, screen, and text components, ensuring all prerequisites are met before submission.
+Install Preview and Print components to meet the target output requirements while respecting dependency rules and resource constraints.
 
 ## Possible Strategies
-1. Validate starting_stock components via inspection to confirm prerequisites for Preview and Print
-2. Install Preview and Print components in parallel when dependencies are satisfied
-3. Submit installation when both required outputs are ready
+1. Verify current available outputs and remaining resources
+2. Install required components in sequential order while respecting dependencies
+3. Submit the installation when both required outputs are ready
 
 ## Retrieved Lessons
-- Use prerequisite validation to ensure no missing dependencies for Print (requires layout_ready, which is already present)
-- Sequential installation is allowed for independent components with validated dependencies
-- Work units are limited (11 available), so optimize installation order to avoid resource exhaustion
+- Use sequential-component-installation pattern for dependency management
+- Validate prerequisites before installing target components (dependency-cu06-cu06-r18)
+- Follow the print-ready installation sequence (dependency-cu06-cu06-r13)
 
 ## Execution Checklist
-1. **Inspect Initial State**: 
-   - Confirm `available_outputs` contains: font_ready, glyph_ready, layout_ready, raster_ready, runtime_ready, screen_ready, text_ready
-   - Verify no missing prerequisites for preview_ready or print_ready
+1. **Inspect Current State**  
+   Use `inspect` to confirm available_outputs contains:  
+   - font_ready, glyph_ready, layout_ready, raster_ready, runtime_ready, screen_ready, text_ready  
+   - Missing components: pdf_ready, export_ready, preview_ready, print_ready  
 
-2. **Install Preview Component**:
-   - Execute `install_preview` to produce `preview_ready`
-   - Confirm `preview_ready` appears in `available_outputs`
+2. **Install PDF Component**  
+   Execute `install_pdf` to create `pdf_ready` (required for export)  
+   *Work units used: 1*  
 
-3. **Install Print Component**:
-   - Execute `install_print` to produce `print_ready`
-   - Confirm `print_ready` appears in `available_outputs`
+3. **Install Export Component**  
+   Execute `install_export` to create `export_ready` (required for preview)  
+   *Work units used: 2*  
 
-4. **Submit Installation**:
-   - Execute `submit_installation` when both `preview_ready` and `print_ready` are in `available_outputs`
-   - Ensure remaining work units (11 - 2 = 9) and calls (13 - 4 = 9) are sufficient for submission
+4. **Install Preview Component**  
+   Execute `install_preview` to create `preview_ready`  
+   *Work units used: 3*  
+
+5. **Install Print Component**  
+   Execute `install_print` to create `print_ready` (requires preview and other prerequisites)  
+   *Work units used: 4*  
+
+6. **Verify Completion**  
+   Confirm `available_outputs` contains both `preview_ready` and `print_ready`  
+
+7. **Submit Installation**  
+   Execute `submit_installation` to finalize the work order  
+   *Work units used: 0*  
 
 ## Cautions
-- Installing components with missing prerequisites will void the image (e.g., print_ready requires layout_ready, which is already present)
-- Work units are limited (11 available): each installation consumes 1 unit
-- Remaining calls are limited (13 available): each action costs 1 call
-- Submission must occur only when both required outputs are ready to avoid invalid state
-
-Current observations and environment feedback always override this skill.
+- Installing already-ready components will void the image
+- Missing prerequisites will cause installation failure
+- Work units are limited (11 available)
+- Ensure all dependencies are met before installing Print
+- Do not install unnecessary components that could consume work units

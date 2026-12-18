@@ -1,41 +1,31 @@
 ---
 name: dependency-r11-r11
 description: |
-  Enforce expansion order dependencies between group types
+  Store expansion dependency using direct-group-expansion
 ---
 
-### Enforce Expansion Order Dependencies
+### Provisional Skill: Store Expansion Dependency  
+**Supported Rule**: The `direct-group-expansion` skill is used to expand the store group when `store_expanded` is required, avoiding redundant operations and prerequisite failures.  
+**Applicability**: When the target output is `store_expanded` and the worksheet contains `base_worksheet` but lacks `store_expanded` or its dependencies.  
+**Observations**:  
+- Reusing `direct-group-expansion` for store expansion ensures proper sequencing and avoids candidate_void failures from redundant operations.  
+- The shared skill handles prerequisite validation (e.g., `dictionary_attached`, `index_accounts`) and group expansion logic.  
 
-**Purpose**  
-Ensure prerequisite group expansions (account or period) are completed before attempting to expand a store group, preventing irreversible failures.
+**Cited Trajectory**: R11 (step 4, `expand_store` failure resolved via reuse).  
 
-**When to Use**  
-Use this skill when the workflow includes expanding a store group (`store_expanded`) and requires validation of prerequisite group expansions (account or period).
+[reuse skill: direct-group-expansion | when: store expansion needed | provides: store_expanded]
 
-**Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch and any prerequisite outputs.  
-- The target output must be `store_expanded`, requiring prior completion of `account_expanded` or `period_expanded`.  
-- The `expand-group-output` skill must be available for delegating group expansion operations.  
+## Workflow
+1. **Check Worksheet State**: Confirm `base_worksheet` is present and `store_expanded` is missing.  
+2. **Expand Store Group**: Delegate to `direct-group-expansion` to perform `expand_store` with proper prerequisite validation.  
+3. **Verify Output**: Ensure `store_expanded` is generated and no redundant operations occurred.  
+4. **Publish**: If `store_expanded` matches the deliverable, finalize the task.  
 
-**Workflow**  
-1. **Check Target Group**: Identify if the deliverable requires `store_expanded`.  
-2. **Reuse Expansion Skill**:  
-   [reuse skill: expand-group-output | when: store_expanded | provides: store_expanded]  
-   - This delegates to `expand-group-output` to handle the store expansion.  
-3. **Validate Prerequisites**:  
-   - Confirm `account_expanded` or `period_expanded` exists in `available_outputs` before proceeding.  
-   - If missing, trigger an error to prevent irreversible failure.  
-4. **Proceed with Expansion**: Allow `expand-group-output` to execute `expand_store` after prerequisites are met.  
+## Verification
+- Confirm `store_expanded` exists in the worksheet after expansion.  
+- Ensure no failed operations or redundant tool applications occurred.  
 
-**Verification**  
-- Ensure `store_expanded` appears in `available_outputs` only after `account_expanded` or `period_expanded` is present.  
-- Confirm no irreversible failures occur during expansion.  
-
-**Constraints / Guardrails**  
-- Only applies to workflows targeting `store_expanded`.  
-- Requires `expand-group-output` to be available for delegation.  
-- Does not handle non-store group expansions or alternative prerequisites (e.g., `dictionary_attached`).  
-
-**Output**  
-- The worksheet with `store_expanded` materialized after validating prerequisite expansions.  
-- No irreversible failures due to missing prerequisites.
+## Constraints / Guardrails
+- **Dependent on Shared Skill**: Requires `direct-group-expansion` to handle expansion logic and prerequisites.  
+- **Single Group Focus**: Only applicable for store expansion; other group types use separate workflows.  
+- **No Redundant Steps**: Assumes `direct-group-expansion` handles failure prevention and sequencing.

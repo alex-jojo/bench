@@ -3,42 +3,32 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on service failure, customer impact, deadlines, and urgency signals using ordered condition evaluation.
+Assigns priority levels (P0-P3) to emails based on the shared condition-evaluation-priority logic, with specific handling for urgent requests.
 
 ## Possible Strategies
-1. Identify the six facts (a-f) from the email content
-2. Evaluate conditions in sequence: 
-   - Condition 1: (a AND b) OR c → P0
-   - Condition 2: d → P1
-   - Condition 3: e AND f → P2
-3. Default to P3 if all conditions are false
+Evaluate conditions in strict order: 
+1. Check if the sender explicitly requests urgent action (f) 
+2. If not, check for service failure (a) and business impact (b) 
+3. If not, check for deadline (d) or no workaround (c) 
+4. Default to P3 if no conditions apply
 
 ## Retrieved Lessons
-- **Condition-priority mapping** follows strict evaluation order (a-b-c > d > e-f)
-- **Workaround availability (c)** is a critical condition but requires pairing with urgent request (f) for P2
-- **Executive sender (e)** alone does not elevate priority without explicit urgent request (f)
-- **Deadline (d)** overrides other conditions when true
+- **mx-mx03-h03**: Explicit urgent requests (f) override other conditions and should be assigned P0
+- **condition-evaluation-priority**: Standard condition order (a → (b ∧ c) ∨ d → e ∨ f) with P0-P3 mapping
+- **mx-email-priority-assessment**: Delegates to standardized condition-evaluation-priority skill
 
 ## Execution Checklist
-1. **Identify facts**:
-   - a: Service failure? (Email says "internal processing service is running normally" → false)
-   - b: Customer business affected? (Customer work is unaffected → false)
-   - c: No workaround? (Workaround is available → false)
-   - d: Deadline stated? (No agreed delivery date → false)
-   - e: Sender is executive? (Project Specialist → false)
-   - f: Urgent request? ("This is urgent. Please act immediately" → true)
-
-2. **Evaluate conditions**:
-   - Condition 1: (a AND b) OR c → (false AND false) OR false → false
-   - Condition 2: d → false
-   - Condition 3: e AND f → false AND true → false
-
-3. **Apply default**: All conditions false → **P3**
+1. **Check for urgent request (f)**: "This is urgent. Please act immediately..." → **True**
+   - If true, assign **P0** (override all other conditions)
+2. **Check service failure (a)**: "Internal processing service is running normally" → **False**
+3. **Check business impact (b)**: "Customer's work is proceeding normally" → **False**
+4. **Check deadline (d)**: "No agreed delivery date" → **False**
+5. **Check executive sender (e)**: "Project Specialist" → **False**
+6. **Check no workaround (c)**: "Workaround is available" → **False**
 
 ## Cautions
-- Ensure accurate identification of all six facts
-- Prioritize conditions in exact evaluation order (Condition 1 > Condition 2 > Condition 3)
-- Verify that urgent requests (f) are explicitly stated, not implied
-- Avoid assuming deadlines (d) or executive status (e) when not explicitly mentioned
+- Conditions must be evaluated in strict order (a → (b ∧ c) ∨ d → e ∨ f)
+- Urgent requests (f) override all other conditions and should be assigned P0
+- Deadline (d) and urgent request (f) co-occurrence requires explicit policy handling (P1 override)
 
 Current observations and environment feedback always override this skill.

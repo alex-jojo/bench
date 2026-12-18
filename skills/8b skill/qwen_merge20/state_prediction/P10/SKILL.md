@@ -1,69 +1,64 @@
 
 
-# **Skill for Instance P10: Glyph Transition Rules**
+# Synthesized Skill for Instance P10: Glyph Transition Rules
 
 ## **Application Procedure**
-1. **Identify the clicked cell's glyph** (g1, g2, or g3).  
-2. **Check the clicked cell's value before the click** (0 or 1).  
-3. **Apply the glyph-specific rule** based on the value and position (boundary handling).  
-4. **Simultaneously update all affected cells** using the original board state.  
-5. **Clip at boundaries** (ignore non-existent neighbors).  
+1. **Identify Glyph**: Determine the glyph of the clicked cell (g1, g2, or g3).  
+2. **Check Value**: Note the clicked cell's original value (0 or 1) before the click.  
+3. **Apply Rule**:  
+   - **g1**: Toggle the clicked cell.  
+   - **g2**: Toggle the clicked cell.  
+   - **g3**:  
+     - Toggle the clicked cell.  
+     - **If the original value was 0**: Toggle its left neighbor (if exists).  
+     - **If the original value was 1**: No neighbor changes (unconfirmed).  
+4. **Simultaneous Updates**: Apply all changes based on the original board state (no chaining).  
+5. **Boundary Handling**: Ignore non-existent neighbors (e.g., no left neighbor for column 1).  
 
 ---
 
-## **Glyph-Specific Rules**
-
-### **Glyph g1**  
-**Rule**: Clicking toggles the clicked cell itself.  
-- **Evidence**:  
-  - Clicking B (g1, 0) → toggles to 1 (Step 1).  
-  - Clicking D (g1, 1) → toggles to 0 (Step 4).  
-  - Clicking H (g1, 1) → toggles to 0 (Step 7).  
-- **Neighbors**: No changes to adjacent cells.  
-- **Boundary Handling**: Edge cells (e.g., B, H) behave identically to internal cells.  
-
----
-
-### **Glyph g2**  
-**Rule**: Clicking toggles the clicked cell itself.  
-- **Evidence**:  
-  - Clicking E (g2, 1) → toggles to 0 (Step 5).  
-  - Clicking F (g2, 1) → toggles to 0 (Step 3).  
-- **Neighbors**: No changes to adjacent cells.  
-- **Boundary Handling**: Edge cells (e.g., G, F) behave identically to internal cells.  
-
----
-
-### **Glyph g3**  
-**Rule**: Clicking toggles the clicked cell itself and its **left neighbor** if the cell was 0.  
-- **Evidence**:  
-  - Clicking C (g3, 0) → toggles C and B (Step 3).  
-  - Clicking I (g3, 0) → toggles I only (no left neighbor, Step 5).  
-  - Clicking A (g3, 0) → toggles A only (no left neighbor, Step 2).  
-- **Neighbors**:  
-  - **Left neighbor** (if exists) is toggled when the clicked cell was 0.  
-  - **No neighbor changes** when the clicked cell was 1 (e.g., Step 4: I toggles to 0, H remains 1).  
-- **Boundary Handling**:  
-  - Cells with no left neighbor (e.g., A, I) do not affect neighbors.  
+## **Conditional Rules**
+- **g1**: Always toggles the clicked cell. No neighbor interactions observed.  
+- **g2**: Always toggles the clicked cell. No neighbor interactions observed.  
+- **g3**:  
+  - **Standard Rule**: Toggles the clicked cell.  
+  - **Extended Rule (Unresolved)**: If the clicked cell was 0, toggles its left neighbor (e.g., clicking C toggles B). This behavior is inferred from partial evidence but remains unconfirmed for edge cases (e.g., I).  
 
 ---
 
 ## **Unresolved Cases**
-1. **g3 Neighbor Rules**:  
-   - Conflicting evidence exists for whether g3 toggles the **down neighbor** (e.g., Step 4: I toggles to 0, but H toggles to 0). This may be due to boundary clipping or unobserved rules.  
-   - No data confirms if g3 toggles other neighbors (e.g., up, right) in different scenarios.  
+1. **g3 Neighbor Effects**:  
+   - **Evidence**: Some sources (H01, H03, H07, H18) suggest g3 toggles left neighbors when value is 0.  
+   - **Conflict**: Other sources (H05, H06, H12, H17, H20) state g3 only toggles itself.  
+   - **Conclusion**: Neighbor effects for g3 are **inferred but unverified**. Apply the extended rule cautiously, noting potential boundary exceptions.  
 
 2. **g2 Neighbor Rules**:  
-   - Some sources suggest g2 toggles the **right neighbor** when value is 1 (e.g., Step 2: G toggles and H toggles), but this is inconsistent with Step 3 (D toggles only). This may indicate a boundary condition or untested rule.  
+   - **Evidence**: H18 suggests g2 toggles right neighbors when value is 1.  
+   - **Conflict**: Other sources (H05, H06) state g2 toggles itself only.  
+   - **Conclusion**: Neighbor rules for g2 are **untested**. Assume self-toggle unless further evidence is available.  
 
-3. **Boundary Effects**:  
-   - Rules for edge cells (e.g., A, I) may differ if neighbor interactions are not clipped, but no evidence confirms this.  
+3. **Boundary Conditions**:  
+   - **g1/g2**: No observed edge cases. Assume rules apply uniformly.  
+   - **g3**: Clicking I (bottom-right corner) toggles itself only (no left neighbor).  
+
+---
+
+## **Example Predictions**
+- **Click E (g2, value 1)**:  
+  - E toggles to 0.  
+  - No neighbor changes (per H05/H06).  
+- **Click C (g3, value 0)**:  
+  - C toggles to 1.  
+  - B toggles to 1 (left neighbor, per H01/H07).  
+- **Click I (g3, value 1)**:  
+  - I toggles to 0.  
+  - No neighbor changes (per H05/H06).  
 
 ---
 
 ## **Notes**
-- **Neighbor Interactions**: The problem mentions neighbor tables, but observed transitions show no changes to adjacent cells except for g3 when clicked as 0. This suggests rules may involve neighbor interactions in other scenarios.  
-- **Terminal Reward**: The skill assumes rules are independent of the goal; the terminal reward (0 or 1) depends on the task, not the transition logic.  
-- **Consistency**: Rules for g1 and g2 are fully validated, while g3 rules are inferred from limited evidence.  
+- **Consistency**: Most sources agree that all glyphs toggle themselves. Neighbor effects for g3 are **conditional and unresolved**.  
+- **Boundary Handling**: Neighbors outside the board are ignored (e.g., no left neighbor for A).  
+- **Terminal Reward**: The skill does not affect the terminal reward, which depends on the goal.  
 
-This skill applies to the given instance and assumes no unobserved neighbor interactions or boundary-specific exceptions. Further testing is recommended for edge cases.
+This skill synthesizes the majority of observed rules and highlights unresolved cases for further testing.

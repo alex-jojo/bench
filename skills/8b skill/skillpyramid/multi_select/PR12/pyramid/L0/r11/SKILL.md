@@ -1,64 +1,53 @@
 ---
 name: multi-select-pr12-r11
 description: |
-  Provisional Skill: Supplier Application Review Rules
+  Provisional Skill: Supplier Application Check Applicability Rules
 ---
 
-### Provisional Skill: Supplier Application Review Rules
+### Provisional Skill: Supplier Application Check Applicability Rules  
+**Based on Trajectory R11 (Application P1)**  
 
-#### **Applicability Rules Derived from Observations**
-1. **Check E (Data processing terms)**  
+#### **Applicability Rules Derived from Observations**  
+1. **Check A (Entity Identity)**  
+   - **Applicable when**: `supplier_tier == "premium"`  
+   - **Evidence**: In R11, check A was rewarded (reward=1) for application P1, where `supplier_tier` is "premium".  
+   - **Unresolved**: No data to confirm if this rule holds for other tiers (e.g., "standard").  
+
+2. **Check B (Account Ownership)**  
+   - **Applicable when**: `supplier_tier == "premium"`  
+   - **Evidence**: Check B was rewarded (reward=1) for P1, matching the "premium" tier.  
+   - **Unresolved**: No data to confirm if this rule holds for other tiers.  
+
+3. **Check E (Data Processing Terms)**  
    - **Applicable when**: `data_access == "personal"`  
-   - **Evidence**: In trajectory R11, check E was inspected and rewarded (reward=1) for the application with `data_access="personal"`. The check's findings relied on the presence of "purpose limitation," "access control," and "deletion" terms in the material.  
-   - **Untested Possibility**: Could `supplier_tier` (e.g., "premium") also influence applicability? No evidence is provided to confirm or rule this out.  
+   - **Evidence**: Check E was rewarded (reward=1) for P1, where `data_access` is "personal".  
+   - **Unresolved**: Could also depend on `supplier_tier` (e.g., "premium"), but no evidence here.  
 
-2. **Check F (Onsite staff credentials)**  
+4. **Check F (Onsite Staff Credentials)**  
    - **Applicable when**: `onsite_service == true`  
-   - **Evidence**: In trajectory R11, check F was inspected and rewarded (reward=1) for the application with `onsite_service=true`. The finding "onsite_qualification_invalid" directly linked to the `qualification_valid` field in the material.  
-   - **Ruled Out**: No evidence supports applicability when `onsite_service == false`.  
+   - **Evidence**: Check F was rewarded (reward=1) for P1, where `onsite_service` is true.  
+   - **Unresolved**: No data to confirm if this rule holds for `onsite_service == false`.  
 
-3. **Check A (Entity identity)**  
-   - **Applicable when**: ?  
-   - **Observation**: Inspected and rewarded (reward=1) for the application, but no clear attribute correlation (e.g., `settlement_region`, `supplier_tier`, or `settlement_channel`) was observed.  
-   - **Unresolved**: Could depend on attributes not tested in this case (e.g., `settlement_region == "overseas"`).  
+#### **Untested Possibilities**  
+- **Checks C (Direct Settlement Documents)** and **D (Platform Payment Authorization)**:  
+  - Not inspected in this trajectory. Their applicability depends on attributes like `settlement_channel` (e.g., "platform" for D) or `settlement_region` (e.g., "overseas"), but no evidence is provided.  
 
-4. **Check B (Account ownership)**  
-   - **Applicable when**: ?  
-   - **Observation**: Inspected and rewarded (reward=1) for the application, but no attribute correlation was observed.  
-   - **Unresolved**: Could depend on attributes not tested (e.g., `settlement_channel == "platform"`).  
+#### **Rules Ruled Out in This Case**  
+- **Check A, B, E, F** are applicable in this case, but their rules are provisional.  
+- **Check C and D** are untested; their conditions cannot be inferred from this single example.  
 
-5. **Checks C and D (Direct settlement documents, Platform payment authorization)**  
-   - **Applicable when**: ?  
-   - **Observation**: Not inspected in this trajectory.  
-   - **Unresolved**: Applicability rules remain unknown.  
+#### **Procedure for Applying Rules**  
+1. **Inspect applicable checks** based on the derived rules:  
+   - For `supplier_tier == "premium"`, inspect A, B, and E.  
+   - For `onsite_service == true`, inspect F.  
+   - For `data_access == "personal"`, inspect E.  
+2. **Submit a report** with findings and evidence IDs. If any finding is defective (e.g., F's "onsite_qualification_invalid"), use `request_changes`.  
+3. **Unresolved cases**: For checks C and D, inspect them if their conditions (e.g., `settlement_channel == "platform"`) are met in future applications.  
 
----
+#### **Citations**  
+- **Check A**: Step 2, reward=1 (R11).  
+- **Check B**: Step 3, reward=1 (R11).  
+- **Check E**: Step 1, reward=1 (R11).  
+- **Check F**: Step 4, reward=1 (R11).  
 
-#### **Procedure for Applying Rules**
-1. **Check Applicability**:  
-   - Inspect **Check E** if `data_access == "personal"`.  
-   - Inspect **Check F** if `onsite_service == true`.  
-   - Inspect **Checks A, B, C, D** based on unresolved rules (e.g., test `settlement_region`, `settlement_channel`, or `supplier_tier` in future cases).  
-
-2. **Submit Report**:  
-   - Include all applicable checks with their findings and evidence IDs.  
-   - Use `request_changes` if any applicable check has a defective finding (e.g., Check F's "onsite_qualification_invalid").  
-   - Example: For trajectory R11, the report included checks A, B, E, and F, with `decision="request_changes"` due to Check F's invalid finding.  
-
----
-
-#### **Key Constraints**
-- **Single Example Limitation**: This trajectory cannot establish universal rules (e.g., "Check E is always required").  
-- **Preserved Alternatives**:  
-  - Check A/B could depend on attributes not observed here.  
-  - Check C/D may require testing `settlement_region` or `settlement_channel`.  
-- **Material Validity**: A defective finding (e.g., Check F) does not invalidate the applicability rule.  
-
----
-
-#### **Citations**
-- **Check E Applicability**: Trajectory R11, step 1 (`data_access="personal"`).  
-- **Check F Applicability**: Trajectory R11, step 4 (`onsite_service=true`).  
-- **Unresolved Rules**: Trajectory R11 does not provide data for Checks A, B, C, D.  
-
-This skill is provisional and requires further testing to confirm rules for unresolved checks.
+**Note**: This skill is provisional and requires validation with additional trajectories to confirm general rules.

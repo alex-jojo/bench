@@ -1,39 +1,38 @@
-# Ledger Close: Store Totals by Period and Reporting Line
+# Ledger Close Store Totals
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate store-level totals (`store_totals`) grouped by period, store, and reporting line using an existing base worksheet, account index, and attached dictionary.
+Generate store-level financial totals across periods and reporting lines using accounting worksheet tools, ensuring compliance with required deliverables.
 
 ## Possible Strategies
-1. Expand period and store groups to enable granular aggregation
-2. Use `aggregate` to produce store totals with required grouping
-3. Validate worksheet state before publication
+1. Verify foundational dictionary and account index are loaded
+2. Sequentially expand period, store, and account groups to generate source_rows
+3. Map source rows to reporting lines using account index
+4. Aggregate totals by period, store, and reporting line
+5. Publish finalized store_totals output
 
 ## Retrieved Lessons
-- **Expand-group-to-expanded-output**: Use `expand_period` and `expand_store` to create required groupings for aggregation
-- **dependency-r02-r12**: Confirm dictionary is attached before indexing (already satisfied in starting stock)
-- **dependency-r02-r05**: Skip unnecessary expansions when grouping isn't required (not applicable here)
+- Use `load-dictionary-and-index-accounts` to ensure dictionary_attached and account_index are available
+- Expand groups in period → store → account order to comply with outermost group constraints
+- Map lines using `map_lines` after group expansions complete
+- Aggregate with `aggregate` to produce store_totals
 
 ## Execution Checklist
-1. **Confirm Dictionary Attachment**: Verify `dictionary_attached` is present (already in starting stock)
-2. **Expand Period Group**: 
-   - Call `expand_period` to generate `period_expanded` 
-   - Check if `period_expanded` is available in available_outputs
-3. **Expand Store Group**: 
-   - Call `expand_store` to generate `store_expanded` 
-   - Check if `store_expanded` is available in available_outputs
-4. **Aggregate Totals**: 
-   - Call `aggregate` to produce `store_totals` with period/store/reporting line grouping
-   - Verify `store_totals` is generated after aggregation
-5. **Publish**: 
-   - Call `publish` to submit the worksheet as the deliverable
-   - Confirm publication succeeds without voiding the candidate
+1. **Verify Prerequisites**: Confirm `dictionary_attached` and `account_index` are in available_outputs (already in starting_stock)
+2. **Expand Groups**:
+   - Apply `expand_period` to open period group
+   - Apply `expand_store` to open store group
+   - Apply `expand_account` to unlock account details
+3. **Map Lines**: Use `map_lines` to assign reporting lines to source rows
+4. **Aggregate Totals**: Execute `aggregate` to compute totals by period, store, and reporting line
+5. **Publish**: Submit worksheet for delivery using `publish` when `store_totals` appears in available_outputs
 
 ## Cautions
-- **Work Unit Management**: Ensure 5 work units remain after each operation (expand_period, expand_store, aggregate)
-- **Group Expansion**: Required for period/store grouping in the deliverable
-- **Single Use**: Each expansion and aggregation tool can only be applied once
-- **Prerequisite Validation**: Confirm `period_expanded` and `store_expanded` are available before aggregation
+- Ensure all group expansions complete before mapping
+- Verify work_units remain ≥1 for aggregation (starting with 5, 3 remaining after expansions)
+- Avoid reapplying completed operations (e.g., already expanded groups)
+- Confirm no duplicate processing of completed outputs
+- If any step fails, inspect available_outputs and retry missing prerequisites
 
 Current observations and environment feedback always override this skill.

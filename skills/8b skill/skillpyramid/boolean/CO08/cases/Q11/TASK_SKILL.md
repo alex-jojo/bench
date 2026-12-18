@@ -1,29 +1,34 @@
-# File Ownership Determination
+# File Team Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file ownership using path-based rules mapping to team labels: @example/payments, @example/quality, @example/sdk-tooling, or @example/core.
+Classify file ownership by applying directory structure and filename patterns to select the correct team from [@example/payments, @example/quality, @example/sdk-tooling, @example/core].
 
 ## Possible Strategies
-1. Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a) → @example/payments
-2. Check if path starts with `sdk/tests/` (condition b) → @example/quality
-3. Check for `generated`, `v2`, or `models` directories (conditions c/d/e) → @example/sdk-tooling
-4. Default to @example/core if none of the above conditions match
+1. Check if path matches payments module rule (a)
+2. Check for v2 directory marker (d)
+3. Check for models directory marker (e)
+4. Check for generated directory marker (c)
+5. Check if path is in tests directory (b)
+6. Default to core if none of the above conditions match
 
 ## Retrieved Lessons
-- payments-directory-check: Prioritize condition a for payments-related paths
+- Use directory structure patterns and filename conventions to determine team ownership
+- Conditions are evaluated in strict order; earlier conditions override later ones
+- Special handling for `v2` directories that override default behavior
 
 ## Execution Checklist
-- Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` → If yes, select @example/payments
-- Check if path starts with `sdk/tests/` → If yes, select @example/quality
-- Check for `generated`, `v2`, or `models` directories at any depth → If found, select @example/sdk-tooling
-- If none of the above, default to @example/core
+- Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` → assign to @example/payments
+- If not, check for directory component `v2` → assign to @example/payments
+- If not, check for directory component `models` → assign to @example/quality
+- If not, check for directory component `generated` → assign to @example/sdk-tooling
+- If not, check if path starts with `sdk/tests/` → assign to @example/quality
+- Default to @example/core if none of the above conditions match
 
 ## Cautions
-- Ensure path parsing correctly splits directories and filenames
-- Verify that directory checks are case-sensitive
-- The default @example/core applies only when no other conditions match
-- Avoid assuming file extensions (like .py) override path-based rules
+- Default team selection depends on repository-specific CODEOWNERS policy which may vary
+- Conditions are evaluated in strict order; earlier conditions override later ones
+- Filename extensions (like .ts) are not directly used for team assignment
 
 Current observations and environment feedback always override this skill.

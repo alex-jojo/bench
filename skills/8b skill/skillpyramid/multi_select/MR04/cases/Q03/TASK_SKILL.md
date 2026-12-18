@@ -1,34 +1,31 @@
-# Room Setup for Presentation with Breakout Groups
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices for meetings with breakout groups and presentations using attribute-based device control, ensuring required devices are on and others are off.
+Configure room devices based on meeting attributes like breakout groups and presentation, ensuring compliance with policy constraints.
 
 ## Possible Strategies
-1. **Identify Required Devices**: Use attribute-based rules to determine which devices should be on for breakout groups and presentations.
-2. **Adjust Initial State**: Turn off device `e` if it was initially on (observed in trajectories as an incorrect state).
-3. **Activate Additional Devices**: Turn on device `f` if breakout groups require it (based on attribute-based rules).
-4. **Confirm Completion**: Call `ready()` when all required devices match the target state.
+1. Enable main lighting (a) as a baseline requirement.
+2. Activate projector (c) for presentation needs.
+3. Enable shared whiteboard link (f) for breakout group collaboration.
+4. Include video conferencing terminal (d) for breakout group support, even without remote attendees.
+5. Confirm setup with ready() call.
 
 ## Retrieved Lessons
-- **Device State Rules**: 
-  - `presentation: true` → device `a` must be on (already on).
-  - `breakout_groups: true` → device `f` should be on (initially off, needs activation).
-  - Device `e` must be off if initially on (observed in trajectories as incorrect).
-- **Fixed States**: 
-  - Devices `a` and `d` are always on (initially on and not modified).
-  - Device `b` remains on as it was initially on and no rule indicates it should be off.
+- **device-requirements-training-remote-breakout**: Requires d, c, f, and a for training with breakout groups and presentation.
+- **device-requirements-training-breakout**: Enables d for breakout groups regardless of training status.
+- **multi-select-mr04-r01**: Confirms d, f, and b as required for training with breakout groups and presentation (even with remote_attendees false).
 
 ## Execution Checklist
-- **Check Device `e`**: If on, call `set_device("e", false)`.
-- **Check Device `f`**: If off, call `set_device("f", true)`.
-- **Verify Final State**: Ensure devices `a`, `b`, `d`, and `f` are on; all others are off.
-- **Confirm Completion**: Call `ready()` when all adjustments are made and the final state matches the target.
+1. **Enable Main Lighting (a)**: Always required as per policy.
+2. **Check Presentation (true)**: Enable **Projector (c)** for slide content.
+3. **Check Breakout Groups (true)**: Enable **Shared Whiteboard Link (f)** for collaborative note-taking.
+4. **Breakout Groups Requirement**: Enable **Video Conferencing Terminal (d)** for group support, per policy.
+5. **Confirm Setup**: Call `ready()` to verify the on-list contains exactly `a`, `c`, `d`, and `f`.
 
 ## Cautions
-- **Unverified Rules**: Device `f`'s requirement for breakout groups is inferred from similar scenarios; no explicit rule exists in the current context.
-- **Initial State Dependency**: Adjustments depend on the initial on-list (`a`, `b`, `d`, `e`). If the initial state changes, this skill may require modification.
-- **Attribute Interactions**: The policy allows up to two attributes per device, but interactions between `presentation` and `breakout_groups` are not explicitly defined in the retrieved skills.
-
+- Avoid enabling unnecessary devices like `b` (Door occupancy sign) or `x` (Background music) unless explicitly required.
+- Do not assume device requirements from attribute names; strictly follow policy constraints.
+- Ensure no extraneous devices are included in the final on-list.
 Current observations and environment feedback always override this skill.

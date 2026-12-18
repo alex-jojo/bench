@@ -1,52 +1,34 @@
-# Hotel Selection with Condition Evaluation
+# Condition-Based Hotel Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate hotel based on the company's travel policy conditions and the trip itinerary, using a structured evaluation of conditions a-f in order.
+Select the appropriate hotel by evaluating conditions a (early meeting), b (train arrival), and c (three+ nights) in order, or use the default rule when all conditions fail.
 
 ## Possible Strategies
-1. **Evaluate Conditions in Order**: Check conditions a (meeting before 09:00), b (train arrival), c (three consecutive nights), d (arrival after 22:00), e (first visit), and f (multiple travelers) sequentially.
-2. **Condition Mapping**: 
-   - If **condition a** is true (meeting before 09:00), select **Qinglan Hotel** (via HT-ht06-h20).
-   - If **condition b** is true (train arrival), select **Yunbo Hotel** (via HT-ht06-h11).
-   - If **condition c** is true (three consecutive nights), select **Hechuan Hotel** (via ht-ht06-h14).
-   - If **condition d** is true (arrival after 22:00), select **Qinglan Hotel** (via HT-ht06-h20).
-   - If **condition e** is true (first visit), select **Hechuan Hotel** (via condition-evaluation-hechuan).
-   - If **condition f** is true (multiple travelers), select the default (Songting Hotel).
-3. **Default Policy**: If all conditions are false, select **Songting Hotel**.
+1. **Check condition a**: The meeting starts at 08:45, which is strictly before 09:00 on the day after check-in. This makes condition **a = true**.
+2. **Evaluate condition b**: The lead guest arrived via flight, so **b = false** (train arrival is required for b = true).
+3. **Confirm condition c**: The trip covers 4 consecutive nights, satisfying **c = true**. However, since **a = true**, we prioritize condition a.
+4. **Default rule (d)**: Arrival at 00:20 the day after check-in (after 22:00 cutoff) makes **d = true**, but this only applies if a, b, c are all false.
 
 ## Retrieved Lessons
-- **HT-ht06-h20**: Qinglan Hotel is selected if condition `a` (meeting before 09:00) or `d` (arrival after 22:00) is the first true condition.
-- **HT-ht06-h11**: Yunbo Hotel is selected if condition `b` (train arrival) is the first true condition.
-- **ht-ht06-h14**: Hechuan Hotel is selected if condition `c` (three consecutive nights) is the first true condition.
-- **condition-evaluation-hechuan**: Hechuan Hotel is selected if condition `e` (first visit) is true and all prior conditions (a-d) are false.
-- **condition-evaluation**: Conditions must be evaluated in strict order (a → b → c → d → e → f), with the first true condition overriding all others.
+- **Condition a** (meeting before 09:00) overrides other conditions. 
+- **Condition b** (train arrival) maps to **Qinglan Hotel**, but this case uses a flight (b = false).
+- **Condition c** (three+ nights) is satisfied but not prioritized due to a = true.
+- **Default rule (d)** applies only if a, b, c are false, which is not the case here.
 
 ## Execution Checklist
-1. **Check Condition a**: Is the first meeting strictly before 09:00 on the day after check-in?  
-   - **Yes** → Select **Qinglan Hotel** (via HT-ht06-h20).  
-   - **No** → Proceed to Condition b.
-2. **Check Condition b**: Is the lead guest's final intercity leg a train?  
-   - **Yes** → Select **Yunbo Hotel** (via HT-ht06-h11).  
-   - **No** → Proceed to Condition c.
-3. **Check Condition c**: Does the booking cover at least three consecutive nights?  
-   - **Yes** → Select **Hechuan Hotel** (via ht-ht06-h14).  
-   - **No** → Proceed to Condition d.
-4. **Check Condition d**: Is the hotel arrival at or after 22:00 on the check-in date?  
-   - **Yes** → Select **Qinglan Hotel** (via HT-ht06-h20).  
-   - **No** → Proceed to Condition e.
-5. **Check Condition e**: Is this the lead guest's first visit to the city?  
-   - **Yes** → Select **Hechuan Hotel** (via condition-evaluation-hechuan).  
-   - **No** → Proceed to Condition f.
-6. **Check Condition f**: Are there at least two people on the trip?  
-   - **Yes** → Select default (Songting Hotel).  
-   - **No** → Select default (Songting Hotel).
+1. **Check meeting time**: Confirm the first meeting is at 08:45 (a = true).
+2. **Verify intercity leg**: Flight arrival (b = false).
+3. **Confirm stay duration**: 4 consecutive nights (c = true).
+4. **Check arrival time**: 00:20 on the day after check-in (d = true).
+5. **Group size**: Only the lead guest (f = false).
+6. **First visit**: Lead guest’s first visit to the city (e = true).
 
 ## Cautions
-- **Condition Order**: Conditions must be evaluated in strict order (a → b → c → d → e → f). Do not skip or reorder.
-- **First True Condition**: The first true condition determines the hotel; subsequent conditions are ignored.
-- **Default Policy**: Only use Songting Hotel if all conditions are false.
-- **Ambiguity in Arrival Time**: Ensure precise interpretation of arrival time relative to 22:00 (e.g., 00:20 on the day after check-in is after 22:00).
+- **Avoid Songting Hotel** when **a = true** (as per HT-ht06-h12).
+- **Avoid Qinglan Hotel** when **a = true** (as per HT-ht06-h01).
+- **Condition a** takes precedence over **c** and **d**.
+- **Default rule (d)** is not applicable here since **a = true**.
 
 Current observations and environment feedback always override this skill.

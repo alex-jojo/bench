@@ -5,11 +5,7 @@ description: |
 ---
 
 **Skill:**  
-When condition **a** (meeting starts strictly before 09:00 on the day after check-in) is true, the correct hotel is not **Qinglan Hotel**. This is inferred from the observation in H15, where **a** was true but **Qinglan Hotel** was incorrectly selected. However, this does not establish a definitive rule, as other conditions (e.g., **b**, **d**, or **c**) could also influence the choice. Further examples are needed to confirm this pattern.  
+When condition **a** (a meeting starts strictly before 09:00 on the morning after check-in) is true, the correct hotel is associated with **condition a**. In this case, the lead guest’s meeting starts at 08:30, satisfying **a**. However, the submitted label "Qinglan Hotel" was incorrect, indicating that the correct hotel for **a** is not Qinglan. This rules out Qinglan as the default or a match for **a**, leaving **Songting Hotel** or **Yunbo Hotel** as potential candidates. Further observations are needed to confirm the exact mapping between conditions and hotels.  
 
-**Unresolved Alternatives:**  
-- The incorrect selection of **Qinglan Hotel** might stem from a misalignment between **condition b** (train intercity leg) and the hotel's availability, though this remains untested.  
-- The default option (if all conditions fail) could still map to **Qinglan Hotel**, but this is not confirmed here.  
-
-**Guidance:**  
-In cases where **a** is true, prioritize hotels other than **Qinglan Hotel**. Verify the mapping of conditions to hotels using additional examples to avoid assumptions.
+**Unresolved Alternative:**  
+The incorrect feedback for "Qinglan Hotel" suggests that the correct hotel for **a** might be **Songting Hotel** or **Yunbo Hotel**, but without additional data, this remains unconfirmed. The mapping between conditions and hotels requires further validation.

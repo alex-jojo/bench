@@ -1,37 +1,41 @@
 ---
 name: HT-ht08-h10
 description: |
-  Selects the appropriate hotel based on condition c (three consecutive nights) and delegates to condition-a-hotel-selector when condition a is true
+  Selects Hechuan Hotel when condition c (three consecutive nights) is the first true condition via the standardized condition-evaluation-workflow.
 ---
 
-# HT-ht08-h10 Hotel Selector
+# Hotel Selection for Three-Night Stays
 
 ## Purpose
-Determines the correct hotel when condition `c` (three consecutive nights) is true, or delegates to the condition-a-hotel-selector if condition `a` is true.
+Chooses **Hechuan Hotel** when a booking covers at least three consecutive nights, using the condition-evaluation-workflow to prioritize conditions.
 
 ## When to Use
-- When evaluating hotel selection with conditions `a → b → c`
-- When condition `c` is true or condition `a` is true and requires prioritization
+- When evaluating hotel options for stays of three or more nights
+- When condition `c` is explicitly true
+- When other conditions (`a`, `b`, or `d`) are false
 
 ## Inputs / Expected Context
-- Evaluation of conditions `a`, `b`, and `c` in sequence
-- Confirmation that `a` or `c` is the first true condition in the evaluation order
+- Trip itinerary with check-in date/time
+- Booking duration (condition c)
+- Arrival time relative to check-in date (condition d)
+- Meeting schedule (condition a)
+- Intercity transportation type (condition b)
 
 ## Workflow
-1. Check if condition `a` is true (meeting before 09:00)
-   - If true, [reuse skill: condition-a-hotel-selector | when: condition a is true | provides: hotel selection based on a]
-2. If condition `a` is false, check if condition `c` (three consecutive nights) is true
-   - If true, select **Hechuan Hotel**
-3. If all conditions are false, use the default hotel (Hechuan)
+1. [reuse skill: condition-evaluation-workflow | when: conditions a, b, c are evaluated | provides: condition priority]
+2. If condition **c** is the first true condition, select **Hechuan Hotel**
+3. If condition **c** is false, delegate to other hotel selection skills
 
 ## Verification
-- Confirm the submitted label matches the hotel selected based on the first true condition
-- Validate that condition `a` is evaluated before `c` in the sequence
+- Confirm condition `c` is evaluated before other conditions
+- Validate Hechuan Hotel is selected only when `c` is true
+- Ensure reuse of the standardized condition-checking workflow
 
 ## Constraints / Guardrails
-- Cannot override condition `a` if it is explicitly the first true condition
-- Must respect the evaluation order (`a → b → c`) when determining the correct hotel
-- Default hotel (Hechuan) is only used when all conditions are false
+- Only applies when condition `c` is true
+- Relies on the condition-evaluation-workflow to prioritize conditions
+- Does not handle other hotel selection logic for non-`c` conditions
 
 ## Output
-- Hotel selection based on the first true condition in the evaluation sequence
+- **Hechuan Hotel** when condition `c` is the first true condition
+- Delegates to other skills when `c` is false

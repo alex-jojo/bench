@@ -1,40 +1,44 @@
 ---
 name: state-prediction-p03-h04
 description: |
-  Applies cell value toggle using reusable atomic operation
+  Skill for P03 Instance with toggle-cell reuse
 ---
 
-# Provisional Skill for Instance P03
+# Skill for P03 Instance
 
 ## Purpose
-Executes a cell value toggle (0 ↔ 1) using a shared atomic operation, preserving glyph-specific context for task variation.
+Applies glyph-specific toggle rules using the shared `toggle-cell` operation for cell inversion.
 
 ## When to Use
-- When any cell (g1/g2/g3) is clicked
-- When the task requires a basic value toggle operation without neighbor effects
+When handling cell interactions for the P03 instance, applying glyph-specific toggle logic with the shared `toggle-cell` operation.
 
 ## Inputs / Expected Context
-- The clicked cell's current value (0 or 1)
-- The cell's glyph type (g1/g2/g3)
-- The board state before the click
+- Current board state with cell values (0 or 1)
+- Glyph type of the clicked cell (g1, g2, or g3)
+- Position of the clicked cell (row and column)
 
 ## Workflow
-1. **Identify the clicked cell** and its current value (0 or 1)
-2. [reuse skill: toggle-cell-value | when: cell is clicked | provides: value toggle]
-3. **Preserve others**: Ensure all other cells remain unchanged
-4. **Apply the change simultaneously** using the original board state
+1. **For `g1`**:  
+   [reuse skill: toggle-cell | when: g1 clicked | provides: cell toggle]  
+   - If the clicked `g1` cell is **1**, toggle the **cell directly below** (if within bounds). If at the **bottom row**, toggle the **cell to the right** (if within bounds).  
+
+2. **For `g2`**:  
+   [reuse skill: toggle-cell | when: g2 clicked | provides: cell toggle]  
+   - Toggles the clicked `g2` cell regardless of its state.  
+
+3. **For `g3`**:  
+   [reuse skill: toggle-cell | when: g3 clicked | provides: cell toggle]  
+   - Toggles the clicked `g3` cell regardless of its state.  
 
 ## Verification
-- Confirm the clicked cell's value has flipped
-- Ensure no other cells have been modified
-- Validate glyph-specific context is preserved for task variation
+- Confirm the clicked cell's value is inverted using the original board state.  
+- For `g1`, verify neighbor toggling (below or right) when the cell was **1**.  
 
 ## Constraints / Guardrails
-- **No neighbor effects**: This operation does not modify adjacent cells
-- **Boundary handling**: If the cell is on the edge, only valid neighbors (within the 3x3 grid) are considered, but this skill only affects the clicked cell
-- **State preservation**: All changes are applied based on the board state before the click
+- Only affects the clicked cell and its neighbors as defined by glyph-specific rules.  
+- Applies simultaneously using the original board state.  
+- Neighbors are only affected for `g1` when the clicked cell is **1**.  
 
 ## Output
-- The clicked cell's value is flipped (0 ↔ 1)
-- All other cells remain unchanged
-- Glyph-specific context is preserved for task variation
+- The clicked cell's value is toggled (0 ↔ 1).  
+- For `g1`, additional neighbor toggling occurs based on position and state.

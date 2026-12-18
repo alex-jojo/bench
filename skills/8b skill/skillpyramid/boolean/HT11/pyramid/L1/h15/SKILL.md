@@ -1,35 +1,32 @@
 ---
-name: ht-ht11-h15
+name: HT-ht11-h15
 description: |
-  Selects Hechuan Hotel when condition a is the first true condition by reusing the shared condition evaluation framework
+  Selects Hechuan Hotel when condition a is true
 ---
 
-# HT-HT11-H15 Hotel Selection
+# Hotel Selection for Condition a
 
 ## Purpose
-Selects Hechuan Hotel when condition a is the first true condition in the evaluation sequence by reusing the shared condition evaluation framework.
+Selects **Hechuan Hotel** when condition `a` (meeting before 09:00 on the day after check-in) is true.
 
 ## When to Use
-- When a meeting starts strictly before 09:00 on the day after check-in
-- As part of hotel selection workflow with condition evaluation logic
+When the trip itinerary satisfies condition `a` and no higher-priority conditions are met.
 
 ## Inputs / Expected Context
-- Observations about meeting times (a), intercity transport (b), stay duration (c), arrival times (d), first visit status (e), and group size (f)
-- Access to shared condition evaluation logic
+- Trip itinerary with conditions a, b, c, d, e, f
+- Hotel selection criteria based on condition evaluation
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: any condition is true | provides: hotel selection]
-2. If the first true condition in the evaluation sequence is a:
-   - Return Hechuan Hotel as the selected option
+1. [reuse skill: condition-evaluation-order | when: checking conditions | provides: a → b → c priority]
+2. Check if condition `a` (meeting before 09:00) is true
+3. If true, select **Hechuan Hotel** (ID H15)
 
 ## Verification
-- Confirm condition a is the first true condition in the evaluation sequence
-- Validate hotel selection matches Hechuan Hotel when condition a is the first true condition
+Confirm the hotel selection aligns with condition `a` being the first true condition in the evaluation sequence.
 
 ## Constraints / Guardrails
-- Only applies when condition a is the first true condition
-- Relies on shared condition evaluation logic for full condition checking
-- Does not handle hotel selection for other conditions
+- Only applies when condition `a` is true and higher-priority conditions are false
+- Does not override the strict evaluation order defined in `condition-evaluation-order`
 
 ## Output
-Hechuan Hotel when condition a is the first true condition in the evaluation sequence
+**Hechuan Hotel** (ID H15) when condition `a` is true

@@ -1,35 +1,31 @@
-# Codeowners Team Determination
+# Team Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file ownership by analyzing the path against specific directory structure rules and file extensions.
+Assign the correct team to a file path based on predefined conditions and prioritization rules.
 
 ## Possible Strategies
-1. Check if the path matches payment-specific structure (sdk/src/payments or sdk/tests/payments)
-2. Verify if the path starts with sdk/tests/ directory
-3. Detect presence of generated/v2/models directories at any depth
-4. Confirm if the file has a .py extension
-5. Use @example/sdk-tooling as default if no conditions match
+1. Check if the path matches condition a (payments directory immediately after sdk/src or sdk/tests)
+2. If not, check if the path starts with sdk/tests/ (condition b)
+3. If neither apply, check for directory components matching generated, v2, or models (conditions c/d/e)
+4. If none of the above, use the default team
 
 ## Retrieved Lessons
-- Paths containing 'v2' or 'models' directories map to @example/core
-- Test paths (starting with sdk/tests/) are owned by @example/quality
-- Payment-specific directories (payments) are owned by @example/payments
-- Default ownership is @example/sdk-tooling when no conditions match
+- Conditions must be evaluated in strict order: a → b → c/d/e → default
+- The presence of "v2" or "models" in any directory component triggers the sdk-tooling team
+- Filename extensions are irrelevant unless part of conditions c/d/e
 
 ## Execution Checklist
-- Split the path into directory components
-- Check if the path matches payment-specific structure (a)
-- Verify if the path starts with sdk/tests/ (b)
-- Detect presence of generated/v2/models directories (c/d/e)
-- Confirm file extension (f)
-- Apply first matching condition or use default
+- Split the path into components and identify the directory structure
+- Check if the path starts with sdk/src/payments/ or sdk/tests/payments/ (condition a)
+- Verify if the path starts with sdk/tests/ (condition b)
+- Search for directory components matching generated, v2, or models (conditions c/d/e)
+- If no conditions match, assign to default team (@example/core)
 
 ## Cautions
-- Conditions must be evaluated in exact priority order
-- Generated directories can appear at any depth in the path
-- File extensions are only checked if prior conditions fail
-- Test paths override other conditions due to higher priority
+- Ensure conditions are evaluated in the specified order
+- Verify that directory components are checked at any depth in the path
+- The presence of multiple matching conditions still follows the evaluation order
 
 Current observations and environment feedback always override this skill.

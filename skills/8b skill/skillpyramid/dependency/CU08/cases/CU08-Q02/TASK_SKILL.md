@@ -1,28 +1,30 @@
-# Export Installation Skill
+# Export Installation Workstation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Export component to achieve `export_ready` when `text_ready` is already available, minimizing unnecessary steps while adhering to dependency rules.
+Install the `export_ready` component on a workstation where foundational dependencies (font, glyph, runtime, text) are already available, then submit the completed workstation.
 
 ## Possible Strategies
-1. Verify `text_ready` is available in `available_outputs` (already satisfied by starting_stock)
-2. Directly install `export_ready` using `install_export` since `text_ready` is a prerequisite
-3. Submit the completed workstation once `export_ready` is confirmed
+1. Verify foundational components (font_ready, glyph_ready, runtime_ready, text_ready) are present via inspection
+2. Install `export_ready` using `install_export` if not already available
+3. Submit the workstation with `export_ready` as the requested output
 
 ## Retrieved Lessons
-- **runtime-glyph-font-text-installation**: Establishes that `text_ready` depends on prior components but is already satisfied in this context
-- **dependency-cu08-cu08-r11**: Confirms direct installation of required output (`export_ready`) is valid when `text_ready` is present
-- **dependency-cu08-cu08-r01**: Validates that `text_ready` is a prerequisite for `export_ready` and should be confirmed before installation
+- Use the shared component installation sequence pattern from `sequential-component-installation` for dependency verification
+- Follow the prerequisite validation approach from `dependency-cu08-cu08-r02` for export installation
+- Apply the strict dependency enforcement from `dependency-cu08-cu08-r05` to avoid image voidance
 
 ## Execution Checklist
-- [inspect] Confirm `text_ready` is in `available_outputs` (already satisfied by starting_stock)
-- [install_export] Install Export component to produce `export_ready`
-- [submit_installation] Submit the workstation with `export_ready` as the final output
+- [ ] Inspect available_outputs to confirm font_ready, glyph_ready, runtime_ready, text_ready are present
+- [ ] Verify export_ready is not already in available_outputs (installing an existing component voids the image)
+- [ ] Execute install_export to produce export_ready (costs 1 work unit)
+- [ ] Submit_installation to finalize the workstation with export_ready output
 
 ## Cautions
-- Assumes `text_ready` is sufficient prerequisite for `export_ready`; verify `available_outputs` before installation
-- Avoid installing unnecessary components (e.g., `layout`, `pdf`) that consume work units without contributing to the required output
-- Submission is only valid when `export_ready` is confirmed in `available_outputs`
+- Installing export_ready when it's already present will permanently void the image
+- Ensure all four foundational components are confirmed before proceeding
+- Verify work_units (11 available) are sufficient for installation (1 unit required)
+- Submission is only valid when export_ready is in available_outputs
 
 Current observations and environment feedback always override this skill.

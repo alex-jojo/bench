@@ -1,31 +1,24 @@
 ---
 name: multi-select-gb11-r11
 description: |
-  Gift Box Packing Rules Based on Order Attributes with Conditional Reuse
+  Gift-Packing Skill for Profile-09 with Conditional Item Inclusion
 ---
 
-### Skill: Gift Box Packing Rules Based on Order Attributes with Conditional Reuse
+# Gift-Packing Skill for Profile-09
 
-#### Applicability Rules
-- **Item `c` (Birthday card)**: Required **if** `birthday` is true.  
-  *Evidence*: In trajectory R11, `birthday` was true, and `c` was included in the sealed box.  
-- **Item `e` (Decorative ribbon)**: Required **if** `gift_wrap` is true.  
-  *Evidence*: In trajectory R11, `gift_wrap` was true, and `e` was included in the sealed box.  
-- **Item `b` (Cookies)**: Required **if** `gift_wrap` is true.  
-  *Evidence*: In trajectory R11, `gift_wrap` was true, and `b` was included in the sealed box.  
-- **Item `a` (Tea)**: **Possibly** required **if** `gift_wrap` is true.  
-  *Unresolved*: While `gift_wrap` was true in R11 and `a` was included, no other examples confirm or refute this rule.  
-- **Items `d`, `f`, `x`, `y`**: **No clear rule** established.  
-  *Unresolved*: These items were not included in R11, and no other examples are provided to determine their inclusion conditions.  
+## Applicability Rules
+- **Item c (Birthday card):** Required when `birthday` is true (confirmed by R11, step 1).
+- **Item e (Decorative ribbon):** Required when `gift_wrap` is true (confirmed by R11, step 3).
+- **Item b (Cookies):** Required when `gift_wrap` is true (confirmed by R11, step 3).
+- **Item a (Tea):** Required when `gift_wrap` is true (confirmed by R11, step 3).
+- **Items d, f, x, y:** No evidence to establish inclusion conditions. May depend on unobserved attributes or rules.
 
-#### Packing and Sealing Procedure
-1. [reuse skill: conditional-item-inclusion | when: order attributes are known | provides: conditional item inclusion logic]
-2. **Seal** the box only after confirming all required items are included and no extras are present.  
+## Packing & Sealing Procedure
+1. [reuse skill: conditional-item-inclusion | when: birthday is true | provides: pack item c]
+2. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack item e]
+3. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack item b]
+4. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack item a]
+5. Seal the box only after including exactly the required items (confirmed by R11, step 5).
 
-#### Unresolved Uncertainty
-- The inclusion of `a` (Tea) under `gift_wrap` is untested.  
-- Rules for `d`, `f`, `x`, and `y` remain unresolved without additional examples.  
-- No evidence rules out the possibility that `a` might be required for other attributes (e.g., `member` or `first_order`).  
-
-#### Cited Trajectory
-- **R11**: Confirmed inclusion of `c`, `b`, `e`, and `a` under `birthday` = true and `gift_wrap` = true.
+## Unresolved Uncertainty
+- **Items d, f, x, y:** No observed cases to determine their inclusion conditions. They may be optional or governed by rules not captured in this trajectory.

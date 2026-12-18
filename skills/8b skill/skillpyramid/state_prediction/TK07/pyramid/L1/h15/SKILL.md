@@ -1,41 +1,46 @@
 ---
 name: state-prediction-tk07-h15
 description: |
-  Skill: Valve Effects Based on Tank Comparisons with Reused Atomic Logic
+  Skill: Valve Delta Rules for Comparison Cases (reused from valve-delta-application)
 ---
 
-### Skill: Valve Effects Based on Tank Comparisons
+### Skill: Valve Delta Rules for Comparison Cases
 
-**Rules for Valve Effects:**
+**Purpose**  
+Identify the correct delta vector for a valve-comparison case and delegate delta application to the standardized "valve-delta-application" skill.
 
-- **V1 (A and B):**
-  - **LOW (A < B):** [reuse skill: valve-adjustment-based-on-comparison | when: V1 LOW | provides: A+B adjustment]
-  - **HIGH (A > B):** [reuse skill: valve-adjustment-based-on-comparison | when: V1 HIGH | provides: A+B adjustment]
-  - **EQUAL:** [reuse skill: valve-adjustment-based-on-comparison | when: V1 EQUAL | provides: A+B adjustment]
+**When to Use**  
+- When a valve (V1, V2, or V3) is specified to open.  
+- When the comparison between its connected tanks determines the delta vector.  
+- When the task requires updating all four tanks simultaneously based on the valve's rules.  
 
-- **V2 (B and C):**
-  - **LOW (B < C):** [reuse skill: valve-adjustment-based-on-comparison | when: V2 LOW | provides: B+C adjustment]
-  - **HIGH (B > C):** [reuse skill: valve-adjustment-based-on-comparison | when: V2 HIGH | provides: B+C adjustment]
-  - **EQUAL:** [reuse skill: valve-adjustment-based-on-comparison | when: V2 EQUAL | provides: B+C adjustment]
+**Inputs / Expected Context**  
+- Current water levels of tanks A, B, C, D in [A, B, C, D] order.  
+- Specified valve (V1, V2, or V3) to open.  
+- Predefined delta vectors for each valve-comparison case (HIGH/EQUAL/LOW).  
 
-- **V3 (C and D):**
-  - **LOW (C < D):** [reuse skill: valve-adjustment-based-on-comparison | when: V3 LOW | provides: C+D adjustment]
-  - **HIGH (C > D):** [reuse skill: valve-adjustment-based-on-comparison | when: V3 HIGH | provides: C+D adjustment]
-  - **EQUAL:** [reuse skill: valve-adjustment-based-on-comparison | when: V3 EQUAL | provides: C+D adjustment]
+**Workflow**  
+1. **Determine Comparison Case**:  
+   - For the specified valve, compare the levels of its connected tanks:  
+     - V1 (A-B): Compare A and B.  
+     - V2 (B-C): Compare B and C.  
+     - V3 (C-D): Compare C and D.  
+   - Classify as HIGH (left > right), EQUAL (left == right), or LOW (left < right).  
 
-**Observations from Trajectory H15:**
-- **V1:** Consistently reduces the higher tank (B) by 1 when A < B (steps 1–2, 7).
-- **V2:** Balances B and C by adjusting them oppositely when B < C (step 3) or B > C (step 6).
-- **V3:** Increases C by 1 when C > D (step 4, 8), but D remains unchanged. No data for C < D.
+2. **Delegate Delta Application**:  
+   [reuse skill: valve-delta-application | when: valve-comparison-case | provides: delta-vector-application]  
+   - Trigger the "valve-delta-application" skill with the identified comparison case and valve.  
 
-**Unresolved Cases:**
-- **V3 EQUAL:** No example in the trajectory to confirm behavior.
-- **V1 HIGH:** No example where A > B to validate A's decrease.
+**Verification**  
+- Confirm the comparison case is correctly identified.  
+- Ensure the delta vector is applied to all four tanks via the shared skill.  
+- Validate negative values are clamped to zero.  
 
-**Evidence Rules Out:**
-- **V1/HIGH:** A decrease in A when A > B (no data, but inferred from symmetry).
-- **V2 EQUAL:** No change (confirmed by step 6).
-- **V3 LOW:** No example to confirm C increases and D decreases.
+**Constraints / Guardrails**  
+- The delta vectors must be predefined for each valve-comparison case.  
+- The comparison is strictly between the valve's connected tanks.  
+- The delta vector must apply to all four tanks, even if the valve connects only two.  
+- No partial or delayed application of deltas.  
 
-**Applicability:**
-- Rules apply to the specified valve and its connected tanks. Changes are applied simultaneously across all four tanks, with levels clamped to zero if negative.
+**Output**  
+- Updated water levels of tanks A, B, C, D in [A, B, C, D] order after applying the delta vector.

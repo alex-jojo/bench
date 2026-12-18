@@ -1,38 +1,36 @@
-# Valve Impact Prediction
+# Predict Valve Impact on Water Levels
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the four-tank levels after opening a specified valve (V1, V2, or V3) based on comparative adjustments between connected tanks.
+Predict the water levels in four tanks after opening a specified valve (V1, V2, or V3) based on the initial levels and a comparison case (HIGH, EQUAL, LOW) between connected tanks.
 
 ## Possible Strategies
-1. Identify the connected tank pair for the specified valve (V1: A-B)
-2. Compare the left and right tanks using the given comparison result (HIGH, EQUAL, LOW)
-3. Apply the adjustment logic to the left tank:
-   - HIGH: Decrease left tank by 1
-   - EQUAL: No change
-   - LOW: Increase left tank by 1
-4. Leave the right tank unchanged
-5. Clamp all tank levels to ≥0
+1. **Identify the Valve**: Determine which valve (V1, V2, or V3) is specified.
+2. **Determine Comparison Case**: Compare the relevant tanks (A-B for V1, B-C for V2, C-D for V3) to classify as HIGH, EQUAL, or LOW.
+3. **Retrieve Delta Vector**: Use predefined rules to select the delta change for the valve and comparison case.
+4. **Apply Delta Simultaneously**: Update all four tanks with the delta vector, clamping negative values to zero.
+5. **Verify Results**: Ensure the comparison case matches the initial state and deltas align with observed patterns.
 
 ## Retrieved Lessons
-- The left tank (A) of V1's pair (A-B) will decrease by 1 when comparison is HIGH
-- The right tank (B) remains unchanged
-- Tanks C and D are unaffected by V1 operation
-- All adjustments occur simultaneously
+- **Valve Delta Rules**: For V1 (A-B), HIGH comparison applies delta [-1, 0, +1, -1]. This rule is derived from observed trajectories (H02, H08, H10).
+- **Simultaneous Updates**: All four tanks are adjusted at once using the same delta vector, regardless of valve connections.
+- **Clamping Mechanism**: Negative results are set to zero to ensure nonnegative levels.
 
 ## Execution Checklist
-- Verify the valve is V1 (connected to A-B)
-- Confirm comparison is HIGH (A > B)
-- Subtract 1 from tank A
-- Leave tank B unchanged
-- Maintain tanks C and D at their original levels
-- Ensure all values are ≥0
+- **Check Valve Specification**: Confirm the action is V1, V2, or V3.
+- **Validate Comparison Case**: For V1, ensure A > B (HIGH), A = B (EQUAL), or A < B (LOW).
+- **Apply Delta Vector**: Use the rule for V1 HIGH: [-1, 0, +1, -1].
+- **Compute New Levels**:
+  - A: max(0, 3 + (-1)) = 2
+  - B: max(0, 1 + 0) = 1
+  - C: max(0, 7 + 1) = 8
+  - D: max(0, 0 + (-1)) = 0
+- **Output Result**: [2, 1, 8, 0]
 
 ## Cautions
-- This prediction assumes the fixed adjustment rules from the observed trajectory
-- Only applies to the specified valve (V1) and its connected pair (A-B)
-- Does not account for potential variations in other scenarios
-- No cascading effects beyond the connected pair
+- **Assumed Delta Rules**: The delta vector for V1 HIGH is based on historical data (H02, H08, H10). Unverified cases may vary.
+- **Clamping Behavior**: Always clamp negative values to zero, even if not explicitly mentioned in the initial state.
+- **No Cross-Valve Interference**: Only the specified valve's delta is applied; other valves remain inactive.
 
 Current observations and environment feedback always override this skill.

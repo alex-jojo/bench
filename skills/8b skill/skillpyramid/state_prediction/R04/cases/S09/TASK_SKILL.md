@@ -1,30 +1,34 @@
-# Track State Prediction for K3 (BE) Toggle
+# Button Toggle Track with Relationship Classification
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts the track map after pressing K3 (BE) by analyzing the connectivity state of station pair BE before the toggle, using track relationship classification.
+Toggle the track corresponding to a button's inspection pair (AB/CD/BE) and determine the pre-press relationship (direct, indirect, disconnected) based on track existence and connectivity.
 
 ## Possible Strategies
-1. **Classify Pre-Press State**: Use track relationship analysis to determine if BE is direct, indirect, or disconnected before pressing K3.
-2. **Apply Toggle Logic**: Since K3 toggles the BE track, determine if it should be added or removed based on current tracks.
-3. **Predict Post-Press State**: Calculate the new track configuration and updated connectivity classification after the toggle.
+1. Check if the inspection pair's track (BE for K3) exists in the current map.
+2. Classify the pre-press relationship between BE:
+   - **Direct** if BE track exists
+   - **Indirect** if connected through other tracks (e.g., B-D-E)
+   - **Disconnected** if no route exists
+3. Toggle the BE track (add if absent, remove if present)
+4. Validate the new track state and updated connectivity
 
 ## Retrieved Lessons
-- **K3 Toggle Behavior**: K3 adds the BE track if absent, removes it if present (from state-prediction-r04-h09).
-- **Indirect Path Detection**: BE is connected via B-D-E path (from state-prediction-r04-h11).
-- **Track Relationship Classification**: Classify based on pre-toggle state (from track-toggle-connectivity-classification).
+- The inspection pair BE is toggled by K3. The current track state shows BE is absent.
+- The pre-press relationship between B and E is **indirect** via B-D-E path.
+- Toggling BE adds the track, creating a **direct** connection.
 
 ## Execution Checklist
-- **Verify Current Tracks**: Confirm BE is absent in `["AB", "AD", "BC", "BD", "CE", "DE"]`.
-- **Check Indirect Path**: Confirm B-D-E route exists (BD and DE tracks present).
-- **Apply Toggle**: Add BE track (since it is absent).
-- **Update Track List**: New tracks = ["AB", "AD", "BC", "BD", "CE", "DE", "BE"].
-- **Classify Post-Press**: BE is now direct (track exists).
+- Verify current tracks: AB, AD, BC, BD, CE, DE (BE absent)
+- Confirm BE is not directly connected
+- Check indirect connectivity through D (BD and DE)
+- Toggle BE track (add it)
+- Update track map to include BE
 
 ## Cautions
-- Assumes K3 only affects BE track (no cascading effects).
-- Requires accurate initial connectivity assessment (B-D-E path must be valid).
-- No validation for unexpected track modifications.
+- Assumes no other track modifications occur during toggle
+- Indirect connectivity depends on existing tracks (BD and DE must be present)
+- No disconnected cases observed in this configuration
 
 Current observations and environment feedback always override this skill.

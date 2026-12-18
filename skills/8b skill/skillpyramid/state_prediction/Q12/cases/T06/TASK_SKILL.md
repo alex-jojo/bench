@@ -3,31 +3,25 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue configuration after pressing K2 (Green) with a SPLIT color-position case, applying color-specific rearrangement rules.
+Predict the queue configuration after pressing K2 with a SPLIT color case for Green cards.
 
 ## Possible Strategies
-1. Identify the positions of both Green cards in the current queue.
-2. Confirm the SPLIT case (one card in the left half, one in the right half).
-3. Apply the color-specific rule for K2 (Green) in SPLIT cases: move the right Green card to the left half, swapping it with the card currently in the left half's position.
-4. Compute the new queue configuration after rearrangement.
+1. Confirm Green cards are in SPLIT positions (one in first half, one in second half)
+2. Apply K2's SPLIT rearrangement rule: move the right Green card to position 3
+3. Compute next_state by reordering source positions according to the rule
 
 ## Retrieved Lessons
-- **K2 (Green) - SPLIT Case:** Move the right Green card to the left half, swapping it with the card in the left half's position (e.g., position 3). This is consistent with observed examples in state-prediction-q12-h03 and state-prediction-q12-h07.
+- K2 (Green) SPLIT case: Move the right Green card to position 3. Example: G at positions 2 and 5 → move right G (position 5) to position 3.
 
 ## Execution Checklist
-- **Step 1:** Identify Green card positions in the current queue.  
-  - Current queue: B48 (1), G49 (2), B58 (3), R10 (4), G97 (5), R30 (6).  
-  - Green cards at positions 2 (left) and 5 (right) → SPLIT case.  
-
-- **Step 2:** Apply K2 (Green) SPLIT rule.  
-  - Move the right Green card (G97 at position 5) to the left half.  
-  - Swap G97 with the card at position 3 (B58).  
-
-- **Step 3:** Compute new queue.  
-  - Resulting queue: B48 (1), G49 (2), G97 (3), R10 (4), B58 (5), R30 (6).  
+- Verify Green cards are in SPLIT positions (positions 2 and 5 in current queue)
+- Move right Green card (position 5) to position 3
+- Shift card originally at position 3 (B58) to position 5
+- Maintain other cards in positions 1, 2, 4, 6
 
 ## Cautions
-- Assumes consistent swapping behavior for K2 in SPLIT cases.  
-- Requires accurate initial position detection.  
-- No evidence for edge cases (e.g., K2 in BOTH_LEFT or BOTH_RIGHT).  
+- Ensure correct identification of "right" Green card (higher numerical position)
+- Verify position numbering follows 1 (front) to 6 (back) order
+- Actions that leave the queue unchanged still cost one action
+
 Current observations and environment feedback always override this skill.

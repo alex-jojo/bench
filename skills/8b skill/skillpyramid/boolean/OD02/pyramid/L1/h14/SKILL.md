@@ -1,40 +1,34 @@
 ---
 name: od-od02-h14
 description: |
-  Determines promotion for instance H14 using condition evaluation order
+  Applies "Double points" promotion when fact f is the first true condition via Condition-Evaluation-Logic.
 ---
 
-# Promotion Determination for Instance H14
+# od-od02-h14: Double Points on Weekend Orders
 
 ## Purpose
-Applies promotion logic for instance H14 by leveraging the shared condition evaluation order to select the correct promotion.
+Applies the "Double points" promotion when fact f (weekend order) is the first true condition in the evaluation sequence.
 
 ## When to Use
-When evaluating promotions for orders where the merchandise subtotal is ≥ CNY 200 and the customer is not a first-time order.
+When evaluating promotions and fact f is determined to be the first true condition through Condition-Evaluation-Logic.
 
 ## Inputs / Expected Context
-- a: First order status
-- b: Membership status
-- c: App channel usage
-- d: Subtotal ≥ CNY 200
-- e: Store-brand item inclusion
-- f: Weekend order placement
+- The Condition-Evaluation-Logic skill must have already executed to identify fact f as the first true condition.
+- Six boolean facts (a, b, c, d, e, f) must be available for evaluation.
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: conditions are checked | provides: condition priority sequence]
-2. Based on the first true condition from the evaluation, apply:
-   - "CNY 20 off" if d (subtotal ≥ CNY 200) was first true
-   - "Double points" if a (first order) was first true
-   - "No promotion" if all conditions were false
+1. [reuse skill: Condition-Evaluation-Logic | when: fact f is true | provides: promotion selection]
+2. Confirm fact f is the first true condition in the evaluation sequence.
+3. Apply "Double points" promotion if fact f is the first true condition.
+4. If fact f is not the first true condition, revert to default promotion logic from Condition-Evaluation-Logic.
 
 ## Verification
-Confirm that the condition evaluation order is strictly followed (d > e > f > a > b > c) and that promotions are applied based on the first true condition.
+Validate that "Double points" is applied only when fact f is the first true condition. Confirm Condition-Evaluation-Logic correctly identifies fact f's priority.
 
 ## Constraints / Guardrails
-- Must strictly follow the shared condition evaluation order
-- Cannot override promotion logic defined in the shared skill
-- Requires all six facts to be available for complete evaluation
-- Only applies to orders where d and a are relevant conditions
+- Relies on Condition-Evaluation-Logic to enforce condition ordering and fact reuse.
+- Cannot apply "Double points" if fact f is not the first true condition.
+- Assumes Condition-Evaluation-Logic has already validated fact f's status.
 
 ## Output
-[reuse skill: condition-evaluation-order | when: condition evaluation needed | provides: ordered condition checks]
+Promotion label: "Double points" (if fact f is first true condition) or default promotion from Condition-Evaluation-Logic.

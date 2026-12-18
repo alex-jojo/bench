@@ -1,36 +1,52 @@
 ---
 name: state-prediction-r01-h15
 description: |
-  Classifies track relationships using track-toggle-classification for pre-press state assessment
+  Skill: Button Press Effects and Relationship Classification with Reuse
 ---
 
-### Skill: Track Relationship Classification Based on Inspection Pair and Current Map State
+### Skill: Button Press Effects and Relationship Classification
 
-**Purpose**  
-Classifies the relationship between stations in an inspection pair before a button press using a reusable track toggle and classification mechanism.
+**Supported Rules:**  
+- **K1 (AB):** Toggles the AB track.  
+- **K2 (CD):** Toggles the CD track.  
+- **K3 (BE):** Toggles the BE track.  
 
-**When to Use**  
-- When assessing the state of a track before a button press.  
-- When determining the effect of a button press on connectivity.  
+**Applicability:**  
+Each button press toggles the track corresponding to its inspection pair. The relationship (direct, indirect, disconnected) between the inspection pair's stations is determined by the **current state of tracks** before the press.  
 
-**Inputs / Expected Context**  
-- The current map state (track presence/absence).  
-- The inspection pair assigned to the button (e.g., "AB", "CD", "BE").  
+---
 
-**Workflow**  
-1. [reuse skill: track-toggle-classification | when: assessing state before button press | provides: classification and toggle]  
-   - Delegates track presence check, relationship classification (direct/indirect/disconnected), and toggle action to the reusable skill.  
-   - Captures the classification result and updated track state from the reused skill.  
+[reuse skill: track-presence-and-connectivity-checker | when: evaluating pre-press state | provides: direct/indirect/disconnected classification]
 
-**Verification**  
-- Confirm the classification result matches the map state before the press.  
-- Validate the updated track state aligns with the toggle action's outcome.  
+**Unresolved Cases:**  
+- **Ambiguity in Indirect Paths:**  
+  - If multiple paths exist, the relationship is still classified as **direct** if the track exists, or **indirect** if it does not.  
+  - Example: If AB is removed but A→C→B exists, the relationship is **indirect** (not direct).  
 
-**Constraints / Guardrails**  
-- Only affects the track specified in the inspection pair.  
-- Assumes the same button and relationship always select the same edit.  
-- Does not account for indirect paths unless explicitly tracked.  
+- **Edge Cases with No Tracks:**  
+  - If all tracks are removed, all pairs become **disconnected**.  
 
-**Output**  
-- The classification of the inspection pair (direct, indirect, disconnected) before the toggle.  
-- The updated track state after the toggle.
+---
+
+### Example from Trajectory H15:
+- **Step 1 (K3: BE):**  
+  - Before: BE is present → **direct**.  
+  - After: BE removed → check for indirect paths (e.g., B→D→C→A→E). If no path exists, relationship becomes **disconnected**.  
+
+- **Step 2 (K1: AB):**  
+  - Before: AB is present → **direct**.  
+  - After: AB removed → check for indirect paths (e.g., A→C→B). If no path exists, relationship becomes **disconnected**.  
+
+- **Step 3 (K2: CD):**  
+  - Before: CD is present → **direct**.  
+  - After: CD removed → check for indirect paths (e.g., C→A→B→D). If no path exists, relationship becomes **disconnected**.  
+
+---
+
+### Key Observations:
+- **Button Press Effects:**  
+  Each button press **toggles** the track, not adds/removes arbitrarily.  
+- **Relationship Determination:**  
+  Always depends on the **current state** of the map, not the goal.  
+- **Indirect Connections:**  
+  Must be verified explicitly (e.g., via BFS/DFS logic) if the direct track is absent.

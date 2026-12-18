@@ -1,39 +1,36 @@
 ---
 name: dependency-r08-r07
 description: |
-  Deliver store_totals by reusing expand-group for store expansion, then mapping lines, aggregating, and publishing
+  Aggregate store totals after mapping and dictionary loading with group expansion
 ---
 
-# Provisional Skill: Store Totals Delivery
+### Aggregate Store Totals After Mapping and Dictionary Loading
 
-## Purpose  
-Deliver `store_totals` by reusing the `expand-group` operation for store expansion, then mapping lines, aggregating, and publishing. This workflow ensures all prerequisites are met for publication.
+**Purpose**  
+Produce `store_totals` by first expanding the store group, loading the dictionary, mapping lines, and aggregating results. This skill ensures proper prerequisite ordering and handles publication conditions.
 
-## When to Use  
-- When the target deliverable is `store_totals`.  
-- When the worksheet lacks the expanded store group output (`store_expanded`) and the group is the outermost remaining group.  
+**When to Use**  
+When the deliverable requires `store_totals` and the starting stock includes `source_rows`, `account_expanded`, `period_expanded`, and `store_expanded`. Use this skill to ensure correct prerequisite sequencing and publication readiness.
 
-## Inputs / Expected Context  
-- The worksheet must not already contain `store_expanded` in `available_outputs`.  
-- The group must be the outermost remaining group to avoid voiding the candidate.  
-- `source_rows` and `account_index` (from `starting_stock`) must be preloaded.  
+**Inputs / Expected Context**  
+- `source_rows` (supplier batch)  
+- `account_expanded`, `period_expanded`, `store_expanded` (from group expansion)  
+- No prior expansion of the same group applied by the supplier or during this order  
 
-## Workflow  
-1. **Load Dictionary**: Attach the account dictionary using `load_dictionary` to produce `dictionary_attached`.  
-2. **Expand Store Group**: [reuse skill: expand-group | when: expand store group | provides: store_expanded] to open the store group.  
-3. **Map Lines**: Apply `map_lines` to assign reporting lines to original postings, producing `mapped_rows`.  
-4. **Aggregate**: Use `aggregate` to generate `store_totals` from `mapped_rows`.  
-5. **Publish**: Submit `store_totals` for publication once all prerequisites are satisfied.  
+**Workflow**  
+1. [reuse skill: expand-group-to-materialize-key | when: store group needed | provides: store_expanded]  
+2. Ensure `dictionary_attached` is available via `load_dictionary`  
+3. Apply `map_lines` to generate `mapped_rows`  
+4. Use `aggregate` to produce `store_totals`  
+5. Verify `store_totals` is available before `publish`  
 
-## Verification  
-- Confirm `store_expanded` is present in `available_outputs` after expansion.  
-- Ensure `mapped_rows` and `store_totals` are available before publication.  
-- Validate no irreversible failures occurred during expansion or aggregation.  
+**Verification**  
+Confirm `store_totals` appears in `available_outputs` and matches expected schema. Ensure no prerequisites are missing (e.g., `dictionary_attached`, `mapped_rows`).  
 
-## Constraints / Guardrails  
-- **Outermost Group Requirement**: Expanding a non-outermost group voids the candidate. Always verify the store group is the outermost remaining.  
-- **Prerequisite Check**: This skill assumes `store_expanded` is missing from `available_outputs`. If it is already present, this skill is unnecessary.  
-- **No Redundancy**: This skill only handles store group expansion; it does not perform mapping, aggregation, or publication.  
+**Constraints / Guardrails**  
+- Single-use: Reapplying expansion voids the candidate  
+- Prerequisites: `load_dictionary` must precede `map_lines`  
+- Publication: `publish` only valid after `store_totals` is generated  
 
-## Output  
-- The `store_totals` deliverable, ready for publication.
+**Output**  
+`store_totals` containing aggregated store-level data, ready for submission as the deliverable

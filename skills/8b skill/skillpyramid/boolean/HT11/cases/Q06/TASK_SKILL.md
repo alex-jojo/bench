@@ -1,41 +1,34 @@
-# Hotel Selection with Condition Evaluation
+# Hotel Selection Based on Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel based on the company's travel policy by evaluating conditions a, b, and c in order. If all are false, use the default option.
+Selects the appropriate hotel based on the first true condition in the evaluation sequence (a → b → c) or the default option.
 
 ## Possible Strategies
-1. Evaluate condition `a` (meeting before 09:00 on check-in day) first.
-2. If `a` is true, select **Hechuan Hotel** (as per `hotel-selection-for-condition-a` and `ht-ht11-h15`).
-3. If `a` is false, evaluate condition `b` (train arrival). If true, select **Hechuan Hotel** (as per `train-arrival-hotel-selection`).
-4. If both `a` and `b` are false, evaluate condition `c` (three consecutive nights). If true, use the mapped hotel.
-5. If all conditions are false, use the default option (e.g., **Yunbo Hotel** if no exclusions apply).
+1. **Check condition a**: If the first meeting is before 09:00 (true in this case), select **Yunbo Hotel** as it is the first true condition.
+2. **Check condition b**: If the lead guest arrives via train (false, as the trip involves a flight), skip.
+3. **Check condition c**: If the booking covers at least three consecutive nights (false, as the request covers one night), skip.
+4. **Check condition d**: If arrival is at or after 22:00 on the check-in date (true, as arrival is at 00:20 the next day), select **Qinglan Hotel**.
+5. **Check condition e**: If this is the lead guest's first visit (false, as they have visited before), skip.
+6. **Check condition f**: If at least two people are traveling (false, as only the lead guest is traveling), skip.
 
 ## Retrieved Lessons
-- **Condition `a` priority**: When a meeting starts strictly before 09:00 (e.g., 08:45), select **Hechuan Hotel** (from `hotel-selection-for-condition-a` and `ht-ht11-h15`).
-- **Train arrival rule**: If the lead guest arrives by train (condition `b = true`), select **Hechuan Hotel** (from `train-arrival-hotel-selection`).
-- **Exclusion rule**: Ensure **Yunbo Hotel** is excluded if condition `a` is true (from `hotel-selection-with-condition-a-exclusion`).
+- **HT-ht11-h09**: Selects **Yunbo Hotel** when condition `a` is the first true condition in the evaluation sequence.
+- **HT-ht11-h02**: Selects **Qinglan Hotel** when condition `d` is true and all prior conditions (a, b, c) are false.
+- **HT-ht11-h20**: Selects **Hechuan Hotel** when condition `b` is true (train arrival), but this is false here.
+- **HT-ht11-h12**: Ensures conditions are evaluated in strict a → b → c order.
 
 ## Execution Checklist
-1. **Check condition `a`**:  
-   - Is the first meeting on the day after check-in strictly before 09:00?  
-     - **Yes** → Select **Hechuan Hotel**.  
-     - **No** → Proceed to condition `b`.  
-2. **Check condition `b`**:  
-   - Is the lead guest's final intercity leg a train (e.g., high-speed or conventional)?  
-     - **Yes** → Select **Hechuan Hotel**.  
-     - **No** → Proceed to condition `c`.  
-3. **Check condition `c`**:  
-   - Does the booking cover at least three consecutive nights?  
-     - **Yes** → Use mapped hotel (e.g., **Songting Hotel** if applicable).  
-     - **No** → Use default option.  
-4. **Default**: If all conditions are false, select **Yunbo Hotel** (unless exclusions apply).
+1. **Verify condition a**: Meeting starts at 08:45 (before 09:00) → **True**.
+2. **Check if condition a is the first true condition**: Conditions b and c are false → **Yes**.
+3. **Select hotel based on condition a**: **Yunbo Hotel** (per HT-ht11-h09).
+4. **If all conditions are false, use default**: Not applicable here as condition a is true.
 
 ## Cautions
-- **Condition order**: Always evaluate `a` > `b` > `c` strictly.  
-- **Exclusion rule**: Exclude **Yunbo Hotel** if condition `a` is true.  
-- **Arrival timing**: For condition `d`, 00:20 on the day after check-in is **after** 22:00 on the check-in date (so `d = true`), but this is not part of the three ordered conditions.  
-- **Single traveler**: Since only the lead guest is traveling, condition `f` is false and does not override.  
+- **Condition a takes precedence** over other conditions if true.
+- **Flight arrival** (condition b = false) and **single traveler** (condition f = false) affect selection.
+- **Arrival at 00:20** (condition d = true) could override if condition a is false, but condition a is true here.
+- **Previous visit** (condition e = false) and **one-night stay** (condition c = false) are irrelevant in this case.
 
 Current observations and environment feedback always override this skill.

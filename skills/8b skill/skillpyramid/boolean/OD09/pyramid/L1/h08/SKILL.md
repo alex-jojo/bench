@@ -1,32 +1,35 @@
 ---
-name: od-od09-h08
+name: od09-h08
 description: |
-  Applies "CNY 20 off" promotion when conditions c (app) and d (subtotal ≥200) are met, using the shared condition evaluation sequence
+  Applies "CNY 20 off" promotion when the subtotal meets the CNY 200 threshold and is evaluated before other conditions.
 ---
 
-# Promotion Application for App Orders with Subtotal ≥200
+# Promotion Selector for Subtotal Threshold
 
 ## Purpose
-Applies the "CNY 20 off" promotion when an order is placed via the app (c) and has a subtotal of at least CNY 200 (d), following the shared condition evaluation sequence.
+Applies "CNY 20 off" promotion when the subtotal meets the CNY 200 threshold and is evaluated before other conditions.
 
 ## When to Use
-When evaluating promotions for orders that meet both app placement (c) and subtotal ≥200 (d) conditions, as part of the sequential condition-checking workflow.
+When determining promotions for orders with a subtotal ≥200 (d), with condition evaluation order prioritizing d over other conditions.
 
 ## Inputs / Expected Context
-- Conditions a-f (first order, membership, app, subtotal ≥200, store-brand item, Saturday/Sunday)
-- Promotion mappings (e.g., c AND d → CNY 20 off)
+- Three conditions in order: d (subtotal ≥200), c (app placement), f (weekend)
+- Default promotion: "No promotion"
+- Fact d must be evaluated first in the sequence
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: c AND d | provides: promotion decision]
-If the shared sequence identifies (c AND d) as the first true condition, apply "CNY 20 off". Otherwise, follow the sequence's default behavior.
+1. [reuse skill: condition-order-evaluator | when: evaluating promotion conditions | provides: first true condition result]
+   - Conditions: d (subtotal ≥200), c (app placement), f (weekend)
+   - Default: "No promotion"
+2. Apply the promotion result from the condition-order-evaluator
 
 ## Verification
-Confirm that "CNY 20 off" is applied only when (c AND d) is the first true condition in the evaluation sequence.
+Confirm "CNY 20 off" is selected when d is the first true condition in the ordered evaluation.
 
 ## Constraints / Guardrails
-- Relies on the shared sequence to enforce condition order.
-- Assumes promotion mappings include (c AND d → CNY 20 off).
-- Does not handle conditions a, b, e, or f directly.
+- Requires conditions to be evaluated in the specified order (d > c > f)
+- Does not handle promotion-to-condition mapping; assumes external rules
+- Default only applies if all conditions are false
 
 ## Output
-The promotion applied based on the shared sequence's evaluation of conditions a-f.
+Promotion applied based on first true condition (d, c, or f) or default "No promotion"

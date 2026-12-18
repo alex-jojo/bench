@@ -1,34 +1,35 @@
-# Onboarding Letter Conditional Section Inclusion
+# Onboarding Section Selection Based on Facts
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates an onboarding letter with conditionally required sections based on employee attributes, using reference data from the work order.
+Selects required onboarding sections using fact-driven rules for new hires.
 
 ## Possible Strategies
-1. Always include sections a (Position & Start Date) and b (Contact Information) via core employee details
-2. Include section e (Relocation Contact & Deadline) when both cross_city_move and support_requested are true
-3. Include section c (Training Details) when cohort_training is true or normally_remote is false
-4. Validate all sections against reference data before writing
-5. Submit the completed letter after all required sections are written
+1. Always include sections a (Appointment) and b (Onboarding contact)
+2. Add section c (Training schedule) if cohort_training is true
+3. Add section d (Equipment handover) if company_equipment is true OR cross_city_move is true
+4. Add section e (Relocation support) if support_requested is true OR cross_city_move is true
+5. Add section x (Referral award) always
 
 ## Retrieved Lessons
-- From multi-select-ol06-r07: Include section e when cross_city_move and support_requested are both true
-- From multi-select-ol06-r09: Include section c when cohort_training is true or normally_remote is false
-- From multi-select-ol06-r15: Always include sections a and b as core requirements
+- Always include sections a and b for all onboarding workflows
+- Training schedule (c) is required when cohort_training is true
+- Equipment handover (d) is required for cross-city moves
+- Relocation support (e) is required for cross-city moves or requested support
+- Referral award (x) is always included
 
 ## Execution Checklist
-1. Write section "a" with position and start_date from reference data
-2. Write section "b" with contact_name and contact_email from reference data
-3. Write section "e" with relocation_contact and relocation_deadline (valid when cross_city_move and support_requested are true)
-4. Write section "c" with training_session and training_date (valid when cohort_training is true or normally_remote is false)
-5. Submit the letter after all required sections are written with correct fields
+- Add section a (Appointment) - always required
+- Add section b (Onboarding contact) - always required
+- Add section c (Training schedule) - cohort_training is true
+- Add section d (Equipment handover) - cross_city_move is true
+- Add section e (Relocation support) - support_requested is true
+- Add section x (Referral award) - always required
 
 ## Cautions
-- Ensure exact field values match reference data
-- Do not include sections without proper attribute triggers
-- Avoid duplicate sections in the draft
-- Section order does not affect success criteria
-- Verify all required fields are present before submission
+- Do not include sections based solely on names; strictly follow policy dependencies
+- Verify all sections match the specified conditions in the employee's attributes
+- Always include section x (Referral award) regardless of other factors
 
 Current observations and environment feedback always override this skill.

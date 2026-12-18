@@ -1,38 +1,28 @@
-# Predict Board State After G3 Click
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Button Click Transition for g3 Glyph
 
 ## Purpose
-Predict the board state after clicking a g3 glyph cell with a known pre-click value of 1, following glyph-specific transition rules.
+Predicts the board state after clicking a g3 glyph button based on its pre-click value and transition rules.
 
 ## Possible Strategies
-1. Confirm the clicked cell's glyph (g3) and pre-click value (1)
-2. Apply g3 transition rule for value=1:
-   - Toggle the clicked cell's value (1 → 0)
-   - Toggle adjacent cells (up, down, left, right) using original board state
-3. Compute simultaneous state updates across all cells
+1. Identify the clicked cell's glyph (g3) and pre-click value (1)
+2. Apply the g3 transition rule: toggle the clicked cell itself (since original value is 1)
+3. No neighbor toggles required as the original value is 1 (rules only affect neighbors when original value is 0)
+4. Apply changes simultaneously using the original board state
 
 ## Retrieved Lessons
-- Use base toggle operation for value inversion (toggle-cell-value)
-- Apply glyph-specific neighbor toggling for g3 when value=1 (state-prediction-p08-h15)
-- Ensure all changes are applied simultaneously using original board state (state-prediction-p08-h02)
+- **toggle-cell-value**: Base operation for flipping cell values
+- **state-prediction-p08-h14**: Glyph-specific neighbor interaction rules for g3 (only affects right neighbor when original value is 0)
+- **state-prediction-p08-h16**: Confirmed that g3 toggles itself without neighbor changes when original value is 1
 
 ## Execution Checklist
-- Verify clicked cell is g3 glyph (button H in this case)
-- Confirm pre-click value is 1 (as given in observation)
-- Toggle clicked cell value: 1 → 0
-- Toggle adjacent cells (G, I, E) using original values:
-  - G (0 → 1)
-  - I (1 → 0)
-  - E (0 → 1)
-- Keep all other cells unchanged
-- Apply changes simultaneously using original board state (111000011)
-- Output final board state: 111010100
+- Verify clicked cell is H (g3) with pre-click value 1
+- Toggle H from 1 to 0
+- Leave all other cells unchanged
+- Confirm no neighbor modifications needed
 
 ## Cautions
-- Assumes rules apply to all g3 cells
-- Requires exact pre-click value verification (value must be 1)
-- Neighbors are only toggled when original value was 1
-- Changes are applied simultaneously using original state, not updated values
+- Ensure simultaneous application using original board state
+- No boundary clipping needed for this click (H has valid right neighbor I)
+- No chained clicks or delayed effects
 
 Current observations and environment feedback always override this skill.

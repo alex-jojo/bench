@@ -1,25 +1,29 @@
 ---
 name: multi-select-gb05-r12
 description: |
-  Gift Packing Skill for Profile-03 (revised) with delegated attribute logic
+  Gift Box Packing Rules with Conditional Item Packing
 ---
 
-# Gift Packing Skill for Profile-03 (revised)
+### Gift Box Packing Rules with Conditional Item Packing
 
-## Applicability Rules
-- **c (Birthday card)**: Required when `birthday` is true.  
-  *Evidence*: Trajectory R12 includes `c` in the sealed box when `birthday: true`.
+#### Applicability Rules
+- **Item c (Birthday card):** Required **if** `birthday` is true.  
+  *Established by trajectory R12: When `birthday` is true, the card is included in the sealed box.*  
+- **Item b (Cookies):** May be required **if** `member` is true or `first_order` is false.  
+- **Item a (Tea):** May be required **if** `member` is true or `first_order` is false.  
+- **Item e (Decorative ribbon):** May be required **if** `birthday` is true or `gift_wrap` is false.  
 
-## Packing Procedure
-1. [reuse skill: attribute-to-item-mapping | when: `gift_wrap`, `first_order`, `birthday`, `courier`, or `member` are true | provides: conditional item inclusion for `a`, `b`, `d`, `e`, `f`, `x`, `y`]  
-2. Seal when the box contains exactly the required items (no extra units).  
+#### Packing and Sealing Procedure
+1. [reuse skill: conditional-item-packing-based-on-order-attributes | when: evaluating order attributes | provides: conditional item inclusion]  
+2. **Pack item c** if `birthday` is true.  
+3. **Pack items a, b, e** if `member` is true or `first_order` is false.  
+4. **Seal** only when the box contains exactly the required items (no extras, no omissions).  
 
-## Verification
-- Confirm items are packed exactly when their corresponding attributes are true.  
-- Ensure no unneeded items are included.  
+#### Unresolved Uncertainty
+- **Items d (Tasting sample), f (Extra cushioning), x (Brand sticker), y (Coaster):** No evidence establishes their inclusion conditions. They may be optional, required under untested rules, or excluded by default.  
+- **Item e (Ribbon):** Could be tied to `birthday` (confirmed) or `gift_wrap` (untested).  
+- **Items a and b:** Could depend on `member` or `first_order`, but no other examples validate this.  
 
-## Constraints / Guardrails
-- Items are required based on at most two attributes.  
-- `y` is never required for `gift_wrap` = false (confirmed in R01).  
-- `f` is always required for `courier` = true (confirmed in R03).  
-- Delegates item inclusion logic to `attribute-to-item-mapping` for consistency with profile-specific rules.
+#### Cited Evidence
+- **Trajectory R12:** Confirms `birthday` → item c; includes a, b, e under `member` = true, `first_order` = false.  
+- **No contradictions:** No failed attempts in this trajectory rule out the above rules.

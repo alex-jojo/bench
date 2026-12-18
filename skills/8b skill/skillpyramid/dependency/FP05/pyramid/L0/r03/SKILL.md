@@ -1,19 +1,21 @@
 ---
 name: dependency-fp05-r03
 description: |
-  Provisional Skill: **Build Floor Slabs as a Required Step**
+  Provisional Skill: **Necessity of `build_floor_slabs` for `complete_model`**
 ---
 
-### Provisional Skill: **Build Floor Slabs as a Required Step**
-**Supported Rule:**  
-The `build_floor_slabs` tool must be executed to produce the `floor_slabs` output, which is a mandatory component of the `complete_model` deliverable. This is inferred from the trajectory's failure to meet the target, despite completing all other steps (e.g., `walls_with_openings`, `wall_solids`, `door_positions`). The absence of `floor_slabs` in the final inventory (`available_outputs`) directly correlates with the publication rejection.
+### Provisional Skill: **Necessity of `build_floor_slabs` for `complete_model`**  
+**Applicability**: When the required deliverable is `complete_model` (rooms and walls with door openings), the `build_floor_slabs` tool must be executed prior to publication.  
+**Established by Observations**:  
+- In trajectory `R03`, the final `publish` step was rejected despite all prior steps (e.g., `cut_openings`, `extrude_walls`, `resolve_door_positions`) being completed.  
+- The `starting_stock` lacked `floor_slabs`, and no step in the trajectory invoked `build_floor_slabs`.  
+- The `available_outputs` after step 5 included `walls_with_openings` but not `floor_slabs`, indicating the missing component for `complete_model`.  
 
-**Applicability:**  
-This rule applies when the starting_stock does not include `floor_slabs` and the deliverable explicitly requires "room floors and walls" (as stated in the work order). It is critical to execute `build_floor_slabs` after wall-related operations (e.g., `extrude_walls`, `cut_openings`) to ensure structural completeness.
+**Untested Possibility**:  
+- The absence of `floor_slabs` might not always invalidate `complete_model` (e.g., if floor slabs are optional in some configurations). However, this instance rules out the possibility that `complete_model` can be achieved without `floor_slabs`.  
 
-**Unresolved Cases:**  
-- **Alternative Explanation:** If the starting_stock already included `floor_slabs`, this step might be redundant. However, the provided trajectory's starting_stock explicitly lists `source_sheets`, `assembled_plan`, and other elements but not `floor_slabs`.  
-- **Untested Possibility:** Could `floor_slabs` be derived from an unlisted intermediate output (e.g., `wall_solids`)? The evidence does not rule this out, but the trajectory’s failure suggests `floor_slabs` must be explicitly built.  
+**Alternative Explanations**:  
+- The rejection could also stem from unobserved dependencies (e.g., missing calibration steps like `calibrate_mosaic`).  
+- The order of operations might matter (e.g., `build_floor_slabs` could require prior steps not executed here).  
 
-**Citation:**  
-Trajectory `R03` (FP05) shows the absence of `floor_slabs` in `available_outputs` at publication, correlating with the `publication_rejected` outcome. The sequence of steps excludes `build_floor_slabs`, establishing its necessity in this context.
+**Note**: This single example does not establish a universal rule; other instances might require additional steps or differ in constraints.

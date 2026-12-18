@@ -1,42 +1,32 @@
 ---
 name: dependency-cu07-cu07-r14
 description: |
-  Provisional Skill: Print Installation Prerequisites
+  Skill: Print Installation Dependency with Sequential Prerequisite Reuse
 ---
 
-### Provisional Skill: Print Installation Prerequisites  
-**Supported Rules:**  
-- Install `print_ready` only after all its prerequisites are met.  
-- Prerequisites for `print_ready` include components like `layout_ready`, `text_ready`, and possibly others not explicitly listed in the trajectory.  
-- Installing a component with missing prerequisites voids the image and ends the order.  
+### Skill: Print Installation Dependency  
+**Purpose**  
+Installs `print_ready` after ensuring all prerequisites are met via a shared sequential installation workflow.  
 
-**Observations:**  
-- The trajectory failed at `install_print` due to a "missing_processing_prerequisite" error, indicating a dependency gap.  
-- Available outputs before the failure included `font_ready`, `glyph_ready`, `layout_ready`, `runtime_ready`, and `text_ready`.  
-- The starting stock already had `runtime_ready`, but `install_runtime` was not executed.  
+**When to Use**  
+Use this skill when `print_ready` is required, leveraging a validated prerequisite sequence to avoid missing dependencies.  
 
-**Unresolved Cases:**  
-- The exact missing prerequisite for `print_ready` is unspecified (e.g., `preview_ready`, `export_ready`, or an unlisted dependency).  
-- The failure could stem from an untested possibility (e.g., `print_ready` requiring `preview_ready`) or a ruled-out case (e.g., missing `layout_ready`, though it was installed).  
+**Inputs / Expected Context**  
+- `runtime_ready` must be present in the starting stock.  
+- No other components are pre-installed.  
 
-**Alternative Explanations:**  
-- The Print component might depend on a component not installed (e.g., `preview_ready` or `export_ready`).  
-- The error could result from a prerequisite not explicitly listed in the tools (e.g., a system-level dependency).  
+**Workflow**  
+1. [reuse skill: sequential-prerequisite-installation | when: glyph → font → text → layout → raster → pdf → export | provides: sequential prerequisite installation]  
+2. Install `print_ready` only if `export_ready` is confirmed.  
 
-**Applicability:**  
-This skill applies to workflows requiring `print_ready`, emphasizing the need to verify all dependencies before installation. The failure in this case highlights the risk of assuming prerequisites are met without explicit confirmation.
+**Verification**  
+- Confirm `export_ready` is installed via the shared sequence.  
+- Validate `print_ready` is installed successfully.  
 
-### Workflow
-1. [reuse skill: runtime-glyph-installation | when: install print_ready | provides: runtime and glyph readiness]  
-2. Confirm `runtime_ready` and `glyph_ready` are available from the reused sequence.  
-3. Proceed to install `print_ready` only after verifying all other prerequisites (`layout_ready`, `text_ready`, etc.) are met.  
+**Constraints / Guardrails**  
+- The shared sequence must complete fully before proceeding.  
+- Skipping any step or reordering components voids the image.  
+- Ensure sufficient work units for all installation steps.  
 
-### Verification
-- Confirm `runtime_ready` and `glyph_ready` are present via the reused sequence.  
-- Ensure no irreversible failures occurred during the reused sequence.  
-- Validate that `print_ready` installation can proceed with all prerequisites satisfied.  
-
-### Constraints / Guardrails
-- This sequence relies on the `runtime-glyph-installation` skill to ensure prerequisite order.  
-- Missing prerequisites for `print_ready` (e.g., `preview_ready`, `export_ready`) will still cause failure.  
-- Do not assume additional dependencies beyond explicitly listed requirements.
+**Output**  
+- `print_ready` installed only after all prerequisites (including `export_ready`) are satisfied.

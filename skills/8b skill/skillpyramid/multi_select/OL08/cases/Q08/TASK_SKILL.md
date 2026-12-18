@@ -1,39 +1,35 @@
-# Onboarding Letter Generation Skill
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter by including required sections based on employee attributes and populating them with reference data.
+Select required onboarding sections based on employee attributes and work order flags, ensuring compliance with company policy.
 
 ## Possible Strategies
-1. Reuse foundational sections for all employees (sections a and b)
-2. Add conditional sections based on attribute values
-3. Use write_section tool to populate fields from reference data
-4. Submit the completed letter
+1. Check the `support_requested` flag to determine if relocation support is needed
+2. Verify equipment issuance status through `company_equipment` flag
+3. Evaluate remote work status via `normally_remote` flag
+4. Consider cross-city moves using `cross_city_move` flag
+5. Prioritize sections directly tied to explicit facts
 
 ## Retrieved Lessons
-- Use task-specific conditions from multi-select-ol08-r03 for section inclusion
-- Reuse foundational sections from multi-select-ol08-r05 for universal requirements
-- Manage conditional sections with multi-select-ol08-r09's validation rules
+- When `support_requested` is true, section 'e' (Relocation support) is required
+- Section 'd' (Equipment handover) depends on `company_equipment` being true
+- Section 'f' (Remote access) depends on `normally_remote` being true
+- Section 'a' (Appointment) may be required by default but lacks explicit policy linkage
+- Sections 'x' and 'y' should be excluded unless explicitly mandated by policy
 
 ## Execution Checklist
-1. Verify support_requested flag is true (current observation confirms this)
-2. Write section "a" (Position & Start Date) with:
-   - position: "Design Assistant"
-   - start_date: "2027-03-01"
-3. Write section "b" (Contact Details) with:
-   - contact_name: "Casey Moss"
-   - contact_email: "casey.moss@example.org"
-4. Write section "e" (Relocation Info) with:
-   - relocation_contact: "Jo Vale"
-   - relocation_deadline: "2027-03-08"
-5. Confirm no duplicate sections
-6. Call submit() when all required sections are written
+1. Check if `support_requested` is true → Add section 'e'
+2. Verify `company_equipment` status → Add section 'd' if true
+3. Confirm `normally_remote` status → Add section 'f' if true
+4. Ensure no duplicate sections are added
+5. Submit when all required sections are included exactly once
 
 ## Cautions
-- Ensure fields match reference data exactly
-- Do not include sections for attributes not triggered (company_equipment, cross_city_move, normally_remote are false)
-- Reserve one call for submit() operation
-- Verify section order doesn't contain extra or missing sections
+- Do not assume name-based requirements
+- Verify fact dependencies for each catalog entry
+- Avoid adding sections not directly tied to explicit facts
+- The policy may require additional sections not covered by current facts
 
 Current observations and environment feedback always override this skill.

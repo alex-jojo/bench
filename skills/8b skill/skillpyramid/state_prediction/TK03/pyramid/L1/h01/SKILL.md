@@ -1,52 +1,49 @@
 ---
 name: state-prediction-tk03-h01
 description: |
-  Skill: Valve Adjustment Rules Based on Comparison with Reused Core Logic
+  Skill: Valve Delta Rules for Observed Cases with Reuse
 ---
 
-### Skill: Valve Adjustment Rules Based on Comparison  
+### Skill: Valve Delta Rules for Observed Cases with Reuse  
 
-**Rules Extracted from Trajectory H01:**  
-1. **Valve V2 (B-C):**  
-   - **LOW (B < C):**  
-     - [reuse skill: valve-comparison-adjustment | when: V2 LOW | provides: B↓/C↑]  
-   - **EQUAL (B = C):**  
-     - [reuse skill: valve-comparison-adjustment | when: V2 EQUAL | provides: B↓/C↓]  
-   - **HIGH (B > C):**  
-     - **Unresolved** (no data in trajectory).  
+**Purpose**  
+Execute tank level adjustments using predefined delta vectors for specific valve-comparison case pairs, leveraging a shared delta application mechanism.
 
-2. **Valve V3 (C-D):**  
-   - **EQUAL (C = D):**  
-     - [reuse skill: valve-comparison-adjustment | when: V3 EQUAL | provides: C↓/D→]  
-   - **LOW (C < D):**  
-     - [reuse skill: valve-comparison-adjustment | when: V3 LOW | provides: C↑/D→]  
-   - **HIGH (C > D):**  
-     - **Unresolved** (no data in trajectory).  
+**When to Use**  
+- When a valve (V1, V2, or V3) is opened  
+- When the comparison case (HIGH, EQUAL, LOW) between its connected tanks is determined  
 
-3. **Valve V1 (A-B):**  
-   - **HIGH (A > B):**  
-     - [reuse skill: valve-comparison-adjustment | when: V1 HIGH | provides: A↑/B→]  
-   - **EQUAL (A = B):**  
-     - **Unresolved** (no data in trajectory).  
-   - **LOW (A < B):**  
-     - **Unresolved** (no data in trajectory).  
+**Inputs / Expected Context**  
+- Current tank levels [A, B, C, D]  
+- Specified valve (V1, V2, or V3)  
+- Comparison case (HIGH, EQUAL, LOW) between the valve's connected tanks  
 
-**Applicability:**  
-- These rules apply when the specified valve is opened **exactly once**, with changes to all four tanks occurring **simultaneously**.  
-- The comparison is made **before** opening the valve.  
+**Workflow**  
+1. **Identify Valve**: Determine which valve (V1, V2, or V3) is activated.  
+2. **Determine Comparison Case**:  
+   - For V1 (A-B): Compare A and B  
+   - For V2 (B-C): Compare B and C  
+   - For V3 (C-D): Compare C and D  
+   - Use HIGH if left > right, EQUAL if equal, LOW if left < right.  
+3. **Apply Delta Vector**:  
+   ```text
+   [reuse skill: valve-delta-vector-application | when: valve and comparison case | provides: delta vector]
+   ```  
+   - Use the shared skill to retrieve and apply the delta vector based on the valve and comparison case.  
+4. **Update Tank Levels**:  
+   - Apply the delta vector to all four tanks simultaneously:  
+     `new_level[i] = max(0, before[i] + delta[i])`  
+   - Clamp negative values to zero.  
 
-**Unresolved Cases:**  
-- **LOW comparisons for V2 and V3, and all comparisons for V1** (except LOW for V1) have **no observed examples** in the trajectory.  
-- **Negative levels** are clamped to **zero** (e.g., if a tank would drop below zero, it becomes zero).  
+**Verification**  
+- Confirm delta vector matches the valve and comparison case.  
+- Validate that all four tanks are updated simultaneously.  
+- Ensure levels do not drop below zero.  
 
-**Evidence:**  
-- Trajectory H01 demonstrates that **EQUAL comparisons** for V2 and V3 involve reducing **B/C** (V2) or **C/D** (V3) by 1, while the left tank remains unchanged.  
-- **HIGH comparisons** for V2 and V3 involve increasing the **D** tank (V2) or adjusting **C/D** (V3) in specific ways.  
-- **LOW comparisons** for V3 and V1 involve increasing the **right** tank (C for V3, B for V1) and decreasing the **D** tank (V1).  
+**Constraints / Guardrails**  
+- Only supports the specified delta vectors for tested cases.  
+- Unresolved comparison cases (e.g., V1 EQUAL) default to no change.  
+- Assumes delta vectors apply universally to all tanks, even if not directly connected.  
 
-**Limitations:**  
-- The rules are **specific to the observed trajectory** and may not generalize to all scenarios.  
-- **Untested possibilities** (e.g., HIGH comparisons for V3, HIGH/LOW for V1) require further validation.  
-- Resolved cases now delegate to `valve-comparison-adjustment` for consistency with shared logic.  
-
-This skill allows predicting tank level changes for known comparisons but cannot confirm behavior for untested cases.
+**Output**  
+New tank levels [A, B, C, D] after applying the valve's delta vector.

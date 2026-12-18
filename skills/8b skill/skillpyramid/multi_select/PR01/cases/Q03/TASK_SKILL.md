@@ -1,36 +1,52 @@
-# Supplier Application Review Framework
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on attribute combinations, inspecting required documentation, and submitting a compliant report for premium-tier applications with personal data access and platform settlement.
+Review supplier applications by determining applicable checks (A-F) based on public attributes, inspecting required materials, and submitting a report with approval or request_changes decision.
 
 ## Possible Strategies
-1. Use attribute-based rules to identify applicable checks
-2. Inspect all always-required checks (A, B) first
-3. Inspect conditional checks based on attribute values (D, E, F)
-4. Complete all applicable checks regardless of findings
-5. Submit findings with evidence IDs from successful inspections
+1. Determine applicable checks using attribute interactions
+2. Inspect required materials for each applicable check
+3. Collect findings and evidence IDs
+4. Submit report with approval or request_changes decision
 
 ## Retrieved Lessons
-- Always inspect checks A (Entity Identity) and B (Account Ownership) first
-- Platform settlement channel requires check D (Platform Payment Authorization)
-- Personal data access requires check E (Data Processing Terms)
-- Onsite service requires check F (Onsite Staff Credentials)
-- Check C (Direct Settlement Documents) is mutually exclusive with D
+- Use attribute interactions to determine check requirements (settlement_channel, data_access, supplier_tier, onsite_service)
+- Always inspect checks A and F
+- Inspect checks D, E when conditions are met
+- Check B may require special handling based on tier/data access
 
 ## Execution Checklist
-1. **Check A (Entity Identity)**: Call `inspect("P1","A")` to verify applicant name matches credential
-2. **Check B (Account Ownership)**: Call `inspect("P1","B")` to compare entity IDs
-3. **Check D (Platform Payment Authorization)**: Call `inspect("P1","D")` for platform settlement
-4. **Check E (Data Processing Terms)**: Call `inspect("P1","E")` for personal data access
-5. **Check F (Onsite Staff Credentials)**: Call `inspect("P1","F")` for onsite service
-6. **Submit Report**: After all inspections, call `submit_report("P1",{checks:[...],decision:...})`
+1. **Check A (Entity Identity)**: Always required  
+   - Call: `inspect("P1", "A")`  
+   - Verify: `finding: "consistent"`  
+
+2. **Check F (Onsite Staff Credentials)**: Required since `onsite_service == true`  
+   - Call: `inspect("P1", "F")`  
+   - Verify: `finding: "consistent"`  
+
+3. **Check E (Data Processing Terms)**: Required since `data_access == "personal"`  
+   - Call: `inspect("P1", "E")`  
+   - Verify: `finding: "consistent"`  
+
+4. **Check D (Platform Payment Authorization)**: Required since `settlement_channel == "platform"`  
+   - Call: `inspect("P1", "D")`  
+   - Verify: `finding: "consistent"`  
+
+5. **Check B (Account Ownership)**: Not required since `supplier_tier == "premium"` and `data_access == "personal"`  
+   - Skip inspection  
+
+6. **Check C (Direct Settlement Documents)**: Not required since `settlement_channel == "platform"`  
+   - Skip inspection  
+
+7. **Submit Report**: After inspecting all applicable checks  
+   - Call: `submit_report("P1", {checks: [...], decision: "approve"})`  
 
 ## Cautions
-- Ensure checks C and D are not both applied (mutually exclusive)
-- Complete all applicable checks even after defects (per policy)
+- Always verify findings from inspect calls before submission
 - Use `request_changes` if any findings are defective
-- Reserve one call for submission (12th call may submit)
+- Ensure all applicable checks are included in the report
+- Budget constraints may limit the number of inspections
 
 Current observations and environment feedback always override this skill.

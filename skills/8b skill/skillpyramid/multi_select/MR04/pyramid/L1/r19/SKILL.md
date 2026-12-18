@@ -1,35 +1,35 @@
 ---
-name: multi-select-mr04-r19
+name: device-requirements-large-meeting
 description: |
-  Configure devices for large training meetings with remote attendees using attribute-based logic
+  Ensures device requirements for large meetings with remote attendees
 ---
 
-### Provisional Skill: Device Configuration for Large Training Meetings with Remote Attendees
+### Skill: Device Requirements for Large Meetings with Remote Attendees
 
 **Purpose**  
-Delegate device state determination to attribute-based rules while maintaining task-specific workflow constraints.
+Configures essential devices for large meetings, including lighting, video conferencing, and occupancy signage.
 
 **When to Use**  
-- When configuring rooms for large training meetings with remote attendees  
-- When attribute-driven device state logic is already encapsulated in a shared skill  
+When `large_meeting` = true and `remote_attendees` = true, to ensure visibility, remote access, and room management.
 
 **Inputs / Expected Context**  
-- Booking attributes: `training: true`, `large_meeting: true`, `remote_attendees: true`  
-- Initial device states from room observation  
+- `large_meeting` = true (indicates a large group session)  
+- `remote_attendees` = true (confirms remote participation)  
 
 **Workflow**  
-1. **Trigger shared logic**: Use [reuse skill: set-device-states-by-attributes | when: training: true, large_meeting: true, remote_attendees: true | provides: attribute-driven device state enforcement] to calculate target device states  
-2. **Execute configuration**: Sequentially call `set_device(device, on)` for each device in the target state  
-3. **Final verification**: Call `ready()` only when all required devices match the calculated state  
+[reuse skill: main-lighting-enabling | when: unconditional enablement | provides: baseline lighting]  
+1. Enable device `d` (Video conferencing terminal) when `remote_attendees` is true.  
+2. Enable device `b` (Door occupancy sign) when `large_meeting` is true.  
+3. Verify all required devices are in the on-list before proceeding.  
 
 **Verification**  
-- Confirm devices match the final on-list after applying attribute-based rules  
-- Ensure no device is left in an incorrect state (e.g., `x` must be off for `large_meeting`)  
+- Main lighting (a) must be confirmed via the reused skill's output.  
+- Video conferencing terminal (d) must be enabled when `remote_attendees` = true.  
+- Door occupancy sign (b) must be enabled when `large_meeting` = true.  
+- No extraneous devices should be present.  
 
 **Constraints / Guardrails**  
-- Only use attributes explicitly defined in the booking context (`training`, `large_meeting`, `remote_attendees`)  
-- Maintain task-specific workflow constraints while delegating state calculation  
-- If multiple rules apply to a device, prioritize the most specific attribute combination  
-
-**Output**  
-- A list of devices in the correct state based on the booking attributes
+- Relies on `main-lighting-enabling` for unconditional lighting activation.  
+- Requires explicit `large_meeting` and `remote_attendees` attributes for device activation.  
+- Cannot operate without the reused skill for lighting.  
+- No attributes (e.g., `training`, `breakout_groups`) influence its necessity.

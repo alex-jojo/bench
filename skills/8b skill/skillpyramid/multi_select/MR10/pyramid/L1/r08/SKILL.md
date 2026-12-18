@@ -1,43 +1,40 @@
 ---
 name: multi-select-mr10-r08
 description: |
-  Provisional Skill: Device Configuration for Training with Large Remote Meetings (with shared breakout group rules)
+  Configures devices for training sessions with presentations and large groups, reusing shared lighting and occupancy setup
 ---
 
-### Provisional Skill: Device Configuration for Training with Large Remote Meetings (with shared breakout group rules)
+# Device Configuration for Training Sessions with Presentations and Large Groups
 
-**Purpose**  
-Enforce device states for training sessions, including shared breakout group requirements: activate 'a' and 'b', deactivate 'y' when training and breakout_groups are true, and manage other devices based on large_meeting and remote_attendees.
+## Purpose
+Sets up essential devices for training sessions involving presentations and large groups, leveraging shared room readiness components.
 
-**When to Use**  
-- `training` is true  
-- `large_meeting` is true  
-- `remote_attendees` is true  
-- `breakout_groups` is true (triggers shared breakout group rules)  
+## When to Use
+- When training is true
+- When presentation is true
+- When large_meeting is true
+- Regardless of remote_attendees status
 
-**Inputs / Expected Context**  
-- Booking attributes: `training: true`, `large_meeting: true`, `remote_attendees: true`, `breakout_groups: true`  
-- Initial device states may vary  
+## Inputs / Expected Context
+- Room booking request with training, presentation, and large_meeting attributes
+- No specific dependency on breakout_groups or remote_attendees
 
-**Workflow**  
-1. [reuse skill: activate-a-b-deactivate-y | when: training is true and breakout_groups is true | provides: a and b on, y off]  
-2. Keep devices **d** and **e** on if `large_meeting` is true  
-3. Turn off device **f** if `training` is true  
+## Workflow
+1. [reuse skill: main-lighting-and-door-sign | when: room readiness | provides: basic lighting and occupancy indication]
+2. Enable projector (c) for visual content display
+3. Activate lectern amplification (e) for audio support
+4. Turn on video conferencing terminal (d) for potential remote participation
+5. Confirm final setup with ready()
 
-**Verification**  
-- Confirm `a` and `b` are on (shared breakout group rules)  
-- Confirm `y` is off (shared breakout group rules)  
-- Confirm `d` and `e` are on if `large_meeting` is true  
-- Confirm `f` is off if `training` is true  
+## Verification
+- Main lighting (a) and door occupancy sign (b) are enabled via shared skill
+- Projector (c), lectern amplification (e), and video conferencing terminal (d) are explicitly enabled
+- No conditional exceptions in device selection
 
-**Constraints / Guardrails**  
-- Only applies when `training`, `large_meeting`, and `remote_attendees` are true  
-- Shared breakout group rules (a, b on, y off) take precedence when `breakout_groups` is true  
-- Preserves existing rules for other attribute combinations  
-- Does not modify devices unrelated to the specified conditions  
+## Constraints / Guardrails
+- Requires all three core conditions (training, presentation, large_meeting) to be true
+- Video conferencing terminal (d) remains optional despite being enabled in this trajectory
+- Must follow shared skill's requirement to enable a and b before other devices
 
-**Output**  
-- Devices 'a' and 'b' are on (shared breakout group rules)  
-- Device 'y' is off (shared breakout group rules)  
-- Devices 'd' and 'e' are on if `large_meeting` is true  
-- Device 'f' is off if `training` is true
+## Output
+Confirmed device configuration for training sessions with presentations and large groups, including shared room readiness components

@@ -1,26 +1,20 @@
 ---
 name: dependency-fp08-r09
 description: |
-  Skill: Completing the Floor-Plan Model
+  Skill: Wall Extrusion and Opening Cuts are Sequential Dependencies
 ---
 
-### Skill: Completing the Floor-Plan Model  
-**Supported Rules:**  
-1. **Extrude Walls Before Cutting Openings:** To produce `walls_with_openings`, the intermediate output `wall_solids` (from `extrude_walls`) is required. This step was omitted in the trajectory, leaving `walls_with_openings` ungenerated.  
-2. **Door Position Resolution Precedes Openings:** `resolve_door_positions` (step 6) produces `door_positions`, but without `wall_solids`, `cut_openings` cannot execute. The trajectory incorrectly assumes `door_positions` alone suffice for openings.  
-3. **Publication Dependency:** The `publish` tool requires `complete_model`, which depends on `walls_with_openings`. The rejection confirms this artifact was missing.  
+### Skill: Wall Extrusion and Opening Cuts are Sequential Dependencies  
+**Supported Rules**:  
+1. **Extrude Walls Before Cutting Openings**: To produce `walls_with_openings`, the intermediate output `wall_solids` (from `extrude_walls`) must exist. The trajectory omitted `extrude_walls`, leaving `wall_solids` ungenerated, which invalidated the subsequent `cut_openings` step (though `resolve_door_positions` was executed).  
+2. **Wall Footprints Are Not Sufficient**: The `build_wall_footprints` step alone does not produce `wall_solids`, which are required for `cut_openings`. The trajectory’s reliance on `wall_footprints` and `trace_rooms` was insufficient for the deliverable.  
 
-**Applicability:**  
-- **Mandatory Steps:** `extrude_walls` → `cut_openings` → `walls_with_openings` must precede `publish`.  
-- **Ordering Constraint:** `resolve_door_positions` must occur before `cut_openings` to align openings with wall geometry.  
+**Unresolved Cases**:  
+- **Alternative Path**: Could `wall_network` (from `weld_endpoints`) or `split_axes` (from `split_intersections`) have indirectly enabled `wall_solids`? The evidence does not confirm this; `extrude_walls` remains the explicit prerequisite.  
+- **Tool Order Flexibility**: The trajectory’s order (e.g., `build_wall_footprints` before `extrude_walls`) may not be the only valid sequence, but the missing `extrude_walls` step definitively rules out completing the deliverable.  
 
-**Unresolved Cases:**  
-- **Alternative Path:** Could `wall_solids` be derived from existing outputs (e.g., `wall_footprints`)? The trajectory’s omission of `extrude_walls` rules out this possibility.  
-- **Missing Artifact:** The trajectory lacks `wall_solids`, making `cut_openings` infeasible.  
+**Observations**:  
+- Trajectory R09’s publication rejection confirms `walls_with_openings` was missing, tied to the absence of `wall_solids`.  
+- `resolve_door_positions` was executed, but without `cut_openings`, door openings could not be applied to walls.  
 
-**Cited Evidence:**  
-- Trajectory `R09` failed at `publish` due to absence of `walls_with_openings` (step 7).  
-- `cut_openings` was never executed, despite `door_positions` being available.  
-- `extrude_walls` was not called, leaving `wall_solids` ungenerated.  
-
-**Note:** This skill applies to instances where `wall_solids` and `walls_with_openings` are required for `complete_model`. A single example (R09) does not establish universal rules but highlights critical dependencies.
+**Applicability**: This rule applies to instances requiring walls with openings, where `extrude_walls` must precede `cut_openings`.

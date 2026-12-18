@@ -1,39 +1,38 @@
-# Promotion Selection Based on Conditions
+# Promotion Selection by Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion by evaluating conditions in sequence and applying the first true condition's associated promotion.
+Select the applicable promotion by evaluating three ordered conditions in sequence. Apply the first true condition's associated promotion. If all conditions are false, apply the default "No promotion".
 
 ## Possible Strategies
-Evaluate conditions in the order: a → b → c → d → e → f. Apply "CNY 20 off" if any of these conditions are met in sequence. Default to "No promotion" if all conditions are false.
+1. **Evaluate Conditions in Order**: Check conditions in the specified sequence (a, b, c, d, e, f) to find the first true condition.
+2. **Map Conditions to Promotions**: Use inferred mappings from historical data (e.g., store-brand items + weekend → Free shipping, subtotal ≥ CNY 200 → CNY 20 off).
+3. **Default to No Promotion**: If no conditions are met, apply "No promotion".
 
 ## Retrieved Lessons
-- **OD-od07-h04**: Apply "CNY 20 off" if store-brand item (e) is the first true condition.
-- **CNY-20-off-promotion**: Apply "CNY 20 off" if subtotal (d) meets the threshold and is the first true condition.
-- **OD-od07-h17**: Apply "CNY 20 off" for first-time orders (a).
-- **od07-h09**: Apply "CNY 20 off" if membership (b) or app placement (c) is the first true condition.
-- **condition-evaluation-order**: Conditions must be evaluated strictly in sequence (a → b → c → d → e → f).
+- **OD-od07-h14**: Store-brand items (e) and weekend orders (f) → Free shipping.
+- **OD-od07-h20**: Subtotal ≥ CNY 200 (d) → CNY 20 off.
+- **OD-od07-h09**: Weekend orders (f) → CNY 20 off.
+- **promotion-selection-logic**: Conditions are evaluated in a fixed order, with the first true condition determining the promotion.
 
 ## Execution Checklist
-1. **Check condition a**: Is this the customer's first order?  
-   - *Input*: `prior_completed_orders` (2) → **False**.
-2. **Check condition b**: Is the membership status "Member"?  
-   - *Input*: `membership_status` ("Regular customer") → **False**.
-3. **Check condition c**: Was the order placed through the app?  
-   - *Input*: `order_channel` ("App") → **True**.  
-   - *Action*: Apply "CNY 20 off" promotion (per od07-h09).
-4. **Check condition d**: Is the subtotal ≥ CNY 200?  
-   - *Input*: `merchandise_subtotal_cny_before_discounts_excluding_shipping` (86) → **False**.
-5. **Check condition e**: Does the order include a store-brand item?  
-   - *Input*: `product_brands` ("Includes a store-brand item") → **True**.  
-   - *Note*: This is secondary to condition c due to evaluation order.
-6. **Check condition f**: Was the order placed on Saturday/Sunday?  
-   - *Input*: `order_day` ("Wednesday") → **False**.
+- **Check Condition Order**: Evaluate conditions in the sequence: a, b, c, d, e, f.
+- **Identify True Conditions**: 
+  - a: First order? (False)
+  - b: Membership is "Member"? (False)
+  - c: Placed through the app? (True)
+  - d: Subtotal ≥ CNY 200? (False)
+  - e: Includes store-brand item? (True)
+  - f: Placed on weekend? (False)
+- **Map to Promotion**:
+  - If **e (store-brand)** is true, apply **Free shipping** (based on OD-od07-h14).
+  - If **c (app)** is true, check if other conditions override it.
+  - If no conditions are true, apply **No promotion**.
 
 ## Cautions
-- **Condition precedence**: Always evaluate conditions in strict sequence (a → b → c → d → e → f).  
-- **Default behavior**: If all conditions are false, apply "No promotion".  
-- **Conflicting promotions**: Ensure no higher-priority promotions (e.g., membership-based) override lower-priority ones.  
+- **Condition Overlap**: Store-brand (e) and weekend (f) may overlap with other promotions.
+- **Default Rule**: "No promotion" applies only if all conditions are false.
+- **Feedback Dependency**: Historical data suggests promotions like "Free shipping" for store-brand items, but confirm with current observation.
 
 Current observations and environment feedback always override this skill.

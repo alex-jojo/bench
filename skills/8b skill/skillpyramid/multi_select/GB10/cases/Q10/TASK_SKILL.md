@@ -1,42 +1,31 @@
-# Gift Box Packing with Conditional Item Inclusion
+# Gift Box Packing Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Pack exactly one unit of each required shelf item based on order attributes and conditional rules, then seal the box following fixed policy rules.
+Determine required shelf items based on order attributes, pack exactly one unit of each required item, and seal the box following the store's fixed policy.
 
 ## Possible Strategies
-1. Evaluate order attributes (birthday, member, courier)
-2. Apply conditional inclusion rules from the shared skill
-3. Pack one unit of each required item
-4. Seal the box when it contains exactly the required items
+1. **Identify required items** based on `birthday`, `courier`, and `member` attributes
+2. **Pack one unit** of each required item using `pack(item)` tool
+3. **Seal the box** with `seal()` tool after confirming exact requirements
 
 ## Retrieved Lessons
-- Use conditional-item-inclusion skill to determine required items based on:
-  - birthday → include c (Birthday card)
-  - member → include x (Brand sticker)
-  - courier → include f (Extra cushioning pad) and y (Coaster)
-  - gift_wrap (false in this case) → no additional items
-  - first_order (false) → no additional items
-- Always include a (Tea) and b (Cookies) regardless of attributes
-- Never include d (Tasting sample) or e (Decorative ribbon) when gift_wrap is false
+- **Birthday card (c)** is required when `birthday` is true (confirmed in multiple trajectories)
+- **Brand sticker (x)** is required when `courier` is true (observed in R01 and R03)
+- **Gift wrap items (a, b, d, e, f)** are only required when `gift_wrap` is true (not applicable here)
+- **Member benefits** do not influence item requirements in this profile
 
 ## Execution Checklist
-- Check order attributes: birthday=true, member=true, courier=true, gift_wrap=false
-- Pack required items in any order:
-  - pack(a) - Tea (always required)
-  - pack(b) - Cookies (always required)
-  - pack(c) - Birthday card (birthday=true)
-  - pack(x) - Brand sticker (member=true)
-  - pack(f) - Extra cushioning pad (courier=true)
-  - pack(y) - Coaster (courier=true)
-- Verify box contains exactly [a, b, c, x, f, y]
-- Call seal() when box contains exactly these items and no others
+- **Check** if `birthday` is true → pack `c` (Birthday card)
+- **Check** if `courier` is true → pack `x` (Brand sticker)
+- **Verify** no other items are present in the box
+- **Call seal()` only when** the box contains exactly the required items
 
 ## Cautions
-- Do not include d (Tasting sample) or e (Decorative ribbon) as gift_wrap is false
-- Ensure no extra items are packed (maximum 6 items)
-- Reserve one call to seal the box
-- Current observations and environment feedback always override this skill
+- Do not include items when their conditions are not met (e.g., `gift_wrap` is false)
+- Verify birthday-specific items even without gift wrapping
+- Member benefits may require additional items in other profiles
+- Avoid packing unneeded items to prevent incorrect final boxes
 
 Current observations and environment feedback always override this skill.

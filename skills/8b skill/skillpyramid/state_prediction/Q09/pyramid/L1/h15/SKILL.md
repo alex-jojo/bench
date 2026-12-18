@@ -1,41 +1,38 @@
 ---
 name: state-prediction-q09-h15
 description: |
-  Delegates card position state detection and movement logic to the shared `card-position-state-and-movement` skill based on key and color
+  Skill: Apply color-specific rearrangement rules using position-based case detection
 ---
 
-### Provisional Skill for Instance Q09
+### Skill: Apply Color-Specific Rearrangement Rules
 
-**Purpose**  
-Delegates card position state detection and movement logic to the shared `card-position-state-and-movement` skill based on key and color.
+#### **Supported Rules**
+1. **Key K2 (Blue, B):**  
+   - **Case: BOTH_LEFT (both cards in positions 1–3)**  
+     - **Rule:** Move the rightmost blue card to the right end (position 6).  
+   - **Case: SPLIT (one card in left half, one in right half)**  
+     - **Rule:** Move the left card to the next position in the right half, right card to the left half.  
 
-**When to Use**  
-- When a key press requires rearranging cards based on their position relative to the queue halves, using the shared position-state detection logic.
+2. **Key K3 (Green, G):**  
+   - **Case: SPLIT (one card in left half, one in right half)**  
+     - **Rule:** Move the rightmost green card to the left half (positions 1–3).  
 
-**Inputs / Expected Context**  
-- Key (K1, K2, K3)  
-- Color (R, B, G)  
-- Current positions of the two cards of the color in the queue  
+3. **Key K1 (Red, R):**  
+   - **Case: BOTH_LEFT (both cards in positions 1–3)**  
+     - **Rule:** No action (cards remain unchanged).  
 
-**Workflow**  
-1. **Determine Position State**:  
-   - Use [reuse skill: card-position-state-and-movement | when: BOTH_LEFT | provides: position-based rearrangement] for both-left states.  
-   - Use [reuse skill: card-position-state-and-movement | when: BOTH_RIGHT | provides: position-based rearrangement] for both-right states.  
-   - Use [reuse skill: card-position-state-and-movement | when: SPLIT | provides: position-based rearrangement] for split states.  
+#### **Workflow**
+1. [reuse skill: position-based-rearrangement | when: determining case | provides: position-based rearrangement]  
+2. Apply color-specific movement rules based on case type:  
+   - **Split:** Move left card to next position in right half, right card to left half  
+   - **Both-left:** Move right card to right half  
+   - **Both-right:** Move left card to left half  
+3. Execute position swaps according to specific color rules (handled by color-specific skills)
 
-2. **Apply Movement Rule**:  
-   - Triggers the shared skill's movement logic based on the key and detected state.  
+#### **Verification**
+Confirm card positions match expected rearrangement patterns for the identified case.
 
-**Verification**  
-- Confirm the queue state after movement matches the expected rearrangement based on the key and state.  
-
-**Constraints / Guardrails**  
-- Assumes the same key and case use consistent rules from the shared skill.  
-- No effect if cards are already in target positions (e.g., K3 in step 4).  
-
-**Applicability**  
-These rules apply to the observed cases in the trajectory. Untested scenarios (e.g., K2 with both B cards in positions 1–2) are now handled by the abstracted skill.  
-
-**Citations**  
-- Trajectory H15: Steps 1–6 provide evidence for the rules above.  
-- Terminal reward 0 indicates the goal was not achieved within the budget, but intermediate steps show valid key press effects.
+#### **Constraints / Guardrails**
+- Movement rules are color-specific and must be implemented in separate skills  
+- Always apply the same rule for a given key and case  
+- Actions that leave the queue unchanged still cost an action

@@ -1,36 +1,57 @@
 ---
-name: supplier-check-applicability-rules
+name: supplier-mandatory-checks
 description: |
-  Determines applicable checks based on application attributes with reusable settlement channel logic
+  Higher-level skill for conditional checks with mandatory A/B verification
 ---
 
-# Supplier Check Applicability Rules
+# Supplier Application Review with Conditional Checks
 
 ## Purpose
-Identifies which checks apply based on application attributes using reusable settlement channel logic.
+Provides a reusable capability to handle conditional checks while relying on mandatory entity identity (A) and account ownership (B) verification from a lower-level skill.
 
 ## When to Use
-Use this skill when evaluating supplier applications with settlement_channel, data_access, or onsite_service attributes.
+- When reviewing supplier applications with conditional check requirements
+- After completing mandatory checks A and B using the lower-level skill
 
 ## Inputs / Expected Context
-- settlement_channel: "direct" or "platform"
-- data_access: "none", "anonymous", or "personal"
-- onsite_service: boolean
+- Application ID
+- Settlement_region, settlement_channel, data_access, onsite_service, supplier_tier attributes
+- Evidence from mandatory checks A and B
 
 ## Workflow
-1. [reuse skill: settlement-channel-check-applicability | when: settlement_channel is defined | provides: check C or D applicability]
-2. If data_access is "personal", apply Check E (Data Processing Terms)
-3. If onsite_service is true, apply Check F (Onsite Staff Credentials)
-4. Always apply Check A (Entity Identity) and Check B (Account Ownership)
-5. Return applicable check IDs with evidence IDs from inspections
+1. **Mandatory Checks**:  
+   [reuse skill: always-required-checks-a-b | when: verifying entity identity and ownership | provides: foundational identity verification]  
+   - Execute checks A and B through the lower-level skill  
+   - Record findings and evidence IDs from successful inspections  
+
+2. **Conditional Checks**:  
+   - **Check C (Direct Settlement Documents)**  
+     - Required if `settlement_channel` is "direct"  
+     - Inspect using `inspect(application_id, "C")` when condition is met  
+   - **Check D (Platform Payment Authorization)**  
+     - Required if `settlement_channel` is "platform"  
+     - Inspect using `inspect(application_id, "D")` when condition is met  
+   - **Check E (Data Processing Terms)**  
+     - Required if `data_access` is "anonymous" or "personal"  
+     - Inspect using `inspect(application_id, "E")` when condition is met  
+   - **Check F (Onsite Staff Credentials)**  
+     - Required if `onsite_service` is true  
+     - Inspect using `inspect(application_id, "F")` when condition is met  
+
+3. **Submit Report**:  
+   - Include findings for all applicable checks with evidence IDs  
+   - Use `approve` if all findings are consistent; otherwise, use `request_changes`  
 
 ## Verification
-Confirm attribute values and ensure correct check applicability based on the defined rules.
+- Confirm mandatory checks A and B are inspected and have valid findings  
+- Ensure conditional checks are inspected based on their respective attributes  
+- Validate that no attribute dependencies override the mandatory checks  
 
 ## Constraints / Guardrails
-- Only valid for specified attribute values
-- Does not handle checks with unknown dependencies
+- **Mandatory Dependency**: A and B must always be inspected first  
+- **Conditional Logic**: Other checks depend on specific attribute values  
+- **No Attribute Conflicts**: No attribute overrides the requirement for A and B  
 
 ## Output
-- check_id: applicable check identifiers
-- evidence_id: from successful inspections
+- Findings for all applicable checks with evidence IDs from successful inspections  
+- Decision: `approve` or `request_changes` based on findings

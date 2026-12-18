@@ -1,30 +1,36 @@
-# Reporting-Line Assignment Workflow
+# Reporting-Line Mapping Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign reporting lines to original postings using pre-expanded groups and dictionary-based account indexing to fulfill the `mapped_rows` deliverable.
+Map original postings to reporting lines by leveraging existing group expansions, loading necessary dictionaries, and applying line mapping to produce `mapped_rows` for publication.
 
 ## Possible Strategies
-1. Load the account dictionary to enable account indexing.
-2. Build the account index linking source accounts to supplier keys.
-3. Map lines to original postings using the indexed accounts.
-4. Publish the worksheet with `mapped_rows` as the final output.
+1. Verify `dictionary_attached` is present (load it if missing)
+2. Create `account_index` using `account_expanded` and `dictionary_attached`
+3. Execute `map_lines` with `account_index` and `dictionary_attached` to generate `mapped_rows`
+4. Confirm `mapped_rows` meets deliverable requirements before publishing
 
 ## Retrieved Lessons
-- **load_dictionary → index_accounts → map_lines → publish** is optimal when expanded groups are available in `starting_stock`.
-- Assumes `account_expanded` and `store_expanded` are already materialized to avoid redundant expansions.
-- Requires `dictionary_attached` as a prerequisite for `index_accounts`.
+- **Dependency-R11-R17**: Use existing `account_expanded` and `store_expanded` from starting stock to avoid redundant expansions
+- **Direct-Group-Expansion**: Leverage pre-existing group expansions rather than re-expanding
+- **Dependency-R11-R06**: Prioritize dictionary attachment and indexing before line mapping
+- **Dependency-R11-R05**: Ensure `index_accounts` is executed before period expansion for source rows
 
 ## Execution Checklist
-- **Check for missing prerequisites**: Confirm `dictionary_attached` is not in `available_outputs`. If missing, execute `load_dictionary`.
-- **Index accounts**: Use `index_accounts` to create `account_index` after attaching the dictionary.
-- **Map lines**: Apply `map_lines` to generate `mapped_rows` using the indexed accounts.
-- **Publish**: Submit the worksheet with `mapped_rows` once confirmed in `available_outputs`.
+- [ ] Inspect worksheet state using `inspect` to confirm `dictionary_attached` is available
+- [ ] If `dictionary_attached` is missing:  
+   - Execute `load_dictionary` to attach account dictionary
+- [ ] Execute `index_accounts` to create `account_index` using `account_expanded` and `dictionary_attached`
+- [ ] Execute `map_lines` with `account_index` and `dictionary_attached` to produce `mapped_rows`
+- [ ] Inspect worksheet state again to confirm `mapped_rows` is generated
+- [ ] Publish using `publish` when `mapped_rows` meets deliverable requirements
 
 ## Cautions
-- Missing `dictionary_attached` or `account_index` will block mapping and cause permanent failure.
-- Avoid redundant expansions (e.g., `expand_account`) if `account_expanded` is already in `starting_stock`.
-- Ensure `mapped_rows` appears in `available_outputs` before publishing to prevent validation errors.
+- **Prerequisite Validation**: Missing `dictionary_attached` or `account_index` will void the candidate
+- **Resource Limits**: 4 work units remain - ensure efficient ordering (expand first, then map)
+- **No Redundant Expansions**: Starting stock already contains `account_expanded` and `store_expanded`
+- **Single Use**: Each tool can only be applied once - avoid reusing `expand_account`/`expand_store`
+- **Order Sensitivity**: `index_accounts` must precede `map_lines` to ensure proper mapping
 
 Current observations and environment feedback always override this skill.

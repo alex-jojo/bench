@@ -1,32 +1,38 @@
 ---
-name: multi-select-mr05-r13
+name: device-requirements-large-meetings
 description: |
-  Provisional Skill: Device Configuration Based on Booking Attributes with Breakout Group Delegation
+  Configures devices for large meetings with remote attendees and breakout groups using base devices setup
 ---
 
-### Provisional Skill: Device Configuration Based on Booking Attributes
+### Skill: Device Requirements for Large Meetings with Remote Attendees and Breakout Groups  
 
-**Supported Rules:**  
-1. **Training (true) → Devices `c` and `e` must be on.**  
-   - Evidence: In R13, `training: true` coincided with `c` and `e` being turned on (steps 2 and 4). These devices were critical for the task success.  
-   - Applicability: Valid for training sessions, regardless of other attributes.  
+**Purpose**  
+Configures devices for large meetings with remote attendees and breakout groups, reusing foundational lighting and signage capabilities from a standardized setup.
 
-2. **[reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: breakout group device setup]**  
-   - Delegates to the canonical breakout group configuration skill to ensure **a** and **b** are on, and **d** and **x** are off.  
-   - This handles the core breakout group requirement independently of other attributes.  
+**When to Use**  
+When `large_meeting=true`, `remote_attendees=true`, and `breakout_groups=true`, but excludes `training=true` or `presentation=true`.
 
-3. **Presentation (true) → Device `a` must remain on.**  
-   - Evidence: `presentation: true` in R13 retained `a` in the final on-list (step 6). Initial state already had `a` on, and it was not toggled off.  
-   - Applicability: Valid for presentations, regardless of other attributes.  
+**Inputs / Expected Context**  
+- `large_meeting` attribute set to true  
+- `remote_attendees` attribute set to true  
+- `breakout_groups` attribute set to true  
+- No `training` or `presentation` attributes  
 
-**Unresolved Alternatives:**  
-- **Device `d` and `y` behavior:** The initial state had `d` and `y` on, but they were turned off during setup. This suggests they are not required for the given attributes, but their dependency on other attributes (e.g., `large_meeting`) remains untested.  
+**Workflow**  
+1. [reuse skill: base-devices-setup | when: any meeting | provides: basic visibility and room status]  
+2. Enable **Video Conferencing Terminal (d)** when `remote_attendees` is true (confirmed by reward 1 for enabling it).  
+3. Enable **Shared Whiteboard Link (f)** when `breakout_groups` is true, as it was enabled and rewarded.  
 
-**Excluded Possibilities:**  
-- **`d` and `y` being required:** The episode’s success relied on turning them off, confirming they are not part of the target state for this booking configuration.  
+**Verification**  
+Confirm:  
+- **Main lighting (a)** and **Door occupancy sign (b)** are active via the reused skill  
+- **Video Conferencing Terminal (d)** is enabled for remote attendees  
+- **Shared Whiteboard Link (f)** is active for breakout groups  
 
-**Caveats:**  
-- This skill applies to the specific attributes and devices observed in R13. It does not generalize to all possible attribute combinations or device catalogs.  
-- Future episodes with different attributes (e.g., `large_meeting: true`) may require additional rules for `d` and `y`.  
+**Constraints / Guardrails**  
+- Cannot override the always-required nature of base devices from `base-devices-setup`  
+- Excludes `training=true` or `presentation=true` scenarios  
+- **Projector (c)** remains optional and untested in this configuration  
 
-**Trajectory Reference:** R13 (steps 1–6, final `on` state: `["a", "b", "c", "e"]`).
+**Output**  
+The room is configured with foundational lighting/signage, video conferencing, and breakout collaboration tools for large remote-enabled meetings.

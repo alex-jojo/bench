@@ -1,29 +1,25 @@
-# Install Print Ready Workstation
+# Print Readiness Installation Sequence
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install `print_ready` by leveraging pre-existing foundational components and submit the work order when complete.
+Install the `print_ready` component and submit the work order when all required outputs are installed, using shared prerequisite validation logic.
 
 ## Possible Strategies
-1. Verify foundational components (`runtime_ready`, `glyph_ready`, `font_ready`, `raster_ready`) are present from starting_stock
-2. Install `print_ready` directly as no additional prerequisites are needed
-3. Submit installation once `print_ready` is confirmed
+Install the `print_ready` component directly using the `install_print` tool, as the starting_stock already includes necessary components (font_ready, glyph_ready, raster_ready, runtime_ready). Validate prerequisites explicitly to avoid irreversible failures.
 
 ## Retrieved Lessons
-- **dependency-cu03-cu03-r13**: Confirms `print_ready` can be installed after foundational components (runtime, glyph, font, raster)
-- **install-runtime-and-glyph**: Establishes foundation for downstream dependencies (already satisfied by starting_stock)
-- **dependency-cu03-cu03-r06**: Validates glyph installation with runtime dependency (already satisfied)
+- **component-installation-sequence-print-readiness**: Use prerequisite validation before installing `print_ready`.
+- **dependency-cu03-cu03-r05**: Directly install required components with validation when no intermediate steps are needed.
 
 ## Execution Checklist
-1. **Inspect** available_outputs to confirm `font_ready`, `glyph_ready`, `raster_ready`, `runtime_ready` are present
-2. **Install Print** component using `install_print` tool to produce `print_ready`
-3. **Submit Installation** using `submit_installation` tool when all required outputs are ready
+1. **Inspect Available Outputs**: Confirm `font_ready`, `glyph_ready`, `raster_ready`, and `runtime_ready` are in `available_outputs` via `inspect`.
+2. **Install Print Component**: Execute `install_print` to produce `print_ready`.
+3. **Submit Installation**: Use `submit_installation` once `print_ready` is confirmed in `available_outputs`.
 
 ## Cautions
-- Ensure no missing prerequisites before installing `print_ready` (already validated by starting_stock)
-- Verify work_units (11 remaining) are sufficient for installation and submission
-- Do not install additional components beyond `print_ready` unless required
-- Submission is final and irreversible - confirm all outputs are ready before executing
+- Installing `print_ready` with missing prerequisites voids the image. Verify all dependencies are present before installation.
+- Ensure no redundant installations of unrelated components (e.g., `export`, `preview`) to avoid irreversible failures.
+- Submit only when `print_ready` is explicitly in `available_outputs`.
 
 Current observations and environment feedback always override this skill.

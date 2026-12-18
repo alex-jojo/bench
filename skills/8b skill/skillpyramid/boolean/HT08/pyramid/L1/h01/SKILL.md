@@ -1,38 +1,37 @@
 ---
 name: HT-ht08-h01
 description: |
-  Excludes Songting Hotel when condition **b** (train arrival) is true while delegating condition **a** prioritization to the shared skill
+  Selects the appropriate hotel based on trip conditions when the lead guest arrives by train (condition b = true).
 ---
 
-# HT-ht08-h01 Hotel Selector
+# Hotel Selection for Train Arrival
 
 ## Purpose
-Determines the correct hotel when condition **b** (train arrival) is true, excluding Songting Hotel while delegating condition **a** prioritization to the shared skill.
+Determines the correct hotel for a trip where the lead guest arrives by train (condition b = true) using the standardized condition evaluation workflow.
 
 ## When to Use
-- When condition **b** is true (lead guest arrives by train)
-- When evaluating hotel selection in the order of conditions **a → b → c**
+- When the lead guest arrives by train (condition b = true)
+- When the booking covers three consecutive nights (condition c = true)
+- When the arrival time meets the 22:00 cutoff (condition d = true)
 
 ## Inputs / Expected Context
-- Evaluation of conditions **a**, **b**, and **c** in sequence
-- Confirmation that **b** is the first true condition in the evaluation order (if **a** is false)
+- Trip itinerary with check-in date/time
+- Intercity transportation type (train)
+- Booking duration (three consecutive nights)
+- Arrival time relative to check-in date
 
 ## Workflow
-1. [reuse skill: condition-a-hotel-selector | when: condition **a** is true | provides: prioritized hotel selection for condition **a**]
-2. If condition **b** is true and **a** is false:
-   - Exclude "Songting Hotel" from consideration
-   - Select hotel based on remaining conditions (**b** or **c**)
-3. If all conditions are false, use the default hotel (Hechuan)
+1. [reuse skill: condition-evaluation-workflow | when: conditions a → b → c are evaluated | provides: first true condition's hotel selection]
+2. Apply the hotel selection result from the condition-evaluation-workflow
 
 ## Verification
-- Confirm "Songting Hotel" is excluded when condition **b** is true
-- Validate that condition **a** prioritization is delegated to the shared skill
-- Ensure default hotel (Hechuan) is used when all conditions are false
+- Confirm the condition-evaluation-workflow is called
+- Validate the hotel selection matches the first true condition's outcome
 
 ## Constraints / Guardrails
-- Cannot override condition **a** prioritization if it is explicitly true
-- Must respect the evaluation order (**a → b → c**) when determining the correct hotel
-- Default hotel (Hechuan) is only used when all conditions are false
+- Assumes condition-evaluation-workflow handles all condition logic
+- Only applicable when train arrival (condition b = true) is explicitly met
+- Does not handle hotel-specific mappings directly
 
 ## Output
-- Hotel selection based on condition **b** (train arrival) with condition **a** prioritization delegated
+- The hotel selected based on the first true condition from the evaluation process

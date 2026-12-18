@@ -1,36 +1,29 @@
 ---
 name: multi-select-gb04-r10
 description: |
-  Gift Box Packing for Gift Wrap and First Order with Conditional Item Inclusion
+  Gift Box Packing Skill with Base Gift Wrap Requirements
 ---
 
-### Skill: Gift Box Packing for Gift Wrap and First Order
+# Gift Box Packing Skill (Provisional)
 
-**Applicability Rules:**
-- **Item 'a' (Tea):** Required when `gift_wrap` is true **and** `first_order` is true.  
-- **Item 'e' (Decorative ribbon):** Required when `gift_wrap` is true.  
-- **Item 'x' (Brand sticker):** Required when `first_order` is true.  
-- **Item 'b' (Cookies):** Untested possibility; may be optional or context-dependent.  
-- **Item 'd' (Tasting sample):** Untested possibility; may be optional or context-dependent.  
-- **Item 'c' (Birthday card):** Never required unless `birthday` is true.  
-- **Item 'f' (Extra cushioning pad):** Never required unless `courier` is true.  
-- **Item 'y' (Coaster):** Unresolved; no evidence for or against inclusion.  
+## Applicability Rules
+- **[reuse skill: gift-wrap-base-items | when: gift_wrap is true | provides: a, b, e]**
+- **d (Tasting sample)**: Required if `gift_wrap` is true (confirmed in R10).
+- **a (Tea)**: Required if `first_order` is true (confirmed in R10).
+- **c (Birthday card)**: Never required (birthday is false in R10, and not included).
+- **f (Extra cushioning pad)**: Untested possibility; not included in R10.
+- **x (Brand sticker)**: Untested possibility; not included in R10.
+- **y (Coaster)**: Untested possibility; not included in R10.
 
-**Procedure:**  
-1. [reuse skill: conditional-item-inclusion-based-on-attributes | when: gift_wrap is true and first_order is true | provides: core conditional item inclusion logic]  
-2. Pack `a` (Tea) if `conditional-item-inclusion-based-on-attributes` returns true for item 'a'.  
-3. Pack `e` (Decorative ribbon) if `conditional-item-inclusion-based-on-attributes` returns true for item 'e'.  
-4. Pack `x` (Brand sticker) if `conditional-item-inclusion-based-on-attributes` returns true for item 'x'.  
-5. Avoid packing `b`, `d`, or `y` unless additional attributes (e.g., `member`, `courier`) apply.  
-6. Seal the box only after confirming all required items are included and no extras are present.  
+## Packing & Sealing Procedure
+1. **Reuse base gift wrap items**: When `gift_wrap` is true, invoke `gift-wrap-base-items` to pack `a`, `b`, and `e`.
+2. **Pack `d` (Tasting sample)` if `gift_wrap` is true**.
+3. **Pack `a` (Tea)` if `first_order` is true** (this may duplicate the base item if `gift_wrap` is also true).
+4. **Seal only when the box contains exactly the required items** (no extras, no omissions).
 
-**Unresolved Cases:**  
-- The inclusion of `b` (Cookies) and `d` (Tasting sample) in the failed attempt (R10) suggests they may be optional or context-specific, but no clear rule governs their use.  
-- The absence of `c` (Birthday card) and `f` (Cushioning pad) in the correct box (despite `birthday` being false and `courier` being false) confirms they are not required in this profile.  
-- `y` (Coaster) remains untested; its inclusion depends on unobserved conditions.  
+## Unresolved Uncertainty
+- **f, x, y**: No evidence confirms or rules out their inclusion. Their necessity depends on untested conditions (e.g., `member`, `courier`, or combinations of attributes).
+- **Task failure in R10**: The final box (a, b, d, e) was incorrect, but the exact required items are unresolved. This could imply missing items (e.g., `y`) or excess items (e.g., `a`), but no definitive evidence exists.
 
-**Evidence:**  
-- **R10:** The failed box included `b`, `d`, `a`, and `e` but omitted `x`, leading to a task failure. This implies `x` is required for `first_order` = true, while `b` and `d` are unneeded.  
-- No other trajectories are provided to validate or refute these rules.  
-
-**Note:** This skill applies only to the observed profile (`gift_wrap` = true, `first_order` = true). Other profiles require further analysis.
+## Cited Evidence
+- **R10**: `gift_wrap` = true, `first_order` = true, and the failed box included `a`, `b`, `d`, `e` but excluded `c` (birthday card) and other potential items. The task failure suggests missing or extra items, but the exact rule remains unconfirmed.

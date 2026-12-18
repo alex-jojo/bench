@@ -1,36 +1,44 @@
-# Hotel Selection Based on Travel Policy
+# Hotel Selection Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel based on the company's travel policy by evaluating conditions in a strict priority order (a > b > c > d > e > f). The first true condition determines the hotel selection, with Qinglan Hotel as the default if all conditions are false.
+Select the appropriate hotel based on trip conditions and company travel policies when multiple criteria apply.
 
 ## Possible Strategies
-1. **Evaluate Condition a**: Check if the meeting starts strictly before 09:00 on the day after check-in.
-2. **Evaluate Condition b**: Confirm if the lead guest's final intercity leg is a train (true for train, false for flight/bus/car).
-3. **Evaluate Condition c**: Verify if the booking covers at least three consecutive nights.
-4. **Evaluate Condition d**: Check if arrival is at or after 22:00 on the check-in date.
-5. **Evaluate Condition e**: Confirm if this is the lead guest's first visit to the destination.
-6. **Evaluate Condition f**: Check if at least two people are on the trip.
+1. Evaluate conditions in order: a (meeting time), b (intercity leg), c (consecutive nights)
+2. Use the first true condition to determine the hotel
+3. If all conditions are false, use the default option
 
 ## Retrieved Lessons
-- **Condition-evaluation-process (L0)**: Conditions must be evaluated in strict order (a > b > c > d > e > f). The first true condition determines the hotel selection.
-- **HT-ht07-h16 (L1)**: Overrides for conditions c (three consecutive nights) and d (arrival after 22:00) are handled explicitly.
-- **HT-ht07-h06 (L1)**: Train arrival (b = true) triggers specific hotel selection (Songting Hotel), but this does not apply here.
+- When condition a (meeting before 09:00) is true, Qinglan Hotel is ruled out (HT-ht07-h18)
+- When condition c (3 consecutive nights) is true and e (first visit) is false, Yunbo Hotel is ruled out (HT-ht07-h10)
+- When condition b (train arrival) is true, Songting Hotel (HT-ht07-h06) or Hechuan Hotel (HT-ht07-h14) may apply
+- Condition a takes precedence over other conditions
 
 ## Execution Checklist
-- **Condition a**: The meeting starts at 08:59, which is strictly before 09:00 → **True**.
-- **Condition b**: The lead guest arrives via an intercity coach (not a train) → **False**.
-- **Condition c**: The booking covers 3 consecutive nights → **True**.
-- **Condition d**: Arrival is at 21:59, which is before 22:00 → **False**.
-- **Condition e**: The lead guest has visited before → **False**.
-- **Condition f**: Two travelers (including lead guest) → **True**.
-
-**First True Condition**: Condition **a** (meeting time) is the first true condition.
+1. Confirm trip details: 
+   - 2 travelers (f = true)
+   - Lead guest has visited before (e = false)
+   - Arriving by coach (b = false)
+   - 3 consecutive nights (c = true)
+   - Arrival at 21:59 (d = false)
+   - Meeting at 08:59 (a = true)
+2. Evaluate conditions in order:
+   - Condition a is true (meeting before 09:00)
+   - Conditions b, c, d, e, f are false or irrelevant
+3. Apply condition a: 
+   - Rule out Qinglan Hotel (HT-ht07-h18)
+   - Rule out Songting Hotel (HT-ht07-h04)
+   - Remaining options: Yunbo Hotel or Hechuan Hotel
+4. Consider condition c (3 consecutive nights):
+   - HT-ht07-h10 rules out Yunbo Hotel for c = true
+   - Final selection: Hechuan Hotel
 
 ## Cautions
-- **Condition a** is true, but no explicit hotel mapping for this condition is provided in retrieved skills.
-- **Condition c** is also true, but it is evaluated after condition a.
-- **Default Option**: If no condition is mapped to a specific hotel, the default (Qinglan Hotel) is used. However, based on the framework, the first true condition (a) should determine the selection. Since no explicit mapping exists for condition a, the default is applied.
+- Condition a takes precedence over other conditions
+- Default option is only used when all conditions are false
+- Arrival time and meeting times must be carefully checked against policy thresholds
+- Avoid selecting hotels associated with conditions that are not met
 
 Current observations and environment feedback always override this skill.

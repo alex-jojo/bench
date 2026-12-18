@@ -1,34 +1,40 @@
 ---
 name: multi-select-ol12-r11
 description: |
-  Onboarding Letter Section Inclusion Rules with Shared Foundations
+  Ensures core onboarding sections are included while addressing conditional requirements
 ---
 
-# Onboarding Letter Section Inclusion Rules
+# Onboarding Section Selection with Appointment Guarantee
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes, reusing mandatory foundational sections.
+Selects required onboarding sections while ensuring the foundational Appointment (a) section is always included through a reusable component.
 
 ## When to Use
-When generating an onboarding letter for an employee with known attributes (support_requested, normally_remote, cross_city_move, cohort_training, company_equipment).
+- When determining required onboarding sections for new employees
+- When resolving dependencies between section requirements
 
 ## Inputs / Expected Context
-- Employee attributes: support_requested, normally_remote, cross_city_move, cohort_training, company_equipment
-- Reference data for conditional sections (e.g., relocation details, access slots, handover info)
+- Employee attributes: `cohort_training`, `company_equipment`, `support_requested`, `normally_remote`, `cross_city_move`
+- Onboarding workflow context
 
 ## Workflow
-1. [reuse skill: always-required-sections | when: base structure required | provides: Position & Start Date, Contact Information]
-2. If `support_requested` is true, include Section e with relocation details
-3. If `normally_remote` is false, include Section f with access slot
-4. If `cross_city_move` is false, include Section d with handover details
+1. [reuse skill: always-appointment | when: onboarding workflow starts | provides: ensures section a is added]
+2. Evaluate `support_requested = true` → include "e" (Relocation support)
+3. Evaluate `cohort_training = true` → include "c" (Training schedule)
+4. Evaluate `company_equipment = true` → include "d" (Equipment handover)
+5. Evaluate `normally_remote = true` → consider "f" (Remote access) based on policy
+6. Exclude "x" (Referral award) and "y" (Anniversary benefit) as untested policies
 
 ## Verification
-Confirm mandatory sections a/b are present via reuse, and conditional sections e/f/d appear only when their attributes are true.
+- Confirm section 'a' is present in the draft
+- Validate conditional sections against fact values
+- Ensure no untested sections are included
 
 ## Constraints / Guardrails
-- Cannot omit mandatory sections a/b
-- Conditional sections must match exact attribute values
-- No duplicate sections allowed
+- Cannot override the mandatory inclusion of section 'a'
+- Conditional sections must be evaluated against explicit policy rules
+- Unresolved dependencies must be explicitly noted
 
 ## Output
-Onboarding letter with Position/Start Date and Contact Info always included, plus conditional sections based on employee attributes
+- Complete onboarding section selection with guaranteed Appointment (a)
+- Conditional sections based on verified employee attributes

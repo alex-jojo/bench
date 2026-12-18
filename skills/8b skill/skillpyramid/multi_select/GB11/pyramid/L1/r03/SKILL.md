@@ -1,36 +1,27 @@
 ---
 name: multi-select-gb11-r03
 description: |
-  Gift box packing policy with conditional item inclusion based on order attributes
+  Gift Box Packing Skill (Profile-27) with conditional item inclusion
 ---
 
-## Purpose
-Apply conditional rules to include specific items in the gift box based on order attributes, with exclusions for unneeded items.
+## Gift Box Packing Skill (Profile-27) with Conditional Item Inclusion
 
-## When to Use
-- When packing a gift box for an order with known attributes
-- When order attributes like `gift_wrap`, `birthday`, or `member` are relevant
+### Applicability Rules
+- **c (Birthday card)**: Required **if** `birthday` is true.  
+- **e (Decorative ribbon)**: Required **if** `gift_wrap` is true.  
+- **y (Coaster)**: Required **if** `gift_wrap` is true.  
+- **f (Extra cushioning pad)**: Never required.  
+- **x (Brand sticker)**: Never required.  
 
-## Inputs / Expected Context
-- Order attributes: `gift_wrap`, `birthday`, `member`
-- Shelf item IDs: a (Tea), b (Cookies), c (Birthday card), d (Tasting sample), e (Decorative ribbon)
+### Packing & Sealing Procedure
+1. [reuse skill: conditional-item-inclusion | when: `birthday` is true | provides: birthday card inclusion]  
+2. [reuse skill: conditional-item-inclusion | when: `gift_wrap` is true | provides: ribbon and coaster inclusion]  
+3. Exclude items `f` and `x` as they are never required.  
+4. Seal when the box contains exactly the required items (no extras).  
 
-## Workflow
-1. [reuse skill: conditional-item-inclusion | when: gift_wrap, birthday, member | provides: conditional item inclusion]
-2. Exclude `y` (Coaster) from the box
-3. If `gift_wrap` is true, additionally pack `d` (Tasting sample)
-4. If `member` is true, exclude `a` (Tea) from the box
-5. Seal the box once all required items are included (no extra units)
+### Unresolved Uncertainty
+- **Items `d`, `a`, and `b`**: Removed from inclusion logic as they lack clear attribute linkage in this skill. Their inclusion in prior attempts may reflect synthetic script artifacts.  
+- **Excluded items `f` and `x`**: Explicitly excluded based on historical exclusion in R03.  
 
-## Verification
-- Confirm items are included exactly when their corresponding attribute is true
-- Ensure no unneeded items like `y` are packed
-- Validate `d` is included for `gift_wrap` and `a` is excluded for `member`
-
-## Constraints / Guardrails
-- Assumes `gift_wrap` requires `e` and `x` (from conditional-item-inclusion)
-- Excludes `y` and `a` for `member` based on R03-specific rules
-- Does not handle `courier` or `first_order` attributes
-
-## Output
-- A box containing only items required by the active order attributes (excluding `y` and `a` for `member`)
+### Cited Evidence
+- **R03**: Task failed with overpacked items `d`, `e`, `a`, `b`, `y`, `c`. Conditional inclusion of `c`, `e`, and `y` aligns with `birthday` and `gift_wrap` attributes, while `d`, `a`, and `b` lack defined rules. Excluded items `f` and `x` were omitted in prior attempts.

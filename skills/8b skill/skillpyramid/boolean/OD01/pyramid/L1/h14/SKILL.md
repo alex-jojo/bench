@@ -1,35 +1,36 @@
 ---
 name: od-od01-h14
 description: |
-  Determines promotion by reusing the CNY 20 off condition evaluation logic for weekend orders (f).
+  Determines promotion based on app usage (c) and weekend (f) facts by reusing condition evaluation logic.
 ---
 
-# Promotion Evaluation for Weekend Orders
+# OD-od01-h14 Promotion Evaluation
 
 ## Purpose
-Applies the "CNY 20 off" promotion when the order was placed on a weekend (f), using the shared condition logic from the cny-20-off-promotion-condition-check skill.
+Identifies applicable promotions using app channel (c) and weekend (f) facts through delegated condition evaluation.
 
 ## When to Use
-- When evaluating promotions for orders placed on weekends (f).
-- When the first true condition among the shared promotion logic (e, d, f) determines the promotion.
+When determining promotions for orders placed via app (c) on weekends (f), with subtotal and store-brand conditions handled by a shared evaluation skill.
 
 ## Inputs / Expected Context
-- Order facts: `f` (Saturday/Sunday).
-- Condition evaluation order: `e`, `d`, `f` (from cny-20-off-promotion-condition-check).
+- Fact c: Order placed through the app
+- Fact f: Order placed on Saturday or Sunday
+- Fact d: Subtotal ≥ CNY 200 (handled by shared logic)
+- Fact e: Store-brand item (handled by shared logic)
 
 ## Workflow
-1. [reuse skill: cny-20-off-promotion-condition-check | when: f (weekend) | provides: promotion logic]
-2. If the reused skill returns "CNY 20 off", apply it.
-3. If all conditions are false, default to "No promotion".
+1. [reuse skill: evaluate-promotion-conditions | when: d, e, f facts are available | provides: promotion label]
+2. Uses the first true condition from the shared evaluation to determine promotion
+3. Applicable when app channel (c) or weekend (f) facts are true
 
 ## Verification
-- Confirm "CNY 20 off" is applied when weekend (f) is true and conditions are met.
-- Ensure "No promotion" is selected when all conditions are false.
+Confirm promotion label comes from the shared condition evaluation skill. Validate that weekend (f) or app (c) facts trigger the correct promotion.
 
 ## Constraints / Guardrails
-- Relies on the cny-20-off-promotion-condition-check skill's condition order (e → d → f).
-- Ignores app usage (c) as it is not part of the merged promotion logic.
+- Requires proper context for d, e, and f facts
+- Cannot be used without the shared evaluation skill
+- Only applies when app (c) or weekend (f) facts are true
+- Preserves original condition evaluation order from shared skill
 
 ## Output
-- "CNY 20 off" if weekend (f) is true and conditions are met.
-- "No promotion" if all conditions are false.
+Promotion label determined by the shared condition evaluation logic, with app (c) and weekend (f) facts as key triggers.

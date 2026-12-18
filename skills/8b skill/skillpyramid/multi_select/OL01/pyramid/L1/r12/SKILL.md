@@ -1,44 +1,38 @@
 ---
 name: multi-select-ol01-r12
 description: |
-  Provisional Skill: Onboarding Letter Section Inclusion Rules with Reuse
+  Onboarding section selection with equipment and support requirements
 ---
 
-# Provisional Skill: Onboarding Letter Section Inclusion Rules  
+# Onboarding Section Selection
 
 ## Purpose
-Determines which sections to include in onboarding letters by reusing mandatory sections and delegating conditional logic to specialized skills.
+Determines required onboarding sections based on equipment provisions, relocation needs, and work location parameters.
 
 ## When to Use
-- When generating an onboarding letter for any employee
-- After verifying employee attributes (cohort_training, cross_city_move, support_requested, normally_remote, company_equipment)
+When configuring onboarding workflows for new employees with equipment needs or relocation requests.
 
 ## Inputs / Expected Context
-- Employee's position name
-- Start date of employment
-- Contact name
-- Email address
-- Cohort training status (cohort_training)
-- Cross-city move status (cross_city_move)
-- Relocation support request (support_requested)
-- Remote work status (normally_remote)
-- Company equipment provision (company_equipment)
+- company_equipment (boolean)
+- support_requested (boolean)
+- cross_city_move (boolean)
+- normally_remote (boolean)
 
 ## Workflow
-1. [reuse skill: position-start-date-contact-details | when: letter generation | provides: position/start date and contact details]
-2. Delegate conditional section inclusion to specialized skills based on employee attributes
+1. [reuse skill: appointment-scheduling | when: cross_city_move is true and normally_remote is false | provides: Appointment (a)]
+2. If company_equipment is true, add section d ("Equipment handover")
+3. If support_requested is true, add section e ("Relocation support")
+4. If cross_city_move is true and normally_remote is false, also add section c ("Training schedule")
+5. Sections f ("Remote access"), y ("Anniversary benefit"), and x ("Referral award") remain untested possibilities
 
 ## Verification
-- Confirm mandatory sections "a" and "b" are included via reuse of position-start-date-contact-details
-- Validate conditional sections are delegated to specialized skills
-- Ensure no duplicate sections are added
-- Confirm all fields match reference data exactly
+Confirm that required sections are included based on policy conditions while maintaining the mandatory appointment scheduling through the reused skill.
 
 ## Constraints / Guardrails
-- Always reuse position-start-date-contact-details for sections "a" and "b"
-- Conditional sections must be handled by dedicated skills
-- Do not modify reuse references or remove mandatory sections
-- Fields must match reference data exactly
+- Must include appointment scheduling when cross-city movement occurs for on-site employees
+- Equipment handover is required when company_equipment is true
+- Relocation support is mandatory when requested
+- Untested sections should not be assumed necessary without explicit policy justification
 
 ## Output
-- A completed onboarding letter with mandatory sections "a" and "b" via reuse of position-start-date-contact-details, and conditional sections managed by specialized skills
+Curated list of required onboarding sections with mandatory appointment scheduling for applicable cases

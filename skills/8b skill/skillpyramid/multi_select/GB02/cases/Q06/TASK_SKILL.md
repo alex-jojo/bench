@@ -1,38 +1,30 @@
-# Gift Box Packing Verification for Member with Gift Wrap
+# Gift Box Conditional Packing Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Pack exactly one unit of required shelf items for orders with `gift_wrap: true` and `member: true`, ensuring compliance with store policies and shelf availability.
+Determine which items to pack based on order attributes like gift_wrap, member, and other flags, then pack and seal the box correctly.
 
 ## Possible Strategies
-1. Confirm `gift_wrap: true` and `member: true` attributes
-2. Always include Tea (a) and Cookies (b) as base items
-3. Add Decorative ribbon (e) for gift wrapping
-4. Add Brand sticker (x) for member status
-5. Verify no other items are included
+1. **Check `gift_wrap`**: If true, pack `e` (Decorative ribbon) and `f` (Extra cushioning pad) based on historical patterns.
+2. **Check `member`**: If true, pack `a` (Tea) and `b` (Cookies) as part of member benefits.
+3. **Avoid packing** items not explicitly required by the above conditions (e.g., `c`, `d`, `x`, `y`).
+4. **Seal** the box only when it contains exactly the required items (no extras).
 
 ## Retrieved Lessons
-- Always include Tea (a) and Cookies (b) as base items (from multi-select-gb02-r09)
-- Add Decorative ribbon (e) when `gift_wrap: true` (from multi-select-gb02-r06)
-- Add Brand sticker (x) when `member: true` (from multi-select-gb02-r04)
-- Avoid extra items beyond required components (from multi-select-gb02-r16)
+- **Conditional-item-inclusion**: Use `gift_wrap` to include `e`, `member` to include `a` and `b`.
+- **multi-select-gb02-r09**: When `gift_wrap` is true, include `f` (Extra cushioning pad).
+- **multi-select-gb02-r15**: Exclude `c` (Birthday card) and `d` (Tasting sample) since `birthday` and `first_order` are false.
 
 ## Execution Checklist
-- Confirm `gift_wrap: true` and `member: true` in order attributes
-- Pack `a` (Tea) - First required item
-- Pack `b` (Cookies) - Second required item
-- Pack `e` (Decorative ribbon) - For gift wrapping
-- Pack `x` (Brand sticker) - For member status
-- Reserve one call to seal the box
-- Verify box contains exactly: [a, b, e, x]
-- Call seal() when all required items are included
+- **Check `gift_wrap` is true**: Pack `e` (Decorative ribbon) and `f` (Extra cushioning pad).
+- **Check `member` is true**: Pack `a` (Tea) and `b` (Cookies).
+- **Verify no other items are included**: Ensure `c`, `d`, `x`, `y` are excluded.
+- **Seal the box**: Only after confirming the box contains exactly `a`, `b`, `e`, and `f`.
 
 ## Cautions
-- Do not add extra cushioning (f) or birthday card (c) when not required
-- Ensure no items are omitted from required list
-- Verify shelf inventory contains all required items
-- Complete within 12 calls including sealing
-- Avoid combining with skills that conditionally add a or b
+- **Do not include** `c` (Birthday card) or `d` (Tasting sample) since `birthday` is false and `first_order` is false.
+- **Avoid adding** `x` (Brand sticker) or `y` (Coaster) unless explicitly required by untested conditions.
+- **Reserve one call** to seal the box after all required items are packed.
 
 Current observations and environment feedback always override this skill.

@@ -1,31 +1,33 @@
-# Email Priority Evaluator
+# Email Priority Assessment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the priority (P0-P3) of an email based on predefined conditions related to service failure, business impact, workaround availability, deadlines, executive senders, and urgent requests.
+Assigns priority (P0, P1, P2, P3) based on service failure, customer impact, executive sender, or urgent request.
 
 ## Possible Strategies
-1. Check if (service failure AND business impact) OR no workaround is true → assign P0
-2. If Condition 1 is false, check if (deadline AND executive sender) OR urgent request is true → assign P1
-3. If Conditions 1 and 2 are false, check if executive sender OR urgent request is true → assign P2
-4. If all conditions are false, assign P3
+1. Check if service failure (a) and customer impact (b) are both true → P0
+2. If not, check if sender is executive (e) or urgent request (f) → P2
+3. If no deadline (d) and no executive/urgent request → P3
+4. If deadline (d) exists → P1
 
 ## Retrieved Lessons
-- Uses ordered condition evaluation with (a OR e OR f) → P0, (b OR d) → P1, (c) → P2, default P3
-- Prioritizes service failure with business impact or no workaround as highest priority (P0)
-- Treats executive sender and urgent request as secondary factors unless higher-priority conditions are false
+- mx-email-priority-check: Executive urgency (e/f) triggers P2 when higher conditions (a/b) are false
+- priority-assessment: No workaround (c) overrides other conditions for P0
+- mx-priority-check: Deadline (d) and customer impact (b) influence P1/P2 decisions
 
 ## Execution Checklist
-- Check if service failure (a) is true and business impact (b) is true, or no workaround (c) is true → P0
-- If not, check if deadline (d) is true and executive sender (e) is true, or urgent request (f) is true → P1
-- If not, check if executive sender (e) is true or urgent request (f) is true → P2
-- If none of the above, assign P3
+1. **Check service failure (a)**: "internal processing service has failed" → **True**
+2. **Check customer impact (b)**: "customer has confirmed their work is proceeding normally" → **False**
+3. **Check no workaround (c)**: "no workaround available" → **True**
+4. **Check deadline (d)**: "no delivery date or completion deadline" → **False**
+5. **Check executive sender (e)**: "sender is Chief Operating Officer" → **True**
+6. **Check urgent request (f)**: "This is urgent. Please act immediately" → **True**
 
 ## Cautions
-- Conditions must be evaluated in strict order (1 > 2 > 3)
-- Priority mappings are fixed: P0 > P1 > P2 > P3
-- No condition overrides the priority of a higher-numbered condition
-- Deadline and urgent request conditions are secondary unless higher-priority conditions are false
+- P0 takes precedence over all other conditions
+- Executive urgency (e/f) only applies when a/b are false
+- No workaround (c) overrides other conditions for P0
+- Deadline (d) and customer impact (b) are secondary to a/c/e/f
 
 Current observations and environment feedback always override this skill.

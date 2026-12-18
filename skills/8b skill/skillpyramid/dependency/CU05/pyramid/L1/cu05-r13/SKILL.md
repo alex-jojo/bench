@@ -1,31 +1,35 @@
 ---
 name: dependency-cu05-cu05-r13
 description: |
-  Sequential Component Installation for Print Readiness with Runtime Prerequisite
+  Provisional Skill: Sequential Component Installation for Print Readiness with Base Component Reuse
 ---
 
-### Provisional Skill: Sequential Component Installation for Print Readiness with Runtime Prerequisite  
-**Supported Rules**:  
-1. **Dependency Chain**: To achieve `print_ready`, install components in the order: `runtime_ready` → `glyph_ready` → `font_ready` → `text_ready` → `raster_ready` → `print_ready`. This sequence was validated in the trajectory, where each step added a prerequisite for the next.  
-2. **Single-Use Installation**: Installing a component that is already present or missing prerequisites voids the image. The trajectory avoided this by ensuring each component was installed only once and in dependency order.  
-3. **Resource Management**: Each installation consumes 1 work unit. The trajectory used 5 units (initial 11 → final 5), leaving 6 units for submission.  
+### Provisional Skill: Sequential Component Installation for Print Readiness with Base Component Reuse
 
-**Observations**:  
-- The trajectory successfully achieved `print_ready` by installing all preceding components.  
-- No irreversible failures occurred, and submission was accepted.  
+**Purpose**  
+Installs core components via a reusable base sequence, then adds raster and print components to achieve print readiness.
 
-**Unresolved Cases**:  
-- **Alternative Order**: The evidence does not rule out other installation sequences (e.g., skipping `raster_ready`). However, the trajectory’s success with this order supports it as a valid path.  
-- **Implicit Dependencies**: The requirement to install `runtime_ready` first may stem from unspoken dependencies (e.g., system runtime for other components), but this is untested.  
+**When to Use**  
+When installing components for print readiness requiring runtime, glyph, font, text, raster, and print in sequence.
 
-**Caveats**:  
-- This sequence is provisional; other valid orders may exist.  
-- The trajectory does not test installing `print_ready` without prior components, so dependencies are inferred but not confirmed.
+**Inputs / Expected Context**  
+- `runtime_ready` must be available from starting stock  
+- No prior installations of glyph, font, text, raster, or print  
+- `core-component-installation` must be available as a reusable skill  
 
-## Workflow
-[reuse skill: runtime-installation | when: installing runtime_ready | provides: runtime_ready]  
-1. Execute `install_glyph` to produce `glyph_ready`  
-2. Execute `install_font` to produce `font_ready`  
-3. Execute `install_text` to produce `text_ready`  
-4. Execute `install_raster` to produce `raster_ready`  
-5. Execute `install_print` to produce `print_ready`
+**Workflow**  
+1. [reuse skill: core-component-installation | when: runtime, glyph, font, text prerequisites | provides: text_ready]  
+2. Install `raster` to enable image processing  
+3. Install `print` to finalize print-ready output  
+
+**Verification**  
+Check that `text_ready` (from base skill) appears in `available_outputs` before proceeding, then confirm `raster_ready` and `print_ready` are added sequentially.
+
+**Constraints / Guardrails**  
+- Must follow base skill's exact order (runtime → glyph → font → text) through reuse  
+- Cannot modify or skip steps in the base skill sequence  
+- Installing any component out of sequence voids the image  
+- Each installation consumes 1 work unit  
+
+**Output**  
+Provides `print_ready` as the final output, satisfying prerequisites for print workflows while reusing core component installation logic

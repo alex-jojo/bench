@@ -1,46 +1,36 @@
 ---
 name: dependency-r08-r17
 description: |
-  Provisional Skill: Dictionary Attachment and Group Expansion Precedes Mapping for Reporting Lines
+  Provisional Skill: Dictionary Attachment and Mapping Lines for Reporting-Line Assignment
 ---
 
-### Provisional Skill: Dictionary Attachment and Group Expansion Precedes Mapping for Reporting Lines
+### Provisional Skill: Dictionary Attachment and Mapping Lines for Reporting-Line Assignment
 
-#### **Established Observations**  
-1. **Necessity of `load_dictionary`**: The trajectory confirms that attaching the account dictionary (`dictionary_attached`) is a prerequisite for subsequent processing.  
-2. **Group Expansion Requirement**: The shared `expand-group` operation must precede `map_lines` to ensure expanded group outputs (`period_expanded`, `account_expanded`, or `store_expanded`) are available.  
-3. **Irrelevance of `aggregate`**: The attempt to use `aggregate` failed immediately, voiding the candidate.  
+**Purpose**  
+Attach the account dictionary and assign reporting lines to original postings, producing the required `mapped_rows` deliverable.
 
-#### **Distinguished Possibilities**  
-- **Ruled Out**: The use of `aggregate` is invalid here.  
-- **Confirmed**: Invoking `expand-group` (after `load_dictionary`) is required to produce the expanded group output needed for `map_lines`.  
+**When to Use**  
+When the deliverable requires `mapped_rows` and the worksheet contains `source_rows`, `account_index`, and `dictionary_attached` (via `load_dictionary`).
 
-#### **Applicability and Constraints**  
-- **Rule**: For tasks requiring `mapped_rows`, `load_dictionary` must precede `expand-group`, which in turn must precede `map_lines`. Aggregation tools like `aggregate` are irrelevant.  
-- **Limitation**: This skill applies only to workflows where `mapped_rows` is the target output and `dictionary_attached` is already available.  
+**Inputs / Expected Context**  
+- `source_rows` from the supplier's batch.  
+- `account_index` for linking accounts to keys.  
+- `dictionary_attached` to enable mapping.  
+- No prior expansion of the same group (e.g., `period`, `account`, `store`) by the supplier or during this order.  
 
-#### **Citations**  
-- Trajectory **R17** confirms the failure of `aggregate` (Step 4) and the success of `load_dictionary` (Step 2).  
+**Workflow**  
+1. [reuse skill: expand-group-to-materialize-key | when: group expansion needed | provides: expanded group key]  
+2. Load the account dictionary (`load_dictionary`) to attach it to the workbook.  
+3. Map lines (`map_lines`) to assign reporting lines to original postings, producing `mapped_rows`.  
+4. Verify `mapped_rows` is available in `available_outputs` before proceeding to publication.  
 
-[reuse skill: expand-group | when: group expansion required | provides: expanded group output]
+**Verification**  
+Confirm `mapped_rows` is present in `available_outputs` and matches the expected structure. If the operation fails, the candidate is voided, and the order must be re-evaluated.  
 
-#### **Workflow**  
-1. **Attach Dictionary**: Use `load_dictionary` to ensure the account dictionary is attached to the workbook.  
-2. **Expand Group**: [reuse skill: expand-group | when: group expansion required | provides: expanded group output]  
-   - Identify the required group type (period, account, or store) from the context.  
-   - Expand the group using the corresponding `expand_*` tool (`expand_period`, `expand_account`, or `expand_store`).  
-   - Verify the expanded group output (`period_expanded`, `account_expanded`, or `store_expanded`) appears in `available_outputs`.  
-3. **Map Lines**: Proceed to `map_lines` after confirming the expanded group output is available.  
+**Constraints / Guardrails**  
+- **Single-use**: Applying this operation again on the same group voids the candidate.  
+- **Prerequisites**: Ensure `account_index` and `dictionary_attached` are available before mapping.  
+- **Irreversibility**: Failed expansions (e.g., due to missing prerequisites) permanently void the candidate.  
 
-#### **Verification**  
-- Confirm `dictionary_attached` and the expanded group output (`period_expanded`, `account_expanded`, or `store_expanded`) are present in `available_outputs`.  
-- Ensure no irreversible failures occur during expansion (e.g., attempting to expand a non-outermost group).  
-
-#### **Constraints / Guardrails**  
-- **Outermost Group Requirement**: Expanding a non-outermost group voids the candidate. Always verify the group is the outermost remaining.  
-- **Prerequisite Check**: This skill assumes the group is missing from `available_outputs`. If it is already present, this skill is unnecessary.  
-- **No Redundancy**: This skill does not handle aggregation or mapping; it only ensures the expanded group output is available for subsequent steps.  
-
-#### **Output**  
-- The expanded group output (`period_expanded`, `account_expanded`, or `store_expanded`) added to `available_outputs`.  
-- The `mapped_rows` output produced by `map_lines` after this skill completes.
+**Output**  
+The `mapped_rows` deliverable, enabling downstream steps like aggregation or publication.

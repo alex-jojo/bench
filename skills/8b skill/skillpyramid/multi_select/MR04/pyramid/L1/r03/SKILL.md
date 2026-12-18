@@ -1,33 +1,38 @@
 ---
 name: multi-select-mr04-r03
 description: |
-  Provisional Skill: Room Setup Based on Booking Attributes using attribute-based device control
+  Skill: Device Requirements for Large Meetings with Remote Attendees and Breakout Groups
 ---
 
-### Provisional Skill: Room Setup Based on Booking Attributes
+### Skill: Device Requirements for Large Meetings with Remote Attendees and Breakout Groups
 
 **Purpose**  
-Configure room devices using a standardized attribute-based system to ensure consistent setup across different booking scenarios.
+Configures essential devices for large meetings with remote attendees and breakout groups, including baseline lighting.
 
 **When to Use**  
-- When setting up a room based on booking attributes like `presentation`, `large_meeting`, or `breakout_groups`.  
-- When device states need to be determined through attribute combinations.  
+For meetings where `large_meeting = true`, `remote_attendees = true`, and `breakout_groups = true`, excluding training sessions or presentations.
 
 **Inputs / Expected Context**  
-- Current booking attributes: `presentation`, `remote_attendees`, `training`, `large_meeting`, `breakout_groups`.  
-- Initial device states from the room observation.  
+- `large_meeting = true`  
+- `remote_attendees = true`  
+- `breakout_groups = true`  
+- `training = false`  
+- `presentation = false`  
 
 **Workflow**  
-1. **Trigger attribute evaluation**: Use [reuse skill: set-device-states-by-attributes | when: attribute-based setup | provides: device state determination] to apply standardized rules.  
-2. **Confirm completion**: Call `ready()` after all required devices are correctly configured.  
+1. [reuse skill: main-lighting-enabling | when: meeting setup | provides: Main lighting (a)]  
+2. Enable device `d` (Video Conferencing Terminal) for remote attendees.  
+3. Enable device `f` (Shared Whiteboard Link) for breakout groups.  
+4. Enable device `b` (Door Occupancy Sign) for large meetings.  
 
 **Verification**  
-- Confirm devices match the final on-list after applying attribute-based rules.  
-- Ensure no device is left in an incorrect state (e.g., `y` must be off for `presentation`).  
+- The on-list must include `a`, `b`, `d`, and `f`.  
+- Device `e` (Lectern Amplification) must be excluded when `presentation = false`.  
 
 **Constraints / Guardrails**  
-- Only use attributes explicitly defined in the booking context.  
-- If multiple rules apply to a device, prioritize the most specific attribute combination.  
+- Cannot apply to training sessions (`training = true`) or meetings with presentations.  
+- Main lighting (a) is always required and cannot be omitted.  
+- Device `e` is explicitly excluded when `presentation = false`.  
 
 **Output**  
-- A list of devices in the correct state based on the booking attributes.
+The on-list contains `a` (Main lighting), `b` (Door Occupancy Sign), `d` (Video Conferencing Terminal), and `f` (Shared Whiteboard Link), confirming readiness for large meetings with remote attendees and breakout groups.

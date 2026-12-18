@@ -1,47 +1,34 @@
 ---
-name: ht-ht09-h09
+name: HT-ht09-h09
 description: |
-  Hotel selection based on condition evaluation and lead guest travel details
+  Selects a hotel using shared condition-checking logic with specific overrides for condition b scenarios.
 ---
 
-# Hotel Selection with Condition Evaluation
+# HT-ht09-h09 Hotel Selector
 
 ## Purpose
-Selects the appropriate hotel based on condition evaluation order and lead guest travel characteristics.
+Selects a hotel by evaluating trip conditions using shared condition-checking logic with specific overrides for condition b scenarios.
 
 ## When to Use
-- Hotel selection requires condition-based prioritization
-- The lead guest's travel method and trip characteristics are known
-- Condition evaluation order (a → b → c) is standardized
+When conditions a, b, c must be evaluated sequentially to determine a hotel selection, with special handling for condition b overrides.
 
 ## Inputs / Expected Context
-- Condition a status (meeting before 09:00 post-check-in)
-- Condition b status (train intercity leg)
-- Condition c status (three consecutive nights)
-- Default hotel option
-- Lead guest's intercity travel method
-- Trip participant count
+- Conditions a, b, c (boolean flags)
+- Hotel mappings for conditions (from shared logic)
+- Trip itinerary details (arrival time, meeting schedule)
 
 ## Workflow
-[reuse skill: condition-evaluation-order | when: conditions a/b/c need evaluation | provides: ordered condition checking]
-1. Evaluate conditions a, b, and c using the standardized order
-2. If condition b (train arrival) is true, select hotel based on train-specific mapping
-3. If condition a (early meeting) is true, apply morning-focused hotel selection
-4. If condition c (consecutive nights) is true, prioritize extended stay options
-5. If all conditions fail, apply default hotel selection
+1. [reuse skill: condition-to-hotel-selector | when: conditions a, b, c are evaluated | provides: hotel selection via condition priority]
+2. If condition `b` is true and condition `a` is false, the selected hotel is not Yunbo Hotel. This override ensures compliance with observed feedback that Yunbo Hotel is invalid in this specific condition combination.
 
 ## Verification
-- Confirm condition evaluation follows a → b → c sequence
-- Validate train-specific hotel mapping when condition b is true
-- Ensure default logic activates when all conditions fail
-- Check that hotel selection aligns with trip characteristics
+Confirm the selected hotel matches the first true condition's mapping or the default logic, with explicit validation that Yunbo Hotel is excluded when condition b is true and a is false.
 
 ## Constraints / Guardrails
-- Must be used with defined condition-to-hotel mappings
-- Evaluation order cannot be modified without revalidation
-- Default logic must be explicitly defined for each use case
-- Train-specific mapping only applies to conventional passenger trains
+- Conditions must be evaluated in the strict order: a → b → c.
+- Default logic is only used when all three conditions are false.
+- Explicit override: When condition b is true and a is false, Yunbo Hotel is not selected.
+- Must be paired with condition-specific hotel mappings for accurate results.
 
 ## Output
-- Selected hotel based on first true condition or default logic
-- Explicit indication of which condition triggered the selection
+The hotel selected based on the first true condition or default logic, with condition b overrides applied.

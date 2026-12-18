@@ -1,33 +1,34 @@
-# File Ownership Determination
+# Codeowner Determination Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the team ownership of a changed file by evaluating its path against a prioritized set of conditions.
+Classify file ownership by evaluating path components against priority conditions to select the correct CODEOWNERS team.
 
 ## Possible Strategies
-1. **Check Condition a**: If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, assign `@example/payments`.
-2. **Check Condition b**: If the path starts with `sdk/tests/`, assign `@example/quality`.
-3. **Check Condition c/d/e**: If any directory component is `generated`, `v2`, or `models`, assign `@example/sdk-tooling`.
-4. **Default**: If none of the above conditions apply, assign `@example/core`.
+1. **Check condition a**: If the path starts with `sdk/tests/payments/`, assign to `@example/payments`.
+2. **Check condition b**: If the path starts with `sdk/tests/`, assign to `@example/quality`.
+3. **Check condition c/d/e**: If any directory is `generated`, `v2`, or `models`, assign to `@example/core` or `@example/sdk-tooling` based on priority.
+4. **Default**: If none apply, use the default rule (e.g., `@example/core` for `generated`).
 
 ## Retrieved Lessons
-- **Condition b** (path starts with `sdk/tests/`) maps to `@example/quality` and overrides other conditions. 
-- **Condition c/d/e** (directories `generated`, `v2`, or `models`) map to `@example/sdk-tooling` but are only evaluated if earlier conditions fail.
-- **Default** (`@example/core`) applies when no conditions are met.
+- **CO-co05-h10** and **CO-co05-h04**: Paths starting with `sdk/tests/payments/` (condition a) are owned by `@example/payments`, overriding condition b.
+- **CO-co05-h17**: Paths starting with `sdk/tests/` (condition b) are owned by `@example/quality` unless condition a applies.
+- **CO-co05-h18**: Paths containing `generated` (condition c) are owned by `@example/core`.
+- **CO-co05-h09**: Paths with `generated` and in `sdk/tests/` may map to `@example/payments` if condition a is not met, but this is ambiguous.
 
 ## Execution Checklist
-- **Check Condition a**: Does the path start with `sdk/src/payments/` or `sdk/tests/payments/`?  
+- **Check condition a**: Does the path start with `sdk/tests/payments/`?  
   - If yes → `@example/payments`.
-- **Check Condition b**: Does the path start with `sdk/tests/`?  
-  - If yes → `@example/quality`.
-- **Check Condition c/d/e**: Does the path contain `generated`, `v2`, or `models` at any depth?  
-  - If yes → `@example/sdk-tooling`.
-- **Default**: If no conditions are met → `@example/core`.
+- **Check condition b**: Does the path start with `sdk/tests/`?  
+  - If yes → `@example/quality` (unless condition a applies).
+- **Check condition c/d/e**: Does any directory component equal `generated`, `v2`, or `models`?  
+  - If yes → `@example/core` (for `generated`) or `@example/sdk-tooling` (for `v2`/`models`).
+- **Default**: If none apply → Use `@example/core` for `generated` or other fallback rules.
 
 ## Cautions
-- **Condition precedence**: Always evaluate conditions in the order `a → b → c/d/e`. 
-- **Ambiguity**: If a path satisfies multiple conditions (e.g., `sdk/tests/v2/models/`), condition `b` takes priority. 
-- **Edge Cases**: Verify that nested directories (e.g., `sdk/tests/v2/generated/`) are correctly evaluated for `generated` or `v2`.
+- **Condition priority**: Condition a > b > c/d/e. Conflicts are resolved by priority order.
+- **Ambiguity**: Paths with multiple conditions (e.g., `sdk/tests/payments/v2/generated/...`) may require re-evaluation.
+- **Unresolved cases**: No explicit rules for `v2` or `models` outside `generated` directories.
 
 Current observations and environment feedback always override this skill.

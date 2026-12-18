@@ -1,35 +1,36 @@
-# Room Setup for Large Training with Remote Attendees and Breakout Groups
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure a meeting room for large training sessions with remote attendees and breakout groups by applying fixed setup policies based on booking attributes. Ensure all required devices are on and others are off before confirming readiness.
+Configure devices for a training session with presentation, remote attendees, large group, and breakout groups, leveraging foundational large-meeting infrastructure.
 
 ## Possible Strategies
-1. Turn off device x (required when breakout_groups is true)
-2. Turn off device y (required when training is true)
-3. Turn on devices a and b (required when large_meeting, remote_attendees, and training are all true)
-4. Turn off device f (required when large_meeting, remote_attendees, and training are all true)
-5. Confirm all required devices are in the correct state and call ready()
+1. Enable foundational large-meeting devices (a, b) for lighting and occupancy
+2. Add presentation-specific devices (c, e) for training and presentation needs
+3. Include remote attendance support (d) for virtual participants
+4. Enable collaboration tools (f) for breakout groups
+5. Verify no unnecessary devices (x, y) are included
 
 ## Retrieved Lessons
-- When training=true and breakout_groups=true, devices x and y must be off (from multi-select-mr09-r20)
-- When large_meeting=true, remote_attendees=true, and training=true, devices a and b must be on while device f must be off (from room-setup-large-training-remote)
-- Device x must be off when breakout_groups=true (from device-x-off-breakout-groups)
+- **Device Requirements for Training with Remote and Breakout Groups**: Requires video conferencing terminal (d), projector (c), and shared whiteboard link (f) for remote attendees, presentations, and breakout groups
+- **Training with Large Groups**: Mandates foundational lighting (a) and occupancy sign (b) via large-meeting defaults
+- **Presentation Needs**: Requires projector (c) and lectern amplification (e) for training sessions
+- **Breakout Group Support**: Shared whiteboard link (f) is necessary for split group collaboration
 
 ## Execution Checklist
-- [ ] Verify current device states (x,y are on)
-- [ ] Set device x to off (required for breakout groups)
-- [ ] Set device y to off (required for training)
-- [ ] Check if devices a and b are on (required for large meeting/training/remote attendees)
-- [ ] Set device a to on if not already
-- [ ] Set device b to on if not already
-- [ ] Set device f to off if not already
-- [ ] Call ready() when all required devices are in correct state
+1. Enable **a** (Main lighting) - Required for large meetings
+2. Enable **b** (Door occupancy sign) - Required for large meetings
+3. Enable **c** (Projector) - Required for presentation and training
+4. Enable **d** (Video conferencing terminal) - Required for remote attendees
+5. Enable **e** (Lectern amplification) - Required for training and large meetings
+6. Enable **f** (Shared whiteboard link) - Required for breakout groups
+7. Call `ready()` to confirm setup
 
 ## Cautions
-- Initial device states (x,y) may already match target configuration
-- Ensure no other devices are left on that shouldn't be (like device f)
-- Verify all required devices are in correct state before calling ready()
-- This policy assumes device catalog includes a,b,f,x,y
+- Avoid enabling **x** (Background music) or **y** (Decorative lights) as they yield zero reward
+- Verify all devices are enabled before calling `ready()`
+- Do not assume device requirements based solely on attribute names
+- Training sessions require additional collaboration tools beyond standard meetings
+
 Current observations and environment feedback always override this skill.

@@ -1,35 +1,33 @@
 ---
 name: dependency-r03-r17
 description: |
-  Generate mapped_rows by reusing expand-account for account expansion, then applying index_accounts and map_lines.
+  Map source accounts to reporting lines using indexed data and dictionary linkage, delegating group expansion to the reusable `expand-group` skill.
 ---
 
-# Generate Mapped Rows
+### Map Lines
+**Purpose**  
+Assign reporting lines to original postings using indexed account data and dictionary mappings, with group expansion handled by the shared `expand-group` skill.
 
-## Purpose
-Produce the `mapped_rows` output by reusing `expand-account` for account expansion, then applying `index_accounts` and `map_lines` to map original postings to reporting lines.
+**When to Use**  
+Use this skill when you need to produce `mapped_rows` from indexed accounts and an attached dictionary. It is applicable after `index_accounts` and `dictionary_attached` are completed, with group expansion prerequisites handled by `expand-group`.
 
-## When to Use
-Use this operation when the deliverable requires `mapped_rows` and the worksheet contains the supplier's batch. Ensure `account_expanded` is available before invoking `map_lines`.
+**Inputs / Expected Context**  
+- The worksheet must contain `index_accounts` (step 2) and `dictionary_attached` (from `starting_stock`).  
+- The `expand-group` skill must be available to handle prerequisite group expansions.  
 
-## Inputs / Expected Context
-- The worksheet must contain the supplier's batch as the base input.
-- `account_expanded` (from `expand_account`) must be available in `available_outputs`.
-- `mapped_rows` is the target output, and `aggregate` should not be applied unless store totals are explicitly required.
+**Workflow**  
+1. [reuse skill: expand-group | when: group expansion needed | provides: expanded group context]  
+2. Verify `expand-group` produces required group expansion (e.g., `store_expanded`, `account_expanded`, or `period_expanded`).  
+3. Apply `map_lines` to assign reporting lines to source accounts using indexed data.  
+4. Confirm `mapped_rows` is generated and available in `available_outputs`.  
 
-## Workflow
-1. [reuse skill: expand-account | when: account group expansion needed | provides: account_expanded]
-2. Apply `index_accounts` to build the batch index linking source accounts to supplier record keys.
-3. Apply `map_lines` to assign a reporting line to each original posting, producing `mapped_rows`.
-4. Skip `aggregate` unless store totals are explicitly required for the deliverable.
+**Verification**  
+Check that `mapped_rows` appears in `available_outputs` after `map_lines` is executed.  
 
-## Verification
-Confirm `mapped_rows` is present in `available_outputs` after executing `map_lines`. Ensure `account_expanded` is available as a prerequisite.
+**Constraints / Guardrails**  
+- Requires prior completion of `index_accounts` and `dictionary_attached`.  
+- Cannot handle workflows requiring additional group expansions beyond `expand-group`.  
+- `aggregate` is explicitly excluded as it produces `store_totals` unrelated to `mapped_rows`.  
 
-## Constraints / Guardrails
-- This operation is single-use. Reapplying any step voids the candidate.
-- Ensure `account_expanded` is not already present before invoking this skill.
-- Avoid `aggregate` unless store totals are explicitly required, as it produces `store_totals` (not `mapped_rows`).
-
-## Output
-The `mapped_rows` output, which maps original postings to reporting lines for further analysis or delivery.
+**Output**  
+The `mapped_rows` output is available for subsequent processing or publication.

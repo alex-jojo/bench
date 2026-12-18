@@ -1,28 +1,37 @@
 ---
 name: state-prediction-q04-h14
 description: |
-  Skill: Color-Specific Rearrangement Rules Based on Positional Cases
+  Skill: Rearrangement Rules for Keys Based on Color and Position with Reuse
 ---
 
-### Skill: Color-Specific Rearrangement Rules Based on Positional Cases
+### Skill: Rearrangement Rules for Keys Based on Color and Position
 
 **Supported Rules:**
-- **K1 (Red):**
-  - **BOTH_LEFT (cards in positions 1-3):** Swap the two R cards with the two cards in the right half (positions 4-6). This moves R cards to the leftmost positions and adjusts other cards accordingly.
-  - **BOTH_RIGHT (cards in positions 4-6):** Swap the two R cards with the two cards in the left half (positions 1-3). This moves R cards to the left half.
-  - **SPLIT (cards in opposite halves):** [reuse skill: split-case-right-to-left | when: SPLIT | provides: move right card to left half]
 
-- **K3 (Blue):**
-  - **BOTH_LEFT (cards in positions 1-3):** Swap the two B cards with the two cards in the right half (positions 4-6). This moves B cards to the leftmost positions and adjusts other cards.
-  - **BOTH_RIGHT (cards in positions 4-6):** Swap the two B cards with the two cards in the left half (positions 1-3). This moves B cards to the left half.
-  - **SPLIT (cards in opposite halves):** [reuse skill: split-case-right-to-left | when: SPLIT | provides: move right card to left half]
+1. **For K1 (Red):**
+   - **Both Left (positions 1-3):** Move both red cards to the right half (positions 4-6). 
+   - **Both Right (positions 4-6):** Move both red cards to the left half (positions 1-3). 
+   - **Split (one in left, one in right):** [reuse skill: move-right-card-to-left-half-in-split-cases | when: K1 split case | provides: relocates right red card to left half] 
+
+2. **For K3 (Blue):**
+   - **Both Right (positions 4-6):** Move both blue cards to the left half (positions 1-3). 
+   - **Both Left (positions 1-3):** Move both blue cards to the right half (positions 4-6). 
+   - **Split (one in left, one in right):** [reuse skill: move-right-card-to-left-half-in-split-cases | when: K3 split case | provides: relocates right blue card to left half] 
 
 **Applicability:**
-- These rules apply when the key is pressed and the cards of the assigned color are in **BOTH_LEFT**, **BOTH_RIGHT**, or **SPLIT** positions. The same rule is consistently applied for each key and case in the trajectory.
+- These rules are derived from the observed trajectory (H14) where pressing K1 and K3 systematically rearranged the queue to match the goal. 
+- The rules assume that the same key and case (e.g., "both left") consistently apply the same rearrangement rule across all instances.
 
 **Unresolved Cases:**
-- **K2 (Green):** Not tested in this trajectory; its behavior remains unestablished.
-- **Edge Cases:** If the cards of the assigned color are not in the same half or split, further observations are needed to confirm the exact rearrangement logic.
+- **Split Cases for K1 and K3:** The exact mechanism for moving split cards (e.g., K1 moving the right red to the left) is inferred from the trajectory but not explicitly defined. 
+- **Interactions with Other Colors:** The rules focus on the target color (K1: red, K3: blue) and do not account for interactions with other colors (e.g., green) in all scenarios.
 
 **Evidence:**
-- **Trajectory H14** demonstrates that pressing K1 and K3 with the described rules successfully rearranged the queue to match the goal state within the budget. The steps show consistent application of the rules for BOTH_LEFT, BOTH_RIGHT, and SPLIT cases.
+- **Trajectory H14:** The sequence of presses (K1, K3, K3, K1) successfully rearranged the queue to the goal, confirming the rules for both keys. 
+- **Intermediate Observations:** The final step (pressing K1) moved the split red cards (positions 1 and 4) to positions 1 and 3, aligning with the "split" rule for K1. 
+
+**Limitations:**
+- The rules are based on a single trajectory and may not generalize to all possible states. 
+- Untested scenarios (e.g., split cases involving other colors) require further validation. 
+
+This skill supports future tasks by providing a framework for predicting how pressing K1 or K3 will rearrange the queue based on the position of the target color cards.

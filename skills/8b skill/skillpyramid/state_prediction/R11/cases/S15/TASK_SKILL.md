@@ -1,31 +1,33 @@
-# Predict Track State After Button Press
+# Track Map Prediction After K3 Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the track map state after pressing K3 and classify the relationship between stations B and E before the press.
+Predicts the complete track map after pressing K3 (BE) by classifying the pre-press relationship between B and E and applying the button's toggle operation.
 
 ## Possible Strategies
-1. Identify the track associated with K3 (BE) from inspection_pairs.
-2. Check if BE exists in the current track state (it does).
-3. Determine that pressing K3 will remove BE.
-4. Classify the relationship between B and E before the press based on existing tracks.
+1. Classify the pre-press relationship between B and E using the track-relationship-classifier.
+2. Apply K3's toggle operation to the BE track based on the classification.
+3. Predict the resulting track map after the modification.
 
 ## Retrieved Lessons
-- **Direct connection**: If the track between the pair exists in the current map.
-- **Indirect connection**: If the track does not exist but stations are connected through other tracks.
-- **Disconnected**: If no track exists and no alternative paths exist.
+- **state-prediction-r11-h18**: Pre-press relationship classification for K3 (BE) determines whether BE is direct/indirect/disconnected.
+- **state-prediction-r11-h05**: K3's action toggles the BE track, adding/removing it based on its absence/presence.
+- **state-prediction-r11-h09**: Direct connection (BE track present) triggers removal of BE track when K3 is pressed.
 
 ## Execution Checklist
-- **Current Tracks**: AB, AD, AE, BC, BD, BE, CD
-- **Button Press**: K3 (BE)
-- **Track State Before Press**: BE is present
-- **Classification**: Direct (track BE exists)
-- **Post-Press Track State**: BE is removed
+1. **Classify Relationship**: 
+   - Current tracks include BE (direct connection).
+   - No indirect path exists (B connected to A/C/D; E connected to C, but no shared connections to B).
+2. **Apply K3 Action**: 
+   - Since BE is present (direct), remove the BE track.
+3. **Predict Resulting Map**: 
+   - Remove BE from the current tracks.
+   - Final tracks: AB, AD, AE, BC, BD, CD.
 
 ## Cautions
-- Assumes consistent button-to-track mapping as defined in inspection_pairs.
-- Requires accurate initial track state verification.
-- The classification is based solely on pre-press track state.
+- Assumes undirected tracks (BE = EB).
+- Only evaluates the current map state; does not account for future changes.
+- If BE were absent, the classification would be disconnected, and the action would add BE.
 
 Current observations and environment feedback always override this skill.

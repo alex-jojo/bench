@@ -1,36 +1,37 @@
-# Gift Box Conditional Packing Skill
+# Gift Box Packing Rules Based on Order Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Apply conditional item inclusion logic for gift wrapping when `gift_wrap`, `member`, and `courier` attributes are true, ensuring exactly one unit of each required item is packed before sealing.
+Apply conditional item inclusion logic to pack items based on order attributes for a gift box, ensuring exactly one unit of each required item is included and no extras.
 
 ## Possible Strategies
-1. Pack items based on attribute combinations:
-   - `gift_wrap` true → pack `e` (Decorative ribbon) and `x` (Brand sticker)
-   - `courier` true → pack `f` (Extra cushioning pad)
-   - `member` true → pack `b` (Cookies) and `a` (Tea)
-2. Verify no unneeded items like `y` (Coaster) are included
-3. Seal only after confirming exact item counts
+1. **Identify Required Items**: 
+   - When `gift_wrap` is true, include `e` (Decorative ribbon) and `a`, `b`, `d` (Tea, Cookies, Tasting sample) as per conditional rules.
+   - Exclude `c` (Birthday card) since `birthday` is false.
+   - Avoid `f`, `x`, `y` (Extra cushioning pad, Brand sticker, Coaster) as they are not specified in applicable rules.
+2. **Pack Items**: 
+   - Use `pack(item)` for each required item exactly once.
+3. **Seal the Box**: 
+   - Call `seal()` only after confirming the box contains exactly the required items with no extras.
 
 ## Retrieved Lessons
-- From `conditional-item-inclusion`: Use attribute-specific rules for item inclusion
-- From `multi-select-gb11-r12`: Add `a` (Tea) for `member` and `courier` combinations
-- From `multi-select-gb11-r10`: Exclude `x` and `y` only when specific conditions are met
+- **Conditional Inclusion**: When `gift_wrap` is true, include `e`, `a`, `b`, and `d` as they are explicitly tied to this attribute in multiple skills.
+- **Exclusion Rules**: Items like `c` (Birthday card) are excluded when `birthday` is false, and `f`, `x`, `y` are not mentioned in applicable rules.
+- **Attribute Prioritization**: `gift_wrap` takes precedence over other attributes (e.g., `courier`, `first_order`) in determining item inclusion.
 
 ## Execution Checklist
-- Pack `a` (Tea) for `member` true
-- Pack `b` (Cookies) for `member` true
-- Pack `e` (Decorative ribbon) for `gift_wrap` true
-- Pack `f` (Extra cushioning pad) for `courier` true
-- Pack `x` (Brand sticker) for `gift_wrap` true
-- Confirm box contains only these items
-- Call `seal()` when ready
+- **Verify Order Attributes**: Confirm `gift_wrap` is true, `birthday` is false, and `first_order` is false.
+- **Pack Required Items**: 
+  - Call `pack("a")` for Tea.
+  - Call `pack("b")` for Cookies.
+  - Call `pack("d")` for Tasting sample.
+  - Call `pack("e")` for Decorative ribbon.
+- **Seal the Box**: After packing all required items, call `seal()` to finalize.
 
 ## Cautions
-- Assumes no conflicting rules between attributes
-- Does not include `y` (Coaster) which is never required
-- Requires accurate interpretation of order attributes
-- Final verification is critical to avoid extra units
+- **Avoid Overpacking**: Do not include items not explicitly tied to `gift_wrap` or other active attributes.
+- **No Extra Units**: Ensure each required item is packed exactly once; avoid duplications.
+- **Profile-Specific Rules**: The current profile (`gift_wrap`: true, `birthday`: false, `first_order`: false) dictates inclusion of `e`, `a`, `b`, `d` and exclusion of others.
 
 Current observations and environment feedback always override this skill.

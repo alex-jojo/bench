@@ -1,35 +1,37 @@
 ---
-name: multi-select-mr10-r14
+name: device-enablement-for-presentations-breakout
 description: |
-  Skill for configuring remote/large meetings with training breakout logic reuse
+  Enables essential devices for meetings with presentation and breakout groups
 ---
 
-### Skill for Configuring Remote/Large Meetings with Training Breakout Logic Reuse  
-**Rules:**  
-- **Projector (a)** is required when `remote_attendees` is true.  
-- **Main display (d)** is required when `large_meeting` is true.  
-- **Other devices (b, y)** are off in this scenario.  
-- **Shared training breakout logic** (from `activate-a-b-deactivate-y`) applies when `training` and `breakout_groups` are both true.  
+# Device Enablement for Presentations and Breakout Groups
 
-**Applicability:**  
-- The booking attributes (`remote_attendees: true`, `large_meeting: true`) activate the projector (a) and main display (d).  
-- Devices **b** and **y** were initially on but were turned off during the steps, earning a reward for correcting their state.  
+## Purpose
+Enables required devices for meetings featuring presentations and breakout groups, building on foundational room setup.
 
-**Workflow**  
-1. [reuse skill: activate-a-b-deactivate-y | when: training is true and breakout_groups is true | provides: a and b on, y off]  
-2. If not, turn on device **a** if it is off (for `remote_attendees: true`).  
-3. Turn on device **d** if it is off (for `large_meeting: true`).  
-4. Turn off device **b** if it is on.  
-5. Turn off device **y** if it is on.  
+## When to Use
+- When `presentation = true` and `breakout_groups = true`
+- After completing [reuse skill: main-lighting-and-door-sign]
 
-**Verification**  
-- Confirm `a` and `b` are on when `training` and `breakout_groups` are true.  
-- Confirm `y` is off when `training` and `breakout_groups` are true.  
-- Confirm `a` and `d` are on when `remote_attendees` and `large_meeting` are true.  
-- Confirm `b` and `y` are off in other scenarios.  
+## Inputs / Expected Context
+- `presentation` flag indicating if a presentation is planned
+- `breakout_groups` flag indicating if attendees will split into groups
 
-**Constraints / Guardrails**  
-- Only applies when `remote_attendees` and `large_meeting` are true (or `training` and `breakout_groups` are true).  
-- Does not modify other devices (e.g., 'x', 'f').  
-- Preserves existing rules for other attribute combinations.  
-- Reuses `activate-a-b-deactivate-y` when applicable.
+## Workflow
+1. [reuse skill: main-lighting-and-door-sign | when: room preparation | provides: basic lighting and occupancy indication]
+2. If `presentation = true`, enable Projector (c)
+3. If `breakout_groups = true`, enable Shared Whiteboard Link (f)
+4. Confirm readiness with final check
+
+## Verification
+- [reuse skill: main-lighting-and-door-sign] is properly invoked in the on-list
+- Projector (c) is enabled when `presentation = true`
+- Shared Whiteboard Link (f) is enabled when `breakout_groups = true`
+- No unnecessary devices are enabled
+
+## Constraints / Guardrails
+- [reuse skill: main-lighting-and-door-sign] must be enabled first
+- Projector (c) is required for presentations
+- Shared Whiteboard Link (f) is required for breakout groups
+- No direct manipulation of devices `a` or `b` after foundational setup
+- Must follow reuse reference pattern for shared capabilities

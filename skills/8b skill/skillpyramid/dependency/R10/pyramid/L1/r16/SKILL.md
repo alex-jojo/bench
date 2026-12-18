@@ -1,37 +1,40 @@
 ---
 name: dependency-r10-r16
 description: |
-  Enforce prerequisite order for mapping operations
+  Provisional Skill: **Prerequisite Dependency for `map_lines` with Group Expansion**
 ---
 
-### Provisional Skill: **Prerequisite Order for Mapping**
+### Provisional Skill: **Prerequisite Dependency for `map_lines` with Group Expansion**
 
 **Purpose**  
-Enforce the mandatory sequence of `index_accounts` before `map_lines` to produce `mapped_rows`, which is required for `store_totals`.
+Ensure `map_lines` is executed only after required group expansions and prerequisites are met, including the use of the reusable `expand-group-and-publish` atomic operation.
 
 **When to Use**  
-- When the deliverable requires `mapped_rows` and `index_accounts` is not already present.  
-- When `map_lines` must be applied after account indexing to avoid `candidate_void` errors.  
+When `map_lines` is part of a workflow that requires explicit group expansion (e.g., `store_expanded`, `period_expanded`, or `account_expanded`) as a prerequisite, and `account_index` must be present for successful execution.
 
 **Inputs / Expected Context**  
-- The worksheet must contain `source_rows` and `dictionary_attached` for mapping.  
-- The `index_accounts` tool must be available for execution.  
+- A preloaded `base_worksheet` from `starting_stock`  
+- A specific grouping key (store, period, or account) to expand  
+- The `account_index` must be available before invoking `map_lines`  
+- The `expand-group-and-publish` skill must be executed to generate the required expanded group output  
 
 **Workflow**  
-1. [reuse skill: expand-group | when: group expansion needed | provides: store/period/account expansion]  
-2. Execute `index_accounts` to build the batch index linking accounts to supplier records.  
-3. Verify `account_index` is available in `available_outputs`.  
-4. Apply `map_lines` to assign reporting lines to original postings.  
-5. Confirm `mapped_rows` is produced and publication succeeds.  
+1. **Expand the required group**:  
+   [reuse skill: expand-group-and-publish | when: group expansion needed | provides: store_expanded/period_expanded/account_expanded]  
+   - The reused skill handles expansion via `expand_store`, `expand_period`, or `expand_account` based on the grouping key.  
+2. **Verify prerequisites**:  
+   - Confirm `account_index` is present in `available_outputs` before proceeding.  
+3. **Execute `map_lines`**:  
+   - Apply `map_lines` to assign reporting lines to original postings, ensuring no voided candidates.  
 
 **Verification**  
-- Ensure `account_index` appears in `available_outputs` before `map_lines`.  
-- Validate `mapped_rows` is generated and publication completes without errors.  
+- Check that `account_index` and the expanded group output (e.g., `store_expanded`) are in `available_outputs` before invoking `map_lines`.  
+- Confirm `map_lines` completes without voiding the candidate.  
 
 **Constraints / Guardrails**  
-- This rule enforces `index_accounts` as a mandatory prerequisite for `map_lines`.  
-- Cannot be used if `expand-group` operations or `store_totals` are already present.  
-- Requires the group to be the outermost remaining group in the worksheet.  
+- **Single Expansion**: Only one group expansion is allowed per invocation of `expand-group-and-publish`.  
+- **Prerequisite Enforcement**: `account_index` and expanded group outputs must be explicitly generated before `map_lines`.  
+- **Irreversible**: Publication ends the order; no further processing is allowed after this step.  
 
 **Output**  
-- The `mapped_rows` output directly satisfies the deliverable, enabling subsequent aggregation to `store_totals`.
+The mapped rows (`mapped_rows`) and a finalized worksheet ready for submission, assuming all prerequisites are met.

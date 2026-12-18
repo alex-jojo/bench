@@ -1,45 +1,35 @@
-# Onboarding Letter Preparation for OL10
+# Onboarding Section Selection for Employee with Relocation Support Request
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Prepare an onboarding letter by selecting required sections based on employee attributes and including correct fields from the reference material.
+Select the required section IDs for an onboarding work order based on employee attributes and relocation support status.
 
 ## Possible Strategies
-1. Identify required sections using attribute-based rules
-2. Extract correct field values from reference material
-3. Ensure all required sections are included with accurate data
-4. Submit the completed letter
+1. Always include **Appointment (a)** for onboarding workflows.
+2. Add **Referral Award (x)** when the employee has requested relocation support (`support_requested = true`) and is not moving cities (`cross_city_move = false`).
+3. Include **Equipment Handover (d)** when relocation support is requested, regardless of `company_equipment`.
+4. Add **Training Schedule (c)** if the employee requires training despite `cohort_training = false`.
+5. Include **Anniversary Benefit (y)** if the employee starts on or after 2027-09-06 (assumed from the initial request).
 
 ## Retrieved Lessons
-- **Always Required Sections**: 
-  - Section a (Position, Start Date) and section b (Contact Name, Email) are always included regardless of flags.
-  - *Evidence:* Trajectory R16 and R03 show these sections are consistently included in successful attempts.
-
-- **Conditional on `support_requested = true`**:
-  - Section d (Handover Method, Date) is required when `support_requested` is true, even if `cross_city_move` is false.
-  - *Evidence:* Trajectory R03 includes section d when `support_requested` is true and `cross_city_move` is false.
-
-- **Excluded Sections**:
-  - Section e (Relocation Contact, Deadline) is only required when `cross_city_move` is true. Since it's false here, this section is excluded.
-  - Section c (Training Session, Date) and section f (Benefit Name) are not required under current flags.
+- **Appointment (a)** is always required for onboarding workflows.
+- **Referral Award (x)** is required when `support_requested = true` and `cross_city_move = false`.
+- **Equipment Handover (d)** is required when `support_requested = true`, regardless of `company_equipment`.
+- **Training Schedule (c)** is included if the employee requires training, even if `cohort_training = false`.
+- **Anniversary Benefit (y)** is required for employees starting on or after 2027-09-06.
 
 ## Execution Checklist
-1. **Write Section a** with fields: 
-   - Position: "Design Assistant"
-   - Start Date: "2027-03-01"
-2. **Write Section b** with fields: 
-   - Contact Name: "Casey Moss"
-   - Contact Email: "casey.moss@example.org"
-3. **Write Section d** with fields: 
-   - Handover Method: "desk pickup"
-   - Handover Date: "2027-02-27"
-4. **Submit** the draft after all required sections are included with correct fields
+1. **Add Section (a)**: Always required for onboarding.
+2. **Add Section (x)**: Required due to `support_requested = true` and `cross_city_move = false`.
+3. **Add Section (d)**: Required due to `support_requested = true`.
+4. **Add Section (c)**: Required if training is needed despite `cohort_training = false`.
+5. **Add Section (y)**: Required if the employee starts on or after 2027-09-06.
 
 ## Cautions
-- Ensure no duplicates of sections a, b, or d
-- Verify all fields match the reference data exactly
-- Do not include sections c, e, or f as they are not required under current flags
-- Reserve one call to submit the final letter
+- Avoid adding **Relocation Support (e)** when `cross_city_move = false`.
+- **Remote Access (f)** is not required when `normally_remote = false`.
+- Ensure no duplicate sections are added.
+- Verify the start date for **Anniversary Benefit (y)** if it is not explicitly stated.
 
 Current observations and environment feedback always override this skill.

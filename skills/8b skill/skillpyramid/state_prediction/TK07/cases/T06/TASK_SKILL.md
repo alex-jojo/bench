@@ -1,36 +1,37 @@
-# Valve Effect Prediction for V2 with LOW Comparison
+# Valve Delta Application for Tank Levels
+
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts the resulting water levels in all four tanks after opening valve V2, given the initial levels [4, 3, 6, 4] and a LOW comparison between its connected tanks B and C.
+Predict the water levels in four tanks after opening a specified valve with a given comparison case between connected tanks.
 
 ## Possible Strategies
-1. **Identify Valve Connections**: Confirm V2 connects tanks B and C.
-2. **Validate Comparison**: Verify B (3) < C (6) matches the LOW comparison.
-3. **Apply Adjustment Rules**: Use the standardized logic for V2 with LOW comparison:
-   - **B increases by 1** (from 3 → 4)
-   - **C decreases by 1** (from 6 → 5)
-4. **Clamp Values**: Ensure no tank level falls below zero (not needed here).
-5. **Return Result**: Output the updated levels [A, B, C, D].
+1. Identify the specified valve (V2 in this case) and its connected tanks (B and C)
+2. Determine the comparison case (LOW, as given) between B and C
+3. Retrieve the predefined delta vector for V2's LOW case
+4. Apply the delta vector to all four tanks simultaneously
+5. Clamp any negative values to zero
 
 ## Retrieved Lessons
-- **valve-adjustment-based-on-comparison**: Defines precise adjustments for V2 with LOW comparison (B↑1, C↓1).
-- **state-prediction-tk07-h04**: Emphasizes simultaneous application of changes to all tanks, even if not directly connected.
-- **state-prediction-tk07-h07**: Ensures delegation to atomic skills for standardized adjustments.
+- For V2 (B-C) with LOW comparison (B < C), the delta vector is [-1, +1, -1, 0] (from state-prediction-tk07-h04)
+- Delta vectors are applied simultaneously to all four tanks in [A, B, C, D] order
+- Negative values must be clamped to zero
 
 ## Execution Checklist
-- **Input Validation**: Confirm initial levels [4, 3, 6, 4] and comparison LOW.
-- **Valve Mapping**: V2 connects B (3) and C (6).
-- **Comparison Check**: 3 < 6 → LOW is valid.
-- **Apply Adjustments**:
-  - B = 3 + 1 = 4
-  - C = 6 - 1 = 5
-  - A and D remain unchanged (4 and 4).
-- **Zero-Clamp**: No negative values, so no clamping needed.
-- **Output**: Final levels [4, 4, 5, 4].
+1. Confirm valve identity: V2 (B-C)
+2. Verify comparison case: B=3 < C=6 → LOW
+3. Retrieve delta vector: [-1, +1, -1, 0]
+4. Apply delta to all tanks:
+   - A: 4 + (-1) = 3
+   - B: 3 + 1 = 4
+   - C: 6 + (-1) = 5
+   - D: 4 + 0 = 4
+5. Clamp values: All values are non-negative
 
 ## Cautions
-- **Assumption of Fixed Rules**: Relies on the defined adjustment for V2 with LOW comparison (B↑1, C↓1).
-- **No Indirect Effects**: Other tanks (A and D) are not affected by V2's adjustment.
-- **Comparison Accuracy**: Requires the initial comparison between B and C to be correct (3 < 6).
+- Ensure correct tank pairs for comparison (V2 = B-C)
+- Verify delta vector applies to all four tanks simultaneously
+- Clamp results to non-negative values
+- This solution assumes the delta vector from state-prediction-tk07-h04 is valid for the given comparison case
 
 Current observations and environment feedback always override this skill.

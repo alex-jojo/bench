@@ -1,34 +1,30 @@
 ---
 name: dependency-r03-r03
 description: |
-  Provisional Skill: Direct Expansion with Account Prerequisite
+  Expand the period group using the expand-group skill to produce period_expanded.
 ---
 
-### Provisional Skill: Direct Expansion with Account Prerequisite
+### Expand Period Group
+**Purpose**  
+Expand the period group using the `expand-group` skill to generate the `period_expanded` output directly.
 
-**Supported Rule:**  
-If the required output is an expanded group (e.g., `period_expanded`), expand the period group after ensuring the account group is expanded. This is validated by trajectory **R03**, where expanding `period_expanded` was the final step before publication. The required output was achieved by first expanding `account_expanded` (via `expand-account`) and then `period_expanded`, ensuring prerequisite groups were exposed.
+**When to Use**  
+Use this skill when the required output is `period_expanded`, which can be achieved by expanding the period group without intermediate steps.
 
-**Observations:**  
-- Trajectory **R03** achieved the target (`period_expanded`) by first expanding `account_expanded` (via `expand-account`) and then `period_expanded`.  
-- The publication was accepted (`publication_accepted`) after this sequence, confirming the deliverable met the requirements.  
-- Redundant expansions (`store_expanded`, `account_expanded`) were performed earlier but not strictly necessary for the target.  
+**Inputs / Expected Context**  
+- The worksheet must contain the base worksheet and any required preconditions (e.g., `dictionary_attached` for account expansion).  
+- The group to expand is explicitly specified as "period".
 
-**Unresolved Cases:**  
-- **Alternative Explanation:** Expanding other groups (e.g., `store_expanded`, `account_expanded`) might be prerequisites for period expansion in other contexts, but **R03** demonstrates that this is not always required.  
-- **Untested Possibility:** If the target required aggregation (`store_totals`) or mapping (`mapped_rows`), additional steps would be necessary. However, this case only involves a single expansion.  
+**Workflow**  
+1. [reuse skill: expand-group | when: expand period group | provides: period_expanded]  
+2. Verify `period_expanded` is available in `available_outputs` before proceeding to publication.
 
-**Applicability:**  
-This rule applies when the deliverable explicitly requires an expanded group (e.g., `period_expanded`, `store_expanded`). It applies **only after** ensuring prerequisite groups like `account_expanded` are expanded.  
+**Verification**  
+Confirm that `period_expanded` appears in `available_outputs` after the `expand-group` operation is applied.
 
-**Caveat:**  
-A single successful instance (e.g., **R03**) cannot establish a universal "always" rule. Other workflows may require additional steps depending on the worksheet's initial state or dependencies.
+**Constraints / Guardrails**  
+- This skill is specific to period expansion and cannot handle other group types (store/account).  
+- The `expand-group` skill must be applied directly; no additional tools or steps are required.  
 
-## Workflow
-1. [reuse skill: expand-account | when: account_expanded not available | provides: account_expanded]
-2. Apply the `expand_period` tool to the worksheet.
-3. Verify that `period_expanded` is now available in `available_outputs`.
-
-## Constraints / Guardrails
-- This operation is single-use. Applying it again will void the candidate.
-- Ensure that `account_expanded` is available before invoking `expand_period`.
+**Output**  
+The `period_expanded` output is available for publication.

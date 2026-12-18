@@ -3,31 +3,35 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on service failure, customer impact, workaround availability, and executive/deadline conditions.
+Evaluates email priority by leveraging shared condition-checking logic to assign P0-P3 based on service failure, business impact, deadlines, and urgency.
 
 ## Possible Strategies
-1. Check for service failure (a) and customer impact (b) - both true → **P0**
-2. If no service failure or customer impact, check for no workaround (c) → **P2**
-3. If none of the above, evaluate executive sender (e) or deadline (d) → **P1** or **P3**
-4. Default to **P3** if no conditions met
+1. Extract key facts from the email content
+2. Evaluate conditions in order: 
+   - (a AND b) OR (d AND e) → P0
+   - (c OR f) → P1
+   - (e OR f) → P2
+   - Default to P3 if all conditions are false
+3. Apply the first true condition's priority
 
 ## Retrieved Lessons
-- **mx-mx02-h06**: Service failure (a) and customer impact (b) together trigger **P0**
-- **priority-determinant-e-d**: Executive sender (e) or deadline (d) set **P1** if no overriding conditions
-- **mx-mx02-h16**: Explicit "no workaround" (c) overrides all other conditions to **P2**
+- Uses standardized condition evaluation from `condition-priority-evaluation` to ensure consistent priority determination
+- Prioritizes service failures with business impact (P0) over other factors
+- Handles executive senders (e) and urgent requests (f) as secondary conditions
 
 ## Execution Checklist
-- **Check service failure**: "internal processing service has failed" → ✅ True
-- **Check customer impact**: "customer's work is blocked" → ✅ True
-- **Check no workaround**: "no workaround available" → ✅ True
-- **Check deadline**: "no delivery date or completion deadline" → ❌ False
-- **Check executive sender**: "Chief Operating Officer" → ✅ True
-- **Check urgent request**: "follow up on the usual schedule" → ❌ False
+- Confirm service failure (a) is explicitly stated in the email
+- Verify business impact (b) is confirmed by the customer
+- Check for no workaround (c) availability
+- Identify if deadline (d) is explicitly stated
+- Determine if sender is executive (e)
+- Check for explicit urgent request (f)
+- Apply first true condition's priority (P0-P3)
 
 ## Cautions
-- Prioritizes service failure (a) and customer impact (b) over executive sender (e) per organizational policy
-- Assumes "no workaround" (c) is explicitly stated for **P2** override
-- "Follow usual schedule" does not constitute urgent request (f)
-- Default to **P3** only if all conditions (a, b, c, d, e, f) are false
+- Assumes standard condition order; overrides with explicit deadlines or executive requests
+- Requires complete email content for accurate fact extraction
+- Does not consider implicit urgency beyond explicit requests or deadlines
+- Prioritizes P0 for service failures with business impact over other factors
 
 Current observations and environment feedback always override this skill.

@@ -1,40 +1,30 @@
 ---
 name: state-prediction-q10-h02
 description: |
-  Apply position-based card rearrangement using color-specific key presses
+  Skill: Delegate key-specific rearrangement to position-case-detection-and-rearrangement for position case detection and transformation
 ---
 
-### Skill: Color-Driven Position Rearrangement
+## Skill: Delegate Key-Specific Rearrangement
 
-**Purpose**  
-Execute color-specific card movements based on position cases (BOTH_LEFT, BOTH_RIGHT, SPLIT) using predefined key mappings.
+### Workflow
+[reuse skill: position-case-detection-and-rearrangement | when: K1, K2, or K3 press | provides: position case detection and key-specific transformation]
 
-**When to Use**  
-- When a key (K1/K2/K3) is pressed for a color with two cards in the queue  
-- When the cards are in BOTH_LEFT (positions 1–3), BOTH_RIGHT (positions 4–6), or SPLIT (one in each half)  
+1. **Trigger Position Case Detection**: Activate the shared detection logic to classify the target color's cards as BOTH_LEFT, SPLIT, or BOTH_RIGHT.
+2. **Execute Key-Specific Transformation**: Leverage the shared skill's predefined rules for the key (K1/G, K2/B, or K3/R) and detected case to compute the new queue order.
+3. **Confirm Queue Update**: Verify the queue reflects the transformation per the shared skill's output.
 
-**Inputs / Expected Context**  
-- Queue state with six distinct cards  
-- Color assigned to the pressed key (K1: G, K2: B, K3: R)  
-- Card positions relative to the queue halves  
+### Verification
+- Validate the queue matches the expected transformation pattern from the shared skill's logic
+- Ensure consistency with the documented rules for K1, K2, and K3
 
-**Workflow**  
-1. Identify both cards of the target color in the queue.  
-2. Determine their position case:  
-   - **BOTH_LEFT**: Both cards in positions 1–3  
-   - **BOTH_RIGHT**: Both cards in positions 4–6  
-   - **SPLIT**: One card in 1–3, one in 4–6  
-3. [reuse skill: position-based-card-rearrangement | when: color-specific position case | provides: standardized card movement]  
-   - Pass the target color and position case to the atomic skill for execution  
+### Constraints / Guardrails
+- Relies on consistent rules within an instance as defined in the shared skill
+- Requires additional observations for unresolved cases (e.g., K2 SPLIT)
+- Maintains deterministic behavior for the same key-case pair within an instance
 
-**Verification**  
-- Confirm card positions change according to the position case rule  
-- Ensure the same key-case pair follows the same rearrangement logic  
-
-**Constraints / Guardrails**  
-- Requires exactly two cards of the target color in the queue  
-- Does not handle card swaps beyond the defined cases  
-- Assumes consistent behavior for the same key-case pair  
-
-**Output**  
-- Updated queue state with cards rearranged per the position case rule
+### Evidence
+- **Trajectory H02**:  
+  - K2 (B) in BOTH_RIGHT → moved left B to front.  
+  - K3 (R) in SPLIT → shifted left R right, right R moved.  
+  - K1 (G) in BOTH_LEFT → shifted G cards right; in SPLIT → moved left G to front.  
+- **Terminal Reward**: 0 (goal not achieved within budget).

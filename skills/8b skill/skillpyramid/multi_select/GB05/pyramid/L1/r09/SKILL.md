@@ -1,31 +1,26 @@
 ---
 name: multi-select-gb05-r09
 description: |
-  Gift Box Packing Rules for Profile-15 with Attribute Mapping (reused logic)
+  Skill: Gift Box Packing Policy for Birthday Orders with Gift Wrap (reused conditional logic)
 ---
 
-### Purpose
-Apply conditional item inclusion logic from the core attribute-to-item-mapping skill to profile-specific packing rules.
+### Skill: Gift Box Packing Policy for Birthday Orders with Gift Wrap
 
-### When to Use
-When executing gift box packing for profile-15 (birthday: true, member: true, first_order: true, gift_wrap: true, courier: false) with attribute-based item selection.
+**Applicability Rules:**
+- **c (Birthday card):** Required **if** `birthday` is true.  
+- **e (Decorative ribbon):** Required **if** `gift_wrap` is true.  
+- **a (Tea) and b (Cookies):** Always included in gift boxes.  
+- **d (Tasting sample):** Required **if** `first_order` is true.  
+- **f (Extra cushioning pad), x (Brand sticker), y (Coaster):** **Never** required for this profile.  
 
-### Inputs / Expected Context
-- Order attributes: `gift_wrap`, `first_order`, `birthday`, `member`, `courier`
-- Shelf item IDs: `a`, `b`, `c`, `d`, `e`, `f`, `x`, `y`
+**Procedure:**  
+1. [reuse skill: conditional-item-packing-based-on-order-attributes | when: birthday=true, gift_wrap=true, first_order=true | provides: conditional item inclusion]  
+2. Seal the box after adding all required items.  
 
-### Workflow
-1. [reuse skill: attribute-to-item-mapping | when: attribute-based inclusion | provides: conditional item selection]
-2. **Seal** the box only after confirming all required items are included and no unneeded items are present.  
+**Unresolved Uncertainty:**  
+- **Items f, x, y:** No evidence confirms their inclusion conditions.  
+- **Items a and b:** While always included in this profile, their universal applicability across all profiles cannot be confirmed without additional data.  
 
-### Verification
-- Confirm items are packed exactly when their corresponding attributes are true.
-- Ensure no unneeded items are included.
-
-### Constraints / Guardrails
-- Items are required based on at most two attributes.
-- `y` is never required for `gift_wrap` = false (confirmed in R01).
-- `f` is always required for `courier` = true (confirmed in R03).
-
-### Output
-A list of items packed based on the evaluated attributes, with no extras or omissions.
+**Citations:**  
+- Trajectory R09 confirms inclusion of "c", "e", "a", "b", and "d" for `birthday=true`, `gift_wrap=true`, `first_order=true`.  
+- No evidence rules out alternative conditions for other items.

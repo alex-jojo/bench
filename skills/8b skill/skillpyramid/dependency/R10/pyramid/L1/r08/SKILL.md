@@ -1,36 +1,36 @@
 ---
 name: dependency-r10-r08
 description: |
-  Sequentially expand store, period, and account groups using the reusable `expand-group` operation to generate `source_rows` for the target deliverable.
+  Provisional Skill: Group Expansion Prerequisites for Source Rows
 ---
 
-### Provisional Skill: Sequential Expansion for Source Rows using Reusable Group Expansion
+### Provisional Skill: Group Expansion Prerequisites for Source Rows
 
 **Purpose**  
-Expand groups in sequence (store → period → account) using the reusable `expand-group` operation to generate `source_rows` for the target deliverable.
+Unlock the `source_rows` deliverable by sequentially expanding required groupings using a reusable atomic operation.
 
 **When to Use**  
-- When the deliverable requires `source_rows` with period, store, source account, and signed amount details.  
-- When `account_index` and `dictionary_attached` are present in starting stock.  
+When the work order requires `source_rows` as the deliverable and the starting_stock does not include it. This skill ensures all necessary group expansions are performed before final publication.
 
 **Inputs / Expected Context**  
-- `account_index` and `dictionary_attached` must be available from starting stock.  
-- No pre-existing `store_expanded`, `period_expanded`, or `account_expanded` outputs.  
+- A preloaded `base_worksheet` from `starting_stock`  
+- No prerequisites like `mapped_rows` or `account_index` required for this trajectory  
 
 **Workflow**  
-1. [reuse skill: expand-group | when: expand store | provides: store_expanded]  
-2. [reuse skill: expand-group | when: expand period | provides: period_expanded]  
-3. [reuse skill: expand-group | when: expand account | provides: account_expanded]  
-4. Publish the worksheet once all three expanded groups are available.  
+1. **Expand Grouping Layers**:  
+   - [reuse skill: expand-group-and-publish | when: expand_store | provides: store_expanded]  
+   - [reuse skill: expand-group-and-publish | when: expand_period | provides: period_expanded]  
+   - [reuse skill: expand-group-and-publish | when: expand_account | provides: account_expanded]  
+2. **Finalize Deliverable**:  
+   - Use `publish` to submit the worksheet once all expansions are complete and `source_rows` is available in `available_outputs`.  
 
 **Verification**  
-- Confirm `store_expanded`, `period_expanded`, and `account_expanded` appear in `available_outputs`.  
-- Validate publication succeeds after all required expansions.  
+Confirm `store_expanded`, `period_expanded`, and `account_expanded` are in `available_outputs` before publishing. Publication succeeds only if the expanded outputs are valid and the deliverable is fully unlocked.
 
 **Constraints / Guardrails**  
-- Each `expand-group` operation must target the outermost remaining group.  
-- Cannot reuse `expand-group` for aggregated outputs (`store_totals`) or mapped rows (`mapped_rows`).  
-- The sequence is fixed for this deliverable; alternative orders may require different workflows.  
+- **Single-Step Reuse**: This skill strictly delegates to the atomic `expand-group-and-publish` operation for each grouping.  
+- **No Intermediate Steps**: Cannot be applied to workflows requiring `map_lines` or `aggregate` prior to expansion.  
+- **Irreversible**: Publication ends the order; no further processing is allowed after this step.  
 
 **Output**  
-- `source_rows` generated through sequential group expansion, satisfying the deliverable requirements.
+The `source_rows` deliverable, finalized via sequential group expansions and publication.

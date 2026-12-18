@@ -1,34 +1,33 @@
 ---
 name: mx-mx02-h01
 description: |
-  Determines priority based on executive sender (e) and deadline (d) using shared logic from priority-determinant-e-d.
+  Handles executive sender (e) priority scenarios by delegating condition evaluation to a shared logic skill
 ---
 
-# Priority Determinant (Executive/Deadline)
-
 ## Purpose
-Evaluates email priority based on executive sender (e) and deadline (d) using the shared logic from the priority-determinant-e-d skill.
+Handles executive sender (e) priority scenarios by delegating condition evaluation to a shared logic skill, with specific handling for standalone e cases.
 
 ## When to Use
-- Emails from executives (e) or with deadlines (d)
-- When other conditions (a, b, c, f) are ambiguous or conflicting
+- When the sender is an executive (e) and no other conditions (a, b, c, d, f) are met
+- When evaluating priority for emails with executive senders and potential deadlines
 
 ## Inputs / Expected Context
-- Sender's executive status (e)
-- Presence of deadline (d)
-- Other conditions (a, b, c, f) as needed
+- Facts a (service failure), b (business impact), c (no workaround), d (deadline), e (executive sender), f (urgent request)
+- Observation H01: Sender is executive (e), all other conditions (a, b, c, d, f) are false
 
 ## Workflow
-1. [reuse skill: priority-determinant-e-d | when: e or d | provides: priority based on e/d]
-2. Return priority level from shared skill
+1. [reuse skill: condition-priority-evaluation | when: e and no other conditions | provides: standardized priority logic]
+2. If deadline (d) co-occurs with e, condition 1 (d AND e) overrides to P0
 
 ## Verification
-- Confirm priority aligns with executive sender (e) or deadline (d) presence
-- Validate overrides of other conditions (a, b, c, f) when applicable
+- Confirm condition-priority-evaluation returns P2 for standalone e cases
+- Validate P0 override when d and e co-occur
+- Ensure no conditions are evaluated after the first true one
 
 ## Constraints / Guardrails
-- Prioritizes e/d over other conditions in the evaluation order
-- Assumes e/d are evaluated before other conditions in the priority logic
+- Must use condition-priority-evaluation for all condition checks
+- Cannot override shared logic without explicit deadline (d) co-occurrence
+- Preserves original H01 observation pattern while delegating evaluation
 
 ## Output
-- Priority level (P0, P1, P2, or P3) based on executive sender (e) and deadline (d) presence
+- Priority level P0, P1, P2, or P3 based on condition-priority-evaluation results

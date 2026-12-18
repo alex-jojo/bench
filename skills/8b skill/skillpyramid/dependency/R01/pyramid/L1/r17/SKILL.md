@@ -1,39 +1,35 @@
 ---
 name: dependency-r01-r17
 description: |
-  Use `map_lines` for Reporting-Line Assignment with group expansion
+  Ensure dictionary is loaded before mapping, and expand groups as needed before aggregation.
 ---
 
-### Use `map_lines` for Reporting-Line Assignment with Group Expansion
+# Dependency R01 R17
 
-**Purpose**  
-Assign reporting lines to source accounts using `map_lines`, with optional group expansion via `expand-group-publish` to ensure prerequisites are met before mapping.
+## Purpose
+Load the dictionary, expand required groups, and generate mapped_rows before aggregation to avoid candidate voiding.
 
-**When to Use**  
-Use this skill when the deliverable requires assigning reporting lines to source accounts (`mapped_rows`). It ensures group expansion (period, store, or account) is performed via `expand-group-publish` before applying `map_lines`, avoiding conflicts with premature `aggregate` usage.
+## When to Use
+When the deliverable requires `mapped_rows` and `store_totals`, ensuring `expand_*` tools are applied before mapping and aggregation.
 
-**Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch (`base_worksheet`).  
-- The starting_stock includes `source_rows` and `account_index`.  
-- The group to expand (period, store, or account) must be explicitly specified as a prerequisite for `map_lines`.  
+## Inputs / Expected Context
+- `available_outputs` must include `dictionary_attached` from `load_dictionary`.
+- Group expansion (period, store, or account) is required as a prerequisite for mapping.
 
-**Workflow**  
-1. **Expand Required Group**:  
-   [reuse skill: expand-group-publish | when: group expansion needed | provides: expanded group key]  
-   Expand the specified group (period, store, or account) using `expand-group-publish` to ensure it is materialized before mapping lines.  
+## Workflow
+1. **Load Dictionary**: Use `[reuse skill: expand-group | when: group expansion | provides: expanded group]` to expand the required group (period, store, or account) via `expand_*` tools.
+2. **Verify Expansion**: Confirm the expanded group (e.g., `period_expanded`) is in `available_outputs` via `inspect`.
+3. **Map Lines**: Apply `map_lines` to generate `mapped_rows`, ensuring it is completed before `aggregate`.
+4. **Aggregate**: Use `aggregate` to produce `store_totals` only after `mapped_rows` is available.
+5. **Publish**: Submit the worksheet once `store_totals` is successfully generated.
 
-2. **Assign Reporting Lines**:  
-   Apply `map_lines` to assign reporting lines to each original posting, producing `mapped_rows` as the deliverable.  
+## Verification
+Check that `mapped_rows` and `store_totals` are present in `available_outputs` and that no `candidate_void` errors occurred due to missing prerequisites.
 
-**Verification**  
-- Confirm the specified group is expanded (e.g., `period_expanded`, `store_expanded`, or `account_expanded`) in `available_outputs`.  
-- Validate that `map_lines` produces `mapped_rows` without triggering premature `aggregate` failures.  
+## Constraints / Guardrails
+- **Group Expansion Order**: Expand groups before mapping to avoid voiding candidates.
+- **Single Expand Call**: Only one group can be expanded per `expand-group` call; multiple groups require sequential calls.
+- **No Redundancy**: Reapplying `expand_*` on an already expanded group voids the candidate.
 
-**Constraints / Guardrails**  
-- **Group Specificity**: Only `period`, `store`, or `account` groups are supported for expansion.  
-- **Prerequisite Check**: Ensure the group is not already expanded in `available_outputs` to avoid redundant operations.  
-- **No Redundancy**: This skill must be used only when `map_lines` is the final step, not for additional aggregations or expansions.  
-
-**Output**  
-- The expanded group key (e.g., `period_expanded`, `store_expanded`, or `account_expanded`) is available in `available_outputs`.  
-- The `mapped_rows` deliverable is produced via `map_lines`, fulfilling the task.
+## Output
+The final worksheet with `store_totals` as the deliverable, ensuring all prerequisites (`dictionary_attached`, `mapped_rows`, and expanded groups) are met.

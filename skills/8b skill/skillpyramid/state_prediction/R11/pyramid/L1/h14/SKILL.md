@@ -1,41 +1,37 @@
 ---
 name: state-prediction-r11-h14
 description: |
-  Analyzes button press effects on track connectivity using reusable toggle operations
+  Toggles tracks based on inspection pairs using pre-press relationship classification
 ---
 
-### Skill: Button Press Effects and Connectivity Classification
+# Track Toggle via Inspection Pairs
 
-**Purpose**  
-Determine connectivity states (direct/indirect/disconnected) between station pairs after a button press, using reusable track toggle operations.
+## Purpose
+Toggles tracks corresponding to inspection pairs while leveraging pre-press relationship classification to determine initial state.
 
-**When to Use**  
-- When analyzing track state changes caused by button presses.  
-- When classifying connectivity based on inspection_pair assignments.  
+## When to Use
+- When executing button presses that toggle tracks via inspection pairs.
+- [reuse skill: track-relationship-classifier | when: inspecting station pairs | provides: direct/indirect/disconnected classification] to determine pre-press relationships.
 
-**Inputs / Expected Context**  
-- `inspection_pairs`: Mapping of buttons to station pairs (e.g., {"K1": "AB"}).  
-- Current track state (presence/absence of tracks).  
-- Button press action (single press).  
+## Inputs / Expected Context
+- Current track configuration (explicit tracks present).
+- Inspection pair (e.g., "AB", "CD", "BE").
+- Map state (stations and existing tracks).
 
-**Workflow**  
-1. Identify the button press and its assigned station pair (e.g., K1 → AB).  
-2. [reuse skill: toggle-track-between-stations | when: button press and inspection pair | provides: toggle track]  
-3. Evaluate connectivity between the pair:  
-   - If the track exists directly → **direct**.  
-   - If no direct track but paths exist via other stations → **indirect**.  
-   - If no path exists → **disconnected**.  
-4. Document classification and track state changes.  
+## Workflow
+1. **Classify Relationship**: Use [reuse skill: track-relationship-classifier] to determine the pre-press relationship between the inspection pair's stations.
+2. **Execute Toggle**: Toggle the track corresponding to the inspection pair (K1=AB, K2=CD, K3=BE).
+3. **Update State**: Modify the map state based on the toggle operation.
 
-**Verification**  
-- Confirm track state matches toggle logic.  
-- Validate connectivity classification against current map.  
+## Verification
+- Confirm the toggle operation matches the inspection pair's track.
+- Validate the relationship classification aligns with the pre-press map state.
 
-**Constraints / Guardrails**  
-- Only the inspection_pair track is modified.  
-- Connectivity classification must account for all existing tracks.  
-- The same button always toggles the same track.  
+## Constraints / Guardrails
+- Only evaluates the current map state; does not modify tracks during classification.
+- Assumes undirected tracks (AB = BA).
+- Does not account for future track changes (only pre-press state).
 
-**Output**  
-- Updated track state with toggled track's presence/absence.  
-- Classification of the inspection_pair as direct/indirect/disconnected.
+## Output
+- Updated map state after track toggle.
+- Classified pre-press relationship (direct/indirect/disconnected) for audit.

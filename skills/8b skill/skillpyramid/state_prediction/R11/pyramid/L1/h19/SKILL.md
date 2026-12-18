@@ -1,39 +1,38 @@
 ---
 name: state-prediction-r11-h19
 description: |
-  Predicts station relationships after button presses using track toggling
+  Toggles the CD track based on pre-press relationship classification using the track-relationship-classifier.
 ---
 
-### Skill: Button Press Effects and Station Relationships  
-**Purpose**  
-Predicts whether an inspection pair is directly connected, disconnected, or indirect after a button press, using track toggling logic.
+# Track State Prediction (H19)
 
-**When to Use**  
-- When analyzing the effect of a single button press on station relationships.  
-- Assumes the same toggle behavior for all buttons as defined in `inspection_pairs`.
+## Purpose
+Toggles the CD track based on pre-press relationship classification to achieve a specific post-press state.
 
-**Inputs / Expected Context**  
-- `inspection_pairs`: Mapping of buttons to station pairs (e.g., {"K1": "AB"}).  
-- Current track state (presence/absence of tracks).  
+## When to Use
+- When predicting track changes for inspection pair CD (K2 button).
+- After determining the pre-press relationship via the track-relationship-classifier.
 
-**Workflow**  
-1. Identify the button press and its assigned station pair (e.g., K1 → AB).  
-2. [reuse skill: toggle-track-between-stations | when: button press | provides: toggle track]  
-3. Check the presence of the track between the pair in the updated map.  
-4. Classify the relationship:  
-   - **Direct**: Track is present.  
-   - **Disconnected**: Track is absent.  
-   - **Indirect**: Not applicable for inspection pairs.  
+## Inputs / Expected Context
+- Current track configuration (explicit tracks present).
+- Inspection pair "CD".
+- Map state (stations and existing tracks).
 
-**Verification**  
-- Confirm the track's presence/absence matches the toggle logic.  
-- Ensure no other tracks are modified.  
+## Workflow
+1. **Classify Relationship**: Use [reuse skill: track-relationship-classifier | when: "classify CD relationship" | provides: "direct/indirect/disconnected classification"] to determine the pre-press relationship.
+2. **Evaluate Edit Logic**:
+   - *Direct*: CD is present → remove CD (toggle).
+   - *Indirect* or *Disconnected*: CD is absent → add CD (toggle).
+3. **Apply Edit**: Press K2 to toggle CD track state.
 
-**Constraints / Guardrails**  
-- Only the track specified in `inspection_pairs` is modified.  
-- The toggle behavior is deterministic and does not depend on other tracks.  
-- The same button always toggles the same track, regardless of prior state.  
+## Verification
+- Confirm CD track state matches the toggle logic based on pre-press classification.
+- Validate that indirect/disconnected states trigger CD addition, while direct states trigger removal.
 
-**Output**  
-- Classification result (direct/disconnected/indirect) for the inspection pair.  
-- Updated track state with the toggled track's presence/absence.
+## Constraints / Guardrails
+- Only evaluates the current map state; does not modify tracks.
+- Assumes undirected tracks (CD = DC).
+- Relies on accurate pre-press classification from track-relationship-classifier.
+
+## Output
+- Updated track configuration with CD toggled based on pre-press relationship classification.

@@ -1,33 +1,33 @@
-# Predict Track State Before Press
+# Button Press Track Prediction Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the connectivity classification (direct/indirect/disconnected) of station pair AB before pressing K1, using the current track configuration.
+Predict the track map state after a single button press by applying inspection pair rules and tracking relationships between stations.
 
 ## Possible Strategies
-1. Analyze the current track configuration to identify direct connections
-2. Check for alternative routes between stations
-3. Apply the track-relationship-checker to classify the relationship
+1. Identify the inspection pair for the button (K1 → AB)
+2. Classify the pre-press relationship between the stations (direct/indirect/disconnected)
+3. Apply the toggle operation to the target track based on the relationship
+4. Predict the resulting track configuration
 
 ## Retrieved Lessons
-- **state-prediction-r12-h12**: K1 toggles the direct track between A and B. If AB exists, pressing K1 removes it.
-- **state-prediction-r12-h16**: Use track-relationship-checker to evaluate connectivity before and after track toggling.
-- **state-prediction-r12-h09**: Direct connections are prioritized over indirect routes in classification.
+- **K1 (AB)** toggles the AB track (state-prediction-r12-h03)
+- **Direct relationship** means the track exists between the stations (state-prediction-r12-h02)
+- **Toggle operation** adds/removes the target track (state-prediction-r12-h12)
 
 ## Execution Checklist
-1. **Verify Track Presence**: Confirm AB is in the current tracks (it is).
-2. **Check Alternative Routes**: 
-   - A-E-B (AE + BE)
-   - A-D-B (AD + BD)
-   - A-E-D-B (AE + ED + BD)
-3. **Classify Relationship**: 
-   - Direct track AB exists → classification is **direct**
-   - Indirect routes exist but are irrelevant due to direct connection
+- **Pre-press relationship classification:** 
+  - Check if AB track exists in current tracks
+  - Since AB is present, relationship is **direct**
+- **Apply toggle operation:** 
+  - Remove AB track (since it's present)
+- **Resulting track map:** 
+  - All current tracks except AB: AD, AE, BC, BD, BE, CE
 
 ## Cautions
-- Assumes track presence remains unchanged during analysis
-- Direct connections override indirect routes in classification
-- Requires accurate initial observation of track configuration
+- Ensure only the inspection pair's target track is modified
+- Verify that the toggle operation follows the established pattern
+- The same action may have different effects based on current state
 
 Current observations and environment feedback always override this skill.

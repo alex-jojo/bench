@@ -1,41 +1,51 @@
-# Supplier Application Review Process
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on public attributes, inspecting required checks, and submitting a decision with findings and evidence.
+Evaluate supplier applications by determining applicable checks based on attribute combinations, inspecting required materials, and submitting review findings with a decision to approve or request changes.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute-based rules
-2. Inspect each applicable check to gather findings and evidence
-3. Compile findings into a report
-4. Submit report with approval or request changes decision
+1. Analyze application attributes to determine applicable checks using attribute-based rules
+2. Inspect all applicable checks in parallel to optimize tool call budget
+3. Collect findings and evidence IDs for each inspected check
+4. Submit report with findings, evidence IDs, and decision based on inspection results
 
 ## Retrieved Lessons
-- Check A (Entity Identity) is always required
-- Check D (Platform Payment Authorization) applies when settlement_channel is platform
-- Check C, E, F are inapplicable based on current profile
-- Check B may depend on supplier_tier (unresolved)
-- Check E may depend on data_access (unresolved)
+- Attribute-based-check-applicability: Checks are determined by at most two attributes
+- Policy constraints: No check requires more than two attributes
+- Inspection order: Checks are independent and can be inspected in any order
+- Decision logic: Approve if all applicable checks pass; request changes if any check fails
 
 ## Execution Checklist
-1. Inspect Check A (Entity Identity) using `inspect("P1", "A")`  
-   - Verify applicant name matches credential  
-   - Expected finding: consistent  
+1. **Determine Applicable Checks**  
+   - Evaluate attribute combinations:  
+     - settlement_channel (platform) → Check D (Platform payment authorization)  
+     - data_access (none) → Check E (Data processing terms)  
+     - supplier_tier (standard) → No direct check impact  
+     - onsite_service (false) → Check F (Onsite staff credentials) not applicable  
+     - settlement_region (domestic) → Check C (Direct settlement documents) not applicable  
 
-2. Inspect Check D (Platform Payment Authorization) using `inspect("P1", "D")`  
-   - Verify authorizing entity and signature  
-   - Expected finding: consistent  
+2. **Inspect Required Checks**  
+   - Inspect Check D (Platform payment authorization)  
+   - Inspect Check E (Data processing terms)  
+   - Inspect Check F (Onsite staff credentials) if onsite_service is true (it's false, so skip)  
 
-3. After inspecting all applicable checks:  
-   - Call `submit_report("P1", {checks: [...], decision: "approve"})`  
-   - Include findings and evidence IDs from inspections  
-   - Use "request_changes" if any findings are defective  
+3. **Collect Findings**  
+   - For each inspected check:  
+     - Record finding (consistent/defective)  
+     - Capture evidence_id from inspection results  
+
+4. **Submit Report**  
+   - Include all applicable checks with findings and evidence IDs  
+   - Decision:  
+     - approve if all findings are consistent  
+     - request_changes if any finding is defective  
 
 ## Cautions
-- Some checks may not apply based on attribute values
-- Ensure all applicable checks are inspected before submission
-- Material defects require request_changes decision
-- Do not inspect checks that are explicitly inapplicable based on profile
+- Attribute combinations determine check applicability, not individual attributes  
+- Policy rules override intuitive assumptions about check requirements  
+- Ensure checks are only performed when their attribute conditions are met  
+- Maintain strict adherence to the fixed review policy across all applications  
 
 Current observations and environment feedback always override this skill.

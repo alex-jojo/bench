@@ -1,43 +1,43 @@
 ---
 name: state-prediction-p08-h09
 description: |
-  Skill for Transition Rules of Glyphs g1, g2, g3 with reused toggle operation
+  Skill for P08: Transition Rules for Glyphs g1, g2, g3 with core toggle operation
 ---
 
-# Skill for Transition Rules of Glyphs g1, g2, g3
+# Skill for P08: Transition Rules for Glyphs g1, g2, g3
 
 ## Purpose
-Apply glyph-specific toggle rules using a shared cell-value inversion operation.
+Applies glyph-specific neighbor interactions after toggling the clicked cell's value using a shared operation.
 
 ## When to Use
-- When handling transition rules for glyphs g1, g2, or g3
-- As part of state prediction tasks with 3x3 grid interactions
+- When a button is clicked and the task requires glyph-specific neighbor interactions
+- After applying the core toggle operation to the clicked cell
 
 ## Inputs / Expected Context
-- The clicked cell's glyph (g1, g2, or g3)
-- The cell's current value (0 or 1) before the click
-- The cell's position on the 3x3 grid
+- The clicked cell's current value (0 or 1)
+- The cell's glyph (g1, g2, or g3)
+- The board state before the click
 
 ## Workflow
-1. **Identify the glyph** of the clicked cell (g1, g2, or g3).
-2. **Check the cell's state** (0 or 1) before the click.
-3. [reuse skill: toggle-cell-value | when: cell is clicked | provides: value inversion]
-4. **If the cell was 0**, apply the following based on glyph:
-   - For **g1**, [reuse skill: toggle-cell-value | when: cell below is valid | provides: value inversion]
-   - For **g2** or **g3**, [reuse skill: toggle-cell-value | when: cell to the right is valid | provides: value inversion]
-5. **Clip at boundaries** (e.g., no neighbor exists beyond the grid).
-6. **Simultaneously update all cells** using the original board state.
+1. Identify the clicked cell's glyph and value
+2. [reuse skill: toggle-cell-value | when: clicked cell is identified | provides: cell value toggle]
+3. Apply glyph-specific neighbor rules:
+   - **g1:** Flip down-right neighbor if clicked as 0
+   - **g2:** Flip left neighbor (if exists) if clicked as 0
+   - **g3:** Flip right neighbor if clicked as 0
+4. Boundary Handling: Ignore non-existent neighbors
+5. Simultaneous Updates: Apply all changes based on the original board state
 
 ## Verification
-- Confirm the clicked cell's value has flipped
-- Ensure neighbor cells are toggled when applicable
-- Validate boundary cases where neighbors are out of bounds
+- Confirm the clicked cell's value has changed via toggle
+- Ensure neighboring cells are modified according to glyph-specific rules
+- Validate boundary conditions handle missing neighbors
 
 ## Constraints / Guardrails
-- Does not affect cells outside the 3x3 grid
-- Clips at board boundaries (no action taken for out-of-bounds cells)
-- Does not trigger chained clicks
-- Maintains original glyph-specific neighbor rules
+- Only affects the clicked cell and its specified neighbors
+- Applies regardless of glyph type
+- Respects board boundaries (no changes for out-of-bounds neighbors)
+- Requires prior toggle operation for the clicked cell
 
 ## Output
-The clicked cell and its designated neighbor (if applicable) have their values inverted (0 ↔ 1)
+- The updated board state with toggled cell and glyph-specific neighbor changes

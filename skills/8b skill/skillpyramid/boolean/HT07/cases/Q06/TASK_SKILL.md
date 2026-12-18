@@ -1,39 +1,32 @@
-# Hotel Selection Based on Condition B
+# Hotel Selection Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate hotel when the lead guest's train intercity leg (condition b = true) is the first true condition in the condition evaluation sequence.
+Select the appropriate hotel based on the company's travel policy by evaluating conditions a-f in order and applying the first true condition's mapped hotel. If all conditions are false, use the default option.
 
 ## Possible Strategies
-1. Evaluate conditions in strict priority order: a > b > c > d > e > f.
-2. If condition b (train arrival) is the first true condition, select Hechuan Hotel.
-3. If other conditions are true first, follow their respective mappings.
-4. Default to Qinglan Hotel if all conditions are false.
+1. **Evaluate Conditions in Order**: Check conditions a (meeting time), b (intercity leg), c (stay duration), d (arrival time), e (first visit), and f (number of travelers) sequentially.
+2. **Map Conditions to Hotels**: Use the first true condition to determine the hotel. If all conditions are false, default to the fourth option.
+3. **Resolve Conflicts**: Prioritize earlier conditions in the evaluation order. For conflicting mappings (e.g., b = true), use the most recent or relevant skill.
 
 ## Retrieved Lessons
-- **HT-ht07-h14**: Selects Hechuan Hotel when condition b is the first true condition.
-- **HT-ht07-h06**: Selects Songting Hotel when condition b is true, but only if it is not the first true condition.
-- **condition-evaluation-process**: Enforces strict condition ordering (a > b > c > d > e > f).
+- **Condition b (Train Travel)**: When the lead guest's final intercity leg is a train (high-speed or conventional), select **Hechuan Hotel** (HT-ht07-h14). This is supported by trajectory H14, where the high-speed train route triggered condition b, and the correct label was confirmed.
+- **Condition b (Train Travel)**: In some cases, **Songting Hotel** is associated with condition b (HT-ht07-h06), but this conflicts with other evidence. Prioritize the most recent and relevant skill (HT-ht07-h14).
+- **Condition d (Late Arrival)**: If arrival is at or after 22:00 on the check-in date, condition d is true. However, it is overridden by earlier true conditions (e.g., b).
 
 ## Execution Checklist
-1. **Check condition a**: Meeting starts strictly before 09:00 on the day after check-in.  
-   - **Result**: False (meeting at 14:00).
-2. **Check condition b**: Lead guest's final intercity leg is a train (high-speed train).  
-   - **Result**: True (route includes high-speed train).
-3. **Check condition c**: Booking covers at least three consecutive nights.  
-   - **Result**: False (only one night).
-4. **Check condition d**: Arrival at or after 22:00 on check-in date.  
-   - **Result**: False (arrival is 00:20 on the day after check-in).
-5. **Check condition e**: Lead guest's first visit to the destination.  
-   - **Result**: False (has visited before).
-6. **Check condition f**: At least two people on the trip.  
-   - **Result**: False (only the lead guest).
-
-**First true condition**: `b` (train arrival).  
-**Mapped hotel**: Hechuan Hotel (per HT-ht07-h14).
+1. **Check Condition a**: Is the first meeting strictly before 09:00 on the day after check-in? (No, meeting is at 14:00)
+2. **Check Condition b**: Is the lead guest's final intercity leg a train? (Yes, high-speed train)
+3. **Check Condition c**: Does the booking cover three consecutive nights? (No, one night)
+4. **Check Condition d**: Is arrival at or after 22:00 on the check-in date? (Yes, arrival at 00:20 on the day after check-in)
+5. **Check Condition e**: Is this the lead guest's first visit? (No, has visited before)
+6. **Check Condition f**: Are there at least two people on the trip? (No, only the lead guest)
+7. **Select Hotel**: The first true condition is **b**, which maps to **Hechuan Hotel** based on HT-ht07-h14.
 
 ## Cautions
-- Conflicts between condition mappings (e.g., HT-ht07-h06 vs. HT-ht07-h14) are resolved by prioritizing condition order.
-- Ensure strict adherence to condition evaluation sequence (a > b > c > d > e > f).
-- Default to Qinglan Hotel only if all conditions are false.
+- **Conflicting Mappings**: Condition b may map to different hotels (e.g., Songting Hotel or Hechuan Hotel) based on historical data. Prioritize the most recent or relevant skill (HT-ht07-h14).
+- **Late Arrival (d)**: Even if condition d is true, it is overridden by earlier true conditions (e.g., b).
+- **Single Traveler (f)**: If only one person is traveling, condition f is false and does not influence the selection.
+
+Current observations and environment feedback always override this skill.

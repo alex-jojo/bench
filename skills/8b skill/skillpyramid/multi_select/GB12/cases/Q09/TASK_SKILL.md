@@ -1,42 +1,48 @@
-# Gift Box Packing by Attributes
+# Gift Box Attribute Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required items for gift wrapping based on order attributes and execute precise packing according to store policy.
+Select required shelf items for gift packaging based on order attributes and pack exactly one unit of each required item before sealing.
 
 ## Possible Strategies
-1. Analyze order attributes (birthday, gift_wrap, first_order, member, courier)
-2. Apply conditional rules to identify required items:
-   - `member` = true → include Tea (a) and Cookies (b)
-   - `first_order` = true → include Tasting sample (d)
-   - `birthday` = true → include Birthday card (c)
-   - `gift_wrap` = true → include Decorative ribbon (e)
-   - `courier` = true → include Extra cushioning pad (f)
+1. Analyze order attributes (birthday, member, first_order, gift_wrap, courier)
+2. Apply packing rules to determine required items:
+   - Always include: 
+     - f (Extra cushioning pad) if courier is true
+     - x (Brand sticker) if member or first_order is true
+     - y (Coaster) if member or first_order is true
+   - Conditional inclusions:
+     - a (Tea) if member or first_order is true
+     - b (Cookies) if first_order is true or member is true
+     - c (Birthday card) if birthday is true
+     - d (Tasting sample) if gift_wrap or first_order is true
+     - e (Decorative ribbon) if gift_wrap or first_order is true
 3. Pack exactly one unit of each required item
-4. Seal the box when it contains only required items
+4. Seal the box when all required items are included and no extras exist
 
 ## Retrieved Lessons
-- **Conditional Item Inclusion**: Use attribute-based rules from "conditional-item-inclusion-based-on-order-attributes" to determine core items
-- **Courier Requirement**: Include Extra cushioning pad (f) for courier delivery (from multi-select-gb12-r15)
-- **First Order Bonus**: Add Tasting sample (d) for first_order customers (from multi-select-gb12-r05)
-- **Gift Wrap Essentials**: Include Decorative ribbon (e) when gift_wrap is true (from conditional-item-inclusion-based-on-order-attributes)
+- Always include f when courier is true (confirmed in R03, R08, R10, R14, R18, R19)
+- x and y require member or first_order status (R04, R07, R09)
+- a and b are included when member or first_order is true (R04)
+- c requires birthday status (R04, R16)
+- d and e need gift_wrap or first_order (R03, R04)
+- Avoid including e when gift_wrap is false (R03, R04)
 
 ## Execution Checklist
-- **Verify Attributes**: Confirm birthday, gift_wrap, first_order, member, and courier are all true
-- **Pack Required Items**:
-  - Pack Tea (a)
-  - Pack Cookies (b)
-  - Pack Birthday card (c)
-  - Pack Tasting sample (d)
-  - Pack Decorative ribbon (e)
-  - Pack Extra cushioning pad (f)
-- **Seal Box**: Call seal() only after confirming the box contains exactly these six items and no others
+- Verify courier status (true) → pack f
+- Check member/first_order status (both true) → pack x, y
+- Confirm birthday status (true) → pack c
+- Validate gift_wrap/first_order (both true) → pack d, e
+- Ensure member/first_order → pack a, b
+- Confirm no extra items in the box
+- Reserve one call to seal the box
 
 ## Cautions
-- Courier delivery always requires Extra cushioning pad (f) regardless of other factors
-- First_order customers receive Tasting sample (d) as a bonus
-- Never include Brand sticker (x) or Coaster (y) unless explicitly required by other rules
-- Reserve one call to seal the box after all required items are packed
+- Attribute combinations may require multiple items
+- Avoid overpacking by strictly following rules
+- Verify item requirements independently for each attribute
+- Do not include items when conditions are not met (e.g., e when gift_wrap is false)
+- Confirm all required items are included before sealing
 
 Current observations and environment feedback always override this skill.

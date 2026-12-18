@@ -3,33 +3,37 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue configuration after pressing K1 with a BOTH_LEFT position case for color G.
+Predict the queue state after pressing K1 (G) when both G cards are in the left half (BOTH_LEFT case).
 
 ## Possible Strategies
-1. Verify the BOTH_LEFT position case for color G.
-2. Apply the color-key mapping (K1/G) rearrangement rule.
-3. Predict the queue state after action execution using the atomic position-based rearrangement logic.
+1. Confirm G card positions (1-3) for BOTH_LEFT case
+2. Apply K1-specific rearrangement rule for BOTH_LEFT
+3. Generate next_state by reordering cards according to the rule
 
 ## Retrieved Lessons
-- **position-based-card-rearrangement**: Move both cards of the target color to the right half (positions 4–6) when in BOTH_LEFT case.
-- **state-prediction-q10-h20**: K1 (G) in BOTH_LEFT triggers moving both cards to the right half.
-- **state-prediction-q10-h19**: Split case logic adapts to move left card to right half, but this applies to SPLIT, not BOTH_LEFT.
+- **position-case-detection-and-rearrangement**: 
+  - K1 (G) BOTH_LEFT: Move left G to position 6, right G to position 2
+- **state-prediction-q10-h07**: 
+  - Shared logic for K1/G rearrangement with consistent case detection
+- **state-prediction-q10-h11**: 
+  - Position-case detection for K1/G with rule-based transformations
 
 ## Execution Checklist
-1. **Verify BOTH_LEFT**: Confirm both G cards (G40, G43) are in positions 1–3.  
-   - Current queue: [G40 (1), R24 (2), G43 (3), R19 (4), B17 (5), B70 (6)] → Valid BOTH_LEFT.
-
-2. **Apply K1/G Rule**:  
-   - **BOTH_LEFT**: Move both G cards to positions 4–6.  
-   - Example logic: Shift left card (G40) to position 4, right card (G43) to position 5.  
-
-3. **Predict New Queue**:  
-   - Move G40 to position 4, G43 to position 5.  
-   - Resulting queue: [R24, R19, B17, G40, G43, B70].
+1. **Verify Position Case**: Confirm both G cards (G40 and G43) are in positions 1-3 (current queue: [G40, R24, G43, R19, B17, B70])
+2. **Apply K1 Rule for BOTH_LEFT**:
+   - Move left G (position 1: G40) to position 6
+   - Move right G (position 3: G43) to position 2
+3. **Reorder Queue**:
+   - Position 1: Original position 2 (R24)
+   - Position 2: Original position 3 (G43)
+   - Position 3: Original position 4 (R19)
+   - Position 4: Original position 5 (B17)
+   - Position 5: Original position 6 (B70)
+   - Position 6: Original position 1 (G40)
+4. **Output Result**: [R24, G43, R19, B17, B70, G40]
 
 ## Cautions
-- Ensure consistent application of the same key-case rule (K1/BOTH_LEFT).
-- Account for fixed queue card IDs; no card is removed or added.
-- Action space limitations require abstract operation definitions (no direct commands provided).
-
+- Assumes rule table is available for K1/BOTH_LEFT
+- Requires exact position mapping (positions 1-3 for BOTH_LEFT)
+- No action_space commands needed for prediction
 Current observations and environment feedback always override this skill.

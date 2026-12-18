@@ -1,42 +1,32 @@
-# Gift Box Packing Rules Based on Order Attributes
+# Gift Box Packing by Attributes
+
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determines which items to pack based on order attributes using conditional logic from the shared skill. Packs exactly one unit of each required item and seals the box.
+Pack exactly one unit of each required shelf item based on `gift_wrap`, `birthday`, and `member` attributes, then seal the box.
 
 ## Possible Strategies
-1. Evaluate order attributes: birthday=true, gift_wrap=true, member=true
-2. Apply conditional rules from `conditional-item-inclusion`:
-   - Birthday (true) → include item `c` (Birthday card)
-   - Gift wrap (true) → include items `a` (Tea), `b` (Cookies), `e` (Ribbon), `f` (Cushioning pad)
-   - Member (true) → include item `x` (Brand sticker)
-3. Pack exactly one unit of each required item
-4. Seal the box when all required items are included
+1. **Check** if `gift_wrap` is true (required for core items).
+2. **Check** if `birthday` is true (adds birthday card).
+3. **Pack** required items: `a` (Tea), `b` (Cookies), `c` (Birthday card), `d` (Tasting sample), `e` (Decorative ribbon), `f` (Extra cushioning pad) when `gift_wrap` and `birthday` are true.
+4. **Reserve** one call to seal the box after confirming all required items are included.
 
 ## Retrieved Lessons
-- From `conditional-item-inclusion`: 
-  - Birthday → `c`
-  - Gift wrap → `a`, `b`, `e`, `f`
-  - Member → `x`
-- From `multi-select-gb10-r18`: 
-  - Member status directly influences inclusion of `x`
-- From `multi-select-gb10-r15`: 
-  - Gift wrap inclusion overrides exclusion rules for `e`, `x`, `y`
+- **Core gift wrapping items** (`a`, `b`, `f`) are required when `gift_wrap` is true (from `pack-a-b-f-for-gift-wrap`).
+- **Birthday card** (`c`) is required when `birthday` is true (from `multi-select-gb10-r17`).
+- **Tasting sample** (`d`) and **decorative ribbon** (`e`) are required when `gift_wrap` is true (from `multi-select-gb10-r17`).
 
 ## Execution Checklist
-- Confirm order attributes: birthday=true, gift_wrap=true, member=true
-- Pack items in any order:
-  - `pack("a")`
-  - `pack("b")`
-  - `pack("c")`
-  - `pack("e")`
-  - `pack("f")`
-  - `pack("x")`
-- After all items are packed, call `seal()` when box contains exactly: `[a, b, c, e, f, x]`
+- **Verify** `gift_wrap` is true and `birthday` is true.
+- **Pack** `a` (Tea) if `gift_wrap` is true.
+- **Pack** `b` (Cookies) if `gift_wrap` is true.
+- **Pack** `c` (Birthday card) if `birthday` is true.
+- **Pack** `d` (Tasting sample) if `gift_wrap` is true.
+- **Pack** `e` (Decorative ribbon) if `gift_wrap` is true.
+- **Pack** `f` (Extra cushioning pad) if `gift_wrap` is true.
+- **Seal** the box only after confirming exactly these items are included and no extras are present.
 
 ## Cautions
-- Ensure no extra items are added beyond the required list
-- Verify all required items are present before sealing
-- This configuration assumes no overlapping condition conflicts (e.g., `courier` not affecting this profile)
-- Sealing is only allowed when box contains exactly the required items
-
-Current observations and environment feedback always override this skill.
+- **Avoid** adding items not explicitly required by attributes (e.g., `x`, `y`).
+- **Reserve** at least one call for sealing.
+- **Ensure** no duplicates or missing items in the final box.

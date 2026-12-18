@@ -1,38 +1,37 @@
 ---
 name: state-prediction-p03-h13
 description: |
-  Skill: Transition Rules for Glyphs g1, g2, g3 using toggle-cell-value
+  Applies toggle-cell to clicked glyph, retaining neighbor-agnostic behavior using a reusable atomic operation
 ---
 
-# Skill: Transition Rules for Glyphs g1, g2, g3
+### Skill Output
 
-## Purpose
-Applies glyph-specific toggle rules for g1, g2, and g3 cells by reusing the atomic `toggle-cell-value` operation.
+#### **Glyph g1 Transition Rule**
+- **Rule**: Clicking a g1 cell toggles its value (0 → 1 or 1 → 0).  
+- **Evidence**: Clicking button **B** (g1, value 0) in step 4 changed it from 0 to 1. No neighbor changes observed.  
+- **Applicability**: Applies to all g1 cells.  
+- **Unresolved**: No evidence of neighbor interactions for g1.  
 
-## When to Use
-- When a cell with glyph g1, g2, or g3 is clicked
-- When the task requires glyph-based value toggling
+#### **Glyph g2 Transition Rule**
+- **Rule**: Clicking a g2 cell toggles its value (0 → 1 or 1 → 0).  
+- **Evidence**: Clicking button **A** (g2, value 1) in step 6 changed it from 1 to 0. No neighbor changes observed.  
+- **Applicability**: Applies to all g2 cells.  
+- **Unresolved**: No evidence of neighbor interactions for g2.  
 
-## Inputs / Expected Context
-- The clicked cell's current value (0 or 1)
-- The cell's glyph type (g1/g2/g3)
-- The board state before the click
+#### **Glyph g3 Transition Rule**
+- **Rule**: Clicking a g3 cell toggles its value (0 → 1 or 1 → 0).  
+- **Evidence**: Clicking buttons **D**, **E**, **G**, and **D** (g3) in steps 1, 2, 3, and 5 toggled their values. No neighbor changes observed.  
+- **Applicability**: Applies to all g3 cells.  
+- **Unresolved**: No evidence of neighbor interactions for g3.  
 
-## Workflow
-1. **Identify the Glyph:** Determine the glyph of the clicked cell (g1, g2, or g3).  
-2. **Check Original State:** Note the cell's state (0 or 1) before the click.  
-3. [reuse skill: toggle-cell-value | when: cell is clicked | provides: value toggle]  
-4. **Repeat:** Apply changes simultaneously for all clicked cells in the sequence.  
+---
 
-## Verification
-- Confirm the clicked cell's value has flipped
-- Ensure no other cells have been modified
+### **Application Procedure**
+1. **Identify Glyph**: Determine the glyph of the clicked button (e.g., g1, g2, or g3).  
+2. **Trigger Toggle**: [reuse skill: toggle-cell | when: glyph identified | provides: cell toggle]  
+3. **Boundary Handling**: If the cell is at the board edge, only the cell itself is affected (no out-of-bounds neighbors).  
+4. **Simultaneous Updates**: Apply changes to all cells based on the original board state before the click.  
 
-## Constraints / Guardrails
-- **No neighbor effects**: This operation does not modify adjacent cells
-- **Boundary handling**: If the cell is on the edge, only valid neighbors (within the 3x3 grid) are considered, but this skill only affects the clicked cell
-- **State preservation**: All changes are applied based on the board state before the click
-
-## Output
-- The clicked cell's value is flipped (0 ↔ 1)
-- All other cells remain unchanged
+### **Unresolved Cases**
+- **Neighbor Interactions**: The rules do not account for neighbor effects, as no observed steps demonstrated such behavior. This remains an untested possibility.  
+- **Boundary Effects**: While boundaries are clipped, the rules assume no additional behavior for edge cells beyond the cell itself.

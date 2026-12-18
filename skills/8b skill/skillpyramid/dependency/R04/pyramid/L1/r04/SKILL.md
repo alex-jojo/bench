@@ -1,35 +1,37 @@
 ---
 name: dependency-r04-r04
 description: |
-  Dictionary Attachment and Publication Workflow with Store Expansion
+  Provisional Skill: Dictionary Handoff with Group Expansion
 ---
 
-### Dictionary Attachment and Publication Workflow with Store Expansion  
+### Provisional Skill: Dictionary Handoff with Group Expansion  
 **Purpose**  
-Attach the dictionary to the worksheet and publish when the deliverable requires `dictionary_attached`, with an initial store group expansion to prepare the base worksheet.
+Load the dictionary and publish when the deliverable is solely the dictionary attachment, with optional group expansion as a prerequisite.  
 
 **When to Use**  
-Use this skill when the target output is `dictionary_attached` and the starting_stock includes `base_worksheet` and `account_index`. Ensure no other grouping expansions (e.g., `account_expanded`, `period_expanded`) are needed alongside `store_expanded`.
+- When the target output is `dictionary_attached` and no further processing (e.g., mapping, aggregation) is required.  
+- When group expansion (e.g., `store_expanded`, `account_expanded`, or `period_expanded`) is needed as part of the workflow.  
 
 **Inputs / Expected Context**  
-- Base worksheet must be present in `starting_stock`.  
-- No additional prerequisites beyond the base worksheet.  
+- A worksheet containing the base data and any prerequisite outputs (e.g., `base_worksheet`, `dictionary_attached`).  
+- The specific group to expand (`store`, `account`, or `period`) if required.  
 
 **Workflow**  
-1. [reuse skill: expand-store | when: base_worksheet available | provides: store_expanded]  
-   Execute `expand_store` to open the exposed store group.  
-2. Verify `store_expanded` is available in `available_outputs`.  
-3. Execute `load_dictionary` to attach the dictionary.  
-4. Verify `dictionary_attached` is available in `available_outputs`.  
-5. Publish the worksheet if `dictionary_attached` meets the deliverable criteria.  
+1. **[reuse skill: expand-group | when: group expansion needed | provides: expanded group output]**  
+   - Apply the `expand_*` tool (e.g., `expand_store`, `expand_account`, or `expand_period`) to the specified group.  
+2. **Inspect** the worksheet to confirm prerequisites (`base_worksheet`, `dictionary_attached`) are present.  
+3. **Load the dictionary** (`load_dictionary`) if the deliverable requires it.  
+4. **Publish** the worksheet immediately if the output meets the deliverable criteria.  
 
 **Verification**  
-Confirm `store_expanded` and `dictionary_attached` appear in `available_outputs` after their respective operations. Use `inspect` to validate outputs before publication.  
+- Confirm the expanded group output (e.g., `store_expanded`) is present in `available_outputs` if required.  
+- Ensure no additional steps (e.g., `map_lines`, `aggregate`) are needed for the deliverable.  
 
 **Constraints / Guardrails**  
-- Processing is single-use: Reapplying `expand_store` or `load_dictionary` voids the candidate.  
-- Requires `starting_stock` to contain the base worksheet.  
-- Cannot be used if other grouping expansions (e.g., `account_expanded`, `period_expanded`) are required alongside `store_expanded`.  
+- **Single-step requirement**: This operation is atomic and cannot be combined with other steps (e.g., `map_lines`) in the same workflow.  
+- **Prerequisite dependency**: Group expansion must be explicitly requested; nested expansions or additional prerequisites (e.g., `dictionary_attached`) are not required for this operation.  
+- **Irreversible failure**: Applying this tool to an unexpandable group or missing prerequisites voids the candidate.  
 
 **Output**  
-The `dictionary_attached` output, ready for publication if it matches the deliverable requirement.
+- The dictionary attachment (`dictionary_attached`) directly satisfies the deliverable.  
+- Expanded group output (e.g., `store_expanded`) is available if group expansion is required.

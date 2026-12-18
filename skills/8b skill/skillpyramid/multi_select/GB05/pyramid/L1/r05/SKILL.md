@@ -1,19 +1,41 @@
 ---
 name: multi-select-gb05-r05
 description: |
-  Gift Packing Skill for Profile-30 with Attribute-Driven Item Inclusion
+  Gift packing workflow delegating to conditional item packing logic
 ---
 
-# Gift Packing Skill for Profile-30 with Attribute-Driven Item Inclusion
+# Gift Packing Workflow
 
-## Applicability Rules
-[reuse skill: attribute-to-item-mapping | when: `gift_wrap`, `first_order`, `birthday`, `member`, `courier` | provides: conditional item inclusion]
+## Purpose
+Packs a gift box by delegating conditional item selection to a shared operation based on order attributes.
 
-## Packing & Sealing Procedure
-1. Execute the core conditional item inclusion logic from `attribute-to-item-mapping`.
-2. Seal the box after confirming all required items are included and no extras are present.  
+## When to Use
+- When preparing a gift box with conditional item inclusion
+- When order attributes dictate specific item requirements
 
-## Unresolved Uncertainty
-- **c (Birthday card)**: The inclusion logic now follows the broader `birthday` attribute (per `attribute-to-item-mapping`), resolving ambiguity about `gift_wrap` dependency.
-- **x/y**: No data exists to determine their inclusion conditions, as previously noted.
-- **Task Success**: Final box sealing now strictly adheres to the shared conditional logic, aligning with verified constraints from `attribute-to-item-mapping`.
+## Inputs / Expected Context
+- Order attributes: birthday (bool), gift_wrap (bool), first_order (bool), courier (bool), member (bool)
+- Shelf item IDs (a-f, x-y) with their names and attributes
+
+## Workflow
+1. [reuse skill: conditional-item-packing-based-on-order-attributes | when: order attributes are evaluated | provides: conditional item selection]
+2. After receiving the packed items from the shared operation:
+   - Verify the box contains exactly one unit of every required item
+   - Ensure no unneeded items are included
+3. Seal the box when all requirements are met
+
+## Verification
+- Confirm the box matches the expected item composition based on order attributes
+- Validate that no extras or omissions exist in the final box
+- Ensure the shared operation's constraints are followed
+
+## Constraints / Guardrails
+- Items are only included if their condition evaluates to true
+- Each item is tied to at most two attributes
+- No item is required unless explicitly linked to an attribute
+- Must follow the exact item-attribute mappings defined in the shared skill
+
+## Output
+- A box containing exactly one unit of every item required by the order attributes
+- No unneeded items included
+- Ready for sealing when all requirements are met

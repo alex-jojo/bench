@@ -3,23 +3,39 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate the batch index linking source accounts to supplier record keys using the base worksheet and publish the result.
+Generate the `account_index` output by attaching the account dictionary and executing the `index_accounts` tool to map source accounts to supplier record keys.
 
 ## Possible Strategies
-Apply the `index_accounts` tool directly to the base worksheet since the required output `account_index` is explicitly requested and no intermediate expansions or mappings are needed for this deliverable.
+1. Load the account dictionary using `load_dictionary` to enable mapping operations.
+2. Execute `index_accounts` to create the required `account_index` output.
+3. Verify the presence of `account_index` before finalizing the deliverable.
 
 ## Retrieved Lessons
-- **dependency-r12-r01**: Direct expansion and publication for account handoff (confirms that direct tool application suffices when the required output is available via a specific tool).
-- **dependency-r12-r09**: Account index generation via period expansion (reinforces the need to ensure all prerequisites are met, but in this case, the direct tool application is sufficient).
+- **load-dictionary**: Dictionary attachment is a prerequisite for mapping operations. Ensure `dictionary_attached` is present before proceeding.
+- **dependency-r12-r01**: Dictionary attachment enables account expansion, which is critical for accurate mapping.
+- **dependency-r12-r14**: Avoid redundant indexing by checking for existing `account_index` before generating it.
 
 ## Execution Checklist
-1. **Inspect** the worksheet to confirm `account_index` is not already available in `available_outputs`.
-2. **Apply `index_accounts`** to the `base_worksheet` to produce `account_index`.
-3. **Publish** the worksheet once `account_index` is confirmed as the available output.
+1. **Check Dictionary Attachment**:  
+   - Use `inspect` to verify if `dictionary_attached` is in `available_outputs`.  
+   - If missing, call `load_dictionary` to attach the dictionary.  
+   - *Constraint*: `load_dictionary` requires `account_index` to be present in `starting_stock` or `available_outputs`.  
+
+2. **Generate Account Index**:  
+   - Call `index_accounts` to produce `account_index`.  
+   - *Constraint*: This operation consumes 1 work unit and 1 call. Ensure sufficient resources (work_units ≥ 1, remaining_calls ≥ 1).  
+
+3. **Verify Output**:  
+   - Use `inspect` to confirm `account_index` appears in `available_outputs`.  
+   - *Constraint*: Failure to verify voids the candidate irreversibly.  
+
+4. **Publish Deliverable**:  
+   - Call `publish` once `account_index` is confirmed.  
+   - *Constraint*: Publication ends the order.  
 
 ## Cautions
-- Assumes `index_accounts` is the correct tool for generating the required `account_index` output.
-- No other processing steps are required, as the task explicitly requests the index without intermediate expansions or mappings.
-- Verify that `base_worksheet` is present before applying `index_accounts`.
+- **Resource Limits**: With only 2 work units, ensure `load_dictionary` and `index_accounts` do not exceed the limit.  
+- **Prerequisite Checks**: If `account_index` already exists in `starting_stock`, skip `load_dictionary` but verify it matches the required format.  
+- **Call Limits**: With 4 remaining calls, prioritize critical steps like dictionary attachment and indexing to avoid premature exhaustion.  
 
 Current observations and environment feedback always override this skill.

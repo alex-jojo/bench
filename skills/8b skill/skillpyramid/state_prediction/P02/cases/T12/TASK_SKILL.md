@@ -1,31 +1,30 @@
-# Skill: Predict Board After Glyph Click
+# Predict Board State After Clicking Glyph g3
 
 ## Purpose
-Predict the board state after clicking a cell with glyph g3 when the clicked cell's value is 1, applying glyph-specific transition rules using the original board state for simultaneous updates.
+Predict the board state after clicking a cell with glyph g3 when the clicked cell is 1, applying glyph-specific transition rules.
 
 ## Possible Strategies
-1. Confirm clicked cell G (row 3, column 1) has value 1 and glyph g3
-2. Apply base toggle to invert cell value (1 → 0)
-3. Apply g3-specific rule: toggle cell to the right (H) due to original value being 1
-4. Apply all changes simultaneously using original board state
+1. Identify the clicked cell's glyph (g3) and value (1)
+2. Apply the rule for g3 when clicked cell is 1: toggle the cell and its right neighbor
+3. Use the original board state for simultaneous updates
+4. Clip at board boundaries (no right neighbor for column 3)
 
 ## Retrieved Lessons
-- Use toggle-cell for base value inversion
-- For g3 with value=1, toggle right neighbor (column+1)
-- Maintain original board state for simultaneous updates
-- Clip at boundaries (no edge-specific effects)
+- For g3 glyphs, clicking a 1 toggles the cell and its right neighbor (as per state-prediction-p02-h20)
+- All changes must be applied simultaneously using the original board state (from toggle-cell and state-prediction-p02-h14)
+- Boundary conditions must be respected (no right neighbor for column 3)
 
 ## Execution Checklist
-- Verify clicked cell is G (row 3, column 1) with value 1
-- Invert G's value from 1 to 0 using toggle-cell
-- Toggle H (row 3, column 2) from 1 to 0 due to g3 value=1 rule
-- Preserve other cells (A=1, B=0, C=1, D=0, E=0, F=1, I=0)
-- Confirm all changes apply to original state before click
+- Confirm the clicked cell is G (row 3, column 1) with value 1
+- Identify right neighbor H (row 3, column 2)
+- Toggle G (1→0) and H (1→0) using original values
+- Maintain all other cells unchanged
+- Ensure no chained clicks or neighbor interactions beyond specified rules
 
 ## Cautions
-- Ensure no cascading effects from neighbor toggles
-- Verify right neighbor exists (H is valid for G)
-- Use original state for all calculations
-- No additional rules observed for g3 value=0
+- The rule for g3 when clicked as 1 explicitly requires toggling the right neighbor
+- Verify boundary conditions (H is the last column, so no further neighbors)
+- Always use the original board state for calculations
+- No other glyphs or rules affect this specific scenario
 
 Current observations and environment feedback always override this skill.

@@ -1,37 +1,44 @@
-# Gift Box Packing Based on Order Attributes
+# Gift Box Packing Policy for First Order with Gift Wrap
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Pack exactly one unit of each required shelf item based on order attributes (`courier`, `first_order`, `gift_wrap`) and seal the box. 
+Determine required shelf items for a gift box based on order attributes (first_order=true, gift_wrap=true, courier=true) and pack exactly one unit of each required item before sealing.
 
 ## Possible Strategies
-1. **Evaluate Order Attributes**: Check `courier`, `first_order`, `gift_wrap` (other attributes are irrelevant here).  
-2. **Select Required Items**:  
-   - Pack `a` (Tea) if `first_order` is true (since `member` is false).  
-   - Pack `b` (Cookies) if `first_order` is true.  
-   - Pack `d` (Tasting sample) if `courier` is true.  
-   - Pack `f` (Extra cushioning pad) if `courier` is true.  
-   - Pack `e` (Decorative ribbon) if `gift_wrap` is true.  
-3. **Avoid Unneeded Items**: Do not include `c` (Birthday card), `x` (Brand sticker), or `y` (Coaster) as they depend on unresolved rules.  
-4. **Seal the Box**: Confirm all required items are included and no extras exist before calling `seal()`.
+1. **Identify required items** using the following rules derived from historical patterns:
+   - **a (Tea)**: Always required (confirmed in multiple trajectories).
+   - **e (Decorative ribbon)**: Required when `gift_wrap` is true (explicitly stated in skill r10).
+   - **f (Extra cushioning pad)**: Required when `courier` is true (confirmed in skill r14).
+   - **y (Coaster)**: Required when `courier` is true (explicitly stated in skill r10).
+
+2. **Avoid packing** items not explicitly required, such as:
+   - **b (Cookies)**: Only required when `gift_wrap` is false (not applicable here).
+   - **d (Tasting sample)**: Never required (confirmed in skill r10).
+   - **x (Brand sticker)**: Only required if `member` is true (not applicable here).
+   - **c (Birthday card)**: Only required if `birthday` is true (not applicable here).
+
+3. **Seal the box** only after confirming exactly one unit of each required item (no extras).
 
 ## Retrieved Lessons
-- **Conditional Rules**: Items depend on up to two attributes (e.g., `a` and `b` rely on `first_order` alone).  
-- **Attribute Prioritization**: `courier` and `gift_wrap` trigger specific items (`d`, `f`, `e`).  
-- **Exclusion Criteria**: Unresolved rules for `c`, `x`, and `y` mean they are not included unless explicitly required.  
+- **Skill r10**: Confirms `a` is always required, `e` is required for `gift_wrap=true`, and `y` is required for `courier=true`.
+- **Skill r14**: Confirms `f` is required for `courier=true`.
+- **Skill r03**: Highlights that `b` is only required when `gift_wrap=false`, which does not apply here.
+- **Skill r19**: Indicates `d` is never required, reinforcing its exclusion.
 
 ## Execution Checklist
-- **Step 1**: Call `pack(a)` (Tea) due to `first_order: true`.  
-- **Step 2**: Call `pack(b)` (Cookies) due to `first_order: true`.  
-- **Step 3**: Call `pack(d)` (Tasting sample) due to `courier: true`.  
-- **Step 4**: Call `pack(f)` (Extra cushioning pad) due to `courier: true`.  
-- **Step 5**: Call `pack(e)` (Decorative ribbon) due to `gift_wrap: true`.  
-- **Step 6**: Call `seal()` only after confirming the box contains exactly `a`, `b`, `d`, `f`, and `e` (no extras).  
+- **Check order attributes**: Confirm `first_order=true`, `gift_wrap=true`, `courier=true`.
+- **Pack items**:
+  - `a` (Tea) - Always required.
+  - `e` (Decorative ribbon) - Required for `gift_wrap=true`.
+  - `f` (Extra cushioning pad) - Required for `courier=true`.
+  - `y` (Coaster) - Required for `courier=true`.
+- **Verify** the box contains exactly these four items (no extras).
+- **Seal** the box when the above conditions are met.
 
 ## Cautions
-- **Attribute Overlaps**: Ensure no item is packed based on more than two attributes (e.g., `a` and `b` rely on `first_order` alone).  
-- **Unresolved Rules**: Avoid including `c`, `x`, or `y` unless additional evidence confirms their inclusion.  
-- **Sealing Timing**: Reserve `seal()` until all required items are confirmed and no extras are present.  
+- **Do not include** items like `b`, `d`, `x`, or `c` unless explicitly required by other attributes (e.g., `birthday=true`).
+- **Avoid overpacking** by strictly following the required item list derived from the current profile.
+- **Double-check** the box contents before sealing to ensure no unneeded items are included.
 
 Current observations and environment feedback always override this skill.

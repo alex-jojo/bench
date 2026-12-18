@@ -1,39 +1,45 @@
 ---
 name: dependency-r11-r17
 description: |
-  Ensure correct operation ordering for aggregation workflows requiring mapped_rows and expanded group outputs.
+  Map original postings to reporting lines using shared group expansion and line mapping
 ---
 
-### Dependency Ordering for Aggregation
+# Dependency-R11-R17: Mapping Original Postings to Reporting Lines
 
-**Purpose**  
-Enforce the correct sequence of operations to ensure `aggregate` can proceed by validating prerequisite outputs like `mapped_rows` and expanded group outputs.
+## Purpose
+Map original postings to reporting lines by reusing shared group expansion and applying line mapping rules.
 
-**When to Use**  
-Use this skill when the target deliverable requires `store_totals` via `aggregate`, which depends on `mapped_rows` from `map_lines` and expanded group outputs from `expand-group-output`.
+## When to Use
+When the target deliverable requires `mapped_rows` and the worksheet contains `source_rows`, `dictionary_attached`, and the necessary group expansion outputs.
 
-**Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch and any prerequisite outputs (e.g., `dictionary_attached`).  
-- A reuse reference to `expand-group-output` must be available to materialize expanded group outputs (e.g., `account_expanded`, `store_expanded`, `period_expanded`).  
-- `map_lines` must be executed before `aggregate` to ensure `mapped_rows` is available.  
+## Inputs / Expected Context
+- `source_rows` (supplied in `starting_stock`)
+- `dictionary_attached` (from `load_dictionary`)
+- `account_expanded` (from `direct-group-expansion` for account groups)
+- No prerequisites for `aggregate` or `index_accounts` unless explicitly required
 
-**Workflow**  
-1. **Validate Prerequisites**:  
-   [reuse skill: expand-group-output | when: expand_group_required | provides: expanded_group_output]  
-   [reuse skill: map_lines | when: map_postings | provides: mapped_rows]  
-2. **Execute Aggregate**:  
-   Apply `aggregate` to produce `store_totals` only after confirming `mapped_rows` and expanded group outputs are available.  
-3. **Verify Completion**:  
-   Confirm `store_totals` is generated and publication succeeds with no missing prerequisites.  
+## Workflow
+1. **Expand Account Group**:  
+   [reuse skill: direct-group-expansion | when: expanding account group | provides: account_expanded]  
+   Expand the account group to produce `account_expanded` output.
 
-**Verification**  
-- Check that `mapped_rows` and expanded group outputs (e.g., `store_expanded`) are present in `available_outputs`.  
-- Confirm `aggregate` produces `store_totals` and publication succeeds.  
+2. **Build Account Index**:  
+   Use `index_accounts` to create `account_index` linking supplier records to reporting lines.
 
-**Constraints / Guardrails**  
-- `aggregate` cannot proceed without `mapped_rows` or expanded group outputs.  
-- This skill does not handle workflows requiring multiple expansions or intermediate steps beyond `map_lines` and `aggregate`.  
+3. **Map Lines**:  
+   Apply `map_lines` to assign reporting lines to source accounts using `account_index` and `dictionary_attached`.
 
-**Output**  
-- `store_totals` generated via `aggregate` with validated prerequisites.  
-- Worksheet published with deliverable fulfilled.
+4. **Verify Output**:  
+   Confirm `mapped_rows` is generated and matches the deliverable requirements.
+
+## Verification
+- Check that `mapped_rows` is produced without unintended aggregation (`store_totals`) or missing prerequisites.
+- Ensure `direct-group-expansion` is used for account group expansion before line mapping.
+
+## Constraints / Guardrails
+- **No Direct Aggregation**: Avoid using `aggregate` as it produces `store_totals` incompatible with `mapped_rows`.
+- **Group-Specific Expansion**: Only use `direct-group-expansion` for account groups; other group expansions are handled separately.
+- **Dependency Order**: `direct-group-expansion` must precede `index_accounts` and `map_lines` in the workflow.
+
+## Output
+`mapped_rows` containing original postings mapped to reporting lines, ready for publication.

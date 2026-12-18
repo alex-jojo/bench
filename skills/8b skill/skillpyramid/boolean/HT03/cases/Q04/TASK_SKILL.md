@@ -1,43 +1,36 @@
-# Hotel Selection Condition Evaluation
+# Hotel Selection Policy Evaluator
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the contract hotel by evaluating conditions a (meeting time), c (trip duration), d (arrival time), e (first visit), and f (group size) in sequence. Select the hotel mapped to the first true condition. If all false, choose the default option.
+Select the appropriate hotel based on the company's travel policy by evaluating conditions in order: a (early morning meeting), b (train arrival), and c (consecutive nights). If all are false, use the default.
 
 ## Possible Strategies
-1. **Check condition a**: Meeting starts strictly before 09:00 on the day after check-in.
-   - **True**: Select **Hechuan Hotel** (condition-a-hechuan-hotel).
-   - **False**: Proceed to condition c.
-2. **Check condition c**: Booking covers at least three consecutive nights.
-   - **True**: Select **Qinglan Hotel** (HT-ht03-h07).
-   - **False**: Proceed to condition d.
-3. **Check condition d**: Arrival at or after 22:00 on check-in date.
-   - **True**: Select **Yunbo Hotel** (HT-ht03-h11).
-   - **False**: Proceed to condition e.
-4. **Check condition e**: First visit to destination city.
-   - **True**: Select **Songting Hotel** (HT-ht03-h10).
-   - **False**: Proceed to condition f.
-5. **Check condition f**: At least two people on the trip.
-   - **True**: Select **Qinglan Hotel** (default per HT-ht03-h05).
-   - **False**: Default to **Qinglan Hotel**.
+1. **Check Condition a**: If the first meeting is before 09:00, prioritize this condition.
+2. **Check Condition b**: If the lead guest arrives via train, prioritize this condition.
+3. **Check Condition c**: If the booking covers at least three consecutive nights, use this condition.
+4. **Default**: If all conditions are false, select the default hotel (Songting Hotel).
 
 ## Retrieved Lessons
-- **condition-evaluation-workflow**: Conditions must be evaluated in strict priority order (a → c → d → e → f).
-- **condition-a-hechuan-hotel**: Maps condition a to **Hechuan Hotel**.
-- **HT-ht03-h07**: Maps condition a to **Qinglan Hotel** (conflict resolved by prioritizing explicit mappings).
-- **HT-ht03-h11**: Maps condition d to **Yunbo Hotel**.
-- **HT-ht03-h10**: Maps condition e to **Songting Hotel**.
+- **Condition a (Early Meeting)**: If true, Songting Hotel is selected (HT-ht03-h09).
+- **Condition b (Train Arrival)**: If true, Yunbo Hotel is prioritized (train-arrival-hotel-selector).
+- **Condition c (Consecutive Nights)**: If true, evaluate against other conditions (HT-ht03-h05).
+- **Default**: Songting Hotel if all conditions are false (HT-ht03-h05).
 
 ## Execution Checklist
-- **Check condition a**: First meeting at 08:45 (before 09:00) → **True**.
-- **Select Hechuan Hotel** (condition-a-hechuan-hotel) as the first true condition.
-- **Verify arrival time**: 00:20 on day after check-in (condition d is also true but overridden by a).
-- **Confirm no higher-priority conditions override** (a is first).
+1. **Check Meeting Time (Condition a)**: Confirm the first meeting is at 08:45 (before 09:00) → **True**.
+2. **Check Arrival Method (Condition b)**: Confirm arrival via flight (not train) → **False**.
+3. **Check Night Count (Condition c)**: Confirm 4 consecutive nights → **True**.
+4. **Evaluate Conditions in Order**: 
+   - **Condition a is true** → Select **Songting Hotel** (per HT-ht03-h09).
+   - **Condition b is false** → Skip.
+   - **Condition c is true** → Not evaluated due to condition a being true first.
+5. **Default**: Not applicable since condition a is true.
 
 ## Cautions
-- **Condition conflicts**: Explicit mappings (e.g., condition-a-hechuan-hotel) override generic rules (e.g., HT-ht03-h07).
-- **Arrival time**: Ensure local time zones are correctly applied for condition d.
-- **Default behavior**: Only applies if all conditions (a, c, d, e, f) are false.
+- **Condition a takes priority** over other conditions (e.g., c or d) if true.
+- **Flight arrivals (b = false)** require evaluation of other conditions (a, c, d, e, f).
+- **Condition d (arrival after 22:00)** and **e (first visit)** are not part of the three ordered conditions but may influence the default selection.
+- **Only evaluate three conditions (a, b, c)** as specified; ignore other facts unless they override the default.
 
 Current observations and environment feedback always override this skill.

@@ -1,29 +1,33 @@
-# Product Delivery Workflow
+# Product Delivery Sequence
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Complete a product delivery task by executing required processing steps and submitting the final product using the `deliver` tool.
+Produce and deliver a qualified product by assembling, tuning, and packaging pre-existing core and joint components.
 
 ## Possible Strategies
-1. Execute missing processing steps (`assemble_unit`, `tune_unit`) using direct single-output processing.
-2. Verify all required outputs are available via `inspect`.
-3. Submit the completed product for delivery using the `deliver` tool.
+1. Confirm pre-existing core/joint components are available via inspection
+2. Assemble unit from formed core and shaped joint
+3. Tune the assembled unit
+4. Package the tuned unit
+5. Submit for delivery
 
 ## Retrieved Lessons
-- **dependency-w01-r05**: Confirm required outputs (`form_core`, `activate_joint`, `shape_joint`, `assemble_unit`) are available before submission.
-- **dependency-w01-r20**: Ensure all outputs in the product acceptance rule are completed before delivery.
-- **direct-single-output-processing**: Execute tools directly when prerequisites are already satisfied.
+- **Core and joint availability**: The treated core, shaped joint, formed core, and activated joint are already present in starting_stock (dependency-w01-r08, dependency-w01-r07)
+- **Assembly dependency**: assemble_unit requires formed_core and shaped_joint (dependency-w01-r05)
+- **Tuning necessity**: tune_unit is a mandatory post-assembly step (dependency-w01-r07)
+- **Delivery submission**: deliver tool is used for final submission (dependency-w01-r08)
 
 ## Execution Checklist
-1. **Check Prerequisites**: Confirm `form_core`, `activate_joint`, `shape_joint`, and `treated_core` are available from starting stock.
-2. **Run Assemble Unit**: Execute `assemble_unit` to produce `assemble_unit` output (costs 1 work unit).
-3. **Run Tune Unit**: Execute `tune_unit` to produce `tune_unit` output (costs 1 work unit).
-4. **Inspect Outputs**: Use `inspect` to verify `assemble_unit` and `tune_unit` are in `available_outputs`.
-5. **Submit for Delivery**: Use `deliver` to submit the completed product once all required outputs are confirmed.
+1. **Confirm components**: Use `inspect` to verify presence of `treated_core`, `shaped_joint`, `formed_core`, and `activated_joint` in starting_stock
+2. **Assemble unit**: Execute `assemble_unit` (requires `formed_core` and `shaped_joint`) to produce `output:assemble_unit`
+3. **Tune unit**: Execute `tune_unit` (requires `output:assemble_unit`) to produce `output:tune_unit`
+4. **Package unit**: Execute `package_unit` (requires `output:tune_unit`) to produce `output:package_unit`
+5. **Submit delivery**: Execute `deliver` to submit the final product for delivery acceptance
 
 ## Cautions
-- Repeating completed operations (e.g., `assemble_unit`) will scrap the workpiece.
-- Ensure `work_units` (24) are sufficient for required steps (2 units used).
-- Only use `deliver` for submission; `finish_work_order` is reserved for local targets.
+- Ensure all required outputs are present before submission
+- Do not repeat completed operations (single-use constraint)
+- Failed processing steps will scrap the workpiece
+- The `deliver` tool is the only valid submission method for this task
 Current observations and environment feedback always override this skill.

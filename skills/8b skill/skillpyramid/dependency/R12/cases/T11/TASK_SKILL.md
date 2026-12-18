@@ -1,40 +1,32 @@
-# Source Posting Processing
+# Source Posting Register
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate source_rows with period, store, source account, and signed amount from a base worksheet and account expansion.
+Generate source_rows containing one original posting per row with period, store, source account, and signed amount by expanding required groups and mapping data after dictionary attachment.
 
 ## Possible Strategies
-1. Load the account dictionary to enable mapping (load_dictionary).
-2. Expand the period group to unlock account indexing (expand_period).
-3. Build the account index linking source accounts to records (index_accounts).
-4. Expand the store group to include store-level data (expand_store).
-5. Map original postings to reporting lines using the dictionary (map_lines).
-6. Verify source_rows availability via inspection (inspect).
-7. Publish when source_rows are confirmed (publish).
+1. Load dictionary to enable group expansion and mapping
+2. Expand period and store groups (account is already expanded in starting_stock)
+3. Map source data to produce source_rows
+4. Verify output completeness before publication
 
 ## Retrieved Lessons
-- **load_dictionary** is critical for mapping (dependency-r12-r17).
-- **expand_period** must precede account indexing (dependency-r12-r09).
-- **index_accounts** requires expanded period data (dependency-r12-r09).
-- **map_lines** generates mapped_rows, which replaces source_rows (common_instructions).
-- **inspect** confirms output availability before publishing (dependency-r12-r18).
+- **dependency-r12-r08**: Expand account/store/period groups after dictionary attachment to produce source_rows
+- **dependency-r12-r10**: Require dictionary attachment before mapping operations
+- **dependency-r12-r18**: Period expansion must precede publication with dictionary loaded
 
 ## Execution Checklist
-1. **Check dictionary attachment**: Use `load_dictionary` if `dictionary_attached` is missing.
-2. **Expand period**: Apply `expand_period` to unlock account indexing.
-3. **Build account index**: Use `index_accounts` after period expansion.
-4. **Expand store**: Apply `expand_store` to include store-level data.
-5. **Map lines**: Execute `map_lines` with dictionary attached.
-6. **Inspect outputs**: Use `inspect` to confirm `source_rows` availability.
-7. **Publish**: Submit worksheet via `publish` when `source_rows` are present.
+1. **Load Dictionary** (`load_dictionary`) - Required prerequisite for all group expansions and mapping
+2. **Expand Period** (`expand_period`) - Open period group for mapping
+3. **Expand Store** (`expand_store`) - Open store group for mapping
+4. **Inspect Outputs** (`inspect`) - Confirm `source_rows` appears in `available_outputs`
+5. **Publish** (`publish`) - Submit worksheet when `source_rows` is confirmed
 
 ## Cautions
-- **No dictionary**: Skip mapping steps if dictionary is already attached.
-- **Missing expansions**: Period/store expansion is required for indexing/mapping.
-- **Order dependency**: Period expansion must precede account indexing.
-- **Work unit limit**: 2 work units available; avoid unnecessary steps.
-- **Prerequisite checks**: Always inspect outputs before publishing.
+- Missing dictionary attachment voids all subsequent operations
+- Overlapping group expansions require sequential execution
+- Work unit limits (2 units) require optimal operation ordering
+- Publication fails if `source_rows` is not fully expanded
 
 Current observations and environment feedback always override this skill.

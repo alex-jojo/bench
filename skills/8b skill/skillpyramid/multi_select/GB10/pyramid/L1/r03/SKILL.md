@@ -1,38 +1,30 @@
 ---
 name: multi-select-gb10-r03
 description: |
-  Gift Box Packing Rules with Conditional Item Inclusion using shared logic
+  Skill: Gift Box Packing Rules Based on Order Attributes with Reuse
 ---
 
-### Skill: Gift Box Packing Rules with Conditional Item Inclusion
+### Skill: Gift Box Packing Rules Based on Order Attributes with Reuse
 
-#### Applicability Conditions
-- **Item `c` (Birthday card)**: Required **if** `birthday` is true.  
-  - **Evidence**: In `R03`, `birthday` was true, and `c` was included in the successful box.  
-
-- **Item `f` (Extra cushioning pad)**: Required **if** `gift_wrap` is true.  
-  - **Evidence**: In `R03`, `gift_wrap` was true, and `f` was included in the successful box.  
-
-- **Item `a` (Tea)**: Required **if** `gift_wrap` is true.  
-  - **Evidence**: In `R03`, `gift_wrap` was true, and `a` was included.  
-
-- **Item `b` (Cookies)**: Required **if** `gift_wrap` is true.  
-  - **Evidence**: In `R03`, `gift_wrap` was true, and `b` was included.  
+#### Applicability Rules
+- **Item c (Birthday card)**: Required **if** `birthday` is true.  
+  *Evidence*: In trajectory R03, `birthday` is true, and the box includes item `c`. No conflicting evidence exists.  
+- **Item f (Extra cushioning pad)**: Required **if** `gift_wrap` is true.  
+  *Evidence*: In trajectory R03, `gift_wrap` is true, and the box includes item `f`. No conflicting evidence exists.  
+- **Items e (Decorative ribbon), x (Brand sticker), y (Coaster)**: Not included in this case. **No rule** is established for their inclusion.  
+  *Unresolved*: May depend on attributes not observed here (e.g., `member`, `courier`), but this example does not confirm.  
 
 #### Packing and Sealing Procedure
-1. **Check order attributes**: Confirm `birthday`, `gift_wrap`, and other flags.  
-2. **Delegate to conditional logic**:  
-   ```text
-   [reuse skill: conditional-item-inclusion | when: birthday or gift_wrap flags are true | provides: item inclusion based on attributes]
-   ```  
-3. **Seal**: Call `seal()` only when the box contains exactly the required items (no extras, no omissions).  
+1. Pack **item c** if `birthday` is true.  
+2. [reuse skill: pack-a-b-f-for-gift-wrap | when: `gift_wrap` is true | provides: packs a, b, and f for gift wrap]  
+3. Seal the box **only** when it contains exactly the required items (no extras, no omissions).  
 
 #### Unresolved Uncertainty
-- **Alternative explanations**:  
-  - `a` and `b` might be required for all gift-wrapped orders, regardless of `birthday`.  
-  - `f` could depend on `courier` (e.g., extra cushioning for delivery).  
-- **Constraints**: No evidence rules out these possibilities, but they remain untested.  
+- **Items e, x, y**: Their inclusion conditions are not determined by this single example.  
+- **Other scenarios**: Rules may vary for orders with different attribute combinations (e.g., `member` = true, `courier` = true).  
 
 #### Cited Evidence
-- **Trajectory `R03`**: Successful box included `f`, `a`, `b`, and `c` when `birthday` and `gift_wrap` were true.  
-- **No conflicting data**: No failed attempts in this record contradict the observed rules.
+- **Trajectory R03**: `birthday` = true, `gift_wrap` = true, and the box includes `c`, `f`, `a`, `b`.  
+- **No conflicting examples**: No other trajectories are provided to test or rule out alternative rules.  
+
+This skill applies to the observed conditions in trajectory R03 and preserves alternative explanations for untested cases.

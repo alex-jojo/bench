@@ -5,24 +5,22 @@ description: |
 ---
 
 ### Provisional Skill: Sequential Component Installation for PDF Readiness  
-**Supported Rules**:  
-1. **Component Dependency Chain**: Install components in the order `runtime → glyph → font → text → layout → pdf` to ensure prerequisites are met for `pdf_ready`.  
-2. **Single-Use Installation**: Each component must be installed exactly once; reinstallation or skipping steps voids the image.  
-3. **Submission Condition**: Submit only after all required outputs (`pdf_ready`) are installed and no work units are consumed.  
+**Supported Rules:**  
+1. **Dependency Order:** Install components in the sequence `runtime → glyph → font → text → layout → pdf` to ensure prerequisites are met before installing PDF. This order aligns with the observed success in the trajectory.  
+2. **Submission Condition:** Submit only when `pdf_ready` is in `available_outputs` and all required outputs are fulfilled.  
 
-**Applicability**:  
-- Valid for work orders requiring `pdf_ready` as the sole output.  
-- Assumes no prior components in `starting_stock` (as in the example).  
+**Applicability:**  
+- Valid for work orders requiring `pdf_ready` as the final output, assuming component dependencies mirror the observed sequence.  
+- Reusable for similar tasks with analogous dependency chains.  
 
-**Unresolved Cases**:  
-- **Alternative Orders**: The evidence does not rule out other installation sequences (e.g., installing `layout` before `text`).  
-- **Implicit Dependencies**: The trajectory assumes `pdf_ready` depends on prior components, but the rules permit independent reordering.  
+**Unresolved Cases:**  
+- **Alternative Orders:** Other installation sequences (e.g., omitting `runtime` or rearranging `font/text/layout`) might work if dependencies are explicitly satisfied, but this example does not test such possibilities.  
+- **Irreversible Failures:** The trajectory shows no failures, so scenarios with missing prerequisites or resource exhaustion are untested.  
 
-**Observations**:  
-- Each step added a new output (`runtime_ready`, `glyph_ready`, etc.), confirming successful installation.  
-- Submission succeeded after `pdf_ready` was installed, validating the final step.  
+**Evidence Rules Out:**  
+- Installing `pdf` before `runtime`, `font`, or `layout` would violate the observed dependency chain.  
+- Submitting prematurely (before `pdf_ready`) would fail, as confirmed by the irreversible failure mechanism.  
 
-**Untested Possibility**:  
-- A different order (e.g., `font → runtime → pdf`) might also achieve `pdf_ready`, but this requires verification.  
-
-**Note**: This skill is provisional and applies only to the observed scenario. Generalization requires further validation.
+**Preserved Alternatives:**  
+- Independent installations (e.g., `preview` or `export`) may be added without disrupting the sequence, as they are not explicitly tied to the PDF workflow.  
+- Work unit constraints (e.g., 11 units in this case) could affect the number of steps, but the trajectory’s success does not generalize to all resource configurations.

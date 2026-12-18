@@ -1,33 +1,28 @@
-# Skill: Predict Board State After Glyph Click
+# Predict Board State After Clicking g1 Cell
 
 ## Purpose
-Predict the next board state after a cell click by applying glyph-specific transition rules with value-dependent neighbor effects, using the original board state for simultaneous updates.
+Calculate the next board state after clicking a cell with glyph g1 when its value is 1, following the transition rules for this configuration.
 
 ## Possible Strategies
-1. Verify the clicked cell's value (0/1) and glyph type (g1/g2/g3) before transition
-2. Apply base toggle to the clicked cell using toggle-cell
-3. Execute glyph-specific additional toggles based on value and glyph type
-4. Apply all changes simultaneously using the original board state
+1. Identify the clicked cell's glyph (g1) and value (1)
+2. Apply the g1 transition rule: toggle the clicked cell and its right neighbor (if exists)
+3. Update the board state using original values before any changes
 
 ## Retrieved Lessons
-- Use toggle-cell for base value inversion
-- For g1: If original value was 1, toggle cell below
-- For g2: If original value was 0, toggle cell right; if 1, toggle cell right
-- For g3: If original value was 1, toggle cell right
-- All changes must be applied simultaneously using original state
+- For g1 cells, clicking a 1 toggles the cell itself and the right neighbor (state-prediction-p02-h20)
+- Use original board values for all calculations (state-prediction-p02-h17)
+- No neighbor interactions beyond specified rules (state-prediction-p02-h10)
 
 ## Execution Checklist
-- Confirm clicked cell is F (row 2, column 3) with glyph g1
-- Verify original value is 1 (from before:111011010)
-- Apply base toggle to F: 1 → 0
-- Execute g1 rule: Toggle cell below F (cell I) from 0 → 1
-- Maintain all other cells at original values
-- Ensure changes are applied simultaneously using original board state
+1. Confirm clicked cell is F (row 2, column 3) with value 1
+2. Check if right neighbor exists (column 4) - no, boundary condition
+3. Toggle clicked cell F from 1 → 0
+4. Leave all other cells unchanged
+5. Verify final state uses original values for all calculations
 
 ## Cautions
-- Same glyph may have different effects based on initial value
-- Always use original board state for simultaneous updates
-- Edge cells behave like interior cells with no boundary-specific effects
-- No cascading or chained interactions
+- Boundary conditions prevent neighbor interactions for column 3 cells
+- Always use pre-click values for calculations
+- g1 rules differ based on clicked value (0 vs 1)
 
 Current observations and environment feedback always override this skill.

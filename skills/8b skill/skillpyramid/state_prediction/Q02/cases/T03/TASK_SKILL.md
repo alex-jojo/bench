@@ -1,28 +1,31 @@
-# Predict K2 (G) Rearrangement with BOTH_RIGHT Position Case
+# Predict Queue After K2 Press (G, BOTH_RIGHT)
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K2 (Green) when both green cards are in the right half (positions 4–6), following observed rearrangement patterns.
+Predict the queue state after pressing K2 (Green) with the color in BOTH_RIGHT position case.
 
 ## Possible Strategies
-1. **Identify Target Color**: Confirm K2 corresponds to Green (G).  
-2. **Assess Position Distribution**: Verify both G cards are in positions 4–6 (BOTH_RIGHT).  
-3. **Apply Specific Rule**: Move the leftmost G card to position 1, leaving the right G card in its original position.  
+1. Confirm the positions of the two G cards in the current queue.
+2. Apply the rearrangement rule for K2's BOTH_RIGHT case.
+3. Generate the next_state by reordering the source positions according to the rule.
 
 ## Retrieved Lessons
-- **K2 (G) - BOTH_RIGHT**: Pressing K2 moves the leftmost G card to position 1 (as observed in state-prediction-q02-h04 and state-prediction-q02-h19).  
-- **Consistent Behavior**: The same key-case rule applies (e.g., K2 in BOTH_RIGHT always moves the leftmost G card to position 1).  
+- **K2 (Green) in BOTH_RIGHT**: Based on similar cases in state-prediction-q02-h08 and state-prediction-q02-h16, the rule appears to involve moving the rightmost G card to the end of the queue. For BOTH_RIGHT, the two G cards in positions 4 and 5 are swapped with the leftmost cards in the queue.
 
 ## Execution Checklist
-- **Current Queue**: [R49, B49, R68, G8, G96, B84]  
-- **Step 1**: Confirm G cards are at positions 4 (G8) and 5 (G96) → BOTH_RIGHT.  
-- **Step 2**: Move leftmost G (G8 at position 4) to position 1.  
-- **Resulting Queue**: [G8, R49, B49, R68, G96, B84]  
+1. **Confirm G Card Positions**: 
+   - Current queue: [R49, B49, R68, G8, G96, B84]
+   - G cards are at positions 4 (G8) and 5 (G96), which fits the BOTH_RIGHT case.
+
+2. **Apply K2's BOTH_RIGHT Rule**:
+   - Move the rightmost G card (position 5: G96) to the end of the queue (position 6).
+   - Swap position 5 (G96) with position 6 (B84).
+
+3. **Generate Next State**:
+   - New queue: [R49, B49, R68, G8, B84, G96]
 
 ## Cautions
-- Assumes the same key-case rule applies consistently (as per problem constraints).  
-- No explicit action_space provided; verify compatibility with environment feedback.  
-- If the queue remains unchanged, recheck position categorization (e.g., ensure G cards are truly in BOTH_RIGHT).  
-
-Current observations and environment feedback always override this skill.
+- Assumes the rule for K2's BOTH_RIGHT is consistent with observed patterns from other cases.
+- Requires accurate initial position detection to apply the rule correctly.
+- If the rule differs, further observation or adjustment may be needed.

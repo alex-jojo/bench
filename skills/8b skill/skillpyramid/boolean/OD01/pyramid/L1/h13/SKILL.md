@@ -1,36 +1,36 @@
 ---
 name: od-od01-h13
 description: |
-  Determines promotion based on app usage and subtotal, then falls back to CNY 20 off condition check.
+  Determines promotion for app orders using shared condition evaluation logic
 ---
 
-# OD-od01-h13 Promotion Check
+# OD-od01-h13: Promotion Rule for App Orders with Subtotal
 
 ## Purpose
-Applies the "CNY 20 off" promotion if the order is placed through the app (c) and the subtotal is at least CNY 200 (d). If these conditions are not met, it evaluates the CNY 20 off conditions using the dedicated condition-check skill.
+Applies "CNY 20 off" promotion when the order is placed via the app (**c**) and the subtotal is ≥ CNY 200 (**d**). Delegates condition evaluation to a shared skill.
 
 ## When to Use
-- When evaluating promotions for orders placed through the app (c) with subtotal ≥ CNY 200 (d).
-- When the initial conditions are not met, fall back to checking other CNY 20 off conditions via the dedicated skill.
+When determining promotions for orders placed via the app with a subtotal ≥ CNY 200, using shared condition evaluation for d, e, and f.
 
 ## Inputs / Expected Context
-- Order facts: `c` (app usage), `d` (subtotal ≥ CNY 200), `e` (store-brand item), `f` (Saturday/Sunday).
-- Condition evaluation order: `c AND d` first, then `cny-20-off-promotion-condition-check`.
+- Fact c: Order placed through the app
+- Fact d: Merchandise subtotal before discounts and shipping ≥ CNY 200
+- Fact e: Order includes store-brand item
+- Fact f: Order placed on Saturday or Sunday
 
 ## Workflow
-1. Check if `c` (app usage) AND `d` (subtotal ≥ CNY 200) are both true. If yes, apply "CNY 20 off".
-2. If the above condition is not met, evaluate the CNY 20 off conditions using the `cny-20-off-promotion-condition-check` skill.
+1. Check if fact **c** (app usage) is true.
+2. If **c** is true, evaluate conditions using [reuse skill: evaluate-promotion-conditions | when: d, e, f | provides: condition sequence evaluation].
+3. If the shared evaluation returns "CNY 20 off" (from fact **d**), apply the promotion.
+4. If no conditions are met, apply default "No promotion".
 
 ## Verification
-- Confirm "CNY 20 off" is applied when `c` and `d` are true.
-- Ensure the dedicated condition-check skill is used when `c` and `d` are false.
+Confirm "CNY 20 off" is applied when **c** and **d** are true. Validate default behavior when conditions are false.
 
 ## Constraints / Guardrails
-- The initial condition (`c AND d`) is checked first.
-- Falls back to the dedicated condition-check skill if the initial condition is not met.
+- Requires shared condition evaluation for d, e, f
+- Cannot be used independently of the shared skill
+- Only applies when **c** is true
 
 ## Output
-- "CNY 20 off" if `c` and `d` are true or the condition-check skill returns a match.
-- "No promotion" if all conditions are false.
-
-[reuse skill: cny-20-off-promotion-condition-check | when: c AND d is false | provides: CNY 20 off promotion check]
+The promotion label determined by the shared condition evaluation, or "No promotion" if no conditions are met.

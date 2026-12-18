@@ -1,38 +1,38 @@
 ---
 name: mx-mx06-h15
 description: |
-  Applies standardized condition-evaluation logic to determine email priority levels (P0-P3)
+  Assign priority based on service failure, customer impact, and other conditions using shared logic.
 ---
 
-**Priority Determination**  
-[reuse skill: condition-evaluation-logic | when: email priority evaluation | provides: P0-P3 prioritization]
+# MX-MX06-H15 Priority Assignment
 
 ## Purpose
-Applies standardized condition-evaluation logic to determine email priority levels (P0-P3) based on service failure, customer impact, and urgent request conditions.
+Determine email priority using shared service failure and customer impact logic, then evaluate additional conditions.
 
 ## When to Use
-- When assessing email priority according to organizational policy
-- When conditions a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request) are present
+- Emails requiring priority assignment with service failure (a), customer impact (b), or no workaround (c)
+- When deadline (d), executive (e), or urgent request (f) conditions need evaluation
 
 ## Inputs / Expected Context
-- a: Service failure reported
-- b: Customer business affected
-- c: No workaround available
-- d: Stated deadline
-- e: Executive sender
-- f: Explicit urgent request
+- Email content with service failure, customer impact, no workaround, deadline, executive, or urgent request indicators
+- Prior context from shared priority assignment logic
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: priority calculation | provides: sequential condition checking]
-2. Follow the standardized workflow from the referenced skill to determine priority level
+1. [reuse skill: priority-assignment-service-failure | when: a or (b AND c) | provides: P0 assignment]
+   - If P0 is assigned, finalize priority as **P0**
+2. If P0 not assigned:
+   - Check if deadline (d) is present → assign **P1**
+   - Else if executive (e) is present → assign **P1**
+   - Else if urgent request (f) is present → assign **P1**
+   - Else assign **P2** as default
 
 ## Verification
-- Confirm priority level matches the first true condition from the referenced skill
-- Validate that conditions are evaluated in sequence as defined in the referenced skill
-- Ensure default P3 is used when all conditions are false
+Confirm P0 is assigned for service failure (a) or (b AND c), P1 for deadlines/executives/urgent requests, and P2 otherwise.
 
 ## Constraints / Guardrails
-- Must use the referenced condition-evaluation logic for priority determination
-- Conditions must be evaluated in strict order as defined in the referenced skill
-- Priority mapping: P0 > P1 > P2 > P3
-- Cannot override the referenced skill's condition-checking sequence
+- **P0 overrides all other conditions** when triggered by service failure (a) or (b AND c)
+- **(b AND c) must both be true** to trigger P0
+- **Deadline (d) takes precedence over other conditions** for P1 assignment
+
+## Output
+Priority level (**P0**, **P1**, or **P2**) based on service failure, customer impact, and additional conditions

@@ -1,37 +1,46 @@
 ---
-name: conditional-sections-inclusion
+name: multi-select-ol01-r04
 description: |
-  Manages onboarding section inclusion based on employee attributes with reuse of mandatory sections
+  Onboarding workflow delegating appointment scheduling to a reusable skill
 ---
 
-# Conditional Sections Inclusion
+# Multi-Select Onboarding Workflow (R04)
 
 ## Purpose
-Determines which optional sections to include in an onboarding letter based on employee attributes while reusing mandatory sections from a shared skill.
+Handles onboarding for employees staying in the same city with relocation support requests and remote work requirements by reusing appointment scheduling functionality.
 
 ## When to Use
-- When generating an onboarding letter with attribute-dependent sections
-- After reusing the mandatory sections skill for foundational information
+When cross_city_move = false, support_requested = true, normally_remote = true, and cohort_training = true.
 
 ## Inputs / Expected Context
-- Employee attributes: cohort_training, normally_remote
-- Reference data for conditional sections (training session, access slot)
+- cross_city_move: false
+- support_requested: true
+- normally_remote: true
+- cohort_training: true
+- Employee start date
+- Onboarding coordinator contact information
+- Available time slots
 
 ## Workflow
-[reuse skill: position-start-date-contact-details | when: generating onboarding letter | provides: position, start date, contact details]
-- If `cohort_training` is true, include Section "c" with training session and date from reference
-- If `normally_remote` is true, include Section "f" with access slot from reference
+[reuse skill: appointment-scheduling | when: cross_city_move = false and support_requested = true and normally_remote = true and cohort_training = true | provides: Confirmed appointment details]
+
+1. Add section b (Onboarding contact)
+2. Add section c (Training schedule)
+3. Add section d (Equipment handover)
+4. Add section x (Referral award)
+5. Add section y (Anniversary benefit)
+6. Verify all sections are confirmed in the HR system
 
 ## Verification
-- Confirm mandatory sections "a" and "b" are included via reuse
-- Validate conditional sections "c" and "f" match attribute-based rules
-- Ensure field values align with reference data
+Check that:
+- Appointment record exists in HR system (via reused skill)
+- Sections b, c, d, x, y are confirmed
+- All required sections match the policy conditions
 
 ## Constraints / Guardrails
-- Always reuse "position-start-date-contact-details" for sections "a" and "b"
-- Conditional sections "c" and "f" must follow attribute-based inclusion rules
-- Field values must match reference data exactly
-- Do not add sections outside of "c" and "f" for conditional inclusion
+- Must include appointment scheduling through reuse reference before other sections
+- Cannot skip core sections (b, c, d, x, y) under any policy conditions
+- Requires direct coordination with onboarding contact
 
 ## Output
-- A completed onboarding letter containing the mandatory sections "a" and "b" with correct field values, plus conditional sections "c" and/or "f" based on employee attributes
+Complete onboarding package with scheduled appointment and core sections confirmed

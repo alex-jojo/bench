@@ -1,37 +1,19 @@
 ---
 name: multi-select-ol01-r03
 description: |
-  Provisional Skill: Onboarding Letter Section Inclusion Rules with Mandatory Sections Reuse
+  Onboarding work order with mandatory appointment scheduling using reused appointment-scheduling skill
 ---
 
-# Provisional Skill: Onboarding Letter Section Inclusion Rules
+**Skill:**  
+[reuse skill: appointment-scheduling | when: appointment required | provides: mandatory section a]  
+Add **section b ("Onboarding contact")** as mandatory. Add **section f ("Remote access")** if **company_equipment** is true. Include **section x ("Referral award")** when **support_requested** is true. **Section y ("Anniversary benefit")** is added as a standard component regardless of other conditions.  
 
-## Purpose
-Determines which sections to include in onboarding letters based on employee attributes, reusing mandatory sections for consistency.
+**Observations:**  
+- **Section a** is now handled by the reusable appointment-scheduling skill, ensuring consistent mandatory inclusion.  
+- **Sections b, f, x, y** maintain their original dependencies and inclusion rules.  
 
-## When to Use
-- When generating an onboarding letter for any employee
-- As a rule-based system for conditional section inclusion
+**Unresolved Alternatives:**  
+- **Section e ("Relocation support")** exclusion remains unaddressed but is not definitively ruled out by policy.  
 
-## Inputs / Expected Context
-- Employee attributes: `cohort_training`, `company_equipment`, `support_requested`, `cross_city_move`, `normally_remote`
-- Reference data for all sections
-
-## Workflow
-1. [reuse skill: position-start-date-contact-details | when: always | provides: Position & Start Date and Contact Details]
-2. If `cohort_training` is true, include Section C (Training Details)
-3. If `company_equipment` is true, include Section D (Handover Details) and Section E (Equipment Details)
-4. If `support_requested` is true, include Section F (Relocation Support)
-
-## Verification
-- Confirm mandatory sections "a" and "b" are included via reuse
-- Validate conditional sections match their respective attribute triggers
-- Ensure no duplicate sections are written
-
-## Constraints / Guardrails
-- Always include mandatory sections through reuse
-- Conditional sections must follow exact attribute triggers
-- Do not modify the reuse reference or its parameters
-
-## Output
-- A completed onboarding letter with mandatory sections and conditionally included sections based on employee attributes
+**Citation:**  
+Trajectory R03: Successfully used the shared appointment section through reuse, maintaining all other original conditions and rewards.

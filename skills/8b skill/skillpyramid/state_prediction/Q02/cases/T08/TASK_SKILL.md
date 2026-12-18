@@ -1,28 +1,29 @@
-# Predict Queue After K2 Press
+# Predict K2 Rearrangement (BOTH_LEFT Case)
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K2 (Green) when both Green cards are in the left half (positions 1–3).
+Predict the queue state after pressing K2 when both green cards are in the left half (positions 1-3), using color-position correlation patterns from retrieved skills.
 
 ## Possible Strategies
-Apply the color-specific rearrangement rule for K2 (Green) in BOTH_LEFT case: move the leftmost Green card to the right half (positions 4–6).
+1. Verify G card positions match BOTH_LEFT case (positions 1-3)
+2. Apply K2's rearrangement rule for BOTH_LEFT: move the rightmost green card to the end of the queue
+3. Swap the identified green card with the card currently in position 6
+4. Validate against expected transformation rules
 
 ## Retrieved Lessons
-- **color-based-card-rearrangement-rule**: Generalized logic for rearranging cards based on color and position.
-- **state-prediction-q02-h19**: Specific rule for K2 (Green) in BOTH_LEFT case: move the leftmost Green card to the right half.
-- **state-prediction-q02-h03**: For BOTH_LEFT, move the rightmost card to the right end (position 6).
+- **K2 BOTH_LEFT Rule**: Move the rightmost green card to the end of the queue (position 6). This was observed in trajectory H16 where G cards at positions 2 and 3 resulted in the rightmost G (position 3) being moved to position 6.
+- **Position Mapping**: The rightmost green card in the left half (positions 1-3) is swapped with the card in position 6, maintaining the six-card structure.
 
 ## Execution Checklist
-1. **Identify Target Color**: Confirm K2 corresponds to Green (G).
-2. **Assess Position Distribution**: Verify both G cards are in positions 1–3 (BOTH_LEFT).
-3. **Apply Rearrangement Logic**: 
-   - For K2 in BOTH_LEFT, move the **leftmost G card** to the right half (positions 4–6).
-4. **Execute Action**: Perform the rearrangement while preserving the same key-case rule.
+- Confirm both G cards are in positions 1-3 (current queue: positions 2 and 3)
+- Identify the rightmost G card (position 3: G59)
+- Swap G59 with the card in position 6 (R1)
+- Verify the new queue structure: [B22, G13, R1, R48, B71, G59]
 
 ## Cautions
-- Assumes consistent behavior for K2/G in BOTH_LEFT case.
-- If the leftmost G card is already in the right half, this rule may not apply.
-- Verify position case before applying the rule to avoid incorrect predictions.
+- Assumes consistent behavior for K2 in BOTH_LEFT cases
+- Requires explicit verification of position mapping
+- Action consumes one budget unit even if queue appears unchanged
 
 Current observations and environment feedback always override this skill.

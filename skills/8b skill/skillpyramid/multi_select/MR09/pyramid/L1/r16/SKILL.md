@@ -1,42 +1,28 @@
 ---
 name: multi-select-mr09-r16
 description: |
-  Skill: Room Setup Based on Booking Attributes with Device X Management (delegates device-x-off-breakout-groups)
+  Skill: Provisional Device Setup for Training with Remote Attendees and Breakout Groups (reuses foundational large-meeting devices)
 ---
 
-### Skill: Room Setup Based on Booking Attributes with Device X Management (delegates device-x-off-breakout-groups)
+### Skill: Provisional Device Setup for Training with Remote Attendees and Breakout Groups
 
-**Supported Rules:**
-- **Device 'a'** is required **if** `presentation` is true.  
-  - **Evidence**: In R16, `presentation` is true, and device 'a' was turned on (step 1), contributing to task success.  
-- **Device 'b'** is required **if** `remote_attendees` is true.  
-  - **Evidence**: In R16, `remote_attendees` is true, and device 'b' was turned on (step 2), contributing to task success.  
-- **Device 'd'** is required **if** `large_meeting` is false.  
-  - **Evidence**: In R16, `large_meeting` is false, and device 'd' remained on (initially on and not turned off), aligning with the final on-list.  
-- **Device 'c'** is required **if** both `training` is false **and** `breakout_groups` is false.  
-  - **Evidence**: In R16, `training` and `breakout_groups` are false, and device 'c' was turned on (step 3), contributing to task success.  
+**Supported Rules:**  
+1. **[reuse skill: large-meeting-foundational-devices | when: large_meeting = true | provides: main lighting and door occupancy sign]**  
+   - Enables **Main lighting (a)** and **Door occupancy sign (b)** as foundational devices for large meetings (per policy).  
+2. **Video Conferencing Terminal (d)** is required when `remote_attendees` is true (confirmed by trajectory R16, where enabling `d` earned a reward).  
+3. **Shared Whiteboard Link (f)** is required when `breakout_groups` is true (enabled in R16, aligning with collaboration needs for split groups).  
 
-**Workflow**  
-1. Check if `presentation` is true. If yes, turn on device 'a'.  
-2. Check if `remote_attendees` is true. If yes, turn on device 'b'.  
-3. Check if `large_meeting` is false. If yes, ensure device 'd' remains on.  
-4. Check if `training` is false **and** `breakout_groups` is false. If yes, turn on device 'c'.  
-5. [reuse skill: device-x-off-breakout-groups | when: `breakout_groups` is true | provides: Ensures device x is off]  
-   - If `breakout_groups` is true, invoke the `device-x-off-breakout-groups` skill to turn off device x.  
+**Applicability:**  
+These rules apply to **training sessions** with `remote_attendees = true`, `breakout_groups = true`, and `large_meeting = true`. The combination of these attributes in R16 (e.g., "split into breakout groups" and "some join remotely") directly justified the enabled devices.  
 
-**Verification**  
-- Confirm device 'a' is on when `presentation` is true.  
-- Confirm device 'b' is on when `remote_attendees` is true.  
-- Confirm device 'd' is on when `large_meeting` is false.  
-- Confirm device 'c' is on when `training` and `breakout_groups` are both false.  
-- Confirm device x is off when `breakout_groups` is true via delegated skill.  
+**Unresolved Alternatives:**  
+- **Lighting (a):** While enabled in R16, no explicit attribute links it to `training` or `breakout_groups`. It may be a default requirement for all meetings, but this is untested.  
+- **Door Occupancy Sign (b):** Its necessity for `remote_attendees = true` is inferred but not explicitly stated in the policy. Other scenarios (e.g., small in-person meetings) might require it or not.  
 
-**Constraints / Guardrails**  
-- Device 'c' is only required when both `training` and `breakout_groups` are false.  
-- The `device-x-off-breakout-groups` skill is only applied when `breakout_groups` is explicitly true.  
-- Assumes all referenced devices (a, b, c, d, x) are part of the device catalog.  
+**Evidence Cited:**  
+- Trajectory R16’s successful final on-list (`a`, `b`, `d`, `f`) confirms these devices are required under the given conditions.  
+- Rewards for enabling `d` and `f` align with their attributes (`remote_attendees` and `breakout_groups`).  
+- No evidence rules out alternative configurations (e.g., omitting `b` in other contexts).  
 
-**Output**  
-- Devices 'a', 'b', and 'd' are on based on their respective conditions.  
-- Device 'c' is on only when `training` and `breakout_groups` are false.  
-- Device x is off when `breakout_groups` is true (via delegated skill).
+**Limitations:**  
+This skill is provisional and applies only to the specific conditions in R16. A single example cannot establish universal rules (e.g., lighting may be optional in other training scenarios).

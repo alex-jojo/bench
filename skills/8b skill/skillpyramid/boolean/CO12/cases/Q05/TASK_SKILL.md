@@ -1,30 +1,30 @@
-# Condition to Team Mapping
+# File Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign the correct team to a file based on its path structure using a prioritized evaluation of conditions.
+Classify file ownership into @example/core, @example/payments, @example/quality, or @example/sdk-tooling based on path patterns with priority rules.
 
 ## Possible Strategies
-1. Check if the path starts with `sdk/tests/` (condition b) - assign to `@example/quality`
-2. If not, check for directories `generated`, `v2`, or `models` at any depth (conditions c/d/e) - assign to `@example/sdk-tooling`
-3. If none match, default to `@example/core`
+1. Check if path starts with `sdk/tests/` (condition b) → @example/quality
+2. If not, check if payments directory exists immediately after sdk/src or sdk/tests (condition a) → @example/payments
+3. If not, check for generated/v2/models directories or .py files (conditions c/d/e + f) → @example/core
+4. Default to @example/sdk-tooling if none match
 
 ## Retrieved Lessons
-- Prioritize condition a (payments directory) over condition b (tests directory)
-- Treat `generated`, `v2`, and `models` directories as separate conditions with equal priority
-- The filename suffix (e.g., `.py`) is only relevant for condition b
+- Prioritize payments directories (a) > tests paths (b) > generated/v2/models + .py (c/d/e + f) > default
+- Maintain original order for non-conflicting cases
+- Do not assume file content or business logic
 
 ## Execution Checklist
-- Does the path start with `sdk/tests/`? 
-  - Yes → Select `@example/quality`
-  - No → Check if any directory component is `generated`, `v2`, or `models` (at any depth)
-    - Yes → Select `@example/sdk-tooling`
-    - No → Select `@example/core`
+- Check if path starts with `sdk/tests/` → if yes, select @example/quality
+- If not, check if directory immediately after sdk/src or sdk/tests is exactly `payments` → if yes, select @example/payments
+- If not, check for any directory named `generated`, `v2`, or `models` **and** filename ends with `.py` → if yes, select @example/core
+- If none match, select @example/sdk-tooling as default
 
 ## Cautions
-- Conditions must be evaluated in strict order: a → b → c/d/e
-- The filename extension may affect final decision when multiple conditions apply
-- Generated directories (`generated`) and versioning directories (`v2`) are treated as separate conditions
+- Conditions must be evaluated in strict priority order
+- Default applies only when all conditions fail
+- Do not assume file content or business logic
 
 Current observations and environment feedback always override this skill.

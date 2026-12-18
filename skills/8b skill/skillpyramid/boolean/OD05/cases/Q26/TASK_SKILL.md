@@ -1,35 +1,30 @@
-# Promotion Selection Skill
+# Promotion Condition Priority Evaluator
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the correct promotion by evaluating three ordered conditions and a default, using the first true condition's mapped label.
+Select the correct promotion by evaluating conditions in priority order (a → d → f) and applying the corresponding promotion label.
 
 ## Possible Strategies
-1. Evaluate conditions in sequence: 
-   - First, check if the order was placed via the app (c = true) or has a subtotal ≥ CNY 200 (d = true).
-   - If neither, check if the order includes a store-brand item (e = true) and was placed on a weekend (f = true).
-   - If all conditions are false, default to "No promotion".
-2. Map the first true condition to its corresponding promotion label based on historical patterns:
-   - "Double points" is often linked to first-time orders (a = true) or app usage (c = true).
-   - "CNY 20 off" is associated with store-brand items (e = true) or subtotal ≥ CNY 200 (d = true).
-   - "Free shipping" is tied to subtotal ≥ CNY 200 (d = true) or weekend orders (f = true).
+1. Check if the order is a first-time order (a). If true, apply "Double points".
+2. If a is false, check if the subtotal meets the threshold (d). If true, apply "CNY 20 off".
+3. If d is false, check if the order was placed on a weekend (f). If true, apply "Free shipping".
+4. If all conditions are false, default to "No promotion".
 
 ## Retrieved Lessons
-- **OD-od05-h20**: Conditions likely prioritize app (c), subtotal (d), and weekend (f) in sequence. If app (c) is true, the promotion may be "Free shipping" or "CNY 20 off".
-- **OD-od05-h14**: Store-brand items (e) may override earlier conditions if true, but feedback rules out "Double points" in some cases.
-- **OD-od05-h12**: App usage (c) and first-time orders (a) trigger "Double points", but this instance has prior orders (a = false).
+- **od-od05-h15**: Prioritize conditions in strict order (a → d → f) and use the first true condition to select the promotion.
+- **od-od05-h18**: Apply "CNY 20 off" when d is the first true condition, regardless of other factors.
+- **od-od05-h07**: Additional checks for app orders (c) or store-brand items (e) may modify outcomes but are secondary to condition priority.
 
 ## Execution Checklist
-1. **Check app usage (c)**: The order was placed via the app (c = true).  
-   - If true, evaluate if "Double points" or "Free shipping" applies based on historical patterns.
-2. **Check subtotal (d)**: The subtotal is ≥ CNY 200 (d = true).  
-   - If true, "Free shipping" or "CNY 20 off" may apply, depending on condition priority.
-3. **Check store-brand item (e)**: The order includes a store-brand item (e = true).  
-   - If true, "CNY 20 off" may apply if conditions prioritize store-brand items.
-4. **Default to "No promotion"**: If all conditions are false, select "No promotion".
+- **Check first-time order (a)**: `prior_completed_orders == 0` → false.
+- **Check subtotal threshold (d)**: `merchandise_subtotal_cny_before_discounts_excluding_shipping >= 200` → true (218).
+- **Check weekend purchase (f)**: `order_day in ["Saturday", "Sunday"]` → false (Wednesday).
+- **Apply promotion for d**: "CNY 20 off" (since d is the first true condition).
 
 ## Cautions
-- Feedback only rules out submitted labels, not confirms others. "No promotion" was ruled out, so the correct promotion is among the other three.
-- Condition-to-label mapping is not explicitly defined, so prioritize historical patterns and condition order.
-- Weekend orders (f) and store-brand items (e) may interact with subtotal (d) in ambiguous ways; ensure the first true condition is prioritized.
+- Ensure conditions are evaluated in exact order (a → d → f).
+- Verify that store-brand items (e) or app orders (c) do not override condition priority unless explicitly stated.
+- Default to "No promotion" only when all conditions are false.
+
+Current observations and environment feedback always override this skill.

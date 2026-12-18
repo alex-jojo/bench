@@ -1,36 +1,37 @@
-# Predict Queue After K2 Press
+# Predict K2 Rearrangement for BOTH_LEFT Case
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue configuration after pressing K2 (Green) with both G cards in the left half (BOTH_LEFT case).
+Predict the queue state after pressing K2 with BOTH_LEFT position case for color G by applying position-specific rearrangement rules.
 
 ## Possible Strategies
-1. **Verify Position Case**: Confirm both G cards are in positions 1–3 (BOTH_LEFT).
-2. **Apply Rearrangement Rule**: Move both G cards to the right half (positions 4–6) while maintaining their original order.
-3. **Predict Result**: Calculate the new queue state after the rearrangement.
+1. Identify the positions of both G cards in the current queue
+2. Confirm the BOTH_LEFT case (both cards in positions 1-3)
+3. Apply the K2 rearrangement rule for BOTH_LEFT case
+4. Generate the next_state queue configuration
 
 ## Retrieved Lessons
-- **color-position-swap**: Move both cards to the right half for BOTH_LEFT case.
-- **state-prediction-q11-h16**: K2 (G) in BOTH_LEFT triggers movement to the right half.
-- **state-prediction-q11-h06**: Delegate to color-position-swap for position-based rearrangement.
+- For K2 (G) in BOTH_LEFT case: Swap the second G card with position 5 (from state-prediction-q11-h05)
+- For K2 (G) in SPLIT case: Move rightmost G to position 4 (from state-prediction-q11-h03)
+- For K2 (G) in BOTH_LEFT case: Swap G cards when both are in left half (from state-prediction-q11-h04)
 
 ## Execution Checklist
-1. **Confirm G Card Positions**:  
-   - Current queue: `["R59", "G45", "G92", "B94", "R30", "B36"]`  
-   - G cards are at positions 2 and 3 (BOTH_LEFT).  
-
-2. **Execute Rearrangement**:  
-   - Move G45 (position 2) and G92 (position 3) to the right half (positions 4 and 5).  
-   - Maintain their original order: G45 → position 4, G92 → position 5.  
-
-3. **Update Queue**:  
-   - New queue: `["R59", "B94", "R30", "G45", "G92", "B36"]`  
-   - Existing right-half cards (B94, R30, B36) shift left to fill positions 2, 3, and 6.  
+1. **Identify G card positions**: Current queue has G45 (position 2) and G92 (position 3)
+2. **Confirm BOTH_LEFT case**: Both G cards are in positions 1-3
+3. **Apply rule**: Swap second G card (position 3) with position 5
+   - Position 3 (G92) ↔ Position 5 (R30)
+4. **Generate next_state**:
+   - Position 1: R59
+   - Position 2: G45
+   - Position 3: R30
+   - Position 4: B94
+   - Position 5: G92
+   - Position 6: B36
 
 ## Cautions
-- Assumes consistent application of color-position-swap for K2/G in BOTH_LEFT case.  
-- No effect if position case differs (e.g., SPLIT or BOTH_RIGHT).  
-- Verify the movement aligns with observed rules from `state-prediction-q11-h16`.  
+- Assumes consistent rule application for K2 in BOTH_LEFT case
+- Requires accurate initial position detection
+- If the rule appears inconsistent with other observations, re-evaluate the position case classification
 
 Current observations and environment feedback always override this skill.

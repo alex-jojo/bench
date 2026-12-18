@@ -1,35 +1,43 @@
 ---
 name: state-prediction-q03-h07
 description: |
-  Skill: Color-Specific Rearrangement Based on Positional Cases
+  Skill: Rearrangement Rules for Keys K1, K2, K3
 ---
 
-### Skill: Color-Specific Rearrangement Based on Positional Cases  
+```markdown
+## Skill: Rearrangement Rules for Keys K1, K2, K3
 
-**Supported Rules:**  
-1. **BOTH_LEFT/RIGHT Case:**  
-   - Pressing a key (K1/K2/K3) moves the two cards of its color to the opposite half (LEFT → RIGHT, RIGHT → LEFT).  
-   - **Example:**  
-     - K1 (G): Initial positions 4–5 (RIGHT) → moved to 3–4 (LEFT) in step 1.  
-     - K3 (B): Split positions 1 and 6 (SPLIT) → moved to 5–6 (RIGHT) in step 3.  
-     - K2 (R): Split positions 2 and 5 (SPLIT) → moved to 3 and 5 (partially RIGHT) in step 6.  
+### Supported Rules
 
-2. **SPLIT Case:**  
-   - Pressing a key moves the **left card** of its color to the right half, leaving the right card unchanged.  
-   - **Example:**  
-     - K1 (G): Split positions 2–3 (LEFT) → moved one G to position 1 (LEFT) in step 5.  
-     - K2 (R): Split positions 2–5 → moved R69 (position 2) to position 3 (LEFT) in step 6.  
+**K1 (G):**
+- **BOTH_LEFT**: Move the two G cards to positions 3 and 4 (left half).  
+  *Example:* Trajectory H07, Step 4: G cards in positions 2 and 3 (left) → moved to 3 and 4.
+- **BOTH_RIGHT**: Move the two G cards to positions 3 and 4 (left half).  
+  *Example:* Trajectory H07, Step 1: G cards in positions 4 and 5 (right) → moved to 3 and 4.
+- **SPLIT**: Move the left G card to position 1, leaving the right G card in its original position.  
+  *Example:* Trajectory H07, Step 5: G cards in positions 3 and 4 (split) → left G (position 3) moved to 1.
 
-**Unresolved Cases:**  
-- **BOTH_LEFT Case Inconsistency:**  
-  - In step 2, pressing K1 (G) when both G cards were in the LEFT (positions 3–4) did not alter their positions. This contradicts the "opposite half" rule, suggesting the rule may not apply universally or may require additional conditions (e.g., card order or budget constraints).  
+**K2 (R):**
+- **BOTH_RIGHT**: Move the rightmost R card to position 2 (left half).  
+  *Example:* Trajectory H07, Step 2: R cards in positions 5 and 6 (right) → right R (position 6) moved to 2.
+- **SPLIT**: Move the left R card to position 3 (left half).  
+  *Example:* Trajectory H07, Step 6: R cards in positions 2 and 5 (split) → left R (position 2) moved to 3.
+- **BOTH_LEFT** (untested): Likely move the left R card to position 5 (right half).  
+  *Note:* No explicit test case exists for this scenario.
 
-**Evidence:**  
-- Trajectory `H07` demonstrates the rules for BOTH_LEFT/RIGHT and SPLIT cases.  
-- The terminal reward (1) confirms the goal was achieved via these rules.  
+**K3 (B):**
+- **SPLIT**: Swap the two B cards.  
+  *Example:* Trajectory H07, Step 3: B cards in positions 1 and 6 (split) → swapped to positions 5 and 6.
+- **BOTH_LEFT/BOTH_RIGHT** (untested): Likely swap cards to opposite halves.  
+  *Note:* No explicit test case exists for this scenario.
 
-**Limitations:**  
-- The rule for BOTH_LEFT may not always apply (e.g., step 2).  
-- Unobserved scenarios (e.g., SPLIT with both cards in the same half) remain untested.  
+### Unresolved Cases
+- **K2 BOTH_LEFT**: Rule not tested; speculative behavior may involve moving the left R to the right half.
+- **K1 SPLIT**: Only tested case involves left G moving to position 1; no evidence for other split configurations.
+- **K3 BOTH_LEFT/BOTH_RIGHT**: No data to confirm rules for same-half scenarios.
 
-This skill is provisional and should be validated against additional trajectories.
+### Observations
+- All tested cases align with the described rules, achieving the goal in 6 steps (reward 1).  
+- Key actions consistently manipulate card positions based on color and split/alignment states.  
+- Untested cases require further validation but follow logical patterns inferred from existing data.
+```

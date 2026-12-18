@@ -1,40 +1,42 @@
 ---
 name: od-od10-h03
 description: |
-  Apply "CNY 20 off" promotion when customer has no prior orders (a) and is a member (b)
+  Applies "CNY 20 off" promotion when store-brand item (e) and subtotal ≥ CNY 200 (d) are true, using sequential condition evaluation
 ---
 
-# Apply "CNY 20 off" Promotion for New Members
+# Store-Brand Subtotal Promotion
 
 ## Purpose
-Apply the "CNY 20 off" promotion when a customer has no prior orders (a) and is a member (b).
+Apply "CNY 20 off" promotion when an order includes a store-brand item and meets the subtotal threshold, using ordered condition evaluation.
 
 ## When to Use
-When evaluating promotions for customers with no prior orders (a) and membership status (b).
+- When an order contains a store-brand item (e)
+- When the subtotal meets the CNY 200 threshold (d)
+- When conditions must be evaluated in a specified sequence
 
 ## Inputs / Expected Context
-- Customer has no prior orders (a)
-- Customer is a member (b)
-- Promotion conditions are evaluated in sequence
-- Default promotion is "No promotion"
+- Order facts: a (first order), b (member), c (app), d (subtotal ≥ 200), e (store-brand), f (weekend)
+- Promotion options: "Double points", "CNY 20 off", "Free shipping", "No promotion"
 
 ## Workflow
-1. [reuse skill: evaluate-conditions-sequentially | when: conditions are evaluated in order | provides: first true condition's promotion]
-2. Define conditions:
-   - Condition 1: a (no prior orders) AND b (member)
-   - Condition 2: (unrelated condition)
-   - Condition 3: (unrelated condition)
-3. Set default promotion to "No promotion"
-4. The evaluate-conditions-sequentially skill will apply "CNY 20 off" if Condition 1 is true, otherwise check subsequent conditions or use default
+1. [reuse skill: sequential-condition-evaluator | when: evaluating promotion conditions | provides: ordered condition check]
+2. Conditions: 
+   - First: (d and e) → "CNY 20 off"
+   - Second: f → "Free shipping"
+   - Third: (a and b) → "Double points"
+3. Default: "No promotion"
+4. Apply promotion from first true condition
 
 ## Verification
-- Confirm "CNY 20 off" is applied when both a and b are true
-- Validate default promotion is used when all conditions fail
+- Confirm "CNY 20 off" is applied when (d and e) are true
+- Validate other conditions (f, a+b) are checked only if prior conditions fail
+- Ensure default applies when all conditions are false
 
 ## Constraints / Guardrails
-- Requires explicit condition ordering
-- Conditions must map to unique promotions
-- Default must be defined for all scenarios
+- Conditions must be explicitly ordered
+- Each condition must use distinct facts
+- Cannot handle overlapping fact usage
+- Requires explicit default promotion specification
 
 ## Output
-Promotion label: "CNY 20 off" (if a and b are true), otherwise subsequent conditions or default
+Promotion label determined by sequential condition evaluation

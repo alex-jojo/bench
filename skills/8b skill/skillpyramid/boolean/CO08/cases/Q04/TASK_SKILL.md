@@ -1,29 +1,33 @@
-# Codeowners Team Determination
+# File Team Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file ownership into [@example/payments, @example/quality, @example/sdk-tooling, @example/core] based on path patterns
+Classify file ownership based on directory structure and filename patterns to assign to one of four teams: @example/payments, @example/quality, @example/sdk-tooling, or @example/core.
 
 ## Possible Strategies
-1. Check if path contains 'payments' directory immediately after sdk/src or sdk/tests (condition a)
-2. Verify if path starts with sdk/tests/ (condition b)
-3. Detect presence of generated/v2/models directories at any depth (conditions c/d/e)
-4. Default to .py file ownership (condition f) if none match
+1. Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a)
+2. If not, check for directory component `v2` (condition d)
+3. If not, check for directory component `models` (condition e)
+4. If not, check for directory component `generated` (condition c)
+5. If not, check if the path starts with `sdk/tests/` (condition b)
+6. Default to @example/core if none of the above conditions match
 
 ## Retrieved Lessons
-- payments-directory-check: Use directory structure analysis to identify payments module ownership when paths start with sdk/src/payments/ or sdk/tests/payments/
+- Use strict condition order evaluation as defined in the CODEOWNERS policy
+- Prioritize directory structure analysis over filename patterns
+- Handle special cases like `v2` directories that override default behavior
 
 ## Execution Checklist
-- Check if path starts with sdk/src/payments/ or sdk/tests/payments/ (condition a)
-- If false, check if path starts with sdk/tests/ (condition b)
-- If false, check for generated/v2/models directories at any depth (conditions c/d/e)
-- If none match, apply default to .py files (condition f) → @example/core
+- Parse the file path into directory components
+- Check for payments directory immediately after sdk/src or sdk/tests
+- Check if path starts with sdk/tests/
+- Check for generated/v2/models directories at any depth
+- Default to core if no conditions match
 
 ## Cautions
-- Assumes directory structure follows documented patterns
-- May fail if paths use non-standard naming
-- Conditions must be evaluated in order; no overrides between a-c-e
-- Default (@example/core) applies only when all conditions are false
+- Conditions are evaluated in strict order; earlier conditions override later ones
+- Filename extensions (like .py) are not directly used for team assignment
+- Special handling for `v2` directories that override default behavior
 
 Current observations and environment feedback always override this skill.

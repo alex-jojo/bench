@@ -1,38 +1,35 @@
 ---
 name: state-prediction-p08-h16
 description: |
-  Skill for Glyph Transition Rules using base toggle operation
+  Skill: Button Click Transition Rules for Glyphs g1, g2, g3 with reusable toggle operation
 ---
 
-# Skill for Glyph Transition Rules
+# Skill: Button Click Transition Rules for Glyphs g1, g2, g3
 
-## Purpose
-Apply base cell toggling operation to all glyphs according to their transition rules.
+## Glyph g1
+**Rule:** [reuse skill: toggle-cell-value | when: clicking a g1 button | provides: toggle cell value]  
+**Evidence:**  
+- Clicking E (g1) when it was 1 toggled it to 0, and neighbors D (0), F (1), B (0), H (0) remained unchanged.  
+- Clicking I (g1) when it was 0 toggled it to 1, and neighbors H (0), F (1) remained unchanged.  
 
-## When to Use
-- When handling glyph-specific transition rules that require cell value inversion
-- As a composition layer for glyph transition logic
+## Glyph g2
+**Rule:** [reuse skill: toggle-cell-value | when: clicking a g2 button | provides: toggle cell value]  
+**Evidence:**  
+- Clicking C (g2) when it was 0 toggled it to 1, and neighbors B (0), D (0), F (1) remained unchanged.  
 
-## Inputs / Expected Context
-- The cell's current value (0 or 1) before the click
-- The cell's position on the 3x3 grid
-- The glyph type (g1/g2/g3) of the clicked cell
+## Glyph g3
+**Rule:** [reuse skill: toggle-cell-value | when: clicking a g3 button | provides: toggle cell value]  
+**Evidence:**  
+- Clicking H (g3) when it was 1 toggled it to 0, and neighbors G (1), I (0), E (1) remained unchanged.  
+- Clicking A (g3) when it was 1 toggled it to 0, and neighbors B (0), D (0) remained unchanged.  
 
-## Workflow
-1. [reuse skill: toggle-cell-value | when: cell is clicked | provides: value inversion]
-2. Apply the toggle operation to the clicked cell based on its glyph type
-3. Maintain all other cells in their original state
-4. Ensure boundary clipping and no chained interactions
+## Application Procedure
+1. **Identify the glyph** of the clicked button (g1, g2, or g3).  
+2. [reuse skill: toggle-cell-value | when: clicking a glyph button | provides: toggle cell value]  
+3. **Verify** the clicked cell's value has changed while neighbors remain unaffected.  
 
-## Verification
-- Confirm the clicked cell's value has flipped (0 ↔ 1)
-- Validate no unintended modifications to other cells
-- Ensure boundary cells behave according to clipping rules
+## Unresolved Cases
+- **Boundary Conditions:** The rules assume all neighbors exist. For edge cells (e.g., A, I), neighbors are only those within the grid.  
+- **Glyph-Specific Variations:** The trajectory does not provide evidence of differing rules for glyphs. All glyphs follow the same toggle rule.  
 
-## Constraints / Guardrails
-- Relies on base toggle operation for value inversion
-- Maintains original boundary clipping behavior
-- Prevents chained interactions through atomic execution
-
-## Output
-The clicked cell's value is inverted (0 ↔ 1) according to its glyph's transition rule
+**Note:** This skill delegates the core toggle operation to `toggle-cell-value` while retaining glyph-specific evidence and boundary handling.

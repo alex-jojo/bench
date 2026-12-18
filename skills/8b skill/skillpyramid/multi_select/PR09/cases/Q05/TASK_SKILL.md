@@ -1,36 +1,51 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Apply supplier review checks using attribute-based applicability rules and atomic validation for entity identity and onsite credentials, while maintaining distinct workflows for other checks.
+Review supplier applications by determining applicable checks based on attribute dependencies, inspecting materials, and submitting findings according to policy rules.
 
 ## Possible Strategies
-1. Determine applicable checks based on (settlement_region, settlement_channel, data_access, onsite_service, supplier_tier)
-2. Inspect all applicable checks using the inspect tool
-3. Compile findings and submit a report with decision
+1. Inspect mandatory entity verification checks (A and B) first
+2. Apply conditional checks based on settlement channel, data access, and onsite service status
+3. Aggregate findings and submit report with approval or request_changes decision
 
 ## Retrieved Lessons
-- Use atomic checks for entity identity (Check A) and onsite credentials (Check F)
-- Apply checks based on attribute combinations:
-  - Check B: Always required
-  - Check C: Required if settlement_channel == direct
-  - Check D: Required if settlement_region == overseas
-  - Check E: Required if data_access == personal
-  - Check F: Required if onsite_service == true
+- Always require entity verification checks (A/B) through shared skill
+- Direct settlement channel triggers Check C inspection
+- Onsite service status triggers Check F inspection
+- Data access level determines Check E applicability
+- Settlement channel determines Check D applicability
 
 ## Execution Checklist
-1. **Check A (Entity Identity)**: Always required - Compare applicant's name with credential
-2. **Check B (Account Ownership)**: Always required - Verify entity ID match
-3. **Check C (Direct Settlement Documents)**: Required (settlement_channel == direct) - Validate document number, issuer, and validity
-4. **Check D (Platform Payment Authorization)**: Required (settlement_region == overseas) - Verify authorizing entity and signature
-5. **Check F (Onsite Staff Credentials)**: Required (onsite_service == true) - Confirm staff employer and credential validity
-6. **Submit Report**: Include all applicable checks with findings and evidence IDs. Use request_changes if any check has a defective finding.
+1. **Inspect Entity Identity (A)**  
+   - Condition: Always required  
+   - Action: `inspect("P1", "A")`  
+   - Finding: Consistent (if applicant's name matches credential)  
+
+2. **Inspect Account Ownership (B)**  
+   - Condition: Always required  
+   - Action: `inspect("P1", "B")`  
+   - Finding: Consistent (if account owner's entity ID matches applicant's)  
+
+3. **Inspect Direct Settlement Documents (C)**  
+   - Condition: `settlement_channel == "direct"` (true)  
+   - Action: `inspect("P1", "C")`  
+   - Finding: Consistent (if documents are valid and verified)  
+
+4. **Inspect Onsite Staff Credentials (F)**  
+   - Condition: `onsite_service == true` (true)  
+   - Action: `inspect("P1", "F")`  
+   - Finding: Consistent (if staff credentials are valid)  
+
+5. **Submit Report**  
+   - Action: `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`  
+   - Decision: Approve if all findings are consistent, otherwise request changes  
 
 ## Cautions
-- Always inspect Check A and F even if other checks fail
-- Check D applicability depends on settlement_region being overseas
-- Ensure all checks are completed before submitting the report
-- Budget constraints limit the number of inspections
+- Always verify check applicability before inspection
+- Entity verification checks (A/B) must be completed before conditional checks
+- Policy may require checks even if materials appear consistent
+- Use evidence IDs from inspect calls for report submission
 
 Current observations and environment feedback always override this skill.

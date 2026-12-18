@@ -1,41 +1,31 @@
-# Room Setup for Remote Attendees
+# Device Requirements for Remote Attendees
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices for meetings with remote attendees by applying attribute-based device state rules. Ensures all required devices are on and others are off.
+Configure room devices for meetings with remote attendees using attribute-driven device policies.
 
 ## Possible Strategies
-1. Identify required devices based on `remote_attendees: true` and other booking attributes
-2. Verify current device states against policy requirements
-3. Adjust switches for devices in incorrect states
-4. Confirm room readiness when all requirements are met
+1. Enable main lighting (a) as a baseline requirement
+2. Activate video conferencing terminal (d) for remote participation
+3. Verify no additional devices are required based on attribute values
 
 ## Retrieved Lessons
-- **room-setup-large-meeting-remote**: Devices a, b, and e should be on when `remote_attendees` is true (even if `large_meeting` is false)
-- **multi-select-mr04-r17**: Devices a, b, and d are activated for `remote_attendees` when `large_meeting` is true
-- **room-setup-training-breakout-groups**: Devices a and d are always on for training sessions (but training is false here)
+- Main lighting (a) is always required for visibility
+- Video conferencing terminal (d) is mandatory for remote attendees
+- Other devices like projector (c) or whiteboard (f) are not needed when presentation/breakout groups are false
+- Door occupancy sign (b) is optional and not required in this configuration
 
 ## Execution Checklist
-1. **Check device states**:
-   - Device `a` should be **on** (already on)
-   - Device `x` should be **off** (initially on, needs adjustment)
-   - Device `b` should be **on** (not currently on, needs activation)
-   - Device `e` should be **on** (not currently on, needs activation)
-   - Device `d` should be **on** (not currently on, needs activation)
-
-2. **Adjust switches**:
-   - If `x` is on, call `set_device("x", false)`
-   - If `b` is off, call `set_device("b", true)`
-   - If `e` is off, call `set_device("e", true)`
-   - If `d` is off, call `set_device("d", true)`
-
-3. **Confirm readiness**:
-   - Call `ready()` only when all required devices are on and others are off
+- Enable device `a` (Main lighting) first for baseline illumination
+- Enable device `d` (Video conferencing terminal) for remote attendance
+- Confirm readiness with `ready()` after enabling required devices
+- Verify on-list contains exactly `a` and `d` before final confirmation
 
 ## Cautions
-- Device `x` may require special handling if it's part of a different configuration rule
-- Ensure no other attributes (like `training` or `breakout_groups`) inadvertently affect device states
-- Verify device `d` is on if `large_meeting` or `training` attributes change in future configurations
+- Do not enable projector (c) or whiteboard (f) when presentation is false
+- Avoid adding unnecessary devices like background music (x) or decorative lights (y)
+- Ensure main lighting (a) is enabled before other devices
+- Final check requires exactly two devices in the on-list
 
 Current observations and environment feedback always override this skill.

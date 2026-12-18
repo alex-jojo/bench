@@ -1,39 +1,34 @@
 ---
 name: mx-mx09-h05
 description: |
-  Determines email priority by delegating to the priority-assignment-conditions skill for structured evaluation of six conditions
+  Assign P0 priority when service failure (a) is reported, using shared executive/service failure check
 ---
 
-# Email Priority Assignment
+# Service Failure to P0
 
 ## Purpose
-Assigns email priority (P0-P3) by evaluating six conditions using the priority-assignment-conditions skill, ensuring consistent organizational policy adherence.
+Assign **P0** priority when an email reports a service failure (a), leveraging shared executive/service failure prioritization logic.
 
 ## When to Use
-- When assessing email priority based on service failure, customer impact, deadlines, or executive involvement
-- When delegating priority evaluation to a standardized shared capability
-- When other priority rules (e.g., executive override) are not applicable
+- The email explicitly reports a service failure (a)
 
 ## Inputs / Expected Context
-- Email content with facts a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request)
-- Organizational priority policy (P0 > P1 > P2 > P3)
+- Email content indicating service failure (a)
+- Sender role (e) - used by shared logic
 
 ## Workflow
-[reuse skill: priority-assignment-conditions | when: email priority evaluation | provides: structured condition checking]
+1. [reuse skill: check-executive-or-service-failure | when: service failure (a) | provides: P0 trigger]
+2. If the shared check returns true, assign **P0**.
+3. If the shared check returns false, evaluate other conditions (b, c, d, f) as per original logic.
 
 ## Verification
-- Confirm the skill correctly delegates to priority-assignment-conditions
-- Validate that all six conditions are evaluated in the defined order
-- Ensure P0 is assigned when a, b, or c is true
-- Confirm P1/P2/P3 follow the condition hierarchy
+- Confirm service failure (a) in email content
+- Ensure **P0** is assigned when the shared check is true
+- Validate fallback conditions when shared check is false
 
 ## Constraints / Guardrails
-- **Mandatory Delegation**: Must use priority-assignment-conditions for condition evaluation
-- **Non-Negotiable Order**: Conditions are strictly evaluated in sequence (1 > 2 > 3)
-- **No Overrides**: Cannot implement custom priority logic outside the shared skill
+- This condition takes precedence over other priority rules (b, c, d, f) when the shared check is true
+- Preserves original fallback logic for non-service failure cases
 
 ## Output
-- **P0** when a, b, or c is true
-- **P1** when d/e apply but a/b/c are false
-- **P2** when f is true but Conditions 1-2 are false
-- **P3** as default when no conditions are met
+- **P0** priority when service failure (a) is reported, or other priority based on fallback conditions

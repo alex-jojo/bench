@@ -1,36 +1,37 @@
-# File Ownership Determination
+# Team Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign the correct team label to a file path based on directory structure and filename patterns.
+Assign the correct team to a file path based on directory structure and filename conventions.
 
 ## Possible Strategies
-1. Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a)
-2. If not, check if the path starts with `sdk/tests/` (condition b)
-3. If not, check for presence of `generated`, `v2`, or `models` directories at any depth (condition c/d/e)
-4. If none of the above, use the filename extension as default (condition f)
+1. Split the file path into directory components
+2. Check if the path matches condition a (payments directory)
+3. Check if the path matches condition b (tests directory)
+4. Check if any directory matches condition c/d/e (generated/v2/models)
+5. Check if filename matches condition f (.py extension)
+6. Map the first true condition to the corresponding team
 
 ## Retrieved Lessons
-- Prioritize checking for 'payments' directories first as they directly map to the payments team
-- The presence of 'models' directories indicates SDK tooling ownership
-- Always follow the ordered condition evaluation to ensure correct mapping
+- Use hierarchical condition checking with directory patterns and filename rules
+- Conditions must be evaluated in strict order
+- Default mapping applies only when all conditions fail
+- Directory components must be checked at any depth for c/d/e
 
 ## Execution Checklist
-- Parse the file path into directory components
-- Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a)
-- If condition a is true, assign to `@example/payments`
-- If condition a is false, check if the path starts with `sdk/tests/` (condition b)
-- If condition b is true, assign to `@example/quality`
-- If conditions a and b are false, check for presence of `generated`, `v2`, or `models` directories at any depth (condition c/d/e)
-- If any of c/d/e are true, assign to `@example/sdk-tooling`
-- If all previous conditions are false, check if the filename ends with `.py` (condition f)
-- If condition f is true, assign to `@example/core`
+- Split the path into components: sdk, src, orders, v1, custom, models, dispatch.py
+- Check if path starts with sdk/src/payments/ or sdk/tests/payments/ → false
+- Check if path starts with sdk/tests/ → false
+- Check for directory components: 
+  - generated? → no
+  - v2? → no
+  - models? → yes (found in 'models' directory)
+- Assign team @example/quality based on condition e
 
 ## Cautions
-- Assumes directory structure follows specified patterns
-- May fail with unconventional paths that don't match known patterns
-- Always follow the ordered condition evaluation to ensure correct mapping
-- The presence of 'models' directories indicates SDK tooling ownership
+- Conditions must be evaluated in strict order
+- Default mapping applies only when all conditions fail
+- Directory components must be checked at any depth for c/d/e
 
 Current observations and environment feedback always override this skill.

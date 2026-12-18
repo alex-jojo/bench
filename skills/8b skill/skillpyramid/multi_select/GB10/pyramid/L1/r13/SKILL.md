@@ -1,40 +1,32 @@
 ---
 name: multi-select-gb10-r13
 description: |
-  Gift Box Packing Rules with Conditional Item Inclusion and Courier Handling
+  Gift Packing Skill for Profile-15 with shared operation reuse
 ---
 
-# Gift Box Packing Rules with Conditional Item Inclusion and Courier Handling
+# Gift Packing Skill for Profile-15
 
-## Purpose
-Applies conditional item inclusion logic to pack gift boxes based on order attributes, with specific handling for courier-dependent items.
+## Applicability Rules
+- **c (Birthday card):** Required when `birthday` is true.  
+  *Evidence: Trajectory R13 includes "c" when birthday=Yes.*  
+- **e (Decorative ribbon):** Required when `gift_wrap` is true.  
+  *Evidence: Trajectory R13 includes "e" with gift_wrap=Yes.*  
+- **a (Tea) and b (Cookies):** Required when `first_order` is true.  
+  *Evidence: Trajectory R13 includes "a" and "b" with first_order=Yes.*  
+- **d (Tasting sample):** Required when `first_order` is true.  
+  *Evidence: Trajectory R13 includes "d" with first_order=Yes.*  
 
-## When to Use
-- When packing a gift box with conditional item requirements based on order attributes.
-- When the packing policy includes profile-specific rules for courier-dependent items.
+## Packing Procedure
+1. Pack `c` if `birthday` is true.  
+2. [reuse skill: pack-a-b-f-for-gift-wrap | when: gift_wrap is true | provides: a, b, f]  
+3. Pack `e` if `gift_wrap` is true.  
+4. Pack `a` and `b` if `first_order` is true.  
+5. Pack `d` if `first_order` is true.  
+6. Seal the box after adding all required items.  
 
-## Inputs / Expected Context
-- `birthday` (boolean): Indicates if the order is for a birthday.
-- `gift_wrap` (boolean): Indicates if gift wrapping is requested.
-- `courier` (boolean): Indicates if delivery is via courier.
-- `first_order` (boolean): Indicates if the customer is placing their first order.
-- `member` (boolean): Indicates if the customer is a store member.
-- Shelf item IDs and their corresponding condition rules.
+## Unresolved Cases
+- **x (Brand sticker) and y (Coaster):** Not included in R13, but no evidence rules out their inclusion under other conditions (e.g., `member` or `courier`).  
+- **Alternative explanation:** `d` (Tasting sample) might be included for `gift_wrap` rather than `first_order`, but no conflicting data exists.  
 
-## Workflow
-1. **Check order attributes**: Confirm `birthday`, `gift_wrap`, `first_order`, and `courier`.
-2. **Delegate conditional inclusion**: [reuse skill: conditional-item-inclusion | when: `birthday`, `gift_wrap`, `first_order`, `courier` | provides: item inclusion based on order attributes]
-3. **Handle untested cases**: If `courier` is true, include `f` (Extra cushioning pad) and `y` (Coaster) for untested scenarios.
-4. **Seal the box** only after confirming the box contains exactly the required items (no extras, no omissions).
-
-## Verification
-- Confirm the box contains exactly the items required by the current order attributes.
-- Ensure no unneeded items are included and all required items are present.
-
-## Constraints / Guardrails
-- Only valid shelf items (a, b, c, d, e, f, x, y) can be packed.
-- Items cannot be removed once packed.
-- Sealing is only allowed when the box contains the correct items.
-
-## Output
-- A sealed box with exactly the items required by the order attributes, including courier-specific additions when applicable.
+## Cited Evidence
+- Trajectory R13: Steps 1–7 confirm inclusion of items c, f, a, b, e, d under the given attributes.

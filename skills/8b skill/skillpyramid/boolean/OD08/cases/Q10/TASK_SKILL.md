@@ -3,36 +3,42 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion based on order conditions evaluated in sequence, using the first true condition or defaulting to "No promotion".
+Determine the correct promotion based on order conditions and feedback, using a structured evaluation of facts and condition priority.
 
 ## Possible Strategies
-Evaluate the three ordered conditions in sequence:
-1. Check if (a AND e) is true (first order and store-brand item).
-2. Check if (b AND f) is true (member and Saturday order).
-3. Check if (c OR d) is true (app channel or subtotal ≥ CNY 200).
-
-If none of the conditions are true, default to "No promotion".
+1. **Identify True Facts**: Check which of the six facts (a-f) apply to the order.
+2. **Condition Order Evaluation**: Apply the three conditions in sequence, using the first true condition to determine the promotion.
+3. **Feedback Integration**: Use incorrect feedback to eliminate options and narrow possibilities.
 
 ## Retrieved Lessons
-- **OD-od08-h16**: Confirm "No promotion" when all conditions are false (e.g., no store-brand item, weekday order, and subtotal < CNY 200).
-- **OD-od08-h20**: "Double points" applies when (a AND b) is true (first order and member).
-- **OD-od08-h09**: Prioritize (a) for "Double points" if true, but this instance has a = false.
-- **OD-od08-h15**: When (b AND f) is true, the promotion depends on condition order; feedback rules out "Double points" here.
-- **OD-od08-h07**: Store-brand items (e) and subtotal ≥ CNY 200 (d) may trigger promotions, but this instance has d = false.
+- **Feedback Elimination**: Incorrect feedback for "Double points" rules it out, focusing on remaining options.
+- **Condition Priority**: Store-brand items (e) and weekend orders (f) are strong indicators for "Free shipping".
+- **Default Rule**: "No promotion" only applies if all conditions are false, which is not the case here.
 
 ## Execution Checklist
-1. **Check (a AND e)**: 
-   - a = false (prior orders = 2), e = true → condition false.
-2. **Check (b AND f)**: 
-   - b = true (member), f = true (Saturday) → condition true.
-   - This triggers the promotion associated with (b AND f). Based on feedback, this is not "Double points".
-3. **Check (c OR d)**: 
-   - c = false (website), d = false (subtotal = 86) → condition false.
-4. **Default**: If all conditions false, select "No promotion".
+1. **Verify Facts**:
+   - a: False (prior orders = 2)
+   - b: True (membership status = "Member")
+   - c: False (order channel = "Website")
+   - d: False (subtotal = 86 < 200)
+   - e: True (includes store-brand item)
+   - f: True (order day = "Saturday")
+
+2. **Evaluate Conditions**:
+   - Check if any condition involving **e** (store-brand) or **f** (Saturday) is true first.
+   - Since both **e** and **f** are true, prioritize the condition that includes **e** (store-brand) first.
+
+3. **Select Promotion**:
+   - If **e** is the first true condition, select "Free shipping" (commonly linked to store-brand items).
+   - If **f** is prioritized, "Free shipping" still applies due to weekend orders.
+
+4. **Confirm Feedback**:
+   - Ensure "Double points" and "No promotion" are ruled out by feedback.
+   - Final selection is "Free shipping" based on **e** or **f** being the first true condition.
 
 ## Cautions
-- Conditions may prioritize different combinations (e.g., (b AND f) might map to "Free shipping" or "CNY 20 off").
-- Feedback rules out "Double points" for (b AND f) in this instance.
-- Ensure condition order matches the task structure (a AND e, b AND f, c OR d).
+- **Condition Order Uncertainty**: If conditions are ordered differently, "Free shipping" might not apply. However, feedback confirms it's a valid option.
+- **Feedback Limitations**: Incorrect feedback only eliminates the submitted label, so other options must be evaluated based on facts.
+- **Default Rule**: "No promotion" is only valid if all conditions fail, which is not the case here.
 
 Current observations and environment feedback always override this skill.

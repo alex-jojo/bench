@@ -1,33 +1,29 @@
-# Export Installation Workstation
+# Install Export Component Directly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the `export_ready` component and submit the workstation when all prerequisites are met, ensuring efficient use of work units and avoiding irreversible installation failures.
+Install the Export component (`export_ready`) as the sole required output when base components (font, glyph, runtime, text) are already available from starting_stock.
 
 ## Possible Strategies
-1. Verify `runtime_ready` is available from starting stock
-2. Install `layout_ready` as a prerequisite for `export_ready` (per dependency-cu05-cu05-r02)
-3. Install `export_ready` using `install_export` tool
-4. Submit installation when all required outputs are confirmed
+1. Confirm base components (font, glyph, runtime, text) are present via inspection
+2. Install Export component using `install_export` tool
+3. Submit completed installation
 
 ## Retrieved Lessons
-- **dependency-cu05-cu05-r02**: `export_ready` requires both `runtime_ready` and `layout_ready` as prerequisites
-- **runtime-installation**: Ensure `runtime_ready` is installed before any dependent components
-- **dependency-cu05-cu05-r05**: Installing components with missing prerequisites voids the image
+- **dependency-cu05-cu05-r15**: Use sequential installation for target outputs with base components (applied here as direct installation)
+- **base-component-installation**: Standardized sequence for prerequisite satisfaction (base components are already available)
+- **core-component-installation**: Sequential dependency resolution (not required here as Export has no additional dependencies)
 
 ## Execution Checklist
-1. **Check runtime availability**: Use `inspect` to confirm `runtime_ready` is in `available_outputs` (already present in starting_stock)
-2. **Install layout_ready**: Execute `install_layout` to produce `layout_ready` (required by export)
-3. **Verify layout installation**: Confirm `layout_ready` appears in `available_outputs` after installation
-4. **Install export_ready**: Execute `install_export` to produce `export_ready`
-5. **Final verification**: Use `inspect` to confirm `export_ready` is available
-6. **Submit installation**: Execute `submit_installation` when all required outputs are ready
+- **Inspect** available_outputs to confirm base components (font, glyph, runtime, text) are present
+- **Install Export** using `install_export` tool (produces `export_ready`)
+- **Submit** installation via `submit_installation` when `export_ready` is confirmed
 
 ## Cautions
-- **Prerequisite validation**: Installing `export_ready` without `layout_ready` will void the image
-- **Work unit management**: Each installation consumes 1 work unit (11 available)
-- **Single-use installation**: Installing components already present will void the image
-- **Submission timing**: Only submit when all required outputs (`export_ready`) are confirmed
+- Assumes no hidden dependencies for Export component
+- Verify `available_outputs` before installation to avoid invalid operations
+- Installing Export when base components are missing voids the image
+- Ensure sufficient work_units (1 available) for installation
 
 Current observations and environment feedback always override this skill.

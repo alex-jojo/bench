@@ -1,35 +1,27 @@
-# Onboarding Letter Section Inclusion Rules
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine which sections to include in an onboarding letter based on employee attributes and catalog policies, ensuring correct field values from reference material.
+Select required onboarding sections based on employee attributes and company policy rules.
 
 ## Possible Strategies
-1. Reuse always-required sections a and b for foundational data
-2. Add conditional sections based on attribute combinations:
-   - Include section F (Access Slot) if normally_remote is true
-   - Include section E (Equipment) if company_equipment is true
-   - Include section D (Relocation Support) only if support_requested is true and cross_city_move is true
+1. Always add "a" (Appointment) as the foundational step
+2. Add "x" (Referral award) and "y" (Anniversary benefit) when cross_city_move and normally_remote are both true
+3. Add "d" (Equipment handover) when company_equipment is true
 
 ## Retrieved Lessons
-- Always include sections a (Position & Start Date) and b (Contact Info) via reuse
-- Section F (Access Slot) is required when normally_remote is true
-- Section E (Equipment) is required when company_equipment is true
-- Section D (Relocation Support) requires both cross_city_move and support_requested to be true
+- From multi-select-ol09-r06: When cross_city_move and normally_remote are true, add "a", "x", and "y"
+- From conditional-section-addition-based-on-employee-attributes: Add "a" always, and "d" when company_equipment is true
 
 ## Execution Checklist
-1. Verify reference data contains required fields for sections a and b
-2. Check if normally_remote is true → write section F with access_slot field
-3. Check if company_equipment is true → write section E with benefit_name field
-4. Check if support_requested is true and cross_city_move is true → write section D with relocation details
-5. Confirm no duplicate sections in draft
-6. Call submit() only when all required sections have correct fields
+- Add section "a" (Appointment) as the foundational step
+- If cross_city_move is true and normally_remote is true: add "x" (Referral award) and "y" (Anniversary benefit)
+- If company_equipment is true: add "d" (Equipment handover)
 
 ## Cautions
-- Do not include sections not covered by policy rules
-- Ensure field values exactly match reference data
-- Avoid adding sections when their conditions are not met
-- The letter must contain exactly one copy of each required section
+- "e" (Relocation support) is excluded when support_requested is false
+- "c" (Training schedule) and "f" (Remote access) are not required in this scenario
+- Ensure no duplicates and submit only when all required sections are added
 
 Current observations and environment feedback always override this skill.

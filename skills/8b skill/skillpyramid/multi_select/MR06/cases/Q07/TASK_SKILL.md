@@ -1,29 +1,29 @@
-# Meeting Room Training Setup
+# Setup Training Room
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices for training sessions by applying rules from the policy, ensuring required devices are on and others are off based on booking attributes.
+Configure the meeting room for a training session by enabling required devices based on session attributes and confirm readiness.
 
 ## Possible Strategies
-1. **Activate training-specific devices**: Turn on device `a` (required for training).
-2. **Deactivate non-essential devices**: Turn off devices `e`, `f`, and `y` which are not required for training.
-3. **Verify final state**: Confirm all required devices are on and others are off before calling `ready()`.
+1. Analyze the booking attributes to determine required devices.
+2. Enable devices sequentially based on the policy and session requirements.
+3. Confirm room readiness by calling `ready()`.
 
 ## Retrieved Lessons
-- **Training Requirement**: Device `c` is already on (initial state), and device `a` must be explicitly turned on for training sessions.
-- **Non-Essential Devices**: Devices `e`, `f`, and `y` are initially on but must be turned off for training sessions, as evidenced by historical trajectories (e.g., `multi-select-mr06-r12`).
-- **Policy Consistency**: Ensure no device is left in an incorrect state based on attribute combinations, prioritizing explicit training requirements.
+- **Main lighting (a)** is always required for visibility in any meeting, including training sessions.
+- **Lectern amplification (e)** is required for training sessions to support audio needs.
+- **Door occupancy sign (b)** is not required in this case as remote_attendees and large_meeting are false.
+- **Projector (c)**, **Video conferencing terminal (d)**, **Shared whiteboard link (f)**, **Background music (x)**, and **Decorative lights (y)** are excluded based on attribute values (presentation = false, remote_attendees = false, breakout_groups = false).
 
 ## Execution Checklist
-- **Check Initial State**: Confirm devices `c`, `e`, `f`, `y` are on.
-- **Set Device `a` to On**: Use `set_device("a", true)` if it is off.
-- **Set Devices `e`, `f`, `y` to Off**: Use `set_device("e", false)`, `set_device("f", false)`, and `set_device("y", false)` to match training requirements.
-- **Call `ready()`**: Only after all required devices are on and others are off.
+1. **Enable Main lighting (a)**: Required for all meetings, including training sessions.
+2. **Enable Lectern amplification (e)**: Required for training sessions to ensure audio clarity.
+3. **Call ready()**: Confirm the room is ready after enabling all required devices.
 
 ## Cautions
-- **Unresolved Conflicts**: Device `d`’s state is not explicitly addressed in training-specific rules; ensure it remains off unless required by other attributes.
-- **Attribute Prioritization**: Training requirements take precedence over other attributes (e.g., `large_meeting` or `remote_attendees`).
-- **State Verification**: Double-check device states after each `set_device` call to avoid redundant actions or errors.
+- Ensure no unnecessary devices are enabled, as they may cause failure.
+- The policy may require additional devices not explicitly mentioned if session needs change.
+- Always verify the final on-list matches the required devices before confirming readiness.
 
 Current observations and environment feedback always override this skill.

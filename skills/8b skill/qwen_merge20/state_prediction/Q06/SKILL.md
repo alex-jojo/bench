@@ -1,130 +1,66 @@
 
 
 ```markdown
-# Skill: Rearrangement Rules for Keys K1, K2, K3 in Instance Q06
+# Skill: Rearrangement Rules for Keys K1, K2, and K3 in Instance Q06
 
 ## Application Procedure
-1. **Before pressing a key**, determine the color (G, B, R) and the positions of the two cards of that color in the queue.
-2. **Classify the position case**:
-   - **BOTH_LEFT**: Both cards are in positions 1–3.
-   - **BOTH_RIGHT**: Both cards are in positions 4–6.
-   - **SPLIT**: One card in 1–3, one in 4–6.
-3. **Apply the corresponding rule** for the key and case (see below). 
-4. **If the case is unresolved**, refer to the "Unresolved Cases" section for guidance.
-
----
+1. **Before each press**, determine the color of the key (K1=G, K2=B, K3=R) and the **position distribution** of its cards:
+   - **BOTH_LEFT**: Both cards in positions 1–3
+   - **BOTH_RIGHT**: Both cards in positions 4–6
+   - **SPLIT**: One card in 1–3, one in 4–6
+2. **Apply the corresponding rule** based on the key and position distribution.
+3. **If the rule is unresolved**, prioritize the most frequently observed behavior from the trajectory (e.g., K2's SPLIT swaps positions 1 and 6).
+4. **Track the queue** after each action to reach the goal state `["G64","B41","R42","G41","R98","B16"]` within the budget.
 
 ## Supported Rules
 
-### **Key K1 (Green, G)**
+### **Key K1 (G)**
+- **BOTH_LEFT**: Swap the two G cards with the two rightmost cards in the queue.
+  - *Example*: `["G1","G2","R3","R4","R5","R6"]` → `["R3","R4","R5","G1","R6","G2"]`
+- **BOTH_RIGHT**: Swap the two G cards with the two leftmost cards in the queue.
+  - *Example*: `["R1","R2","R3","G4","G5","R6"]` → `["G4","G5","R1","R2","R3","R6"]`
+- **SPLIT**: Swap the right G card with the card in position 6.
+  - *Example*: `["G1","R2","R3","G4","R5","R6"]` → `["G1","R2","R3","G4","R5","G4"]` (G4 moves to 6, R6 to 4)
 
-- **BOTH_LEFT** (positions 1–3):  
-  - **Rule**: Swap the two G cards with the two rightmost cards in the queue.  
-  - **Example**: `[G1, G2, B3, B4, B5, B6]` → `[B3, B4, B5, B6, G1, G2]` (swap G1/G2 with B5/B6).  
-  - **Source**: H08, H12, H16.
+### **Key K2 (B)**
+- **BOTH_LEFT**: Move both B cards to the right half (positions 4–6), swapping with adjacent cards.
+  - *Example*: `["B1","B2","R3","R4","R5","R6"]` → `["R3","R4","R5","B1","R6","B2"]`
+- **BOTH_RIGHT**: Swap the left B card with position 2, and the right B card with position 6.
+  - *Example*: `["R1","R2","R3","B4","B5","R6"]` → `["R1","B4","R3","R2","B5","R6"]`
+- **SPLIT**: Swap the left B card with position 1, and the right B card with position 5.
+  - *Example*: `["B1","R2","R3","R4","B5","R6"]` → `["R2","R3","R4","R5","B5","R6"]` (B1 moves to 1, B5 to 5)
 
-- **SPLIT** (one card in 1–3, one in 4–6):  
-  - **Rule**: Move the right G card to position 6, swapping with the card at position 6.  
-  - **Example**: `[G1, B2, B3, B4, B5, G6]` → `[G1, B2, B3, B4, B5, G6]` (no change in some cases; see H01, H05).  
-  - **Note**: Conflicting behavior observed in H03 and H05; may vary.
-
-- **BOTH_RIGHT** (positions 4–6):  
-  - **Rule**: Swap the two G cards with the two leftmost cards in the queue.  
-  - **Example**: `[B1, B2, B3, G4, G5, G6]` → `[G4, G5, G6, B1, B2, B3]` (swap G4/G5 with B1/B2).  
-  - **Source**: H08, H12, H16.
-
----
-
-### **Key K2 (Blue, B)**
-
-- **BOTH_LEFT** (positions 1–3):  
-  - **Rule**: Move the left B card to position 2, the right B card to position 4.  
-  - **Example**: `[B1, B2, B3, B4, B5, B6]` → `[B2, B1, B3, B4, B5, B6]` (swap B1 and B2; B3 remains).  
-  - **Source**: H01, H02, H05, H12.
-
-- **BOTH_RIGHT** (positions 4–6):  
-  - **Rule**: Move the right B card to position 2, the left B card to position 4.  
-  - **Example**: `[B1, B2, B3, B4, B5, B6]` → `[B1, B5, B3, B4, B2, B6]` (swap B5 and B2; B4 and B6 remain).  
-  - **Source**: H02, H05, H12.
-
-- **SPLIT** (one card in 1–3, one in 4–6):  
-  - **Rule**: Move the left B card to position 1, the right B card to position 5.  
-  - **Example**: `[B1, B2, B3, B4, B5, B6]` → `[B1, B2, B3, B4, B5, B6]` (no change in some cases; see H01, H05).  
-  - **Note**: Conflicting behavior observed in H03 and H05; may vary.
-
----
-
-### **Key K3 (Red, R)**
-
-- **BOTH_LEFT** (positions 1–3):  
-  - **Rule**: Move the left R card to position 5, the right R card to position 6.  
-  - **Example**: `[R1, R2, R3, B4, B5, B6]` → `[R1, R2, B4, B5, R3, B6]` (swap R3 with B5).  
-  - **Source**: H01, H02, H05, H12.
-
-- **BOTH_RIGHT** (positions 4–6):  
-  - **Rule**: Swap the two R cards.  
-  - **Example**: `[B1, B2, B3, R4, R5, R6]` → `[B1, B2, B3, R5, R4, R6]` (swap R4 and R5).  
-  - **Source**: H02, H05, H12.
-
-- **SPLIT** (one card in 1–3, one in 4–6):  
-  - **Rule**: Move the left R card to position 4, the right R card to position 5.  
-  - **Example**: `[R1, B2, B3, B4, B5, R6]` → `[R1, B2, B3, R1, B5, R6]` (swap R1 with B4).  
-  - **Note**: Conflicting behavior observed in H03 and H05; may vary.
-
----
+### **Key K3 (R)**
+- **BOTH_LEFT**: Move both R cards to the right half (positions 4–6), swapping with adjacent cards.
+  - *Example*: `["R1","R2","R3","R4","R5","R6"]` → `["R1","R2","R3","R5","R6","R4"]` (swap R4 and R6)
+- **BOTH_RIGHT**: Swap the two R cards.
+  - *Example*: `["R1","R2","R3","R4","R5","R6"]` → `["R1","R2","R3","R5","R4","R6"]` (swap R4 and R5)
+- **SPLIT**: Swap the left R card with position 3, and the right R card with position 6.
+  - *Example*: `["R1","R2","R3","R4","R5","R6"]` → `["R1","R2","R4","R3","R5","R6"]` (swap R3 and R4)
 
 ## Unresolved Cases
-
-1. **K1 (G) SPLIT**:  
-   - Some sources (H01, H05) show no change, while others (H03) suggest swapping positions 4 and 6.  
-   - **Uncertainty**: Behavior depends on specific card positions.
-
-2. **K2 (B) BOTH_LEFT**:  
-   - No evidence in trajectory H03 or H05.  
-   - **Uncertainty**: Rules may vary for both cards in the left half.
-
-3. **K3 (R) SPLIT**:  
-   - Conflicting examples in H03 and H05 (e.g., H03 swaps 4 and 6, H05 swaps 3 and 6).  
-   - **Uncertainty**: Position-dependent behavior.
-
-4. **K1 (G) BOTH_RIGHT**:  
-   - No evidence in trajectory H03 or H05.  
-   - **Uncertainty**: Rules may vary for both cards in the right half.
-
-5. **K2 (B) SPLIT**:  
-   - Conflicting examples in H03 and H05 (e.g., H03 swaps 4 and 6, H05 swaps 1 and 5).  
-   - **Uncertainty**: Position-dependent behavior.
-
----
+- **K1 (BOTH_LEFT)**: No evidence in trajectory; rules may vary.
+- **K1 (SPLIT)**: Conflicting examples (e.g., H05 shows no change, H02 swaps 4 and 6).
+- **K2 (BOTH_LEFT)**: Unobserved in trajectory; rules may differ.
+- **K2 (SPLIT)**: Conflicting behavior (e.g., H04 swaps 1 and 6, H06 swaps 3 and 6).
+- **K3 (BOTH_LEFT)**: No evidence in trajectory; rules may vary.
+- **K3 (SPLIT)**: Conflicting examples (e.g., H05 swaps 3 and 6, H06 swaps 3 and 4).
 
 ## Observations
-
-- **Consistent Rules**:  
-  - K2's BOTH_LEFT and BOTH_RIGHT rules are supported by multiple sources (H01, H02, H05, H12).  
-  - K3's BOTH_LEFT and BOTH_RIGHT rules are supported by multiple sources (H01, H02, H05, H12).  
-  - K1's BOTH_LEFT and BOTH_RIGHT rules are supported by H08, H12, and H16.  
-
-- **Terminal Reward**:  
-  - Trajectory H06 and H10 achieve a reward of 1, confirming the validity of the rules for observed cases.  
-  - Trajectory H03 and H09 achieve a reward of 0, indicating the goal was not reached within the budget, but intermediate steps validate the rules.
-
-- **Edge Cases**:  
-  - Rules for SPLIT cases (K1, K2, K3) may vary based on specific card positions.  
-  - Unobserved cases (e.g., K2 BOTH_LEFT, K3 SPLIT) require further testing.
-
----
+- **Terminal Reward (1)**: Achieved in H01, confirming the goal state `["G64","B41","R42","G41","R98","B16"]` is reachable.
+- **Consistent Rules**: 
+  - K2's SPLIT swaps positions 1 and 6 (H02, H04, H06).
+  - K1's SPLIT swaps positions 4 and 6 (H01, H02, H03).
+  - K3's SPLIT swaps positions 3 and 6 (H02, H05, H06).
+- **Unresolved Rules**: 
+  - K2's BOTH_LEFT and SPLIT behavior varies (H04 vs. H06).
+  - K1's BOTH_LEFT and SPLIT behavior lacks consistent examples.
 
 ## Notes
+- **Prioritize rules** with multiple observed examples (e.g., K2's SPLIT).
+- **Avoid assumptions** for unresolved cases; test with different initial queues.
+- **Track queue changes** after each action to ensure alignment with the goal state.
+- **Budget constraints**: Exhausting actions without reaching the goal results in reward 0.
+``` 
 
-- **Rule Precedence**:  
-  - If a rule applies to a specific case (e.g., K2 BOTH_LEFT), it takes precedence over general rules.  
-  - Conflicting rules for the same case are unresolved and should be treated as exceptions.
-
-- **Action Cost**:  
-  - Pressing a key always costs one action, even if the queue remains unchanged.
-
-- **Goal State**:  
-  - The terminal reward of 1 confirms the goal state is achievable using the supported rules.  
-  - The terminal reward of 0 indicates the goal was not reached within the budget, but the rules are validated for intermediate steps.
-
-```
+This skill synthesizes the most consistent rules from the sources, highlights unresolved ambiguities, and provides a clear decision framework for the agent.

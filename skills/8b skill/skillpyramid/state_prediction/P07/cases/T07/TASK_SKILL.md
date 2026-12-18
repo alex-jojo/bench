@@ -1,41 +1,31 @@
-# Predict Board State for Glyph g3 Click (Value 1)
+# Predict Board State After g3 Click (Value 1)
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the board state after clicking a glyph g3 cell with pre-click value 1, applying glyph-specific transition rules.
+Predict the board state after clicking a g3 cell with value 1, applying transition rules that flip the clicked cell and its left neighbor.
 
 ## Possible Strategies
-1. Confirm the clicked cell's pre-click value (1) using the original board state
-2. Toggle the cell's state (0 ↔ 1) using atomic operation
-3. Apply glyph-specific transition rules for g3:
-   - Toggle self (via toggle-cell-state)
-   - Toggle left and right neighbors (if they exist)
-4. Verify boundary clipping and neighbor state preservation
+1. Confirm the clicked cell (B) has glyph g3 and value 1
+2. Apply g3 transition rule for value 1: flip the clicked cell and its left neighbor
+3. Calculate new board state using original values
 
 ## Retrieved Lessons
-- **toggle-cell-state**: Provides foundation for state inversion (0 ↔ 1) without neighbor changes
-- **state-prediction-p07-h06**: Defines g3 transition rules:
-  - Clicking g3 value 1 toggles self, left, and right neighbors
-  - Applies to all g3 cells with value 1
-  - Ignores out-of-bounds neighbors
-- **state-prediction-p07-h08**: Confirms glyph-specific rule application after state inversion
+- For g3 glyph, clicking a 1 flips the cell itself and the left neighbor (from state-prediction-p07-h10)
+- Changes are applied simultaneously using the original board state (from task instructions)
+- Boundary handling ensures neighbors outside the board are ignored
 
 ## Execution Checklist
-1. **Verify pre-click value**: Confirm cell B (g3) is 1 in original board "010101010"
-2. **Toggle cell state**: 
-   - Apply [toggle-cell-state] to B (value 1 → 0)
-   - Keep other cells unchanged
-3. **Apply g3 rules**:
-   - Toggle left neighbor A (0 → 1)
-   - Toggle right neighbor C (0 → 1)
-   - Ignore out-of-bounds neighbors (none for B)
-4. **Simultaneous update**: Apply all changes based on original board state
-5. **Boundary check**: Confirm no invalid neighbor accesses
+- Verify button B (row 1, column 2) has glyph g3 and value 1
+- Apply rule: flip clicked cell (B) and left neighbor (A)
+- Calculate new values using original board state: 
+  - Original A=0 → new A=1
+  - Original B=1 → new B=0
+  - All other cells remain unchanged
+- Output new board state: 100101010
 
 ## Cautions
-- State-dependent rules: Same glyph may behave differently based on pre-click value
-- Atomic operation isolation: Ensure all changes use original board state
-- Neighbor rules: Left/right toggling may vary for edge cells (not applicable for B in this case)
-
+- Assumes neighbor_table_00_01_10_11 follows basic-flip logic for g3
+- Only applies to g3 glyph with value 1
+- No chained clicks or delayed effects
 Current observations and environment feedback always override this skill.

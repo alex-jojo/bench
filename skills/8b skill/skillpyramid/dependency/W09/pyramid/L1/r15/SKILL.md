@@ -1,42 +1,35 @@
 ---
 name: dependency-w09-r15
 description: |
-  Skill: Tuning-Station Output Dependency with Reused Core Treatment
+  Tune Unit Requires Assemble Unit with Direct Tool Execution
 ---
 
-### Skill: Tuning-Station Output Dependency  
+### Provisional Skill: **Tune Unit Requires Assemble Unit with Direct Tool Execution**
 **Purpose**  
-Execute the core-treatment process and subsequent steps to prepare for tuning, with explicit reuse of the treated core operation.  
+Ensure `tune_unit` is executed only after `assemble_unit` is completed, leveraging direct tool execution via reuse.
 
 **When to Use**  
-- When `output:treat_core` is required as a prerequisite for `form_core` or as a standalone target.  
-- When executing the tuning workflow after completing core treatment and calibration.  
+- When `tune_unit` is the target output and `assemble_unit` is confirmed via inspection.  
+- When no intermediate steps are required beyond verifying prerequisites.  
 
 **Inputs / Expected Context**  
-- Starting stock must include any required prerequisites for `treat_core` (if applicable).  
-- No prior `output:treat_core` in starting stock unless explicitly allowed.  
+- `available_outputs` must include `assemble_unit` via prior inspection.  
+- The target `output:tune_unit` must be explicitly defined in the work order.  
 
 **Workflow**  
-1. [reuse skill: treat-core-operation | when: core treatment required | provides: output:treat_core]  
-2. **Verify `output:treat_core` availability** via inspection.  
-3. **Apply `form_core` tool** to generate `output:form_core`.  
-4. **Apply `calibrate_bench` tool** to generate `output:calibrate_bench`.  
-5. **Apply `shape_joint` tool** to generate `output:shape_joint`.  
-6. **Apply `activate_joint` tool** to generate `output:activate_joint`.  
-7. **Apply `assemble_unit` tool** to generate `output:assemble_unit` (if needed).  
-8. **Attempt `tune_unit` tool** using all completed outputs.  
+1. **Inspect** the workpiece to confirm `assemble_unit` is completed.  
+2. [reuse skill: direct-tool-execution | when: prerequisites confirmed | provides: direct tool execution]  
+3. **Re-inspect** to confirm `output:tune_unit` is available.  
+4. **Submit** via `finish_work_order` for local targets.  
 
 **Verification**  
-- Confirm `output:treat_core` is in `available_outputs` after `treat-core-operation` execution.  
-- Ensure the operation is recorded in `episode_completed_operations`.  
-- Validate `tune_unit` prerequisites are met before attempting execution.  
+- Confirm `output:tune_unit` is in `available_outputs` after execution.  
+- Ensure `assemble_unit` was completed before executing `tune_unit`.  
 
 **Constraints / Guardrails**  
-- Single-use: Repeating `treat_core` after success scraps the workpiece.  
-- No implicit prerequisites: Assumes `treat_core` can be applied directly unless restricted by context.  
-- `tune_unit` requires all prior outputs to be completed; missing steps will cause failure.  
+- **Prerequisite Dependency**: Requires `assemble_unit` to be completed first.  
+- **Tool-Specific**: Only valid for `tune_unit` when prerequisites are explicitly confirmed.  
+- **No Redundancy**: Avoid execution without prior inspection to prevent `missing_processing_prerequisite` failures.  
 
 **Output**  
-- `output:treat_core` from core-treatment station  
-- `output:form_core`, `output:calibrate_bench`, `output:shape_joint`, `output:activate_joint`, and `output:assemble_unit` (if applicable)  
-- `output:tune_unit` (if successful)
+- `output:tune_unit` produced via direct tool execution after verifying `assemble_unit` completion.

@@ -3,27 +3,43 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluates email priority by checking conditions in order, with the first true condition determining the priority level.
+Classify email priority (P0-P3) based on service failure, customer impact, deadlines, and sender role using ordered conditions.
 
 ## Possible Strategies
-1. Check if **a (service failure)** is true → P0
-2. If not, check if **b (customer impact) AND c (no workaround)** → P1
-3. If not, check if **d (deadline) OR e (executive) OR f (urgent request)** → P2
-4. Default to P3 if all conditions are false
+1. Check if service failure (a) and customer impact (b) are both true, or if no workaround (c) is available → Assign **P0**
+2. If no higher-priority conditions, check for explicit deadline (d) → Assign **P1**
+3. If no higher-priority conditions, check for executive sender (e) or urgent request (f) → Assign **P2**
+4. Default to **P3** if none of the above conditions apply
 
 ## Retrieved Lessons
-- **evaluate-priority-conditions**: Service failure (a) always takes precedence over other conditions for P0.
-- **mx08-h01**: Executive status (e) only influences priority when earlier conditions (a/b/c/d) are false.
-- **mx08-h09**: Urgent requests (f) are secondary to service failures (a) and customer impact (b).
+- **Condition 1** takes precedence: If service failure (a) and customer impact (b) are both true, or no workaround (c) is available, prioritize **P0** regardless of other factors.
+- **Condition 2** (deadline) only applies if conditions 1 is false. A deadline alone does not override service failure or customer impact.
+- **Condition 3** (executive sender/urgent request) only applies if conditions 1 and 2 are false. Executive status alone does not elevate priority without meeting condition 1 or 2.
+- **Default P3** is used only when all conditions (a, b, c, d, e, f) are false.
 
 ## Execution Checklist
-- **Check for service failure (a)**: "internal processing service has failed and has not yet recovered" → **True**
-- **Check for customer impact (b) AND no workaround (c)**: "customer has confirmed that their work is blocked" and "no workaround available" → **True** (but a is already true)
-- **Check for deadline (d), executive (e), or urgent request (f)**: No deadline stated, sender is executive (e), but request is to follow usual schedule (f is false) → **False**
-- **Default to P3**: All conditions false → **False**
+1. **Check service failure (a)**: Is the email reporting a service failure?  
+   - Yes → **P0** (skip remaining checks)  
+   - No → Proceed to next check  
+
+2. **Check customer impact (b) and workaround (c)**:  
+   - If customer impact (b) is true and no workaround (c) is available → **P0**  
+   - If no workaround (c) is available but customer impact (b) is false → **P0**  
+   - If neither condition is met → Proceed to next check  
+
+3. **Check deadline (d)**:  
+   - If deadline (d) is explicitly stated → **P1**  
+   - If no deadline → Proceed to next check  
+
+4. **Check sender (e) or urgent request (f)**:  
+   - If sender is executive (e) or urgent request (f) is explicitly stated → **P2**  
+   - If neither condition is met → **P3**  
 
 ## Cautions
-- Conditions must be evaluated in strict order; executive status (e) alone does not override other conditions.
-- If service failure (a) is true, priority is automatically P0 regardless of other factors.
+- Always evaluate conditions in order: **Condition 1 > Condition 2 > Condition 3**.  
+- **P0** takes precedence over all other conditions.  
+- **P1** only applies if conditions 1 is false.  
+- **P2** only applies if conditions 1 and 2 are false.  
+- **P3** is the default only when all conditions (a, b, c, d, e, f) are false.  
 
 Current observations and environment feedback always override this skill.

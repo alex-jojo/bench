@@ -1,42 +1,39 @@
 ---
 name: multi-select-mr07-r05
 description: |
-  Skill: Device Configuration for Remote and Large Meetings with Breakout Groups
+  Provisional Skill: Device Requirements for Training with Remote Attendees and Large Groups
 ---
 
-### Skill: Device Configuration for Remote and Large Meetings with Breakout Groups  
-**Rules:**  
-- **Remote Attendees (true):** Devices `d`, `e`, and `f` must be **on**.  
-- **Large Meeting (true):** Devices `a` and `b` must be **on**.  
-- **Breakout Groups (true):** Device `c` must be **off**.  
+### Provisional Skill: Device Requirements for Training with Remote Attendees and Large Groups
 
-**Applicability:**  
-This rule set applies when `remote_attendees`, `large_meeting`, and `breakout_groups` are all `true`. The observed trajectory (R05) confirms that turning off `c` and enabling `d`, `e`, and `f` led to a successful setup.  
+**Supported Rules**  
+- **Main lighting (a)** is required for all bookings, as it was enabled in the trajectory and confirmed as necessary.  
+- **Video conferencing terminal (d)** is required when **remote_attendees** is true (confirmed by reward for enabling d).  
+- **Lectern amplification (e)** is required for **training** sessions (confirmed by reward for enabling e).  
+- **Door occupancy sign (b)** is required for **large_meeting** (confirmed by reward for enabling b).  
 
-**Unresolved Alternatives:**  
-- Could `a` and `b` be required for other attributes (e.g., `training`)? The evidence does not rule out this possibility, as `training` was `false` in this case.  
-- Might `d`, `e`, or `f` depend on additional attributes (e.g., `presentation`)? The trajectory does not test this, so it remains unconfirmed.  
+**Applicability**  
+These rules apply when:  
+- `training` is true,  
+- `remote_attendees` is true,  
+- `large_meeting` is true,  
+- `presentation` is false,  
+- `breakout_groups` is false.  
 
-**Evidence:**  
-- **Inclusion:** The final on-list (`a`, `b`, `d`, `e`, `f`) and task success (R05) validate the necessity of `a`, `b`, `d`, `e`, and `f`.  
-- **Exclusion:** Device `c` was turned off, ruling out its requirement under these conditions.  
-- **Untested:** No historical episode matches `training: true` to confirm or deny its impact on device states.  
+**Unresolved Alternatives**  
+- **Projector (c)**: Not used here, but could be required if `presentation` were true. The absence of a presentation in this case rules it out.  
+- **Shared whiteboard link (f)**: Not required because `breakout_groups` is false.  
+- **Background music (x)** and **Decorative lights (y)**: No evidence supports their necessity in this configuration.  
 
-**Limitation:**  
-This skill is provisional and applies only to the specific combination of `remote_attendees`, `large_meeting`, and `breakout_groups` being `true`. Other attribute combinations may require different rules.
+**Evidence**  
+- Trajectory **R05** enabled devices **a, b, d, e** successfully, with rewards for each, and the final `ready()` call succeeded.  
+- Historical records confirm that all devices start off, and the on-list must match the required set.  
 
-[reuse skill: enable-devices-a-b-breakout-groups | when: breakout_groups: true | provides: a and b on]
+**Excluded Possibilities**  
+- **Projector (c)** is excluded due to `presentation` being false.  
+- **Breakout group devices (f)** are excluded due to `breakout_groups` being false.  
 
-**Workflow**  
-1. [reuse skill: enable-devices-a-b-breakout-groups | when: breakout_groups: true | provides: a and b on]  
-2. Ensure devices `d`, `e`, and `f` are explicitly turned **on**.  
-3. Ensure device `c` is turned **off**.  
+**Limitations**  
+This skill applies to the specific conditions in **R05**. A single example cannot establish universal rules (e.g., `large_meeting` might sometimes require additional devices in other contexts).
 
-**Verification**  
-- Confirm devices **a**, **b**, **d**, **e**, and **f** are in the `on` state after execution.  
-- Confirm device **c** is in the `off` state.  
-
-**Constraints / Guardrails**  
-- This rule delegates device `a` and `b` activation to the narrower skill `enable-devices-a-b-breakout-groups`.  
-- Other device states (`d`, `e`, `f`, `c`) are managed explicitly in this skill.  
-- Does not override broader rules for attributes like `training` or `large_meeting`.
+[reuse skill: attribute-to-device-mappings | when: training, remote_attendees, large_meeting | provides: a, b, d, e]

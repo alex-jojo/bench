@@ -1,33 +1,33 @@
-# Predict Board State After G3 Click
+# Predict Board State for P04
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the board state after clicking a g3 glyph cell with value 0, applying state-dependent neighbor toggling and boundary clipping rules.
+Predict the next board state after clicking a cell with glyph g3 when the clicked cell's value is 0, using glyph-specific transition rules.
 
 ## Possible Strategies
-1. Confirm the clicked cell's glyph (g3) and value (0) from the observation
-2. Identify the cell's position (row 2, column 2) and its right neighbor (row 2, column 3)
-3. Apply g3 transition rule for value 0: toggle the cell and its right neighbor
-4. Validate boundary conditions (right neighbor exists within 3x3 grid)
-5. Calculate new board state using original values before toggling
+1. Identify the clicked cell's glyph (g3) and its value (0)
+2. Apply the g3 transition rule: toggle the clicked cell and all cells in its row and column (if within bounds)
+3. Calculate new values for affected cells using the original board state
 
 ## Retrieved Lessons
-- Use unified transition rules for glyphs with state-dependent neighbor toggling and boundary clipping
-- Apply changes simultaneously using the original board state
-- Clip at boundaries by ignoring out-of-range neighbors
+- **g3 Transition Rule**: Clicking a g3 cell toggles the clicked cell and all cells in its row and column (if within bounds). This is inferred from observed patterns in state-prediction-p04-h12 and state-prediction-p04-h14.
+- **Boundary Handling**: Clip at board boundaries - cells outside the 3x3 grid are ignored.
+- **Simultaneous Updates**: All changes are applied using the original board state before the click.
 
 ## Execution Checklist
-- Verify clicked cell is g3 with value 0 (confirmed: E is g3 with value 0)
-- Identify right neighbor (cell F at row 2, column 3)
-- Toggle cell E (0→1) and cell F (0→1) simultaneously
-- Confirm no other cells are affected (only E and F change)
-- Output new board state: 001111100
+1. **Confirm Clicked Cell**: Verify the clicked cell is E (row 2, column 2) with glyph g3 and value 0
+2. **Identify Affected Cells**: 
+   - Row 2: D, E, F
+   - Column 2: B, E, H
+3. **Apply Toggle Rule**:
+   - For each affected cell, flip its value (0→1 or 1→0) using the original board state
+4. **Clip Boundaries**: Ensure no out-of-bounds cells are modified
+5. **Finalize State**: Combine all changes to produce the new board state
 
 ## Cautions
-- Transition rules vary based on clicked cell's value (0 vs 1)
-- Neighboring cells may have different glyph types affecting outcome
-- Boundary clipping must be applied to prevent index overflow
-- Always use original board state for simultaneous updates
+- Assumes g3 transition rules involve row/column toggles; exact stencil may vary
+- Always use the original board state for calculations
+- No intermediate rewards - focus on final state prediction
 
 Current observations and environment feedback always override this skill.

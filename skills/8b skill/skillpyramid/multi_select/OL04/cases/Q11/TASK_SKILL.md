@@ -1,36 +1,27 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selection by Relocation and Remote Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Prepare an onboarding letter by determining required sections based on employee attributes and populating fields from reference data.
+Select required onboarding sections based on employee attributes related to relocation and remote work.
 
 ## Possible Strategies
-1. Analyze employee attributes to determine required sections
-2. Extract field values from reference data
-3. Write sections using write_section tool
-4. Submit the completed letter
-
-## Retrieved Lessons
-- Use attribute-based section selection from onboarding-letter-section-inclusion-rules
-- Always include sections a (position & start date) and b (contact name & email)
-- Conditionally include sections based on:
-  - d (handover) when company_equipment is true
-  - e (relocation) when support_requested is true or cross_city_move is true
-  - f (access slot) when normally_remote is true
+1. Always add sections a (Appointment) and b (Onboarding contact) as foundational requirements
+2. Add section f (Remote access) when normally_remote is true
+3. Exclude sections c (Training schedule) and d (Equipment handover) when their conditions (cohort_training and company_equipment) are false
+4. Never include sections x (Referral award) or y (Anniversary benefit)
 
 ## Execution Checklist
-- Verify company_equipment is true → write section d with handover_method and handover_date
-- Verify cross_city_move is true and support_requested is false → write section e with relocation_contact and relocation_deadline
-- Verify normally_remote is true → write section f with access_slot
-- Always write sections a and b with position/start_date and contact details
-- Confirm all fields match reference data exactly
-- Reserve final call for submit()
+- Add section a (Appointment) - always required
+- Add section b (Onboarding contact) - always required
+- Add section f (Remote access) - normally_remote is true
+- Verify absence of section c (Training schedule) - cohort_training is false
+- Verify absence of section d (Equipment handover) - company_equipment is true (so not excluded)
 
 ## Cautions
-- Do not include sections based on more than two attributes
-- Avoid duplicate sections (e.g., writing section a twice)
-- Field value mismatches invalidate the letter
-- The submit() call must be the final action
+- Policy may require sections based on combinations of factors
+- Support_requested status affects relocation support requirement
+- Avoid assuming section requirements based solely on name matching
+- Must maintain the required order of section addition as per policy
 
 Current observations and environment feedback always override this skill.

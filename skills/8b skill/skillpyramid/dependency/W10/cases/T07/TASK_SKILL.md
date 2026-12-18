@@ -3,29 +3,28 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the `output:tune_unit` by sequentially applying required tools when inputs are available in starting stock, then submit for acceptance.
+Produce the `output:tune_unit` by executing required calibration and tuning steps when `treated_core` and `formed_core` are present in starting_stock.
 
 ## Possible Strategies
-1. Confirm `output:treat_core` and `output:form_core` are in starting_stock via inspection
-2. Execute `calibrate_bench` to prepare tuning station (prerequisite for `tune_unit`)
-3. Run `tune_unit` using required inputs
-4. Submit via `finish_work_order` for local completion
+1. Ensure `calibrate_bench` is executed before `tune_unit` (prerequisite per dependency-w10-r16).
+2. Directly execute `tune_unit` once prerequisites are met.
+3. Submit via `finish_work_order` after successful tuning.
 
 ## Retrieved Lessons
-- **dependency-w10-r16**: Requires `calibrate_bench` before `tune_unit` for proper operation
-- **direct-tool-application**: Apply tools directly when inputs are confirmed in starting_stock
-- **dependency-w10-r02**: `form_core` is already present in starting_stock and valid for direct use
+- **Calibration Prerequisite**: `calibrate_bench` must precede `tune_unit` (dependency-w10-r16).
+- **Direct Execution**: Use `execute-tool-directly` for required steps when inputs are pre-present (direct-core-formation).
+- **Submission**: Use `finish_work_order` for final submission (dependency-w10-r07).
 
 ## Execution Checklist
-1. **Inspect** to confirm `output:treat_core` and `output:form_core` are in starting_stock
-2. **Run calibrate_bench** (required prerequisite for tuning station operation)
-3. **Run tune_unit** (uses `form_core` and calibrated fixture from previous step)
-4. **Submit** via `finish_work_order` to complete local work order
+1. **Check Calibration**: Verify `calibrate_bench` is in `available_outputs` via `inspect`.  
+   - If missing, run `calibrate_bench` (cost: 1 call, 1 work unit).  
+2. **Execute Tuning**: Run `tune_unit` (cost: 1 call, 1 work unit).  
+3. **Submit**: Use `finish_work_order` to complete the work order.  
 
 ## Cautions
-- Ensure `calibrate_bench` is completed before `tune_unit` (single-use constraint)
-- Verify `work_units` (24 available) are sufficient for all operations
-- Do not skip `calibrate_bench` even if tuning station appears ready
-- Only use `finish_work_order` for local targets; `deliver` is for product/delivery orders
+- **Prerequisite Dependency**: `calibrate_bench` is mandatory for `tune_unit` success.  
+- **Resource Limits**: Ensure sufficient work units (24 available) for calibration and tuning.  
+- **No Redundant Steps**: Avoid unnecessary operations like `assemble_unit` or `shape_joint` unless required by other rules.  
+- **Submission Tool**: Always use `finish_work_order` for final submission, not `deliver`.  
 
 Current observations and environment feedback always override this skill.

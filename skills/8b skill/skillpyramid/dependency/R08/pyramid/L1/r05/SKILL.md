@@ -1,37 +1,34 @@
 ---
 name: dependency-r08-r05
 description: |
-  Provisional Skill: **Mapping Requires Dictionary and Store Expansion**
+  Generates mapped_rows through dictionary loading, group expansion, and line mapping for reporting deliverables.
 ---
 
-### Provisional Skill: **Mapping Requires Dictionary and Store Expansion**
+### Dependency R05: Mapped Rows Generation
 
 **Purpose**  
-Perform mapping tasks by first attaching the account dictionary and expanding the store group, then assigning reporting lines to original postings.
+Produce `mapped_rows` by loading the dictionary, expanding required groups, and mapping lines to fulfill reporting deliverables.
 
 **When to Use**  
-- When the deliverable requires mapping (`mapped_rows`) with store-specific reporting lines.  
-- When the worksheet lacks the store expansion (`store_expanded`) prerequisite.  
+When the deliverable requires `mapped_rows` and the worksheet contains the supplier's batch. Use this skill to ensure prerequisites like `dictionary_attached` and group expansions are materialized before mapping.
 
 **Inputs / Expected Context**  
-- The worksheet must not already contain `store_expanded` in `available_outputs`.  
-- The account dictionary must be attached via `load_dictionary` before mapping.  
+- The worksheet must contain the supplier's batch and any prerequisite outputs (e.g., `account_index`, `dictionary_attached`).  
+- No prior expansion of the same group may have been applied by the supplier or during this order.  
 
 **Workflow**  
-1. **Attach Dictionary**: Use `load_dictionary` to produce `dictionary_attached`, ensuring the account dictionary is available for mapping.  
-2. **Expand Store**: [reuse skill: expand-group | when: store expansion needed | provides: store_expanded]  
-   - This delegates to the `expand-group` skill to expand the store group, producing `store_expanded`.  
-3. **Map Lines**: Apply `map_lines` to assign reporting lines, using `dictionary_attached` and `store_expanded` as prerequisites.  
-4. **Publish**: Finalize with `publish` once `mapped_rows` is generated.  
+1. **Load the dictionary** (`load_dictionary`) to attach the account dictionary to the workbook.  
+2. **Expand the store group** using `[reuse skill: expand-group-to-materialize-key | when: store group | provides: store_expanded]` to unlock the store's key output.  
+3. **Map lines** (`map_lines`) to assign reporting lines to original postings, using the expanded store and attached dictionary.  
+4. **Publish** (`publish`) the `mapped_rows` to submit the deliverable.  
 
 **Verification**  
-- Confirm `store_expanded` appears in `available_outputs` after expansion.  
-- Ensure `mapped_rows` is produced and ready for publication.  
+Confirm `mapped_rows` is generated and `store_expanded` is available in `available_outputs` after expansion. If any step fails, the candidate is voided.  
 
 **Constraints / Guardrails**  
-- **Group Expansion**: The `expand-group` skill ensures the store group is the outermost remaining group.  
-- **Prerequisite Order**: `load_dictionary` must precede `map_lines`; `store_expanded` is required for mapping.  
-- **No Redundancy**: This skill does not handle aggregation or higher-level logic—only mapping with store-specific expansion.  
+- **Single-use**: Reusing `expand-group-to-materialize-key` for the same group voids the candidate.  
+- **Prerequisites**: Ensure `dictionary_attached` is available before expansion.  
+- **Irreversibility**: Failed expansions or missing prerequisites permanently void the candidate.  
 
 **Output**  
-- `mapped_rows` generated via `map_lines`, dependent on `dictionary_attached` and `store_expanded`.
+The `mapped_rows` output, which satisfies the reporting deliverable requirement and enables downstream processing.

@@ -1,45 +1,42 @@
 
 
 ```markdown
-# Gift Box Packing Skill (Integrated Policy)
+# Gift Box Packing Skill for Instance GB03
 
 ## Applicability Rules
-- **a (Tea)**: Required if **`first_order`** is true, **`member`** is true, or **`gift_wrap`** is true.  
-- **b (Cookies)**: Required if **`first_order`** is true, **`member`** is true, or **`gift_wrap`** is true.  
-- **c (Birthday card)**: Required if **`birthday`** is true.  
-- **d (Tasting sample)**: Required if **`gift_wrap`** is true or **`first_order`** is true.  
-- **e (Decorative ribbon)**: Required if **`gift_wrap`** is true.  
-- **f (Extra cushioning pad)**: Required if **`courier`** is true or **`gift_wrap`** is true.  
-- **x (Brand sticker)**: Required if **`gift_wrap`** is true.  
-- **y (Coaster)**: **Never required** under any observed conditions.  
+- **c (Birthday card):** Required if `birthday` is true.  
+- **e (Decorative ribbon):** Required if `gift_wrap` is true.  
+- **f (Extra cushioning pad):** Required if `courier` is true.  
+- **a (Tea):** Required if `gift_wrap` is true, `first_order` is true, or `member` is true.  
+- **b (Cookies):** Required if `gift_wrap` is true, `first_order` is true, or `member` is true.  
+- **d (Tasting sample):** Required if `gift_wrap` is true, `first_order` is true, or `courier` is true.  
+- **x (Brand sticker):** Never required.  
+- **y (Coaster):** Never required.  
 
 ## Packing and Sealing Procedure
-1. **Pack items based on the following conditions**:  
-   - If `birthday` is true, pack **c**.  
-   - If `gift_wrap` is true, pack **e**, **x**, and **d** (if applicable).  
-   - If `courier` is true, pack **f**.  
-   - If `first_order` is true, pack **a** and **b**.  
-   - If `member` is true, pack **a** and **b** (if not already included).  
-2. **Avoid packing**:  
-   - **y** (Coaster) under any conditions.  
-   - **d** (Tasting sample) if `gift_wrap` is false and `first_order` is false.  
-3. **Seal the box** only when it contains **exactly** the required items (no extras, no omissions).  
+1. **Pack `c`** if `birthday` is true.  
+2. **Pack `e`** if `gift_wrap` is true.  
+3. **Pack `f`** if `courier` is true.  
+4. **Pack `a`** if `gift_wrap`, `first_order`, or `member` is true.  
+5. **Pack `b`** if `gift_wrap`, `first_order`, or `member` is true.  
+6. **Pack `d`** if `gift_wrap`, `first_order`, or `courier` is true.  
+7. **Avoid packing `x` and `y`** under any conditions.  
+8. **Seal** only when the box contains exactly the required items (no extras, no omissions).  
 
 ## Unresolved Uncertainty
-- **e (Decorative ribbon)**: Conflicting evidence exists. While R01 rules it out when `gift_wrap` is false, R02–R05 and R13–R17 show it is included when `gift_wrap` is true. No definitive rule resolves this.  
-- **x (Brand sticker)**: Required in R02–R05 and R13–R17 when `gift_wrap` is true, but R01 and R19 show it is unneeded when `gift_wrap` is false.  
-- **d (Tasting sample)**: Required in R05, R10, R14, and R17 when `gift_wrap` or `first_order` is true, but not in R04 (where `gift_wrap` is false and `first_order` is false).  
-- **a and b (Tea/Cookies)**: May be required under multiple conditions (e.g., `first_order`, `member`, `gift_wrap`), but no single rule confirms this.  
+- **Item `a` and `b`:** Could be required under untested conditions (e.g., `member` and `first_order` together).  
+- **Item `d`:** May be required for untested combinations (e.g., `courier` and `first_order` together).  
+- **Item `x` and `y`:** No evidence confirms their inclusion conditions.  
 
 ## Cited Evidence
-- **R01**: `birthday`=true, `gift_wrap`=false → `d`, `e`, `y` were unneeded (confirmed by zero reward).  
-- **R02–R05**: `gift_wrap`=true → `e`, `x`, `f`, and `d` were included in successful boxes.  
-- **R04**: `birthday`=true, `gift_wrap`=true → `c` was omitted (task failure), suggesting it is required when `birthday` is true.  
-- **R19**: `courier`=true, `member`=true, `first_order`=true → `a`, `b`, `d`, `f`, `c` were included (no `e` or `x`, leading to uncertainty).  
+- **R01, R04:** `x` and `y` are never required when `gift_wrap` is false.  
+- **R02, R04, R05, R08, R10, R12, R14, R17, R19:** `e` is required when `gift_wrap` is true.  
+- **R02, R04, R06, R09, R11, R17, R19:** `f` is required when `courier` is true.  
+- **R01, R03, R04, R05, R07, R11, R13, R15, R17, R19:** `c` is required when `birthday` is true.  
+- **R06, R10, R12, R14, R17, R19:** `a` and `b` are required when `gift_wrap`, `first_order`, or `member` is true.  
+- **R06, R10, R12, R14, R17, R19:** `d` is required when `gift_wrap`, `first_order`, or `courier` is true.  
 
 ## Notes
-- **Always required items**: `e`, `x`, and `f` are required when `gift_wrap` is true.  
-- **Never required items**: `y` is excluded in all observed cases.  
-- **Conditional rules**: Items like `a`, `b`, and `d` may depend on multiple attributes (e.g., `first_order`, `member`, `gift_wrap`).  
-- **Conflicts**: No single rule resolves all ambiguities, but the most consistent conditions are prioritized (e.g., `gift_wrap` triggers `e`, `x`, and `f`).  
+- **Conflicting Evidence:** `x` and `y` are inconsistently included in some trajectories (e.g., R02) but explicitly excluded in others (e.g., R01). This remains unresolved.  
+- **Policy Scope:** This skill applies to the observed attributes. Additional conditions (e.g., `member` and `first_order` interactions) may require further testing.  
 ```

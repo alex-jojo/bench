@@ -1,33 +1,31 @@
-# Predict Queue After K1 (Both Left)
+# Predict K1 Rearrangement in BOTH_LEFT Case
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K1 (color R) when both cards of the inspected color are in the left half (BOTH_LEFT configuration).
+Predict the queue state after pressing K1 when both R cards are in the left half (positions 1–3).
 
 ## Possible Strategies
-- Confirm the inspected color (R) is in BOTH_LEFT configuration
-- Apply position-dependent swap pattern for K1's color within the left half
-- Predict queue state after press using observed rules
+1. Identify the positions of both R cards in the current queue.
+2. Apply the rearrangement rule for K1 in BOTH_LEFT case, which rotates the right half (positions 4–6) left by one position.
+3. Generate the next_state by executing the rotation.
 
 ## Retrieved Lessons
-- **BOTH_LEFT Handling**: When both cards of the inspected color are in the left half (positions 1–3), pressing the key swaps the two cards within their half (state-prediction-q04-h12).
-- **Consistent Behavior**: The same key and case always use the same rearrangement rule (state-prediction-q04-h08).
-- **Verification**: Ensure the two inspected color cards swap positions within the left half (state-prediction-q04-h12).
+- **K1 BOTH_LEFT Rule**: When both R cards are in the left half, pressing K1 rotates the right half (positions 4–6) left by one position. This is derived from observed patterns in trajectory H06 and H16.
+- **Rotation Mechanism**: The right half cards shift left, with the first card moving to the end. This preserves the relative order of non-R cards in the right half.
 
 ## Execution Checklist
-1. **Confirm Configuration**: Verify both R cards are in positions 1–3 (left half).  
-   - Current queue: R41 (pos 1), R73 (pos 2), B78 (pos 3), B69 (pos 4), G74 (pos 5), G8 (pos 6).  
-   - Both R cards are in positions 1 and 2 (BOTH_LEFT).
-
-2. **Apply Swap Rule**: Swap the two R cards within the left half.  
-   - Before: Positions 1 (R41) and 2 (R73).  
-   - After: Swap positions 1 and 2 → R73 (pos 1), R41 (pos 2).
-
-3. **Adjust Queue**: Maintain other cards in their original positions.  
-   - Final queue: [R73, R41, B78, B69, G74, G8].
+- **Step 1: Confirm Case**  
+  Verify both R cards are in positions 1–3 (current queue: R41 at 1, R73 at 3).  
+- **Step 2: Extract Right Half**  
+  Identify right half cards: B69 (4), G74 (5), G8 (6).  
+- **Step 3: Rotate Right Half**  
+  Apply left rotation: [G74, G8, B69].  
+- **Step 4: Construct Next State**  
+  Combine left half (unchanged) with rotated right half:  
+  `[R41, R73, B78, G74, G8, B69]`.
 
 ## Cautions
-- Only applicable to BOTH_LEFT configurations; does not handle SPLIT or BOTH_RIGHT cases.
-- Assumes consistent behavior across keys and colors as observed in trajectories.
-- If the queue remains unchanged, the action still costs one budget.
+- Assumes the rotation rule applies universally for K1 in BOTH_LEFT cases.  
+- No evidence exists for interactions with other colors during this transformation.  
+- Requires exact position mapping; invalidates if cards are not in BOTH_LEFT case.

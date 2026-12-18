@@ -1,43 +1,40 @@
 ---
 name: state-prediction-tk07-h10
 description: |
-  Skill that triggers comparison-based valve adjustments using shared rules for tank level predictions
+  Skill: Valve Rule Inference from Trajectory H10 with delta application delegation
 ---
 
-# Valve Effects Based on Comparison States with Shared Adjustment Rules
+### Skill: Valve Rule Inference from Trajectory H10
 
-## Purpose
-Triggers comparison-based valve adjustments by delegating to standardized adjustment rules for V1-V3, ensuring consistent behavior across all valves and comparison states.
+**Supported Rules:**  
+- **Valve V1 (A and B):**  
+  - **Comparison HIGH (A > B):**  
+    - ΔA = 0, ΔB = -1, ΔC = +1, ΔD = 0  
+  - **Comparison LOW (A < B):**  
+    - ΔA = 0, ΔB = +1, ΔC = -1, ΔD = 0  
 
-## When to Use
-- When a valve (V1, V2, or V3) is opened and its connected tanks' comparison state is known.
-- For all comparison types (HIGH, EQUAL, LOW) across all valves.
+- **Valve V3 (C and D):**  
+  - **Comparison LOW (C < D):**  
+    - ΔA = 0, ΔB = -1, ΔC = 0, ΔD = 0  
+  - **Comparison EQUAL (C = D):**  
+    - ΔA = 0, ΔB = +1, ΔC = +1, ΔD = 0  
+  - **Comparison HIGH (C > D):**  
+    - ΔA = +1, ΔB = -1, ΔC = +1, ΔD = 0  
 
-## Inputs / Expected Context
-- Current tank levels [A, B, C, D]
-- Valve to open (V1, V2, or V3)
-- Comparison result (HIGH, EQUAL, LOW) between the valve's connected tanks
+**Unresolved Cases:**  
+- **Valve V2 (B and C):**  
+  - No explicit steps in H10 to infer rules.  
 
-## Workflow
-1. **Identify valve action**: Determine which valve (V1, V2, or V3) is to be opened.  
-2. **Compare connected tanks**: Evaluate the comparison state (HIGH, EQUAL, LOW) between the two tanks connected to the opened valve.  
-3. **Trigger shared adjustment**:  
-   ```text
-   [reuse skill: valve-adjustment-based-on-comparison | when: valve opened and comparison known | provides: comparison-driven level adjustments]
-   ```  
-4. **Clamp levels**: Ensure all tank levels are non-negative.  
-5. **Return result**: Output the adjusted [A, B, C, D] levels after applying the valve’s comparison-based changes.
+**Observations:**  
+- **Trajectory H10** confirms that V3's effect on B depends on the comparison between C and D.  
+- **V1** adjusts B and C based on A-B comparison.  
+- **V3** also affects A in HIGH comparison, suggesting non-local rules.  
 
-## Verification
-- Confirm the comparison result matches the valve's connected tanks.  
-- Ensure all changes are applied simultaneously through the shared skill.  
-- Validate that no tank level is below zero.
+**Evidence Rules Out:**  
+- **Valve V3 cannot directly affect A** unless via an unobserved mechanism.  
+- **Valve V2** rules remain unverified due to lack of data.  
 
-## Constraints / Guardrails
-- Only the specified valve is active; others remain unchanged.  
-- Changes apply to all four tanks, even if not directly connected to the valve.  
-- Zero-clamping is mandatory for all tanks.  
-- Comparison results must be HIGH, EQUAL, or LOW.
+**Conclusion:**  
+The trajectory establishes V1 and V3 rules for specific comparisons, but V2 and edge cases remain untested. Skill applies to V1 and V3 under observed conditions.
 
-## Output
-Adjusted tank levels [A, B, C, D] after applying the valve's comparison-based changes.
+[reuse skill: valve-delta-application | when: valve-comparison-case | provides: delta-vector-application]

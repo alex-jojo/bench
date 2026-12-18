@@ -1,39 +1,40 @@
 ---
-name: supplier-application-check-a-f-reuse
+name: multi-select-pr09-r12
 description: |
-  Reusable skill delegating entity identity (Check A) and onsite staff credential (Check F) validation to atomic checks
+  Supplier Application Check Applicability Rules (attribute-based checks)
 ---
 
-# Supplier Application Check A and F Reuse
+# Supplier Application Check Applicability Rules
 
 ## Purpose
-Delegate entity identity verification (Check A) and onsite staff credential validation (Check F) to standardized atomic checks
+Determine applicable checks for supplier applications based on attribute combinations after completing mandatory entity verification.
 
 ## When to Use
-- When performing supplier application reviews requiring entity verification
-- When onsite staff credentials need validation for applications with onsite_service = true
+When evaluating supplier applications with attributes: settlement_region, settlement_channel, data_access, onsite_service, and supplier_tier, after completing entity verification.
 
 ## Inputs / Expected Context
 - Application ID
-- `onsite_service` boolean value
-- `applicant_name` and `credential_name` for Check A
-- Staff member's employer and credential validity for Check F
+- Supplier attributes (settlement_region, settlement_channel, data_access, onsite_service, supplier_tier)
+- Applicant's name, credential, and account owner's entity ID (from previous verification)
 
 ## Workflow
-1. [reuse skill: check-a-and-f-identity-and-credentials | when: `onsite_service == true` or always for Check A | provides: Entity identity and onsite staff credential validation]
-2. Aggregate findings from both checks
-3. Return combined verification results
+1. [reuse skill: verify-entity-identity-ownership | when: prerequisite completed | provides: entity verification]
+2. Evaluate attributes to determine other applicable checks:
+   - Apply Check C if settlement_channel is platform
+   - Apply Check D if settlement_channel is platform
+   - Apply Check E if data_access is personal
+   - Apply Check F if onsite_service is true
+3. Inspect each applicable check using inspect(application_id, check_id)
+4. Submit findings and evidence IDs for all applicable checks
 
 ## Verification
-- Confirm Check A findings from atomic skill evidence
-- Validate Check F results based on onsite_service condition
-- Ensure both checks are executed as required
+Confirm entity verification is completed before attribute-dependent checks. Validate findings match evidence for all applicable checks.
 
 ## Constraints / Guardrails
-- Requires proper input parameters for both checks
-- Maintains dependency on `onsite_service` for Check F
-- Preserves atomic skill validation constraints
+- Requires entity verification (Checks A/B) as a prerequisite
+- Other checks depend on specific attribute combinations
+- Must complete entity checks before proceeding
+- Cannot bypass entity verification
 
 ## Output
-- Combined findings from Check A and Check F
-- Evidence IDs from atomic skill inspections
+Evidence IDs and findings for all applicable checks, including shared entity verification results

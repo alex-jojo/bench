@@ -1,32 +1,31 @@
-# Predict Board State for g3 Click (Value 1)
+# Predict Board State After G3 Click
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the next board state after clicking a g3 glyph cell with value 1 in the P05 benchmark, applying glyph-specific transition rules with boundary handling.
+Predict the board state after clicking a g3 glyph cell with value 1 in the P05 benchmark, applying the defined transition rules.
 
 ## Possible Strategies
-1. Verify the clicked cell (D) is g3 with value 1
-2. Apply g3 transition rule: toggle the clicked cell itself (no right-cell toggle for value 1)
-3. Preserve all other cells using the original board state
-4. Clip at boundaries and ensure simultaneous updates
+1. Identify the clicked cell (D) and its glyph (g3)
+2. Confirm the original value of the clicked cell (1)
+3. Apply g3 transition rules: flip the cell and its right neighbor (E)
+4. Maintain all other cells unchanged
+5. Generate the updated board state
 
 ## Retrieved Lessons
-- **state-prediction-p05-h06**: g3 cells with value 1 toggle only themselves
-- **state-prediction-p05-h07**: g3 transition rules confirm self-toggle for value 1
-- **state-prediction-p05-h12**: boundary clipping ensures no unintended modifications
+- Apply glyph-specific transition rules considering clicked cell value and neighbor interactions
+- Handle boundary conditions by ignoring out-of-bound neighbors
+- Use original board state for simultaneous updates
 
 ## Execution Checklist
-- **Verify Clicked Cell**: Confirm D is g3 and has value 1 (original state: 1)
-- **Apply Transition Rule**: Toggle D from 1 → 0 (no right-cell toggle for value 1)
-- **Preserve Other Cells**: Keep A=1, B=0, C=0, E=0, F=0, G=0, H=0, I=1 unchanged
-- **Simultaneous Update**: Apply changes using original board state (100100001)
-- **Boundary Check**: D is not on the rightmost column (column 1 of 3), so no right-cell toggle
+- Verify clicked cell is D with glyph g3 and value 1
+- Flip cell D (1 → 0)
+- Flip right neighbor E (0 → 1)
+- Keep all other cells (A, B, C, F, G, H, I) unchanged
+- Combine results into new state string: 100010001
 
 ## Cautions
-- Assumes correct g3 transition rule for value 1 (no right-cell toggle)
-- Requires original board state for simultaneous updates
-- No chained clicks or delayed effects
-- Boundary clipping ensures no unintended modifications to non-existent cells
-
+- Ensure no chained effects or intermediate rewards are considered
+- Confirm right neighbor exists (E is valid for D)
+- Use original board state for all calculations
 Current observations and environment feedback always override this skill.

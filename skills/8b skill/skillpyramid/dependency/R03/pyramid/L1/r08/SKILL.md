@@ -1,35 +1,33 @@
 ---
 name: dependency-r03-r08
 description: |
-  Expand store, period, and account groups to unlock source_rows publication
+  Expand store, account, and period groups using the expand-group skill to unlock source_rows for publication.
 ---
 
-# Expand Groups for Source Rows Publication
+### Expand Groups for Publication  
+**Purpose**  
+Expand store, account, and period groups sequentially using the `expand-group` skill to make `source_rows` available for publication.  
 
-## Purpose
-Expose hierarchical groups (store, period, account) to enable source_rows availability for publication.
+**When to Use**  
+Use this skill when the deliverable requires `source_rows` and the starting stock includes `base_worksheet`, `account_index`, and `dictionary_attached`. It assumes explicit exposure of grouping keys (store, account, period) via expansions.  
 
-## When to Use
-Use this operation when the deliverable requires source_rows and the worksheet contains account_index and dictionary_attached.
+**Inputs / Expected Context**  
+- `base_worksheet` with preloaded `account_index` and `dictionary_attached`.  
+- No prior expansions of `store_expanded`, `account_expanded`, or `period_expanded`.  
 
-## Inputs / Expected Context
-- Starting_stock includes account_index and dictionary_attached
-- No existing account_expanded, period_expanded, or store_expanded outputs
+**Workflow**  
+1. [reuse skill: expand-group | when: expand store | provides: store_expanded]  
+2. [reuse skill: expand-group | when: expand account | provides: account_expanded]  
+3. [reuse skill: expand-group | when: expand period | provides: period_expanded]  
+4. Verify `store_expanded`, `account_expanded`, and `period_expanded` are in `available_outputs`.  
+5. Publish `source_rows` once all expansions are complete.  
 
-## Workflow
-1. [reuse skill: expand-account | when: expand account group | provides: account_expanded]
-2. Apply the expand_period tool to the worksheet.
-3. Apply the expand_store tool to the worksheet.
-4. Verify that `source_rows` is now available in `available_outputs`.
-5. Use `publish` to submit the deliverable.
+**Verification**  
+Confirm `source_rows` appears in `available_outputs` after all three expansions and no intermediate steps (e.g., `map_lines`, `aggregate`) are required.  
 
-## Verification
-Confirm `source_rows` appears in `available_outputs` after expansions and that `publish` completes successfully.
+**Constraints / Guardrails**  
+- Relies on `expand-group` for atomic group expansion; cannot handle non-sequential or combined expansions.  
+- Requires `dictionary_attached` for account expansion; missing preconditions invalidate the workflow.  
 
-## Constraints / Guardrails
-- Single-use operations: Reapplying any expansion tool voids the candidate
-- Precondition: Ensure account_expanded, period_expanded, and store_expanded are not already present
-- Failure mode: Missing expansions prevent source_rows availability
-
-## Output
-The `source_rows` output, ready for publication as the requested deliverable
+**Output**  
+`source_rows` becomes available for publication after sequential group expansions.

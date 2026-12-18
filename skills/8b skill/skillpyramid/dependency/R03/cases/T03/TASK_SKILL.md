@@ -1,35 +1,53 @@
-# Reporting-Line Mapping Workflow
+# Reporting-Line Assignment Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the `mapped_rows` output by expanding the account group, building an account index, and mapping original postings to reporting lines. This workflow ensures all prerequisites are met before finalizing the deliverable.
+Assign reporting lines to original postings using group expansion, dictionary loading, account indexing, and line mapping to produce `mapped_rows` as the deliverable.
 
 ## Possible Strategies
-1. Expand the account group to generate `account_expanded` (required for indexing).  
-2. Build the `account_index` to link source accounts to supplier records.  
-3. Apply `map_lines` to assign reporting lines to original postings, producing `mapped_rows`.  
-4. Validate `mapped_rows` completeness before publishing.  
+1. Expand account group to unlock source data (`expand_account`)
+2. Load account dictionary for mapping reference (`load_dictionary`)
+3. Build account index linking supplier records to reporting lines (`index_accounts`)
+4. Map original postings to reporting lines using expanded data (`map_lines`)
+5. Validate `mapped_rows` availability before publication
 
 ## Retrieved Lessons
-- **dependency-r03-r17**: Use `expand_account` → `index_accounts` → `map_lines` for sequential processing.  
-- **dependency-r03-r15**: Ensure `map_lines` executes by prioritizing account expansion.  
-- **dependency-r03-r05**: Indexing and account expansion are mandatory prerequisites for mapping.  
+- **expand-group**: Use `expand_account` to unlock account-level source data
+- **dependency-r03-r10**: Sequentially expand account/period groups, build index, then map lines
+- **dependency-r03-r15**: Map postings using expanded group outputs and dictionary linkage
+- **dependency-r03-r17**: Apply `map_lines` after completing `index_accounts` and `dictionary_attached`
 
 ## Execution Checklist
-- **Check** `account_expanded` is not already present in `available_outputs`.  
-- **Apply** `expand_account` to generate `account_expanded`.  
-- **Check** `account_expanded` is available in `available_outputs`.  
-- **Apply** `index_accounts` to produce `account_index`.  
-- **Check** `account_index` is available in `available_outputs`.  
-- **Apply** `map_lines` to generate `mapped_rows`.  
-- **Check** `mapped_rows` is present in `available_outputs`.  
-- **Publish** the worksheet using `publish` once `mapped_rows` is confirmed.  
+1. **Expand Account Group**  
+   - Action: `expand_account`  
+   - Verify: `account_expanded` appears in `available_outputs`  
+   - Cost: 1 call, 1 work unit  
+
+2. **Load Account Dictionary**  
+   - Action: `load_dictionary`  
+   - Verify: `dictionary_attached` appears in `available_outputs`  
+   - Cost: 1 call, 0 work units  
+
+3. **Build Account Index**  
+   - Action: `index_accounts`  
+   - Verify: `account_index` appears in `available_outputs`  
+   - Cost: 1 call, 1 work unit  
+
+4. **Map Postings to Lines**  
+   - Action: `map_lines`  
+   - Verify: `mapped_rows` appears in `available_outputs`  
+   - Cost: 1 call, 1 work unit  
+
+5. **Publish Deliverable**  
+   - Action: `publish`  
+   - Verify: `mapped_rows` is the only output in `available_outputs`  
+   - Cost: 1 call, 0 work units  
 
 ## Cautions
-- Missing prerequisites (e.g., `account_expanded`) void the candidate.  
-- Single-use operations: Reapplying any step ends the order.  
-- Limited work units (6) and calls (8): Optimize sequencing to avoid resource exhaustion.  
-- Skip `aggregate` unless store totals are explicitly required (not needed here).  
-
-Current observations and environment feedback always override this skill.
+- Missing `dictionary_attached` or expanded group outputs voids the workflow
+- Operations must be applied in strict order; reordering invalidates processing
+- Monitor work units (6 available) and remaining calls (8) to avoid resource exhaustion
+- Do not apply `aggregate` or other tools that produce non-mapped outputs
+- Ensure `account_expanded` is available before loading dictionary or building index
+- Publication ends the order immediately upon successful delivery

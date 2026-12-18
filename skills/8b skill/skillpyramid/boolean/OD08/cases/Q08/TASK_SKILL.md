@@ -3,27 +3,31 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion label based on the evaluated conditions and default.
+Select the correct promotion from available options based on order details and condition evaluation.
 
 ## Possible Strategies
-Evaluate the three conditions in order, using the first true condition. If all are false, use the default.
+1. Evaluate conditions in order using the six facts (a-f)
+2. Use the first true condition to determine the promotion
+3. If all conditions fail, apply the default "No promotion"
 
 ## Retrieved Lessons
-- **OD-od08-h09**: If the customer's first order (a = true), the promotion is "Double points".
-- **OD-od08-h17**: If the customer is a member (b = true) and placed the order via the app (c = true), the promotion is "CNY 20 off".
-- **OD-od08-h20**: If the customer's first order (a = true) and membership status (b = true), "Double points" applies.
+- Conditions use unique facts from a-f (each used exactly once across three conditions)
+- "Double points" was ruled out by feedback
+- Subtotal ≥ CNY 200 (d) often triggers "CNY 20 off"
+- App order (c) and membership (b) may influence promotions
+- Saturday/Sunday (f) and store-brand (e) are other condition factors
 
 ## Execution Checklist
-1. **Check Condition 1**: Is the customer's first order (a = true)?  
-   - If true, select "Double points".
-2. **Check Condition 2**: Is the customer a member (b = true) and ordered on Saturday (f = true)?  
-   - If true, select "Free shipping".
-3. **Check Condition 3**: Did the customer place the order via the app (c = true) or subtotal ≥ CNY 200 (d = true)?  
-   - If true, select "CNY 20 off".
-4. **Default**: If all conditions are false, select "No promotion".
+- Check if order was placed via app (c) and subtotal ≥ CNY 200 (d)
+- Verify membership status (b) and store-brand items (e)
+- Confirm order day (f) and first order status (a)
+- If all conditions fail, default to "No promotion"
+- Prioritize conditions in the given order
 
 ## Cautions
-- Conditions are evaluated in order; ensure correct fact mapping to conditions.
-- If multiple conditions are true, the first one in the evaluation order is selected.
-- Verify that the conditions align with the provided facts (a, b, c, d, e, f) and their logical combinations.
+- Conditions may combine multiple facts (AND/OR)
+- Feedback rules out specific labels but doesn't confirm others
+- Ensure all six facts are uniquely applied across conditions
+- Subtotal threshold (d) is critical for "CNY 20 off"
+
 Current observations and environment feedback always override this skill.

@@ -1,44 +1,56 @@
 ---
 name: dependency-cu11-cu11-r10
 description: |
-  Skill: Prerequisite Validation for PDF Installation with Runtime Readiness
+  Skill: PDF Installation Prerequisites with Sequential Foundation
 ---
 
-### Skill: Prerequisite Validation for PDF Installation with Runtime Readiness  
-**Supported Rules:**  
-- **Install only missing components** required for `pdf_ready` (e.g., `layout_ready`, `text_ready`, or others).  
-- **Dependency order matters**: Installing `pdf_ready` without prerequisites (e.g., `layout_ready` or `text_ready`) triggers a `missing_processing_prerequisite` failure.  
-- **Reuse supplied outputs**: `runtime_ready` (from starting stock) is valid but insufficient alone.  
+### Skill: PDF Installation Prerequisites with Sequential Foundation  
+**Supported Rules**:  
+- **Dependency Check**: Installing `pdf_ready` requires the sequential installation of `runtime_ready`, `glyph_ready`, and `font_ready` before attempting `pdf_ready`.  
+- **Order Sensitivity**: The sequence of installation must follow runtime → glyph → font as foundational prerequisites.  
+- **Resource Availability**: Installing `pdf_ready` consumes a work unit, so ensure 3 work units are available for the foundational sequence.  
 
-**Observations:**  
-- `install_pdf` failed with `missing_processing_prerequisite` after installing `font_ready` and `glyph_ready`, indicating prerequisites were unmet.  
-- `available_outputs` included `font_ready`, `glyph_ready`, and `runtime_ready` but not components like `layout_ready` or `text_ready` (common dependencies for PDF).  
+**Applicability**:  
+- Valid when `pdf_ready` fails due to missing foundational components (`runtime_ready`, `glyph_ready`, `font_ready`).  
+- Irrelevant if `pdf_ready` is installed without prerequisites, but this scenario rules out such a possibility.  
 
-**Unresolved Cases:**  
-- **Untested possibility**: `pdf_ready` might depend on a non-listed component (e.g., `raster_ready` or `preview_ready`).  
-- **Evidence rules out**: Prerequisites like `layout_ready` or `text_ready` were not installed, as they were not in `available_outputs` at failure.  
+**Unresolved Cases**:  
+- **Untested Possibility**: Could `pdf_ready` depend on components not listed in the tools (e.g., `layout_ready` or `text_ready`)? The evidence does not confirm or deny this.  
+- **Alternative Explanation**: The failure might stem from a missing prerequisite not directly tied to the installed components (`font_ready`, `glyph_ready`, `runtime_ready`), requiring further inspection.  
 
-**Alternative Explanations:**  
-- The failure could stem from an unlisted dependency (e.g., a hidden component or workflow step).  
-- The order of installation (e.g., installing `font`/`glyph` before `layout`) might violate implicit dependencies.  
+**Observations**:  
+- The trajectory shows `install_pdf` failed with `missing_processing_prerequisite` after installing `font_ready` and `glyph_ready`, but not `runtime_ready`.  
+- The `inspect` step confirmed available outputs but did not identify missing dependencies, suggesting the rules do not explicitly mandate these components.  
 
-**Action Guidance:**  
-Always inspect `available_outputs` and validate dependencies (e.g., `layout_ready`, `text_ready`) before installing `pdf_ready` to avoid irreversible failures.
+**Note**: This case does not establish a universal rule for `pdf_ready` dependencies but highlights the necessity of verifying prerequisites before installation.
 
-### Workflow
-1. [reuse skill: install-runtime | when: runtime prerequisite | provides: runtime readiness]  
-2. Inspect `available_outputs` to confirm `runtime_ready` is present.  
-3. Validate that `layout_ready` and `text_ready` (or other required dependencies) are available.  
-4. Proceed to install `pdf_ready` only if all prerequisites are met.  
+## Purpose
+Installs foundational components required for `pdf_ready`, including runtime, glyph, and font in sequence.
 
-### Verification
-- Confirm `runtime_ready` appears in `available_outputs` after step 1.  
-- Ensure `layout_ready` and `text_ready` are present before installing `pdf_ready`.  
+## When to Use
+- When requiring foundational components for `pdf_ready` workflows
+- When starting with empty starting_stock or needing to reset component state
 
-### Constraints / Guardrails
-- **Single-Use:** Installing `runtime_ready` when it is already present or with missing prerequisites voids the image.  
-- **No Overlap:** This skill strictly validates dependencies for `pdf_ready` and does not install components itself.  
-- **Prerequisite Enforcement:** Must install `runtime_ready` via `install-runtime` before checking other dependencies to avoid irreversible failures.
+## Inputs / Expected Context
+- Available work units (minimum 3 units required)
+- No pre-installed components in starting_stock
+- Legal installation order constraints must be respected
 
-### Output
-Ensures `runtime_ready` is validated as a prerequisite for `pdf_ready` installation.
+## Workflow
+1. [reuse skill: install-runtime-glyph-font-sequence | when: runtime required | provides: runtime → glyph → font foundation]
+2. [install_pdf | when: pdf required | provides: pdf readiness]
+
+## Verification
+- Confirm runtime_ready, glyph_ready, font_ready, and pdf_ready in available_outputs
+- Ensure no image voiding through sequential installation
+- Validate work unit consumption (3 units used for foundation, 1 unit for pdf_ready)
+
+## Constraints / Guardrails
+- Must install runtime → glyph → font sequence before pdf_ready
+- Missing any component voids the image
+- Each installation consumes 1 work unit
+- Cannot install components out of sequence
+- Requires 4 work units minimum (3 for foundation, 1 for pdf_ready)
+
+## Output
+Available_outputs containing runtime_ready, glyph_ready, font_ready, and pdf_ready

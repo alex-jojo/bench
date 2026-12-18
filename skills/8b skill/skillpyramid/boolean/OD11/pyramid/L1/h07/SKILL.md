@@ -1,38 +1,38 @@
 ---
-name: od-od11-h07
+name: od-11-h07
 description: |
-  A specific promotion evaluation case where store-brand item (e) and weekend order (f) trigger "Free shipping", with validation against other conditions to avoid misapplication.
+  Determines promotion for store-brand Saturday orders with "CNY 20 off" feedback handling
 ---
 
-# Store-Brand Weekend Promotion
+# Store-Brand Saturday Promotion Evaluation
 
 ## Purpose
-Selects "Free shipping" when both e (store-brand item) and f (weekend) are true, while validating against other conditions to avoid misapplication.
+Identifies promotions for orders containing store-brand items placed on weekends, with specific handling for invalid "CNY 20 off" feedback.
 
 ## When to Use
-- Orders containing store-brand items
-- Orders placed on weekends (Saturday/Sunday)
-- When other promotions (e.g., "CNY 20 off") might be confused with this case
+When evaluating promotions for orders with store-brand items (e) and Saturday (f) placements, after "CNY 20 off" is ruled out.
 
 ## Inputs / Expected Context
-- Observations: e (store-brand item), f (weekend), c (app), d (subtotal ≥200)
-- Condition order: e > f > d (as per schema prioritization)
-- Promotion mapping: e → "Free shipping", f → "Free shipping"
+- Conditions a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (Saturday)
+- Promotion options: "Double points", "CNY 20 off", "Free shipping", "No promotion"
+- Feedback indicating "CNY 20 off" is incorrect
 
 ## Workflow
-1. [reuse skill: condition-order-prioritization-schema | when: e and f are true | provides: promotion selection]
-2. Validate that c (app) is false and d (subtotal) is false to exclude conflicting promotions
-3. Confirm "Free shipping" applies when both e and f are true
+1. [reuse skill: condition-evaluation-logic | when: conditions a-f | provides: promotion label]
+2. If promotion label is "CNY 20 off":
+   - Apply feedback rules to eliminate this option
+   - Re-evaluate conditions with updated constraints
+3. From remaining options ("Double points", "Free shipping", "No promotion"):
+   - Prioritize promotions tied to e (store-brand) due to condition truth value
+   - Default to "No promotion" if no conditions apply
 
 ## Verification
-- Confirm "Free shipping" is selected when e and f are true
-- Ensure other promotions are excluded when c or d are true
-- Validate condition order consistency with schema
+Confirm promotion selection excludes "CNY 20 off" and prioritizes store-brand-related options when applicable.
 
 ## Constraints / Guardrails
-- Requires e and f to be true simultaneously
-- Conflicts with "CNY 20 off" if d is true
-- Must verify c and d to avoid misapplication
+- Must use condition-evaluation-logic for core condition checking
+- Cannot assume direct e→"Free shipping" mapping without verification
+- Feedback handling must preserve original condition evaluation order
 
 ## Output
-Selected promotion label: "Free shipping"
+Promotion label from {"Double points", "Free shipping", "No promotion"} after excluding invalid "CNY 20 off"

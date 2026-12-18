@@ -1,38 +1,32 @@
-# Attribute-Driven Room Setup
+# Setup Meeting Room with Breakout Groups and Remote Attendees
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices for bookings with remote attendees and breakout groups using attribute-driven logic. Ensure all required devices are on and others are off before confirming readiness.
+Configure meeting room devices for a session with breakout groups and remote attendees.
 
 ## Possible Strategies
-1. Evaluate booking attributes: remote_attendees: true, breakout_groups: true
-2. Apply venue policy rules for these attributes
-3. Sequentially adjust switches while verifying each change
-4. Confirm final state matches target configuration
+1. Enable main lighting (a) as a baseline requirement
+2. Activate video conferencing terminal (d) for remote attendees
+3. Enable shared whiteboard link (f) to support breakout groups
+4. Confirm room readiness with final check
 
 ## Retrieved Lessons
-- **multi-select-mr01-r18**: When breakout_groups is true, ensure devices c and e are off (observed failure pattern)
-- **attribute-driven-device-configuration**: Use attribute-based rules for device states
-- **multi-select-mr01-r11**: For remote_attendees: true, ensure devices b, d, e are on
+- For remote attendees, video conferencing terminal (d) is essential
+- Breakout groups require shared whiteboard link (f) for collaboration
+- Main lighting (a) is always required for room usability
 
 ## Execution Checklist
-1. **Check current device states**: a, x are on; c, e are off (from initial observation)
-2. **Activate remote_attendees requirements**:
-   - Ensure device b is on (required for remote attendees)
-   - Ensure device c is on (required for remote attendees)
-3. **Verify breakout_groups requirements**:
-   - Confirm device c is off (conflict resolution from observed failure pattern)
-   - Ensure device e is off
-4. **Deactivate non-essential devices**:
-   - Turn off device d (not required for this configuration)
-5. **Final verification**:
-   - Call `ready()` when all required devices are on and others are off
+- Check if remote_attendees is true (current profile indicates true)
+- Enable device 'd' (Video conferencing terminal) for remote participation
+- Enable device 'f' (Shared whiteboard link) for breakout group collaboration
+- Enable device 'a' (Main lighting) as baseline requirement
+- Call ready() to confirm room setup completeness
 
 ## Cautions
-- Initial device states may already match target configuration
-- Conflicts between attributes (e.g., remote_attendees vs breakout_groups) require prioritization based on observed patterns
-- Always verify device states after each adjustment
-- Reserve one call to finish with `ready()`
+- Avoid enabling devices not explicitly required by attributes
+- Verify device necessity against policy constraints
+- Ensure all required devices are enabled before confirming readiness
+- Do not assume additional requirements beyond stated attributes
 
 Current observations and environment feedback always override this skill.

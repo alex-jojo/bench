@@ -1,29 +1,29 @@
-# Glyph-Specific Toggle Rules for g3 Click
+# Predict Board State for P09
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the board state after clicking a g3 glyph on a 3x3 grid when the clicked cell has value 1.
+Predict the board state after clicking a button with glyph g3 in the P09 instance, applying transition rules and neighbor interactions.
 
 ## Possible Strategies
-1. Verify the clicked cell (H) is g3 glyph and has value 1
-2. Apply g3 transition rules for cell value 1: toggle itself and right neighbor (I)
-3. Calculate new board state with simultaneous updates using original values
+1. Identify the clicked cell's glyph (g3) and value (1) from the observation.
+2. Apply the g3 transition rule: flip the clicked cell regardless of its value.
+3. Ensure no neighbor interactions are applied for g3 as per the rules.
+4. Generate the new board state using the original values and the rule's effect.
 
 ## Retrieved Lessons
-- Use glyph-specific toggle rules with state-based adjacency logic and boundary handling
-- Apply changes simultaneously using original board state
-- Clip at board boundaries (no right neighbor for column 3)
+- **g3 Rule**: Always flip the clicked cell (regardless of value) without affecting neighbors.
+- **Boundary Handling**: Neighbors outside the grid are ignored.
+- **Simultaneous Updates**: All changes are applied using the original board state.
 
 ## Execution Checklist
-- Confirm clicked cell H has glyph g3 and value 1
-- Toggle cell H (value 1 → 0) and right neighbor I (value 1 → 0)
-- Keep all other cells unchanged (A=1, B=0, C=0, D=0, E=1, F=1, G=1)
-- Output new state: 100011100
+- **Verify Clicked Cell**: Confirm button H (row 3, column 2) has glyph g3 and value 1.
+- **Apply Rule**: Flip H from 1 to 0. No changes to neighbors.
+- **Construct New State**: Use original values for all cells except H, which becomes 0.
 
 ## Cautions
-- Ensure no cascading effects from chained clicks
-- Verify boundary handling for edge cells (H has no right neighbor beyond I)
-- Use original board state for all calculations
+- Ensure no unintended neighbor interactions are applied (g3 does not affect neighbors).
+- Validate that all updates use the original board state, not intermediate changes.
+- Confirm the clicked cell's value matches the observation (1 in this case).
 
 Current observations and environment feedback always override this skill.

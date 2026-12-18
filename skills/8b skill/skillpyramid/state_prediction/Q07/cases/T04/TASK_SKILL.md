@@ -1,35 +1,31 @@
-# Predict Queue After K2 Press
+# Predict K2 Split Rearrangement
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K2 with a SPLIT R position case using color-position-case-handling.
+Predict the queue state after pressing K2 when the color R cards are in a split case (one in left half, one in right half).
 
 ## Possible Strategies
-1. Verify SPLIT case for R (positions 1-3 and 4-6)
-2. Execute color-specific movement rules for K2 (R)
-3. Calculate resulting queue state after press
+1. Identify the positions of both R cards in the current queue.
+2. Confirm the split case (one R in left half, one in right half).
+3. Apply the K2 split case rule using the card-halves-rearrangement operation.
 
 ## Retrieved Lessons
-- Use color-position-case-handling to classify R cards as SPLIT
-- Apply split-specific movement rules for K2: move left R card to right half
-- Validate transformation aligns with observed behavior in state-prediction-q07-h07
+- **card-halves-rearrangement**: Move the right half card to the left half (position 3) and the left half card to the right half (position 4) for split cases.
+- **state-prediction-q07-h10**: K2 split case uses the shared card-halves-rearrangement operation.
+- **state-prediction-q07-h07**: K2 split case moves left R to position 4 and right R to position 3.
 
 ## Execution Checklist
-1. **Verify Position Case**: Confirm R cards are in SPLIT configuration (positions 3 and 5)
-   - Current queue: [B90, B77, R83, G36, R15, G38]
-   - R cards at positions 3 (R83) and 5 (R15) → SPLIT case
-
-2. **Execute Movement Rule**: Move left R card (position 3) to right half
-   - Right half positions: 4 (G36), 5 (R15), 6 (G38)
-   - Move R83 from position 3 to position 4
-   - Resulting queue: [B90, B77, G36, R83, R15, G38]
-
-3. **Verify Outcome**: Confirm transformation matches expected rules
-   - New queue: [B90, B77, G36, R83, R15, G38]
-   - R cards now in positions 4 and 5 (both right half)
+1. **Identify R Cards**: 
+   - Current queue: B90 (1), B77 (2), R83 (3), G36 (4), R15 (5), G38 (6)
+   - R cards at positions 3 (left half) and 5 (right half) → split case confirmed.
+2. **Execute Rearrangement**:
+   - Move right half R (position 5) to position 3.
+   - Move left half R (position 3) to position 4.
+3. **Form New Queue**:
+   - New positions: B90 (1), B77 (2), R15 (3), R83 (4), G36 (5), G38 (6).
 
 ## Cautions
-- Assumes consistent rearrangement rules for K2/SPLIT case
-- Requires accurate position classification
-- No evidence for untested cases (e.g., K2 in BOTH_LEFT/BOTH_RIGHT)
+- Assumes accurate detection of split case (one R in each half).
+- If position analysis is incorrect, the rearrangement may fail.
+- No action is taken if the split case is not confirmed.

@@ -1,38 +1,71 @@
-# Product Vela Sequential Processing
+# Product Vela Assembly Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce a qualified product-vela by sequentially executing core formation, joint shaping, calibration, assembly, tuning, and packaging steps, leveraging pre-existing treated core and activated joint outputs from starting stock.
+Produce a qualified product-vela by executing core formation, joint shaping, assembly, calibration, tuning, and packaging operations using pre-existing treated core and activated joint from starting stock.
 
 ## Possible Strategies
-1. Execute core formation (`form_core`) using the pre-existing treated core output.
-2. Shape the activated joint (`shape_joint`) using the pre-existing activated joint output.
-3. Calibrate the workstation (`calibrate_bench`) to ensure precision.
-4. Assemble the unit (`assemble_unit`) using the formed core and shaped joint.
-5. Tune the assembled unit (`tune_unit`) for functionality.
-6. Package the final product (`package_unit`) to meet delivery standards.
-7. Submit the completed product via `finish_work_order` as the designated submission tool.
+1. Execute joint shaping using pre-existing activated joint
+2. Form core (required for assembly)
+3. Assemble unit using shaped joint and formed core
+4. Calibrate bench (independent operation)
+5. Tune unit with assembled component and calibration
+6. Package final product
+7. Submit completed product-vela
 
 ## Retrieved Lessons
-- **Sequential Processing**: Core formation, joint shaping, calibration, assembly, tuning, and packaging must be executed in sequence (from `sequential-processing-for-product-delivery`).
-- **Prerequisite Management**: Pre-existing `treat_core` and `activate_joint` eliminate the need for redundant steps (from `dependency-w05-r20`).
-- **Submission Tool**: Use `finish_work_order` instead of `deliver` as specified in the task context (from `dependency-w05-r20`).
+- **Dependency Chain**: Must follow sequential processing order to meet product-vela acceptance criteria (dependency-w05-r08)
+- **Core Formation**: Requires form_core operation despite pre-existing treated core (dependency-w05-r05)
+- **Joint Shaping**: Must occur before assembly (dependency-w05-r04)
+- **Submission Requirements**: Final submission requires all processing outputs (dependency-w05-r08)
 
 ## Execution Checklist
-1. **Confirm Inputs**: Verify `output:treat_core` (available) and `output:activate_joint` (available) are present in starting stock.
-2. **Form Core**: Run `form_core` (requires `treat_core` from starting stock).
-3. **Shape Joint**: Run `shape_joint` (requires `activate_joint` from starting stock).
-4. **Calibrate Bench**: Run `calibrate_bench` (no prerequisites beyond starting stock).
-5. **Assemble Unit**: Run `assemble_unit` (requires `form_core` and `shape_joint`).
-6. **Tune Unit**: Run `tune_unit` (requires `assemble_unit` and `calibrate_bench`).
-7. **Package Unit**: Run `package_unit` (requires all prior outputs).
-8. **Final Submission**: Use `finish_work_order` to submit the product-vela (requires all outputs in the sequence).
+1. **Shape Joint**:
+   - Input: `output:activate_joint` (from starting stock)
+   - Tool: `shape_joint`
+   - Output: `output:shape_joint`
+   - Work Units: 1
+
+2. **Form Core**:
+   - Input: None (not in starting stock)
+   - Tool: `form_core`
+   - Output: `output:form_core`
+   - Work Units: 1
+
+3. **Assemble Unit**:
+   - Inputs: `output:shape_joint` (from step 1), `output:form_core` (from step 2)
+   - Tool: `assemble_unit`
+   - Output: `output:assemble_unit`
+   - Work Units: 1
+
+4. **Calibrate Bench**:
+   - Input: None (independent)
+   - Tool: `calibrate_bench`
+   - Output: `output:calibrate_bench`
+   - Work Units: 1
+
+5. **Tune Unit**:
+   - Inputs: `output:assemble_unit` (from step 3), `output:calibrate_bench` (from step 4)
+   - Tool: `tune_unit`
+   - Output: `output:tune_unit`
+   - Work Units: 1
+
+6. **Package Unit**:
+   - Inputs: All prior outputs
+   - Tool: `package_unit`
+   - Output: `output:package_unit`
+   - Work Units: 1
+
+7. **Submit Product**:
+   - Tool: `finish_work_order`
+   - Requires: All outputs from steps 1-6
+   - Work Units: 0
 
 ## Cautions
-- **No Repeats**: Reusing completed operations (e.g., re-running `form_core`) will permanently scrap the workpiece.
-- **Missing Steps**: Omitting any step (e.g., skipping `package_unit`) prevents successful submission.
-- **Resource Limits**: Monitor work units (24 available) and remaining calls (32) to avoid premature termination.
-- **Submission Tool**: Only use `finish_work_order` for product delivery; `deliver` is not applicable here.
-
+- **Sequential Dependency**: Must complete all prior steps before proceeding to next
+- **Resource Constraints**: Total 6 work units required (within 24 available)
+- **Submission Validation**: Ensure all required outputs are available before using `finish_work_order`
+- **No Parallel Processing**: Operations must follow dependency chain
+- **Prerequisite Check**: Verify `output:form_core` is produced before assembly
 Current observations and environment feedback always override this skill.

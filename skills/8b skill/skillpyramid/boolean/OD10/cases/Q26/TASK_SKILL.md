@@ -1,34 +1,32 @@
-# Promotion Selection via Sequential Condition Evaluation
+# Promotion Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the applicable promotion by evaluating three ordered conditions in sequence, applying the first true condition's promotion. Use the default if all conditions are false.
+Determine the applicable promotion by evaluating conditions in sequence and applying the first true condition's promotion, defaulting to "No promotion" when all conditions fail.
 
 ## Possible Strategies
-1. Evaluate conditions in the specified order: 
-   - Condition 1: Order placed through app (c) AND subtotal ≥ CNY 200 (d)
-   - Condition 2: Includes store-brand item (e) AND order on weekend (f)
-   - Condition 3: Customer has no prior orders (a) AND is a member (b)
-2. Default to "No promotion" if all conditions are false.
+1. Check if the order includes a store-brand item (e) and meets the subtotal threshold (d)
+2. If false, check if the order was placed via app (c) on a weekend (f)
+3. If false, check if the customer is a member (b) or placed a first order (a)
+4. Default to "No promotion" if all conditions fail
 
 ## Retrieved Lessons
-- **od-od10-h16**: Apply "CNY 20 off" when subtotal (d) meets threshold first.
-- **od-od10-h17**: Use "Free shipping" for (d AND e) and "Double points" for weekend (f).
-- **od-od10-h03**: Apply "CNY 20 off" for new members (b) with no prior orders (a).
+- Use store-brand (e) + subtotal (d) as primary condition for "CNY 20 off" promotion
+- Default to "No promotion" when app (c) conditions fail without meeting subtotal/store-brand
+- Prioritize weekend (f) as secondary condition when other checks fail
+- Ensure conditions are evaluated in exact order with distinct facts
 
 ## Execution Checklist
-1. **Check Condition 1**: Is the order placed through the app (c) AND subtotal ≥ CNY 200 (d)?  
-   - Current state: c = true, d = true → Condition 1 is **true**.
-2. **Apply Promotion**: If Condition 1 is true, select "CNY 20 off" (per od-od10-h16).  
-   - **Promotion selected**: "CNY 20 off".
-3. **Verify**: Confirm no higher-priority conditions override this result.  
-   - No conflicting conditions are true.
+- Check if (d AND e) → apply "CNY 20 off"
+- If false, check if (c AND f) → apply "Free shipping"
+- If false, check if (b OR a) → apply "Double points"
+- If all conditions fail, default to "No promotion"
 
 ## Cautions
-- Conditions must be evaluated in the exact order specified.  
-- Ensure "CNY 20 off" is the correct mapping for Condition 1.  
-- If Condition 1 is false, proceed to Condition 2 (e AND f).  
-- Default to "No promotion" only if all conditions fail.  
+- Conditions must be evaluated in exact order
+- Ensure correct mapping between conditions and labels
+- Default only applies when all three conditions are false
+- Verify that each condition uses distinct facts
 
 Current observations and environment feedback always override this skill.

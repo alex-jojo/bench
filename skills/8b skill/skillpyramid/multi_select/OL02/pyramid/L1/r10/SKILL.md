@@ -1,41 +1,43 @@
 ---
 name: multi-select-ol02-r10
 description: |
-  Onboarding Letter Section Inclusion Rules with Reuse
+  Onboarding Section Selection Based on Employee Attributes with Reuse
 ---
 
-# Onboarding Letter Section Inclusion Rules
+# Provisional Skill: Onboarding Section Selection Based on Employee Attributes
 
 ## Purpose
-Determines required onboarding letter sections by reusing shared inclusion logic from `section-inclusion-rules` to enforce atomic section requirements based on employee attributes.
+Selects required onboarding sections based on employee attributes using atomic capabilities for appointments and remote access.
 
 ## When to Use
-Triggered when determining onboarding letter sections based on employee attributes, delegating section inclusion logic to `section-inclusion-rules`.
+- When determining mandatory sections for new hires
+- When evaluating conditional requirements for "a" (Appointment) and "f" (Remote Access)
 
 ## Inputs / Expected Context
-- `cross_city_move`: Boolean indicating cross-city relocation
-- `support_requested`: Boolean indicating relocation support request
-- `normally_remote`: Boolean indicating remote work status
-- `cohort_training`: Boolean indicating training participation
-- `company_equipment`: Boolean indicating equipment provision
+- `cross_city_move` (boolean)
+- `normally_remote` (boolean)
+- `support_requested` (boolean)
+- `company_equipment` (boolean)
+- `cohort_training` (boolean)
 
 ## Workflow
-[reuse skill: section-inclusion-rules | when: determining section inclusion | provides: atomic section rules]
-- Delegate section inclusion decisions to `section-inclusion-rules` for exact attribute-based requirements
-- Ensure sections a (Position/Start Date) and b (Contact Info) are always included
-- Follow shared rules for conditional sections d, e, f, c, and y
+1. [reuse skill: appointment-remote-access | when: cross_city_move or normally_remote | provides: a and f]
+2. Add "b" (Onboarding contact) as mandatory for all workflows
+3. Evaluate other sections based on remaining attributes:
+   - Include "x" (Referral award) if referral incentives apply
+   - Include "y" (Anniversary benefit) as standard onboarding perk
+   - Exclude "c", "d", "e" unless specific conditions are met
 
 ## Verification
-- Confirm all required sections are included via shared logic
-- Validate no duplicate sections exist
-- Ensure fields match reference data when included
+Confirm "a" and/or "f" are present based on attribute values
+Verify "b" is always included
+Ensure other sections follow documented policies
 
 ## Constraints / Guardrails
-- Delegates section inclusion logic to `section-inclusion-rules` with exact attribute dependencies
-- Maintains required sections a and b as mandatory
-- No standalone section inclusion logic - all rules must come from shared skill
+- Only handles "a" and "f" through atomic skill reuse
+- "b" is always required regardless of attributes
+- Other sections depend on separate policy rules
+- Must be used with complementary section evaluation skills
 
 ## Output
-- List of required sections with correct field values from shared rules
-- No duplicate sections
-- All included sections meet policy conditions based on employee attributes
+Set containing "a", "b", and/or "f" with potential additional sections based on attributes

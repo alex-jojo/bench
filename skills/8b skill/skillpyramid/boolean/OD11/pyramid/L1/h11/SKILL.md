@@ -1,39 +1,33 @@
 ---
 name: od-od11-h11
 description: |
-  Applies "Double points" promotion when a customer has a first order and is a member, using the condition-order-prioritization-schema for evaluation.
+  Applies "Double points" promotion for first-time members using sequential condition evaluation
 ---
 
-# OD-od11-h11 Promotion Rule
+# Promotion Selection for First-Time Members
 
 ## Purpose
-Applies the "Double points" promotion when a customer has a first order and is a member, using a prioritized condition evaluation schema.
+Applies "Double points" promotion to first-time members based on sequential condition evaluation.
 
 ## When to Use
-- First-time members (a AND b)
-- Conditions must be evaluated in priority order
-- Default fallback is required for unqualified cases
+When selecting promotions for customers with a first order (a) and membership (b).
 
 ## Inputs / Expected Context
-- Observations: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend)
-- Condition order: a AND b > c > d > e > f (with default)
-- Promotion mapping: a AND b → "Double points"
+- Conditions a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (Saturday)
+- Promotion options: "Double points", "CNY 20 off", "Free shipping", "No promotion"
 
 ## Workflow
-1. [reuse skill: condition-order-prioritization-schema | when: a AND b > other conditions | provides: promotion selection]
-2. Validate against feedback to confirm "Double points" as correct label
-3. Ensure default applies if all conditions are false
+1. [reuse skill: condition-evaluation-logic | when: conditions a-f | provides: promotion label]
+2. If promotion is "Double points" (from condition a AND b), apply it
+3. Otherwise, use the evaluated promotion from the shared logic
 
 ## Verification
-- Confirm "Double points" applies when a AND b are true
-- Ensure other conditions (c, d, e, f) are irrelevant if a AND b are true
-- Check condition order consistency with schema
+Confirm "Double points" is applied when a and b are true, and other promotions are handled by the shared logic.
 
 ## Constraints / Guardrails
-- Conditions must use all six facts exactly once
-- Promotion mapping must be explicitly defined
-- Default must be distinct from all condition mappings
-- Condition order determines outcome, not individual fact truth
+- Relies on condition-evaluation-logic for sequential condition checking
+- Only applies "Double points" when a and b are true
+- Default "No promotion" only applies if all conditions are false
 
 ## Output
-Promotion label: "Double points" (confirmed by feedback)
+The promotion label based on the first true condition or "No promotion" as default

@@ -1,40 +1,39 @@
-# Supplier Application Review Skill
+# Supplier Application Review
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications using attribute-based check applicability rules and submit compliant reports with findings and evidence.
+Review supplier applications by identifying applicable checks based on attributes, inspecting materials, and submitting a report with findings and decision.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute relationships from the retrieved skill
-2. Inspect required checks in parallel to optimize tool call budget
-3. Collect findings and evidence IDs systematically
-4. Submit comprehensive reports with proper decision logic
+1. Inspect mandatory checks A (Entity Identity) and B (Account Ownership) first
+2. Inspect conditional checks based on attributes:
+   - Check D (Platform Payment Authorization) for platform settlement channel
+   - Check E (Data Processing Terms) for anonymous data access
+   - Check F (Onsite Staff Credentials) for onsite service requirement
+3. Aggregate findings from all applicable checks
+4. Submit report with findings and evidence IDs
 
 ## Retrieved Lessons
-- The supplier-application-check-applicability-rules skill establishes:
-  - Check A is always required
-  - Check D is required for platform settlements
-  - Check E is required for non-none data access
-  - Check F is required for onsite services
-  - Premium tier requires check B
-  - Direct settlements require check C
+- Always execute checks A and B first (multi-select-pr07-r19)
+- Conditional checks depend on specific attributes (multi-select-pr07-r05)
+- Platform payment authorization (D) applies to platform settlements (multi-select-pr07-r14)
+- Data processing terms (E) apply to anonymous data access (multi-select-pr07-r05)
+- Onsite staff credentials (F) apply to true onsite service (multi-select-pr07-r13)
 
 ## Execution Checklist
-1. **Inspect Check A** (Entity Identity) using `inspect("P1", "A")` - Required for all applications
-2. **Inspect Check D** (Platform Payment Authorization) using `inspect("P1", "D")` - Required for platform settlements
-3. **Inspect Check E** (Data Processing Terms) using `inspect("P1", "E")` - Required for anonymous data access
-4. **Inspect Check F** (Onsite Staff Credentials) using `inspect("P1", "F")` - Required for onsite services
-5. **Collect Findings**: Gather `finding` and `evidence_id` from all inspect calls
-6. **Submit Report**: Use `submit_report("P1", {checks: [...], decision: "approve/request_changes"})` 
-   - Approve if all findings are "consistent"
-   - Request changes if any finding is defective
+1. Inspect A: Entity identity - Compare applicant's name with credential
+2. Inspect B: Account ownership - Compare entity ID with account owner
+3. Inspect D: Platform payment authorization - Verify authorizing entity and signature
+4. Inspect E: Data processing terms - Confirm purpose limitations and deletion terms
+5. Inspect F: Onsite staff credentials - Validate staff credentials and employer
+6. Compile findings from all applicable checks
+7. Submit report with decision based on findings
 
 ## Cautions
-- Always inspect mandatory checks (A, E) first
-- Complete all applicable checks regardless of intermediate defects
-- Defective findings require request_changes decision
-- Settlement channel/region combinations may affect check requirements
-- The policy is fixed across all applications
+- Mandatory checks A and B must precede conditional checks
+- Attribute combinations may trigger multiple checks
+- Always inspect all applicable checks before submission
+- Defective findings in any check require request_changes
 
 Current observations and environment feedback always override this skill.

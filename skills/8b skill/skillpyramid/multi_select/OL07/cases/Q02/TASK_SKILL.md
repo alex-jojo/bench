@@ -1,34 +1,30 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selection for Cohort Training
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter by applying conditional section inclusion rules based on employee attributes and reference data.
+Selects required onboarding sections for employees undergoing cohort training, ensuring compliance with policy rules and attribute dependencies.
 
 ## Possible Strategies
-1. Evaluate employee attributes to determine required sections
-2. Extract field values from reference data
-3. Write required sections using write_section()
-4. Submit the completed letter
+1. Confirm mandatory appointment section "a" via appointment-required skill
+2. Add training schedule "c" due to cohort_training = true
+3. Include onboarding contact "b" as a standard requirement
+4. Exclude equipment and relocation sections based on false flags
 
 ## Retrieved Lessons
-- Always include Section A (Position & Start Date) and Section B (Contact Details)
-- Include Section C (Training Details) when cohort_training is true
-- Exclude other sections when their triggering attributes are false
+- onboarding-mandatory-appointment: Ensures section "a" is added for all onboarding workflows
+- onboarding-section-selection-based-on-attributes: Provides baseline section requirements
+- onboarding-section-selection: Defines conditional section rules
 
 ## Execution Checklist
-1. Check if cohort_training is true (current value: true)
-   - Write Section C with training_session and training_date
-2. Always write Section A with position and start_date
-3. Always write Section B with contact_name and contact_email
-4. Verify no other attributes (company_equipment, cross_city_move, support_requested, normally_remote) are true
-5. Confirm no duplicate sections in draft
-6. Call submit() when all required sections are written
+1. Add section "a" (Appointment) using appointment-required skill
+2. Add section "b" (Onboarding contact) as standard requirement
+3. Add section "c" (Training schedule) due to cohort_training = true
+4. Verify no other sections are required based on false flags (company_equipment=false, cross_city_move=false, support_requested=false, normally_remote=false)
 
 ## Cautions
-- Do not include sections for false attributes
-- Ensure all fields in written sections match reference data
-- Avoid duplicate section writes
-- Submit only after verifying all required sections are present
+- Avoid adding sections "d", "e", "f", "x", or "y" as they are not required with current attributes
+- Ensure section "a" is added through the appointment-required skill
+- Do not include sections based on untested conditions or assumptions
 
 Current observations and environment feedback always override this skill.

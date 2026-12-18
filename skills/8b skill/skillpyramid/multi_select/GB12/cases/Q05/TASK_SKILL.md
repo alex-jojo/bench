@@ -1,44 +1,38 @@
-# Gift Box Conditional Packing Skill
+# Gift Box Packing Decision
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required items based on order attributes when gift wrapping is requested, then pack exactly one unit of each required shelf item and seal the box.
+Determine which items to include in a gift box based on order attributes when gift wrapping is requested.
 
 ## Possible Strategies
-1. Analyze order attributes (birthday, member, first_order, gift_wrap, courier)
-2. Apply conditional rules to identify required shelf items:
-   - If `gift_wrap` is true → include **e (Decorative ribbon)**
-   - If `birthday` is true → include **c (Birthday card)**
-   - If `first_order` is true → include **d (Tasting sample)**
-   - If `member` is true → include **a (Tea)** and **b (Cookies)**
-   - If `courier` is true → include **f (Extra cushioning pad)**
-3. Pack one unit of each required item
-4. Seal the box with exactly the required items
+1. Apply the fixed packing policy from retrieved rules to current order attributes
+2. Pack exactly one unit of each required item
+3. Seal the box when all required items are included
 
 ## Retrieved Lessons
-- **conditional-item-inclusion-based-on-order-attributes**: 
-  - When `gift_wrap` is true, include **e (Decorative ribbon)** 
-  - Exclude **f, x, y** unless explicitly required by other attributes
-- **multi-select-gb12-r05**: 
-  - Confirms **e (Decorative ribbon)** is included when `gift_wrap` is true
-  - Excludes **c, e** when `gift_wrap` is false (reinforces inclusion logic)
-- **multi-select-gb12-r15**: 
-  - Validates **e** inclusion for `gift_wrap` = true
-  - Confirms exclusion of **c, x, y** when not required
+- Gift wrapping (gift_wrap=true) requires: 
+  - Tasting sample (d) and Decorative ribbon (e) by default
+  - Tea (a) and Cookies (b) when first_order is false
+- Never include: 
+  - Birthday card (c) when birthday is false
+  - Brand sticker (x) or Coaster (y) when member/first_order is false
+- Always include Extra cushioning pad (f) only if courier is true
 
 ## Execution Checklist
-1. **Verify attributes**: Confirm `gift_wrap` = true, others = false
-2. **Pack required items**:
-   - Call `pack("e")` for **Decorative ribbon**
-3. **Seal box**:
-   - Call `seal()` after confirming box contains exactly **e**
-   - Ensure no other items are present (e.g., **a, b, c, d, f, x, y**)
+- Check if gift_wrap is true (current profile)
+- Pack one unit of each required item:
+  - Tea (a) - first_order is false
+  - Cookies (b) - first_order is false
+  - Tasting sample (d) - gift_wrap is true
+  - Decorative ribbon (e) - gift_wrap is true
+- Confirm no other items are packed
+- Call seal() when box contains exactly these four items
 
 ## Cautions
-- Only **e** is required for this profile (gift_wrap = true, others = false)
-- Do not include **a, b, c, d, f, x, y** unless explicitly required by other attributes
-- Reserve one call to seal the box (total calls: 12)
-- Double-check that the box contains exactly one unit of each required item before sealing
+- Do not add extra items when gift_wrap is false
+- Verify courier status before including Extra cushioning pad (f)
+- Ensure no items are missed from the required list
+- Reserve one call to seal the box
 
 Current observations and environment feedback always override this skill.

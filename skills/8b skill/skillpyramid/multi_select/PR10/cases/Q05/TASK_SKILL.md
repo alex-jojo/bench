@@ -3,49 +3,46 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by inspecting checks based on attribute combinations and submitting a report with findings and decision.
+Evaluate supplier applications by determining applicable checks based on attribute combinations, inspecting required checks, and submitting a compliant report with approve/request_changes decision.
 
 ## Possible Strategies
-1. Inspect checks based on attribute combinations:
-   - Check B (Account ownership) if supplier_tier is premium
-   - Check C (Direct settlement documents) if settlement_channel is direct
-   - Check F (Onsite staff credentials) if onsite_service is true
-
-2. Use the inspect tool to gather findings and evidence IDs for applicable checks
-3. Submit a report with findings and decision based on inspection results
+1. Determine applicable checks using attribute relationships from historical observations
+2. Execute inspections for applicable checks in any order
+3. Compile findings and submit report with decision based on compliance
 
 ## Retrieved Lessons
-- From multi-select-pr10-r09: Check C applies when settlement_channel is direct
-- From multi-select-pr10-r11: Check B applies when supplier_tier is premium
-- From multi-select-pr10-r13: Check F applies when onsite_service is true
-- From multi-select-pr10-r07: Inspect checks based on attribute values
+- Use attribute-based check applicability rules from historical observations
+- Always inspect all applicable checks even if defects are found
+- Submit report only after inspecting all applicable checks
 
 ## Execution Checklist
-1. **Check B (Account ownership)**:
-   - Inspect with `application_id=P1` and `check_id=B`
-   - Verify if account owner's entity ID matches applicant's
-   - Expected finding: `consistent` or `account_owner_mismatch`
+1. **Identify Applicable Checks**  
+   - Check A (Entity Identity): Always required  
+   - Check B (Account Ownership): Required due to premium tier and overseas region  
+   - Check C (Direct Settlement Documents): Required due to direct settlement channel  
+   - Check E (Data Processing Terms): Required due to premium tier  
+   - Check F (Onsite Staff Credentials): Required due to onsite service  
 
-2. **Check C (Direct settlement documents)**:
-   - Inspect with `application_id=P1` and `check_id=C`
-   - Validate document number, issuer verification, and validity
-   - Expected finding: `consistent` or `direct_settlement_material_invalid`
+2. **Inspect Applicable Checks**  
+   - Call `inspect("P1", "A")` to verify entity identity  
+   - Call `inspect("P1", "B")` to verify account ownership  
+   - Call `inspect("P1", "C")` to validate direct settlement documents  
+   - Call `inspect("P1", "E")` to check data processing terms  
+   - Call `inspect("P1", "F")` to verify onsite staff credentials  
 
-3. **Check F (Onsite staff credentials)**:
-   - Inspect with `application_id=P1` and `check_id=F`
-   - Confirm staff member's employer and credential validity
-   - Expected finding: `consistent` or `onsite_qualification_invalid`
+3. **Compile Findings**  
+   - Collect `finding` and `evidence_id` from each successful inspection  
+   - Use findings to determine compliance status  
 
-4. **Submit Report**:
-   - After inspecting all applicable checks
-   - Include findings and evidence IDs from inspections
-   - Decision: `approve` if all findings are consistent, `request_changes` otherwise
+4. **Submit Final Report**  
+   - Call `submit_report("P1", {checks: [all applicable checks with findings], decision: "approve" or "request_changes"})`  
+   - Reserve one call for submission  
 
 ## Cautions
-- Ensure all applicable checks are inspected even if defects are found
-- Stay within tool_call_budget (12 calls)
-- Verify attribute dependencies for each check
-- Use correct application_id (P1) for all inspections
-- Handle defective materials by inspecting them again if needed
+- Ensure checks are evaluated based on correct attribute combinations
+- Do not assume requirements based on check names
+- Complete all applicable checks even if defects are found
+- Verify findings from inspect calls before submitting report
+- Monitor tool_call_budget (12 calls max)
 
 Current observations and environment feedback always override this skill.

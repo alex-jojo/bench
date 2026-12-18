@@ -1,34 +1,33 @@
-# Predict Track Relationship After Button Press
+# Track Map Prediction for K1 Button Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the relationship classification (direct/indirect/disconnected) for an inspection pair after a single button press that toggles its assigned track.
+Predicts the track map after pressing K1 by analyzing the pre-press relationship of the inspection pair AB and applying the corresponding edit rule.
 
 ## Possible Strategies
-1. Confirm the button press (K1) and its assigned station pair (AB).
-2. Apply the toggle operation to the AB track (add if absent, remove if present).
-3. Analyze the updated track state to classify AB's relationship:
-   - **Direct**: AB track exists.
-   - **Indirect**: AB track absent but stations connected via other tracks.
-   - **Disconnected**: No path exists between stations.
+1. Determine the pre-press relationship (direct/indirect/disconnected) between stations A and B using current tracks.
+2. Apply the K1 button's edit rule based on the classified relationship.
+3. Calculate the resulting track map after applying the edit.
 
 ## Retrieved Lessons
-- **Button press effects**: Only the inspection pair track (AB) is modified. Other tracks (AC, AD, BC, BD, DE) remain unchanged.
-- **Connectivity rules**: 
-  - Direct: Track exists (AB).
-  - Indirect: Track absent but stations connected via other tracks (e.g., A-C-B or A-D-B).
-  - Disconnected: No path exists between stations.
+- **state-prediction-r11-h05**: Provides a rule table mapping K1's edit action to the pre-press relationship of AB. For indirect relationships, K1 adds BE.
+- **state-prediction-r11-h16**: Indicates that K1 toggles the AB track, but this conflicts with the rule table in state-prediction-r11-h05.
+- **state-prediction-r11-h07**: Emphasizes that button actions depend on pre-press relationship classification.
 
 ## Execution Checklist
-- **Initial state**: Tracks are AC, AD, BC, BD, DE. AB is absent.
-- **Button press (K1)**: Toggle AB track (now present).
-- **Post-toggle state**: AB is present, and existing tracks (AC, AD, BC, BD, DE) remain.
-- **Classification**: AB has a direct track, so classification is **direct**.
+1. **Classify Relationship**: 
+   - Current tracks: AC, AD, BC, BD, DE.
+   - AB is not directly connected. A is connected to C/D, B is connected to C/D. A and B are connected via C/D → **indirect**.
+2. **Apply Button Rule**:
+   - For K1 (AB), if relationship is **indirect**, add **BE** (per state-prediction-r11-h05 rule table).
+3. **Update Track Map**:
+   - Original tracks: AC, AD, BC, BD, DE.
+   - Add BE → New tracks: AC, AD, BC, BD, DE, BE.
 
 ## Cautions
-- Assumes no unintended track modifications beyond the inspection pair.
-- Connectivity analysis depends on the exact track state after the toggle.
-- The same button always toggles the same track, regardless of prior state.
+- The rule table in state-prediction-r11-h05 may conflict with other skills (e.g., state-prediction-r11-h16), but it is prioritized here due to its explicit mapping of relationship to edit.
+- Ensure no other tracks are modified beyond the targeted edit.
+- Verify that the relationship classification aligns with the current map state before applying the edit.
 
 Current observations and environment feedback always override this skill.

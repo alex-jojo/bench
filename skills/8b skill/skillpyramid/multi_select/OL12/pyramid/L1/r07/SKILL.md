@@ -1,42 +1,41 @@
 ---
 name: multi-select-ol12-r07
 description: |
-  Manages conditional section inclusion in onboarding letters while reusing mandatory sections from a shared skill
+  Ensures mandatory Appointment (a) inclusion via reuse of always-appointment skill, then evaluates conditional sections based on employee attributes
 ---
 
-# Multi-Select Onboarding Letter Section Inclusion (R07)
+# Multi-Select OL12 R07
 
 ## Purpose
-Handles conditional section inclusion in onboarding letters by reusing mandatory sections from a shared skill and applying attribute-based logic for optional sections.
+Guarantees mandatory Appointment section inclusion through skill reuse, then evaluates conditional sections based on employee attributes
 
 ## When to Use
-When generating an onboarding letter that requires conditional sections based on employee attributes, while always including foundational mandatory sections.
+- When processing onboarding work orders requiring mandatory appointment
+- When evaluating conditional sections based on employee attributes
 
 ## Inputs / Expected Context
-- Employee attributes: `cohort_training`, `company_equipment`, `cross_city_move`, `support_requested`, `normally_remote`
-- Reference data for all sections
+- Employee attributes: support_requested, cross_city_move, company_equipment, cohort_training, normally_remote
+- Onboarding workflow initiation
 
 ## Workflow
-[reuse skill: always-required-sections | when: base structure required | provides: Position & Start Date, Contact Information]
-
-1. Include Section "d" (Handover Method & Date) if `company_equipment` is true
-2. Include Section "e" (Relocation Contact & Deadline) if `support_requested` is true
-3. Exclude Section "c" (Training Details) when `cohort_training` is false
-4. Exclude Section "f" (Remote Work Details) when `normally_remote` is false
+[reuse skill: always-appointment | when: onboarding workflow starts | provides: mandatory appointment inclusion]
+- Automatically adds section 'a' (Appointment) to the onboarding draft
+- Evaluates conditional sections based on employee attributes:
+  - Add section 'e' (Relocation support) if support_requested is true
+  - Add section 'd' (Equipment handover) if company_equipment is true
+  - Add section 'c' (Training schedule) if cohort_training is true
+  - Add section 'b' (Onboarding contact) if implicit in welcome letter task
+  - Exclude sections 'f' (Remote access) and 'y' (Anniversary benefit) due to lack of supporting facts
 
 ## Verification
-Confirm:
-- Mandatory sections (a/b) are present via reuse
-- Conditional sections (d/e) appear when their respective attributes are true
-- Excluded sections (c/f) are absent when their conditions are false
+- Confirm section 'a' is present in the draft
+- Validate conditional sections match employee attributes
+- Ensure no policy exceptions override mandatory requirements
 
 ## Constraints / Guardrails
-- Depends on shared skill "always-required-sections" for foundational sections
-- Conditional logic depends on up to two attributes per section
-- Cannot modify the shared skill "always-required-sections"
+- Cannot remove mandatory appointment section
+- Conditional sections must align with explicit policy rules
+- Must reuse always-appointment before evaluating conditional sections
 
 ## Output
-A complete onboarding letter containing:
-- Mandatory Position & Start Date (a)
-- Mandatory Contact Information (b)
-- Conditional sections based on employee attributes
+- Onboarding draft containing mandatory Appointment section and conditionally required sections based on employee attributes

@@ -1,28 +1,25 @@
-# Team Ownership Determination
+# Determine Team Ownership
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify file ownership into @example/payments, @example/quality, @example/sdk-tooling, or @example/core based on path structure rules
+Identify the correct team ownership for a file path based on prioritized path components.
 
 ## Possible Strategies
-1. Check if path starts with `sdk/tests/` (condition b)
-2. If not, check if payments directory exists immediately after `sdk/src/` or `sdk/tests/` (condition a)
-3. If not, check for `generated`, `v2`, or `models` directories at any depth (conditions c/d/e)
-4. Default to @example/core if all conditions fail
+1. Check if the path starts with `sdk/tests/` (condition b)
+2. If not, check if the directory after `sdk/src/` or `sdk/tests/` is exactly `payments` (condition a)
+3. If neither, check for presence of `generated`, `v2`, or `models` in the path (conditions c/d/e)
+4. Default to core team if none of the above conditions are met
 
 ## Retrieved Lessons
-- sdk-payments-tests: Prioritize test directories over payments, which override generated/v2/models, with core as default
+- Prioritize conditions in the order: a → b → c/d/e
+- The presence of `generated`, `v2`, or `models` at any depth in the path triggers the sdk-tooling team
+- The filename extension (`.py`) is not part of the condition evaluation
 
 ## Execution Checklist
-- Check if path starts with `sdk/tests/` (condition b)
-- If not, check if directory immediately after `sdk/src/` or `sdk/tests/` is `payments` (condition a)
-- If not, check if any directory component is `generated`, `v2`, or `models` (conditions c/d/e)
-- If all conditions fail, default to @example/core
-
-## Cautions
-- Conditions must be evaluated in strict order; earlier conditions override later ones
-- Filename extensions (e.g., `.py`) are irrelevant to team assignment
-- Nested directories are evaluated for conditions at any depth
+- Check if path starts with `sdk/tests/` → if yes, select @example/quality
+- If not, check if directory after sdk/src/sdk/tests is payments → if yes, select @example/payments
+- If neither, scan path for generated/v2/models directories → if found, select @example/sdk-tooling
+- If none of the above, select @example/core
 
 Current observations and environment feedback always override this skill.

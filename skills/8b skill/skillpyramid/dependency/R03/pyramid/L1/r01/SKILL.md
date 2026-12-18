@@ -1,35 +1,31 @@
 ---
 name: dependency-r03-r01
 description: |
-  Direct Expansion for Store Key Materialization with Account Prerequisite
+  Expand the store group using a shared group expansion operation to produce the required `store_expanded` output.
 ---
 
-# Direct Expansion for Store Key Materialization with Account Prerequisite
+### Provisional Skill: Store Expansion via Shared Group Operation  
+**Purpose**  
+Expand the store group using a shared group expansion operation to produce the required `store_expanded` output.  
 
-## Purpose
-Provisionally expand the account group to generate `account_expanded` and directly expand the store group to fulfill the `store_expanded` deliverable.
+**When to Use**  
+Use this skill when the work order explicitly requires `store_expanded` and no other grouping operations are needed. It delegates to a shared group expansion capability for consistency.  
 
-## When to Use
-Use this operation when the worksheet requires `store_expanded` as the sole deliverable, with the base worksheet already containing the supplier's batch and no intermediate processing needed.
+**Inputs / Expected Context**  
+- The worksheet must contain the base worksheet with no pre-expanded groups.  
+- No prior operations like `load_dictionary` are required for this specific case.  
 
-## Inputs / Expected Context
-- The worksheet must contain the supplier's batch as the base input.
-- The `account_expanded` output must not already be present in `available_outputs`.
-- The `store_expanded` output must not already be present in `available_outputs`.
+**Workflow**  
+1. Confirm the target output is `store_expanded` and the worksheet is unexpanded.  
+2. [reuse skill: expand-group | when: expand store group | provides: store_expanded]  
+3. Verify `store_expanded` is available in `available_outputs` and publish the result.  
 
-## Workflow
-1. [reuse skill: expand-account | when: account expansion needed | provides: account_expanded]
-2. Apply the `expand_store` tool to the worksheet.
-3. Verify that `store_expanded` is now available in `available_outputs`.
-4. Publish the deliverable `store_expanded`.
+**Verification**  
+Check that `store_expanded` appears in `available_outputs` after the shared group expansion operation completes.  
 
-## Verification
-Check that `account_expanded` and `store_expanded` are present in `available_outputs` after executing the required tools.
+**Constraints / Guardrails**  
+- This skill is context-specific to the `store_expanded` output and cannot generalize to other group types.  
+- The shared group expansion operation (`expand-group`) must be applied directly; additional tools like `map_lines` or `index_accounts` are outside this scope.  
 
-## Constraints / Guardrails
-- This operation is single-use. Applying it again will void the candidate.
-- Ensure `account_expanded` is not already present before invoking this step.
-- Ensure `store_expanded` is not already present before invoking `expand_store`.
-
-## Output
-The `store_expanded` output, which satisfies the deliverable requirement directly via store group expansion.
+**Output**  
+The `store_expanded` output is available for publication, fulfilling the deliverable requirement.

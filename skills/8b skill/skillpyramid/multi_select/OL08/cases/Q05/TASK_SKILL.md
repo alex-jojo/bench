@@ -1,34 +1,32 @@
-# Onboarding Letter Generation Skill
+# Onboarding Section Selection Based on Employee Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter by selecting required sections based on employee attributes and work order data, then submitting the complete letter.
+Select required onboarding sections based on employee attributes and company policy, ensuring compliance with fact-based rules.
 
 ## Possible Strategies
-1. Reuse foundational sections a and b for all employees
-2. Add conditional sections based on attribute values
-3. Verify all sections have correct fields from reference data
-4. Submit the completed letter
+1. **Always Required**: Add "a" (Appointment) as a standard onboarding step.
+2. **Cohort Training**: Add "c" (Training schedule) when `cohort_training` is true.
+3. **Remote Work**: Add "f" (Remote access) when `normally_remote` is true.
+4. **Conditional Requirements**: Verify other sections against explicit facts without assumptions.
 
 ## Retrieved Lessons
-- Always include sections a (position/start date) and b (contact details) via reuse
-- Add section c (training details) when cohort_training is true
-- Add section f (access slot) when normally_remote is true
-- Avoid sections d, e, g as their conditions are false
-- Ensure no duplicate sections and exact field matching
+- **Appointment (a)**: Always required for onboarding (confirmed by policy alignment).
+- **Training Schedule (c)**: Required when `cohort_training` is true (direct fact match).
+- **Remote Access (f)**: Required when `normally_remote` is true (direct fact match).
+- **Equipment Handover (d)**: Not required when `company_equipment` is false.
+- **Relocation Support (e)**: Not required when `support_requested` and `cross_city_move` are false.
 
 ## Execution Checklist
-1. [write_section] "a" with position and start_date fields from reference
-2. [write_section] "b" with contact_name and contact_email from reference
-3. [write_section] "c" with training_session and training_date (cohort_training is true)
-4. [write_section] "f" with access_slot (normally_remote is true)
-5. [submit] when all required sections are correctly included
+1. **Add "a" (Appointment)**: Always required.  
+2. **Add "c" (Training schedule)**: `cohort_training` is true.  
+3. **Add "f" (Remote access)**: `normally_remote` is true.  
+4. **Verify No Other Sections**: Ensure no unverified sections (e.g., d, e, x, y) are added.  
 
 ## Cautions
-- Verify fields match reference data exactly
-- Do not add sections for false attributes (d, e, g)
-- Ensure no duplicate sections in draft
-- Submit only after all required sections are correctly written
+- Avoid adding sections without explicit policy linkage to facts.  
+- Do not assume requirements based on section names; strictly follow fact-based rules.  
+- Ensure no duplicates or omissions in the final draft.
 
 Current observations and environment feedback always override this skill.

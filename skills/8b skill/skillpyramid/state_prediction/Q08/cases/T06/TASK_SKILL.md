@@ -3,32 +3,29 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue configuration after pressing K2 (Red) with a BOTH_RIGHT position case.
+Apply key-specific position-based rearrangement rules for K2 (color R) with BOTH_RIGHT case to determine the queue state after pressing K2.
 
 ## Possible Strategies
-1. Confirm R card positions match BOTH_RIGHT case (positions 4–6).
-2. Apply shared position-case detection logic for K2/R.
-3. Predict queue state after rearrangement using observed movement patterns.
+1. Identify the target color (R) for K2
+2. Confirm both R cards are in positions 4-6 (BOTH_RIGHT)
+3. Apply the rule: Move the left R card to position 1, keep the right R card in its original position
+4. Generate the new queue state by reordering cards
 
 ## Retrieved Lessons
-- **detect-position-case-and-move**: Use position-case detection to identify card locations and apply movement rules.
-- **state-prediction-q08-h17**: For K2/R in BOTH_RIGHT, swap the first card in the first half (positions 1–3) to position 2, then move R cards to positions 1 and 6.
-- **state-prediction-q08-h04**: Observed movement for K2/R in BOTH_RIGHT involves swapping leftmost R to front and adjusting other cards.
+- **card-position-based-rearrangement**: BOTH_RIGHT case requires moving the left card to position 1
+- **state-prediction-q08-h18**: K2 (R) transformations follow shared position logic with key-specific overrides
+- **state-prediction-q08-h06**: K2's BOTH_LEFT case moves left R to position 3, implying BOTH_RIGHT follows shared logic
 
 ## Execution Checklist
-1. **Verify Position Case**: Confirm R cards are in positions 4–6 (current queue: R87 at 4, R96 at 5).
-2. **Apply Movement Rules**:
-   - Swap first card in first half (G47 at 1) to position 2.
-   - Move R cards to positions 1 and 6.
-3. **Resulting Queue**:
-   - Position 1: R87 (moved from 4)
-   - Position 2: G47 (swapped from 1)
-   - Position 3: G18 (unchanged)
-   - Position 4: B8 (unchanged)
-   - Position 5: B59 (unchanged)
-   - Position 6: R96 (moved from 5)
+- **Verify target color**: Confirm K2 maps to R
+- **Check position case**: Ensure both R cards (positions 4 and 5) are in the right half
+- **Apply transformation**: Move left R (position 4) to position 1
+- **Construct next_state**: 
+  - Position 1: R87 (from original position 4)
+  - Positions 2-6: G47, G18, B8, R96, B59 (unchanged except for R87 movement)
 
 ## Cautions
-- Assumes position-case consistency; verify card positions before applying movement rules.
-- Movement rules are task-specific and derived from observed patterns.
+- Assumes consistent application of shared position logic for BOTH_RIGHT case
+- Requires validation with environment feedback for accuracy
+- No explicit rule override for K2's BOTH_RIGHT case in retrieved skills
 Current observations and environment feedback always override this skill.

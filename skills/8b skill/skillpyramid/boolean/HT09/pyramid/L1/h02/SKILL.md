@@ -1,39 +1,31 @@
 ---
-name: ht-ht09-h02
+name: HT-ht09-h02
 description: |
-  Selects Songting Hotel when condition a is true, leveraging shared condition evaluation logic
+  Selects Songting Hotel when condition a is true using shared condition-to-hotel logic.
 ---
 
 # Hotel Selection for Condition a
 
 ## Purpose
-Chooses Songting Hotel when condition a is met, leveraging shared condition evaluation logic
+Selects Songting Hotel when condition a (meeting starts before 09:00 on the day after check-in) is true.
 
 ## When to Use
-- Condition a (meeting starts strictly before 09:00 on the day after check-in) is true
-- Standardized condition evaluation is required
+When evaluating a business trip itinerary where condition a is the first true condition.
 
 ## Inputs / Expected Context
-- Condition a status (meeting time)
-- Condition b status (train intercity leg)
-- Condition c status (three consecutive nights)
-- Default hotel option
+- Conditions a, b, c (boolean flags)
+- Hotel mapping rules for each condition
 
 ## Workflow
-[reuse skill: condition-evaluation-order | when: conditions need ordered evaluation | provides: a→b→c prioritization]
-1. Evaluate conditions using shared prioritization (a → b → c)
-2. If condition a is true, select Songting Hotel
-3. If condition a is false, follow shared logic for subsequent conditions
+[reuse skill: condition-to-hotel-selector | when: condition a is true | provides: hotel selection based on first true condition]
 
 ## Verification
-- Confirm condition a triggers Songting Hotel selection
-- Validate shared evaluation order is maintained
-- Ensure no condition override occurs outside defined sequence
+Confirm the selected hotel matches the first true condition's mapping or the default logic.
 
 ## Constraints / Guardrails
-- Must be used with condition-evaluation-order for proper prioritization
-- Condition a mapping is exclusive to this skill
-- Evaluation order cannot be modified without revalidation
+- Conditions must be evaluated in the strict order: a → b → c.
+- Default logic is only used when all three conditions are false.
+- Must be paired with condition-specific hotel mappings for accurate results.
 
 ## Output
-- Songting Hotel when condition a is true
+The hotel selected based on the first true condition or default logic.

@@ -1,38 +1,37 @@
 ---
 name: mx-mx06-h14
 description: |
-  Determines email priority using standardized condition evaluation logic from condition-evaluation-logic
+  Assign P0 priority when an email contains an explicit deadline (d), overriding other conditions. Delegates service failure logic to shared skill.
 ---
 
-# Email Priority Determination
+# Priority Assignment with Deadline Override
 
 ## Purpose
-Assigns email priority (P0-P3) using the organization's standardized condition evaluation framework
+Assign **P0** priority when an email contains an explicit deadline (d), overriding other conditions. Delegates service failure logic to shared skill.
 
 ## When to Use
-- When determining email priority according to organizational policy
-- When conditions a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request) are present
+- Emails with explicitly stated deadlines (d)
+- Emails where service failure (a) or customer impact with no workaround (b AND c) are present
 
 ## Inputs / Expected Context
-- a: Service failure reported
-- b: Customer business affected
-- c: No workaround available
-- d: Stated deadline
-- e: Executive sender
-- f: Explicit urgent request
+- Email content with explicit deadline (e.g., "delivery must be completed by 09:00 on November 10")
+- Email content indicating service failure (a) or customer impact with no workaround (b AND c)
 
 ## Workflow
-[reuse skill: condition-evaluation-logic | when: priority evaluation needed | provides: standardized priority determination]
+1. **Check for deadline (d):** If the email explicitly states a deadline, assign **P0** immediately.  
+2. **Check for service failure or customer impact with no workaround:**  
+   [reuse skill: priority-assignment-service-failure | when: service failure (a) or customer impact with no workaround (b AND c) | provides: P0 assignment]  
+   If true, assign **P0**.  
+3. **Check for executive sender (e) and urgent action (f):** If the sender is an executive and requests urgent action, assign **P0**.  
+4. **Default:** If none of the above, proceed to evaluate lower-priority conditions.
 
 ## Verification
-- Confirm priority level matches first true condition from condition-evaluation-logic
-- Validate that conditions are evaluated in sequence
-- Ensure default P3 is used when all conditions are false
+Confirm the email explicitly states a deadline (e.g., "delivery must be completed by 09:00 on November 10") or contains service failure (a) or customer impact with no workaround (b AND c). Ensure deadline (d) overrides other conditions.
 
 ## Constraints / Guardrails
-- Must use the standardized condition-evaluation-logic skill for priority determination
-- Maintains original task-specific context while reusing shared logic
-- Preserves priority mapping: P0 > P1 > P2 > P3
+- **Deadline (d) always overrides other conditions.**  
+- **Service failure (a) and customer impact with no workaround (b AND c) must be evaluated after deadline (d).**  
+- Do not assign P0 if deadline (d) is not explicitly stated.  
 
 ## Output
-- Priority level (P0-P3) based on first true condition
+Priority **P0** for emails with explicit deadlines (d), service failure (a), or customer impact with no workaround (b AND c).

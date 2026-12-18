@@ -3,45 +3,39 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the calibrated fixture output (`output:calibrate_bench`) by executing required processing steps using pre-existing treated core and activated joint from starting stock.
+Produce the calibrated fixture output (`output:calibrate_bench`) using the treated core and activated joint from starting stock, following sequential processing steps.
 
 ## Possible Strategies
-1. Validate availability of `output:activate_joint` and `output:treat_core` via `inspect`.
-2. Execute `shape_joint` to produce shaped joint (prerequisite for assembly).
-3. Execute `assemble_unit` to combine components (prerequisite for calibration).
-4. Execute `calibrate_bench` to produce final output.
-5. Submit completed workpiece using `finish_work_order`.
+1. **Form Core**: Convert the treated core into formed core using `form_core` (required for assembly).  
+2. **Shape Joint**: Use the activated joint (already present) to produce shaped joint via `shape_joint`.  
+3. **Assemble Unit**: Combine formed core and shaped joint into an assembled unit using `assemble_unit`.  
+4. **Calibrate Bench**: Execute `calibrate_bench` on the assembled unit to produce the target output.  
+5. **Submit**: Use `finish_work_order` to finalize the calibrated fixture output.  
 
 ## Retrieved Lessons
-- **dependency-w07-r06**: Direct tool execution for calibrated fixture production requires sequential execution of `shape_joint`, `assemble_unit`, and `calibrate_bench`.
-- **dependency-w07-r04**: Activated joint availability validation ensures `shape_joint` can proceed without reprocessing.
-- **dependency-w07-r01**: Treated core validation confirms starting stock sufficiency for core-related steps.
-- **dependency-w07-r19**: Prerequisite validation before operations prevents redundant processing and ensures workflow integrity.
+- **Dependency-w07-r15**: `calibrate_bench` requires prerequisites like formed core and assembled unit. Ensure all prior steps are completed before attempting calibration.  
+- **Product-Delivery-Workflow**: Sequential execution (`form_core → shape_joint → assemble_unit → calibrate_bench`) is critical to meet acceptance rules. Skipping steps invalidates the output.  
+- **Dependency-w07-r02**: Directly use `form_core` on treated core to avoid redundant processing.  
 
 ## Execution Checklist
-1. **Confirm prerequisites**:  
-   - Run `inspect` to verify `output:activate_joint` and `output:treat_core` are in `available_outputs`.  
-   - Ensure no missing dependencies for `shape_joint` or `assemble_unit`.  
-
-2. **Execute shape_joint**:  
-   - Call `shape_joint` to produce `output:shape_joint`.  
-   - Validate `output:shape_joint` appears in `available_outputs` via `inspect`.  
-
-3. **Execute assemble_unit**:  
-   - Call `assemble_unit` to produce `output:assemble_unit`.  
-   - Confirm `output:assemble_unit` is in `available_outputs` after execution.  
-
-4. **Execute calibrate_bench**:  
-   - Call `calibrate_bench` to produce `output:calibrate_bench`.  
-   - Verify `output:calibrate_bench` is added to `available_outputs` via `inspect`.  
-
-5. **Submit for acceptance**:  
-   - Call `finish_work_order` with target `output:calibrate_bench` to finalize the work order.  
+1. **Confirm Inputs**:  
+   - `output:treat_core` (already present in starting stock).  
+   - `output:activate_joint` (already present in starting stock).  
+2. **Form Core**:  
+   - Execute `form_core` to produce `output:form_core`.  
+3. **Shape Joint**:  
+   - Execute `shape_joint` to produce `output:shape_joint` (uses `output:activate_joint`).  
+4. **Assemble Unit**:  
+   - Execute `assemble_unit` with `output:form_core` and `output:shape_joint`.  
+5. **Calibrate Bench**:  
+   - Execute `calibrate_bench` on the assembled unit (requires `output:assemble_unit`).  
+6. **Finalize**:  
+   - Use `finish_work_order` to submit `output:calibrate_bench` upon successful calibration.  
 
 ## Cautions
-- **Avoid redundant processing**: Repeating completed operations (e.g., re-running `calibrate_bench`) permanently scraps the workpiece.  
-- **Prerequisite dependency**: Omitting `assemble_unit` or `shape_joint` will fail to meet the target’s acceptance rule.  
-- **Resource management**: Ensure sufficient work units (minimum 24) and remaining calls (minimum 32) for all steps.  
-- **Order sensitivity**: Execute `shape_joint` before `assemble_unit`, and `assemble_unit` before `calibrate_bench` to satisfy sequential dependencies.  
+- **Prerequisite Failures**: If `calibrate_bench` fails due to missing prerequisites (e.g., incomplete assembly), recheck prior steps (`form_core`, `shape_joint`, `assemble_unit`).  
+- **Resource Limits**: Ensure sufficient work units (minimum 24) for sequential processing.  
+- **No Parallel Steps**: Strictly follow the order to avoid invalidating the acceptance rule.  
+- **Submission Tool**: Only use `finish_work_order` after confirming `output:calibrate_bench` is available via inspection.  
 
 Current observations and environment feedback always override this skill.

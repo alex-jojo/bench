@@ -1,66 +1,43 @@
-# Supplier Application Review Framework
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate supplier applications by determining applicable checks based on attribute combinations, inspect required checks, compile findings, and submit reports with appropriate decisions.
+Review the supplier application by determining applicable checks based on the five public attributes and submit a report with findings and decision.
 
 ## Possible Strategies
-1. Inspect checks based on attribute combinations:
-   - Always inspect checks A and B
-   - Inspect check C if settlement_channel is direct
-   - Inspect check E if data_access is personal
-   - Inspect check F if onsite_service is true
-2. Use findings from inspections to determine approval or changes
-3. Complete all applicable checks even after defects are found
+1. Identify applicable checks using attribute combinations:
+   - Check C (Direct settlement documents) if `settlement_channel == "direct"`
+   - Check E (Data processing terms) if `data_access == "personal"`
+   - Check F (Onsite staff credentials) if `onsite_service == true`
+2. Inspect applicable checks in any order using `inspect(application_id, check_id)`
+3. Submit a report with findings and decision after completing all applicable checks
 
 ## Retrieved Lessons
-- **Check Applicability Rules**: 
-  - Check C applies to direct settlements (current profile: direct)
-  - Check E applies to personal data access (current profile: personal)
-  - Check F applies to onsite service (current profile: true)
-  - Checks A and B are always required
-- **Policy Constraints**: 
-  - Each check depends on at most two attributes
-  - Defective material does not invalidate applicability rules
-  - Budget limit: 12 tool calls (including submission)
+- **Check C**: Applicable when `settlement_channel == "direct"` (confirmed in R08 and R18)
+- **Check E**: Applicable when `data_access == "personal"` (confirmed in R10, R15, R18)
+- **Check F**: Applicable when `onsite_service == true` (confirmed in R10, R15)
+- **Checks A/B**: Applicability depends on entity ID/name matches (material data), but no clear public attribute rules
 
 ## Execution Checklist
-1. **Inspect Check A (Entity identity)**  
-   - Verify applicant's name matches credential  
-   - Use material handle: M1  
-   - Expected finding: consistent  
-
-2. **Inspect Check B (Account ownership)**  
-   - Compare account owner's entity ID with applicant's  
-   - Use material handle: M2  
-   - Expected finding: consistent  
-
-3. **Inspect Check C (Direct settlement documents)**  
-   - Validate document number, issuer verification, and validity  
-   - Use material handle: M3  
-   - Expected finding: consistent  
-
-4. **Inspect Check E (Data processing terms)**  
-   - Confirm purpose limitations, access controls, and deletion terms  
-   - Use material handle: M5  
-   - Expected finding: consistent  
-
-5. **Inspect Check F (Onsite staff credentials)**  
-   - Verify staff employer and credential validity  
-   - Use material handle: M6  
-   - Expected finding: consistent  
-
-6. **Submit Report**  
-   - Include all applicable checks with findings and evidence IDs  
-   - Decision: approve (if all findings are consistent)  
-   - Reserve one call for submission  
+1. **Inspect Check C** (Direct settlement documents):
+   - Call: `inspect("P1", "C")`
+   - Verify document number, issuer verification, and validity on application date
+2. **Inspect Check E** (Data processing terms):
+   - Call: `inspect("P1", "E")`
+   - Confirm presence of purpose limitations, access controls, and deletion terms
+3. **Inspect Check F** (Onsite staff credentials):
+   - Call: `inspect("P1", "F")`
+   - Verify staff member's employer and credential validity
+4. **Submit Report**:
+   - Call: `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
+   - Include findings and evidence IDs from inspections
+   - Use `request_changes` if any check has a defective finding
 
 ## Cautions
-- Ensure checks are evaluated based on exact attribute combinations
-- Avoid including non-applicable checks (e.g., Check D for direct settlements)
-- Verify findings against material evidence
-- Complete all checks even if defects are found
-- Monitor tool call budget (12 calls max)
+- Material defects in checks (e.g., invalid credentials) require `request_changes`
+- Ensure all applicable checks are inspected before submission
+- Attribute combinations may trigger multiple checks (e.g., `data_access == "personal"` triggers Check E)
+- Entity ID/name checks (A/B) depend on material data not directly tied to public attributes
 
 Current observations and environment feedback always override this skill.

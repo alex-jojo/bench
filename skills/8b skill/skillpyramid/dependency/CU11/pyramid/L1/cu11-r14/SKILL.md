@@ -1,33 +1,44 @@
 ---
 name: dependency-cu11-cu11-r14
 description: |
-  Skill: Print Installation Prerequisite Dependency with Runtime Readiness
+  Skill: Print Installation Prerequisite Dependency with Shared Foundation
 ---
 
-### Skill: Print Installation Prerequisite Dependency with Runtime Readiness  
-**Supported Rules:**  
-- The installation of `print_ready` requires `runtime_ready` as a prerequisite, which must be explicitly installed first.  
-- The failure to install `print_ready` (step 5) confirms a missing prerequisite, which is resolved by ensuring `runtime_ready` is installed.  
+### Skill: Print Installation Prerequisite Dependency  
+**Supported Rules**:  
+- **Install only missing components** required for `print_ready` (e.g., `layout_ready`, `text_ready`, or others).  
+- **Prerequisites must be met** before installing `print_ready`; missing prerequisites cause irreversible failure.  
+- **Independent installations** (e.g., `install_font`, `install_glyph`) can be reordered but must complete before `print_ready`.  
 
-**Observations:**  
-- `print_ready` installation failed with `missing_processing_prerequisite`, indicating a dependency gap.  
-- `runtime_ready` is now explicitly required as a prerequisite, resolving the unresolved dependency.  
+## Purpose
+Installs the shared runtime → glyph → font sequence as foundational prerequisites for print-ready workflows.
 
-**Unresolved Cases:**  
-- The exact prerequisite for `print_ready` remains unidentified, but `runtime_ready` is confirmed as a critical dependency.  
+## When to Use
+- When requiring foundational components for print workflows
+- After installing the shared foundation sequence
+- When starting with empty starting_stock or needing to reset component state
 
-**Applicability:**  
-This skill applies to workflows requiring `print_ready` where `runtime_ready` must be installed first to avoid irreversible failures.
+## Inputs / Expected Context
+- Available work units (minimum 3 units required)
+- No pre-installed components in starting_stock
+- Legal installation order constraints must be respected
 
-### Workflow
-1. [reuse skill: install-runtime | when: runtime readiness required | provides: runtime_ready]
-2. Confirm `runtime_ready` is added to `available_outputs` via inspection.
-3. Proceed with `print_ready` installation, ensuring all other prerequisites (e.g., `preview_ready`, `raster_ready`) are met.
+## Workflow
+1. [reuse skill: install-runtime-glyph-font-sequence | when: foundation required | provides: runtime, glyph, font readiness]
+2. [reuse skill: install_layout | when: layout required | provides: layout processing]
+3. [reuse skill: install_text | when: text required | provides: text readiness]
 
-### Verification
-Check that `runtime_ready` appears in `available_outputs` after installation. This confirms the prerequisite is met for `print_ready`.
+## Verification
+- Confirm runtime_ready, glyph_ready, font_ready, layout_ready, and text_ready in available_outputs
+- Ensure no image voiding through sequential installation
+- Validate work unit consumption (3 units used for foundation, 1 each for layout/text)
 
-### Constraints / Guardrails
-- **Single-Use:** Installing `print_ready` without `runtime_ready` or with missing prerequisites voids the image.  
-- **Prerequisite Enforcement:** `runtime_ready` must be installed first to avoid irreversible failures.  
-- **No Overlap:** This skill strictly enforces `runtime_ready` as a prerequisite for `print_ready`, separate from other dependencies.
+## Constraints / Guardrails
+- Must install foundation sequence before other components
+- Missing any component voids the image
+- Each installation consumes 1 work unit
+- Cannot install components out of sequence
+- Requires 5 work units minimum (3 for foundation, 1 each for layout/text)
+
+## Output
+Available_outputs containing runtime_ready, glyph_ready, font_ready, layout_ready, and text_ready

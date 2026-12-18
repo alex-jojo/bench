@@ -1,36 +1,31 @@
-# Hotel Selection for Train Arrival
+# Condition-Based Hotel Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects Qinglan Hotel when the lead guest arrives via train (condition `b = true`) and meets the company's travel policy conditions.
+Select a hotel based on trip conditions a (meeting time), b (arrival transport), c (stay duration), and a default fallback. Conditions are evaluated in order: a → b → c → default.
 
 ## Possible Strategies
-1. Evaluate conditions in priority order (a > b > c > d)
-2. Check if lead guest arrives via train (condition b)
-3. Confirm meeting time (condition a) and stay duration (condition c)
-4. Validate arrival time (condition d) and first visit status (condition e)
-5. Apply hotel selection based on first true condition
+1. **Check condition a**: If the first meeting after check-in starts before 09:00, select **Qinglan Hotel**.
+2. **Check condition b**: If arrival is via train (not coach, flight, or car), select **Yunbo Hotel**.
+3. **Check condition c**: If the booking covers at least three consecutive nights, select **Hechuan Hotel**.
+4. **Default**: If all conditions a, b, c are false, select **Qinglan Hotel**.
 
 ## Retrieved Lessons
-- When condition `b = true` (train arrival), Qinglan Hotel is selected per hotel-selection-train-arrival
-- Train arrival overrides lower-priority conditions due to evaluation priority
-- Must respect strict condition order (a > b > c > d) per HT-ht01-h13
-- Default selection only applies when all conditions are false
+- **Condition a**: Meeting time determines Qinglan Hotel (confirmed by H05, H10). 
+- **Condition b**: Train arrival overrides other conditions and selects Yunbo Hotel (confirmed by H03, H16). 
+- **Condition c**: Three consecutive nights select Hechuan Hotel (confirmed by H15, H20). 
+- **Default**: Qinglan Hotel is the fallback if all conditions fail (confirmed by H12, H14).
 
 ## Execution Checklist
-- Verify lead guest's intercity transport is a train (b = true)
-- Confirm meeting starts at 09:10 (a = false)
-- Check stay duration of 5 nights (c = true)
-- Validate arrival time of 21:15 (d = false)
-- Confirm first visit status (e = true)
-- Ensure single traveler (f = false)
-- Apply Qinglan Hotel selection due to condition b priority
+- **Verify condition a**: Is the first meeting strictly before 09:00? (Answer: No, meeting starts at 09:10.) 
+- **Verify condition b**: Is the lead guest's arrival via train? (Answer: Yes, intercity train from a neighboring city.) 
+- **Apply condition b result**: Select **Yunbo Hotel** as it is the first true condition. 
+- **Skip conditions c and default**: Since condition b is true, no further checks are needed.
 
 ## Cautions
-- Do not override condition evaluation order
-- Ensure train arrival status is confirmed
-- Verify all conditions are checked before default selection
-- Maintain priority order (a > b > c > d) for accurate selection
+- Conditions must be evaluated in strict order: **a → b → c → default**. 
+- Ensure arrival method (train, coach, flight, car) is correctly parsed. 
+- The default selection (**Qinglan Hotel**) is only used if all conditions a, b, c are false. 
 
 Current observations and environment feedback always override this skill.

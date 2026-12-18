@@ -1,41 +1,22 @@
 ---
 name: dependency-r11-r10
 description: |
-  Produce mapped_rows by expanding period group and indexing accounts before mapping lines.
+  Provisional Skill: **Mapping Requires Prerequisite Expansions and Indexing** with reuse of direct-group-expansion
 ---
 
-### Produce Mapped Rows
+### Provisional Skill: **Mapping Requires Prerequisite Expansions and Indexing**
 
-**Purpose**  
-Generate `mapped_rows` by first expanding the period group and building the account index, then applying the mapping operation.
+**Supported Rules:**  
+1. **Order Dependency:** [reuse skill: direct-group-expansion | when: expand store | provides: store_expanded] and [reuse skill: direct-group-expansion | when: expand period | provides: period_expanded] must precede `map_lines` to ensure data structure readiness.  
+2. **Indexing Necessity:** `index_accounts` is a mandatory prerequisite for `map_lines` to assign reporting lines.  
+3. **Publication Timing:** `publish` can only occur after `mapped_rows` is generated and all required outputs are available.  
 
-**When to Use**  
-Use this skill when the target output is `mapped_rows` and the initial worksheet lacks `period_expanded` or `account_index`. It assumes the period expansion is required but does not handle store expansion or aggregation.
+**Applicability:**  
+This sequence applies when the target deliverable is `mapped_rows`, and the starting_stock includes `base_worksheet`, `account_expanded`, and `dictionary_attached`. It assumes the need to expand store/period groups and build an account index.  
 
-**Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch and `dictionary_attached` if accounts require mapping.  
-- No intermediate outputs like `store_expanded` are required for this workflow.  
-- The `expand-group-output` skill is available for expanding the period group.  
+**Unresolved Cases:**  
+- **Untested Possibility:** Could `expand_account` be omitted if `account_expanded` is already in starting_stock? The evidence does not rule this out, as the trajectory did not require it.  
+- **Alternative Path:** If `period_expanded` is not needed, `expand_period` might be skipped, but this would depend on downstream requirements not observed here.  
 
-**Workflow**  
-1. **Expand Period Group**:  
-   [reuse skill: expand-group-output | when: expand period | provides: period_expanded]  
-   Use the shared `expand-group-output` skill to materialize `period_expanded` for the worksheet.  
-2. **Build Account Index**:  
-   Execute `index_accounts` to create the mapping reference for account-to-key relationships.  
-3. **Map Lines**:  
-   Apply `map_lines` to assign reporting lines to original postings using the indexed accounts.  
-
-**Verification**  
-- Confirm `period_expanded` is added to `available_outputs` after step 1.  
-- Validate `account_index` exists before step 3.  
-- Ensure `mapped_rows` appears in `available_outputs` after mapping.  
-
-**Constraints / Guardrails**  
-- Only supports period expansion via the shared skill; store expansion is not handled here.  
-- Requires `dictionary_attached` for account mapping, but does not manage dictionary attachment.  
-- Assumes `index_accounts` is valid and does not verify its correctness.  
-
-**Output**  
-- The `mapped_rows` output materialized on the worksheet.  
-- The worksheet remains unmodified beyond the required mapping steps.
+**Cited Evidence:**  
+Trajectory R10 successfully achieved the target by following `[reuse direct-group-expansion for store] → index_accounts → [reuse direct-group-expansion for period] → map_lines → publish`, with all steps validated as non-voided and publication accepted. This establishes the efficacy of the sequence but does not exclude other valid paths.

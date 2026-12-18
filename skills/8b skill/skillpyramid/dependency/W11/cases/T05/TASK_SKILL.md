@@ -1,33 +1,32 @@
-# Assemble, Tune, Package, and Deliver Product
+# Product Delivery Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce and deliver a qualified product using pre-formed core and activated joint components from starting stock.
+Produce and deliver a qualified product using pre-processed core and joint components, following sequential processing steps.
 
 ## Possible Strategies
-1. Assemble the unit using pre-existing formed core and shaped joint (no additional processing needed)
-2. Tune the assembled unit to meet quality requirements
-3. Package the tuned unit for delivery
-4. Submit the packaged product for delivery acceptance
+1. Confirm pre-existing core and joint components from starting_stock
+2. Execute required processing steps in optimal order
+3. Package the completed product
+4. Submit for delivery acceptance
 
 ## Retrieved Lessons
-- **Avoid redundant processing** (dependency-w11-r20): Starting stock already contains treated_core, formed_core, shaped_joint, and activated_joint. Do not reprocess these outputs.
-- **Assembly dependency** (dependency-w11-r13): assemble_unit requires form_core and treat_core (both present in starting stock)
-- **Joint dependency** (dependency-w11-r12): shaped_joint requires activate_joint (already present)
-- **Sequential processing** (dependency-w11-r08): Delivery requires all intermediate outputs (assemble_unit → tune_unit → package_unit)
+- **Direct Processing**: Use tools directly when prerequisites are already present in starting_stock (direct-processing-with-prerequisite)
+- **Sequential Processing**: Follow dependency order for product delivery (dependency-w11-r08)
+- **Workflow Structure**: Adhere to delivery workflow structure with required steps (dependency-w11-r09)
 
 ## Execution Checklist
-1. **Verify starting stock**: Confirm treated_core, formed_core, shaped_joint, and activated_joint are available (already present)
-2. **Assemble unit**: Run `assemble_unit` (requires form_core and treat_core from starting stock)
-3. **Tune unit**: Run `tune_unit` (requires assembled_unit output)
-4. **Package unit**: Run `package_unit` (requires tuned_unit output)
-5. **Deliver product**: Use `deliver` tool with packaged unit and all required outputs
+1. **Verify Starting Stock**: Confirm treated_core, formed_core, shaped_joint, and activated_joint are present
+2. **Assemble Unit**: Run `assemble_unit` using formed_core and activated_joint
+3. **Calibrate Bench**: Run `calibrate_bench` to produce calibrated_fixture
+4. **Tune Unit**: Run `tune_unit` using calibrated_fixture
+5. **Package Unit**: Run `package_unit` to create final product
+6. **Deliver**: Submit product using `deliver` tool
 
 ## Cautions
-- Do not reprocess pre-existing outputs (e.g., shape_joint or activate_joint)
 - Ensure all required outputs are available before submission
-- Use `inspect` to verify available_outputs before each processing step
-- Avoid redundant calls to completed tools
-
-Current observations and environment feedback always override this skill.
+- Avoid redundant processing of already present components
+- Verify work unit availability for each step
+- Do not skip calibration steps required for tuning
+- Confirm packaging is complete before final delivery

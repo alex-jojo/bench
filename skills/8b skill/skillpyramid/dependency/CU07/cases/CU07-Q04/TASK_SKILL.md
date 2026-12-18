@@ -1,37 +1,33 @@
-# Print Ready Installation Skill
+# Print Ready Installation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Print component to achieve `print_ready` output when prerequisites are met, using minimal calls and work units.
+Install the Print component to achieve `print_ready` output by ensuring all prerequisite components are installed through a validated sequence, then submit the completed workstation.
 
 ## Possible Strategies
-1. Verify that all prerequisites (`font_ready`, `glyph_ready`, `layout_ready`, `raster_ready`, `runtime_ready`, `text_ready`) are already available from starting_stock.
-2. Install the `print` component using `install_print` to produce `print_ready`.
-3. Submit the installation once `print_ready` is confirmed.
+1. Inspect available outputs to confirm prerequisite status
+2. Install missing components from the sequential prerequisite sequence (glyph → font → text → layout → raster → pdf → export) if needed
+3. Install Print component to produce `print_ready`
+4. Submit when all required outputs are ready
 
 ## Retrieved Lessons
-- **Prerequisite Validation**: The starting_stock already includes `font_ready`, `glyph_ready`, `layout_ready`, `raster_ready`, `runtime_ready`, and `text_ready`, fulfilling all dependencies for `print_ready` (as inferred from dependency-cu07-cu07-r13 and runtime-glyph-installation).
-- **Single-Use Installation**: Installing `print` directly is valid since no prerequisites are missing. Reusing existing components avoids unnecessary steps.
-- **Resource Efficiency**: With 11 work units available, installing `print` consumes 1 unit, leaving 10 for potential future steps (though submission is the final action).
+- Use the shared sequential installation pattern from dependency-cu07-cu07-r14 to ensure export_ready is available before installing Print
+- Verify runtime readiness as a foundational requirement from dependency-cu07-cu07-r07
+- Reuse shared sequences for text-related components from dependency-cu07-cu07-r19
 
 ## Execution Checklist
-1. **Inspect Initial State**:  
-   - Confirm `print_ready` is not in `available_outputs`.  
-   - Verify all prerequisites (`font_ready`, `glyph_ready`, `layout_ready`, `raster_ready`, `runtime_ready`, `text_ready`) are present.  
-
-2. **Install Print Component**:  
-   - Execute `install_print` to produce `print_ready`.  
-   - Ensure no irreversible failures (e.g., installing a component already ready).  
-
-3. **Submit Installation**:  
-   - Use `submit_installation` once `print_ready` is confirmed in `available_outputs`.  
-   - Validate that no missing components exist (e.g., `layout_ready` or `text_ready` are already present).  
+1. **Inspect available outputs** using `inspect` to confirm:
+   - `runtime_ready` is present (already in starting stock)
+   - `export_ready` is available (not in starting stock, requires installation)
+2. **Install missing components** in sequence if needed:
+   - If `export_ready` is not available, install `pdf` (install_pdf) and then `export` (install_export)
+3. **Install Print** (install_print) to produce `print_ready`
+4. **Submit installation** (submit_installation) when all required outputs are ready
 
 ## Cautions
-- **Prerequisite Dependency**: If `print_ready` implicitly depends on an unlisted component (e.g., `pdf_ready`), this sequence may fail. However, the starting_stock does not include such components, so risks are minimized.  
-- **Work Unit Allocation**: Reserve sufficient work units (11 available) to avoid premature exhaustion. Installing `print` consumes 1 unit, leaving 10 for potential future steps.  
-- **Irreversible Failures**: Installing `print` without prerequisites (e.g., missing `raster_ready`) voids the image. However, the starting_stock includes all required components.  
-- **Submission Timing**: Submit only when `print_ready` is explicitly available in `available_outputs` to avoid invalid submissions.  
-
+- Installing with missing prerequisites (like `export_ready`) voids the image
+- Ensure sufficient work units (11 available) for all installation steps
+- Verify `print_ready` is available before submission
+- Do not reorder components in the sequential installation sequence
 Current observations and environment feedback always override this skill.

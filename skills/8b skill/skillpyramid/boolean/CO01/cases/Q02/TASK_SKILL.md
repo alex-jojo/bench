@@ -1,34 +1,37 @@
-# Team Assignment Based on Path Patterns
+# File Path Team Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assigns the correct team to a file path based on predefined conditions, ensuring the highest priority condition determines ownership.
+Identify the correct team for file paths by prioritizing payments module paths, then generated directories, and finally test files.
 
 ## Possible Strategies
-1. Parse the file path into components and check for the presence of key directories
-2. Evaluate conditions in priority order: 
-   - Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (payments team)
-   - Check for any directory components being `generated`, `v2`, or `models` (core team)
-   - Check if the path starts with `sdk/tests/` (quality team)
-   - Default to core team if no conditions match
+1. Check if the path matches the payments module pattern (sdk/src/payments/ or sdk/tests/payments/)
+2. If not, check for generated, v2, or models directories at any depth
+3. If found, assign to @example/sdk-tooling
+4. If not generated, check if path starts with sdk/tests/
+5. If found, assign to @example/quality
+6. If none match, default to @example/core
 
 ## Retrieved Lessons
-- Prioritized condition evaluation: payments directory takes precedence over all other conditions
-- Generated/v2/models directories at any depth trigger core team ownership
-- Tests directories trigger quality team ownership
-- Default fallback is core team ownership
+- Generated directories (c) override test directories (b) per co-co01-h04
+- Payments module paths (a) take precedence over all other conditions per co-co01-h13
+- Models directories (e) default to core team per co-co01-h15
+- .py files default to core team unless other conditions apply
 
 ## Execution Checklist
-- Split the path into components using `/` as delimiter
-- Check if any component is exactly `payments` immediately after `sdk/src/` or `sdk/tests/`
-- If not, check if any component is `generated`, `v2`, or `models` (at any depth)
-- If not, check if path starts with `sdk/tests/`
-- If none match, default to `@example/core`
+- Check if path starts with sdk/src/payments/ or sdk/tests/payments/ (condition a)
+- If not, check for generated/v2/models directories (conditions c/d/e)
+- If found, select @example/sdk-tooling
+- If not generated, check if path starts with sdk/tests/ (condition b)
+- If found, select @example/quality
+- If none match, default to @example/core
 
 ## Cautions
-- Assumes standard directory structure; may need adjustment for non-standard layouts
-- Conditions are evaluated in strict order: payments → generated/v2/models → tests → default
-- The presence of `generated`, `v2`, or `models` in any directory level triggers `@example/core` unless overridden by a higher-priority condition
+- Payments module paths override all other conditions
+- Generated directories take priority over test directories
+- Models directories default to core team
+- .py files default to core team unless other conditions apply
+- Ensure conditions are evaluated in strict priority order
 
 Current observations and environment feedback always override this skill.

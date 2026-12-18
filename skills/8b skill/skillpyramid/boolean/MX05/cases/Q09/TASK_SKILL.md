@@ -1,39 +1,36 @@
-# Email Priority Determination
+# Email Priority Evaluation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign priority (P0-P3) to emails based on service failure, business impact, deadlines, executives, and urgent requests.
+Determine email priority (P0-P3) by evaluating service failure, executive sender, and urgent business impact conditions in sequence according to organizational policy.
 
 ## Possible Strategies
-Evaluate conditions in order: 
-1. **Service failure (a), business impact (b), or no workaround (c)** → P0
-2. **Deadline (d) or executive sender (e)** → P1
-3. **Explicit urgent request (f)** → P2
-Default to P3 if none apply.
+1. Check for service failure (a) using the service-failure-p0-trigger skill
+2. If service failure is confirmed, assign P0 immediately
+3. If no service failure, check if sender is executive (e) for P0
+4. If no executive sender, evaluate business impact (b), deadline (d), or urgent request (f) for P1/P2
+5. Default to P3 if none of the above conditions apply
 
 ## Retrieved Lessons
-- **MX-mx05-h04**: Deadline (d) and executive sender (e) elevate priority to P1 even with service failure (a) or business impact (b). 
-- **email-priority-determination-framework**: Conditions are evaluated in order, with P0 > P1 > P2 > P3. 
-- **MX-mx05-h06**: Deadline (d) alone does not trigger P0 unless combined with a or b. 
+- Service failure (a) triggers P0 regardless of other conditions
+- Executive sender (e) can trigger P0 if no service failure
+- Deadline (d) and business impact (b) trigger P1 if no service failure
+- Urgent request (f) overrides deadline (d) for P1
 
 ## Execution Checklist
-1. **Check for P0**: 
-   - Is there a service failure (a)? ✅ Yes
-   - Is the customer's business affected (b)? ✅ Yes
-   - Is there no workaround (c)? ❌ No (workaround available)
-   - **Result**: P0 condition (a OR b OR c) is true → **P0** is the first true condition.
-2. **Check for P1**: 
-   - Is there a deadline (d)? ✅ Yes
-   - Is the sender an executive (e)? ✅ Yes
-   - **Result**: P1 condition (d OR e) is true, but P0 already applies.
-3. **Check for P2**: 
-   - Is there an explicit urgent request (f)? ❌ No
-   - **Result**: P2 condition is false.
+1. Confirm service failure (a) via technical team confirmation
+2. Check sender role (e) - Chief Operating Officer is an executive
+3. Verify deadline (d) - November 10 at 09:00
+4. Confirm business impact (b) - customer work blocked
+5. Check workaround availability (c) - workaround available
+6. Evaluate urgent request (f) - "Please follow up on the usual schedule" indicates no urgent request
 
 ## Cautions
-- **P0 overrides P1**: Service failure (a) or business impact (b) takes precedence over deadlines (d) or executives (e). 
-- **Deadline alone is insufficient**: P1 requires either d or e, but not both, and only if P0 conditions are false. 
-- **Workaround availability (c)** negates P0 only if a or b is false. 
+- Service failure (a) takes precedence over all other conditions
+- Executive sender (e) only triggers P0 if no service failure
+- Deadline (d) is only relevant if no service failure
+- Workaround availability (c) only affects priority if business impact (b) is present
+- "Follow usual schedule" indicates no urgent request (f)
 
 Current observations and environment feedback always override this skill.

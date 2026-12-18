@@ -1,42 +1,37 @@
 ---
 name: state-prediction-tk07-h13
 description: |
-  Skill: Valve Action Rules Based on Comparison with Reused Atomic Logic
+  Skill: Valve Rule Inference from Trajectory Observations using shared delta application
 ---
 
-# Skill: Valve Action Rules Based on Comparison
+### Skill: Valve Rule Inference from Trajectory Observations
 
-## Purpose
-Applies conditional level changes to tanks based on pairwise comparisons between connected valves (V1-V3), using a shared atomic skill for core adjustment logic. Handles specific valve-comparison scenarios while retaining unique case handling.
+**Supported Rules:**  
+- **V1 (A & B):**  
+  - **Comparison HIGH (B > A):** Delta vector `[+1, -1, 0, 0]` (from step 6).  
+  - **Comparison LOW (A > B):** Not observed in the provided data.  
+  - **Comparison EQUAL (A = B):** Not observed in the provided data.  
 
-## When to Use
-- When a valve (V1, V2, or V3) is opened and its connected tanks' comparison state is known.
-- For all comparison types (HIGH, EQUAL, LOW) across all valves.
+- **V2 (B & C):**  
+  - **Comparison HIGH (B > C):** Delta vector `[0, 0, -1, 0]` (from step 2).  
+  - **Comparison LOW (C > B):** Not observed in the provided data.  
+  - **Comparison EQUAL (B = C):** Not observed in the provided data.  
 
-## Inputs / Expected Context
-- Current tank levels [A, B, C, D]
-- Valve to open (V1, V2, or V3)
-- Comparison result (HIGH, EQUAL, LOW) between the valve's connected tanks
+- **V3 (C & D):**  
+  - **Comparison EQUAL (C = D):** Delta vector `[0, +1, +1, 0]` (from step 1).  
+  - **Comparison HIGH (C > D):** Delta vector `[0, +1, 0, 0]` (from step 3) and `[1, -1, +1, 0]` (from step 4). **Inconsistency detected**—same comparison case yields different deltas.  
+  - **Comparison LOW (D > C):** Not observed in the provided data.  
 
-## Workflow
-1. **Determine comparison**: Identify the comparison state (HIGH, EQUAL, LOW) between the valve's connected tanks.
-2. **Apply adjustments**: 
-   ```text
-   [reuse skill: valve-adjustment-based-on-comparison | when: comparison determined | provides: tank level adjustments]
-   ```
-3. **Handle unique cases**: 
-   - For Valve V3, when C=6 and D=3 (HIGH), ensure D decreases by 1 as per the rule, even if observation shows no change (potential data inconsistency).
-   - For Valve V1, when A < B (HIGH), confirm B decreases by 1 while A increases by 1 (as per rule, despite step 6's ambiguous outcome).
+**Unresolved Cases:**  
+- **V3 HIGH Case:** Delta vectors vary between `[0, +1, 0, 0]` and `[1, -1, +1, 0]`, suggesting potential missing data or non-fixed rules.  
+- **V1 and V2 LOW/EQUAL Cases:** No observations to infer rules, leaving these cases untested.  
 
-## Verification
-- Confirm comparison result matches the valve's connected tanks.
-- Validate that the shared skill's adjustments are applied correctly.
-- Ensure unique cases are handled as specified.
+**Observations:**  
+- The trajectory confirms that **V3's EQUAL case** uses `[0, +1, +1, 0]`, and **V2's HIGH case** uses `[0, 0, -1, 0]`.  
+- **Step 4** and **Step 5** for V3 show conflicting deltas for the same comparison case, indicating possible errors in the data or unaccounted variables.  
+- **Step 6** for V1 demonstrates a delta of `[0, -1, 0, 0]` for HIGH, but earlier steps (e.g., step 5) show a different pattern, highlighting inconsistency.  
 
-## Constraints / Guardrails
-- Only the specified valve is active; others remain unchanged.
-- Zero-clamping is enforced through the shared skill's workflow.
-- Comparison results must be HIGH, EQUAL, or LOW.
+**Conclusion:**  
+The provided trajectory supports rules for specific valve-comparison pairs but contains unresolved inconsistencies. Future tasks should prioritize testing the observed rules (V2 HIGH, V3 EQUAL) while acknowledging the ambiguity in V3 HIGH and V1 LOW/EQUAL cases.
 
-## Output
-Adjusted tank levels [A, B, C, D] after applying the valve's comparison-based changes, with unique case adjustments applied.
+[reuse skill: valve-delta-application | when: valve-comparison-case determined | provides: delta vector application]

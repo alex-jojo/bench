@@ -1,35 +1,41 @@
 ---
-name: multi-select-mr10-r03
+name: device-requirements-training-remote-presentation-breakout
 description: |
-  Ensures device y is on when breakout_groups is true, unless training is also true
+  Configures room devices for training sessions with remote attendees, presentations, and breakout groups using shared setup
 ---
 
-### Provisional Skill: Device y Must Be On When Breakout Groups Are True (with Training Check)
+# Device Requirements for Training with Remote Attendees, Presentation, and Breakout Groups
 
-**Purpose**  
-Ensure device `y` is on when `breakout_groups` is true, but defer to the `activate-a-b-deactivate-y` skill when `training` is also true.
+## Purpose
+Configures room devices for training sessions with remote attendees, presentations, and breakout groups using shared setup
 
-**When to Use**  
-- `breakout_groups` is true  
-- `training` is false (this skill handles the non-training case; training scenarios use `activate-a-b-deactivate-y`)  
+## When to Use
+- When **training** is true
+- When **remote_attendees** is true
+- When **presentation** is true
+- When **breakout_groups** is true
 
-**Inputs / Expected Context**  
-- Booking attributes: `breakout_groups: true`  
-- Initial device states may vary  
+## Inputs / Expected Context
+- Room booking request
+- **training**, **remote_attendees**, **presentation**, and **breakout_groups** attributes
 
-**Workflow**  
-1. [reuse skill: activate-a-b-deactivate-y | when: training is true | provides: training+breakout configuration]  
-2. If `training` is false:  
-   - Turn on device **y** if it is off  
+## Workflow
+1. [reuse skill: main-lighting-and-door-sign | when: room preparation | provides: basic lighting and occupancy indication]
+2. Enable **video conferencing terminal (d)** for remote attendees
+3. Enable **projector (c)** for presentation
+4. Enable **shared whiteboard link (f)** for breakout groups and training
+5. Confirm readiness with final check
 
-**Verification**  
-- Confirm `y` is on (unless `training` is true)  
-- Ensure no unintended changes to other devices  
+## Verification
+- **d**, **c**, and **f** are enabled in the on-list
+- Shared setup (**a**, **b**) is confirmed through reuse
+- No conditional exceptions based on attributes
 
-**Constraints / Guardrails**  
-- Only applies when `breakout_groups` is true and `training` is false  
-- Does not modify devices other than `y`  
-- Dependent on `activate-a-b-deactivate-y` for training scenarios  
+## Constraints / Guardrails
+- **d**, **c**, and **f** are required for their respective attributes
+- Shared setup (**a**, **b**) is always required through reuse
+- Must enable shared setup before other devices
+- **x** is explicitly excluded
 
-**Output**  
-- Device `y` is on (unless `training` is true)
+## Output
+Confirmed room configuration with video conferencing, projection, whiteboard, and basic lighting/occupancy indication

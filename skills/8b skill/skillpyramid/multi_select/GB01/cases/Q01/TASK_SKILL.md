@@ -3,48 +3,33 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine which items to include in a gift box for a first-time customer order, ensuring exactly one unit of each required item is packed and sealed.
+Determine required items for a first-order gift box when birthday, member, and gift_wrap attributes are false, ensuring exactly one unit of each required item is packed before sealing.
 
 ## Possible Strategies
-1. **Identify required items** based on `first_order` being true:
-   - Pack **a (Tea)** and **d (Tasting sample)** as per Profile-22 rules (multi-select-gb01-r11)
-   - Avoid **b (Cookies)** since `member` is false
-   - Exclude **c (Birthday card)** since `birthday` is false
-   - Skip **e (Ribbon)** and **f (Padding)** since `gift_wrap` is false
-   - Omit **x (Sticker)** and **y (Coaster)** as no conditions apply
-
-2. **Pack items** in any order, ensuring only required items are included
-3. **Seal** the box only after confirming exactly the required items are present
+1. Identify required items based on `first_order=true` and other attributes being false.
+2. Pack exactly one unit of each required item.
+3. Seal the box with no extra items.
 
 ## Retrieved Lessons
-- **Gift Box Packing Rules for Profile-22 (multi-select-gb01-r11)**: 
-  - `a` (Tea) and `d` (Tasting sample) are required for `first_order` = true
-  - `x` (Brand sticker) was incorrectly included in a previous attempt, confirming it's not required
-  - `f` (Padding) is only required for `courier` = true (not applicable here)
-
-- **Gift Box Packing by Attributes (gift-box-packing-by-attributes)**:
-  - First-time customers require `a` (Tea) and `b` (Cookies) when `first_order` = true
-  - However, `b` (Cookies) is excluded here due to `member` = false
-  - `d` (Tasting sample) is always included in first-order profiles
+- **Item a (Tea)**: Required when `member` is false or `first_order` is true (confirmed in R02 and R05).
+- **Item b (Cookies)**: Required when `first_order` is true (confirmed in R05 and R02).
+- **Item d (Tasting sample)**: Required when `first_order` is true (confirmed in R05).
+- **Items c, e, f, x, y**: Not required under this profile (no evidence of inclusion in successful attempts).
 
 ## Execution Checklist
-1. **Check order attributes**:
-   - Confirm `first_order` = true
-   - Verify `member`, `birthday`, `gift_wrap`, and `courier` are false
-
-2. **Pack required items**:
-   - Call `pack("a")` for Tea (required for first_order)
-   - Call `pack("d")` for Tasting sample (required for first_order)
-   - Skip all other items as they are not required for this profile
-
-3. **Seal the box**:
-   - Call `seal()` after confirming the box contains exactly `a` and `d`
-   - Ensure no extra items are present
+1. **Check Attributes**: Confirm `first_order=true`, `birthday=false`, `member=false`, `gift_wrap=false`, `courier=false`.
+2. **Pack Items**:
+   - Call `pack("a")` (Tea) first (required for first_order).
+   - Call `pack("b")` (Cookies) next (required for first_order).
+   - Call `pack("d")` (Tasting sample) third (required for first_order).
+3. **Verify Box**:
+   - Ensure box contains exactly `["a", "b", "d"]` with no extras.
+4. **Seal Box**:
+   - Call `seal()` only after confirming all required items are present and no others are included.
 
 ## Cautions
-- **Avoid including unneeded items** like `x` (Brand sticker) or `b` (Cookies) that were incorrectly added in previous attempts
-- **Do not add extra units** of required items - only one unit of each is needed
-- **Reserve one call** for sealing - ensure 12 calls are available before finalizing
-- **Verify box contents** before sealing to match the required items exactly
+- **Avoid Extra Items**: Do not include `c`, `e`, `f`, `x`, or `y` unless explicitly required by other attributes (not applicable here).
+- **Profile Specificity**: This strategy assumes `first_order=true` and other attributes are false. Adjust if attributes change.
+- **No Reward for Unneeded Items**: Packing unneeded items (e.g., `x`) results in 0 reward and may lead to task failure.
 
 Current observations and environment feedback always override this skill.

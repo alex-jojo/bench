@@ -1,36 +1,25 @@
 ---
 name: dependency-cu06-cu06-r20
 description: |
-  Installs text components with prerequisite validation and sequential dependency resolution using shared validation logic
+  Skill: Text Installation Dependency Chain
 ---
 
-### Text Installation Sequence with Prerequisite Validation
+### Skill: Text Installation Dependency Chain  
+**Supported Rules**:  
+- To achieve `text_ready`, the components `glyph_ready` and `font_ready` must be installed first.  
+- Installing `text` requires prior installation of `glyph` and `font` to avoid voiding the image.  
+- Independent installations (e.g., `raster`) are optional but may trigger irreversible failures if attempted after prerequisites are missing.  
 
-**Purpose**  
-Installs text-related components (`glyph`, `font`, `text`) using shared dependency validation and sequential installation patterns to maintain image integrity.
+**Applicability**:  
+This rule applies when the target output is `text_ready` and the starting stock includes `runtime_ready`. The sequence `install_glyph → install_font → install_text` ensures the required outputs are met without voiding the image.  
 
-**When to Use**  
-When installing `text_ready` after `runtime_ready` is available. Applies to workflows requiring text components with dependency chains.
+**Unresolved Cases**:  
+- The failure during `install_raster` suggests that installing non-target components may depend on unstated prerequisites (e.g., `raster` might require `layout` or `preview`).  
+- The evidence does not confirm whether `text_ready` could be achieved without `glyph_ready` or `font_ready`, as the task succeeded before the failure.  
 
-**Inputs / Expected Context**  
-- `available_outputs` containing `runtime_ready`  
-- `starting_stock` with initial components  
-- `work_units` for installation steps  
+**Preserved Alternatives**:  
+- `text_ready` might require additional components (e.g., `layout` or `pdf`) in other contexts.  
+- The failure during `install_raster` could stem from resource limits (e.g., work units) rather than missing prerequisites.
 
-**Workflow**  
-1. [reuse skill: prerequisite-validation-installation | when: installing text components | provides: prerequisite checks and sequential installation]  
-2. Trigger installation sequence for `glyph_ready`, `font_ready`, and `text_ready` via shared validation process.  
-3. Submit only when all text-related outputs (`glyph_ready`, `font_ready`, `text_ready`) are in `available_outputs` and no prerequisites are missing.  
-
-**Verification**  
-- Confirm `available_outputs` includes `glyph_ready`, `font_ready`, and `text_ready` in sequence.  
-- Validate that prerequisites (e.g., `runtime_ready`) were checked before installation.  
-
-**Constraints / Guardrails**  
-- Installing `text_ready` without `font_ready` or `glyph_ready` voids the image.  
-- Work units are consumed per installation; insufficient units prevent further steps.  
-- Reuse of shared validation ensures no redundant prerequisite checks.  
-
-**Output**  
-- `available_outputs` with `glyph_ready`, `font_ready`, and `text_ready`  
-- Validated dependency chain for text installation
+### Workflow
+1. [reuse skill: sequential-component-installation | when: text_required | provides: text_ready]

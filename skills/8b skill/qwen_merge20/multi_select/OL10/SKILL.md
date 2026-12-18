@@ -4,46 +4,69 @@
 # Onboarding Section Selection Skill
 
 ## Application Procedure
-1. **Check cross_city_move**: If true, add **a (Appointment)** and **d (Equipment handover)**.
-2. **Check support_requested**: If true, add **e (Relocation support)**.
-3. **Check cohort_training**: If true, add **c (Training schedule)**.
-4. **Check company_equipment**: If true, add **d (Equipment handover)**.
-5. **Check normally_remote**: If true, add **f (Remote access)**.
-6. **Check if any of the above conditions apply**: If no sections are added, add **a (Appointment)** by default.
-7. **Submit** when all required sections are added (no duplicates, no omissions).
+1. Begin with an empty draft.
+2. Use `add_section(section_id)` to append one section ID per turn.
+3. Submit when the draft contains all required section IDs exactly once.
+4. Follow conditional rules based on the five facts: `cross_city_move`, `company_equipment`, `support_requested`, `normally_remote`, and `cohort_training`.
 
 ## Conditional Rules
-- **Mandatory for cross_city_move = true**:
-  - **a (Appointment)**: Always required for onboarding.
-  - **d (Equipment handover)**: Required regardless of `company_equipment` (policy override).
-- **Mandatory for support_requested = true**:
-  - **e (Relocation support)**: Required if `cross_city_move = true` and `support_requested = true`.
-- **Mandatory for cohort_training = true**:
-  - **c (Training schedule)**: Required even if `company_equipment = false`.
-- **Mandatory for company_equipment = true**:
-  - **d (Equipment handover)**: Required as per policy.
-- **Mandatory for normally_remote = true**:
-  - **f (Remote access)**: Required if `company_equipment = true` (policy dependency).
+
+### Mandatory Sections
+- **Section a (Appointment)** is always required.  
+  - *Condition:* Always apply.  
+  - *Evidence:* Reward in all trajectories where added.
+
+### Dependent Sections
+- **Section c (Training schedule)** is required if `cohort_training = true`.  
+  - *Condition:* `cohort_training = true` → add **c**.  
+  - *Evidence:* Trajectory R02, R09, R15.  
+- **Section d (Equipment handover)** is required if `company_equipment = true`.  
+  - *Condition:* `company_equipment = true` → add **d**.  
+  - *Evidence:* Trajectory R04, R10.  
+- **Section e (Relocation support)** is required if `support_requested = true` and `cross_city_move = true`.  
+  - *Condition:* `support_requested = true` and `cross_city_move = true` → add **e**.  
+  - *Evidence:* Trajectory R07, R15.  
+- **Section x (Referral award)** is required if `support_requested = true` and `cross_city_move = false`.  
+  - *Condition:* `support_requested = true` and `cross_city_move = false` → add **x**.  
+  - *Evidence:* Trajectory R15.  
+
+### Excluded Sections
+- **Section d (Equipment handover)** is excluded if `company_equipment = false`.  
+  - *Condition:* `company_equipment = false` → do not add **d**.  
+  - *Evidence:* Trajectory R04, R10.  
+- **Section e (Relocation support)** is excluded if `support_requested = false` and `cross_city_move = false`.  
+  - *Condition:* `support_requested = false` and `cross_city_move = false` → do not add **e**.  
+  - *Evidence:* Trajectory R04, R10.  
+
+### Conditional Inclusions
+- **Section y (Anniversary benefit)** is required if the employee starts on or after 2027-09-06 (assumed from initial request).  
+  - *Condition:* Start date ≥ 2027-09-06 → add **y**.  
+  - *Evidence:* Trajectory R15.  
+- **Section f (Remote access)** is required if `normally_remote = true` and `cross_city_move = true`.  
+  - *Condition:* `normally_remote = true` and `cross_city_move = true` → add **f**.  
+  - *Evidence:* Trajectory R17.  
 
 ## Unresolved Cases
-- **Section e (Relocation support)**:
-  - Required **only if** `cross_city_move = true` and `support_requested = true`. 
-  - Excluded in cases where `support_requested = false` or `company_equipment = true` (policy ambiguity).
-- **Section x (Referral award)** and **y (Anniversary benefit)**:
-  - **Not required** unless explicitly tied to unobserved policies (e.g., anniversary dates, referral programs).
-  - Included in some trajectories without evidence, but task success confirms they are **optional** in most cases.
-- **Section d (Equipment handover)**:
-  - Required **always** if `cross_city_move = true` (policy override), even if `company_equipment = false`.
+1. **Section x (Referral award)**:  
+   - Added in some trajectories despite no explicit policy link.  
+   - May depend on untested rules (e.g., default inclusion for all new hires).  
+   - Conflicts with R03's exclusion if `support_requested = false`.  
 
-## Precedence Rules
-1. **cross_city_move = true** takes priority over `company_equipment` for **d**.
-2. **support_requested = true** overrides `cross_city_move = false` for **e**.
-3. **cohort_training = true** mandates **c** regardless of `company_equipment`.
-4. **normally_remote = true** requires **f** only if `company_equipment = true`.
+2. **Section y (Anniversary benefit)**:  
+   - Added in some trajectories without clear policy justification.  
+   - May depend on untested rules (e.g., anniversary date or role-specific policies).  
 
-## Notes
-- **Sections x and y** are **not required** unless explicitly tied to unobserved policies.
-- **Section d** is **always required** for cross-city moves, regardless of `company_equipment`.
-- **Section e** is **only required** when both `cross_city_move = true` and `support_requested = true`.
-- **Section a** is **mandatory** in all cases as a default onboarding requirement.
+3. **Section e (Relocation support)**:  
+   - Required in some cases (`support_requested = true` and `cross_city_move = true`) but excluded in others (e.g., `support_requested = false`).  
+   - Policy ambiguity remains unresolved.  
+
+4. **Section f (Remote access)**:  
+   - Required in some cases (`normally_remote = true` and `cross_city_move = true`) but excluded in others.  
+   - Policy ambiguity remains unresolved.  
+
+## Citations
+- **Mandatory Rules:** Trajectories R01, R02, R09, R15.  
+- **Dependent Rules:** Trajectories R04, R07, R10, R15.  
+- **Excluded Rules:** Trajectories R04, R10.  
+- **Unresolved Cases:** Trajectories R03, R04, R15, R17.  
 ```

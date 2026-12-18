@@ -1,33 +1,34 @@
-# Year-End Adjustment Mapping Skill
+# Map Source Accounts to Reporting Lines
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `mapped_rows` for year-end adjustments by expanding required groups and mapping original postings to reporting lines while preserving separate entries with signed amounts.
+Map original postings to reporting lines using existing account index and dictionary, ensuring year-end adjustment entries remain separate.
 
 ## Possible Strategies
-1. Expand missing groups (period and account) to create `period_expanded` and `account_expanded` using `expand-group`.
-2. Use existing `account_index` and `dictionary_attached` from starting stock.
-3. Apply `map_lines` to assign reporting lines to original postings.
-4. Verify `mapped_rows` meets requirements before publishing.
+1. Confirm account group expansion status
+2. Validate dictionary attachment completeness
+3. Execute mapping of original postings to reporting lines
+4. Verify mapped_rows meets deliverable requirements
 
 ## Retrieved Lessons
-- **expand-group**: Expand groups sequentially (period → account) as outermost remaining groups are required for mapping.
-- **dependency-r10-r05**: Use `map_lines` with existing `account_index` and expanded account group to produce `mapped_rows`.
-- **Constraints**: Ensure expansions target outermost groups first; preserve signed amounts during mapping.
+- Use `expand_account` to ensure account group expansion when `account_expanded` is missing
+- Leverage existing `account_index` and `dictionary_attached` from starting_stock
+- Apply `map_lines` directly to generate `mapped_rows` without unnecessary aggregations
+- Publish only when `mapped_rows` is confirmed in `available_outputs`
 
 ## Execution Checklist
-- **Check Initial State**: Confirm `account_index` and `dictionary_attached` are present (from starting stock).  
-- **Expand Period Group**: Use `expand_period` to generate `period_expanded` (call 1).  
-- **Expand Account Group**: Use `expand_account` to generate `account_expanded` (call 2).  
-- **Map Lines**: Apply `map_lines` to create `mapped_rows` (call 3).  
-- **Verify Output**: Confirm `mapped_rows` appears in `available_outputs` and contains separate entries with signed amounts.  
-- **Publish**: Submit worksheet with `mapped_rows` once validated (call 4).  
+- [ ] Inspect available outputs to confirm `account_expanded` is present (required for mapping)
+- [ ] If `account_expanded` is missing: Execute `expand_account` to open the account group
+- [ ] Verify `account_index` and `dictionary_attached` are available from starting_stock
+- [ ] Apply `map_lines` to assign reporting lines to each original posting using expanded account structure
+- [ ] Inspect worksheet to confirm `mapped_rows` is generated with separate entries preserved
+- [ ] Publish when `mapped_rows` is complete and meets deliverable requirements
 
 ## Cautions
-- **Irreversible Operations**: Expanding groups or mapping after outputs exist will void the candidate.  
-- **Group Order**: Expand `period_expanded` before `account_expanded` as period is outermost.  
-- **Preserve Entries**: Ensure `map_lines` retains separate entries with equal signed amounts as required.  
-- **Work Unit Limits**: 3 work units are allocated (expand: 2, map: 1). No further operations allowed after publication.  
+- Avoid expanding multiple groups (e.g., store/period) unless required by deliverable
+- Ensure no merging of separate year-end adjustment entries during mapping
+- Do not apply aggregation tools like `aggregate` unless explicitly needed
+- Publication ends the order permanently - confirm `mapped_rows` is complete before final submission
 
 Current observations and environment feedback always override this skill.

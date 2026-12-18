@@ -1,34 +1,33 @@
 ---
 name: state-prediction-q10-h12
 description: |
-  Delegates to atomic position-based card rearrangement logic for color-specific key presses
+  Skill that delegates card position case detection and rearrangement to a shared skill for K1, K2, or K3 actions
 ---
 
-### Skill: Color-Specific Rearrangement Rules Based on Positional Cases
+## Skill: Rearrangement Rules for Keys K1, K2, K3
 
-**Purpose**  
-Delegate to atomic position-based card rearrangement logic for color-specific key presses.
+### Purpose
+Delegates card position case detection and rearrangement to a shared skill for K1 (G), K2 (B), and K3 (R) actions.
 
-**When to Use**  
-- When a key (K1/K2/K3) is pressed for a color with two cards in the queue  
-- When the cards are in BOTH_LEFT (positions 1–3), BOTH_RIGHT (positions 4–6), or SPLIT (one in each half)  
+### When to Use
+- When executing actions for K1, K2, or K3 in the card queue
+- When the color's cards are in positions 1-3 (left half), 4-6 (right half), or split between halves
 
-**Inputs / Expected Context**  
-- Queue state with six distinct cards  
-- Color assigned to the pressed key (K1: G, K2: B, K3: R)  
-- Card positions relative to the queue halves  
+### Inputs / Expected Context
+- Current queue of six cards with distinct IDs
+- Target key (K1, K2, or K3) and its associated color (G, B, or R)
 
-**Workflow**  
-3. [reuse skill: position-based-card-rearrangement | when: color-specific position case | provides: standardized card movement]  
+### Workflow
+[reuse skill: position-case-detection-and-rearrangement | when: pressing K1, K2, or K3 | provides: position case detection and rearrangement]
 
-**Verification**  
-- Confirm card positions change according to the case rule  
-- Ensure the same key-case pair follows the same rearrangement logic  
+### Verification
+- Confirm the new queue matches expected transformations from recorded examples
+- Ensure the same key and case consistently apply the same rule within an instance
 
-**Constraints / Guardrails**  
-- Requires exactly two cards of the target color in the queue  
-- Does not handle card swaps beyond the defined cases  
-- Assumes consistent behavior for the same key-case pair  
+### Constraints / Guardrails
+- Rules are consistent within an instance but may vary between instances
+- Unresolved cases (e.g., K2 SPLIT) require additional observations
+- The same key and case always use the same rule within an instance
 
-**Output**  
-- Updated queue state with cards rearranged per the position case rule
+### Output
+- Updated queue after applying the key's rearrangement rule for the detected case

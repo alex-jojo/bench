@@ -1,30 +1,37 @@
 ---
 name: multi-select-gb02-r12
 description: |
-  Gift Packing Skill for Profile-20 with shared tea/cookies inclusion
+  Skill: Gift Box Packing for First Orders using Conditional Item Inclusion
 ---
 
-# Gift Packing Skill for Profile-20
+# Gift Box Packing for First Orders
 
-## Applicability Rules
-- **a (Tea)**: Always required (delegated to shared skill)
-- **b (Cookies)**: Always required (delegated to shared skill)
-- **f (Extra cushioning pad)**: Always required.
-- **y (Coaster)**: Required if `first_order` is true.
-- **c (Birthday card)**: Never required (excluded in this profile).
-- **d (Tasting sample)**: Never required (excluded in this profile).
-- **e (Decorative ribbon)**: Never required (excluded in this profile).
-- **x (Brand sticker)**: Never required (excluded in this profile).
+## Purpose
+Packs gift boxes for first-time customers by delegating conditional item inclusion logic to a shared skill.
 
-## Packing Procedure
-1. [reuse skill: always-pack-tea-and-cookies | when: any | provides: a and b]
-2. Pack `f` (Extra cushioning pad)
-3. If `first_order` is true, pack `y` (Coaster)
-4. Seal the box
+## When to Use
+- When packing a gift box for a customer's first order (`first_order: true`).  
+- When the policy requires conditional inclusion of items like tea, cookies, and cushioning pads.  
 
-## Unresolved Uncertainty
-- **Item `y` (Coaster)**: While included in this profile's successful attempt (R12), its inclusion may depend on `first_order` being true. No other trajectories confirm or refute this.
-- **Item `f` (Extra cushioning pad)**: Always required, but no explicit rule links it to attributes. Its inclusion in R12 aligns with the policy's "at most two attributes" constraint.
+## Inputs / Expected Context
+- `first_order: true` (required for this skill).  
+- `gift_wrap` (boolean): Influences inclusion of decorative ribbon (`e`).  
+- `birthday` (boolean): Influences inclusion of birthday card (`c`).  
+- `member` (boolean): May influence inclusion of tea (`a`) and cookies (`b`).  
+- `courier` (boolean): May influence inclusion of extra cushioning (`f`).  
 
-## Evidence
-- **Trajectory R12**: The box contained `y`, `f`, `a`, and `b` when `first_order` was true and `gift_wrap` was false. The task failed, but the packed items align with the inferred rules. No other items were included, and no errors were flagged during packing. The failure likely stems from missing a required item not identified in this profile.
+## Workflow
+1. **Trigger Conditional Logic:** [reuse skill: conditional-item-inclusion | when: first_order: true | provides: conditional item inclusion based on order attributes]  
+2. **Seal Box:** Confirm the box contains exactly the required items (no extras).  
+
+## Verification
+- Confirm that the box contains items specified by `conditional-item-inclusion` for `first_order: true`.  
+- Ensure no unneeded items are included (e.g., `x`, `y`, `f` unless explicitly required).  
+
+## Constraints / Guardrails
+- Relies on `conditional-item-inclusion` for item inclusion logic.  
+- Only applies to `first_order: true` orders.  
+- Does not handle untested dependencies like `courier: true` requiring `f`.  
+
+## Output
+- A sealed box containing exactly the items required by `first_order: true` and other active order attributes.

@@ -1,24 +1,46 @@
 ---
 name: state-prediction-q09-h07
 description: |
-  Skill that delegates split-position movement rules to the shared atomic skill for K1/K2/K3
+  Skill: Apply color-specific card movement rules using position-based case detection
 ---
 
-### Skill:  
-**Rule**: When pressing a key associated with a color in split positions, delegate to the shared skill for position-state movement.
+# Skill: Rearrangement Rules for Keys K1, K2, K3
 
-### Applicability:  
-- **Split Case**: Only applies when both cards of the color (e.g., K1 for R, K2 for B, K3 for G) are in split positions (one in left half, one in right half).  
-- **Example**: In trajectory H07, pressing K2 (B) when B cards were in split positions (B15 at position 3, B53 at position 6) triggered the shared skill's movement rule, moving B53 to position 1.  
+## Purpose
+Apply color-specific card movement rules for K1 (Red), K2 (Blue), and K3 (Green) using a shared position-based framework.
 
-### Unresolved Cases:  
-- **BOTH_LEFT/BOTH_RIGHT**: Not supported by evidence in this skill's trajectory.  
-- **Ambiguity in Movement**: The exact mechanism is not fully defined, but the observed effect aligns with moving the right card to the left half.  
+## When to Use
+When executing rearrangement actions for specific keys based on card position cases (split, both-left, both-right).
 
-### Evidence:  
-- **Trajectory H07**: Steps involving split positions (e.g., K2 in step 1, K3 in step 2) demonstrate the rule's effectiveness in progressing toward the goal.  
-- **Terminal Reward**: The sequence successfully reaches the goal within the budget, validating the rule's applicability.  
+## Inputs / Expected Context
+- Queue of six distinct cards with positions 1 through 6
+- Color identifier (R, B, or G)
+- Case type (split, both-left, both-right)
 
-[reuse skill: card-position-state-and-movement | when: split positions | provides: position-state movement rules]
+## Workflow
+1. [reuse skill: position-based-rearrangement | when: determine case | provides: case identification]
+2. **K1 (Red, R)**:  
+   - **Case: SPLIT** (one R card in left half, one in right half)  
+     - **Rule**: Swap the two R cards.  
+     - **Example**: Trajectory step 3 (before: `R6` at 1, `R73` at 4 → after: `R73` at 1, `R6` at 2).  
 
-This skill is supported by the trajectory but does not rule out alternative explanations for the observed effects.
+3. **K2 (Blue, B)**:  
+   - **Case: SPLIT** (one B card in left half, one in right half)  
+     - **Rule**: Swap positions 1 and 5.  
+     - **Example**: Trajectory steps 1 and 5 (before: positions 3 and 6 → after: positions 1 and 5 swapped).  
+
+4. **K3 (Green, G)**:  
+   - **Case: BOTH_RIGHT** (both G cards in positions 4–6)  
+     - **Rule**: Swap position 4 (right half) with position 3 (left half).  
+     - **Example**: Trajectory step 2 (before: G97 at 4, G59 at 5 → after: G97 at 2, B15 at 4).  
+
+## Verification
+Confirm card positions match expected rearrangement patterns for the identified case and color-specific rules.
+
+## Constraints / Guardrails
+- Movement rules are color-specific and must be implemented in separate skills
+- Always apply the same rule for a given key and case
+- Actions that leave the queue unchanged still cost an action
+
+## Output
+Rearranged queue with cards moved according to position-based rules for the identified case and color-specific logic.

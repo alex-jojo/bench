@@ -1,32 +1,30 @@
-# Wall Openings Preparation Skill
+# Create Walls with Openings Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `walls_with_openings` by validating prerequisites, resolving door positions, and cutting openings in walls.
+Generate walls_with_openings by extruding wall footprints, resolving door positions, and cutting openings using calibrated plan data.
 
 ## Possible Strategies
-1. Validate `wall_network` and `wall_solids` availability using `weld_endpoints` and `extrude_walls` if needed
-2. Resolve door positions using `assembled_plan` and `wall_network` with `resolve_door_positions`
-3. Cut openings using `wall_solids` and `door_positions` with `cut_openings`
+1. Confirm wall_solids existence via inspect (required for cut_openings)
+2. Resolve door positions using existing axes data
+3. Execute cut_openings with wall_solids and door_positions
 
 ## Retrieved Lessons
-- **dependency-fp06-r01**: Requires `assembled_plan` and `wall_network` for door position resolution
-- **sequential-wall-prep-with-door-validation**: Validates prerequisites before cutting openings
-- **dependency-fp06-r08**: Ensures wall openings workflow depends on validated door positions
+- **Extrusion dependency**: wall_solids must exist before cut_openings (from dependency-fp06-r04)
+- **Position resolution**: door_positions require wall_axes and split_axes (from dependency-fp06-r05)
+- **Calibration foundation**: metric_mosaic provides necessary alignment for openings (from dependency-fp06-r16)
 
 ## Execution Checklist
-- [ ] Confirm `wall_network` exists (execute `weld_endpoints` if missing)
-- [ ] Verify `wall_solids` is available (run `build_wall_footprints` → `extrude_walls` if needed)
-- [ ] Execute `resolve_door_positions` using `assembled_plan` and `wall_network`
-- [ ] Run `cut_openings` with `wall_solids` and `door_positions` outputs
-- [ ] Validate `walls_with_openings` is produced
-- [ ] Use `publish` to submit final deliverable
+- [ ] **Inspect inventory** to confirm wall_solids availability
+- [ ] **Resolve door positions** using wall_axes and split_axes
+- [ ] **Cut openings** in wall_solids with resolved door positions
+- [ ] **Verify** walls_with_openings is in inventory before publishing
 
 ## Cautions
-- Requires `wall_network` derived from `split_axes` and `wall_axes` inputs
-- Cannot proceed without `assembled_plan` or `wall_solids`
-- Ensure all prerequisites are validated before executing `cut_openings`
-- Monitor work units (12 available) and remaining calls (14)
+- Requires wall_solids input not explicitly listed in starting_stock
+- Depends on correct axis calibration from metric_mosaic
+- Cannot proceed without door_positions or wall_solids
+- Submission requires all artifacts (walls_with_openings, room_boundaries, floor_slabs) per complete-model-sequence
 
 Current observations and environment feedback always override this skill.

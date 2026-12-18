@@ -1,36 +1,30 @@
-# Gift Box Packing with Conditional Item Inclusion
+# Gift Box Packing for First-Order Courier Shipment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Apply conditional item inclusion logic to pack gift boxes based on order attributes, ensuring exactly one unit of each required item is included.
+Pack exactly one unit of each required shelf item for a first-order customer with courier delivery and no gift wrap, then seal the box.
 
 ## Possible Strategies
-1. Evaluate order attributes (courier=true, first_order=true)
-2. Apply conditional rules from the shared skill to determine required items
-3. Pack exactly one unit of each required item
-4. Seal the box with no extra items
+1. **Confirm required items** based on `first_order=true` and `courier=true` attributes.
+2. **Pack** the identified items using `pack(item)` for each required shelf ID.
+3. **Seal** the box only after verifying exactly the required items are present.
 
 ## Retrieved Lessons
-- Use conditional-item-inclusion skill to determine required items based on:
-  - `courier` = true → include f (Extra cushioning pad) and y (Coaster)
-  - `first_order` = true → include b (Cookies) and d (Tasting sample)
-- Exclude items not triggered by any attribute (a, c, e, x)
-- Only pack items from the shelf (a, b, c, d, e, f, x, y)
+- **multi-select-gb10-r19**: Confirms `a` (Tea) and `b` (Cookies) are always required. `f` (Extra cushioning pad) is required when `courier` is true.
+- **pack-a-b-f-for-gift-wrap**: Provides a baseline for packing `a`, `b`, and `f` when `gift_wrap` is true, but this skill adapts it to `gift_wrap=false` by focusing on `courier` and `first_order`.
 
 ## Execution Checklist
-1. Confirm order attributes: courier=true, first_order=true
-2. Pack item b (Cookies) - required by first_order
-3. Pack item d (Tasting sample) - required by first_order
-4. Pack item f (Extra cushioning pad) - required by courier
-5. Pack item y (Coaster) - required by courier
-6. Verify box contains exactly [b, d, f, y] before sealing
-7. Call seal() when box contains exactly one unit of each required item and no others
+- **Check `first_order` and `courier` attributes**: Ensure both are true.
+- **Pack `a` (Tea)**: Required for all first-order shipments.
+- **Pack `b` (Cookies)**: Required for all first-order shipments.
+- **Pack `f` (Extra cushioning pad)**: Required for courier deliveries.
+- **Avoid packing** `c` (Birthday card), `d` (Tasting sample), `e` (Decorative ribbon), `x` (Brand sticker), or `y` (Coaster) unless explicitly required by other attributes.
+- **Call `seal()`** only after confirming the box contains exactly `a`, `b`, and `f` with no extras.
 
 ## Cautions
-- Do not include items not explicitly required by attributes
-- Ensure no duplicates or omissions in the final box
-- Sealing is only allowed when the box contains exactly the required items
-- Adjust for attribute combinations not covered in retrieved skills
+- **Do not assume** `member` status affects item requirements unless explicitly stated.
+- **Avoid including** items like `d` or `e` unless `gift_wrap` is true, which it is not in this case.
+- **Reserve one call** to seal the box after all required items are packed.
 
 Current observations and environment feedback always override this skill.

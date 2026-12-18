@@ -1,32 +1,36 @@
 ---
-name: check-a-identity
+name: check-entity-identity-account-ownership
 description: |
-  Atomic skill for mandatory entity identity verification (Check A)
+  Verifies entity identity and ownership by reusing lower-level verification skill
 ---
 
-# Entity Identity Verification
+# Check Entity Identity and Account Ownership
 
 ## Purpose
-Perform mandatory check A to verify applicant name matches credential.
+Verify applicant entity identity and account ownership using a reusable lower-level verification skill.
 
 ## When to Use
-- Always required for Check A
+Always required for all supplier applications as a mandatory prerequisite. Must be completed before other checks.
 
 ## Inputs / Expected Context
 - Application ID
-- `applicant_name` and `credential_name` for Check A
+- Applicant's name and credential
+- Account owner's entity ID
 
 ## Workflow
-1. **Check A**: Verify applicant name matches credential using inspect tool
-2. Return finding for Check A
+1. [reuse skill: verify-entity-identity-ownership | when: entity verification | provides: identity confirmation]
+2. [reuse skill: verify-entity-identity-ownership | when: account ownership | provides: entity ID validation]
+3. Collect findings and evidence IDs from the verification skill
+4. Return results for mandatory entity verification
 
 ## Verification
-- Confirm name match in inspection evidence
+Confirm the verification skill's findings are applied and consistent with evidence. Ensure no attribute dependencies affect these mandatory checks.
 
 ## Constraints / Guardrails
-- No attribute dependencies
-- Must inspect Check A regardless of other checks
+- Always required for all applications
+- Depends on lower-level verification skill
+- Must be completed before other checks
+- Cannot be bypassed or conditional
 
 ## Output
-- Finding for Check A
-- Evidence ID from inspection
+Evidence IDs and findings from the entity verification process

@@ -1,23 +1,39 @@
 ---
 name: dependency-w10-r06
 description: |
-  Product-Acceptance Workflow for `product-vela` using direct tool application
+  Completes the product-vela acceptance workflow by reusing direct tool execution for core/joint preparation and calibration.
 ---
 
-### Product-Acceptance Workflow for `product-vela`  
-**Supported Rules:**  
-- **Required Processing Steps:** Use `[reuse skill: direct-tool-application | when: shape_joint input available | provides: shape_joint]`, `[reuse skill: direct-tool-application | when: assemble_unit input available | provides: assemble_unit]`, and `[reuse skill: direct-tool-application | when: calibrate_bench input available | provides: calibrate_bench]` in any order.  
-- **Submission Condition:** After completing the three steps above, use `finish_work_order` to submit the product-vela, as the target acceptance rule is satisfied by the accumulated outputs.  
+## Provisional Skill: Product-Vela Acceptance Workflow  
+**Supported Rules**:  
+1. **Core and Joint Preparation**: The product-vela requires pre-existing components (`output:activate_joint`, `output:form_core`, `output:treat_core`) from starting stock.  
+2. **Mandatory Processing Steps**:  
+   - `shape_joint` (produces `output:shape_joint`) must precede `assemble_unit` (produces `output:assemble_unit`).  
+   - `calibrate_bench` (produces `output:calibrate_bench`) is required to validate assembly alignment.  
+3. **Submission**: After completing the above steps, `finish_work_order` submits the product-vela for acceptance.  
 
-**Applicability:**  
-This workflow applies when the starting stock includes `output:activate_joint`, `output:form_core`, and `output:treat_core` (as in the instance). These inputs are reusable, and the required outputs for `product-vela` are inferred to include `assemble_unit`, `calibrate_bench`, and `shape_joint` (added via processing).  
+## Purpose
+Completes the product-vela acceptance workflow by reusing direct tool execution for core/joint preparation and calibration.
 
-**Unresolved Cases:**  
-- **Alternative Explanations:** The absence of `treat_core` or `form_core` in the final outputs (despite their presence in starting stock) does not invalidate the workflow, as these were not part of the product-vela acceptance rule.  
-- **Untested Possibility:** If the product-vela acceptance rule required additional steps (e.g., `tune_unit` or `package_unit`), this workflow would be incomplete. However, the evidence here confirms the sufficiency of the three steps for success.  
+## When to Use
+When starting_stock contains `output:form_core`, `output:treat_core`, and `output:activate_joint`, and the workflow requires direct tool execution for `shape_joint`, `assemble_unit`, and `calibrate_bench`.
 
-**Observations:**  
-- The trajectory confirms that executing the three steps in any order (as long as prerequisites are met) completes the required outputs for submission.  
-- The `finish_work_order` tool was correctly used to terminate the work order upon meeting the target, with no irreversible failures.  
+## Inputs / Expected Context
+- `output:form_core`, `output:treat_core`, and `output:activate_joint` must be present in starting_stock.
+- No intermediate steps are required for tool execution.
 
-This skill is not generalizable to all product orders but is valid for the observed conditions in this instance.
+## Workflow
+1. [reuse skill: execute-tool-directly | when: shape_joint | provides: output:shape_joint]  
+2. [reuse skill: execute-tool-directly | when: assemble_unit | provides: output:assemble_unit]  
+3. [reuse skill: execute-tool-directly | when: calibrate_bench | provides: output:calibrate_bench]  
+4. Run the finish_work_order tool to submit the product-vela for acceptance.
+
+## Verification
+Check that `output:shape_joint`, `output:assemble_unit`, and `output:calibrate_bench` are in available_outputs before executing `finish_work_order`.
+
+## Constraints / Guardrails
+- Requires all core/joint prerequisites to be in starting_stock; otherwise, the workflow fails.
+- Direct tool execution assumes no additional prerequisites beyond starting_stock.
+
+## Output
+The product-vela is submitted for acceptance via `finish_work_order`.

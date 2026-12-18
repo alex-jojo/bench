@@ -1,60 +1,47 @@
-# Product Nova Production Workflow
+# Product Nova Assembly Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce a qualified `product-nova` by sequentially assembling core components, calibrating, tuning, and packaging the final product.
+Produce a qualified product-nova by sequentially processing core and joint components, assembling, tuning, and packaging the unit.
 
 ## Possible Strategies
-1. Use pre-existing `activate_joint` and `treat_core` from starting stock
-2. Generate `shape_joint` directly from `activate_joint` (no core treatment needed)
-3. Form core using `shape_joint`, `activate_joint`, and `treat_core`
-4. Assemble unit with formed core
-5. Complete calibration, tuning, and packaging
-6. Submit final product via `finish_work_order`
+1. Use pre-existing `output:treat_core` and `output:activate_joint` from starting_stock
+2. Execute required processing in this order: form_core → shape_joint → assemble_unit → tune_unit → package_unit
+3. Submit final product using `finish_work_order` after completing all required outputs
 
 ## Retrieved Lessons
-- **dependency-w08-r04**: Direct shaping of activated joint without redundant core treatment
-- **dependency-w08-r11**: Core formation requires shaped joint, activated joint, and treated core
-- **dependency-w08-r18**: Final product requires assembly, calibration, tuning, and packaging
+- **Core Preparation**: `form_core` must be executed first to create the formed core (dependency-w08-r05)
+- **Joint Processing**: `shape_joint` requires pre-existing `activate_joint` (dependency-w08-r04)
+- **Assembly Dependency**: `assemble_unit` needs `form_core`, `shape_joint`, and `activate_joint` (dependency-w08-r05)
+- **Final Submission**: `finish_work_order` requires all outputs in the product-nova acceptance rule (dependency-w08-r18)
 
 ## Execution Checklist
-1. **Verify prerequisites**:
-   - Confirm `activate_joint` and `treat_core` are present in starting stock
-   - Check `shape_joint` is not already available
-
-2. **Create shaped joint**:
-   - Run `shape_joint` tool to produce `output:shape_joint`
-   - Inspect available_outputs to confirm `shape_joint` is present
-
-3. **Form core**:
-   - Run `form_core` tool with `shape_joint`, `activate_joint`, and `treat_core`
-   - Inspect available_outputs to confirm `form_core` is present
-
-4. **Assemble unit**:
-   - Run `assemble_unit` tool with `form_core`
-   - Inspect available_outputs to confirm `assemble_unit` is present
-
-5. **Calibrate bench**:
-   - Run `calibrate_bench` tool
-   - Inspect available_outputs to confirm `calibrate_bench` is present
-
-6. **Tune unit**:
-   - Run `tune_unit` tool
-   - Inspect available_outputs to confirm `tune_unit` is present
-
-7. **Package unit**:
-   - Run `package_unit` tool
-   - Inspect available_outputs to confirm `package_unit` is present
-
-8. **Final submission**:
-   - Run `finish_work_order` to submit `product-nova` with all required outputs
-   - Verify all outputs (`assemble_unit`, `calibrate_bench`, `tune_unit`, `package_unit`) are confirmed
+1. **Confirm Inputs**: 
+   - Check `output:treat_core` (already present)
+   - Check `output:activate_joint` (already present)
+2. **Form Core**: 
+   - Execute `form_core` (consumes 1 work unit)
+   - Verify `output:form_core` is available
+3. **Shape Joint**: 
+   - Execute `shape_joint` (consumes 1 work unit)
+   - Verify `output:shape_joint` is available
+4. **Assemble Unit**: 
+   - Execute `assemble_unit` (consumes 1 work unit)
+   - Verify `output:assemble_unit` is available
+5. **Tune Unit**: 
+   - Execute `tune_unit` (consumes 1 work unit)
+   - Verify `output:tune_unit` is available
+6. **Package Unit**: 
+   - Execute `package_unit` (consumes 1 work unit)
+   - Verify `output:package_unit` is available
+7. **Submit Product**: 
+   - Execute `finish_work_order` (no work unit cost)
+   - Confirm all required outputs (`product-nova`) are available
 
 ## Cautions
-- Do not repeat any processing steps with already present outputs
-- Ensure all required outputs are verified via inspection before submission
-- Missing any post-assembly steps (calibration/tuning/packaging) will fail delivery
-- Reusing tools after outputs are already present causes permanent failure
-
+- Do not skip steps: Missing any processing step will scrap the workpiece
+- Monitor work units: 5 steps consume 5 units (24 available)
+- Verify submission tool: Use `finish_work_order` for product acceptance, not `deliver`
+- Check remaining calls: 32 available calls sufficient for this workflow
 Current observations and environment feedback always override this skill.

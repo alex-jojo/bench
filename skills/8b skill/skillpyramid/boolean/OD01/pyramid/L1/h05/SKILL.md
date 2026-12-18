@@ -1,34 +1,33 @@
 ---
 name: od-od01-h05
 description: |
-  Determines the "CNY 20 off" promotion by reusing the cny-20-off-promotion-condition-check skill for condition evaluation.
+  Applies "CNY 20 off" promotion when the first true condition in the evaluation sequence is fact **d** (subtotal ≥200).
 ---
 
-# CNY 20 Off Promotion Check (Reused)
+# Apply CNY 20 Off Promotion
 
 ## Purpose
-Applies the "CNY 20 off" promotion by delegating condition evaluation to the cny-20-off-promotion-condition-check skill, ensuring consistent condition order (e → d → f) for promotion eligibility.
+Applies the "CNY 20 off" promotion when the first true condition in the evaluation sequence is fact **d** (subtotal ≥200).
 
 ## When to Use
-- When the promotion logic for "CNY 20 off" is already handled by the canonical condition-check skill.
-- When the instance-specific condition order (e, d, f) must be preserved through reuse.
+When the evaluation of conditions d, e, and f (in that order) identifies fact **d** as the first true condition, triggering "CNY 20 off".
 
 ## Inputs / Expected Context
-- Order facts: `e` (store-brand item), `d` (subtotal ≥ CNY 200), `f` (Saturday/Sunday).
-- Condition evaluation order: `e` (first), then `d`, then `f`.
+- Fact d: Merchandise subtotal before discounts and shipping ≥ CNY 200
+- Promotion mapping: Fact **d** directly triggers "CNY 20 off"
 
 ## Workflow
-1. [reuse skill: cny-20-off-promotion-condition-check | when: conditions e/d/f are evaluated | provides: promotion outcome]
-2. Return the result from the reused skill.
+1. [reuse skill: evaluate-promotion-conditions | provides: condition evaluation]
+2. If the first true condition is **d**, apply "CNY 20 off".
+3. If **d** is false, do not apply this promotion (other promotions are handled by separate rules).
 
 ## Verification
-- Confirm "CNY 20 off" is applied when conditions e/d/f are met in the correct order.
-- Ensure "No promotion" is selected when all conditions are false.
+Confirm "CNY 20 off" is applied when fact **d** is the first true condition in the evaluation sequence.
 
 ## Constraints / Guardrails
-- Relies on the cny-20-off-promotion-condition-check skill's fixed condition order (e → d → f).
-- Does not handle condition combinations outside the merged skill's scope.
+- Only applies when fact **d** is the first true condition in the sequence
+- Cannot be used independently of the promotion mapping rules
+- Assumes condition evaluation follows the d → e → f sequence
 
 ## Output
-- "CNY 20 off" if any of the conditions (e, d, f) is true and evaluated first.
-- "No promotion" if all conditions are false.
+The promotion label "CNY 20 off" if fact **d** is the first true condition, otherwise no promotion.

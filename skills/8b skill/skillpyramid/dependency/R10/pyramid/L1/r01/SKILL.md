@@ -1,34 +1,33 @@
 ---
 name: dependency-r10-r01
 description: |
-  Direct Store Expansion for Target Output using reusable group expansion
+  Store Expansion with Reusable Group Expansion Capability
 ---
 
-### Provisional Skill: Direct Store Expansion for Target Output  
+### Provisional Skill: Store Expansion with Reusable Group Expansion Capability  
 **Purpose**  
-Provisionally expand the store group to produce `store_expanded` when the deliverable explicitly requires this output, leveraging the reusable group expansion capability.
+Expand the store grouping using a reusable atomic operation for group expansion and finalize with publication.  
 
 **When to Use**  
-- When the target explicitly requires `store_expanded` and no additional grouping or mapping operations are needed.  
-- When the worksheet contains the necessary preconditions (e.g., `dictionary_attached` for account expansion).  
+When the deliverable requires `store_expanded` directly from a preloaded `base_worksheet` without intermediate processing.  
 
 **Inputs / Expected Context**  
-- The worksheet must contain the necessary preconditions (e.g., `dictionary_attached` for account expansion).  
-- The target output must be `store_expanded`.  
+- A preloaded `base_worksheet` from `starting_stock`  
+- No prerequisites like `mapped_rows` or `account_index` required  
 
 **Workflow**  
-1. [reuse skill: expand-group | when: store expansion needed | provides: store_expanded]  
-2. Verify `store_expanded` is available in `available_outputs`.  
-3. Publish the worksheet once the expanded store meets the deliverable criteria.  
+1. **Invoke Shared Expansion**:  
+   [reuse skill: expand-group-and-publish | when: store expansion required | provides: store_expanded output]  
+   - This delegates to the atomic group expansion and publication process  
+   - The shared skill handles selecting `expand_store` and executing `publish`  
 
 **Verification**  
-- Confirm `store_expanded` is present in `available_outputs`.  
-- Ensure publication succeeds after the expanded store is available.  
+Confirm `store_expanded` appears in `available_outputs` before publication. The shared skill ensures proper validation and finalization.  
 
 **Constraints / Guardrails**  
-- This operation is irreversible and voids the candidate if applied after the required output is already present.  
-- Requires the store group to be the outermost remaining group in the worksheet.  
-- Cannot be used for aggregated outputs (`store_totals`) or mapped rows (`mapped_rows`).  
+- **Single Expansion Only**: This workflow is strictly for store grouping. Other group types require separate skills.  
+- **No Reusability**: Cannot be applied to workflows requiring intermediate outputs like `mapped_rows` or `store_totals`.  
+- **Irreversible**: Publication ends the order; no further processing is allowed after this step.  
 
 **Output**  
-- The `store_expanded` output directly satisfies the deliverable.
+The `store_expanded` output and a finalized worksheet ready for submission.

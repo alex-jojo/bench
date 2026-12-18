@@ -1,40 +1,46 @@
 ---
 name: state-prediction-p07-h12
 description: |
-  Skill: Transition Rules for Glyphs g1, g2, g3 with state toggling
+  Skill for Transition Rules of Glyphs g1, g2, g3 with basic-flip reuse
 ---
 
-# Skill: Transition Rules for Glyphs g1, g2, g3
+# Skill for Transition Rules of Glyphs g1, g2, g3
 
 ## Purpose
-Applies glyph-specific state transitions by reusing a foundational cell toggle operation. Handles transitions for g1, g2, and g3 glyphs while delegating state inversion to a shared atomic skill.
+Apply glyph-specific transition rules for g1, g2, and g3 cells, using a reusable basic-flip operation for g1/g2.
 
 ## When to Use
-- When applying glyph-specific state rules to cells with g1, g2, or g3 glyphs
-- As a specialized skill for tasks requiring glyph-based state transitions
+- Clicking a button with glyph g1, g2, or g3
+- Requires glyph-specific neighbor interaction rules
+- Needs to preserve boundary handling logic
 
 ## Inputs / Expected Context
-- Cell identifier (A-I)
-- Current state (0 or 1) of the cell before the click
-- Glyph type (g1, g2, or g3) of the clicked cell
+- Button glyph (g1, g2, or g3)
+- Current cell value (0 or 1)
+- Board state (for neighbor verification)
 
 ## Workflow
-1. Identify the clicked cell (A-I)
-2. [reuse skill: toggle-cell-state | when: cell identified | provides: state inversion]
-3. Apply glyph-specific rules based on the cell's glyph type (g1, g2, or g3)
-4. Ensure no neighboring cells are modified; all updates are applied simultaneously using the original board state
+1. **Identify Glyph**: Confirm the clicked button's glyph (g1, g2, or g3)
+2. **Check Value**: Read the original value (0 or 1) of the clicked cell
+3. **Apply Rule**:  
+   - For **g1**: Flip the cell and its diagonally up-right neighbor (if within bounds)  
+   - For **g2**: [reuse skill: state-prediction-p07-basic-flip | when: g2 click | provides: cell flip]  
+   - For **g3**: Flip the cell itself  
+4. **Simultaneous Updates**: Apply all changes based on the original board state, ignoring chained effects.  
 
 ## Verification
-- Confirm the clicked cell's value has changed (0 ↔ 1)
-- Validate that glyph-specific rules are applied correctly based on the cell's glyph type
-- Ensure no neighboring cells were modified
+- Confirm g1 cells flip themselves and diagonally up-right neighbors  
+- Ensure g2 cells use basic-flip for value toggling  
+- Validate g3 cells flip themselves  
+- All changes applied using pre-click board state  
 
 ## Constraints / Guardrails
-- Only affects the clicked cell
-- Glyph-specific rules must be implemented separately for g1, g2, and g3
-- Applies changes based on pre-click state
-- Assumes valid cell identifier (A-I) and recognized glyph type
+- Only applies to g1, g2, and g3 glyphs  
+- g1 has specific neighbor interaction rules  
+- g2 uses basic-flip for universal cell flipping  
+- g3 follows simple value inversion  
+- No boundary effects for g1/g2 (handled in basic-flip)  
 
 ## Output
-- Updated cell state (0 ↔ 1) for the clicked cell
-- Glyph-specific rule application results based on the cell's glyph type
+- Updated board state with glyph-specific changes  
+- All operations based on original board state

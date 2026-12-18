@@ -1,32 +1,35 @@
 ---
 name: multi-select-mr05-r19
 description: |
-  Skill for configuring devices based on booking attributes with breakout group reuse
+  Skill: Training with Breakout Groups Requires Lectern Amplification
 ---
 
-### Skill: Device Configuration Based on Booking Attributes with Breakout Group Reuse  
-**Supported Rules:**  
-1. **Breakout Groups (true):**  
-   [reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: a/b on, d/x off]  
-   - *Evidence:* Devices `a` and `b` are activated, while `d` and `x` are deactivated, aligning with the shared configuration.  
+### Skill: Training with Breakout Groups Requires Lectern Amplification
 
-2. **Training (true):** Turn on device **c** (training equipment) and **e** (additional training tools).  
-   - *Evidence:* Device `c` was turned on (step 2, reward) and `e` was turned on (step 4, reward).  
+**Rules:**  
+- **Training** (true) and **breakout_groups** (true) require **e** (Lectern amplification) in addition to the base devices.  
+- **Large_meeting** (false) and **remote_attendees** (false) do not override these requirements.  
+- **Presentation** (false) and **large_meeting** (false) exclude devices like **c** (Projector) or **d** (Video conferencing terminal).  
 
-3. **Large Meeting (true):** Turn off devices **f** and **y** (non-essential peripherals).  
-   - *Evidence:* Devices `f` and `y` were initially on but turned off in steps 5 and 6, earning rewards.  
+**Evidence:**  
+In trajectory **R19**, enabling **e** (Lectern amplification) after reusing the base devices led to a successful outcome (task_success: true). This device aligns with:  
+- **e** (Lectern amplification): Supports training sessions with breakout groups.  
 
-4. **Remote Attendees (false):** No action required for remote tools (e.g., `x` remains off).  
+**Unresolved Alternatives:**  
+- **f** (Shared whiteboard link) could be relevant for breakout groups, but it was not enabled in R19. This does not confirm or rule out its necessity in other cases.  
+- **x** (Background music) or **y** (Decorative lights) are not tied to the attributes in this instance.  
 
-**Workflow**  
-1. **Check breakout_groups attribute:**  
-   [reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: a/b on, d/x off]  
-2. **Turn on device c** (if initially off) for training.  
-3. **Turn on device e** (if initially off) for training.  
-4. **Turn off devices f and y** (if initially on) for large meetings.  
-5. **Confirm final states match the target configuration before calling `ready()`**.  
+**Workflow:**  
+1. [reuse skill: base-devices-setup | when: training and breakout_groups | provides: Main lighting, Door occupancy sign]  
+2. Enable **e** (Lectern amplification) to support training sessions with breakout groups.  
 
-**Constraints / Guardrails**  
-- **Dependent on breakout_groups:** Must first invoke `device-configuration-breakout-groups` when `breakout_groups = true`.  
-- **No override:** Device states already correct in the initial setup remain unchanged.  
-- **Attribute-specific rules:** Higher-level skills handle `training`, `presentation`, and `large_meeting` configurations.
+**Verification:**  
+Confirm the base devices are reused and **e** is enabled in the on-list before proceeding.  
+
+**Constraints / Guardrails:**  
+- The base devices (**a**, **b**) are **always required** through the shared skill.  
+- **e** (Lectern amplification) is specifically needed for training with breakout groups.  
+- No attribute dependencies (e.g., `large_meeting`, `remote_attendees`) override these requirements.  
+
+**Output:**  
+The room is equipped with **Main lighting (a)**, **Door occupancy sign (b)**, and **Lectern amplification (e)**, ensuring visibility, room status indication, and audio support for training with breakout groups.

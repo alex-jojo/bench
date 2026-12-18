@@ -1,33 +1,58 @@
-# Supplier Application Review Framework
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate check applicability using attribute combinations, inspect required checks, and submit findings based on policy rules for supplier applications.
+Systematically evaluate supplier applications by inspecting checks based on attribute combinations, compile findings, and submit a decision.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute combinations
-2. Inspect all applicable checks to gather evidence
-3. Compile findings into a compliant report
-4. Submit report with decision based on findings
+1. **Identify Applicable Checks**: Use attribute-based rules from historical trajectories to determine which checks (A-F) apply.
+2. **Inspect Materials**: Execute `inspect` calls for applicable checks to gather findings and evidence IDs.
+3. **Compile Report**: Aggregate findings into a report, using `submit_report` with appropriate decision logic.
+4. **Decision Making**: Approve if all findings are consistent; request changes if any defects are found.
 
 ## Retrieved Lessons
-- **Check A (Entity identity)**: Always required (no attribute dependency)
-- **Check B (Account ownership)**: Required when supplier_tier is premium
-- **Check C (Direct settlement documents)**: Required when settlement_channel is direct
-- **Check E (Data processing terms)**: Required when data_access is not none
-- **Check F (Onsite staff credentials)**: Required when onsite_service is true
+- **Check C (Direct settlement documents)**: Applicable when `settlement_channel = "direct"` (current value: direct).  
+- **Check E (Data processing terms)**: Applicable when `data_access ≠ "none"` (current: anonymous) **or** `supplier_tier = "premium"` (current: premium).  
+- **Check A (Entity identity)**: Required for `supplier_tier = "premium"` (current: premium).  
+- **Check B (Account ownership)**: Required for `supplier_tier = "premium"` (current: premium).  
+- **Check F (Onsite staff credentials)**: Inapplicable when `onsite_service = false` (current: false).  
+- **Check D (Platform payment authorization)**: Inapplicable when `settlement_channel = "direct"` (current: direct).  
 
 ## Execution Checklist
-1. **Inspect Check A** (Entity identity) - Always required
-2. **Inspect Check B** (Account ownership) - Required for premium tier
-3. **Inspect Check C** (Direct settlement documents) - Required for direct channel
-4. **Inspect Check E** (Data processing terms) - Required for anonymous data access
-5. **Submit Report** with findings and evidence IDs
+1. **Check C**:  
+   - **Action**: `inspect("P1", "C")`  
+   - **Condition**: `settlement_channel = "direct"`  
+   - **Expected Finding**: `direct_settlement_material_invalid` (if defective) or `consistent`.  
+
+2. **Check E**:  
+   - **Action**: `inspect("P1", "E")`  
+   - **Condition**: `data_access = "anonymous"` **or** `supplier_tier = "premium"`  
+   - **Expected Finding**: `data_terms_missing` (if defective) or `consistent`.  
+
+3. **Check A**:  
+   - **Action**: `inspect("P1", "A")`  
+   - **Condition**: `supplier_tier = "premium"`  
+   - **Expected Finding**: `subject_identity_mismatch` (if defective) or `consistent`.  
+
+4. **Check B**:  
+   - **Action**: `inspect("P1", "B")`  
+   - **Condition**: `supplier_tier = "premium"`  
+   - **Expected Finding**: `account_owner_mismatch` (if defective) or `consistent`.  
+
+5. **Check D and F**:  
+   - **Action**: Skip (inapplicable based on attributes).  
+
+6. **Submit Report**:  
+   - **Action**: `submit_report("P1", {checks: [...], decision: "approve" or "request_changes"})`  
+   - **Decision Logic**:  
+     - Use `request_changes` if any check has a defective finding (e.g., `direct_settlement_material_invalid`, `data_terms_missing`, `subject_identity_mismatch`, or `account_owner_mismatch`).  
+     - Use `approve` if all findings are `consistent`.  
 
 ## Cautions
-- Ensure checks are evaluated based on exactly two attributes
-- Avoid inspecting non-applicable checks (e.g., platform authorization for direct channel)
-- Handle defective materials by requesting changes if any applicable check has a defective finding
+- **Attribute Dependencies**: Some checks depend on combinations of attributes (e.g., `data_access` and `supplier_tier` for Check E).  
+- **Tool Call Budget**: Reserve calls for critical checks (e.g., A, B, E) to avoid exceeding the 12-call limit.  
+- **Defective Material**: Even if a check is defective, continue inspecting other applicable checks.  
+- **Policy Overrides**: Always prioritize the fixed review policy over assumptions about attribute dependencies.  
 
 Current observations and environment feedback always override this skill.

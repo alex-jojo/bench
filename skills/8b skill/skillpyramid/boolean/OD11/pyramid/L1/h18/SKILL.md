@@ -1,38 +1,33 @@
 ---
 name: od-od11-h18
 description: |
-  Applies "Double points" promotion when order is placed via app (c) and includes store-brand item (e), prioritizing these conditions over subtotal/day combinations.
+  Determines promotion by reusing condition evaluation logic to select the first true condition or default to "No promotion"
 ---
 
-# Order Promotion Evaluation (H18)
+# Promotion Decision Logic
 
 ## Purpose
-Applies "Double points" promotion when order is placed via app (c) and includes store-brand item (e), prioritizing these conditions over subtotal/day combinations.
+Selects the applicable promotion by reusing the shared condition evaluation framework to determine the first true condition or default to "No promotion".
 
 ## When to Use
-- Orders placed via app (c)
-- Orders containing store-brand items (e)
-- Subtotal ≥ CNY 200 (d) is secondary to app/store-brand combination
+When evaluating promotions based on ordered conditions (a-f) and a default fallback, leveraging a shared evaluation framework.
 
 ## Inputs / Expected Context
-- Observations: c (app), e (store-brand), d (subtotal ≥200)
-- Condition order: c AND e > d AND f > other combinations
-- Promotion mapping: c AND e → "Double points"
+- Conditions a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (Saturday)
+- Promotion options: "Double points", "CNY 20 off", "Free shipping", "No promotion"
 
 ## Workflow
-1. [reuse skill: condition-order-prioritization-schema | when: c AND e | provides: promotion selection]
-2. Validate feedback confirms "Double points" over "No promotion"
-3. Reject alternative mappings like d AND f until tested
+1. [reuse skill: condition-evaluation-logic | when: conditions a-f are evaluated | provides: promotion label]
+2. Return the promotion label from the shared evaluation result
 
 ## Verification
-- Confirm "Double points" is selected when c AND e are true
-- Ensure "No promotion" is excluded for this condition combination
-- Check condition order prioritizes app/store-brand over subtotal/day
+Confirm the promotion label matches the first true condition from the shared evaluation logic. Validate default behavior when all conditions are false.
 
 ## Constraints / Guardrails
-- Only applies to app/store-brand combinations
-- Cannot override verified feedback
-- Subtotal/day conditions are secondary
+- Conditions must use all six facts (a-f) exactly once
+- Evaluation order is strictly sequential
+- Default "No promotion" only applies when all conditions are false
+- Promotion-specific logic is handled by the shared evaluation framework
 
 ## Output
-"Double points" promotion label
+The promotion label based on the first true condition or "No promotion" as default

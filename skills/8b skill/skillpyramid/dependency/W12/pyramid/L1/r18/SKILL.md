@@ -1,39 +1,64 @@
 ---
 name: dependency-w12-r18
 description: |
-  Provisional Skill: **Product Acceptance Requires Assembly and Packaging with Direct Tool Execution**
+  Provisional Skill: Product-orion Acceptance Requires All Specified Outputs via Direct Tool Applications
 ---
 
-### Provisional Skill: **Product Acceptance Requires Assembly and Packaging with Direct Tool Execution**
+### Provisional Skill: Product-orion Acceptance Requires All Specified Outputs via Direct Tool Applications
 
-**Purpose**  
-Ensure product-orion acceptance by completing assembly and packaging steps using direct tool execution, bypassing intermediate prerequisites.
+**Supported Rules:**  
+- A product-orion deliverable requires all outputs in its acceptance rule to be completed through direct tool applications.  
+- The submission tool (`finish_work_order`) must be used only when all required outputs are available.  
+- Missing or incomplete processing steps (e.g., `assemble_unit`, `package_unit`, or others) can lead to rejection, even if most steps are completed.  
 
-**When to Use**  
-- When submitting a product-orion target requiring assembly and packaging.  
-- When the workpiece contains starting stock for direct tool execution (e.g., `treat_core`, `form_core`, `shape_joint`, `calibrate_bench`).  
+**Observations:**  
+- The trajectory completed 5 out of 6 required outputs (`treat_core`, `shape_joint`, `calibrate_bench`, `tune_unit`, `form_core`) but failed to submit.  
+- The terminal cause was `publication_rejected`, indicating the acceptance rule was unmet.  
+- The `starting_stock` included the `activate_joint` output, which was not used in the steps.  
 
-**Inputs / Expected Context**  
-- Starting stock with raw components (e.g., core, joints, fixture).  
-- Availability of tools `assemble_unit`, `package_unit`, and prerequisites for direct execution (e.g., `treat_core`, `form_core`).  
+**Unresolved Cases:**  
+- The missing sixth output could be either `assemble_unit` or `package_unit` (or another unobserved step).  
+- The exact acceptance rule for `product-orion` is not explicitly defined in the context, leaving ambiguity about which output was missing.  
 
-**Workflow**  
-1. **[reuse skill: direct-tool-execution | when: core treated | provides: output:treat_core]**  
-2. **[reuse skill: direct-tool-execution | when: core formed | provides: output:form_core]**  
-3. **[reuse skill: direct-tool-execution | when: joint shaped | provides: output:shape_joint]**  
-4. **[reuse skill: direct-tool-execution | when: bench calibrated | provides: output:calibrate_bench]**  
-5. **Execute** `assemble_unit` to integrate components into the unit.  
-6. **Execute** `package_unit` to finalize the product-orion packaging.  
-7. **Submit** using `deliver` for product-orion acceptance.  
+**Alternative Explanations:**  
+- The rejection might stem from an unlisted dependency (e.g., a hidden rule requiring `activate_joint` to be used).  
+- The order might require a different sequence of operations (e.g., `calibrate_bench` before `form_core`).  
 
-**Verification**  
-- Confirm `assemble_unit` and `package_unit` outputs via `inspect`.  
-- Ensure all direct tool executions (steps 1–4) succeeded without prerequisites.  
+**Applicability:**  
+This skill applies to instances where a product deliverable requires all listed outputs. It does not establish an "always" rule but highlights the necessity of verifying completeness before submission.
 
-**Constraints / Guardrails**  
-- Requires starting stock for direct tool execution.  
-- Cannot bypass `assemble_unit` and `package_unit` for product-orion.  
-- Fails if direct tool execution prerequisites are unmet.  
+## Purpose
+Ensure product-orion deliverability by executing required tools via direct applications when inputs are available.
 
-**Output**  
-- Fully assembled and packaged product-orion ready for delivery.
+## When to Use
+- Target deliverable requires tool-based outputs (e.g., `treat_core`, `shape_joint`, `form_core`)
+- Starting stock includes necessary inputs for direct tool execution
+- No conflicting processing rules or prerequisites are observed
+
+## Inputs / Expected Context
+- Required tool outputs from direct-tool-application (e.g., `output:treat_core`, `output:shape_joint`)
+- Available inputs for tool execution (if applicable)
+- No prior processing operations listed in starting_stock
+
+## Workflow
+1. [reuse skill: direct-tool-application | when: treat_core input available | provides: treat_core output]
+2. [reuse skill: direct-tool-application | when: shape_joint input available | provides: shape_joint output]
+3. [reuse skill: direct-tool-application | when: calibrate_bench input available | provides: calibrate_bench output]
+4. [reuse skill: direct-tool-application | when: tune_unit input available | provides: tune_unit output]
+5. [reuse skill: direct-tool-application | when: form_core input available | provides: form_core output]
+6. Verify all required outputs are present in available_outputs
+7. Submit via `finish_work_order` when all acceptance rule outputs are completed
+
+## Verification
+- Confirm all tool outputs are present in available_outputs
+- Validate submission success via inspection or delivery acceptance
+- Ensure no unnecessary processing steps were executed
+
+## Constraints / Guardrails
+- Only applicable when no prerequisites are observed in starting_stock
+- Cannot handle workflows requiring intermediate steps (e.g., calibration, core-forming)
+- Does not account for hidden dependencies not detected in starting_stock
+
+## Output
+- Required tool outputs from direct-tool-application (e.g., `output:treat_core`, `output:shape_joint`)
+- Submission confirmation via `finish_work_order`

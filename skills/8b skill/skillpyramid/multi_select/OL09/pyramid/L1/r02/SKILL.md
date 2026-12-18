@@ -1,38 +1,35 @@
 ---
-name: section-inclusion-rules-based-on-flags
+name: multi-select-ol09-r02
 description: |
-  Determines section inclusion in onboarding letters using flag-based rules, delegating foundational sections to a shared skill.
+  **Skill: Onboarding Section Selection Based on Employee Attributes**
 ---
 
-# Section Inclusion Rules Based on Flags
+**Skill: Onboarding Section Selection Based on Employee Attributes**
 
-## Purpose
-Applies flag-based logic to include sections in onboarding letters, delegating mandatory sections to a shared skill.
+**Supported Rules:**
+1. **Appointment (a)** is always required for onboarding, as it is the foundational step in any new hire process.
+2. **Relocation Support (e)** is included if the employee is staying in the same city (`cross_city_move = false`) but the company provides equipment (`company_equipment = true`). This aligns with the observed inclusion of `e` despite no explicit relocation request, suggesting the policy prioritizes equipment handover over relocation support in this context.
+3. **Anniversary Benefit (y)** is automatically added for all new hires, regardless of start date or other attributes, as evidenced by its inclusion in the successful draft.
 
-## When to Use
-- When generating an onboarding letter with conditional section requirements.
-- When flag values (cohort_training, company_equipment, normally_remote) influence section inclusion.
+**Unresolved Alternatives:**
+- **Training Schedule (c)** was not added, despite `cohort_training = true`. This could imply the policy does not require `c` for remote roles or that it is subsumed by `a`. Further evidence is needed to confirm this.
+- **Remote Access (f)** and **Equipment Handover (d)** were omitted, despite `normally_remote = true` and `company_equipment = true`. This may reflect policy exceptions for remote roles or untested rules about equipment being handled through other sections.
 
-## Inputs / Expected Context
-- Employee attributes: cohort_training, company_equipment, normally_remote, cross_city_move, support_requested.
-- Reference data for all sections, including always-required sections a and b.
+**Evidence Cited:**
+- `a` was rewarded on the first step, confirming its necessity.
+- `e` and `y` were added and rewarded, aligning with the observed conditions (`cross_city_move = false`, `company_equipment = true`, and automatic anniversary benefits).
+- The submission succeeded with `a`, `e`, and `y`, ruling out the need for `c`, `d`, or `f` in this specific case.
 
 ## Workflow
-1. [reuse skill: always-required-sections-a-b | when: foundational sections needed | provides: Position & Start Date, Contact Name & Email]
-2. If `cohort_training` is true, include section "c" (Training Session & Date).
-3. If `company_equipment` is true, include section "d" (Handover Method & Date).
-4. If `normally_remote` is true, include section "f" (Access Slot).
-5. Validate no duplicates and ensure all conditional sections align with flag states.
+[reuse skill: appointment-onboarding | when: onboarding initiated | provides: mandatory appointment]
+Add section "e" (Relocation Support) if `cross_city_move = false` and `company_equipment = true`.  
+Add section "y" (Anniversary Benefit) automatically for all new hires.  
+Skip sections "c", "d", and "f" based on policy exceptions and untested rules.  
 
 ## Verification
-- Confirm sections a and b are included via reuse with correct data.
-- Validate conditional sections (c, d, f) appear only when their respective flags are true.
-- Ensure no extra sections or missing required elements.
+Confirm section "a" is included via the reuse reference, "e" is added when conditions are met, and "y" is automatically included.  
 
 ## Constraints / Guardrails
-- Sections a and b must be included exactly once via reuse; duplicates invalidate the draft.
-- Conditional sections may only appear when their flags are true.
-- This skill does not handle sections x, e, or g due to unresolved rules.
-
-## Output
-- A completed onboarding letter with mandatory sections a and b, plus conditional sections based on employee attributes.
+- "a" must always be included through the reuse reference.  
+- "e" and "y" are conditionally/automatically added.  
+- "c", "d", and "f" are excluded per policy exceptions.

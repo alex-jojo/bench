@@ -1,28 +1,30 @@
-# Resolve Door Positions from Wall Network
+# Door Position Resolution Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `door_positions` by resolving scheduled door openings using the existing wall network (`wall_network`) from the starting inventory.
+Resolve door positions in model coordinates using wall network data to generate the required `door_positions` output.
 
 ## Possible Strategies
-1. Directly use the available `wall_network` to execute `resolve_door_positions` and produce `door_positions`.
-2. Verify `door_positions` is generated before final submission.
+1. Validate wall network completeness from starting_stock
+2. Execute `resolve_door_positions` directly using available wall_network
+3. Confirm output availability before submission
 
 ## Retrieved Lessons
-- **resolve-door-positions**: Requires `wall_network` or `wall_solids` as input. Since `wall_network` is in starting_stock, it is valid input.
-- **dependency-fp12-r14**: Emphasizes wall geometry resolution before door positioning. `wall_network` satisfies this requirement.
-- **dependency-fp12-r01**: Demonstrates workflow using `wall_network` to derive door coordinates.
+- Use `resolve_door_positions` directly when wall_network is available
+- Ensure wall_network is validated before execution
+- Confirm output presence in available_outputs after execution
 
 ## Execution Checklist
-1. **Confirm Input Availability**: Ensure `wall_network` is in `available_outputs` (starting_stock includes it).  
-2. **Execute Tool**: Use `resolve_door_positions` with `wall_network` as input.  
-3. **Verify Output**: Inspect to confirm `door_positions` appears in `available_outputs`.  
-4. **Finalize**: Use `publish` to export `door_positions` once confirmed.
+- [ ] Inspect available_outputs to confirm wall_network is present
+- [ ] Execute `resolve_door_positions` to generate door_positions
+- [ ] Inspect available_outputs to confirm door_positions is created
+- [ ] Use `publish` to submit deliverable when all requirements are met
 
 ## Cautions
-- **No Extrusion Needed**: Avoid unnecessary steps like `extrude_walls` since `wall_network` is already available.  
-- **Single-Use Constraint**: `resolve_door_positions` cannot be reused after execution.  
-- **Submission Dependency**: `publish` is valid only when `door_positions` is confirmed in inventory.  
+- Cannot repeat completed operations
+- Requires valid wall_network geometry
+- Must verify output presence before submission
+- Single-use tool that voids workflow on failure
 
 Current observations and environment feedback always override this skill.

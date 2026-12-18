@@ -1,30 +1,42 @@
-# Button Press Track Toggle and Connectivity Classification
+# Track Map Prediction for K2 Button Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the track map after pressing a button and classify the connectivity of the assigned station pair before the press.
+Predict the track map after pressing K2 by analyzing the pre-press relationship between stations C and D and applying the button's edit rule.
 
 ## Possible Strategies
-1. Identify the track associated with the pressed button (K2 → CD).
-2. Check if the track exists in the current state (CD is absent).
-3. Determine the pre-press connectivity of the inspection pair (CD) using existing tracks.
-4. Classify as direct (explicit track exists), indirect (connected via other tracks), or disconnected (no path exists).
+1. **Identify Inspection Pair**: K2 is assigned to stations C and D.
+2. **Check Current Track State**: Determine if the direct track CD exists in the current map.
+3. **Classify Relationship**: 
+   - **Direct**: CD track exists.
+   - **Indirect**: CD is connected via other stations (e.g., B via BC and BD).
+   - **Disconnected**: No route exists between C and D.
+4. **Apply Button Rule**: 
+   - If **direct**, remove CD.
+   - If **indirect**, remove a track connected to C or D (e.g., BC, BD, AD).
+   - If **disconnected**, add CD.
+5. **Predict Resulting Map**: Update the track list based on the edit.
 
 ## Retrieved Lessons
-- **button-press-track-toggle-and-connectivity-classification**: Use pre-press state to predict post-press connectivity. Only the button's assigned track is toggled; other tracks remain unchanged. Direct connections require an explicit track, not just a route.
+- **state-prediction-r09-h17**: K2 toggles the CD track (adds if absent, removes if present).
+- **state-prediction-r09-h05**: For indirect relationships, K2 removes a track connected to C or D (e.g., BC, BD, AD).
+- **state-prediction-r09-h07**: Button presses follow consistent rules, but exceptions may exist in edge cases.
 
 ## Execution Checklist
-- **Verify current tracks**: Confirm CD is absent from the initial state.
-- **Check connectivity**: 
-  - C is connected to B (BC) and E (CE).
-  - D is connected to B (BD) and E (DE).
-  - C and D are indirectly connected via B (C-B-D) or E (C-E-D).
-- **Classify**: Since no direct CD track exists but indirect paths exist, classify as **indirect**.
+- **Verify Current Tracks**: Confirm CD is absent (initial observation: current tracks do not include CD).
+- **Classify Relationship**: 
+  - C is connected to B (BC), D is connected to B (BD). 
+  - Path via B exists → **indirect** relationship.
+- **Apply Rule**: Since relationship is indirect, K2 removes a track connected to C or D. 
+  - Possible candidates: BC, BD, AD.
+  - Example from state-prediction-r09-h05: K3 (BE) removes AD when relationship is indirect.
+- **Predict Edit**: Remove a track connected to C or D (e.g., AD).
+- **Update Map**: Remove AD, retain all other tracks (AB, AE, BC, BD, BE, CE, DE), and add CD (based on toggle rule).
 
 ## Cautions
-- Classification is strictly based on pre-press state, not post-press outcomes.
-- Indirect connections require alternative paths (e.g., C-B-D or C-E-D).
-- The same button may toggle different tracks in different states.
+- **Ambiguity in Track Removal**: The exact track removed by K2 may depend on state-specific interactions. 
+- **Rule Consistency**: While state-prediction-r09-h17 suggests toggling CD, indirect relationships may trigger removal of other connected tracks (e.g., AD).
+- **Edge Cases**: Trajectory anomalies (e.g., K3 removing AD) suggest potential exceptions. Verify rules with additional observations.
 
 Current observations and environment feedback always override this skill.

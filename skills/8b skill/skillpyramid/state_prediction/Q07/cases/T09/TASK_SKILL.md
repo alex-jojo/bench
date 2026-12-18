@@ -1,31 +1,32 @@
-# Predict Queue After K3 Press
+# Predict K3 BOTH_LEFT Queue Rearrangement
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K3 (color G) with a BOTH_LEFT position case.
+Predict the queue state after pressing K3 when the target color (Green) cards are both in the left half (positions 1–3).
 
 ## Possible Strategies
-1. Classify the position case for color G using the shared `color-position-case-handling` skill.
-2. Apply G-specific rearrangement rules for the BOTH_LEFT case.
-3. Generate the predicted queue state based on the transformation rules.
+1. Confirm the current positions of the two Green cards.
+2. Apply the specific rule for K3's BOTH_LEFT case.
+3. Generate the new queue state based on the rearrangement.
 
 ## Retrieved Lessons
-- **color-position-case-handling**: Confirms G cards are in positions 1 and 3 (BOTH_LEFT).
-- **state-prediction-q07-h10**: For K3 (G) in BOTH_LEFT, move both cards to the right half (positions 4–6).
-- **state-prediction-q07-h03**: For K3 (G) in BOTH_LEFT, reposition both cards to the right half.
+- **state-prediction-q07-h12**: For K3's BOTH_LEFT case, move the Green cards to positions 2 and 5.
+- **state-prediction-q07-h06**: Green cards in split cases are swapped between halves, but this applies to split cases, not BOTH_LEFT.
+- **card-halves-rearrangement**: Only applicable to split cases, not BOTH_LEFT.
 
 ## Execution Checklist
-1. **Verify Position Case**:
-   - Confirm G cards are at positions 1 (G30) and 3 (G5) → BOTH_LEFT.
-2. **Apply Transformation**:
-   - Move G30 (position 1) to position 4.
-   - Move G5 (position 3) to position 6.
-   - Shift cards in positions 4 and 6 left to make space.
-3. **Generate Output**:
-   - New queue: [R31, B44, B64, G30, R59, G5].
+1. **Identify Green Cards**: Current queue has G30 (pos1) and G5 (pos3).
+2. **Apply K3 BOTH_LEFT Rule**: Move G30 to position 2 and G5 to position 5.
+3. **Generate New Queue**:
+   - Position 1: R31 (original pos2)
+   - Position 2: G30 (original pos1)
+   - Position 3: B44 (original pos4)
+   - Position 4: B64 (original pos5)
+   - Position 5: G5 (original pos3)
+   - Position 6: R59 (original pos6)
 
 ## Cautions
-- Assumes consistent rearrangement rules for K3 (G) in BOTH_LEFT.
-- Requires accurate initial position case detection.
-- No explicit rules for G in BOTH_LEFT beyond moving to the right half.
+- Assumes the rule from state-prediction-q07-h12 is valid for BOTH_LEFT cases.
+- No action is taken if the rule is not explicitly defined for BOTH_LEFT.
+- The queue must maintain six distinct cards in order.

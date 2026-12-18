@@ -1,34 +1,35 @@
 ---
 name: OD-od12-h13
 description: |
-  Determines "CNY 20 off" promotion eligibility using shared condition evaluation logic.
+  Applies "CNY 20 off" promotion when a member (b) and order day is Saturday (f), using sequential condition evaluation.
 ---
 
-# OD-od12-h13 Promotion Logic
+# Promotion Application for Member Weekend Orders
 
 ## Purpose
-Apply "CNY 20 off" promotion when conditions b (membership), c (app), or d (subtotal ≥ CNY 200) are met, using shared evaluation logic.
+Apply "CNY 20 off" promotion when a member places an order on Saturday, prioritizing membership status over first-time order benefits.
 
 ## When to Use
-When assessing promotion eligibility for an order with conditions b, c, and d, and no store-brand items (e) or weekend orders (f) involved.
+When evaluating promotions for customers who are members (fact b) and placed orders on weekends (fact f).
 
 ## Inputs / Expected Context
-- Membership status (`b`)
-- Order placement method (`c`)
-- Merchandise subtotal (`d`)
+- Customer membership status (fact b)
+- Order day (fact f)
+- First order status (fact a)
+- Predefined condition order: b → f → a
 
 ## Workflow
-1. [reuse skill: condition-evaluation-cny20off | when: b, c, d | provides: promotion eligibility]
-2. If "CNY 20 off" is confirmed, apply promotion.
-3. If no conditions are met, default to "No promotion".
+1. [reuse skill: condition-evaluation-in-order | when: b,f,a | provides: condition result]
+2. Map the first true condition to "CNY 20 off" promotion.
+3. If all conditions fail, default to "No promotion".
 
 ## Verification
-Confirm promotion is applied when any of b, c, or d are true. Validate default behavior when all conditions are false.
+Confirm "CNY 20 off" is selected when membership (b) is true, overriding first-order (a) and weekend (f) conditions.
 
 ## Constraints / Guardrails
-- Conditions must follow strict priority: `b` > `c` > `d`.
-- Store-brand items (`e`) and weekend orders (`f`) are not evaluated here.
-- This skill only handles "CNY 20 off" promotion logic; other promotions are managed separately.
+- Conditions must follow exact order: b → f → a
+- Only facts b, f, and a are used in this specific case
+- Default "No promotion" applies only if all conditions are false
 
 ## Output
-Promotion label: "CNY 20 off" if conditions b, c, or d are met; otherwise "No promotion".
+"CNY 20 off" promotion if conditions are met, otherwise "No promotion"

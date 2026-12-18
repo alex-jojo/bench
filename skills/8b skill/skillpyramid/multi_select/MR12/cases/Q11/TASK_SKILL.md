@@ -1,41 +1,37 @@
-# Configure Room for Meeting
+# Device Requirements for Training with All Attributes
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices according to booking attributes (training, breakout_groups, remote_attendees, presentation, large_meeting) and initial device states to ensure all required devices are on and others are off.
+Configure the room for a training session with all attributes active: presentation, remote attendees, large meeting, breakout groups, and training. The goal is to enable the correct devices and confirm the room is ready.
 
 ## Possible Strategies
-1. Analyze booking attributes to determine required devices
-2. Apply device state rules based on attribute combinations
-3. Adjust devices that are in incorrect states
-4. Verify all required devices are on and others are off
+1. Enable **Video conferencing terminal (d)** for remote attendees.
+2. Enable **Main lighting (a)** for training sessions.
+3. Enable **Projector (c)** for presentations.
+4. Enable **Lectern amplification (e)** for training and large meetings.
+5. Enable **Door occupancy sign (b)** for large meetings.
+6. Enable **Shared whiteboard link (f)** for breakout groups.
+7. Confirm all devices are enabled with `ready()`.
 
 ## Retrieved Lessons
-- Use booking attributes to determine device requirements
-- Apply device state rules for each attribute:
-  - **Training (true)**: Turn on `a`, `c`; turn off `f`, `x`
-  - **Breakout Groups (true)**: Turn on `b`, `d`; turn off `f`, `y`
-  - **Remote Attendees (true)**: Turn on `a`, `d`, `f`; turn off `f`, `x`
-  - **Presentation (true)**: Turn on `x`, `b`; turn off `f`, `x`
-  - **Large Meeting (true)**: Turn on `a`, `b`, `f`; turn off `d`, `y`
+- **Video conferencing terminal (d)** is required for remote attendees (retrieved from `device-requirements-for-training-with-remote-attendees-and-large-groups`).
+- **Main lighting (a)** is required for training sessions (retrieved from `device-requirements-for-training-with-remote-attendees-and-large-groups`).
+- **Projector (c)** is required for presentations (retrieved from `device-requirements-for-training-with-remote-attendees-presentation`).
+- **Lectern amplification (e)** is required for training and large meetings (retrieved from `device-requirements-for-training-with-remote-attendees-and-large-groups`).
+- **Door occupancy sign (b)** is required for large meetings (retrieved from `device-requirements-for-large-meetings-with-remote-attendees`).
+- **Shared whiteboard link (f)** is required for breakout groups (retrieved from `device-requirements-for-training-with-remote-attendees-and-large-groups`).
 
 ## Execution Checklist
-1. Check current device state: `x`, `y` are on
-2. Apply rules for all true attributes:
-   - Training: Turn on `a`, `c`; turn off `f`, `x`
-   - Breakout Groups: Turn on `b`, `d`; turn off `f`, `y`
-   - Remote Attendees: Turn on `a`, `d`, `f`; turn off `f`, `x`
-   - Presentation: Turn on `x`, `b`; turn off `f`, `x`
-   - Large Meeting: Turn on `a`, `b`, `f`; turn off `d`, `y`
-3. Verify final device state:
-   - Required devices: `a`, `b`, `c`, `f` should be on
-   - Non-required devices: `d`, `x`, `y` should be off
-4. Call `ready()` when all required devices are on and others are off
+1. **Enable Video conferencing terminal (d)**: Required for remote attendees.
+2. **Enable Main lighting (a)**: Required for training sessions.
+3. **Enable Projector (c)**: Required for presentations.
+4. **Enable Lectern amplification (e)**: Required for training and large meetings.
+5. **Enable Door occupancy sign (b)**: Required for large meetings.
+6. **Enable Shared whiteboard link (f)**: Required for breakout groups.
+7. **Call `ready()`**: Confirm all devices are enabled and the room is ready.
 
 ## Cautions
-- Initial device states (`x`, `y`) may already be correct - verify before changing
-- Policy rules may require multiple attributes to determine device states
-- Conflicting attribute rules (e.g., training vs. presentation for `x`) must be resolved by applying all applicable rules
-
-Current observations and environment feedback always override this skill.
+- Ensure all devices are enabled explicitly; do not assume based on attribute names.
+- Verify the final on-list contains exactly the required devices (`a`, `b`, `c`, `d`, `e`, `f`) after calling `ready()`.
+- Avoid enabling unnecessary devices to prevent failure due to extra devices.

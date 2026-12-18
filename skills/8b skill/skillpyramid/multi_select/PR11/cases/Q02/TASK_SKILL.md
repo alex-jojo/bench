@@ -1,44 +1,46 @@
 # Supplier Application Review Skill
 
-This skill provides a structured approach to review supplier applications by determining applicable checks, inspecting materials, and submitting findings based on attribute combinations. The agent must adapt this framework to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate supplier applications by determining applicable checks (A-F) based on attribute combinations, inspecting required materials, and submitting a decision (approve/request_changes) using the inspect and submit_report tools.
+Review supplier applications by determining applicable checks based on attribute combinations, inspecting required checks, and submitting a report with findings and decision.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute-based rules
-2. Inspect each applicable check in parallel
-3. Compile findings and submit report with decision
+1. Determine applicable checks using attribute combinations
+2. Inspect each applicable check to obtain findings and evidence
+3. Compile findings into a report with decision
+4. Submit report within tool call budget
 
 ## Retrieved Lessons
-- Use attribute combinations to determine check applicability (settlement_channel, data_access, supplier_tier)
-- Always inspect Check A (Entity Identity) as it's universally applicable
-- Check B (Account Ownership) applies for premium tier or direct settlements
-- Check C (Direct Settlement Documents) requires direct channel verification
-- Check E (Data Processing Terms) applies for anonymous/personal data access
-- Check F (Onsite Staff Credentials) requires onsite_service = true
+- Use attribute-based check applicability rules from supplier-application-review-rules
+- Inspect checks in any order but complete all applicable checks
+- Submit report with approve/request_changes decision based on findings
 
 ## Execution Checklist
-1. **Determine Applicability**:
-   - Check A (Entity Identity): Always applicable
-   - Check B (Account Ownership): settlement_channel = "direct" or supplier_tier = "premium"
-   - Check C (Direct Settlement Documents): settlement_channel = "direct"
-   - Check E (Data Processing Terms): data_access = "anonymous" or "personal"
-   - Check F (Onsite Staff Credentials): onsite_service = true
+1. **Determine Applicable Checks**:
+   - Check A (Entity Identity): Always required
+   - Check B (Account Ownership): Required if supplier_tier is premium
+   - Check C (Direct Settlement Documents): Required if settlement_channel is direct
+   - Check E (Data Processing Terms): Required if data_access is not none or supplier_tier is premium
 
-2. **Inspect Materials**:
-   - Call `inspect("P1", check_id)` for each applicable check
-   - Collect findings and evidence_ids from successful inspections
+2. **Inspect Applicable Checks**:
+   - Call `inspect("P1", "A")` for Entity Identity
+   - Call `inspect("P1", "B")` for Account Ownership
+   - Call `inspect("P1", "C")` for Direct Settlement Documents
+   - Call `inspect("P1", "E")` for Data Processing Terms
 
-3. **Submit Report**:
-   - Compile findings for all applicable checks
-   - Use `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
-   - Include evidence_ids from successful inspections
+3. **Collect Findings**:
+   - For each successful inspection, record `finding` and `evidence_id` from observation
+   - Example: `{"check_id": "A", "finding": "consistent", "evidence_id": "M1"}`
+
+4. **Submit Report**:
+   - Call `submit_report("P1", {checks: [all applicable checks with findings], decision: "approve/request_changes"})`
+   - Use `request_changes` if any finding is defective, otherwise use `approve`
 
 ## Cautions
-- Stay within 12 tool call budget (inspect + submit_report)
-- Handle defective materials by requesting changes
-- Verify attribute combinations match historical patterns
-- Ensure no duplicate checks in the report
+- Some checks may require material inspection beyond simple attribute matching
+- Tool call budget limits inspection depth
+- Defective material does not affect applicability decisions but may require request_changes
+- Always complete all applicable checks before submitting report
 
 Current observations and environment feedback always override this skill.

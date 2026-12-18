@@ -1,37 +1,22 @@
 ---
-name: multi-select-mr07-r19
+name: device-requirements-for-training-with-breakout-groups
 description: |
-  Device Configuration for Training with Breakout Groups
+  Skill for configuring devices in training sessions with breakout groups and large attendance, delegating attribute-to-device mappings to a shared skill
 ---
 
-### Skill: Device Configuration for Training with Breakout Groups
+### Skill: Device Requirements for Training with Breakout Groups
 
-**Purpose**  
-Configures devices for training sessions with breakout groups, leveraging shared operations for breakout group requirements.
+**Supported Rules:**  
+For a **training session** (`training = true`), **large group** (`large_meeting = true`), **no presentation** (`presentation = false`), and **breakout groups** (`breakout_groups = true`):  
+- **Required devices**: Determined through [reuse skill: attribute-to-device-mappings | when: training=true, large_meeting=true, breakout_groups=true | provides: mapped device IDs]
 
-**When to Use**  
-This rule applies when `training: true` and `breakout_groups: true`, with additional adjustments for training-specific device states.
+**Evidence:**  
+- The shared mapping skill identifies `f` (whiteboard link), `e` (lectern), `b` (door sign), and `a` (lighting) as required for these conditions.  
+- Excluded devices like `d` (video conferencing) and `c` (projector) are explicitly ruled out by the shared mapping logic.  
 
-**Inputs / Expected Context**  
-- The booking attributes `training` and `breakout_groups` must be true.  
-- The current room state may have devices in any initial state.  
+**Applicability:**  
+This rule applies **only to the specific conditions** in this instance. A single example cannot establish a universal "always/never" rule. Other scenarios (e.g., remote attendees, presentations) may require different configurations.  
 
-**Workflow**  
-1. [reuse skill: enable-devices-a-b-for-breakout-groups | when: breakout_groups: true | provides: a and b on]  
-2. Check if `training` is true.  
-3. If true, ensure device `e` is turned **on** and devices `d` and `y` are turned **off**.  
-4. Verify device `f` is off (as per policy constraints for training).  
-5. Leave all other devices unchanged unless specified by separate rules.  
-
-**Verification**  
-- Confirm devices **a**, **b**, and **e** are in the `on` state.  
-- Ensure devices **d**, **y**, and **f** are in the `off` state.  
-- No other devices should be altered unless required by separate rules.  
-
-**Constraints / Guardrails**  
-- This rule delegates breakout group requirements to a narrower skill and focuses on training-specific adjustments.  
-- Does not override device states for other attributes like `large_meeting` or `presentation`.  
-
-**Output**  
-- Devices **a** and **b** are guaranteed to be **on** when `breakout_groups` is true.  
-- Devices **e** is **on**, and **d**, **y**, **f** are **off** for training sessions.
+**Cited Observations:**  
+- Trajectory `R19`: Steps 2–5 enabled `f`, `e`, `b`, `a` with rewards, while `d` and `c` were rewarded 0.  
+- Final `ready()` call failed due to extra devices (`d`, `c`), confirming their exclusion.

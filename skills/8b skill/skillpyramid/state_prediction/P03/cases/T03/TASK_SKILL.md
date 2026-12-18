@@ -1,33 +1,29 @@
-# Predict Board State for P03 (g3 Click)
+# Predict Board State After Clicking Glyph g3 (Value 1)
+
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Applies glyph-specific transition rules for g3 cells to compute the board state after a click, ensuring correct value toggling and neighbor handling.
+Apply glyph-specific transition rules for g3 when the clicked cell is 1 to predict the next board state.
 
 ## Possible Strategies
-1. Confirm the clicked cell (E) is glyph g3 with value 1
-2. Apply g3 transition rule: toggle only the clicked cell
-3. Preserve all other cells from the original board state
-4. Generate the new board state as a string
+1. Identify the clicked cell's glyph (g3) and value (1) from the original board state.
+2. Apply the transition rule for g3 when the cell is 1: toggle the clicked cell itself.
+3. Simultaneously update all affected cells using the original board state before the click.
 
 ## Retrieved Lessons
-- **g3 Transition Rule**: Clicking a g3 cell toggles only the cell itself (confirmed by steps 3, 4, 6 in state-prediction-p03-h20)
-- **Toggle Operation**: Use atomic toggle-cell-value skill to flip the clicked cell's value
-- **State Preservation**: All changes are based on the original board state before the click
+- **toggle-cell**: Toggles the clicked cell's value (0 ↔ 1) as a foundational operation.
+- **state-prediction-p03-h09**: For g3, no neighbor interactions are required; only the clicked cell is toggled.
+- **state-prediction-p03-h20**: Confirms that g3 toggles the cell itself without neighbor modifications.
 
 ## Execution Checklist
-1. **Verify Glyph**: Confirm cell E has glyph g3 (from instance configuration)
-2. **Check Value**: Confirm cell E's value is 1 (from task instruction)
-3. **Apply Toggle**: 
-   - Use toggle-cell-value on cell E (changes 1 → 0)
-   - No neighbor modifications required for g3 (per state-prediction-p03-h20)
-4. **Construct New State**:
-   - Keep all cells unchanged except E
-   - Original state: 110111100
-   - New state: 110101100
+1. **Identify Glyph and Value**: Confirm the clicked cell (E) has glyph g3 and value 1.
+2. **Apply Toggle Rule**: Use the original board state to toggle the clicked cell (E) from 1 to 0.
+3. **Simultaneous Update**: Ensure all changes (only E) are applied based on the original state before the click.
+4. **Boundary Handling**: Verify no out-of-bounds neighbors are affected for the center cell (E).
 
 ## Cautions
-- **No Neighbor Effects**: Ensure no unintended modifications to adjacent cells
-- **Value Verification**: Double-check the initial value is 1 before toggling
-- **Boundary Handling**: Not applicable here as cell E is in the center of the 3x3 grid
+- **Original State Dependency**: All updates must use the board state *before* the click.
+- **No Neighbor Interactions**: Glyph g3 rules do not affect neighbors for value 1.
+- **Boundary Clipping**: The center cell (E) has no out-of-bounds neighbors to affect.
 
 Current observations and environment feedback always override this skill.

@@ -1,31 +1,33 @@
-# Gift Box Packing for Courier and First Order
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
-
-## Purpose
-Pack exactly one unit of each required shelf item for orders with `courier` and `first_order` attributes set to true, then seal the box.
-
-## Possible Strategies
-1. **Check courier status** to include extra cushioning pad (`f`).
-2. **Check first_order status** to include tasting sample (`d`).
-3. **Avoid other items** unless explicitly required by attributes.
-4. **Seal the box** after confirming exactly one unit of each required item.
-
-## Retrieved Lessons
-- **pack-f-if-courier**: Mandatory cushioning pad (`f`) for courier delivery.
-- **multi-select-gb09-r02**: Tasting sample (`d`) is required for `first_order` = true.
-- **multi-select-gb09-r06**: Tasting sample (`d`) is required for `courier` = true.
-
-## Execution Checklist
-- **Check `courier` is true**: Call `pack("f")` to add extra cushioning pad.
-- **Check `first_order` is true**: Call `pack("d")` to add tasting sample.
-- **Verify no other items** are required based on current attributes (no `gift_wrap`, `member`, or `birthday` indicators).
-- **Call `seal()`** when the box contains exactly `d` and `f` (no extras, no omissions).
-
-## Cautions
-- Assumes no additional attributes (e.g., `gift_wrap`, `member`) require extra items.
-- If `gift_wrap` were true, decorative ribbon (`e`) might be required, but it is not in this case.
-- Avoid adding items like `x` (Brand sticker) unless explicitly required by other attributes.
-- Reserve one call to `seal()` after confirming all required items are included.
-
+# Gift Box Packing for First-Time Courier Order  
+  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+  
+## Purpose  
+Pack exactly one unit of each required item for a first-time courier order with no birthday or gift wrap indications, following attribute-based inclusion rules.  
+  
+## Possible Strategies  
+1. Pack **Cookies (b)** and **Tea (a)** due to `first_order` being true  
+2. Include **Extra cushioning pad (f)** due to `courier` being true  
+3. Exclude all items dependent on `birthday` or `gift_wrap` (both false)  
+4. Verify no other items are added to the box  
+  
+## Retrieved Lessons  
+- **gift-box-packing-rules** confirms:  
+  - `first_order` requires Cookies (b) and Tea (a)  
+  - `courier` requires Extra cushioning pad (f)  
+  - `birthday`/`gift_wrap` dependencies are inactive  
+  - No other items are required for this attribute combination  
+  
+## Execution Checklist  
+- **Pack Cookies (b)**  
+- **Pack Tea (a)**  
+- **Pack Extra cushioning pad (f)**  
+- **Seal** the box after confirming exactly three items (no more, no less)  
+  
+## Cautions  
+- Do not include items dependent on `birthday` or `gift_wrap` (e.g., Birthday card, Decorative ribbon, Coaster)  
+- Verify no extra units of required items are added  
+- Ensure sealing occurs only when the box contains exactly three items  
+- Avoid packing items not explicitly required by the current attribute combination  
+  
 Current observations and environment feedback always override this skill.

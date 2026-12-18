@@ -1,33 +1,36 @@
-# Hotel Selection Policy Evaluator
+# Hotel Selection Based on Trip Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel based on the company's travel policy by evaluating conditions a (early meeting), b (train arrival), and c (consecutive nights) in sequence. If all conditions are false, use the default policy.
+Select the appropriate hotel by evaluating conditions a (early meeting), b (train arrival), and c (consecutive nights) in order. If none are met, use the default option.
 
 ## Possible Strategies
-1. Check if the meeting starts before 09:00 (condition a) 
-2. Verify if the lead guest arrived by train (condition b)
-3. Confirm if the booking covers at least three consecutive nights (condition c)
-4. Use the first true condition to determine the hotel
+1. **Check Condition a**: Determine if the first meeting starts strictly before 09:00 on the day after check-in.
+2. **Check Condition b**: Verify if the lead guest arrives by train (intercity train, not bus, flight, or car).
+3. **Check Condition c**: Confirm if the booking covers at least three consecutive nights.
+4. **Default**: If all conditions are false, select the default hotel.
 
 ## Retrieved Lessons
-- When condition a is true (meeting before 09:00), prioritize hotels aligned with early morning meetings
-- Train arrival (condition b) requires special handling but is secondary to condition a
-- Consecutive nights (condition c) requires minimum 3 nights and excludes Qinglan Hotel
-- Default hotel is Hechuan when all conditions are false
+- **Condition a (early meeting)**: If true, select **Qinglan Hotel** (HT-ht08-h09).
+- **Condition b (train arrival)**: If true, use **Songting Hotel** (HT-ht08-h01) or **Hechuan Hotel** (HT-ht08-h17) depending on other conditions.
+- **Condition c (consecutive nights)**: If true, select **Hechuan Hotel** (HT-ht08-h10).
+- **Default**: Use the fourth available hotel if all conditions are false.
 
 ## Execution Checklist
-1. **Check condition a**: Meeting starts at 08:20 (before 09:00) → **True**
-2. **Check condition b**: Arrived by intercity train → **True** (but secondary to a)
-3. **Check condition c**: 5-night stay (≥3 consecutive nights) → **True**
-4. **Evaluate priority**: Condition a is the first true condition
-5. **Select hotel**: Based on condition a prioritization (not Hechuan as previously marked incorrect)
+1. **Evaluate Condition a**: 
+   - The first meeting is at 08:20, which is before 09:00. **Condition a is true**.
+   - Select **Qinglan Hotel** based on HT-ht08-h09.
+2. **Verify Condition b**: 
+   - The lead guest arrives by intercity train. **Condition b is true**, but it is secondary to condition a.
+3. **Confirm Condition c**: 
+   - The trip spans 5 consecutive nights. **Condition c is true**, but it is evaluated after a and b.
+4. **Final Decision**: 
+   - Since **condition a is the first true condition**, **Qinglan Hotel** is selected.
 
 ## Cautions
-- Condition a takes precedence over b and c
-- Train arrival (b) only applies to trains, not other transport
-- Consecutive nights (c) requires minimum 3 nights
-- Default hotel (Hechuan) is only used when all conditions are false
+- **Prioritize Condition a**: Even if other conditions (b, c) are true, condition a takes precedence.
+- **Avoid Conflicts**: Ensure no overlapping conditions (e.g., a and b) are misinterpreted.
+- **Default Fallback**: Only use the default if all conditions (a, b, c) are false.
 
 Current observations and environment feedback always override this skill.

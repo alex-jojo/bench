@@ -1,34 +1,34 @@
-# Gift Wrap Box Assembly
+# Gift Box Packing Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a gift box with exactly one unit of each required item when gift wrapping is requested, following the fixed packing policy.
+Determine required items for a gift box based on order attributes and pack exactly one unit of each required shelf item, then seal the box.
 
 ## Possible Strategies
-1. Identify required items based on gift_wrap attribute
-2. Pack exactly one unit of each required item
-3. Verify no unneeded items are included
-4. Reserve final call for sealing
+1. Evaluate order attributes (birthday, gift_wrap, etc.)
+2. Identify required shelf items based on gift_wrap status
+3. Pack one unit of each required item
+4. Seal the box when all required items are included
 
 ## Retrieved Lessons
-- **multi-select-gb03-r08**: When gift_wrap is true, require items a (Tea), b (Cookies), and f (Extra cushioning pad)
-- **attribute-driven-item-inclusion**: Core items a and b are always required; conditional items must align with attribute combinations
-- **multi-select-gb03-r09**: Items like e (Decorative ribbon) may have conditional requirements but are not confirmed for this profile
+- **Gift Wrap Condition**: When `gift_wrap` is true, include **a (Tea)**, **b (Cookies)**, and **e (Decorative ribbon)**. 
+- **Birthday Card**: Only include **c (Birthday card)** if `birthday` is true. Since `birthday` is false, it is excluded.
+- **Extra Cushioning Pad**: Include **f (Extra cushioning pad)** only if `courier` is true. Since `courier` is false, it is excluded.
+- **Brand Sticker & Coaster**: These items are not explicitly required for this profile based on historical records and current attributes.
 
 ## Execution Checklist
-1. **Check gift_wrap status**: Confirm gift_wrap is true (current profile requirement)
-2. **Pack required items**:
-   - Call `pack("a")` for Tea (always required)
-   - Call `pack("b")` for Cookies (always required)
-   - Call `pack("f")` for Extra cushioning pad (required when gift_wrap is true)
-3. **Verify no extras**: Ensure no additional items (e.g., c, d, e, x, y) are packed
-4. **Seal the box**: Call `seal()` only when box contains exactly [a, b, f]
+1. **Check Order Attributes**: Confirm `gift_wrap` is true, `birthday` is false, `first_order` is false, `member` is false, and `courier` is false.
+2. **Pack Required Items**:
+   - Call `pack("a")` for Tea
+   - Call `pack("b")` for Cookies
+   - Call `pack("e")` for Decorative ribbon
+3. **Verify Box Contents**: Ensure the box contains exactly one unit of each required item (a, b, e) and no others.
+4. **Seal the Box**: Call `seal()` after confirming the box contains exactly the required items.
 
 ## Cautions
-- Do not pack items not explicitly required by the current profile
-- Verify all required items are included before sealing
-- This framework assumes the fixed policy from multi-select-gb03-r08 applies to this profile
-- No command execution possible without action space
+- Avoid including **c (Birthday card)**, **d (Tasting sample)**, **f (Extra cushioning pad)**, **x (Brand sticker)**, or **y (Coaster)** unless explicitly required by other attributes (e.g., `first_order`, `member`, or `courier`).
+- Ensure no extra items are packed; the box must contain exactly one unit of each required item.
+- Reserve one call to seal the box after confirming all required items are included.
 
 Current observations and environment feedback always override this skill.

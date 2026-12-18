@@ -1,43 +1,49 @@
-# Supplier Application Review Framework
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on attribute combinations, inspecting required checks, and submitting a report with findings and decision.
+Review supplier applications by inspecting mandatory entity checks (A and B) first, then conditional checks (C, E) based on attributes like settlement_channel and data_access. Submit a decision based on findings.
 
 ## Possible Strategies
-1. Use attribute-based rules to identify applicable checks
-2. Inspect all applicable checks to gather evidence
-3. Submit a comprehensive report with findings and decision
+1. Execute mandatory checks A (Entity Identity) and B (Account Ownership) first
+2. Inspect conditional checks based on application attributes:
+   - Check C (Direct Settlement Documents) if settlement_channel is "direct"
+   - Check E (Data Processing Terms) if data_access is "personal"
+3. Aggregate findings from all applicable checks
+4. Submit report with findings and evidence IDs
 
 ## Retrieved Lessons
-- Use attribute combinations to determine check applicability:
-  - Check A (Entity Identity): Always required
-  - Check B (Account Ownership): Required if supplier_tier == "premium"
-  - Check C (Direct Settlement Documents): Required if settlement_channel == "direct"
-  - Check D (Platform Payment Authorization): Required if settlement_channel == "platform"
-  - Check E (Data Processing Terms): Required if data_access != "none"
-  - Check F (Onsite Staff Credentials): Required if onsite_service == true
+- Always execute checks A and B first for entity verification (from multi-select-pr07-r19)
+- Conditional checks depend on specific attributes like settlement_channel and data_access (from multi-select-pr07-r14)
+- Mandatory checks must precede conditional evaluations (from multi-select-pr07-r05)
+- Use inspect for all checks and submit_report for final decision (from multi-select-pr07-r13)
 
 ## Execution Checklist
-1. **Determine Applicable Checks**:
-   - Check A (Always required)
-   - Check C (settlement_channel is direct)
-   - Check E (data_access is personal)
+1. **Inspect Check A (Entity Identity)**  
+   - Verify applicant name matches credential  
+   - Use `inspect("P1", "A")`  
 
-2. **Inspect Checks**:
-   - Call `inspect("P1", "A")`
-   - Call `inspect("P1", "C")`
-   - Call `inspect("P1", "E")`
+2. **Inspect Check B (Account Ownership)**  
+   - Compare applicant entity ID with account owner  
+   - Use `inspect("P1", "B")`  
 
-3. **Submit Report**:
-   - Use findings from inspections
-   - Decision: `approve` if all findings are consistent, otherwise `request_changes`
+3. **Inspect Check C (Direct Settlement Documents)**  
+   - Validate document number, issuer verification, and validity  
+   - Use `inspect("P1", "C")` (required because settlement_channel is "direct")  
+
+4. **Inspect Check E (Data Processing Terms)**  
+   - Confirm purpose limitations, access controls, and deletion terms  
+   - Use `inspect("P1", "E")` (required because data_access is "personal")  
+
+5. **Submit Report**  
+   - Include findings from A, B, C, and E  
+   - Use `submit_report("P1", {checks: [...], decision: "approve" or "request_changes"})`  
 
 ## Cautions
-- Always inspect mandatory checks (A, E)
-- Conserve tool calls by only inspecting applicable checks
-- Complete all applicable checks regardless of defects
-- Ensure findings match material evidence
+- Tool_call_budget limits inspections (12 calls total)
+- Defective materials require inspection but don't automatically invalidate checks
+- Always execute mandatory checks (A/B) before conditional checks (C/E)
+- Onsite_service is false, so check F is not applicable
 
 Current observations and environment feedback always override this skill.

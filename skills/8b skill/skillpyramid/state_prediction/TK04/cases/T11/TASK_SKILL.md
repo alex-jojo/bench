@@ -1,32 +1,37 @@
-# Valve Comparison Effects
+# Valve Comparison Delta Application Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts how opening a valve affects four tanks (A, B, C, D) based on comparisons between connected tanks, applying simultaneous adjustments and ensuring non-negative levels.
+Apply fixed delta vectors to all four tanks simultaneously based on the comparison of a valve's connected tanks. This mechanism ensures deterministic state transitions through comparison-driven delta application.
 
 ## Possible Strategies
-1. Confirm valve assignment to tanks (V3 connects C and D)
-2. Evaluate pre-action comparison state (EQUAL between C=4 and D=4)
-3. Apply adjustments for EQUAL comparison: both tanks increase by 1
-4. Simultaneously update C and D to 5 and 5
-5. Verify zero-bound constraints (no negative levels)
+1. Identify the valve (V1, V2, or V3) and its connected tanks.
+2. Compare the left tank (A for V1, B for V2, C for V3) to the right tank (B for V1, C for V2, D for V3).
+3. Retrieve the delta vector for the valve and comparison case using the rules:
+   - **V3 (C & D) EQUAL**: `[0, 0, 0, +1]` (from state-prediction-tk04-h01 and state-prediction-tk04-h05)
+4. Apply the delta vector to all four tanks simultaneously.
+5. Clamp any negative levels to zero.
 
 ## Retrieved Lessons
-- When comparison is EQUAL, both connected tanks increase by 1
-- Adjustments apply simultaneously to all connected tanks
-- Zero-bound constraint ensures no negative levels
+- **Valve Delta Rules**: Use fixed delta vectors for each valve-comparison pair (state-prediction-tk04-h01, state-prediction-tk04-h05).
+- **Simultaneous Updates**: Apply deltas to all tanks at once (state-prediction-tk04-h06).
+- **Clamping**: Ensure levels are non-negative after updates (state-prediction-tk04-h16).
 
 ## Execution Checklist
-- Verify valve V3 connects tanks C and D
-- Confirm initial levels C=4 and D=4 (EQUAL comparison)
-- Increase C by 1 (4→5) and D by 1 (4→5)
-- Maintain A=9 and B=5 unchanged
-- Ensure all levels remain non-negative
+- **Identify Valve**: Confirm action is V3.
+- **Determine Comparison**: Check C (4) and D (4) are equal.
+- **Retrieve Delta**: Use `[0, 0, 0, +1]` for V3 EQUAL.
+- **Apply Deltas**:
+  - A: 9 + 0 = 9
+  - B: 5 + 0 = 5
+  - C: 4 + 0 = 4
+  - D: 4 + 1 = 5
+- **Clamp Levels**: All values are non-negative.
 
 ## Cautions
-- Ensure comparison is evaluated between correct tanks (C and D)
-- Verify all connected tanks receive simultaneous adjustments
-- Apply zero-bound constraint to all tanks
+- Ensure comparison is made between the correct tanks for the valve.
+- Apply all deltas simultaneously to maintain consistency.
+- Clamp results to zero if negative, as unclamped values are invalid.
 
 Current observations and environment feedback always override this skill.

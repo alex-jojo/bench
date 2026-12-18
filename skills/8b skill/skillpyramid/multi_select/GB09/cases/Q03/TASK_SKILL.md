@@ -1,48 +1,43 @@
-# Gift Box Packing Rules Based on Order Attributes
+# Gift Box Packing Decision
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required shelf items for gift wrapping based on order attributes, pack exactly one unit of each required item, and seal the box following fixed packing policies.
+Determine which shelf items to pack based on order attributes (birthday, member, first_order) and pack exactly one unit of each required item before sealing the box.
 
 ## Possible Strategies
-1. Analyze order attributes to identify required items
-2. Pack exactly one unit of each required item
-3. Seal the box when it contains only required items
+1. Check order attributes: birthday=true, first_order=true, member=true, gift_wrap=false, courier=false
+2. Apply packing rules based on resolved conditions:
+   - Birthday card (c) required for birthday=true
+   - Cookies (b) and Tea (a) required for first_order=true
+   - Brand sticker (x) required for member=true
+   - No gift wrapping items needed (gift_wrap=false)
+   - No courier padding required (courier=false)
+3. Pack one unit of each required item
+4. Seal the box with exactly the required items
 
 ## Retrieved Lessons
-- **Birthday (true):** Always include item `c` (Birthday card)
-- **First order (true):** Include items `a` (Tea) and `d` (Tasting sample)
-- **Member (true):** Include item `b` (Cookies)
-- **Gift wrap (false):** Exclude items `e` (Decorative ribbon) and `y` (Coaster)
-- **Courier (false):** Exclude item `f` (Extra cushioning pad)
-- **Never required:** Item `x` (Brand sticker)
+- Birthday card (c) is required when birthday is true (confirmed across multiple historical records)
+- Cookies (b) and Tea (a) are required for first_order=true (confirmed in multiple records)
+- Brand sticker (x) is required for member=true (confirmed in historical records)
+- Gift wrapping items (e, y) are only required when gift_wrap is true
+- Courier padding (f) is only required for courier=true
+- Tasting sample (d) has unresolved conditions but is not required here
 
 ## Execution Checklist
-1. **Check order attributes:**
-   - birthday: true → Include `c`
-   - first_order: true → Include `a` and `d`
-   - member: true → Include `b`
-   - gift_wrap: false → Exclude `e` and `y`
-   - courier: false → Exclude `f`
-
-2. **Pack required items in any order:**
-   - Call `pack("c")` for Birthday card
-   - Call `pack("a")` for Tea
-   - Call `pack("d")` for Tasting sample
-   - Call `pack("b")` for Cookies
-
-3. **Verify box contents:**
-   - Ensure box contains exactly [`c`, `a`, `d`, `b`] with no duplicates or omissions
-
-4. **Seal the box:**
-   - Call `seal()` only after confirming correct contents
+- Verify order attributes: birthday=true, first_order=true, member=true
+- Check shelf items against resolved conditions:
+  - Pack c (Birthday card) for birthday=true
+  - Pack b (Cookies) and a (Tea) for first_order=true
+  - Pack x (Brand sticker) for member=true
+- Ensure no other items are packed (gift_wrap=false, courier=false)
+- Reserve one call to seal the box
+- Confirm box contains exactly [a, b, c, x] before sealing
 
 ## Cautions
-- Do not include item `x` (Brand sticker) as it is never required
-- Exclude items `e` and `y` when gift_wrap is false
-- Exclude item `f` when courier is false
-- Verify box contents before sealing to avoid incorrect final boxes
-- Use exactly one `seal()` call after all required items are packed
+- Do not include items for unresolved conditions (e.g., tasting sample d)
+- Verify all items against explicit attribute conditions
+- Avoid packing items not explicitly required by the policy
+- Confirm no extra items are added before sealing
 
 Current observations and environment feedback always override this skill.

@@ -1,34 +1,34 @@
 ---
 name: dependency-r04-r18
 description: |
-  Period Expansion as a Mandatory Precondition for Publication with Reused Store Expansion
+  Provisional Skill: **Period Expansion Precedes Publication**
 ---
 
-### Period Expansion as a Mandatory Precondition for Publication
-
+### Provisional Skill: **Period Expansion Precedes Publication**  
 **Purpose**  
-Ensure `period_expanded` is generated before `publish` to satisfy deliverable requirements, while reusing the `expand-store` skill for store group expansion.
+Ensure `period_expanded` is generated before publication by delegating to the general `expand-group` skill specialized for period groups.  
 
 **When to Use**  
-Use this skill when the deliverable requires `period_expanded` and store expansion is needed as part of the workflow. Requires the base worksheet in `starting_stock`.
+- When the deliverable requires `period_expanded` as a prerequisite for `publish`.  
+- When no additional processing (e.g., `map_lines`, `aggregate`) is needed beyond group expansion.  
 
 **Inputs / Expected Context**  
-- Base worksheet must be present in `starting_stock`.  
-- No other grouping expansions (e.g., `account_expanded`, `period_expanded`) are required beyond what is explicitly needed.  
+- A worksheet containing the base data and any prerequisite outputs (e.g., `base_worksheet`, `dictionary_attached`).  
+- The specific group to expand: **period**.  
 
 **Workflow**  
-1. [reuse skill: expand-store | when: store expansion required | provides: store_expanded]  
-2. Execute `expand_period` to open the exposed period group.  
-3. Verify `period_expanded` appears in `available_outputs`.  
-4. Publish the worksheet only if `period_expanded` meets the deliverable criteria.  
+1. [reuse skill: expand-group | when: period | provides: group expansion]  
+2. Verify `period_expanded` is available in `available_outputs`.  
+3. Publish the worksheet if `period_expanded` meets the deliverable criteria.  
 
 **Verification**  
-Confirm `store_expanded` and `period_expanded` are in `available_outputs` after their respective operations. Use `inspect` to validate both outputs before publication.  
+- Confirm `period_expanded` is present in `available_outputs`.  
+- Ensure no additional steps (e.g., `map_lines`, `aggregate`) are required for the deliverable.  
 
 **Constraints / Guardrails**  
-- Processing is single-use: Reapplying `expand_period` or `expand-store` voids the candidate.  
-- Requires `starting_stock` to contain the base worksheet.  
-- Cannot be used if other grouping expansions (e.g., `account_expanded`) are required alongside `period_expanded`.  
+- **Single-step requirement**: This operation is atomic and cannot be combined with other steps in the same workflow.  
+- **Prerequisite dependency**: The group must be expandable in isolation; nested expansions or additional prerequisites (e.g., `dictionary_attached`) are not required for this operation.  
+- **Irreversible failure**: Applying this tool to an unexpandable group or missing prerequisites voids the candidate.  
 
 **Output**  
-The `period_expanded` output, ready for publication if it matches the deliverable requirement. Store expansion is delegated to the `expand-store` skill.
+- The `period_expanded` output directly satisfies the deliverable, enabling publication.

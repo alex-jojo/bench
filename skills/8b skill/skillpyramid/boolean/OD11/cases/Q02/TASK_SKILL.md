@@ -1,31 +1,35 @@
-# Promotion Evaluation Based on Order Conditions
+# Promotion Evaluation Logic
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct promotion by evaluating conditions in a prioritized order, applying the first true condition's mapped promotion, and using a default if none are met.
+Select the correct promotion based on sequential condition evaluation of order attributes.
 
 ## Possible Strategies
-1. Check if the order is placed via app (c) and includes store-brand item (e) first, as these conditions take priority.
-2. If those are false, evaluate subtotal (d) and weekend (f) conditions.
-3. If all prior conditions are false, check if it's a first order (a) or member status (b).
-4. If none apply, default to "No promotion".
+1. Evaluate conditions in order: 
+   - Check if the order is a first-time order (a)
+   - Check membership status (b)
+   - Check if placed via app (c)
+2. Apply the first true condition's promotion
+3. Default to "No promotion" if all conditions are false
 
 ## Retrieved Lessons
-- **od-od11-h18**: Prioritize app (c) + store-brand (e) for "Double points" over subtotal/day combinations.
-- **od-od11-h13**: Use "No promotion" as default when key conditions unmet.
-- **od-od11-h07**: Validate weekend (f) + store-brand (e) for "Free shipping", but ensure other conditions don't override.
+- When the first true condition is app (c) or subtotal ≥200 (d), apply "CNY 20 off" promotion
+- Store-brand items (e) and weekend placement (f) influence promotions but are secondary conditions
+- Regular customers (b false) follow default evaluation logic
 
 ## Execution Checklist
-- **Check app (c) and store-brand (e)**: Both are true → apply "Double points".
-- **Verify subtotal (d) and weekend (f)**: Subtotal is 86 (false), weekday (false) → skip.
-- **Check first order (a) or member (b)**: Prior orders = 2 (false), membership = "Regular customer" (false) → skip.
-- **Default**: All conditions false → "No promotion" (but overridden by earlier true condition).
+- Check if order is first-time (a): False (prior orders = 2)
+- Check membership status (b): False (Regular customer)
+- Check app placement (c): True
+- Apply "CNY 20 off" promotion for app orders (condition c)
+- Verify subtotal (86 CNY) does not affect this decision
+- Confirm no conflicting conditions override this result
 
 ## Cautions
-- Conditions must be evaluated in exact priority order: c+e > d+f > a/b.
-- Ensure all facts are correctly mapped to conditions.
-- Subtotal/day conditions are secondary to app/store-brand combinations.
-- Membership status "Regular customer" makes b false.
+- Do not apply "CNY 20 off" if feedback indicates it's invalid
+- Store-brand items (e) only influence promotions when conditions are met
+- Always verify condition evaluation order matches the task specification
+- Subtotal (d) and weekend (f) conditions are only evaluated if earlier conditions are false
 
 Current observations and environment feedback always override this skill.

@@ -1,32 +1,31 @@
-# Team Ownership Rules
+# File Ownership Determination
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assigns file paths to teams based on structured conditions and default fallbacks.
+Determine team ownership for a file path based on directory structure and filename patterns using prioritized rules.
 
 ## Possible Strategies
-1. Split the file path into directory components and check conditions in priority order:
-   - **Condition a**: Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` → assign to @example/payments
-   - **Condition b**: Check if path starts with `sdk/tests/` → assign to @example/quality
-   - **Condition c**: Check if path contains `generated`, `v2`, or `models` at any depth → assign to @example/sdk-tooling
-2. If none of the conditions are met, use the default team @example/core
+1. Split the file path into components and identify the filename
+2. Check if the path matches condition **a** (payments directory directly after `sdk/src/` or `sdk/tests/`)
+3. If not, check if the path starts with `sdk/tests/` (condition **b**)
+4. If not, check if any directory component is `generated`, `v2`, or `models` (conditions **c**, **d**, or **e**)
+5. If none of the above, check if the filename ends with `.py` (condition **f**)
 
 ## Retrieved Lessons
-- Use priority conditions (payments directory, tests path, or model/generated/v2 directories) and default fallback for team assignment
-- Conditions must be evaluated in strict order (a > b > c)
-- Default applies only if all conditions are explicitly false
+- Priority order: payments directory > tests directory > generated/v2/models directories > filename suffix
+- Conditions are evaluated in sequence, with the first true condition determining the team
+- The filename suffix `.py` only triggers the default if none of the previous conditions are met
 
 ## Execution Checklist
-- Split path into components: ["sdk", "src", "orders", "v1", "custom", "codecs", "dispatch_codec.py"]
-- Check if path starts with `sdk/src/payments/` or `sdk/tests/payments/` → false
-- Check if path starts with `sdk/tests/` → false
-- Check if any component is `generated`, `v2`, or `models` → false
-- Use default team @example/core
+- Split the path into components using `/` as the delimiter
+- Verify the filename ends with `.py` if no other conditions are met
+- Select the first matching condition from the prioritized ruleset
+- Output the corresponding team label from the allowed options
 
 ## Cautions
-- Conditions must be evaluated in strict priority order
-- Default applies only when all conditions are explicitly false
-- Filename extensions (e.g., .py) are not part of the conditions
+- Conditions must be evaluated in the specified order
+- The filename suffix `.py` only applies as a default when all previous conditions fail
+- Assumes path components are properly split by `/` and directory names match exactly
 
 Current observations and environment feedback always override this skill.

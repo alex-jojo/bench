@@ -1,34 +1,34 @@
 ---
-name: hotel-selection-for-condition-a
+name: HT-ht11-h13
 description: |
-  Selects the correct hotel when condition `a` is true by delegating to a shared condition evaluation framework.
+  Determines hotel selection when condition a is true and arrival time is before 22:00, leveraging shared condition evaluation logic.
 ---
 
-# Hotel Selection for Condition `a`
-
 ## Purpose
-Selects the correct hotel when condition `a` (meeting before 09:00 on check-in day) is true by reusing the standardized condition evaluation framework.
+Identifies hotel selection when condition a is true and arrival time is before 22:00, leveraging shared condition evaluation logic.
 
 ## When to Use
-- When a meeting starts strictly before 09:00 on the day after check-in
-- When condition `a` is the first true condition in the evaluation sequence
+When selecting a hotel where condition a is true and arrival time is before 22:00, and the evaluation order of conditions is already established.
 
 ## Inputs / Expected Context
-- Observation that condition `a` is true (e.g., meeting at 08:59)
-- Task-specific hotel options (Songting Hotel, Yunbo Hotel, Hechuan Hotel, Qinglan Hotel)
-- Context from the condition-evaluation-logic skill
+- Trip itinerary with conditions a, b, c, d, e, f
+- Hotel selection criteria based on condition evaluation
+- Reuse of condition evaluation order from shared skill
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: `a` is true | provides: hotel selection]
-2. Validate hotel selection matches the mapped option for condition `a`
+[reuse skill: condition-evaluation-order | when: evaluating conditions a → b → c | provides: strict condition priority]  
+1. Confirm condition `a` (meeting before 09:00) is true via shared evaluation order  
+2. Verify arrival time is before 22:00 (d = false)  
+3. Rule out Yunbo Hotel for this scenario  
+4. Maintain unresolved mapping to specific hotel options (Qinglan, Songting, Hechuan)  
 
 ## Verification
-- Confirm the first true condition is `a` (meeting before 09:00)
-- Validate hotel selection matches the mapped option for condition `a`
+Confirm the hotel selection excludes Yunbo Hotel when condition a is true and arrival time is before 22:00.
 
 ## Constraints / Guardrails
-- Only applicable when condition `a` is true and evaluates before other conditions
-- Relies on condition-evaluation-logic for full condition checking and hotel mapping
+- Relies on pre-established condition evaluation order from shared skill  
+- Does not resolve hotel mapping for condition a without additional data  
+- Default selection only applies when all three conditions are false  
 
 ## Output
-Hotel name corresponding to the first true condition in the evaluation sequence (e.g., Songting Hotel)
+The hotel selected based on condition a being true and arrival time before 22:00, excluding Yunbo Hotel.

@@ -1,43 +1,53 @@
 ---
 name: state-prediction-tk07-h06
 description: |
-  Skill: Valve Effect Rules Based on Tank Comparisons with Reuse
+  Determines delta vector for valve-comparison cases and delegates application to reusable skill
 ---
 
-### Skill: Valve Effect Rules Based on Tank Comparisons
+### Skill: Valve Delta Rules for Comparison Cases  
 
-#### Purpose
-Applies tank level adjustments based on pairwise comparisons between connected valves (V1-V3) using the canonical valve adjustment rules. Retains specific examples and unresolved cases from original trajectory data.
+**Purpose**  
+Identify the correct delta vector for a valve's comparison case (HIGH/EQUAL/LOW) and delegate its application to the standardized `valve-delta-application` skill.
 
-#### When to Use
-- When analyzing tank level changes for specific valve-comparison combinations in trajectory H06
-- For comparisons with resolved rules (HIGH/EQUAL/LOW) as documented in the trajectory
+**When to Use**  
+- When determining the delta vector for a valve (V1, V2, or V3) based on its connected tanks' comparison.  
+- When the task requires selecting the appropriate delta vector from predefined rules.  
 
-#### Inputs / Expected Context
-- Current tank levels [A, B, C, D]
-- Valve to open (V1, V2, or V3)
-- Comparison result (HIGH, EQUAL, LOW) between the valve's connected tanks
+**Inputs / Expected Context**  
+- Current water levels of tanks A, B, C, D in [A, B, C, D] order.  
+- Specified valve (V1, V2, or V3) to open.  
 
-#### Workflow
-1. [reuse skill: valve-adjustment-based-on-comparison | when: comparison result known | provides: standardized adjustment rules]
-2. Validate inputs match expected format and constraints.
-3. Return adjusted tank levels [A, B, C, D] after applying the valve's comparison-based changes, with unresolved cases documented.
+**Workflow**  
+1. **Determine Comparison Case**:  
+   - For the specified valve, compare the levels of its connected tanks:  
+     - V1 (A-B): Compare A and B.  
+     - V2 (B-C): Compare B and C.  
+     - V3 (C-D): Compare C and D.  
+   - Classify as HIGH (left > right), EQUAL (left == right), or LOW (left < right).  
 
-#### Unresolved Cases
-- **V1 (A < B):** No evidence to determine how the valve affects tanks in this case.
-- **V2 (B > C or B < C):** No examples to establish rules for these comparisons.
-- **V3 (C > D or C = D):** No data to define effects for these scenarios.
+2. **Select Delta Vector**:  
+   - Retrieve the predefined delta vector for the valve and comparison case:  
+     - **Valve V1 (A-B):**  
+       - HIGH (A > B): `[0, -1, +1, 0]`  
+       - LOW (A < B): `[0, +1, -1, 0]`  
+     - **Valve V2 (B-C):**  
+       - EQUAL (B = C): `[-1, 0, 0, +1]`  
+       - HIGH (B > C): `[+1, 0, -1, 0]`  
+     - **Valve V3 (C-D):**  
+       - EQUAL (C = D): `[0, 0, -1, +1]`  
+       - LOW (C < D): `[0, +1, -1, 0]`  
 
-#### Verification
-- Confirm the comparison result matches the valve's connected tanks.
-- Validate that adjustments follow the canonical rules from the referenced skill.
-- Ensure negative levels are clamped to zero.
+3. **Delegate Application**:  
+   [reuse skill: valve-delta-application | when: delta vector selected | provides: simultaneous tank updates]  
 
-#### Constraints / Guardrails
-- Only the specified valve is active; others remain unchanged.
-- Changes apply to all four tanks, even if not directly connected to the valve.
-- Zero-clamping is mandatory for all tanks.
-- Comparison results must be HIGH, EQUAL, or LOW.
+**Verification**  
+- Confirm the correct delta vector is selected based on the valve and comparison case.  
+- Ensure the `valve-delta-application` skill is invoked for simultaneous updates.  
 
-#### Output
-Adjusted tank levels [A, B, C, D] after applying the valve's comparison-based changes, with unresolved cases documented.
+**Constraints / Guardrails**  
+- Only supports comparison cases explicitly defined in rules (HIGH/EQUAL/LOW).  
+- Assumes `valve-delta-application` handles delta application with clamping to zero.  
+- No partial or delayed delta application.  
+
+**Output**  
+- Delta vector for the specified valve-comparison case, delegated to `valve-delta-application` for execution.

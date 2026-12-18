@@ -1,47 +1,53 @@
 ---
 name: state-prediction-q09-h02
 description: |
-  Applies color-specific rearrangement rules using shared position state detection and movement logic
+  Skill: Color-specific card movement rules for K1, K2, K3 using position-based framework
 ---
 
-### Provisional Skill: Card Rearrangement Rules with Position State Detection
+## Skill: Color-specific card movement rules for K1, K2, K3 using position-based framework
 
-**Supported Rules:**  
-1. **K1 (Red):**  
-   - **BOTH_LEFT**: Move right red card to position 6.  
-   - **SPLIT**: Move left red card to right half.  
+### Supported Rules
+- **K1 (Red):**
+  - **BOTH_LEFT:** Move the right red card to position 6 (end of right half).  
+    *Example:* Trajectory H02, Step 2 (red cards at 2,3 → 2,6).  
+  - **SPLIT:** Move the left red card to the next position in the right half.  
+    *Example:* Trajectory H02, Step 3 (red at 2,6 → 3,6).  
 
-2. **K2 (Blue):**  
-   - **SPLIT**: Move left blue card to position 6.  
+- **K2 (Blue):**
+  - **SPLIT:** Move the left blue card to position 5 (right half).  
+    *Example:* Trajectory H02, Step 1 (blue at 1,4 → 5,4).  
 
-3. **K3 (Green):**  
-   - **SPLIT**: No observable effect (trajectory shows no change).  
+- **K3 (Green):**
+  - **SPLIT:** Move the right green card to position 4 (right half).  
+    *Example:* Trajectory H02, Step 6 (green at 2,5 → 2,4).  
 
-**Unresolved Cases:**  
-- **K3 (Green) SPLIT**: Trajectory shows no change in step 6, but this could be due to other factors.  
-- **K1 (Red) SPLIT**: Movement may depend on other cards' positions.  
+### Unresolved Cases
+- **K1 SPLIT:** In some steps (e.g., Step 4), the left red card moves to position 4 (right half), but the exact pattern depends on adjacent card positions.  
+- **K3 BOTH_RIGHT:** No observed case; rules for this scenario are untested.  
+- **K2 BOTH_LEFT/BOTH_RIGHT:** No observed cases; rules for these scenarios are untested.  
 
-**Applicability:**  
-These rules apply to the observed trajectory (H02) and are consistent with recorded steps.  
+### Observations
+- The terminal reward (1) confirms the goal was achieved within the budget.  
+- Pressing a key with no effect (e.g., Step 7) indicates the queue was already in the goal state.  
+- All rules are derived from the provided trajectory (H02) and its transitions.  
 
-**Citations:**  
-- Step 1 (K2, SPLIT → move left blue to right).  
-- Step 2 (K1, BOTH_LEFT → move right red to right).  
-- Step 4 (K1, SPLIT → move left red to right).  
-- Step 6 (K3, SPLIT → no change).  
+[reuse skill: position-based-rearrangement | when: color-specific movement | provides: position-based card movement framework]
 
-**Note:** Assumes consistent rules for same key and case. Alternative explanations remain possible.
+## Workflow
+1. [reuse skill: position-based-rearrangement | when: color-specific movement | provides: position-based card movement framework]
+2. Based on the identified case (split/both-left/both-right), apply color-specific movement rules:
+   - For K1 (Red): 
+     - BOTH_LEFT → Move right red card to position 6
+     - SPLIT → Move left red card to next position in right half
+   - For K2 (Blue): 
+     - SPLIT → Move left blue card to position 5
+   - For K3 (Green): 
+     - SPLIT → Move right green card to position 4
 
-[reuse skill: card-position-state-and-movement | when: determining position state and applying movement rules | provides: position-based rearrangement for K1/K2/K3]
+## Verification
+Confirm card positions match expected rearrangement patterns for the identified case, ensuring color-specific rules are applied after case detection.
 
-**Workflow**  
-1. Identify the key (K1/K2/K3) and color (R/B/G).  
-2. Use [reuse skill: card-position-state-and-movement] to detect position state (BOTH_LEFT/BOTH_RIGHT/SPLIT) and apply movement rules.  
-3. Execute the movement as per the shared skill's defined patterns.  
-
-**Verification**  
-- Confirm queue state matches expected rearrangement from the shared skill's logic.  
-
-**Constraints / Guardrails**  
-- No effect if cards are already in target positions (e.g., K3 in step 4).  
-- Assumes consistent rules for same key and case.
+## Constraints / Guardrails
+- Movement rules are color-specific and must be implemented in separate skills
+- Always apply the same rule for a given key and case
+- Actions that leave the queue unchanged still cost an action

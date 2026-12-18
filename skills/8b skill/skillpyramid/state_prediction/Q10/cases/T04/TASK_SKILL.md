@@ -3,30 +3,32 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue state after pressing K1 (Green) with a BOTH_LEFT position case, applying color-specific position rules to rearrange cards.
+Predict the queue state after pressing K1 (G) with a BOTH_LEFT position case, applying key-specific rearrangement rules.
 
 ## Possible Strategies
-1. Identify both green cards in the queue.
-2. Verify they occupy positions 1-3 (BOTH_LEFT case).
-3. Apply the rearrangement rule for BOTH_LEFT with K1: move both green cards to the right half (positions 4-6).
-4. Predict the new queue configuration based on the movement logic.
+1. **Verify Position Case**: Confirm both G cards are in positions 1-3 (left half).
+2. **Apply K1 Rule for BOTH_LEFT**: Move left G to position 6, right G to position 2.
+3. **Compute New Queue**: Reorder the queue based on the rearrangement rule.
 
 ## Retrieved Lessons
-- **position-based-card-rearrangement**: Move both cards to the right half (positions 4–6) for BOTH_LEFT.
-- **state-prediction-q10-h20**: K1 (G) in BOTH_LEFT triggers movement to the right half.
-- **state-prediction-q10-h19**: Split case logic reuse confirms movement rules for K1.
+- **position-case-detection-and-rearrangement**: Use the rule "BOTH_LEFT: Move left G to position 6, right G to position 2".
+- **state-prediction-q10-h07**: Shared logic for K1/G rearrangement confirms the rule.
+- **state-prediction-q10-h11**: Framework for position-case detection ensures consistent application.
 
 ## Execution Checklist
-1. **Identify Green Cards**: Confirm G24 (pos1) and G35 (pos2) are the target cards.
-2. **Position Case Check**: Verify both cards are in positions 1-3 (BOTH_LEFT).
-3. **Apply Rearrangement Rule**: Move G24 and G35 to the right half (positions 4-6).
-4. **Predict New Queue**: 
-   - Original right half: B82 (pos4), R58 (pos5), B41 (pos6).
-   - After movement: G24 (pos4), G35 (pos5), B41 (pos6).
-   - Left half cards: R31 (pos3), B82 (pos4), R58 (pos5) → adjust to [R31, B82, R58].
-   - Final queue: [R31, B82, R58, G24, G35, B41].
+- **Current Queue**: [G24, G35, R31, B82, R58, B41]
+- **Step 1**: Identify G cards at positions 1 (G24) and 2 (G35) → BOTH_LEFT.
+- **Step 2**: Apply K1 rule: Move G24 (left G) to position 6, G35 (right G) to position 2.
+- **Step 3**: Reorder queue:
+  - Position 1: R31 (original position 3)
+  - Position 2: G35 (original position 2)
+  - Position 3: B82 (original position 4)
+  - Position 4: R58 (original position 5)
+  - Position 5: B41 (original position 6)
+  - Position 6: G24 (original position 1)
+- **Final Queue**: [R31, G35, B82, R58, B41, G24]
 
 ## Cautions
-- Assumes consistent rearrangement rules for K1/G in BOTH_LEFT.
-- Requires correct initial position verification (G24 and G35 in 1-3).
-- No direct card swaps; movement follows defined position cases.
+- Assumes the shared skill's rules are accurate.
+- Requires correct case identification (BOTH_LEFT).
+- No action is taken; only the queue transformation is computed.

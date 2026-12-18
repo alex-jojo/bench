@@ -1,32 +1,29 @@
 ---
-name: gift-box-packing-profile-06
+name: multi-select-gb05-r14
 description: |
-  Skill for packing gift boxes according to Profile-06 rules with attribute-driven item inclusion
+  Skill: Gift Box Packing Policy for First-Time Members with Conditional Item Packing
 ---
 
-### Purpose
-Apply conditional item inclusion logic from attribute-to-item-mapping with Profile-06-specific filters for never-required items.
+### Skill: Gift Box Packing Policy for First-Time Members with Conditional Item Packing
 
-### When to Use
-When packing gift boxes for orders with Profile-06 rules, after evaluating order attributes via attribute-to-item-mapping.
+#### Applicability Rules
+- **a (Tea):** Required if `first_order` is true.  
+- **b (Cookies):** Required if `first_order` is true.  
+- **c (Birthday card):** Never required (no evidence of inclusion in successful boxes).  
+- **d (Tasting sample):** Required if `gift_wrap` is true; otherwise, untested.  
+- **e (Decorative ribbon):** Never required (no evidence of inclusion in successful boxes).  
+- **f (Extra cushioning pad):** Never required (no evidence of inclusion in successful boxes).  
+- **x (Brand sticker):** Required if `member` is true; however, **evidence rules out its inclusion in this case** (R14: `member` is true, but packing `x` earned 0 reward, indicating it was unneeded).  
+- **y (Coaster):** Required if `courier` is true; otherwise, untested.  
 
-### Inputs / Expected Context
-- Order attributes: `gift_wrap`, `first_order`, `birthday`, `member`, `courier`
-- Shelf item IDs: `a`, `b`, `c`, `d`, `e`, `f`, `x`, `y`
+#### Packing and Sealing Procedure
+1. [reuse skill: conditional-item-packing-based-on-order-attributes | when: `first_order` or `member` or `gift_wrap` or `courier` | provides: conditional item inclusion based on order attributes]
+2. **Seal** only when the box contains exactly the required items (no extras or omissions).  
 
-### Workflow
-1. [reuse skill: attribute-to-item-mapping | when: `gift_wrap`, `first_order`, `birthday`, `member`, `courier` | provides: conditional item inclusion]
-2. **Filter out** `x`, `e`, `c`, `f`, and `y` from the mapped items (confirmed in R14: these items were unneeded).
-3. Seal only when the box contains exactly the required items (no extra units).
+#### Unresolved Uncertainty
+- **`x` (Brand sticker):** The policy may require it for `member` = true, but **R14 contradicts this** (packed `x` without reward). Further data is needed to resolve this conflict.  
+- **`d` (Tasting sample):** No evidence confirms or denies its inclusion when `gift_wrap` = false.  
+- **`y` (Coaster):** No data exists to determine its inclusion conditions.  
 
-### Verification
-- Confirm items are packed exactly when their corresponding attributes are true.
-- Ensure no unneeded items are included (specifically exclude `x`, `e`, `c`, `f`, and `y`).
-
-### Constraints / Guardrails
-- Items are required based on at most two attributes.
-- `y` is never required for `gift_wrap` = false (confirmed in R01).
-- `f` is excluded per Profile-06 rules despite general requirements in attribute-to-item-mapping.
-
-### Output
-A list of items packed based on the evaluated attributes, with no extras or omissions.
+#### Cited Evidence
+- **R14:** `first_order` = true, `member` = true, `gift_wrap` = false. Packed `d`, `x`, `a`, `b` but failed due to unneeded items (`d`, `x`).

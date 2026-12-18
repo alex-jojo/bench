@@ -3,69 +3,59 @@
 ```markdown
 # Gift Box Packing Skill (Unified Policy)
 
-## Application Procedure
-1. **Evaluate each shelf item** against the following rules.  
-2. **Pack** items that meet the conditions.  
-3. **Seal** the box **only** when it contains **exactly** the required items (no extras, no omissions).  
-
-## Conditional Rules
-### **a (Tea)**  
-- **Required if** `first_order` is true **or** `gift_wrap` is true.  
-- **Unresolved**: May also depend on `member` or `courier` (e.g., R03, R15).  
-
-### **b (Cookies)**  
-- **Required if** `first_order` is true **or** `gift_wrap` is true.  
-- **Unresolved**: May also depend on `member` (R05) or `courier` (R06).  
-
-### **c (Birthday card)**  
-- **Required if** `birthday` is true.  
-- **Confirmed** by R03, R04, R07, R10, R13, R15, R17, R20.  
-
-### **d (Tasting sample)**  
-- **Required if** `first_order` is true **or** `member` is true.  
-- **Confirmed** by R01, R02, R03, R06, R08, R13, R14, R17.  
-
-### **e (Decorative ribbon)**  
-- **Required if** `gift_wrap` is true.  
-- **Confirmed** by R02, R04, R07, R08, R09, R10, R13, R20.  
-
-### **f (Extra cushioning pad)**  
-- **Required if** `gift_wrap` is true **or** `courier` is true.  
-- **Confirmed** by R02, R06, R08, R10, R15, R20.  
-
-### **x (Brand sticker)**  
-- **Required if** `member` is true **or** `first_order` is true.  
-- **Unresolved**: May also depend on `courier` (R15) or other attributes.  
-
-### **y (Coaster)**  
-- **No clear rule**. May depend on untested attributes (e.g., `gift_wrap`, `courier`, `member`).  
+## Applicability Rules
+- **a (Tea)**: Required if `first_order` is true, `member` is true, or `gift_wrap` is true.  
+- **b (Cookies)**: Required if `first_order` is true, `gift_wrap` is true, or `member` is true.  
+- **c (Birthday card)**: Required if `birthday` is true.  
+- **d (Tasting sample)**: Required if `first_order` is true, `member` is true, or `courier` is true.  
+- **e (Decorative ribbon)**: Required if `gift_wrap` is true.  
+- **f (Extra cushioning pad)**: Required if `gift_wrap` is true, `courier` is true, or `first_order` is true.  
+- **x (Brand sticker)**: Required if `member` is true, `first_order` is true, or `courier` is true.  
+- **y (Coaster)**: Required if `gift_wrap` is true; untested for other conditions.
 
 ## Packing & Sealing Procedure
-1. **Pack** items that meet their respective conditions in any order.  
-2. **Seal** the box **only** after confirming:  
+1. **Check `gift_wrap`**:  
+   - If `gift_wrap` is true, pack **e** (Decorative ribbon).  
+2. **Check `birthday`**:  
+   - If `birthday` is true, pack **c** (Birthday card).  
+3. **Check `first_order`**:  
+   - If `first_order` is true, pack **a** (Tea), **b** (Cookies), and **d** (Tasting sample).  
+4. **Check `member`**:  
+   - If `member` is true, pack **x** (Brand sticker).  
+5. **Check `courier`**:  
+   - If `courier` is true, pack **f** (Extra cushioning pad).  
+6. **Seal the box** only after confirming:  
    - All required items are included (exactly one unit of each).  
    - No unneeded items are present.  
-3. **Use `seal()`** as the final action.  
 
-## Unresolved Cases
-- **a, b, x**: May depend on additional attributes (e.g., `member`, `courier`) not fully tested.  
-- **y**: No evidence confirms or denies inclusion conditions.  
-- **Conflicting rules**:  
-  - **a/b**: Required for `first_order`, `gift_wrap`, or `member` (R01, R02, R05, R15).  
-  - **f**: Required for `gift_wrap` or `courier` (R02, R06, R15).  
-  - **d**: Required for `first_order` or `member` (R01, R03, R14).  
+## Unresolved Uncertainty
+- **Item `y` (Coaster)**:  
+  - Required only if `gift_wrap` is true (confirmed by R02, R06, R17).  
+  - Unresolved for other conditions (e.g., `courier`, `first_order`).  
+- **Items `a`, `b`, `d`, `f`, `x`**:  
+  - May depend on untested combinations of attributes (e.g., `member`, `courier`, `first_order`).  
+- **Item `f` (Extra cushioning pad)**:  
+  - Confirmed for `gift_wrap` and `courier` (R02, R06, R08), but untested for `first_order`.  
+- **Item `x` (Brand sticker)**:  
+  - Confirmed for `member` and `first_order` (R03, R05, R15), but untested for `courier`.  
 
 ## Cited Evidence
-- **R02**: `gift_wrap` = true → included `e`, `d`, `a`, `b`.  
-- **R03**: `member` = true → included `x`, `d`, `b`, `a`.  
-- **R04**: `birthday` = true → included `c`, `e`.  
-- **R13**: `first_order` = true, `member` = true → included `a`, `b`, `d`, `e`.  
-- **R15**: `member` = true → included `a`, `b`, `c`, `e`, `f`, `x`.  
+- **R01**: `first_order` = true → packed **a**, **b**, **d**.  
+- **R02**: `gift_wrap` = true → packed **e**, **a**, **b**, **d**.  
+- **R03**: `member` = true → packed **x**, **e**, **b**, **d**.  
+- **R06**: `gift_wrap` = true → packed **e**, **b**, **d**, **f**.  
+- **R17**: `gift_wrap` = true → packed **e**, **y**, **d**, **c**.  
+- **R20**: `gift_wrap` = true → packed **e**, **c**, **a**, **b**.  
 
 ## Notes
-- **Task_success** depends on the final box matching the required items.  
-- **Unresolved conflicts** (e.g., `a` for `courier` in R03) are noted but not enforced.  
-- **Avoid** packing unneeded items (e.g., `c` when `birthday` is false).  
+- **Conflicting Rules**:  
+  - Items like **a**, **b**, **d**, and **f** may depend on multiple attributes (e.g., `first_order` and `member`).  
+  - If conditions overlap, prioritize the attribute explicitly tied to the item (e.g., `gift_wrap` for **e**).  
+- **Exceptions**:  
+  - **c** is never required if `birthday` is false.  
+  - **y** is not required if `gift_wrap` is false.  
+- **Unverified Cases**:  
+  - Rules for **y**, **f**, and **x** under untested conditions (e.g., `courier` or `first_order`) remain unresolved.  
 ``` 
 
-This skill synthesizes all 20 sources into a unified policy, prioritizing confirmed rules while clearly documenting unresolved cases. It ensures the agent follows the most supported conditions while acknowledging gaps in the data.
+This skill integrates all observed patterns, prioritizes explicit conditions, and acknowledges unresolved cases where evidence is insufficient. It ensures no item is included unless explicitly required by the attributes, and no unneeded items are added.

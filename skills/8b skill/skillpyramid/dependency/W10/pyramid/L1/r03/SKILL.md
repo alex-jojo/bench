@@ -1,34 +1,34 @@
 ---
 name: dependency-w10-r03
 description: |
-  Provisional Skill: Direct Activation for Joint Output using Reusable Tool Application
+  Direct Output Activation for Local Orders using execute-tool-directly
 ---
 
-### Provisional Skill: Direct Activation for Joint Output  
-**Purpose**  
-Execute a direct tool application for joint activation when inputs are available in starting_stock, leveraging a reusable atomic capability.
+### Provisional Skill: Direct Output Activation for Local Orders  
+**Supported Rules:**  
+1. [reuse skill: execute-tool-directly | when: prerequisite in starting_stock | provides: direct tool execution]  
+2. Inspect to confirm the output is available in `available_outputs` and the operation is logged in `episode_completed_operations`.  
+3. Submit using `finish_work_order` to end the order.  
 
-**When to Use**  
-- For local orders requiring `output:activate_joint`  
-- When `treat_core`, `activate_joint`, or `shape_joint` inputs are confirmed in `starting_stock`  
-- As a specialized case of direct tool application for joint workflows  
+**Applicability:**  
+- Valid when the target output is explicitly producible by a single tool (no intermediate steps or dependencies).  
+- Requires no prior processing steps (as seen in `starting_stock` with no listed operations).  
 
 **Inputs / Expected Context**  
-- `starting_stock` containing the required input for `activate_joint` (e.g., raw joint material)  
-- A work order targeting `output:activate_joint` as the sole deliverable  
+- The prerequisite output must be present in `starting_stock`.  
+- The target output is the direct result of the tool's execution.  
 
 **Workflow**  
-1. [reuse skill: direct-tool-application | when: input confirmed in starting_stock | provides: direct tool execution]  
-2. Use `finish_work_order` to submit the completed `output:activate_joint` target  
+1. Confirm the prerequisite is available in `starting_stock`.  
+2. Execute the specified tool via [reuse skill: execute-tool-directly | when: prerequisite in starting_stock | provides: direct tool execution].  
+3. Verify the tool's output is available in `available_outputs`.  
 
 **Verification**  
-- Confirm `output:activate_joint` appears in `available_outputs` after tool execution  
-- Ensure no intermediate steps (e.g., calibration, core formation) are required for this target  
+Check that the tool's output is listed in `available_outputs` after execution.  
 
 **Constraints / Guardrails**  
-- Only applicable to `activate_joint` workflows; other tools require separate handling  
-- Input must be explicitly present in `starting_stock` for direct application  
-- Single-use: Repeating the tool after success scrapes the workpiece  
+- The prerequisite must be present in `starting_stock`; otherwise, this operation is invalid.  
+- This operation cannot be used if the tool's execution requires additional steps or prerequisites beyond `starting_stock`.  
 
 **Output**  
-`output:activate_joint` ready for submission via `finish_work_order` for local targets
+The output produced by the executed tool.

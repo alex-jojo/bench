@@ -1,48 +1,37 @@
-# Supplier Application Review Framework
+# Supplier Application Review Skill
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill provides a reusable framework for reviewing supplier applications by determining applicable checks based on attribute combinations, inspecting required materials, and submitting a decision. The agent must adapt this framework to the current observation and environment feedback.
 
 ## Purpose
-Systematically review supplier applications by determining applicable checks based on public attributes, inspecting required checks, and submitting a structured report with findings and decision.
+Evaluate supplier applications by determining applicable checks using attribute-based rules, inspecting required materials, and submitting a review decision (approve/request_changes) based on findings.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute combinations
-2. Inspect all applicable checks to obtain findings and evidence
-3. Compile findings into a structured report
-4. Submit report with approval or request changes decision
+1. Determine applicable checks using the five public attributes: settlement_channel, data_access, supplier_tier, onsite_service, and settlement_region.
+2. Inspect each applicable check using the inspect tool to collect findings and evidence IDs.
+3. Compile findings into a report, using request_changes if any check has a defective finding, or approve if all applicable checks pass.
 
 ## Retrieved Lessons
-- Use attribute combinations to determine check applicability
-- Always inspect checks that are applicable based on public attributes
-- Submit report with findings and evidence IDs from this episode
-- Use request_changes if any defective findings exist
+- **Attribute-based applicability**: Use the five public attributes to determine which checks (A-F) apply, following the policy of at most two attribute dependencies per check.
+- **Check execution order**: Inspect checks in any order but ensure all applicable checks are completed before submission.
+- **Defective material handling**: If any check has a defective finding, use request_changes but continue inspecting remaining checks.
 
 ## Execution Checklist
-1. **Determine Applicable Checks**  
-   - Check A (Entity Identity): Always required  
-   - Check C (Direct Settlement Documents): settlement_channel is "direct"  
-   - Check E (Data Processing Terms): data_access is "personal"  
-   - Check F (Onsite Staff Credentials): onsite_service is true  
-   - Check B and D are not applicable based on current attributes  
+1. **Determine Applicable Checks**:
+   - Use the five attributes to identify which checks apply. For example:
+     - **Check C (Direct settlement documents)**: settlement_channel is "direct".
+     - **Check E (Data processing terms)**: data_access is "personal".
+     - **Check F (Onsite staff credentials)**: onsite_service is "true".
+     - **Check A (Entity identity)**: Always required for credential verification.
+     - **Check B (Account ownership)**: Required if the application involves entity ID validation.
+     - **Check D (Platform payment authorization)**: Required if settlement_channel is "platform".
 
-2. **Inspect Required Checks**  
-   - Call `inspect("P1", "A")` for Entity Identity verification  
-   - Call `inspect("P1", "C")` for Direct Settlement Documents  
-   - Call `inspect("P1", "E")` for Data Processing Terms  
-   - Call `inspect("P1", "F")` for Onsite Staff Credentials  
+2. **Inspect Applicable Checks**:
+   - For each applicable check, call `inspect("P1", "<check_id>")` to retrieve findings and evidence IDs.
+   - Example: `inspect("P1", "C")` for direct settlement documents.
 
-3. **Compile Findings**  
-   - Collect findings and evidence IDs from inspect results  
-   - Verify findings match attribute conditions  
+3. **Collect Findings**:
+   - Record the `finding` (e.g., "consistent", "direct_settlement_material_invalid") and `evidence_id` from each inspection.
 
-4. **Submit Report**  
-   - Call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`  
-   - Use "request_changes" if any findings are defective  
-
-## Cautions
-- Ensure checks are evaluated based on correct attribute relationships
-- Verify all required attributes are present in the application profile
-- Handle defective materials by inspecting all applicable checks first
-- Reserve one call for submission to avoid budget exhaustion
-
-Current observations and environment feedback always override this skill.
+4. **Submit Report**:
+   - Call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})` after inspecting all applicable checks.
+   - Example report structure:

@@ -1,33 +1,31 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selection for Cross-City Relocation with Support Request
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Prepare an onboarding letter with conditionally required sections based on employee attributes, using reference data for field values.
+Select required onboarding sections for employees with cross-city relocation, support requests, and cohort training requirements.
 
 ## Possible Strategies
-1. Evaluate employee attributes against section inclusion rules
-2. Write required sections using write_section tool with reference data
-3. Submit when all required sections are correctly written
+1. Add mandatory appointment (a) through policy rule reuse
+2. Add onboarding contact (b) for cross-city moves with support requests
+3. Add training schedule (c) when cohort training is required
+4. Add relocation support (e) for cross-city moves with support requests
 
 ## Retrieved Lessons
-- Use mandatory sections from always-required-sections skill (Position/Start Date, Contact Info)
-- Include Section C (Training) when cohort_training is true
-- Include Section D (Handover) when cross_city_move and support_requested are true
-- Include Section E (Relocation Support) when support_requested is true
+- Mandatory appointment (a) is always required for onboarding workflows
+- Onboarding contact (b) is required when cross_city_move = true and support_requested = true
+- Training schedule (c) is required when cohort_training = true
+- Relocation support (e) is required when cross_city_move = true and support_requested = true
 
 ## Execution Checklist
-- Check if cohort_training is true → write Section C with training_session and training_date
-- Check if cross_city_move and support_requested are true → write Section D with handover_method and handover_date
-- Check if support_requested is true → write Section E with relocation_contact and relocation_deadline
-- Verify all sections have correct fields from reference data
-- Ensure no duplicate sections
-- Call submit when all required sections are written
+1. Add section "a" (Appointment) - Mandatory for all onboarding workflows
+2. Add section "b" (Onboarding contact) - Required for cross-city moves with support requests
+3. Add section "c" (Training schedule) - Required for cohort training
+4. Add section "e" (Relocation support) - Required for cross-city moves with support requests
 
 ## Cautions
-- Ensure attribute evaluations align with policy constraints (max 2 attributes per section)
-- Avoid extra/duplicate sections
-- Verify all fields match reference data exactly
-- Reserve one call to submit after completing all sections
+- Do not add sections x (Referral award) or y (Anniversary benefit) without explicit policy justification
+- Ensure no duplicate sections are added
+- Verify all sections align with the five facts in the work order
 
 Current observations and environment feedback always override this skill.

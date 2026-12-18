@@ -1,36 +1,30 @@
-# Install Export and Submit
+# Export Installation Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Export component to produce `export_ready` and submit the workstation when all required outputs are fulfilled.
+Install the Export component (`export_ready`) as the final output after resolving all dependencies, ensuring all prerequisites are met before submission.
 
 ## Possible Strategies
-1. Verify `export_ready` is not already available in `available_outputs`.
-2. Install the `export` component using `install_export` to generate `export_ready`.
-3. Submit the installation once `export_ready` is confirmed.
+1. **Dependency Verification**: Confirm `layout_ready` and `pdf_ready` are installed before `export_ready` based on observed dependency chains.
+2. **Sequential Installation**: Install missing components in the order: `layout`, `pdf`, then `export` to satisfy prerequisites.
+3. **Submission Validation**: Only submit when `export_ready` is confirmed and all dependencies are fulfilled.
 
 ## Retrieved Lessons
-- **Prerequisite Validation**: Ensure no missing prerequisites for `export` installation (no dependencies listed in starting_stock).
-- **Independent Installation**: Components like `font_ready` can be installed standalone, implying `export_ready` may not require additional steps.
-- **Submission Condition**: Submit only when `export_ready` is present and no prerequisites are missing.
+- **Dependency Order**: From `dependency-cu02-cu02-r01`, `export_ready` requires `pdf_ready`, which depends on `layout_ready`. These must be installed before `export`.
+- **Single-Use Caution**: From `linear-dependency-resolution-framework`, installation is irreversible. Skipping steps voids the image.
+- **Resource Management**: From `dependency-cu02-cu02-r16`, prioritize required outputs to avoid wasting work units.
 
 ## Execution Checklist
-1. **Inspect Available Outputs**:  
-   Use `inspect` to confirm `export_ready` is not already in `available_outputs`.  
-   *If `export_ready` is present, submission can proceed immediately.*
-
-2. **Install Export Component**:  
-   Execute `install_export` to produce `export_ready`.  
-   *Consumes 1 work unit (remaining_work_units ≥ 1 required).*
-
-3. **Submit Installation**:  
-   Call `submit_installation` once `export_ready` is confirmed in `available_outputs`.  
-   *Valid only if `export_ready` is present and no prerequisites are missing.*
+1. **Inspect Dependencies**: Use `inspect` to confirm `layout_ready` and `pdf_ready` are missing.  
+2. **Install Layout**: Execute `install_layout` if `layout_ready` is not available.  
+3. **Install PDF**: Execute `install_pdf` after `layout_ready` is confirmed.  
+4. **Install Export**: Execute `install_export` after `pdf_ready` is confirmed.  
+5. **Submit Installation**: Call `submit_installation` only when `export_ready` is in `available_outputs` and all prerequisites are met.  
 
 ## Cautions
-- **Prerequisite Risks**: If `export` depends on unlisted components (e.g., `layout` or `raster`), installation may void the image.  
-- **Work Unit Limits**: Ensure sufficient work units (≥1) before installing `export`.  
-- **Submission Timing**: Submit only after `export_ready` is explicitly produced; premature submission fails.  
+- **Missing Prerequisites**: Installing `export_ready` without `pdf_ready` or `layout_ready` will fail and void the image.  
+- **Work Unit Limits**: Ensure sufficient work units (starting at 11) for all installation steps.  
+- **Submission Timing**: Submit only after all required outputs are complete to avoid premature termination.  
 
 Current observations and environment feedback always override this skill.

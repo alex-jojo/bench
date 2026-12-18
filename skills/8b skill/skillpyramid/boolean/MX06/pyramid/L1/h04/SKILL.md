@@ -1,40 +1,35 @@
 ---
 name: mx-mx06-h04
 description: |
-  Determines email priority using shared condition evaluation logic
+  Assign P0 priority when the customer's business is affected (b = true), delegating to shared logic for service failures (a) or customer impact with no workaround (b AND c).
 ---
 
-# Email Priority Determination
+# Priority Assignment for Customer Business Impact
 
 ## Purpose
-Identifies the priority level (P0-P3) for an email based on organizational policy
+Assign **P0** priority when the customer's business is affected (b = true), delegating to shared logic for service failures (a) or customer impact with no workaround (b AND c).
 
 ## When to Use
-- When evaluating email urgency according to priority rules
-- When conditions a (service failure), b (customer impact), c (no workaround), d (deadline), e (executive), f (urgent request) are present
+- Emails where the customer's business is blocked (b = true), regardless of other conditions like deadlines (d) or urgent requests (f).
 
 ## Inputs / Expected Context
-- a: Service failure reported
-- b: Customer business affected
-- c: No workaround available
-- d: Stated deadline
-- e: Executive sender
-- f: Explicit urgent request
+- Email content indicating the customer's business is affected (b = true).
+- Contextual evidence of service failure (a) or customer impact with no workaround (b AND c).
 
 ## Workflow
-1. [reuse skill: condition-evaluation-logic | when: priority evaluation | provides: P0-P3 mapping]
-2. Return the priority level determined by the shared condition evaluation logic
+1. **Check for customer business impact (b = true):** If the email explicitly states the customer's work is blocked, delegate to shared priority logic.
+   ```text
+   [reuse skill: priority-assignment-service-failure | when: b = true | provides: P0 assignment for a or b AND c]
+   ```
+2. **Default:** If no conditions are met, proceed to evaluate lower-priority conditions (e.g., deadlines, urgency).
 
 ## Verification
-- Confirm priority level matches the first true condition from the shared evaluation
-- Validate that conditions are evaluated in sequence as defined in the shared skill
-- Ensure the priority mapping follows P0 > P1 > P2 > P3 hierarchy
+Confirm the email explicitly states the customer's business is affected (e.g., "operations halted") and use the shared skill to validate P0 assignment.
 
 ## Constraints / Guardrails
-- Must use the shared condition evaluation logic from condition-evaluation-logic
-- Cannot implement custom condition checking logic
-- Priority mapping must follow the defined hierarchy
-- Inputs must be provided in the expected format
+- **Customer business impact (b = true) always triggers P0**, overriding other conditions.
+- **Shared logic handles a (service failure) and b AND c (customer impact with no workaround)** for consistent priority assignment.
+- Do not assign P0 if customer impact is implied but not explicitly stated.
 
 ## Output
-- Priority level (P0-P3) based on first true condition
+Priority **P0** for emails where the customer's business is affected (b = true), delegating to shared logic for service failures (a) or customer impact with no workaround (b AND c).

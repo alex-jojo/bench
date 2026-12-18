@@ -1,41 +1,45 @@
 ---
-name: check-a-and-f-identity-and-credentials
+name: multi-select-pr09-r02
 description: |
-  Atomic skill for mandatory checks A (Entity Identity) and F (Onsite Staff Credentials) with attribute-specific conditions
+  Supplier Application Review Rules with delegated entity verification
 ---
 
-# Check A and F Atomic Validation
+# Supplier Application Review Rules
 
 ## Purpose
-Perform mandatory checks for entity identity (always required) and onsite staff credentials (conditional on onsite_service).
+Apply review checks to supplier applications using delegated entity verification skills.
 
 ## When to Use
-- Always required for Check A
-- Required for Check F when `onsite_service == true`
+When reviewing supplier applications according to the fixed policy. Always requires entity verification checks.
 
 ## Inputs / Expected Context
 - Application ID
-- `onsite_service` boolean value
-- `applicant_name` and `credential_name` for Check A
-- Staff member's employer and credential validity for Check F
+- Applicant's name and credential
+- Account owner's entity ID
+- Settlement region and channel
+- Data access type
+- Onsite service status
+- Supplier tier
 
 ## Workflow
-1. **Check A**: Verify applicant name matches credential (always required)
-2. **Check F**: If `onsite_service == true`, validate staff credentials
-3. Return findings for both checks
+1. [reuse skill: verify-entity-identity-ownership | when: entity verification | provides: identity and ownership checks]
+2. For settlement-related checks:
+   - If settlement_region is domestic, inspect Check C
+   - If settlement_channel is platform, inspect Check D
+3. For data access checks:
+   - If data_access is personal, inspect Check E
+4. For onsite service checks:
+   - If onsite_service is true, inspect Check F
+5. Record findings and evidence IDs for all applicable checks
+6. Submit report with findings and decision
 
 ## Verification
-- Check A: Confirm name match in inspection evidence
-- Check F: Confirm credential validity when `onsite_service` is true
+Confirm all required checks are applied, with evidence IDs and findings consistent with material.
 
 ## Constraints / Guardrails
-- Check A has no attribute dependencies
-- Check F depends solely on `onsite_service` value
-- Must inspect both checks even if one fails
+- Entity verification checks are always required
+- Other checks depend on specific attribute combinations
+- Must inspect all applicable checks before submitting
 
 ## Output
-- Findings for Check A and Check F
-- Evidence IDs from inspections
-
-[reuse skill: check-a-and-f-identity-and-credentials | when: always required | provides: entity identity verification]
-[reuse skill: check-a-and-f-identity-and-credentials | when: `onsite_service == true` | provides: onsite staff verification]
+Evidence IDs and findings for all applicable checks, with decision to approve or request changes

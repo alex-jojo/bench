@@ -1,36 +1,40 @@
-# Supplier Application Review Skill
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by evaluating check applicability based on attribute combinations, inspecting required checks, and submitting a decision based on compliance status.
+Review supplier applications by determining applicable checks based on attribute combinations, inspecting required materials, and submitting compliant reports with final decisions.
 
 ## Possible Strategies
-1. Inspect mandatory checks first (Check A: Entity identity)
-2. Apply conditional checks based on supplier attributes:
-   - Check B (Account ownership) if supplier_tier is premium
-   - Check C (Direct settlement documents) if settlement_channel is direct
-   - Check E (Data processing terms) if data_access is anonymous
-3. Submit report with findings and evidence IDs
+1. **Attribute-Based Applicability Check**: Use public attributes (settlement_channel, data_access, supplier_tier, etc.) to determine which checks are required.
+2. **Sequential Inspection**: Inspect checks in the order: A (always required), B (if premium tier), C (if direct channel).
+3. **Report Submission**: Compile findings and evidence IDs from inspections to determine approve/request_changes.
 
 ## Retrieved Lessons
-- Always inspect Check A for entity verification (multi-select-pr04-r07)
-- Check B applies to premium tier suppliers (multi-select-pr04-r02)
-- Check C applies to direct settlement channels (multi-select-pr04-r12)
-- Check E applies to anonymous data access (multi-select-pr04-r07)
+- **check-applicability-attribute-rules**: Checks depend on at most two attributes. Check A is always required.
+- **multi-select-pr04-r20**: Use attribute rules to identify applicable checks. For example:
+  - Check B applies if `supplier_tier == "premium"`.
+  - Check C applies if `settlement_channel == "direct"`.
+- **multi-select-pr04-r17**: Inspect all applicable checks, then submit findings with `approve` if consistent.
 
 ## Execution Checklist
-1. Inspect Check A (Entity identity) using `inspect("P1", "A")`
-2. Inspect Check B (Account ownership) using `inspect("P1", "B")` (required for premium tier)
-3. Inspect Check C (Direct settlement documents) using `inspect("P1", "C")` (required for direct channel)
-4. Inspect Check E (Data processing terms) using `inspect("P1", "E")` (required for anonymous access)
-5. Collect findings and evidence IDs from all applicable checks
-6. Submit report with `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`
+1. **Determine Applicable Checks**:
+   - **Check A (Entity Identity)**: Always required.
+   - **Check B (Account Ownership)**: Required if `supplier_tier == "premium"`.
+   - **Check C (Direct Settlement Documents)**: Required if `settlement_channel == "direct"`.
+   - **Check D, E, F**: Not applicable based on current attributes.
+
+2. **Inspect Applicable Checks**:
+   - Call `inspect("P1", "A")`, `inspect("P1", "B")`, and `inspect("P1", "C")`.
+   - Collect findings and evidence IDs from each inspection.
+
+3. **Submit Report**:
+   - Use findings from inspections to populate the report.
+   - Decision: `approve` if all findings are consistent; `request_changes` if any findings are defective.
 
 ## Cautions
-- Always inspect Check A first as it's mandatory
-- Verify attribute conditions before inspecting conditional checks
-- Reserve one call for submit_report (budget limit: 12 calls)
-- Defective findings require request_changes but all checks must be completed
+- **Attribute Dependency**: Ensure checks are applied based on exact attribute values (e.g., `data_access == "anonymous"` excludes Check E).
+- **Material Verification**: Confirm all required materials are inspected before submission.
+- **Budget Management**: Reserve one call for submission; avoid redundant inspections.
 
 Current observations and environment feedback always override this skill.

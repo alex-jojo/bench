@@ -1,30 +1,37 @@
 ---
 name: state-prediction-r11-h07
 description: |
-  Classifies inspection pair connectivity using track toggle logic
+  Applies button action rules to toggle tracks based on pre-press relationship classification
 ---
 
-### Skill: Button Press Toggles Direct Track Presence  
-**Applicability**: When a button is pressed, it toggles the presence of the direct track between the two stations in its inspection pair.  
+## Purpose
+Executes button action rules to toggle tracks in inspection pairs, using pre-press relationship classification to validate actions.
 
-**Observations**:  
-- **Direct Track**: If the inspection pair's track exists before the press, pressing the button removes it (e.g., K1: AB in step 2, where AB was present and removed).  
-- **Disconnected Track**: If the inspection pair's track does not exist before the press, pressing the button adds it (e.g., K3: BE in step 1, where BE was absent and added; though the trajectory shows inconsistency, the skill assumes toggling logic).  
-- **Indirect Connections**: Not directly affected by button presses. Indirect routes (e.g., A-E via C-D) depend on other tracks but are not altered by the button's action.  
+## When to Use
+- When applying button actions (K1-K3) to modify track configurations.
+- After classifying the pre-press relationship of an inspection pair.
 
-**Unresolved Case**:  
-- **Trajectory Inconsistency**: Step 1 in the provided trajectory shows BE being removed despite not being present, contradicting the toggle logic. This could indicate a data error or an untested edge case (e.g., button press removing non-existent tracks). However, the skill assumes toggle behavior based on majority evidence.  
+## Inputs / Expected Context
+- Current track configuration (explicit tracks present).
+- Inspection pair (e.g., "AB", "CD", "BE").
+- Map state (stations and existing tracks).
+- Pre-press relationship classification (direct/indirect/disconnected).
 
-**Rule**:  
-Before pressing a button, classify the inspection pair as:  
-- **Direct** if the track exists.  
-- **Disconnected** if the track does not exist.  
-- **Indirect** only if other tracks create a path (not directly modified by the button).  
+## Workflow
+1. [reuse skill: track-relationship-classifier | when: pre-press classification | provides: relationship type]  
+   - Classify the inspection pair's relationship as **direct**, **indirect**, or **disconnected** based on current track configuration.  
+2. Toggle the track in the inspection pair:  
+   - If the track is absent (direct or indirect), add it.  
+   - If the track is present (direct), remove it.  
 
-**Example**:  
-- Pressing K2 (CD) when CD is absent (disconnected) adds it.  
-- Pressing K2 (CD) when CD is present (direct) removes it.  
+## Verification
+- Confirm track state changes match the button's toggle rule.  
+- Validate that classifications influence correct track modifications.  
 
-**Citation**: Trajectory H07 demonstrates toggle behavior in steps 2, 3, 5, 7, and 6, supporting the skill. Step 1's inconsistency remains untested.
+## Constraints / Guardrails
+- Only toggles the inspection pair's track; does not modify unrelated tracks.  
+- Assumes undirected tracks (AB = BA).  
+- Requires accurate pre-press relationship classification for correct action.  
 
-[reuse skill: toggle-track-between-stations | when: button press | provides: track state modification]
+## Output
+- Modified track configuration after applying the button's toggle rule.

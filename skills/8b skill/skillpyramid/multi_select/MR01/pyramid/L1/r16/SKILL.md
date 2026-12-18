@@ -1,18 +1,36 @@
 ---
 name: multi-select-mr01-r16
 description: |
-  Skill: Device Configuration for Presentation with Remote Attendees using attribute-driven rules
+  Device Selection for Training with Remote Attendees and Large Groups (includes foundational lighting)
 ---
 
-### Skill: Device Configuration for Presentation with Remote Attendees  
-**Rule**: [reuse skill: attribute-driven-device-configuration | when: presentation: true and remote_attendees: true | provides: configure a, b, c to on and all others to off]  
+# Device Selection for Training with Remote Attendees and Large Groups
 
-**Applicability**:  
-- **Supported by**: Trajectory R16 (ID: R16). The setup process turned on **a, b, c** (required for presentation/remote attendance) and turned off **d, f, x** (initially on but not needed). The final state matched the target, achieving `task_success`.  
-- **Unresolved**: The policy’s dependency on other attributes (e.g., `training`, `large_meeting`) is not tested here. For example, if `training` were true, might additional devices be required? This remains untested.  
+## Purpose
+Selects essential devices for training sessions with remote attendees and large groups, including foundational lighting.
 
-**Excluded Possibilities**:  
-- **Rule out**: Devices **d, f, x** being required in this configuration. They were initially on but were explicitly turned off, indicating they are not part of the target state for this booking.  
-- **Unresolved**: Could `breakout_groups` or `large_meeting` influence device states? The current case has both false, but no evidence exists to confirm or deny their impact.  
+## When to Use
+When `training = true`, `remote_attendees = true`, `large_meeting = true`, `presentation = false`, and `breakout_groups = false`.
 
-**Caveat**: This rule applies to the specific combination of `presentation: true` and `remote_attendees: true`. It does not generalize to all scenarios (e.g., `training: true` or `large_meeting: true`).
+## Inputs / Expected Context
+- `training` flag indicating a training session
+- `remote_attendees` flag for remote participation
+- `large_meeting` flag for group size
+- `presentation` flag for presentation needs
+- `breakout_groups` flag for group splitting
+
+## Workflow
+[reuse skill: main-lighting | when: any meeting | provides: basic lighting]  
+Enable device 'd' (Video conferencing terminal) for remote attendees.  
+Enable device 'e' (Lectern amplification) for training sessions.
+
+## Verification
+Confirm 'a' (Main lighting), 'd' (Video conferencing terminal), and 'e' (Lectern amplification) are present in the on-list.
+
+## Constraints / Guardrails
+- `a` (Main lighting) is mandatory and cannot be omitted.  
+- `b` (Door occupancy sign) is explicitly excluded due to lack of attribute linkage.  
+- `c` (Projector) and `f` (Shared whiteboard link) are excluded due to `presentation = false` and `breakout_groups = false`.
+
+## Output
+Configured devices: 'a' (Main lighting), 'd' (Video conferencing terminal), and 'e' (Lectern amplification) for training with remote attendees and large groups.

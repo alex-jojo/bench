@@ -1,44 +1,39 @@
 ---
-name: multi-select-mr10-r12
+name: device-enablement-training-presentation
 description: |
-  Training-Driven Device Configuration with Shared Breakout Logic
+  Enables devices for training sessions with presentation, reusing foundational room setup
 ---
 
-### Skill: Training-Driven Device Configuration with Shared Breakout Logic  
-**Rules:**  
-- When `training` is **true**, apply the shared breakout configuration first if `breakout_groups` is also true.  
-- Then, ensure devices **d, e** are **on**, and device **f** is **off**.  
-- Devices **a, c** are left as-is (initially on) regardless of attributes.  
-- If `training` is **false**, this rule does not apply; alternative configurations may be required.  
+# Device Enablement for Training Sessions with Presentation
 
-**Evidence:**  
-- In **R12**, `training: true` triggered the activation of **b, d, e** (initially off) and deactivation of **f, y** (initially on).  
-- The final state **a, b, c, d, e** matched the target, confirming these devices were required for training.  
-- **Unresolved:** This rule applies only to this instance; other attributes (e.g., `presentation`, `large_meeting`) may influence device states in different contexts.  
+## Purpose
+Configures room devices for training sessions that include presentations, building on foundational lighting and occupancy setup.
 
-**Exclusions:**  
-- The policy does **not** require **f, y** to be off when `training` is false (e.g., a regular meeting).  
-- **Untested:** Whether `presentation: true` interacts with `training: true` to modify device requirements.  
+## When to Use
+- For training sessions (training = true) with presentations (presentation = true)
+- When enabling devices after foundational room setup
 
-**Caveat:** A single example cannot confirm this rule applies universally. Other scenarios may require adjustments.
+## Inputs / Expected Context
+- Room booking request with training = true and presentation = true
+- Precondition: main-lighting-and-door-sign skill has been executed
 
-**Workflow**  
-1. [reuse skill: activate-a-b-deactivate-y | when: `training: true` and `breakout_groups: true` | provides: ensures 'a' and 'b' are on, 'y' is off]  
-2. Turn on device **d** if it is off  
-3. Turn on device **e** if it is off  
-4. Turn off device **f** if it is on  
+## Workflow
+1. [reuse skill: main-lighting-and-door-sign | when: training session | provides: basic room setup]
+2. Enable Lectern Amplification (e) for audio support
+3. Enable Projector (c) for visual presentation
+4. Enable Video Conferencing Terminal (d) for potential remote integration
+5. Confirm readiness with final check
 
-**Verification**  
-- Confirm `d` and `e` are on  
-- Confirm `f` is off  
-- Confirm shared breakout configuration (a, b, y) meets requirements  
+## Verification
+- Main lighting (a) and Door occupancy sign (b) from shared setup are enabled
+- Lectern Amplification (e), Projector (c), and Video Conferencing Terminal (d) are enabled
+- No conflicting device states detected
 
-**Constraints / Guardrails**  
-- Only applies when `training` is true  
-- Breakout logic is delegated to a shared skill for consistency  
-- Preserves existing rules for other attribute combinations  
+## Constraints / Guardrails
+- Requires successful completion of main-lighting-and-door-sign first
+- Must be used only for training sessions with presentations
+- Video Conferencing Terminal (d) inclusion is untested for remote_attendees = false
+- Cannot omit foundational setup devices (a, b)
 
-**Output**  
-- Devices **d, e** are on  
-- Device **f** is off  
-- Shared breakout configuration (a, b, y) is enforced when applicable
+## Output
+Confirmed device configuration for training presentation with foundational room setup

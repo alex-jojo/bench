@@ -1,43 +1,34 @@
-# Hotel Selection Workflow
+# Hotel Selection by Train Arrival
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the contract hotel based on the company's travel policy by evaluating conditions a → c → d → e → f in priority order, with specific mappings for train arrivals and first visits.
+Selects the correct hotel based on train arrival (condition b) and trip parameters, prioritizing condition-specific overrides while respecting feedback from historical observations.
 
 ## Possible Strategies
-1. **Check condition `a`**: If the first meeting after check-in starts strictly before 09:00 (false in this case), select the mapped hotel.
-2. **Check condition `c`**: If the booking covers at least three consecutive nights (true for 5 nights), select the mapped hotel.
-3. **Check condition `d`**: If arrival is at or after 22:00 on check-in date (false for 21:15), select the mapped hotel.
-4. **Check condition `e`**: If this is the lead guest's first visit (true), select Songting Hotel (HT-ht03-h10).
-5. **Check condition `f`**: If at least two people are on the trip (false for solo travel), select the mapped hotel.
-6. **Default**: If all conditions are false, select Qinglan Hotel.
+1. **Check train arrival (condition b)**: Since the lead guest arrives via intercity train, condition b = true. This overrides other conditions due to its priority in the evaluation order.
+2. **Verify meeting timing (condition a)**: The first meeting starts at 09:10, which is after 09:00, so condition a = false.
+3. **Evaluate stay duration (condition c)**: The trip includes 5 consecutive nights, so condition c = true. However, condition b is evaluated first and takes precedence.
+4. **Check arrival time (condition d)**: The lead guest arrives at 21:15, which is before 22:00, so condition d = false.
+5. **First visit (condition e)**: The lead guest is visiting for the first time, so condition e = true. However, this is secondary to condition b.
+6. **Group size (condition f)**: The lead guest is traveling alone, so condition f = false.
 
 ## Retrieved Lessons
-- **HT-ht03-h10**: When `e = true` (first visit) and `b = true` (train arrival), select **Songting Hotel**.
-- **condition-b-yunbo-hotel**: If `b = true` (train arrival), prioritize **Yunbo Hotel** unless overridden by higher-priority conditions.
-- **condition-evaluation-workflow**: Conditions are evaluated in strict priority order: `a → c → d → e → f`.
+- **Train Arrival Priority**: When condition b = true (train arrival), **Yunbo Hotel** is selected as per the train-arrival-hotel-selector skill. Historical feedback (HT-ht03-h14) rules out Qinglan Hotel for train arrivals, reinforcing this choice.
+- **Condition Overriding**: If multiple conditions are true, condition b overrides others (e.g., HT-ht03-h15 confirms this by ruling out Yunbo when a and b are both true, but in this case, a is false).
+- **Default Fallback**: If all conditions are false, the default is **Songting Hotel**, but this scenario does not apply here.
 
 ## Execution Checklist
-1. **Identify true conditions in order**:  
-   - `a` (meeting before 09:00): **False** (meeting at 09:10).  
-   - `c` (3+ consecutive nights): **True** (5 nights).  
-   - `d` (arrival ≥22:00): **False** (arrival at 21:15).  
-   - `e` (first visit): **True**.  
-   - `f` (≥2 people): **False** (solo travel).  
-
-2. **Map conditions to hotels**:  
-   - `c` (3+ nights) → **Qinglan Hotel** (default per condition-evaluation-workflow).  
-   - `e` (first visit + train arrival) → **Songting Hotel** (HT-ht03-h10).  
-
-3. **Resolve conflicts**:  
-   - `e` has higher priority than `c` due to HT-ht03-h10.  
-   - Final selection: **Songting Hotel** (e = true + b = true).
+- **Confirm train arrival**: Verify the lead guest's intercity leg is a train (condition b = true).  
+- **Check meeting timing**: Ensure the first meeting starts after 09:00 (condition a = false).  
+- **Evaluate stay duration**: Confirm the trip spans at least three consecutive nights (condition c = true).  
+- **Check arrival time**: Ensure arrival is before 22:00 (condition d = false).  
+- **First visit status**: Note the lead guest's first-time visit (condition e = true).  
+- **Group size**: Confirm only one person is on the trip (condition f = false).  
 
 ## Cautions
-- **Condition priority**: Always evaluate `a → c → d → e → f` in order.  
-- **Train arrival**: `b = true` (train) triggers Yunbo Hotel, but HT-ht03-h10 overrides it for first visits.  
-- **Solo travel**: `f = false` excludes hotels tied to group policies.  
-- **Arrival time**: `d = false` (21:15) excludes hotels requiring late-night arrivals.  
+- **Avoid Yunbo Hotel** if condition a (meeting before 09:00) is true, as historical feedback (HT-ht03-h15) rules it out in such cases.  
+- **Do not override condition b** with other conditions like c (three nights) or e (first visit).  
+- **Use default (Songting Hotel)** only if all conditions are false, which is not the case here.  
 
 Current observations and environment feedback always override this skill.

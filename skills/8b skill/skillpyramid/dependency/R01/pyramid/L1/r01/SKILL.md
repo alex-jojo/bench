@@ -1,35 +1,34 @@
 ---
 name: dependency-r01-r01
 description: |
-  Expand period group and publish using shared operation
+  Materialize Required Group via Expansion using expand-group
 ---
 
-### Provisional Skill: Period Expansion and Publication  
-**Purpose**  
-Delegate period expansion and publication to the shared `expand-group-publish` skill, which abstracts the common group expansion and submission pattern.
+# Materialize Required Group via Expansion
 
-**When to Use**  
-Use this skill when the deliverable requires materializing the `period_expanded` group key and finalizing the worksheet via publication. It leverages the shared `expand-group-publish` operation for consistency.
+## Purpose
+Perform group expansion for period, store, or account using the `expand-group` skill to fulfill deliverable requirements.
 
-**Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch (`base_worksheet`).  
-- The deliverable must explicitly require `period_expanded` as the sole output.  
-- No additional grouping or mapping steps are needed for the deliverable.  
+## When to Use
+When the deliverable requires exposing a grouped output (e.g., `period_expanded`, `store_expanded`, `account_expanded`) and the base worksheet lacks it.
 
-**Workflow**  
-1. **Reuse shared operation**: [reuse skill: expand-group-publish | when: period group required | provides: period_expanded]  
-   - This invokes the shared skill to expand the period group and publish the worksheet.  
-   - The `expand-group-publish` skill handles the group expansion and submission as a single atomic step.  
+## Inputs / Expected Context
+- Group type: One of `period`, `store`, or `account` (determined by deliverable requirements)
+- `available_outputs` must not include the target expanded group (e.g., `period_expanded`)
 
-**Verification**  
-- Confirm `period_expanded` appears in `available_outputs`.  
-- Validate publication success with `task_success`: `true` and `publication_accepted`: `true`.  
+## Workflow
+1. **Determine Group Type**: Identify the target group (period, store, or account) from the deliverable requirements.
+2. [reuse skill: expand-group | when: group expansion needed | provides: expanded group output]
+3. **Verify Availability**: Confirm the expanded group appears in `available_outputs` via `inspect` before proceeding.
+4. **Publish**: If the deliverable requires only the expanded group, publish immediately after expansion.
 
-**Constraints / Guardrails**  
-- **Group Specificity**: Only applies to period group expansion.  
-- **Sole Output Requirement**: Must be used only when `period_expanded` is the sole required output.  
-- **Prerequisite Check**: Ensure the group is not already expanded in `available_outputs` to avoid redundant operations.  
+## Verification
+Check that the target expanded group (e.g., `period_expanded`) is present in `available_outputs` and matches the deliverable requirements.
 
-**Output**  
-- The `period_expanded` group key is available in `available_outputs`.  
-- The worksheet is published, fulfilling the deliverable.
+## Constraints / Guardrails
+- **Single Group Expansion**: Only one group can be expanded per call. Multiple groups require sequential calls.
+- **Prerequisite Check**: Ensure the base worksheet contains required inputs (e.g., `base_worksheet`, `account_index`) before expansion.
+- **No Redundancy**: Reapplying `expand-group` on an already expanded group voids the candidate.
+
+## Output
+The expanded group (e.g., `period_expanded`, `store_expanded`, `account_expanded`) as a standalone output.

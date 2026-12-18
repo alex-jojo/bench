@@ -1,47 +1,40 @@
-# Supplier Application Review Checklist
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Apply supplier review checks using atomic validation for entity identity (Check A) and conditional onsite credential checks (Check F), while evaluating other checks based on attribute-specific rules.
+Apply review checks to supplier applications based on attribute dependencies, inspect required materials, and generate a report with findings and decision.
 
 ## Possible Strategies
-1. Inspect mandatory checks A (entity identity) and B (account ownership) first
-2. Evaluate conditional checks D (platform authorization) based on settlement_channel
-3. Verify all findings against material facts from inspections
-4. Submit report with decision after completing all inspections
+1. Inspect mandatory entity checks (A and B) first as they are always required
+2. Inspect conditional checks based on attribute values:
+   - Check D (Platform Payment Authorization) when settlement_channel is platform
+   - Check E (Data Processing Terms) when data_access is personal
+   - Check F (Onsite Staff Credentials) when onsite_service is true
+3. Aggregate findings from all applicable checks
+4. Submit report with findings and decision
 
 ## Retrieved Lessons
-- Always inspect Check A for entity identity verification
-- Check B is required for all applications
-- Check D applies when settlement_channel is platform
-- Check F is skipped when onsite_service is false
+- Always require entity verification checks (A and B) as per multi-select-pr09-r08
+- Platform payment settlements (settlement_channel: platform) trigger Check D inspection
+- Data access level (data_access: none/anonymous/personal) determines Check E applicability
+- Onsite service status (onsite_service: true/false) determines Check F applicability
 
 ## Execution Checklist
-1. **Check A (Entity Identity)**  
-   - Inspect using `inspect("P1", "A")`  
-   - Verify applicant name matches credential  
-   - Required: Always  
-
-2. **Check B (Account Ownership)**  
-   - Inspect using `inspect("P1", "B")`  
-   - Compare account owner's entity ID with applicant  
-   - Required: Always  
-
-3. **Check D (Platform Payment Authorization)**  
-   - Inspect using `inspect("P1", "D")`  
-   - Verify authorizing entity and signature record  
-   - Required: When settlement_channel is platform  
-
-4. **Submit Report**  
-   - Call `submit_report("P1", {checks: [...], decision: "approve/request_changes"})`  
-   - Include findings and evidence IDs from inspections  
-   - Reserve final call for submission  
+1. Inspect Check A (Entity identity) using application_id "P1" and material_handle "M1"
+2. Inspect Check B (Account ownership) using application_id "P1" and material_handle "M2"
+3. Inspect Check D (Platform payment authorization) using application_id "P1" and material_handle "M4" (since settlement_channel is platform)
+4. Verify all findings are consistent:
+   - Check A: Compare applicant's name with credential
+   - Check B: Compare account owner's entity ID with applicant's
+   - Check D: Validate authorizing entity and signature verification
+5. Submit report with all applicable checks, evidence IDs, and decision (approve/request_changes)
 
 ## Cautions
-- Complete all inspections even if defects are found
-- Ensure checks follow attribute-based applicability rules
-- Use exact finding labels from inspection results
-- Do not inspect checks outside defined applicability conditions
+- Entity checks (A and B) are always required regardless of other attributes
+- Platform payment settlements (settlement_channel: platform) require Check D inspection
+- Data access level (data_access: none) means Check E is not applicable
+- Onsite service status (onsite_service: false) means Check F is not applicable
+- Complete all applicable checks before submission
 
 Current observations and environment feedback always override this skill.

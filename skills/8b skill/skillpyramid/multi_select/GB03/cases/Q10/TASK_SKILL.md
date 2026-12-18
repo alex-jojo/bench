@@ -1,47 +1,39 @@
-# Gift Box Attribute-Driven Packing
+# Conditional Gift Packing Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Attribute-driven packing of gift boxes based on order attributes (birthday, member, courier, gift_wrap, first_order). Determines required items using conditional logic and packs exactly one unit of each required item.
+Determine required shelf items based on order attributes, pack exactly one unit of each required item, and seal the box.
 
 ## Possible Strategies
-1. **Core Items**: Always include a (Tea) and b (Cookies) as foundational components
-2. **Conditional Items**:
-   - Include c (Birthday card) when birthday is true
-   - Include f (Extra cushioning pad) when courier is true
-   - Include e (Decorative ribbon) when gift_wrap is true
-   - Include d (Tasting sample) when gift_wrap is true
-   - Include x (Brand sticker) when member and first_order are both true
-3. **Validation**:
-   - Ensure no unneeded items are packed (e.g., y Coaster)
-   - Confirm exact quantities for all required items
-4. **Sealing**: Finalize the box only when it contains precisely the required items with no extras
+1. Analyze order attributes: birthday=true, courier=true, member=true, gift_wrap=false, first_order=false
+2. Apply conditional rules from historical records to identify required items:
+   - **a (Tea)**: Required due to `member` being true (confirmed in R07 and R09)
+   - **b (Cookies)**: Required due to `first_order` being false (confirmed in R07)
+   - **c (Birthday card)**: Required due to `birthday` being true (confirmed in R13)
+   - **f (Extra cushioning pad)**: Required due to `courier` being true (confirmed in R09 and R12)
+3. Pack exactly one unit of each required item
+4. Seal the box with no extra items
 
 ## Retrieved Lessons
-- **Core Items**: a (Tea) and b (Cookies) are always required (attribute-driven-item-inclusion)
-- **Birthday Condition**: c (Birthday card) is required when birthday is true (multi-select-gb03-r11)
-- **Courier Condition**: f (Extra cushioning pad) is required when courier is true (multi-select-gb03-r09)
-- **Gift Wrap Conditions**: e (Ribbon) and d (Tasting sample) are required when gift_wrap is true (multi-select-gb03-r13)
-- **Member/First Order**: x (Brand sticker) may be required when member and first_order are both true (multi-select-gb03-r13)
-- **Avoid Unneeded Items**: y (Coaster) is unneeded when gift_wrap is false (multi-select-gb03-r09)
+- **a (Tea)**: Required when `member` is true (R07, R09)
+- **b (Cookies)**: Required when `first_order` is false (R07)
+- **c (Birthday card)**: Required when `birthday` is true (R13)
+- **f (Extra cushioning pad)**: Required when `courier` is true (R09, R12)
+- **e (Decorative ribbon)**: Not required when `gift_wrap` is false
+- **x (Brand sticker)** and **y (Coaster)**: No evidence of requirement in this profile
 
 ## Execution Checklist
-1. **Check Order Attributes**: birthday=true, member=true, courier=true, gift_wrap=false, first_order=false
-2. **Pack Required Items**:
-   - Always pack a (Tea) and b (Cookies)
-   - Pack c (Birthday card) due to birthday=true
-   - Pack f (Extra cushioning pad) due to courier=true
-   - Do not pack e (Ribbon), d (Tasting sample), or y (Coaster) since gift_wrap=false
-   - Do not pack x (Brand sticker) as first_order=false
-3. **Verify Quantity**: Ensure exactly one unit of each required item (a, b, c, f)
-4. **Seal Box**: Call seal() when box contains exactly [a, b, c, f] with no extras
+- **Check order attributes**: birthday=true, courier=true, member=true, gift_wrap=false, first_order=false
+- **Pack item a (Tea)** using `pack("a")`
+- **Pack item b (Cookies)** using `pack("b")`
+- **Pack item c (Birthday card)** using `pack("c")`
+- **Pack item f (Extra cushioning pad)** using `pack("f")`
+- **Verify box contains exactly**: ["a", "b", "c", "f"]
+- **Call seal()** when box contains exactly one unit of each required item and no others
 
 ## Cautions
-- Avoid packing unneeded items like y (Coaster) when gift_wrap is false
-- Do not remove items once packed (items cannot be removed)
-- Confirm all required items are included before sealing
-- This framework assumes attribute-based rules from retrieved skills; verify conditions for each item
-- If gift_wrap were true, additional items (e, d) would be required
-
-Current observations and environment feedback always override this skill.
+- Do not include items not explicitly required by the current profile
+- Ensure exactly one unit of each required item is packed
+- Verify no extra items are included before sealing
+- This skill assumes the fixed policy rules from historical records; adjustments may be needed for different attribute combinations

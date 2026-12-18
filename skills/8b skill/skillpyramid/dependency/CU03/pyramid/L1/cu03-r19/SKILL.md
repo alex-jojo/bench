@@ -1,31 +1,35 @@
 ---
 name: dependency-cu03-cu03-r19
 description: |
-  Sequential Component Installation for Text Readiness with Shared Prerequisites
+  Installs text component with dependency sequence using shared installation validation
 ---
 
-### Provisional Skill: Sequential Component Installation for Text Readiness with Shared Prerequisites  
-**Supported Rule**: To achieve `text_ready`, first install runtime and glyph components using the shared foundation skill, then proceed with font and text installations. This sequence ensures all prerequisites are met without conflicts.  
-**Applicability**: Valid for work orders requiring `text_ready` where components are supplier-locked and no explicit dependencies are stated.  
-**Unresolved Cases**:  
-- **Alternative Order**: Installing `text` first might succeed if dependencies (e.g., `font` or `glyph`) are implicitly required but not explicitly enforced in the rules.  
-- **Resource Constraints**: The example used 11 work units, but the trajectory’s success does not confirm whether fewer units could suffice in other cases.  
-**Evidence Rules Out**:  
-- Installing `text` without prior `font`/`glyph` installation would void the image (per "single-use" and "missing prerequisite" rules).  
-- Submitting before `text_ready` is untested but invalid per the "submit when every requested output is ready" instruction.  
+# Text Installation with Dependency Sequence
 
-This skill preserves flexibility for independent operations while aligning with observed success.
+## Purpose  
+Installs the text component after validating dependencies using a shared installation validation process.
 
-## Workflow
-1. [reuse skill: install-runtime-and-glyph | when: runtime_and_glyph_required | provides: runtime_ready, glyph_ready]
-2. [reuse skill: install_font | when: font_required | provides: font_ready]
-3. [reuse skill: install_text | when: text_required | provides: text_ready]
+## When to Use  
+Use this skill when installing `text_ready` after ensuring `font_ready`, `glyph_ready`, and `runtime_ready` are available. It applies to work orders requiring text installation with dependency validation.
 
-## Verification
-Confirm `runtime_ready`, `glyph_ready`, `font_ready`, and `text_ready` are in available_outputs after installation.
+## Inputs / Expected Context  
+- `available_outputs`: Must include `font_ready`, `glyph_ready`, and `runtime_ready` from prior installations or starting_stock.  
+- `install_tool`: The specific tool for text installation (`install_text`).  
+- `required_output`: The target output `text_ready`.  
 
-## Constraints / Guardrails
-- Must use the shared foundation skill for runtime and glyph installations (observed dependency order)
-- Installing any component with missing prerequisites voids the image
-- Cannot be used for components that do not require these foundational elements
-- Font and text installations must follow the shared foundation skill's completion
+## Workflow  
+1. [reuse skill: component-installation-prerequisite-validation | when: install_text | provides: text_ready]  
+2. `submit_installation`  
+
+## Verification  
+- Confirm `text_ready` is in `available_outputs` after successful installation.  
+- Ensure all prerequisites (`font_ready`, `glyph_ready`, `runtime_ready`) were validated before installation.  
+
+## Constraints / Guardrails  
+- **Single-Use Rule**: Installing text without all dependencies voids the image.  
+- **Prerequisite Validation**: All dependencies must be verified via the shared validation skill.  
+- **No Redundant Steps**: Only required components are installed.  
+
+## Output  
+- `text_ready` produced by the text installation.  
+- A valid `available_outputs` list with no missing_processing_prerequisite errors.

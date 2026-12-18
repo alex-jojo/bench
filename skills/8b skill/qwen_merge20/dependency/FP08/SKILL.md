@@ -1,88 +1,83 @@
 
 
-# **Complete Model Assembly Skill**  
-**Application Procedure**  
-1. **Construct Wall Network**:  
-   - Execute `split_intersections` → `weld_endpoints` to form `wall_network`.  
-   - Ensure `split_axes` and `wall_axes` are available from starting_stock.  
+# Skill: FP08 - Complete Model Assembly Workflow
 
-2. **Extrude Walls**:  
-   - Run `build_wall_footprints` → `extrude_walls` to generate `wall_solids`.  
-   - Required if `wall_solids` is not in starting_stock.  
+## Application Procedure
+1. **Create Wall Network**  
+   Execute `split_intersections` → `weld_endpoints` to generate `wall_network` (required for subsequent steps).  
+   - *Inventory Check*: Confirm `split_axes` and `wall_axes` are available from starting_stock.  
 
-3. **Trace Rooms**:  
-   - Use `trace_rooms` to produce `room_boundaries`.  
-   - Mandatory if `room_boundaries` are not pre-defined in starting_stock (e.g., `assembled_plan`).  
+2. **Build Wall Footprints**  
+   Run `build_wall_footprints` to produce `wall_footprints` (foundation for wall solids).  
 
-4. **Resolve Door Positions**:  
-   - Apply `resolve_door_positions` after `wall_network` and `room_boundaries` are available.  
-   - Output `door_positions` is required for `cut_openings`.  
+3. **Trace Rooms**  
+   Use `trace_rooms` to generate `room_boundaries` (defines room extents for floor slabs).  
 
-5. **Cut Openings**:  
-   - Execute `cut_openings` using `wall_solids` and `door_positions` to produce `walls_with_openings`.  
-   - Required if door openings are part of the deliverable.  
+4. **Extrude Walls (Conditional)**  
+   If `wall_solids` are not in starting_stock:  
+   - Execute `extrude_walls` to create `wall_solids` (required for openings and floor slabs).  
 
-6. **Build Floor Slabs**:  
-   - Run `build_floor_slabs` after `room_boundaries` and `wall_solids` are confirmed.  
-   - Mandatory for deliverables requiring "room floors" (e.g., `complete_model`).  
+5. **Resolve Door Positions**  
+   - *Path A (without wall solids)*: Use `resolve_door_positions` after `build_wall_footprints` and `trace_rooms` (relying on `wall_network` and `room_boundaries`).  
+   - *Path B (with wall solids)*: Use `resolve_door_positions` after `extrude_walls` (requires `wall_solids`).  
 
-7. **Publish**:  
-   - Use `publish` only if all outputs (`floor_slabs`, `walls_with_openings`, `room_boundaries`, `assembled_plan`, `metric_mosaic`) are present.  
+6. **Cut Openings**  
+   Run `cut_openings` with `wall_solids` and `door_positions` to produce `walls_with_openings`.  
+
+7. **Build Floor Slabs**  
+   Execute `build_floor_slabs` after `trace_rooms` (to ensure `room_boundaries`) and `extrude_walls` (if used).  
+
+8. **Publish**  
+   Use `publish` only when all required outputs (`floor_slabs`, `walls_with_openings`, `room_boundaries`, `assembled_plan`, `metric_mosaic`) are confirmed in inventory.  
 
 ---
 
-### **Conditional Rules**  
+## Conditional Rules
 - **Wall Network Dependency**:  
-  - `weld_endpoints` must precede `build_wall_footprints` and `trace_rooms`.  
-  - If `split_axes` is missing, skip `split_intersections` (but this invalidates `wall_network`).  
-
-- **Extrusion Requirement**:  
-  - `extrude_walls` is mandatory if `wall_solids` is not in starting_stock.  
-  - If `wall_solids` exists, skip `extrude_walls` (as in R10).  
-
+  `weld_endpoints` must precede `build_wall_footprints` and `trace_rooms` to ensure a unified wall network.  
+- **Floor Slab Prerequisites**:  
+  `build_floor_slabs` requires `room_boundaries` (from `trace_rooms`) and either `wall_solids` (from `extrude_walls`) or `wall_footprints` (if `wall_solids` are in starting_stock).  
 - **Door Positioning**:  
-  - `resolve_door_positions` requires `wall_network` and `room_boundaries`.  
-  - If `walls_with_openings` is pre-defined, skip `resolve_door_positions` (but this is untested).  
-
-- **Floor Slab Construction**:  
-  - `build_floor_slabs` must follow `trace_rooms` (to use `room_boundaries`) and `extrude_walls` (to align with `wall_solids`).  
-  - If `room_boundaries` are derived from `assembled_plan`, skip `trace_rooms` (but this is untested).  
-
+  `resolve_door_positions` depends on:  
+  - `wall_network` and `room_boundaries` (if `wall_solids` are absent).  
+  - `wall_solids` (if `extrude_walls` was executed).  
+- **Openings Integration**:  
+  `cut_openings` requires both `wall_solids` and `door_positions` (from `resolve_door_positions`).  
 - **Publication Validation**:  
-  - `publish` is invalid if any of `floor_slabs`, `walls_with_openings`, or `room_boundaries` are missing.  
+  `publish` is valid only when `floor_slabs`, `walls_with_openings`, and all room/structural artifacts are present.  
 
 ---
 
-### **Unresolved Cases**  
-1. **Alternative Path for Openings**:  
-   - If `walls_with_openings` is in starting_stock, can `resolve_door_positions` and `cut_openings` be skipped?  
-   - **Uncertain**: Trajectory R04 and R17 confirm `cut_openings` is required for deliverables, but starting_stock exceptions may vary.  
-
-2. **Room Boundaries Source**:  
-   - Can `room_boundaries` be inferred from `metric_mosaic` or `assembled_plan` instead of `trace_rooms`?  
-   - **Uncertain**: R12 and R10 suggest `trace_rooms` is required unless external data is provided.  
-
-3. **Tool Redundancy**:  
-   - Are `split_intersections` or `extract_wall_axes` always necessary for `wall_network`?  
-   - **Uncertain**: R10 bypasses these steps if `wall_network` is already present.  
-
-4. **Calibration Dependency**:  
-   - Is `calibrate_east_sheet`/`calibrate_west_sheet` required if `assembled_plan` and `metric_mosaic` are in starting_stock?  
-   - **Uncertain**: R10 and R13 confirm these tools are optional in this context.  
+## Unresolved Cases
+- **Alternative Door Positioning**:  
+  If `wall_solids` are absent, can `resolve_door_positions` still succeed using `wall_network` and `room_boundaries`? (Supported by R01, but R07 rules out this path if `wall_solids` are required.)  
+- **Extrusion Redundancy**:  
+  Is `extrude_walls` mandatory if `wall_solids` are in starting_stock? (R10 suggests it can be skipped, but R09 confirms it is required for `cut_openings`.)  
+- **Room Boundaries Bypass**:  
+  Can `room_boundaries` be inferred from `assembled_plan` or `metric_mosaic` instead of `trace_rooms`? (Untested in this instance.)  
+- **Fragment Calibration**:  
+  Are `calibrate_east_sheet`/`calibrate_west_sheet` required if `assembled_plan` and `metric_mosaic` are already aligned? (R10/R16 suggest they are not needed here.)  
 
 ---
 
-### **Evidence-Ruled Out**  
-- **Extrusion for Openings**: `extrude_walls` is required for `cut_openings` (R09, R17).  
-- **Floor Slabs as Prerequisite**: `build_floor_slabs` is mandatory for `complete_model` (R03, R15).  
-- **Door Positions Dependency**: `resolve_door_positions` requires `walls_with_openings` (R11) or `wall_solids` (R07).  
+## Evidence-Based Exceptions
+- **Failed Publication (R03/R08)**:  
+  `floor_slabs` is explicitly required for `complete_model`. Omitting `build_floor_slabs` invalidates the deliverable.  
+- **Door Position Failure (R11/R14)**:  
+  `resolve_door_positions` requires `walls_with_openings` (from `cut_openings`) to function.  
+- **Wall Solids Dependency (R09/R17)**:  
+  `cut_openings` cannot proceed without `wall_solids` (even if `wall_footprints` are present).  
 
 ---
 
-### **Key Exceptions**  
-- **Pre-Defined Outputs**: If `walls_with_openings` or `floor_slabs` are in starting_stock, skip their respective steps.  
-- **Fragmented Plans**: If `assembled_plan` and `metric_mosaic` are present, bypass `stitch_sheets`/`calibrate_*` tools.  
-- **Non-Residential Models**: If door openings are not required, omit `resolve_door_positions` and `cut_openings`.  
+## Notes
+- **Tool Redundancy**:  
+  `split_intersections` and `extract_wall_axes` are not required if `wall_network` is already available from starting_stock.  
+- **Parallel Processing**:  
+  Calibration tools (`calibrate_east_sheet`, `calibrate_west_sheet`) are not needed in this instance due to pre-aligned `assembled_plan` and `metric_mosaic`.  
+- **Generalization Limitations**:  
+  This skill applies to FP08’s specific inventory and tool availability. Variations in starting_stock may require adjustments (e.g., adding `stitch_sheets` for fragmented plans).  
 
----  
-**Note**: This skill is validated for FP08’s observed conditions. Variations in starting_stock or deliverable requirements may necessitate adjustments.
+--- 
+
+This skill synthesizes all 20 source rules into a structured, conditional workflow, preserving distinct cases and unresolved dependencies while ensuring compliance with the observed trajectory.

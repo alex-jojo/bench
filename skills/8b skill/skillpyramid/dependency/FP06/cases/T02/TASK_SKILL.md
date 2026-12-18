@@ -1,28 +1,30 @@
-# Resolve Door Positions Dependency
+# Door Position Resolution Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates by validating required artifacts (`assembled_plan` and `wall_network`) before executing `resolve_door_positions`.
+Generate precise door positions in model coordinates using available wall network and axis data, then finalize the deliverable.
 
 ## Possible Strategies
-1. Confirm availability of `assembled_plan` (from `stitch_sheets`) and `wall_network` (from `weld_endpoints`) in the inventory.
-2. Execute `resolve_door_positions` to generate `door_positions`.
-3. Use `publish` to submit the deliverable once `door_positions` is confirmed.
+1. Verify door_positions is not already available in the inventory
+2. Execute resolve_door_positions using wall_network and split_axes from starting_stock
+3. Confirm door_positions is successfully generated
+4. Submit final deliverable via publish
 
 ## Retrieved Lessons
-- **validate-door-prerequisites**: Ensures `wall_solids` and `assembled_plan` are available, but this task uses `wall_network` instead of `wall_solids` due to starting stock.
-- **dependency-fp06-r01**: Confirms `assembled_plan` and `wall_network` are critical for successful `resolve_door_positions`.
-- **resolve-door-positions-before-publication**: Requires prerequisite validation before submission to avoid publication failures.
+- **Dependency-fp06-r01** confirms resolve_door_positions requires wall_network and split_axes as inputs
+- **Complete-model-sequence** shows door position resolution as a critical final step before publication
+- **Dependency-fp06-r16** validates that wall_network is foundational for accurate door placement
 
 ## Execution Checklist
-- **Check Inventory**: Confirm `assembled_plan` and `wall_network` are present (starting_stock includes these).
-- **Execute `resolve_door_positions`**: Use the tool to generate `door_positions` (no explicit inputs required per tool description).
-- **Submit via `publish`**: Only call `publish` when `door_positions` is confirmed in inventory.
+- [ ] Inspect inventory to confirm door_positions is not already present
+- [ ] Execute `resolve_door_positions` using available wall_network and split_axes
+- [ ] Verify door_positions is in confirmed inventory
+- [ ] Use `publish` when door_positions is the sole required output
 
 ## Cautions
-- Fails if `assembled_plan` or `wall_network` is missing from inventory.
-- Avoid using `validate-door-prerequisites` if `wall_solids` is not available (starting_stock does not include it).
-- Ensure no redundant processing of completed steps (e.g., `stitch_sheets` or `weld_endpoints` must have already run).
+- Ensure wall_network and split_axes are available before attempting resolution
+- Do not execute if door_positions already exists in inventory
+- Verify no prior calibration steps (like calibrate_mosaic) are required, as starting_stock already includes necessary fragments
 
 Current observations and environment feedback always override this skill.

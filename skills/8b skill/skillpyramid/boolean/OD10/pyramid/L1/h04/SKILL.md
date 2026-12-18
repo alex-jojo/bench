@@ -1,43 +1,38 @@
 ---
-name: od-od10-h04
+name: od-10-h04
 description: |
-  Apply promotion selection using sequential condition evaluation for instance H04
+  Determines promotion for first-time orders using sequential condition evaluation
 ---
 
-# Skill Induction for Instance H04
+# Promotion Selector for First-Time Orders
 
 ## Purpose
-Determine the applicable promotion by evaluating ordered conditions using a shared sequential evaluation process.
+Apply the correct promotion when a customer places their first order, using sequential condition evaluation.
 
 ## When to Use
-When selecting a promotion based on a set of ordered conditions and a default fallback for instance H04.
+- When determining promotions for first-time orders (fact a = true)
+- When conditions must be evaluated in a specific order
+- When the default promotion is "No promotion"
 
 ## Inputs / Expected Context
-- Conditions:  
-  1. `a AND c` (first order and app placement)  
-  2. `e` (store-brand item)  
-  3. `f` (Saturday/Sunday)  
-- Default promotion: **No promotion**
-- Facts:  
-  - `a` = true  
-  - `c` = true  
-  - `e` = true  
-  - `d` = false  
-  - `f` = false  
+- Fact a (first order) is true
+- Three ordered conditions (a, c, e) with distinct facts
+- Default promotion value "No promotion"
 
 ## Workflow
-[reuse skill: evaluate-conditions-sequentially | when: evaluating promotion conditions | provides: first-true-condition-promotion]  
-1. Trigger the shared condition evaluation process with the three ordered conditions and default.  
-2. Confirm **Double points** is applied due to the first true condition (`a AND c`).  
-3. Validate feedback rules out other labels like **CNY 20 off**.  
+1. [reuse skill: sequential-condition-evaluator | when: a = true | provides: promotion selection]
+2. Evaluate conditions in sequence, applying the first true condition's promotion
+3. If all conditions fail, default to "No promotion"
 
 ## Verification
-- Confirm **Double points** is applied when `a AND c` is true.  
-- Validate **CNY 20 off** is ruled out due to subtotal <200.  
+- Confirm "Double points" is selected when a = true
+- Validate conditions are evaluated in the specified order
+- Ensure "No promotion" is used when no conditions are met
 
 ## Constraints / Guardrails
-- Conditions must be explicitly ordered as: `a AND c` → `e` → `f`.  
-- Default (**No promotion**) only applies if all conditions are false.  
+- Requires fact a to be true for this skill
+- Conditions must use distinct facts a-f
+- Cannot handle conditions with overlapping fact usage
 
 ## Output
 The promotion label determined by the first true condition or the default

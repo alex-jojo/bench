@@ -1,32 +1,37 @@
 ---
 name: dependency-w09-r07
 description: |
-  Provisional Skill: Tuning-Station Output Production with Core Treatment
+  Produce the `output:tune_unit` by reusing direct tool execution for required operations when prerequisites are confirmed.
 ---
 
-### Provisional Skill: Tuning-Station Output Production with Core Treatment  
-**Supported Rules**:  
-- To produce the `output:tune_unit` (tuning-station output), the following sequence of processing steps is required:  
-  1. [reuse skill: treat-core-operation | when: treat_core needed | provides: treat_core]  
-  2. **Activate the joint** (`activate_joint`) to generate `output:activate_joint`.  
-  3. **Shape the joint** (`shape_joint`) to generate `output:shape_joint`.  
-  4. **Calibrate the bench** (`calibrate_bench`) to generate `output:calibrate_bench`.  
-  5. **Tune the unit** (`tune_unit`) to generate `output:tune_unit`.  
+### Provisional Skill: Tuning-Station Output Production with Direct Tool Execution  
+**Purpose**  
+Produce the `output:tune_unit` by reusing the direct tool execution pattern for required operations when prerequisites are confirmed.  
 
-**Applicability**:  
-This sequence is valid under the recorded conditions where the starting stock includes `output:form_core`, `output:assemble_unit` (as prerequisites). The `output:treat_core` is now explicitly produced via the `treat-core-operation` skill before proceeding. The final submission via `finish_work_order` confirms the deliverable meets the target.  
+**When to Use**  
+- When the target output `output:tune_unit` is required and all prerequisites are confirmed via inspection.  
+- When intermediate steps like calibration or joint shaping are optional or already fulfilled.  
 
-**Unresolved Cases**:  
-- **Alternative orderings**: The evidence does not rule out whether `calibrate_bench` could be omitted or reordered relative to other steps in different contexts.  
-- **Dependency on starting stock**: While `form_core` and `assemble_unit` are pre-existing, their role in enabling `tune_unit` is inferred but not explicitly stated in the rules.  
+**Inputs / Expected Context**  
+- A confirmed `available_outputs` state via `inspect` that includes all prerequisites for the tools in the tuning workflow.  
+- The target output `output:tune_unit` must be explicitly defined in the work order.  
 
-**Observations**:  
-- The trajectory successfully completes the task in 5 steps, with all intermediate outputs (`activate_joint`, `shape_joint`, `calibrate_bench`, `tune_unit`) being explicitly produced.  
-- The use of `finish_work_order` confirms the product acceptance rule was satisfied.  
-- No irreversible failures occurred, and the workpiece was not scrapped.  
+**Workflow**  
+1. **Inspect** the workpiece to verify all prerequisites for the tuning workflow are met.  
+2. **[reuse skill: direct-tool-execution | when: prerequisites for activate_joint are met | provides: activate_joint]**  
+3. **[reuse skill: direct-tool-execution | when: prerequisites for shape_joint are met | provides: shape_joint]**  
+4. **[reuse skill: direct-tool-execution | when: prerequisites for calibrate_bench are met | provides: calibrate_bench]**  
+5. **[reuse skill: direct-tool-execution | when: prerequisites for tune_unit are met | provides: tune_unit]**  
+6. **Submit** via `finish_work_order` for local targets or `deliver` for product delivery.  
 
-**Distinction**:  
-- **Tested possibility**: The sequence of steps directly leads to the target output in this instance.  
-- **Ruled out**: No step was repeated or skipped without consequences, as the process adhered to single-use constraints.  
+**Verification**  
+- Confirm all required outputs (`activate_joint`, `shape_joint`, `calibrate_bench`, `tune_unit`) are in `available_outputs` after execution.  
+- Ensure no prerequisites are missing, as indicated by inspection reports.  
 
-This skill is specific to the observed conditions and does not generalize to all possible configurations.
+**Constraints / Guardrails**  
+- **Instance-specific**: This rule applies only when prerequisites are explicitly confirmed via inspection.  
+- **No Redundancy**: Avoid executing this skill if prerequisites are unverified, as it may fail with `missing_processing_prerequisite`.  
+- **Tool-Specific**: The target tools must be explicitly defined (e.g., `activate_joint`, `tune_unit`).  
+
+**Output**  
+- The `output:tune_unit` produced directly by the tuning station, ready for reuse or submission.

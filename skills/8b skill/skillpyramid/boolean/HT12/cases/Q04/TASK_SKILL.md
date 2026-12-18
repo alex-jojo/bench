@@ -1,33 +1,34 @@
-# Hotel Selection Based on Condition Priority
+# Hotel Selection by Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel by evaluating conditions a → b → c in priority order using shared policy rules, selecting the first true condition's mapped hotel option.
+Select the appropriate hotel for a business trip by evaluating conditions in priority order (a → b → c) and applying a default if no conditions are met.
 
 ## Possible Strategies
-1. Check if condition a (meeting before 09:00 on check-in day after) is true
-2. If false, evaluate condition b (train intercity leg)
-3. If false, verify condition c (three consecutive nights)
-4. Use default selection if all conditions are false
+1. **Evaluate conditions in strict priority order**: 
+   - **Condition a**: Check if the meeting starts strictly before 09:00 on the day after check-in (08:59 is true, 09:00 and 09:10 are false).
+   - **Condition b**: Verify if the lead guest's intercity leg is a train (true for train, false for coach, flight, or car).
+   - **Condition c**: Confirm if the booking covers at least three consecutive nights.
+2. **Select hotel associated with the first true condition**:
+   - If **a** is true → Select hotel mapped to **a** (e.g., Songting Hotel).
+   - If **b** is true → Select hotel mapped to **b** (e.g., Yunbo Hotel).
+   - If **c** is true → Select hotel mapped to **c** (e.g., Hechuan Hotel).
+3. **If all conditions (a-c) are false**, apply **default selection (Qinglan Hotel)**.
 
 ## Retrieved Lessons
-- When condition a is true (meeting at 08:59), Songting Hotel is selected (HT-ht12-h20)
-- First visit (e), three-night stay (c), and arrival after 22:00 (d) all true would normally select Qinglan Hotel (HT-ht12-h14), but condition a takes priority
-- Train intercity leg (b) would select Songting Hotel if a is false (HT-ht12-h15)
-- Must exclude Songting Hotel when condition a is true but other conditions apply (HT-ht12-h17)
+- **condition-priority-hotel-assignment**: Prioritize conditions a → b → c with Qinglan Hotel as default. Condition a (meeting before 09:00) maps to Songting Hotel, condition b (train arrival) maps to Yunbo Hotel, and condition c (three nights) maps to Hechuan Hotel. Default fallback is Qinglan Hotel.
 
 ## Execution Checklist
-1. Verify condition a: Meeting starts at 08:59 (true)
-2. Check condition b: Arrival by intercity coach (false)
-3. Confirm condition c: 3 consecutive nights (true)
-4. Apply priority order: Condition a is first true
-5. Select Songting Hotel as per condition a priority
+- **Check condition a**: Meeting starts at 08:59 → **True**.
+- **Check condition b**: Arrival by intercity coach → **False**.
+- **Check condition c**: Booking for 3 consecutive nights → **True**.
+- **Select hotel**: First true condition is **a** → **Songting Hotel**.
 
 ## Cautions
-- Condition priority order is critical: a > b > c
-- Arrival by coach (not train) affects condition b evaluation
-- Even if e, c, d are true, condition a takes precedence
-- Ensure no conflicting conditions override the priority sequence
+- Ensure conditions are evaluated in fixed priority order (a → b → c).
+- No condition overrides earlier conditions in the sequence.
+- Default selection (Qinglan Hotel) is only used when all primary conditions (a-c) are false.
+- Hotel-specific mappings are defined in implementing skills, but conflicting mappings are resolved via priority order and feedback.
 
 Current observations and environment feedback always override this skill.

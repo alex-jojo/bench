@@ -1,24 +1,32 @@
-# Team Ownership Determination
+# Team Ownership Rules
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assigns files to teams based on directory structure with prioritized rules for consistency.
+Assigns file paths to teams based on a prioritized evaluation of directory and filename patterns.
 
 ## Possible Strategies
-Evaluate the file path against prioritized directory rules: test directories override payments directories, which override generated/v2/models directories, with @example/core as default.
+1. Parse the file path into components and identify the filename
+2. Check if the path matches condition a (payments directory immediately after sdk/src or sdk/tests)
+3. If not, check if the path matches condition b (starts with sdk/tests)
+4. If not, check for any directory components matching generated, v2, or models at any depth (condition c/d/e)
+5. If none match, apply the default rule (filename ends with .py)
 
 ## Retrieved Lessons
-- Prioritize test directories (sdk/tests/) over payments directories (sdk/src/payments/ or sdk/tests/payments/)
-- Generated/v2/models directories take precedence over core
-- Filename extensions (.py) are irrelevant to team assignment
+- Prioritized condition evaluation with a/b/(c/d/e) hierarchy
+- Directory component analysis with depth flexibility
+- Strict priority order: a > b > c/d/e
+- File extensions are not considered in this logic
 
 ## Execution Checklist
-1. Split the path into components: sdk/src/orders/v2/generated/models/dispatch.py
-2. Check if path starts with sdk/tests/ (condition b) → false
-3. Check if directory after sdk/src/ or sdk/tests/ is payments (condition a) → false
-4. Check for generated/v2/models directories (conditions c/d/e) → true (contains v2, generated, models)
-5. Assign to @example/sdk-tooling
+Check if path starts with sdk/src/payments/ or sdk/tests/payments/ → if yes, select @example/payments
+Else, check if path starts with sdk/tests/ → if yes, select @example/quality
+Else, check for any directory components matching generated, v2, or models at any depth → if found, select @example/sdk-tooling
+Else, check if filename ends with .py → if yes, select @example/core
 
 ## Cautions
-Conditions are evaluated in strict order. Nested directories are evaluated for conditions at any depth. Filename extensions are irrelevant to team assignment. Current observations and environment feedback always override this skill.
+- Conditions must be evaluated in strict priority order
+- The default rule (filename ends with .py) only applies when all other conditions fail
+- Nested directories must be evaluated for all conditions
+
+Current observations and environment feedback always override this skill.

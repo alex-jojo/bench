@@ -3,40 +3,31 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine the priority (P0-P3) of an email based on service failure, customer impact, deadlines, and sender authority.
+Identifies email urgency by evaluating service failures (a), customer impact (b), no workaround (c), deadlines (d), executive senders (e), or urgent requests (f) through a shared condition-evaluation framework.
 
 ## Possible Strategies
-Evaluate three ordered conditions:
-1. **Condition 1**: `(a AND b) OR c` → P1 (service failure + customer impact, or no workaround)
-2. **Condition 2**: `d` → P0 (deadline)
-3. **Condition 3**: `e AND f` → P2 (executive + urgent request)
-Default: P3 (no conditions met)
+1. Check if **a** (service failure) is true → Assign **P0**
+2. If **a** is false, check if **(b ∧ c) ∨ d** (customer impact + no workaround or deadline) → Assign **P1**
+3. If **a** and **(b ∧ c) ∨ d** are false, check if **e ∨ f** (executive sender or urgent request) → Assign **P2**
+4. Default to **P3** if all conditions are false
 
 ## Retrieved Lessons
-- **MX-mx03-h10**: No workaround (c) triggers P1, even with service failure (a) and customer impact (b).
-- **MX-mx03-h16**: Service failure (a) alone triggers P0 if no other conditions override.
-- **condition-priority-mapping-schema**: Ordered condition evaluation ensures earlier conditions override later ones.
+- **condition-evaluation-priority**: Use strict condition order (a → (b ∧ c) ∨ d → e ∨ f) with priority mapping (P0-P3)
+- **mx-mx03-h17**: Override to **P1** only when both **d** (deadline) and **f** (urgent request) are true
+- **mx-mx03-h03**: Assign **P0** when **f** is explicitly stated, but defer to **a** if true
 
 ## Execution Checklist
-1. **Identify facts**:
-   - **a**: Service failure (true)
-   - **b**: Customer business affected (true)
-   - **c**: No workaround (true)
-   - **d**: Deadline (true)
-   - **e**: Sender is executive (true)
-   - **f**: Explicit urgent request (false)
-
-2. **Evaluate conditions in order**:
-   - **Condition 1**: `(a AND b) OR c` → `(true AND true) OR true` → **true**. Assign **P1**.
-   - **Condition 2**: `d` → **true** (deadline), but **Condition 1** is evaluated first and takes precedence.
-   - **Condition 3**: `e AND f` → `true AND false` → **false**.
-
-3. **Apply priority mapping**:
-   - **Condition 1** is true → **P1**.
+- **Check a**: "internal processing service has failed" → **True**
+- **Check b**: "customer's work is blocked" → **True**
+- **Check c**: "no workaround available" → **True**
+- **Check d**: "delivery must be completed by 09:00 on November 10" → **True**
+- **Check e**: "sender is executive (Chief Operating Officer)" → **True**
+- **Check f**: "explicit urgent request?" → **False** ("follow the usual schedule" implies standard process)
 
 ## Cautions
-- **Strict condition order**: Earlier conditions override later ones (e.g., Condition 1 > Condition 2).
-- **Deadline (d)** only elevates priority if earlier conditions are false.
-- **Executive sender (e)** alone does not justify P2 without an urgent request (f).
+- **a** takes precedence over all other conditions
+- **f** is explicitly false due to "follow the usual schedule" instruction
+- **d** is true but overridden by **a** in the evaluation order
+- **e** is true but irrelevant when **a** is true
 
 Current observations and environment feedback always override this skill.

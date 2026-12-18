@@ -1,24 +1,38 @@
 ---
 name: state-prediction-q09-h10
 description: |
-  Skill that uses position-based rearrangement rules for K1/K2/K3 with reuse of card position state detection
+  Skill: Apply color-specific card movement rules using position-based case detection
 ---
 
-### Skill:  
-**Rule:** Uses [reuse skill: card-position-state-and-movement | when: position state detection | provides: movement logic] to determine card positions and apply key-specific rearrangement rules.  
+### Skill: Apply Color-Specific Card Movement Rules Using Position-Based Case Detection
 
-**Applicability:**  
-- **K1 (R)**: Valid for BOTH_RIGHT cases (e.g., step 1).  
-- **K2 (B)**: Valid for SPLIT cases (e.g., step 4).  
+#### Purpose
+Execute color-specific card rearrangement rules for keys K1 (Red), K2 (Blue), and K3 (Green) based on position-based case detection.
 
-**Unresolved Cases:**  
-- The effect of **K3 (G)** in SPLIT or BOTH_LEFT/BOTH_RIGHT scenarios remains untested.  
-- The exact rearrangement rule for **K1 (R)** in SPLIT cases (e.g., step 3) is ambiguous.  
+#### When to Use
+When executing rearrangement actions for keys K1 (Red), K2 (Blue), or K3 (Green) based on card position cases.
 
-**Evidence:**  
-- Trajectory **H10** shows K1 (R) in BOTH_RIGHT (step 1) and K2 (B) in SPLIT (step 4) producing observable changes.  
-- The terminal reward of 0 indicates the sequence failed to reach the goal within the budget, but individual steps may still be valid.  
+#### Inputs / Expected Context
+- Queue of six distinct cards with positions 1 through 6
+- Key identifier (K1, K2, or K3)
+- Card color (R, B, or G)
+- Case type (split, both-left, both-right)
 
-**Alternative Explanations:**  
-- Other rules (e.g., swapping cards, moving to opposite ends) could explain some steps but are not ruled out by the data.  
-- The observed effects may depend on the specific card IDs or additional hidden constraints.
+#### Workflow
+1. Identify card positions relative to halves:
+   - Split: One card in positions 1–3, one in 4–6
+   - Both-left: Both cards in positions 1–3
+   - Both-right: Both cards in positions 4–6
+2. [reuse skill: position-based-rearrangement | when: case type identified | provides: position-based movement rules]
+3. Execute color-specific movement rules based on the key (K1, K2, K3) and case type.
+
+#### Verification
+Confirm card positions match expected rearrangement patterns for the identified case and color-specific rules.
+
+#### Constraints / Guardrails
+- Movement rules are color-specific and must be implemented in separate skills
+- Always apply the same rule for a given key and case
+- Actions that leave the queue unchanged still cost an action
+
+#### Output
+Rearranged queue with cards moved according to position-based rules for the identified case and color-specific logic.

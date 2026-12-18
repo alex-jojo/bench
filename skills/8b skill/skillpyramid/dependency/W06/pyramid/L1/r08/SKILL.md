@@ -1,31 +1,29 @@
 ---
 name: dependency-w06-r08
 description: |
-  Sequential Processing for Product Delivery with Reused Joint Shaping
+  Product Delivery Workflow with Direct Tool Execution via Reuse
 ---
 
-### Provisional Skill: Sequential Processing for Product Delivery with Reused Joint Shaping  
-**Supported Rules**:  
-1. **Dependency Chain**: To deliver a product, the following steps must be executed in this order:  
-   - [reuse skill: reuse-shape-joint | when: output:activate_joint is available | provides: shaped joint output]  
-   - `assemble_unit` (requires `output:shape_joint` and `output:activate_joint` from starting stock).  
-   - `calibrate_bench` (required to generate `output:calibrate_bench`, not in starting stock).  
-   - `tune_unit` (requires `output:assemble_unit` and `output:calibrate_bench`).  
-   - `package_unit` (requires all prior outputs).  
-   - `deliver` (final step requiring all outputs: `assemble_unit`, `calibrate_bench`, `package_unit`, and starting stock items `form_core`, `treat_core`, `activate_joint`).  
+### Product Delivery Workflow with Direct Tool Execution via Reuse  
+**Supported Rules:**  
+1. **Direct Tool Execution via Reuse:**  
+   [reuse skill: direct-tool-execution | when: prerequisites met | provides: direct output]  
+   - Execute tools like `calibrate_bench`, `tune_unit`, and others directly when their prerequisites are satisfied in starting_stock.  
+   - Required outputs for delivery remain: `shape_joint` → `assemble_unit` → `calibrate_bench` → `tune_unit` → `package_unit`.  
+   - The `deliver` tool requires all outputs from the acceptance rule, which includes the above steps.  
 
-2. **Resource Constraints**:  
-   - Each step consumes 1 work unit (total 5 units spent in this trajectory).  
-   - No step can be skipped without risking incomplete outputs (e.g., omitting `calibrate_bench` would leave `output:calibrate_bench` missing for `tune_unit`).  
+2. **Work Unit and Call Constraints:**  
+   - Each processing step consumes 1 work unit and 1 call. The trajectory used 5 work units and 6 calls (including delivery), aligning with observed `work_units` decrement and `remaining_calls` tracking.  
+   - Inspection (`inspect`) is implicitly used to validate available_outputs before submission.  
 
-**Applicability**:  
-- Valid for product delivery orders where starting stock includes `form_core`, `treat_core`, and `activate_joint`.  
-- Assumes the target requires all outputs listed in the acceptance rule (e.g., `assemble_unit`, `calibrate_bench`, `package_unit`).  
+**Unresolved Cases:**  
+- **Alternative Orderings:** The evidence does not rule out other valid sequences (e.g., `calibrate_bench` before `assemble_unit`), but the observed trajectory prioritizes shaping the joint early.  
+- **Missing Prerequisites:** If any step in the chain is omitted (e.g., skipping `tune_unit`), the deliver step would fail, as the terminal outcome depends on all outputs being present.  
 
-**Unresolved Cases**:  
-- **Alternative Path**: Could `calibrate_bench` be omitted if `tune_unit` relies on other inputs? The evidence rules this out here, as `tune_unit` explicitly requires `output:calibrate_bench`.  
-- **Parallelism**: Could steps like `shape_joint` and `assemble_unit` be reordered? The trajectory’s success depends on `shape_joint` preceding `assemble_unit`, but this may not generalize to all scenarios.  
+**Caveats:**  
+- This skill applies to cases where starting_stock includes `treat_core`, `form_core`, and `activate_joint`.  
+- The `deliver` tool’s acceptance rule is assumed to require all outputs from the processing steps, but this is not explicitly defined in the context.  
 
-**Caveats**:  
-- This sequence is derived from a single successful trajectory and cannot establish universal rules.  
-- Starting stock variations (e.g., missing `activate_joint`) would alter required steps.
+**Observations:**  
+- The trajectory’s success confirms the validity of the sequence but does not generalize to all configurations (e.g., if starting_stock lacked `form_core`).  
+- No irreversible failures occurred, so the steps are reversible in theory but not in practice due to single-use processing.

@@ -1,31 +1,18 @@
 
 
+```markdown
 **Skill:**  
-When evaluating promotions, check the following conditions in order:  
-1. **First-time order (a)** → "Double points".  
-2. **Subtotal ≥ CNY 200 (d)** → "CNY 20 off".  
-3. **Saturday (f)** → "Free shipping".  
-Default: "No promotion".  
+When evaluating promotions, prioritize the following conditions in order:  
+1. **First Order (a)**: If the customer's first order (a) is true, apply **"Double points"**.  
+2. **Store-Brand Item (e)**: If the order includes a store-brand item (e) and this condition is evaluated before others, apply **"Double points"**.  
+3. **App + Subtotal ≥200 (c AND d)**: If the order is placed via the app (c) and the subtotal meets the threshold (d), apply **"CNY 20 off"**.  
+4. **Saturday (f)**: If the order is placed on Saturday (f) and this condition is evaluated before others, apply **"Free shipping"**.  
+5. **Default**: If none of the above conditions are true, apply **"No promotion"**.  
 
 **Instance-Specific Guidance:**  
-- **Priority of conditions**: The order of evaluation is critical. For example, if a (first order) is true, it overrides other conditions (e.g., d or f).  
+- **Confirmed**: Conditions involving a (first order) or e (store-brand) prioritize **"Double points"**. Conditions involving c AND d prioritize **"CNY 20 off"**, and f (Saturday) prioritizes **"Free shipping"**.  
 - **Unresolved Conflicts**:  
-  - **Store-brand items (e)** or **membership (b)** may trigger "Double points" if included in earlier conditions, but their exact mapping remains unresolved.  
-  - **App usage (c)** paired with d (subtotal ≥200) triggers "CNY 20 off" in some cases (e.g., H13), but this depends on condition structure.  
-- **Key Mappings**:  
-  - **a (first order)** → "Double points" (confirmed in H03, H07, H09, H11).  
-  - **d (subtotal ≥200)** → "CNY 20 off" (confirmed in H05, H13, H17).  
-  - **f (Saturday)** → "Free shipping" (confirmed in H12, H18).  
-- **Default**: "No promotion" applies only if all conditions are false (e.g., H06).  
-
-**Unresolved Alternatives**:  
-- **Condition order ambiguity**: If e (store-brand) or b (membership) are evaluated before d or f, they may trigger "Double points" or other promotions.  
-- **App usage (c)**: While c alone does not trigger a promotion, it may interact with d (e.g., c AND d → "CNY 20 off").  
-
-**Example**:  
-- If a (first order) is true, "Double points" applies regardless of other facts.  
-- If a is false but d is true, "CNY 20 off" applies.  
-- If a and d are false but f is true, "Free shipping" applies.  
-- If all conditions are false, "No promotion" is default.  
-
-**Note**: This skill assumes the condition order prioritizes a, d, and f. Adjustments may be needed if other conditions (e.g., b, c, e) are prioritized in different scenarios.
+  - The exact order of conditions (e.g., e vs. f, c AND d vs. a) determines the correct promotion. For example, if e is evaluated before f, "Double points" overrides "Free shipping" even if f is true.  
+  - Some sources suggest that a (first order) triggers "Double points" regardless of other conditions, while others imply that e or c AND d might override it if evaluated first.  
+- **Key Rule**: The first true condition in the evaluation order determines the promotion. Feedback rules out incorrect labels (e.g., "CNY 20 off" being invalid in H01) but does not resolve all condition priorities.  
+```

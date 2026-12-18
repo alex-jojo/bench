@@ -1,36 +1,35 @@
-# Onboarding Letter Preparation Skill
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter by selecting required sections based on employee attributes and writing them with correct field values from the reference data.
+Select required onboarding sections based on employee attributes and company policy rules.
 
 ## Possible Strategies
-1. Reuse always-required sections (a and b) from foundational skill
-2. Add conditional sections based on true attributes: 
-   - Section "c" (Training Details) when cohort_training is true
-   - Section "d" (Handover Details) when company_equipment is true
-   - Section "e" (Benefit Details) when company_equipment is true
+1. Always add Appointment (a) and Onboarding contact (b)
+2. Add Training schedule (c) when cohort_training is true
+3. Add Equipment handover (d) when company_equipment is true
+4. Skip Relocation support (e) when support_requested is false
+5. Skip Remote access (f) when normally_remote is false
 
 ## Retrieved Lessons
-- Always-required sections (a and b) must be included via reuse
-- Section "c" requires training_session and training_date when cohort_training is true
-- Section "d" requires handover_method and handover_date when company_equipment is true
-- Section "e" requires benefit_name and referral_code when company_equipment is true
+- Appointment (a) and Onboarding contact (b) are always required
+- Training schedule (c) is required when cohort_training is true
+- Equipment handover (d) is required when company_equipment is true
+- Relocation support (e) is only required if support_requested is true
+- Remote access (f) is only required if normally_remote is true
 
 ## Execution Checklist
-1. [write_section] Section "a" with position and start_date from reference data
-2. [write_section] Section "b" with contact_name and contact_email from reference data
-3. [write_section] Section "c" with training_session and training_date (only if cohort_training is true)
-4. [write_section] Section "d" with handover_method and handover_date (only if company_equipment is true)
-5. [write_section] Section "e" with benefit_name and referral_code (only if company_equipment is true)
-6. [submit] Finalize letter after all required sections are written
+1. add_section("a") - Appointment (always required)
+2. add_section("b") - Onboarding contact (always required)
+3. add_section("c") - Training schedule (cohort_training is true)
+4. add_section("d") - Equipment handover (company_equipment is true)
+5. submit() - Finalize selection
 
 ## Cautions
-- Verify all sections match reference data exactly
-- Do not include sections for false attributes
-- Ensure no duplicate sections are written
-- Fields must match reference data precisely
-- Submit only after all required sections are correctly written
+- Do not add sections without explicit policy justification
+- Verify all facts before adding sections
+- Avoid adding untested sections like x and y
+- Ensure no duplicates or missing required sections
 
 Current observations and environment feedback always override this skill.

@@ -3,48 +3,28 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on service failure, business impact, deadlines, and urgency signals.
+Classify email urgency into P0-P3 based on service failure, customer impact, deadlines, and urgent requests using organizational policy.
 
 ## Possible Strategies
-1. Evaluate conditions in order of severity: service failure (a) > business impact (b) > workaround availability (c)
-2. Check for deadlines (d) or executive sender (e)
-3. Verify explicit urgent requests (f)
+1. Check for service failure (a) - highest priority (P0)
+2. Evaluate business impact (b) with workaround (c) or deadline (d) - medium priority (P1)
+3. Check for executive sender (e) or urgent request (f) - moderate priority (P2)
+4. Default to lowest priority (P3) if none apply
 
 ## Retrieved Lessons
-- **Condition 1**: `(a AND b) OR c` → P1 (service failure, customer impact, or no workaround)
-- **Condition 2**: `d OR e` → P0 (deadline or executive sender)
-- **Condition 3**: `f` → P2 (urgent request)
-- **Default**: P3 (no conditions met)
+- Use condition-evaluation-priority logic for core priority mapping
+- Override to P1 when both deadline (d) and urgent request (f) are true
+- Treat deadline (d) as separate factor in condition 2
 
 ## Execution Checklist
-1. **Identify service failure (a)**: Check if the email reports service issues.  
-   - *Current email*: "internal processing service is running normally" → **a = false**
-
-2. **Assess business impact (b)**: Determine if customer work is blocked.  
-   - *Current email*: "customer has confirmed that their work is blocked" → **b = true**
-
-3. **Check workaround availability (c)**: Verify if a workaround exists.  
-   - *Current email*: "workaround is available" → **c = false**
-
-4. **Check for deadlines (d)**: Look for stated completion dates.  
-   - *Current email*: "delivery must be completed by 09:00 on November 10" → **d = true**
-
-5. **Verify executive sender (e)**: Confirm if sender is an executive.  
-   - *Current email*: "Project Specialist" → **e = false**
-
-6. **Check for urgent requests (f)**: Identify explicit urgent language.  
-   - *Current email*: "Please follow up on the usual schedule" → **f = false**
-
-7. **Apply priority mapping**:  
-   - **Condition 1**: `(false AND true) OR false` → false  
-   - **Condition 2**: `true OR false` → true → **P0**  
-   - **Condition 3**: `false` → false  
-   - **Default**: P3 (not applicable here)  
+- Check if service failure is reported (a) → P0
+- If not, check if (customer impact (b) AND workaround available (c)) OR deadline (d) → P1
+- If not, check if executive sender (e) OR urgent request (f) → P2
+- If none apply, default to P3
 
 ## Cautions
-- Ensure deadlines (d) override other conditions when true  
-- Verify sender role (e) even if not part of primary conditions  
-- Account for implicit urgency in communication style  
-- Prioritize Condition 2 (d) over Condition 1 (a/b/c) when both are true  
+- Deadline (d) only affects priority if prior conditions are false
+- "Follow usual schedule" negates urgent request (f)
+- Workaround availability (c) reduces priority even with business impact (b)
 
 Current observations and environment feedback always override this skill.

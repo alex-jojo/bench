@@ -1,27 +1,32 @@
-# Deliver Account Index
+# Account Index Generation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the `account_index` output by applying the `index_accounts` tool directly to the base worksheet, as it is the sole tool that generates this specific deliverable.
+Generate the `account_index` output by expanding the account group and applying the indexing operation to link source accounts to supplier record keys.
 
 ## Possible Strategies
-1. Confirm `account_index` is not already present via `inspect`.
-2. Apply `index_accounts` to generate the required output.
-3. Publish the worksheet once `account_index` is available.
+1. Expand the account group to produce `account_expanded` using `expand_account`.
+2. Apply `index_accounts` to create the required `account_index` output.
+3. Publish the final result once the `account_index` is complete.
 
 ## Retrieved Lessons
-- **dependency-r09-r09**: While this skill involves expanding the account group, the base worksheet already contains the supplier's batch, making expansion unnecessary. Direct indexing is sufficient.
-- **expand-group**: General group expansion patterns are not required here, as `index_accounts` operates directly on the base worksheet.
+- **dependency-r09-r09**: Account indexing requires expanding the account group first.
+- **dependency-r09-r03**: Use `expand_account` directly to generate `account_expanded` when the account group is the outermost remaining group.
+- **dependency-r09-r18**: Ensure the `account_expanded` output is explicitly generated before indexing.
 
 ## Execution Checklist
-1. **Check for `account_index`**: Use `inspect` to confirm the output is missing.  
-2. **Apply `index_accounts`**: Execute the tool to produce `account_index`.  
-3. **Publish**: Submit the worksheet once `account_index` is available.  
+1. **Inspect** the worksheet to confirm `account_expanded` is missing (initially missing per observation).
+2. **Expand account group**: Apply `expand_account` to generate `account_expanded` (costs 1 call, 1 work unit).
+3. **Verify** `account_expanded` appears in `available_outputs` after expansion.
+4. **Index accounts**: Apply `index_accounts` to produce `account_index` (costs 1 call, 1 work unit).
+5. **Publish** the worksheet when `account_index` is complete (costs 0 work units).
 
 ## Cautions
-- Assumes the base worksheet is already structured for direct indexing. If expansion is required (e.g., for nested data), this workflow will fail.  
-- Requires `base_worksheet` to be present in `starting_stock`.  
-- No additional tools (`expand_account`, `load_dictionary`, etc.) are needed, as `index_accounts` operates independently.  
+- The account group must be the outermost remaining group before expansion.
+- Do not reuse `expand_account` after it has been applied.
+- Ensure sufficient work units (minimum 2) to perform both expansion and indexing.
+- Monitor remaining calls (maximum 4 allowed) to avoid exceeding limits.
+- This skill assumes no additional prerequisites like `load_dictionary` are required for indexing.
 
 Current observations and environment feedback always override this skill.

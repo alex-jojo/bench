@@ -1,30 +1,41 @@
-# Gift Box Packing Conditional Skill
+# Gift Box Packing Decision
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required items for gift packing based on order attributes and shelf inventory when no active flags are present, then pack and seal the box.
+Determine which items to include in a gift box based on order attributes and fixed policies, then pack and seal the box with exactly one unit of each required item.
 
 ## Possible Strategies
-1. Analyze order attributes (birthday, gift_wrap, etc.) to determine required items.
-2. Cross-reference with shelf inventory to identify applicable items.
-3. Pack one unit of each required item.
-4. Seal the box when it contains exactly the required items.
+1. Evaluate order attributes (birthday, member, first_order, gift_wrap, courier)
+2. Apply fixed packing rules to identify required items
+3. Pack one unit of each required item
+4. Seal the box when it contains exactly the required items
 
 ## Retrieved Lessons
-- **conditional-item-inclusion-based-on-order-attributes**: Items are included based on active attributes (e.g., `member`, `first_order`, `birthday`, `gift_wrap`). When all attributes are false, no items are required.
-- **multi-select-gb12-r05**: When `gift_wrap` is false, exclude `c` (Birthday card) and `e` (Decorative ribbon). When `first_order` is false, exclude `d` (Tasting sample).
-- **multi-select-gb12-r08**: Items like `f` (Extra cushioning pad) are only required if `courier` is true, which is not the case here.
+- Always include `f` (Extra cushioning pad) if courier is true
+- Include `x` (Brand sticker) if member or first_order is true
+- Include `y` (Coaster) if member or first_order is true
+- Include `a` (Tea) if member is true, first_order is true, or first_order is false
+- Include `b` (Cookies) if first_order is true, member is true, or first_order is false
+- Include `c` (Birthday card) if birthday is true
+- Include `d` (Tasting sample) if gift_wrap is true or first_order is true
+- Include `e` (Decorative ribbon) if gift_wrap is true or first_order is true
+- Avoid `e` when gift_wrap is false
+- Avoid `x` when gift_wrap is false
+- Avoid `y` when gift_wrap is false
 
 ## Execution Checklist
-- **Check order attributes**: Confirm `birthday`, `member`, `first_order`, `gift_wrap`, and `courier` are all false.
-- **Identify required items**: Based on inactive attributes, no items are required (per policy).
-- **Pack items**: No items need to be packed since none are required.
-- **Seal the box**: Call `seal()` when the box is empty and contains exactly the required items (none in this case).
+1. Verify current order attributes: birthday=false, member=false, first_order=false, gift_wrap=false, courier=false
+2. Pack exactly one unit of each required item based on policy:
+   - `a` (Tea) - Condition met (first_order is false)
+   - `b` (Cookies) - Condition met (first_order is false)
+3. Confirm no other items are packed
+4. Call seal() when box contains exactly the required items
 
 ## Cautions
-- Assumes all attributes are inactive when no flags are present. If hidden flags exist, adjust based on updated attributes.
-- No items are required when all attributes are false, so sealing an empty box is valid.
-- Avoid packing any items if they are not explicitly required by active attributes.
+- Policy may require items even without active flags
+- Ensure no extra or missing items in the box
+- Verify all conditions against current order attributes
+- Avoid adding items not specified in the policy
 
 Current observations and environment feedback always override this skill.

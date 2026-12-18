@@ -1,40 +1,29 @@
-# Preview and Print Installation Skill
+# Install Preview and Print Components
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Preview and Print components to achieve `preview_ready` and `print_ready` outputs, then submit the completed workstation.
+Install Preview and Print components when their prerequisites are met and submit the work order once both outputs are ready.
 
 ## Possible Strategies
-1. Verify that `preview_ready` and `print_ready` are not already present in `available_outputs`.
-2. Install `preview_ready` using `install_preview` after confirming prerequisites (runtime, glyph, font, layout, screen) are met.
-3. Install `print_ready` using `install_print` after confirming prerequisites (runtime, glyph, font, text, raster) are met.
-4. Submit the installation once both outputs are confirmed.
+Install the Preview component first to satisfy the Print component's prerequisite, then install Print. Verify all dependencies from starting_stock are available before proceeding.
 
 ## Retrieved Lessons
-- **Print Prerequisites**: `install_print` requires `runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, and `raster_ready` (all present in starting stock).  
-- **Preview Prerequisites**: `install_preview` requires `runtime_ready`, `glyph_ready`, `font_ready`, `layout_ready`, and `screen_ready` (all present in starting stock).  
-- **Single-Use Constraint**: Installing a component with missing prerequisites voids the image. This task avoids this by leveraging pre-installed dependencies.  
-- **Resource Management**: Each installation consumes 1 work unit (11 available, leaving 9 after installation).  
+- **Runtime Dependency**: `preview_ready` requires `runtime_ready` (already in starting_stock).
+- **Sequential Installation**: `print_ready` depends on `preview_ready`, so install Preview first.
+- **Prerequisite Checks**: Ensure `layout_ready` and `raster_ready` (already in starting_stock) are available before installing Preview.
 
 ## Execution Checklist
-1. **Inspect Initial State**:  
-   - Use `inspect` to confirm `preview_ready` and `print_ready` are not in `available_outputs`.  
-   - Verify starting stock includes all prerequisites (`runtime_ready`, `glyph_ready`, `font_ready`, `layout_ready`, `screen_ready`, `text_ready`, `raster_ready`).  
-
-2. **Install Preview**:  
-   - Execute `install_preview` to produce `preview_ready`.  
-
-3. **Install Print**:  
-   - Execute `install_print` to produce `print_ready`.  
-
-4. **Submit Installation**:  
-   - Use `submit_installation` only when both `preview_ready` and `print_ready` are in `available_outputs`.  
+1. **Check Preview Availability**: Confirm `preview_ready` is not in `available_outputs`.  
+2. **Install Preview**: Execute `install_preview` to produce `preview_ready`.  
+3. **Check Print Availability**: Confirm `print_ready` is not in `available_outputs`.  
+4. **Install Print**: Execute `install_print` to produce `print_ready`.  
+5. **Submit Installation**: Call `submit_installation` when both `preview_ready` and `print_ready` are in `available_outputs`.
 
 ## Cautions
-- **Prerequisite Validation**: Ensure all dependencies are met before installation to avoid voiding the image.  
-- **Work Unit Limits**: 11 work units are available; installing two components will leave 9 units.  
-- **Submission Dependency**: Submission fails if either `preview_ready` or `print_ready` is missing.  
-- **No Redundant Steps**: Avoid reinstalling components already in `starting_stock`.  
+- **No Redundant Installations**: Avoid installing components already in `available_outputs` (e.g., `runtime_ready`, `layout_ready`, `raster_ready`).  
+- **Work Unit Limits**: Monitor `work_units` (11 available) for installation steps.  
+- **Prerequisite Order**: Always install `preview_ready` before `print_ready` to avoid voiding the image.  
+- **Submission Only When Ready**: Submit only after both outputs are confirmed in `available_outputs`.
 
 Current observations and environment feedback always override this skill.

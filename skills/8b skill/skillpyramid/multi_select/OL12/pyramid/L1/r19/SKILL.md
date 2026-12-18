@@ -1,31 +1,37 @@
 ---
 name: multi-select-ol12-r19
 description: |
-  Section Inclusion Rules Based on Attributes with Reused Foundational Sections
+  Onboarding Section Selection Based on Employee Attributes with mandatory appointment
 ---
 
-# Provisional Skill: Section Inclusion Rules Based on Attributes  
-**Supported Rules:**  
-1. **Cohort Training (cohort_training = true)** requires section **c** (training details).  
-   - *Evidence:* Trajectory R19 includes section `c` with correct fields (`training_session`, `training_date`).  
-2. **Cross-City Move (cross_city_move = true)** does **not** require section **e** if **support_requested = false**.  
-   - *Evidence:* Trajectory R19 excludes section `e` despite `cross_city_move = true` and `support_requested = false`.  
-3. **Normally Remote (normally_remote = true)** requires section **f** (access slot).  
-   - *Evidence:* Trajectory R19 includes section `f` with correct field (`access_slot`).  
-4. **Company Equipment (company_equipment = true)** does **not** require section **g** if **support_requested = false**.  
-   - *Evidence:* Trajectory R19 excludes section `g` despite `company_equipment = true` and `support_requested = false`.  
+# Onboarding Section Selection Based on Employee Attributes
+
+## Purpose
+Selects required onboarding sections based on employee attributes while enforcing mandatory appointment inclusion.
+
+## When to Use
+- When processing new employee onboarding workflows
+- When policy requires mandatory appointment section (a)
+
+## Inputs / Expected Context
+- Employee attributes: cohort_training, company_equipment, normally_remote, support_requested, cross_city_move
 
 ## Workflow
-[reuse skill: always-required-sections | when: onboarding_letter_generated | provides: foundational_sections]  
-1. If cohort_training = true, include section `c` with fields `training_session` and `training_date`  
-2. If cross_city_move = true and support_requested = false, exclude section `e`  
-3. If normally_remote = true, include section `f` with field `access_slot`  
-4. If company_equipment = true and support_requested = false, exclude section `g`  
+[reuse skill: always-appointment | when: onboarding workflow starts | provides: mandatory appointment inclusion]
+- Automatically adds section 'a' (Appointment) to the draft
+- Evaluates conditional requirements for sections 'c', 'd', 'f', and 'e'
 
 ## Verification
-Confirm conditional sections (c/e/f/g) are included/excluded based on attribute values. Foundational sections (a/b) are provided by the reused skill.
+- Confirm section 'a' is present in the draft
+- Validate conditional sections match attribute values
+- Ensure no unneeded sections (x, y) are included
 
 ## Constraints / Guardrails
-- Conditional logic must follow exact attribute dependencies  
-- No additional sections may be included beyond those specified
-- Must use the reused skill for foundational sections
+- Must include section 'a' regardless of other conditions
+- Section 'e' requires explicit support_requested = true
+- Sections 'x' and 'y' are never required
+
+## Output
+- Section 'a' (Appointment) added
+- Conditional sections 'c', 'd', 'f' added based on attributes
+- Section 'e' added only if support_requested is true

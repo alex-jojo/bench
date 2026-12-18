@@ -1,33 +1,33 @@
-# Room Setup for Presentation-Driven Meetings
+# Meeting Room Device Setup
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices for meetings with a presentation, ensuring required devices are on and others are off based on attribute-based rules.
+Configure room devices based on meeting attributes while adhering to the fixed setup policy and avoiding unnecessary equipment.
 
 ## Possible Strategies
-1. Evaluate booking attributes (presentation: true, others: false)
-2. Apply presentation-specific device rules from retrieved skills
-3. Adjust devices to match target states
-4. Confirm completion with ready()
+1. Enable main lighting (a) as a baseline requirement
+2. Activate projector (c) and lectern amplification (e) for presentation needs
+3. Exclude non-essential devices like video conferencing terminal (d) and shared whiteboard link (f) when not required
+4. Verify final configuration with ready() confirmation
 
 ## Retrieved Lessons
-- **Presentation Requirements**: When `presentation: true`, device `a` must be on (already on in initial state). 
-- **Device Adjustments**: For `presentation: true` and `large_meeting: false`, device `e` should remain on (as seen in R09 trajectory). 
-- **Unnecessary Devices**: Devices not required for presentation (e.g., `b`, `d`) should be turned off to match policy requirements.
+- Main lighting (a) is always required through the main-lighting-enabling skill
+- Projector (c) and lectern amplification (e) are needed for presentations (presentation = true)
+- Video conferencing terminal (d) and shared whiteboard link (f) are excluded when remote_attendees = false and breakout_groups = false
+- Door occupancy sign (b) and decorative lights (y) are not required for small meetings (large_meeting = false)
 
 ## Execution Checklist
-1. **Verify Initial State**: Confirm devices `a`, `b`, `d`, `e` are on.
-2. **Adjust Devices**:
-   - Leave `a` on (required for presentation).
-   - Turn off `b`, `d` (not required for presentation).
-   - Leave `e` on (confirmed in R09 as correct for presentation).
-3. **Call `ready()`**: When all required devices are on and others are off.
+1. Enable device `a` (Main lighting) - Required for all meetings
+2. Enable device `c` (Projector) - Required for presentations
+3. Enable device `e` (Lectern amplification) - Required for presentations
+4. Call ready() to confirm configuration
 
 ## Cautions
-- Assume presentation requires specific devices even if other attributes are false.
-- Verify initial device states against target configuration.
-- Limit device adjustments to necessary changes.
-- Reserve final `ready()` call for confirmation.
+- Do not enable video conferencing terminal (d) when remote_attendees = false
+- Avoid activating shared whiteboard link (f) without breakout_groups = true
+- Ensure main lighting (a) is enabled first as a baseline
+- Never include decorative lights (y) or background music (x) for standard meetings
+- Verify all devices match the current attribute configuration before final confirmation
 
 Current observations and environment feedback always override this skill.

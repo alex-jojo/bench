@@ -1,39 +1,41 @@
-# Promotion Selection by Condition Evaluation
+# Promotion Selection via Ordered Condition Evaluation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Selects the appropriate promotion based on ordered conditions using shared evaluation logic. This skill applies the default promotion when all conditions are false.
+Select the correct promotion by evaluating three conditions in sequence using the six facts (a-f), applying the first true condition's label or defaulting to "No promotion" if none apply.
 
 ## Possible Strategies
-Evaluate the three ordered conditions sequentially using the order data facts. The first true condition determines the promotion. If all conditions are false, apply the default "No promotion".
+1. Check if the customer has no prior orders (a) and is a member (b). If true, apply "Double points".
+2. If not, check if the order was placed via the app (c) and subtotal ≥200 (d). If true, apply "CNY 20 off".
+3. If not, check if the order includes a store-brand item (e) or was placed on a weekend (f). If true, apply "Free shipping".
+4. Default to "No promotion" if all conditions are false.
 
 ## Retrieved Lessons
-- Use ordered condition evaluation for promotion selection (od-od06-h03)
-- Apply "Double points" for subtotal thresholds (od-od06-h15)
-- Use "Free shipping" for store-brand items (od-od06-h03)
-- Default to "No promotion" when all conditions fail (od-od06-h06)
+- When a and b are true, "Double points" is prioritized over other promotions.
+- Conditions involving app (c) and subtotal (d) map to "CNY 20 off" when both are true.
+- Store-brand items (e) or weekend orders (f) trigger "Free shipping" if evaluated before other conditions.
+- Feedback invalidates specific labels, narrowing possible options but not always confirming the exact condition order.
 
 ## Execution Checklist
-1. Check order facts: 
-   - a=false (prior orders=2)
-   - b=false (membership status=Regular customer)
-   - c=false (order channel=Website)
-   - d=true (subtotal=218 ≥ CNY 200)
-   - e=false (product brands=Third-party only)
-   - f=false (order day=Wednesday)
+- Verify the customer has no prior orders (a): False (prior orders = 2)
+- Check membership status (b): False ("Regular customer")
+- Confirm order placement method (c): False (Website)
+- Validate subtotal threshold (d): True (218 CNY)
+- Detect store-brand items (e): False (Third-party brands only)
+- Identify weekend orders (f): False (Wednesday)
 
-2. Evaluate conditions in sequence:
-   - First condition: (a AND b AND c) OR (d AND e) OR f → false
-   - Second condition: (a AND b) OR (d AND e) OR f → false
-   - Third condition: (a AND c) OR (d AND e) OR f → false
+Evaluate conditions in order:
+1. (a AND b) → False
+2. (c AND d) → False (c is false)
+3. (e OR f) → False
 
-3. Since all conditions are false, apply default promotion "No promotion"
+All conditions false → Apply default "No promotion".
 
 ## Cautions
-- Conditions must follow the exact order defined in the workflow
-- All six facts must be used exactly once across conditions
-- Default promotion is only used when all conditions are false
-- Condition syntax must use the specified facts with AND/OR operators
+- Condition priority order is critical but not explicitly defined in observations.
+- Membership status must be "Member" (not "Regular customer") for condition b to apply.
+- Subtotal threshold (d) is CNY 200 or more.
+- Store-brand items (e) and weekend orders (f) may override other conditions if evaluated first.
 
 Current observations and environment feedback always override this skill.

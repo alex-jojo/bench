@@ -1,36 +1,37 @@
-# Device Configuration for Meeting Rooms with Attributes
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure a meeting room based on booking attributes (presentation, remote attendees, breakout groups, etc.) and ensure all required devices are on while others are off.
+Configure room devices for training sessions with remote attendees, breakout groups, and large meetings by applying attribute-based device rules.
 
 ## Possible Strategies
-1. **Identify Required Devices**: 
-   - When `presentation` and `remote_attendees` are true, ensure devices `a`, `b`, `c`, `d` are on (per multi-select-mr08-r16).
-   - Turn off device `f` if it is on (as per multi-select-mr08-r16).
-2. **Check Breakout Groups**: 
-   - If `breakout_groups` is true, ensure no conflicting devices are on (per multi-select-mr08-r02).
-3. **Validate States**: 
-   - Confirm all required devices are on and others are off before calling `ready()`.
+1. Enable video conferencing terminal for remote attendees
+2. Activate shared whiteboard link for breakout groups
+3. Enable main lighting for large meetings
+4. Use lectern amplification for training sessions
+5. Always enable door occupancy sign
 
 ## Retrieved Lessons
-- **Presentation + Remote Attendees**: Devices `a`, `b`, `c`, `d` must be on; `f` and `x` must be off (multi-select-mr08-r16).
-- **Breakout Groups**: Ensure no devices are left on that conflict with group splits (multi-select-mr08-r02).
-- **Device State Validation**: Always verify initial states against policy rules (multi-select-mr08-r13).
+- **Video Conferencing Terminal (d):** Required for remote attendees (enabled via reuse skill)
+- **Door Occupancy Sign (b):** Always required for room management
+- **Shared Whiteboard Link (f):** Required for breakout groups
+- **Main Lighting (a):** Required for large meetings
+- **Lectern Amplification (e):** Required for training sessions
 
 ## Execution Checklist
-1. **Check Initial State**: 
-   - Devices `a`, `b`, `c`, `d`, `f` are on (initial observation).
-2. **Adjust Devices**: 
-   - Call `set_device("f", false)` to turn off `f` (required by presentation + remote attendees).
-3. **Confirm Readiness**: 
-   - Ensure no other devices (e.g., `x`) are on that should be off.
-   - Call `ready()` when all required devices are on and others are off.
+1. Enable **Video Conferencing Terminal (d)** via reuse skill for remote attendees
+2. Enable **Door Occupancy Sign (b)** as it is always required
+3. Enable **Shared Whiteboard Link (f)** for breakout groups
+4. Enable **Main Lighting (a)** for large meetings
+5. Enable **Lectern Amplification (e)** for training sessions
+6. Confirm no other devices (c, x, y) are enabled
+7. Call `ready()` to finalize configuration
 
 ## Cautions
-- **Assume Policy Consistency**: Rules from historical episodes (e.g., multi-select-mr08-r16) apply unless overridden by new attributes.
-- **Avoid Unnecessary Changes**: Do not toggle devices already in the correct state.
-- **Prioritize Conflicting Rules**: If multiple rules apply, follow the most specific combination (e.g., `presentation` + `remote_attendees` > `breakout_groups` alone).
+- Do not enable projector (c) as presentation is false
+- Avoid enabling background music (x) or decorative lights (y) unless explicitly required
+- Verify all devices match the fixed setup policy based on attributes
+- Ensure no device is enabled that doesn't meet the two-attribute maximum rule
 
 Current observations and environment feedback always override this skill.

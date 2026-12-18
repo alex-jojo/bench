@@ -1,40 +1,41 @@
 ---
 name: state-prediction-r01-h11
 description: |
-  Skill Extraction with track-toggle-classification reuse
+  Determines pre-press relationship for inspection pair BE using track presence and connectivity checks
 ---
 
-### Skill Extraction
+### Skill: State Prediction - H11 (BE Inspection Pair)
 
-**Supported Rule:**  
-Pressing **K1 (AB)** toggles the AB track.  
-**Applicability:** Observed in steps where pressing K1 changes the presence of AB (e.g., step 4: added AB, step 5: removed AB).  
+**Purpose**  
+Evaluates the pre-press relationship between stations B and E for button K3 using track presence and connectivity rules.
 
-**Supported Rule:**  
-Pressing **K2 (CD)** toggles the CD track.  
-**Applicability:** Observed in steps where pressing K2 changes the presence of CD (e.g., step 2: removed CD, step 8: added CD).  
+**When to Use**  
+- When analyzing the initial state of inspection pair BE  
+- Before applying the K3 button press that toggles the BE track  
 
-**Supported Rule:**  
-Pressing **K3 (BE)** toggles the BE track.  
-**Applicability:** Observed in steps where pressing K3 changes the presence of BE (e.g., step 1: removed BE, step 4: added BE).  
+**Inputs / Expected Context**  
+- Current track configuration (e.g., ["AC", "BD", "CD", "DE"])  
+- Inspection pair BE  
+- Button K3 action definition (toggles BE track)  
 
-**Key Observations:**  
-- The trajectory's final state (`["AD","AE","BC","BD"]`) achieves the goal, but AD and AE are not directly tied to any inspection_pair.  
-- The steps suggest that toggling tracks (e.g., K2) may indirectly influence other routes, but this is not explicitly stated in the problem.  
-- The skill assumes that inspection_pairs dictate the exact track toggled, but the trajectory's inconsistencies (e.g., DE removal in step 1) may require further analysis.  
+**Workflow**  
+1. **Check Relationship**:  
+   [reuse skill: track-presence-and-connectivity-checker | when: "BE inspection" | provides: "direct/indirect/disconnected classification"]  
+   - Delegates to the track-presence-and-connectivity-checker skill to classify BE as direct, indirect, or disconnected.  
 
-**Conclusion:**  
-The skill relies on the assumption that each button press toggles the track specified in the inspection_pair. However, the trajectory contains unexplained changes (e.g., AD, AE, DE removal) that may require further analysis. The supported rules are based on direct observations of track toggling, while the unresolved cases highlight potential gaps in the model.
+2. **Apply K3 Rule**:  
+   - Pressing K3 toggles the BE track.  
+   - In the initial state, BE is absent, so the edit targets adding BE.  
 
-## Workflow
-1. [reuse skill: track-toggle-classification | when: assessing track state | provides: relationship classification and toggle]
-2. Analyze the trajectory's final state (`["AD","AE","BC","BD"]`) to validate the goal achievement, noting AD and AE's unexplained presence.
-3. Flag unresolved cases where track changes (e.g., DE removal, AC removal) conflict with the "keep other tracks as-is" rule.
+**Verification**  
+- Confirm the checker skill returns "indirect" for BE with tracks AC, BD, CD, DE.  
+- Validate that K3's edit correctly targets the BE track.  
 
-## Verification
-- Confirm the classification and toggle actions align with the reused skill's output.
-- Validate the trajectory's final state meets the goal, despite unresolved inconsistencies.
+**Constraints / Guardrails**  
+- Requires accurate track configuration input.  
+- Assumes the checker skill's logic is correctly implemented.  
+- Cannot resolve trajectory inconsistencies (e.g., DE modification) without additional rules.  
 
-## Constraints / Guardrails
-- Relies on the reused skill's classification logic for track state assessment.
-- Assumes inspection_pairs dictate exact track toggles, but cannot resolve trajectory inconsistencies.
+**Output**  
+- **Classification**: Indirect (B-E connected via D)  
+- **Edit**: Add BE track when K3 is pressed

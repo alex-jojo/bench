@@ -1,58 +1,56 @@
-# Ledger Close - Store Totals Generation
+# Store Totals Workflow for Financial Reporting
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate store-level financial totals per period and reporting line by executing group expansions, dictionary attachment, mapping, and aggregation operations in sequence.
+Generate store-level totals grouped by period and reporting line, ensuring all required expansions and mappings are completed before final publication.
 
 ## Possible Strategies
-1. Attach account dictionary for mapping
-2. Expand period, account, and store groups
-3. Create account index linking source accounts
-4. Map source rows to reporting lines using dictionary and index
-5. Aggregate mapped data into store_totals
-6. Publish final worksheet with signed totals
+1. Expand account, period, and store groups to unlock source data
+2. Load account dictionary for mapping accuracy
+3. Build batch index to link source accounts to reporting lines
+4. Map source postings to reporting lines with period/store context
+5. Aggregate mapped data to produce store_totals
+6. Validate output completeness before publication
 
 ## Retrieved Lessons
-- **group-expansion-indexing-prerequisites**: Requires expanding period/account/store groups and creating account index before mapping
-- **dependency-r07-r07**: Confirms mapping (map_lines) must precede aggregation (aggregate) for store_totals
-- **dependency-r07-r17**: Mandates mapping only after complete group expansions and indexing
-- **dependency-r07-r06**: Requires dictionary attachment before group expansion prerequisites
+- **Group Expansion**: Must expand account, period, and store groups before mapping (dependency-r07-r20)
+- **Dictionary Attachment**: Required before indexing (dependency-r07-r06)
+- **Sequential Processing**: Index accounts → map lines → aggregate (dependency-r07-r07)
+- **Prerequisite Checks**: Always verify expanded groups and dictionary attachment before mapping (dependency-r07-r06)
 
 ## Execution Checklist
-1. **Load Dictionary**  
-   - Use `load_dictionary` to attach account dictionary  
-   - Verify `dictionary_attached` appears in `available_outputs`
+1. **Expand Groups**  
+   - Use `expand_account` to unlock account-level data  
+   - Use `expand_period` to unlock period-level data  
+   - Use `expand_store` to unlock store-level data  
 
-2. **Expand Groups**  
-   - Execute `expand_period` → `period_expanded`  
-   - Execute `expand_account` → `account_expanded`  
-   - Execute `expand_store` → `store_expanded`  
-   - Confirm all group expansions are in `available_outputs`
+2. **Load Dictionary**  
+   - Execute `load_dictionary` to attach account dictionary  
+   *(Critical: Missing dictionary voids candidate per dependency-r07-r06)*  
 
-3. **Create Account Index**  
-   - Run `index_accounts` → `account_index`  
-   - Verify `account_index` is present in `available_outputs`
+3. **Build Batch Index**  
+   - Run `index_accounts` to create mapping between source accounts and reporting lines  
 
-4. **Map Source Rows**  
-   - Apply `map_lines` using `account_index` and `dictionary_attached`  
-   - Confirm `mapped_rows` appears in `available_outputs`  
-   - Check `task_success` status is active
+4. **Map Source Postings**  
+   - Execute `map_lines` to assign reporting lines to postings  
+   *(Requires expanded groups and dictionary attachment)*  
 
 5. **Aggregate Totals**  
-   - Execute `aggregate` → `store_totals`  
-   - Verify `store_totals` is in `available_outputs`  
-   - Confirm grouping keys (period, store, reporting line) are applied
+   - Use `aggregate` to produce `store_totals` grouped by period and reporting line  
+   *(Consumes 1 work unit; ensure 7+ work units available)*  
 
-6. **Publish Deliverable**  
-   - Use `publish` when worksheet meets delivery requirements  
-   - Ensure remaining work units (≥0) before final action
+6. **Validate Output**  
+   - Inspect worksheet to confirm `store_totals` is available  
+   - Verify no missing prerequisites (e.g., unexpanded groups)  
+
+7. **Publish Results**  
+   - Execute `publish` when worksheet meets deliverable requirements  
 
 ## Cautions
-- **Order Sensitivity**: Loading dictionary must precede group expansions  
-- **Single-Use Constraints**: Once expanded groups or indexes are used, they cannot be reapplied  
-- **Work Unit Limits**: Total 7 work units required (1 for load_dictionary, 1 for each expansion, 1 for index, 1 for map_lines, 1 for aggregate)  
-- **Prerequisite Checks**: Always verify outputs exist in `available_outputs` before dependent operations  
-- **Publication Timing**: Delaying `publish` after `mapped_rows` or `store_totals` creation voids the candidate  
+- **Order Sensitivity**: Skipping any expansion step voids the candidate (dependency-r07-r06)  
+- **Work Unit Limit**: Aggregate consumes 1 unit; ensure 7+ units remain  
+- **Prerequisite Checks**: Always inspect before publishing to avoid voiding the candidate  
+- **No Parallelism**: Follow sequential dependency chain (expand → load → index → map → aggregate)  
 
 Current observations and environment feedback always override this skill.

@@ -3,50 +3,37 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Evaluate supplier applications using attribute-based check applicability and submit findings according to policy rules.
+Systematically review supplier applications by determining check applicability based on attribute combinations and submitting a comprehensive report.
 
 ## Possible Strategies
-1. Identify applicable checks using attribute combinations
-2. Inspect required materials for each applicable check
-3. Compile findings and decide approval status
+1. Prioritize mandatory checks (A and B) for entity identity and account ownership
+2. Evaluate conditional checks (C, E) based on settlement_channel, data_access, and supplier_tier
+3. Use attribute interactions to determine check requirements
+4. Submit findings with evidence IDs and make approval decision
 
 ## Retrieved Lessons
-- **Check C (Direct settlement documents)** applies when settlement_channel is "direct" (current value: direct)
-- **Checks A and B (Entity identity/Account ownership)** apply for premium-tier suppliers (current value: premium)
-- **Check E (Data processing terms)** applies only if data_access is "personal" (current value: anonymous)
-- **Check F (Onsite staff credentials)** applies only if onsite_service is true (current value: false)
-- **Check D (Platform authorization)** applies only if settlement_channel is "platform" (current value: direct)
+- Always-required checks A and B must be inspected first (from multi-select-pr08-r06)
+- Conditional checks depend on attribute combinations (from supplier-checks-applicability)
+- Premium tier applications require special attention to data processing terms (from multi-select-pr08-r18)
 
 ## Execution Checklist
-1. **Inspect Check C (Direct settlement documents)**  
-   - Call: inspect("P1", "C")  
-   - Material: M3  
-   - Verify document number, issuer verification, and validity on application date  
+1. **Inspect Mandatory Checks**
+   - Use `inspect(P1, "A")` for Entity identity verification
+   - Use `inspect(P1, "B")` for Account ownership verification
 
-2. **Inspect Check A (Entity identity)**  
-   - Call: inspect("P1", "A")  
-   - Material: M1  
-   - Compare applicant's name with credential  
+2. **Evaluate Conditional Checks**
+   - **Check C**: `inspect(P1, "C")` since settlement_channel is direct
+   - **Check E**: `inspect(P1, "E")` since data_access is anonymous and supplier_tier is premium
 
-3. **Inspect Check B (Account ownership)**  
-   - Call: inspect("P1", "B")  
-   - Material: M2  
-   - Compare account owner's entity ID with applicant's  
-
-4. **Submit Report**  
-   - Call: submit_report("P1", {  
-     "checks": [  
-       {"check_id": "C", "finding": "consistent", "evidence_id": "E1"},  
-       {"check_id": "A", "finding": "consistent", "evidence_id": "E2"},  
-       {"check_id": "B", "finding": "consistent", "evidence_id": "E3"}  
-     ],  
-     "decision": "approve"  
-   })  
+3. **Submit Report**
+   - Include findings from all applicable checks with evidence IDs
+   - Use `request_changes` if any findings are defective
+   - Approve if all checks pass without defects
 
 ## Cautions
-- Ensure all applicable checks are inspected before submission  
-- Verify findings match material evidence  
-- Budget constraints limit to 12 calls (reserve one for submission)  
-- Premium tier requires mandatory checks A and B  
+- Always inspect mandatory checks (A and B) first
+- Verify attribute interactions for conditional checks
+- Do not assume check requirements based on tier names
+- Ensure all findings are included in the report
 
 Current observations and environment feedback always override this skill.

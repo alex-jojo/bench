@@ -1,39 +1,36 @@
 ---
 name: dependency-r01-r14
 description: |
-  Avoid redundant `index_accounts` when `account_index` exists and reuse `expand-group-publish` for account expansion
+  Avoid redundant indexing when `account_index` is already present via group expansion
 ---
 
-### Provisional Skill: Avoid Redundant `index_accounts` When `account_index` Exists and Reuse `expand-group-publish`
+### Avoid Redundant Indexing When `account_index` is Already Present
 
 **Purpose**  
-Prevent redundant `index_accounts` operations when `account_index` is already available, while reusing the `expand-group-publish` skill for account group expansion and publication.
+Prevent unnecessary reapplication of `index_accounts` when `account_index` exists, by ensuring prerequisite group expansions are completed first.
 
 **When to Use**  
-Use this skill when the deliverable requires checking for existing `account_index` and conditionally expanding the account group via `expand-group-publish` to avoid redundant processing.
+When `account_index` is in `starting_stock` or available via prior operations, and group expansion (e.g., `account_expanded`) is required before mapping or aggregation.
 
 **Inputs / Expected Context**  
-- The worksheet must contain the supplier's batch (`base_worksheet`).  
-- The group to expand must be explicitly specified (e.g., `account`).  
-- `available_outputs` must be inspected to check for `account_index` presence.  
+- `starting_stock` contains `account_index` or prior operations have generated it.  
+- `available_outputs` may lack `account_expanded` or other required group expansions.  
 
 **Workflow**  
-1. **Inspect `available_outputs`**: Check if `account_index` exists.  
-2. **Conditional Expansion**:  
-   - If `account_index` is present, skip `index_accounts` and reuse `expand-group-publish` for account expansion.  
-   - If `account_index` is absent, proceed with `index_accounts` as needed.  
-3. **Reuse `expand-group-publish`**:  
-   - When expanding the `account` group, invoke `[reuse skill: expand-group-publish | when: account group | provides: expand account and publish]` to handle the expansion and immediate publication.  
+1. **Check Redundancy**: Verify `account_index` exists in `starting_stock` or via prior operations (e.g., `inspect`).  
+2. **Expand Account Group**:  
+   [reuse skill: expand-group | when: account group | provides: expand account]  
+3. **Validate Expansion**: Confirm `account_expanded` appears in `available_outputs` via `inspect`.  
+4. **Proceed**: If only expansion is needed, publish. If further processing (e.g., `map_lines`) is required, continue.  
 
 **Verification**  
-- Confirm `account_index` is skipped when present in `available_outputs`.  
-- Validate that `expand-group-publish` expands `account_expanded` and publishes the worksheet.  
+Ensure `account_expanded` is present in `available_outputs` and `index_accounts` is not reapplied.  
 
 **Constraints / Guardrails**  
-- **Group Specificity**: Only `account` groups are supported for reuse of `expand-group-publish`.  
-- **No Redundancy**: Ensure `expand-group-publish` is used only when `account_expanded` is the sole required output.  
-- **Prerequisite Check**: Verify `account_index` presence before skipping `index_accounts` to avoid missing prerequisites.  
+- **No Redundancy**: Reapplying `index_accounts` when `account_index` exists voids the candidate.  
+- **Prerequisite Expansion**: `account_expanded` must be generated before `map_lines` or `aggregate`.  
+- **Single Use**: `expand-group` for account group is idempotent; reapplying it on an existing `account_expanded` voids the candidate.  
 
 **Output**  
-- The `account_expanded` group key is available in `available_outputs` if expansion is performed.  
-- The worksheet is published via `expand-group-publish`, fulfilling the deliverable.
+- `account_expanded` if expansion is needed.  
+- Preservation of `account_index` if it already exists.

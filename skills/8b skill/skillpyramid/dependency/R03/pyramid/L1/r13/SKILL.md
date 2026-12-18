@@ -1,34 +1,34 @@
 ---
 name: dependency-r03-r13
 description: |
-  Ensure period expansion prerequisites by reusing account expansion
+  Analyze period expansion prerequisites and failure conditions using the expand-group skill
 ---
 
-# Provisional Skill: Period Expansion Prerequisites with Account Expansion Reuse
+### Provisional Skill: Period Expansion Prerequisites and Failure Analysis
 
-## Purpose
-Ensure period expansion can proceed by first exposing account-level data through the `expand-account` operation.
+**Purpose**  
+Analyze the conditions required for successful period expansion and identify failure scenarios when using the expand-group skill.
 
-## When to Use
-Use this operation when the worksheet requires period expansion (`expand_period`) but lacks the `account_expanded` output.  
-[reuse skill: expand-account | when: expand_period is needed | provides: account_expanded]
+**When to Use**  
+Use this skill when evaluating period expansion prerequisites or diagnosing failures after attempting to expand the period group via the expand-group skill.
 
-## Inputs / Expected Context
-- The worksheet must contain the supplier's batch as the base input.  
-- The `account_expanded` output must not already be present in `available_outputs`.  
+**Inputs / Expected Context**  
+- The worksheet must contain the base worksheet and any required preconditions (e.g., `dictionary_attached` for account expansion).  
+- The group to expand must be specified as "period" for this skill.  
 
-## Workflow
-1. [reuse skill: expand-account | when: expand_period is needed | provides: account_expanded]  
-2. Apply `expand_period` after confirming `account_expanded` is available.  
-3. Verify that `period_expanded` is now available in `available_outputs`.  
+**Workflow**  
+1. [reuse skill: expand-group | when: period expansion needed | provides: period_expanded]  
+2. Verify the output `period_expanded` is available in `available_outputs`.  
+3. If the expansion fails irreversibly, analyze the missing prerequisites (e.g., unexpanded account/store groups, missing data).  
+4. Document failure conditions and their impact on subsequent steps.  
 
-## Verification
-Check that `account_expanded` is present in `available_outputs` before attempting `expand_period`.  
+**Verification**  
+Check if `period_expanded` appears in `available_outputs` after the expand-group operation. If not, investigate prerequisite failures.  
 
-## Constraints / Guardrails
-- This operation is single-use. Applying `expand_period` without `account_expanded` voids the candidate.  
-- Ensure `account_expanded` is not already present before invoking this step.  
-- Dependencies on `map_lines` or `index_accounts` are not guaranteed and require separate validation.
+**Constraints / Guardrails**  
+- This skill is narrow and focuses solely on period expansion prerequisites.  
+- It cannot handle multiple group expansions or workflows requiring additional steps (e.g., mapping, indexing).  
+- Failure to meet prerequisites for `expand-group` (e.g., missing unexpanded groups) terminates the work order.  
 
-## Output
-The `period_expanded` output, which exposes the period group for further processing.
+**Output**  
+Analysis of period expansion success/failure conditions and the resulting `period_expanded` output (if successful).

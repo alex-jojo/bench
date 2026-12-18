@@ -1,48 +1,34 @@
-# Onboarding Letter Generation Skill  
+# Onboarding Sections for Remote Employees with Cross-City Move and Company Equipment
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Generate an onboarding letter with conditionally required sections based on employee attributes (company_equipment, cross_city_move, normally_remote) and mandatory sections from reference data.  
+## Purpose
+Selects required onboarding sections for remote employees with cross-city moves and company-provided equipment, ensuring compliance with mandatory policies.
 
-## Possible Strategies  
-1. Include mandatory sections (Position/Start Date, Contact Info) via reused skill  
-2. Add conditional sections based on attribute values:  
-   - Section F (Access Slot) if normally_remote is true  
-   - Section G (Benefit Name) if company_equipment is true  
-   - Section E (Relocation Support) if cross_city_move is true and support_requested is true  
-3. Verify all fields match reference data exactly  
-4. Submit when all required sections are properly included  
+## Possible Strategies
+1. Add mandatory Appointment (a) via policy requirement
+2. Include Onboarding contact (b) as always required
+3. Add Equipment handover (d) due to company_equipment = true
+4. Include Remote access (f) due to normally_remote = true
+5. Exclude Relocation support (e) as support_requested = false
 
-## Retrieved Lessons  
-- Mandatory sections (A/B) must always be included via the always-required-sections skill  
-- Conditional sections depend on attribute combinations:  
-  - Section E requires cross_city_move: true AND support_requested: true  
-  - Section F requires normally_remote: true  
-  - Section G requires company_equipment: true  
-- All field values must match reference data exactly (e.g., access_slot: "2027-03-22 14:00 UTC")  
+## Retrieved Lessons
+- Mandatory Appointment (a) is required by policy (multi-select-ol12-r12)
+- Onboarding contact (b) is always required (multi-select-ol12-r12)
+- Equipment handover (d) required when company_equipment = true (multi-select-ol12-r12)
+- Remote access (f) required when normally_remote = true (multi-select-ol12-r05)
+- Relocation support (e) excluded due to support_requested = false (multi-select-ol12-r14)
 
-## Execution Checklist  
-1. **Verify mandatory sections**:  
-   - Write Section A (Position & Start Date) with values from reference  
-   - Write Section B (Contact Information) with values from reference  
+## Execution Checklist
+- Add section 'a' (Appointment) - Mandatory policy requirement
+- Add section 'b' (Onboarding contact) - Always required
+- Add section 'd' (Equipment handover) - company_equipment = true
+- Add section 'f' (Remote access) - normally_remote = true
+- Verify no duplicates or missing sections
 
-2. **Check conditional attributes**:  
-   - **company_equipment**: true → Include Section G (Benefit Name) with value "museum pass"  
-   - **normally_remote**: true → Include Section F (Access Slot) with value "2027-03-22 14:00 UTC"  
-   - **cross_city_move**: true + **support_requested**: false → Skip Section E  
-
-3. **Validate fields**:  
-   - Confirm all written sections match reference data exactly  
-   - Ensure no duplicate sections are included  
-
-4. **Submit**:  
-   - Call submit() when all required sections are included with correct fields  
-
-## Cautions  
-- Do not include Section E if support_requested is false (even with cross_city_move: true)  
-- Always verify field values against reference data (e.g., handover_date must be "2027-03-22")  
-- Reserve one call for submission; avoid premature submission with incomplete sections  
-- If any section fails validation, discard the draft and restart  
+## Cautions
+- Do not add Relocation support (e) without explicit support_requested = true
+- Ensure mandatory sections are added before conditional sections
+- Verify all policy requirements align with current employee attributes
 
 Current observations and environment feedback always override this skill.

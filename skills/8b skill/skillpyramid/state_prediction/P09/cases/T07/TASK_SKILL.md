@@ -1,26 +1,27 @@
-# Glyph-Specific Toggle Rules for g2 Click  
+# Predict Board After G2 Click
 
-## Purpose  
-Define state-dependent toggle mechanics for g2 glyph with adjacency patterns and boundary constraints when the clicked cell has pre-click value 1.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Possible Strategies  
-1. Confirm clicked cell (C) has glyph g2 and pre-click value 1  
-2. Identify adjacent cells based on g2's value-1 rule (toggle itself and down neighbor)  
-3. Apply simultaneous toggles using original board state  
-4. Generate updated board state with boundary-aware modifications  
+## Purpose
+Predict the board state after clicking a g2 glyph when the clicked cell is 1, using transition rules and original board values.
 
-## Retrieved Lessons  
-- **state-prediction-p09-glyph-toggle**: Use g2's value-1 rule (toggle self and down neighbor) with strict boundary clipping.  
+## Possible Strategies
+1. Confirm the clicked cell's glyph (g2) and value (1) from the observation.
+2. Apply the g2 transition rule: flip the clicked cell only.
+3. Compute the new board state by updating the clicked cell while keeping others unchanged.
 
-## Execution Checklist  
-- Verify clicked cell (C) has glyph g2 and pre-click value 1  
-- Identify down neighbor (F) for cell C (row 1, column 3)  
-- Toggle cell C (1→0) and cell F (1→0) based on g2 value-1 rule  
-- Maintain other cells (A=1, B=0, D=1, E=1, G=0, H=0, I=1) unchanged  
-- Confirm final state: 100110001  
+## Retrieved Lessons
+- **glyph-transition-rules-p09**: For g2, clicking a 1 flips only the clicked cell. No neighbor interactions occur.
 
-## Cautions  
-- Ensure down neighbor (F) exists within grid boundaries  
-- Do not apply cascading effects or chained clicks  
-- Verify toggles match g2's value-1 rule (self + down) only  
+## Execution Checklist
+- Verify the clicked cell (C) has glyph g2 and value 1.
+- Update cell C from 1 to 0.
+- Maintain all other cells unchanged.
+- Output the new board state as 100111001.
+
+## Cautions
+- Assumes the rule for g2 (1 → flip self only) is correctly applied.
+- No neighbor interactions occur for this case.
+- Requires the original board state (101111001) for accurate computation.
+
 Current observations and environment feedback always override this skill.

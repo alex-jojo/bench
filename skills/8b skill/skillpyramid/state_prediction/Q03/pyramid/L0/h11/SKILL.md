@@ -1,29 +1,37 @@
 ---
 name: state-prediction-q03-h11
 description: |
-  Skill: Position-Specific Swaps Based on Color Distribution
+  Skill: Rearrangement Rules for Keys in Instance Q03
 ---
 
-### Skill: Position-Specific Swaps Based on Color Distribution
+```markdown
+## Skill: Rearrangement Rules for Keys in Instance Q03
 
-**Rules:**  
-- **K1 (G):** When the two G cards are in a **split** configuration (one in positions 1-3, one in 4-6), swap the **first and third** positions.  
-- **K3 (B):** When the two B cards are in **both right** (positions 4-6), swap the **second and fourth** positions.  
-- **K2 (R):** When the two R cards are in **both left** (positions 1-3), swap the **first and third** positions.  
+### Supported Rules
+1. **K1 (G)**:  
+   - **Case: SPLIT** (cards in positions 2 and 4)  
+     - **Action**: Reverse the first three positions of the queue.  
+     - *Evidence*: Steps 1 and 3 show K1 swaps positions 1-3 (e.g., `R12, G96, R35` → `R35, G96, R12`).  
 
-**Applicability:**  
-These rules apply when the color's cards are in the specified configuration. For example, pressing **K1** in a split case (as in the first step) swaps positions 1 and 3, which aligns with the observed transformation. Similarly, **K3** in both right (step 2) swaps positions 2 and 4, and **K2** in both left (step 4) swaps positions 1 and 3.  
+2. **K3 (B)**:  
+   - **Case: BOTH_RIGHT** (cards in positions 5 and 6)  
+     - **Action**: Swap positions 2 and 4 (G cards).  
+     - *Evidence*: Step 2 swaps `G96` (position 2) and `G95` (position 4) when B cards are in the right half.  
 
-**Unresolved Cases:**  
-- **Split cases for other keys (e.g., K2 or K3):** The trajectory does not provide evidence for how these keys behave when their color cards are split.  
-- **Both left/right for K3 or K2:** The rules for K3 in both left or split cases, and K2 in both right or split cases, remain untested.  
+### Unresolved Cases
+- **K2 (R)**:  
+  - **Case: SPLIT** (cards in positions 2/4 or 3/4):  
+    - *Possibility 1*: Reverse first three positions (as in step 4).  
+    - *Possibility 2*: Swap positions 3 and 4 (as in step 5).  
+    - *Evidence*: Inconsistent behavior requires further testing.  
 
-**Evidence:**  
-- Trajectory **H11** confirms that these rules enable reaching the goal within the budget.  
-- Steps 1, 2, and 3 directly support the rules for K1, K3, and K2.  
+- **K3 (B)**:  
+  - **Case: SPLIT** (cards in positions 1/5):  
+    - *Possibility*: Move B cards to the right half (e.g., step 6).  
+    - *Evidence*: No clear rule yet; depends on specific positions.  
 
-**Caveats:**  
-- These rules are provisional and apply only to the observed configurations in this instance.  
-- Other configurations (e.g., split for K2 or both left for K3) require further testing.  
-
-This skill allows efficient rearrangement of the queue by leveraging color distribution patterns, as demonstrated in the trajectory.
+### Notes
+- **Applicability**: Rules apply only when the specified color and case match.  
+- **Unresolved**: K2 and K3 rules for split cases require additional data.  
+- **Terminal Goal**: Achieved via K3 in step 7, rearranging B cards to positions 4 and 6.  
+```

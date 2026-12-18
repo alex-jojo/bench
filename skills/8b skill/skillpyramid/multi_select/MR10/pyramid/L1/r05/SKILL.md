@@ -1,40 +1,35 @@
 ---
-name: multi-select-mr10-r05
+name: device-requirements-breakout-groups
 description: |
-  Skill: Device Configuration Based on Meeting Attributes with Shared Reuse
+  Determines device requirements for breakout groups with foundational room setup
 ---
 
-### Skill: Device Configuration Based on Meeting Attributes with Shared Reuse
+# Device Requirements for Breakout Groups  
+## Purpose  
+Configures room devices for breakout group sessions using foundational setup and whiteboard link.  
 
-**Supported Rules:**  
-1. **Remote Attendees + Large Meeting → Device D On**  
-   - Observed in trajectory R05: When `remote_attendees` and `large_meeting` are true, device **d** was explicitly turned on (step 2). This aligns with the need for additional connectivity in large, remote-heavy meetings.  
-   - **Cite:** Step 2 (`set_device("d", true)`) earned a reward, confirming this rule.  
+## When to Use  
+- When `breakout_groups` is true  
+- After foundational room setup with main lighting and door occupancy sign  
 
-2. **Breakout Groups + Large Meeting → Device F On**  
-   - Observed in trajectory R05: When `breakout_groups` and `large_meeting` are true, device **f** was turned on (step 3). This likely supports infrastructure for splitting into smaller groups.  
-   - **Cite:** Step 3 (`set_device("f", true)`) earned a reward, confirming this rule.  
+## Inputs / Expected Context  
+- `breakout_groups` attribute value  
+- Confirmed foundational setup via [reuse skill: main-lighting-and-door-sign]  
 
-**Shared Reuse for Training & Breakout Groups**  
-- **[reuse skill: activate-a-b-deactivate-y | when: training and breakout_groups are true | provides: ensures 'a' and 'b' are on, 'y' is off]**  
+## Workflow  
+1. [reuse skill: main-lighting-and-door-sign | when: room readiness | provides: basic lighting and occupancy indication]  
+2. If `breakout_groups` is true, enable Shared whiteboard link (f)  
+3. Confirm readiness with final check  
 
-**Workflow**  
-1. If `remote_attendees` and `large_meeting` are true, turn on device **d**  
-2. If `breakout_groups` and `large_meeting` are true:  
-   - Turn on device **f**  
-   - [reuse skill: activate-a-b-deactivate-y | when: training and breakout_groups are true | provides: ensures 'a' and 'b' are on, 'y' is off]  
-3. If `training` and `breakout_groups` are true, ensure device **y** is off  
+## Verification  
+- Foundational devices (a, b) confirmed via shared skill  
+- Shared whiteboard link (f) enabled when breakout_groups = true  
+- No unnecessary devices in final on-list  
 
-**Verification**  
-- Confirm `d` is on when `remote_attendees` and `large_meeting` are true  
-- Confirm `f` is on when `breakout_groups` and `large_meeting` are true  
-- Confirm `a` and `b` are on, and `y` is off when `training` and `breakout_groups` are true  
+## Constraints / Guardrails  
+- Requires successful foundational setup before activation  
+- Excludes video conferencing terminal (d) when `remote_attendees` = false  
+- Cannot enable optional devices like projector (c) or background music (x)  
 
-**Constraints / Guardrails**  
-- Only applies when `remote_attendees`/`large_meeting` or `breakout_groups`/`large_meeting` conditions are met  
-- Reuse of `activate-a-b-deactivate-y` is restricted to `training` and `breakout_groups` being true  
-- Preserves existing rules for other attribute combinations  
-
-**Output**  
-- Devices **d** and **f** are on for large meetings with remote attendees or breakout groups  
-- Devices **a** and **b** are on, and **y** is off for training sessions with breakout groups
+## Output  
+Confirmed breakout group configuration with shared whiteboard link and foundational setup

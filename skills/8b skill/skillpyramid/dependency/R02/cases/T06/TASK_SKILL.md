@@ -1,30 +1,35 @@
-# Generate Store Totals from Expanded Period
+# Generate Store Totals from Period Expansion
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce store totals grouped by period, store, and reporting line using the expanded period group and aggregation.
+Generate signed store totals per period, store, and reporting line by leveraging existing period expansion and required indexing operations.
 
 ## Possible Strategies
-1. Confirm period_expanded is available (already in starting_stock)
-2. Expand store group to create store_expanded
-3. Aggregate store_expanded to produce store_totals with period and reporting line context
+1. Verify period_expanded availability from starting_stock
+2. Load account dictionary (load_dictionary) to attach dictionary_attached
+3. Index accounts (index_accounts) to create account_index
+4. Expand store group (expand_store) to produce store_expanded
+5. Map reporting lines (map_lines) using account_index to generate mapped_rows
+6. Aggregate (aggregate) to compute store_totals by period, store, and line
 
 ## Retrieved Lessons
-- Use `expand_store` to create store_expanded from base_worksheet
-- Use `aggregate` to calculate totals for period, store, and reporting line groupings
-- Ensure `period_expanded` is already available from starting_stock
+- Use load_dictionary and index_accounts for foundational setup (dependency-r02-r07)
+- Follow period → store → account expansion sequence (sequential-account-expansion)
+- Ensure dictionary_attached and account_index before expanding groups (dependency-r02-r08)
 
 ## Execution Checklist
-- [ ] Inspect available outputs to confirm period_expanded exists
-- [ ] Execute `expand_store` to generate store_expanded
-- [ ] Execute `aggregate` to produce store_totals
-- [ ] Publish final worksheet with store_totals
+1. **Verify period_expanded**: Confirm period_expanded is in available_outputs (from starting_stock)
+2. **Load Dictionary**: Execute `load_dictionary` to produce dictionary_attached
+3. **Index Accounts**: Execute `index_accounts` to produce account_index
+4. **Expand Store**: Execute `expand_store` to produce store_expanded
+5. **Map Lines**: Execute `map_lines` using account_index to produce mapped_rows
+6. **Aggregate Totals**: Execute `aggregate` to produce store_totals
+7. **Publish**: Execute `publish` when store_totals is confirmed in available_outputs
 
 ## Cautions
-- Assumes period_expanded is sufficient for period grouping
-- Requires store_expanded to be created before aggregation
-- No direct accounting for reporting lines in this path; ensure mapping is handled separately
-- Verify all prerequisites (work units, calls) are available before execution
-
-Current observations and environment feedback always override this skill.
+- Requires period_expanded to be already available in starting_stock
+- Must complete dictionary loading and account indexing before expansion
+- Resource limits (6 work units) may require optimizing step order
+- Fails if any prerequisite output (dictionary_attached, account_index) is missing
+- Ensure no redundant operations after publication

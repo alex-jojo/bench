@@ -1,38 +1,37 @@
 ---
 name: multi-select-ol02-r09
 description: |
-  Onboarding Letter Section Inclusion (reuses atomic rules from section-inclusion-rules)
+  Onboarding Section Selection Based on Employee Attributes with Reused Atomic Skills
 ---
 
-# Onboarding Letter Section Inclusion
+**Skill: Onboarding Section Selection Based on Employee Attributes with Reused Atomic Skills**
 
-[reuse skill: section-inclusion-rules | when: determining section inclusion | provides: atomic section inclusion logic]
+**Supported Rules:**
+1. **[reuse skill: appointment-remote-access | when: cross_city_move or normally_remote | provides: a and f]**  
+   - *Evidence:* Extracted from original rules as shared atomic capability  
+   - *Unresolved:* No conflicting evidence; delegated to specialized skill
 
-## Purpose
-Determines required onboarding letter sections by reusing atomic inclusion rules from `section-inclusion-rules`.
+2. **Onboarding Contact (b)** is always required.  
+   - *Evidence:* Added in the trajectory, and submission succeeded.  
+   - *Unresolved:* No conflicting evidence; always included.
 
-## When to Use
-Triggered when determining which sections to include in an onboarding letter based on employee attributes.
+3. **Equipment Handover (d)** is required regardless of company equipment status.  
+   - *Evidence:* Added despite `company_equipment` being false.  
+   - *Unresolved:* Policy may allow inclusion even if equipment is not issued.
 
-## Inputs / Expected Context
-- `cross_city_move`: Boolean indicating cross-city relocation
-- `support_requested`: Boolean indicating relocation support request
-- `normally_remote`: Boolean indicating remote work status
-- `cohort_training`: Boolean indicating training participation
-- `company_equipment`: Boolean indicating equipment provision
-- `benefit_name`: String value for benefit sections
+4. **Referral Award (x)** and **Anniversary Benefit (y)** are always included.  
+   - *Evidence:* Added in the trajectory, and submission succeeded.  
+   - *Unresolved:* No policy constraints identified for these sections.
 
-## Workflow
-1. Delegate section inclusion logic to `section-inclusion-rules`
-2. Always include sections `a` (Position/Start Date) and `b` (Contact Info)
-3. Ensure no duplicates through policy enforcement
+**Excluded Possibilities:**
+- **Relocation Support (e)** is not required despite `support_requested` being true.  
+  - *Evidence:* Not added in the trajectory.  
+  - *Ruled Out:* Employee is not moving cities (`cross_city_move` is false), so relocation support is unnecessary.
 
-## Verification
-- Confirm all required sections are present
-- Validate no duplicate sections exist
-- Check fields match reference data when included
+**Unresolved Alternatives:**
+- **Training Schedule (c)**:  
+  - *Possibility:* Required due to `cohort_training` being true.  
+  - *Untested:* Not added in the trajectory; policy may not link training schedules to cohort attendance.  
 
-## Constraints / Guardrails
-- Sections must be written exactly once
-- Inclusion depends on up to two attributes per section
-- Always include sections `a` and `b` regardless of attributes
+**Conclusion:**  
+The trajectory confirms the inclusion of sections `b`, `d`, `x`, and `y` under the given conditions. Sections `c` and `e` remain unresolved, with `e` explicitly excluded by the `cross_city_move` fact. Conditional sections `a` and `f` are now delegated to the atomic skill `appointment-remote-access`.

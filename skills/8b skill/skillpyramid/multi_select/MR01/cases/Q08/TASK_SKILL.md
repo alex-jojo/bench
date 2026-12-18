@@ -1,38 +1,30 @@
-# Meeting Room Attribute Setup
+# Device Requirements for Large Meetings
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices for a large meeting by applying attribute-driven policy rules, ensuring required devices are on and others are off.
+Configures essential devices for large meetings based on the fixed setup policy, ensuring compliance with attribute-based requirements.
 
 ## Possible Strategies
-1. Identify required devices for large_meeting (a, b, e) and non-required devices (c, f, y)
-2. Adjust devices one at a time using set_device() based on policy
-3. Verify final state matches target configuration before calling ready()
+1. Enable main lighting (a) for visibility in large spaces
+2. Activate door occupancy sign (b) to manage room access for large groups
+3. Verify no other devices are required based on current attribute values
 
 ## Retrieved Lessons
-- **attribute-driven-device-configuration**: Large meetings require devices a, b, e to be on; f, y must be off
-- **multi-select-mr01-r04**: Explicitly turn off f/y for large meetings; a/b must be on
-- **multi-select-mr01-r11**: Confirm devices b, d, e are on for remote/large meetings (though d not required here)
+- Main lighting (a) is always required for large meetings
+- Door occupancy sign (b) is mandatory when large_meeting = true
+- Video conferencing terminal (d), projector (c), and lectern amplification (e) are only required for specific combinations involving remote attendees, presentations, or training
+- Shared whiteboard link (f) and decorative elements (y) are excluded by policy
 
 ## Execution Checklist
-1. **Check initial state**: Devices c, e, f, y are on
-2. **Activate required devices**:
-   - Set device a to on (currently off)
-   - Set device b to on (currently off)
-3. **Deactivate non-required devices**:
-   - Set device c to off (currently on)
-   - Set device f to off (currently on)
-   - Set device y to off (currently on)
-4. **Verify final state**:
-   - Confirm a, b, e are on
-   - Ensure c, f, y are off
-5. **Call ready()** when all adjustments are complete
+- Enable device 'a' (Main lighting) for foundational illumination
+- Enable device 'b' (Door occupancy sign) to indicate room availability
+- Call ready() to confirm configuration
 
 ## Cautions
-- Limited to 12 tool calls including final ready()
-- Policy prioritizes large_meeting requirements over initial states
-- Do not activate devices not specified in policy for this attribute combination
-- Verify each change with ready() after each set_device call
+- Avoid enabling devices for unused attributes (e.g., remote_attendees = false)
+- Do not activate training-specific devices (e) when training = false
+- Ensure no extra devices are enabled beyond the required set
+- Verify the on-list contains exactly 'a' and 'b' before final confirmation
 
 Current observations and environment feedback always override this skill.

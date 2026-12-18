@@ -1,42 +1,26 @@
-# Print Installation with Dependency Verification
+# Install Print and Submit Workstation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Print component (`print_ready`) as the required output while validating prerequisites and ensuring submission only when all outputs are available.
+Install the Print component to produce `print_ready` and submit the workstation when all required outputs are available.
 
 ## Possible Strategies
-1. **Inspect Initial State**: Verify available outputs and confirm `print_ready` is not already present.
-2. **Install Print Component**: Execute `install_print` to produce `print_ready`.
-3. **Validate Dependencies**: Ensure no missing prerequisites void the image (though no explicit dependencies are confirmed for `print_ready`).
-4. **Submit Installation**: Call `submit_installation` once `print_ready` is confirmed in `available_outputs`.
+Install the `print_ready` component directly since prerequisites like `runtime_ready`, `font_ready`, `text_ready`, and `glyph_ready` are already in `available_outputs` from the starting stock. Submit once `print_ready` is confirmed.
 
 ## Retrieved Lessons
-- **Direct Installation**: `install_print` directly produces `print_ready` (confirmed by trajectory). No explicit dependencies are required for `print_ready` based on evidence.
-- **Prerequisite Checks**: While dependencies like `runtime_ready` exist for other components (e.g., `font_ready`), `print_ready` does not require them (per trajectory).
-- **Resource Management**: Use `inspect` to confirm state before installation and avoid redundant steps.
+- **Prerequisite Validation**: Ensure no missing dependencies before installing `print_ready` (as seen in `dependency-cu12-cu12-r13`). 
+- **Single-Use Constraint**: Avoid redundant installations (as enforced in `install-glyph`). 
+- **Submission Condition**: Submit only when `print_ready` is explicitly present in `available_outputs` (as validated in `dependency-cu12-cu12-r19`).
 
 ## Execution Checklist
-1. **Inspect State**:  
-   - Use `inspect` to confirm `print_ready` is not in `available_outputs`.  
-   - Verify `starting_stock` includes `font_ready`, `glyph_ready`, `raster_ready`, `runtime_ready`, `text_ready` (already provided).  
-
-2. **Install Print**:  
-   - Execute `install_print` to produce `print_ready`.  
-   - Ensure work units (11 available) are sufficient for this single installation.  
-
-3. **Validate Completion**:  
-   - Confirm `print_ready` appears in `available_outputs` after installation.  
-   - No additional components are required for submission (only `print_ready` is needed).  
-
-4. **Submit Installation**:  
-   - Call `submit_installation` once `print_ready` is confirmed.  
-   - Ensure remaining calls (13) allow for submission.  
+1. **Inspect Available Outputs**: Confirm `runtime_ready`, `font_ready`, `text_ready`, `glyph_ready`, and `raster_ready` are in `available_outputs` (starting stock includes these).  
+2. **Install Print Component**: Execute `install_print` to produce `print_ready`.  
+3. **Submit Installation**: Call `submit_installation` once `print_ready` is confirmed in `available_outputs`.  
 
 ## Cautions
-- **No Hidden Dependencies**: The trajectory shows `print_ready` succeeds without prerequisites, but avoid assumptions about indirect dependencies.  
-- **Single-Use Constraint**: Installing `print` after `print_ready` is already available voids the image.  
-- **Resource Limits**: Use 1 work unit for installation and 0 for submission.  
-- **Submission Only When Ready**: Submit only when `print_ready` is explicitly in `available_outputs`.  
+- **Prerequisite Check**: If `print_ready` requires additional components not in starting stock, install them first (e.g., `layout_ready` or `preview_ready`).  
+- **Work Unit Management**: Use 1 work unit for `install_print` (11 remaining).  
+- **No Redundant Actions**: Do not reinstall existing components like `font_ready` or `glyph_ready`.  
 
 Current observations and environment feedback always override this skill.

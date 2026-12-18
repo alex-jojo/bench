@@ -1,37 +1,50 @@
 ---
 name: state-prediction-tk10-h01
 description: |
-  Delegate valve adjustment logic to the shared tank comparison and adjustment skill, ensuring standardized comparison and adjustment rules for V1, V2, V3
+  Skill: Valve Delta Rules for Tank Level Changes
 ---
 
-### Skill: Valve Adjustment via Shared Logic
+```markdown
+# Skill: Valve Delta Rules for Tank Level Changes
 
-**Purpose**  
-Delegate valve adjustment logic to the shared tank comparison and adjustment skill, ensuring standardized comparison and adjustment rules for V1, V2, V3.
+## Purpose
+Defines valve-comparison delta vectors for tank level changes, delegating delta application to the reusable `delta-vector-application` skill.
 
-**When to Use**  
-When a valve is opened, determine the comparison type between connected tanks and apply adjustments using the shared tank comparison logic.
+## When to Use
+- When predicting tank levels after opening a valve with specific comparison cases (HIGH/EQUAL/LOW)
+- When determining delta vectors for valves V1, V2, V3 based on tank level comparisons
 
-**Inputs / Expected Context**  
-- Current levels of the four tanks in [A, B, C, D] order.  
-- The valve being opened (V1, V2, or V3).  
+## Inputs / Expected Context
+- Valve identifier (V1, V2, V3)
+- Comparison case (HIGH, EQUAL, LOW) derived from tank levels
+- Delta vector [ΔA, ΔB, ΔC, ΔD] for the valve-comparison pair
 
-**Workflow**  
-1. **Reuse Shared Logic**:  
-   ```text
-   [reuse skill: tank-comparison-adjustment | when: valve opened | provides: comparison and adjustment]
-   ```  
-   - The shared skill handles comparison determination and valve-specific adjustments.  
-   - All changes are applied simultaneously with clamping to zero if necessary.  
+## Workflow
+1. Identify the specified valve and comparison case from the before state.
+2. Determine the delta vector based on the valve-comparison pair:
+   - **Valve V3**:
+     - EQUAL (C == D): Δ = [1, 1, 0, -1]
+     - HIGH (C > D): Δ = [0, 1, -1, 0]
+     - LOW (C < D): *Unresolved* (no evidence in trajectory)
+   - **Valve V2**:
+     - LOW (B < C): Δ = [0, 0, 0, 1]
+     - EQUAL (B == C): Δ = [0, -1, 0, 1]
+     - HIGH (B > C): *Unresolved* (no evidence in trajectory)
+   - **Valve V1**:
+     - HIGH (A > B): Δ = [1, 0, -1, 1]
+     - EQUAL (A == B): *Unresolved* (no evidence in trajectory)
+     - LOW (A < B): *Unresolved* (no evidence in trajectory)
+3. [reuse skill: delta-vector-application | when: applying delta vector to tanks | provides: parallel delta application with clamping]
 
-**Verification**  
-- Confirm the shared skill's output matches expected adjustments for the valve type.  
-- Validate that all changes are applied simultaneously and clamped to zero if necessary.  
+## Verification
+- Confirm delta vectors match defined rules for the valve-comparison pair.
+- Verify levels are clamped to zero if negative after delta application.
 
-**Constraints / Guardrails**  
-- Only the specified valve is active; others remain unchanged.  
-- Adjustments are limited to -1, 0, or +1 per tank.  
-- Clamping to zero prevents negative levels.  
+## Constraints / Guardrails
+- Delta vectors must be explicitly defined for each valve-comparison pair.
+- Unresolved cases (V1 EQUAL/LOW, V2 HIGH, V3 LOW) require additional evidence.
+- No partial updates; all deltas are applied at once via the shared skill.
 
-**Output**  
-- Updated levels of all four tanks after applying the valve's adjustment.
+## Output
+- Delta vector for the valve-comparison pair
+- Reuse reference to `delta-vector-application` for tank level updates

@@ -1,47 +1,31 @@
-# Generate Floor Slabs from Assembled Plan
+# Deliver Room Floors
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `floor_slabs` for all enclosed rooms using the `assembled_plan` as foundation, ensuring prerequisite dependencies are validated before final publication.
+Deliver floor slabs for every enclosed room by tracing room boundaries and constructing slabs.
 
 ## Possible Strategies
-1. Validate wall structures and plan alignment using `validate-door-prerequisites`
-2. Trace room boundaries from `assembled_plan` using `trace_rooms`
-3. Resolve door positions relative to wall solids
-4. Construct floor slabs using `build_floor_slabs` after dependency validation
+1. Trace room boundaries from the assembled plan to define room extents.
+2. Build floor slabs using the identified room boundaries.
+3. Verify the completion of floor slabs before final submission.
 
 ## Retrieved Lessons
-- **dependency-fp06-r12**: Requires `room_boundaries` (from `trace_rooms`) and validates door position dependencies
-- **dependency-fp06-r02**: Establishes wall network foundation (`weld_endpoints`) as prerequisite for room tracing
-- **dependency-fp06-r17**: Enforces `build_floor_slabs` before `publish` with dependency checks
-- **dependency-fp06-r16**: Confirms `extrude_walls` and `resolve_door_positions` as critical predecessors
+- **Mandatory Floor Slab Construction** (dependency-fp06-r03): `build_floor_slabs` must be executed after wall preparation (e.g., `extrude_walls`, `cut_openings`) and before publication. However, this task focuses solely on floor slabs, so wall preparation steps may be omitted unless required by the environment.
+- **Floor Slab Construction Workflow** (dependency-fp06-r12): `build_floor_slabs` requires `room_boundaries` as a prerequisite. This confirms that tracing rooms is essential.
+- **Floor Slab Dependency** (dependency-fp06-r15): Floor slabs must be constructed after wall solids and openings are prepared. However, this task may not require full wall preparation, so this step may be adjusted based on inventory.
+- **Room Boundaries Requirement** (dependency-fp06-r19): `room_boundaries` is a prerequisite for `build_floor_slabs`. This confirms that tracing rooms is critical.
 
 ## Execution Checklist
-1. **Validate Prerequisites**  
-   - Check if `wall_solids` and `assembled_plan` exist (from `extrude_walls` and `stitch_sheets`)  
-   - Execute `validate-door-prerequisites` if missing  
-
-2. **Trace Enclosed Rooms**  
-   - Confirm `room_boundaries` exists via `trace_rooms`  
-   - Verify `wall_network` (from `weld_endpoints`) is available  
-
-3. **Resolve Door Positions**  
-   - Use `resolve_door_positions` with `wall_solids` to determine openings  
-   - Ensure `walls_with_openings` is generated via `cut_openings`  
-
-4. **Construct Floor Slabs**  
-   - Execute `build_floor_slabs` only after `room_boundaries` and `wall_solids` are confirmed  
-   - Verify `floor_slabs` appears in inventory  
-
-5. **Final Publication**  
-   - Use `publish` only when `floor_slabs` is present and all dependencies validated  
+- **Check for room_boundaries**: If not present, execute `trace_rooms` to identify enclosed rooms.
+- **Build floor slabs**: Use `build_floor_slabs` once room boundaries are confirmed.
+- **Verify output**: Use `inspect` to ensure `floor_slabs` is in the inventory.
+- **Submit deliverable**: Use `publish` only when `floor_slabs` is confirmed and all required steps are completed.
 
 ## Cautions
-- Fails if `room_boundaries` or `wall_solids` are missing  
-- Cannot proceed without validated `assembled_plan` and `wall_network`  
-- `build_floor_slabs` must execute before `publish`  
-- Missing door positions will block slab construction  
-- Requires `trace_rooms` to identify enclosed spaces  
+- Assumes `assembled_plan` contains spatial data for room tracing.
+- If `room_boundaries` is missing, `trace_rooms` must be executed before `build_floor_slabs`.
+- Avoid redundant steps like `extrude_walls` or `cut_openings` unless explicitly required by the environment.
+- Ensure `floor_slabs` is the only required output; omit steps unrelated to floor construction.
 
 Current observations and environment feedback always override this skill.

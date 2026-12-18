@@ -1,55 +1,49 @@
-# Supplier Application Review Framework
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Systematically evaluate supplier applications by identifying applicable checks based on attribute combinations, inspecting required checks, and submitting a decision based on material consistency.
+Evaluate supplier applications by applying conditional checks based on attributes while reusing mandatory entity verification operations. The skill ensures all applicable checks are completed according to the fixed review policy.
 
 ## Possible Strategies
-1. Use attribute-based rules to identify applicable checks
-2. Inspect each applicable check's material validity
-3. Compile findings with evidence IDs
-4. Submit report with decision (approve/request_changes)
+1. Execute mandatory checks A (Entity Identity) and B (Account Ownership) first
+2. Inspect conditional checks based on application attributes:
+   - Check D (Platform Payment Authorization) for platform settlement channel
+   - Check E (Data Processing Terms) for personal data access
+   - Check F (Onsite Staff Credentials) for onsite service requirement
+3. Aggregate findings from all applicable checks
+4. Submit report with findings and evidence IDs
 
 ## Retrieved Lessons
-- **supplier-application-check-applicability-rules**: 
-  - Check A is always required
-  - Check B required for premium tier
-  - Check D required for platform settlement
-  - Check E required for non-none data access
-  - Check F required for onsite service
-  - Check C only for direct settlement
+- Always execute checks A and B first for entity verification
+- Conditional checks depend on specific attribute combinations:
+  - D: settlement_channel = platform
+  - E: data_access = personal
+  - F: onsite_service = true
+- Mandatory checks must precede conditional evaluations
+- All applicable checks must be completed even after finding defects
 
 ## Execution Checklist
-1. **Identify Attributes**: 
-   - supplier_tier: premium
-   - settlement_channel: platform
-   - data_access: personal
-   - onsite_service: true
-   - settlement_region: domestic
+1. **Mandatory Checks** (Always Required):
+   - Inspect A: Entity identity (applicant name vs credential)
+   - Inspect B: Account ownership (entity ID match)
+   - Verify findings from shared skill for consistency
 
-2. **Select Applicable Checks**:
-   - Check A (Entity Identity) - Always required
-   - Check B (Account Ownership) - Premium tier
-   - Check D (Platform Authorization) - Platform channel
-   - Check E (Data Terms) - Personal data access
-   - Check F (Onsite Credentials) - Onsite service
+2. **Conditional Checks** (Attribute-Based):
+   - If settlement_channel is platform → inspect D: Platform payment authorization
+   - If data_access is personal → inspect E: Data processing terms
+   - If onsite_service is true → inspect F: Onsite staff credentials
 
-3. **Inspect Checks** (5 calls):
-   - inspect(P1,A)
-   - inspect(P1,B)
-   - inspect(P1,D)
-   - inspect(P1,E)
-   - inspect(P1,F)
-
-4. **Submit Report** (1 call):
-   - submit_report(P1, {checks:[...], decision:approve/request_changes})
+3. **Final Submission**:
+   - Compile all applicable checks with findings and evidence IDs
+   - Use request_changes if any check has defective findings
+   - Submit report with decision (approve/request_changes)
 
 ## Cautions
-- Always inspect mandatory checks (A, E) first
-- Handle defective findings by requesting changes but continue with other checks
-- Reserve final call for submission
-- Verify all applicable checks are inspected before submission
-- Ensure evidence IDs match inspection results
+- Attribute combinations determine check applicability, not check names
+- Always verify check conditions against current application attributes
+- Complete all applicable checks even after finding defects
+- Ensure mandatory checks (A/B) are executed before conditional checks
+- Do not reuse check logic from other skills - this skill is self-contained
 
 Current observations and environment feedback always override this skill.

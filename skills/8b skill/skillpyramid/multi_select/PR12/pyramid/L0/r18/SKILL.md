@@ -1,55 +1,66 @@
 ---
 name: multi-select-pr12-r18
 description: |
-  Provisional Skill for Supplier Application Review
+  Provisional Skill: Supplier Application Review Policy
 ---
 
-### Provisional Skill for Supplier Application Review
+### Provisional Skill: Supplier Application Review Policy  
+**Based on Trajectory R18 (T05)**  
 
-**Rules for Check Applicability:**
+#### **Applicability Rules**  
+Each check is a Boolean function of at most two public attributes. Evidence from this episode establishes:  
 
-1. **Check A (Entity identity):**  
-   - **Applicable always.**  
-   - *Observation:* In trajectory R18, Check A was inspected with reward 1, indicating it applies regardless of attributes. No conflicting evidence exists in this dataset.
+1. **Check A (Entity identity)**  
+   - **Applicable** when the applicant's name matches the credential.  
+   - **Observation**: Reward 1 (applied).  
+   - **Unresolved**: The public attribute linking this condition is unclear (e.g., supplier_tier or settlement_region).  
 
-2. **Check B (Account ownership):**  
-   - **Applicable if `supplier_tier == "standard"`.**  
-   - *Observation:* In R18, `supplier_tier` was "standard" and Check B applied (reward 1). No evidence of applicability when `supplier_tier == "premium"` exists here.
+2. **Check B (Account ownership)**  
+   - **Applicable** when the applicant's entity ID matches the account owner's entity ID.  
+   - **Observation**: Reward 1 (applied).  
+   - **Unresolved**: Entity IDs are not public attributes, so this condition may depend on unobserved attributes or material data.  
 
-3. **Check C (Direct settlement documents):**  
-   - **Applicable if `settlement_channel == "platform"`.**  
-   - *Observation:* In R18, `settlement_channel` was "direct" and Check C was not applicable (reward 0). No evidence of applicability when `settlement_channel == "direct"` exists here.
+3. **Check C (Direct settlement documents)**  
+   - **Inapplicable** when settlement_region is overseas.  
+   - **Observation**: Reward 0 (not applied).  
+   - **Ruled Out**: Settlement_region = "overseas" prevents applicability, even though settlement_channel = "direct".  
 
-4. **Check D (Platform payment authorization):**  
-   - **Applicable if `settlement_channel == "platform"`.**  
-   - *Observation:* In R18, `settlement_channel` was "direct" and Check D was not applicable (reward 0). No evidence of applicability when `settlement_channel == "direct"` exists here.
+4. **Check D (Platform payment authorization)**  
+   - **Inapplicable** when settlement_region is overseas.  
+   - **Observation**: Reward 0 (not applied).  
+   - **Ruled Out**: Settlement_region = "overseas" prevents applicability, even though settlement_channel = "direct".  
 
-5. **Check E (Data processing terms):**  
-   - **Applicable if `data_access == "personal"`.**  
-   - *Observation:* In R18, `data_access` was "personal" and Check E applied (reward 1). No evidence of applicability when `data_access == "none"` or "anonymous" exists here.
+5. **Check E (Data processing terms)**  
+   - **Applicable** when data_access = "personal".  
+   - **Observation**: Reward 1 (applied).  
+   - **Confirmed**: Directly tied to the public attribute `data_access`.  
 
-6. **Check F (Onsite staff credentials):**  
-   - **Applicable if `onsite_service == false`.**  
-   - *Observation:* In R18, `onsite_service` was `true` and Check F was not applicable (reward 0). No evidence of applicability when `onsite_service == true` exists here.
+6. **Check F (Onsite staff credentials)**  
+   - **Inapplicable** when onsite_service = "true".  
+   - **Observation**: Reward 0 (not applied).  
+   - **Ruled Out**: Onsite_service = "true" prevents applicability, even though staff credentials were valid.  
 
 ---
 
-**Unresolved Cases:**  
-- **Check B:** No data exists to test applicability when `supplier_tier == "premium"`.  
-- **Check F:** No data exists to test applicability when `onsite_service == false`.  
-- **Check C/D:** No data exists to test applicability when `settlement_channel == "platform"`.  
+#### **Procedure for New Applications**  
+1. **Check Applicability** based on the five public attributes:  
+   - **Check A**: Always applicable (no explicit condition observed).  
+   - **Check B**: Requires entity ID match (unresolved, may depend on material data).  
+   - **Check C**: Applicable only if `settlement_region = "domestic"` and `settlement_channel = "direct"`.  
+   - **Check D**: Applicable only if `settlement_region = "domestic"` and `settlement_channel = "platform"`.  
+   - **Check E**: Applicable if `data_access = "personal"`.  
+   - **Check F**: Applicable only if `onsite_service = "false"`.  
 
-**Distinguished Possibilities:**  
-- **Ruled out:** Check F is not applicable when `onsite_service == true` (confirmed in R18).  
-- **Untested:** Applicability of Check B when `supplier_tier == "premium"` and Check C/D when `settlement_channel == "platform"` remains unresolved.  
+2. **Inspect Applicable Checks** in any order, using `inspect(application_id, check_id)`.  
+3. **Submit Report** with findings and evidence IDs for all applicable checks.  
+   - If any check has a defective finding (e.g., inconsistent), use `request_changes`.  
+   - Otherwise, approve.  
 
-**Procedure for New Applications:**  
-1. Inspect checks based on the above rules.  
-2. Submit a report with all applicable checks, their findings, and evidence IDs.  
-3. Use `request_changes` if any applicable finding is defective; otherwise, approve.  
+---
 
-**Citations:**  
-- Trajectory R18, steps 1–7.  
-- Observations for Check B (step 1, reward 1), Check F (step 2, reward 0), Check C (step 4, reward 0), Check D (step 6, reward 0), Check E (step 3, reward 1), and Check A (step 5, reward 1).  
+#### **Unresolved Cases**  
+- **Check A and B**: Conditions depend on non-public attributes (entity IDs) or unobserved rules.  
+- **Check C and D**: Applicability may depend on `settlement_region` (e.g., domestic vs. overseas), but this is not explicitly confirmed.  
 
-**Note:** This skill is provisional and derived from limited data. Additional trajectories may refine or contradict these rules.
+**Cite Trajectory**: R18 (steps 1–7).  
+**Note**: A single example cannot establish universal rules. Further evidence is required to confirm conditions for Checks A, B, C, and D.

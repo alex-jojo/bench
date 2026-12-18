@@ -1,36 +1,38 @@
-# Meeting Room Device Configuration
+# Device Setup for Meeting Room with Breakout Groups, Presentation, and Remote Attendees
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices based on booking attributes (presentation, remote_attendees, breakout_groups) and initial device states to ensure all required devices are on and others are off.
+Select devices required for a meeting room setup based on the attributes: breakout groups, presentation, remote attendees, and confirm room readiness.
 
 ## Possible Strategies
-1. **Analyze booking attributes**: Check `presentation`, `remote_attendees`, `breakout_groups`, `large_meeting`, and `training` values.
-2. **Identify required devices**:
-   - For `breakout_groups` = true: Ensure **b**, **e**, and **f** are on.
-   - For `remote_attendees` = true: Ensure **y** is off.
-   - For `presentation` = true: Ensure **a** is on.
-   - For `large_meeting` = false: Turn **d** off if not required.
-3. **Adjust devices sequentially** using `set_device` tool.
-4. **Confirm final configuration** with `ready()` call.
+1. **Identify Required Devices**: 
+   - **Main lighting (a)**: Always required for any meeting.
+   - **Projector (c)**: Required for presentations (`presentation = true`).
+   - **Video conferencing terminal (d)**: Required for remote attendees (`remote_attendees = true`).
+   - **Shared whiteboard link (f)**: Required for breakout groups (`breakout_groups = true`).
+   - **Door occupancy sign (b)**: Required for large meetings (`large_meeting = true`), but excluded here as `large_meeting = false`.
+
+2. **Enable Devices Sequentially**: Use `enable_device(device)` for each required device once.
+
+3. **Confirm Readiness**: Call `ready()` after enabling all required devices.
 
 ## Retrieved Lessons
-- **device-setup-for-training-and-breakout-groups**: Prioritize **b**, **e**, **f** for breakout groups; turn **y** off for remote attendees.
-- **multi-select-mr06-r06**: Avoid setting **x** unless explicitly required by large_meeting or remote_attendees.
-- **multi-select-mr06-r12**: Confirm **a**, **b**, **e** are on for presentation and training; ensure **f**, **y** are off.
+- **Main lighting (a)** is always required, as confirmed by multiple trajectories (e.g., R05, R11).
+- **Projector (c)** and **video conferencing terminal (d)** are required for `presentation = true` and `remote_attendees = true`, respectively.
+- **Shared whiteboard link (f)** is required for `breakout_groups = true`.
+- **Door occupancy sign (b)** is excluded here due to `large_meeting = false`, even though it was included in some scenarios.
 
 ## Execution Checklist
-- **Check initial state**: Devices on are `a`, `b`, `d`, `e` (from observation).
-- **Action 1**: `set_device("f", true)` → Turn **f** on (required for breakout groups).
-- **Action 2**: `set_device("d", false)` → Turn **d** off (not required for small meetings).
-- **Verify**: Confirm **a**, **b**, **e**, **f** are on; **d**, **y** are off.
-- **Final Step**: Call `ready()` when all required devices are on and others are off.
+1. **Enable Main Lighting (a)**: `enable_device("a")`
+2. **Enable Projector (c)**: `enable_device("c")`
+3. **Enable Video Conferencing Terminal (d)**: `enable_device("d")`
+4. **Enable Shared Whiteboard Link (f)**: `enable_device("f")`
+5. **Confirm Readiness**: `ready()`
 
 ## Cautions
-- **Avoid redundant changes**: Do not toggle devices already in the correct state.
-- **Prioritize conflicts**: If attributes conflict (e.g., `large_meeting` vs. `breakout_groups`), follow explicit requirements from `breakout_groups`.
-- **Monitor calls_left**: Reserve one call for the final `ready()` action.
-- **Handle untested cases**: If **x** or **f** states are ambiguous, follow the pattern of turning **f** on for breakout groups and **x** off for remote attendees.
+- **Avoid Enabling Unnecessary Devices**: Ensure `background music (x)` and `decorative lights (y)` are not enabled as they are not required for this setup.
+- **Policy Overrides Assumptions**: Do not assume devices are required based on their names; follow the policy's fixed setup rules.
+- **Training-Specific Devices**: Exclude devices like `lectern amplification (e)` since `training = false`.
 
 Current observations and environment feedback always override this skill.

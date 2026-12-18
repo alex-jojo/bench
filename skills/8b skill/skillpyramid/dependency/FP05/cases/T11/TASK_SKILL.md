@@ -1,36 +1,38 @@
-# Build Floor Slabs for Enclosed Rooms
+# Floor Slab Construction Sequence
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct floor slabs for every enclosed room using the assembled drawing fragments, metric calibrations, and room boundaries.
+Construct floor slabs for all enclosed rooms using sequential processing of wall networks, room boundaries, and slab fabrication tools.
 
 ## Possible Strategies
-1. Use `trace_rooms` on `assembled_plan` to identify room boundaries
-2. Calibrate east and west fragments with `calibrate_east_sheet` and `calibrate_west_sheet`
-3. Build wall footprints with `build_wall_footprints`
-4. Extrude walls to create full-height solids with `extrude_walls`
-5. Construct floor slabs using `build_floor_slabs` with room boundaries and wall solids
+1. Extract wall axes from the assembled plan
+2. Split intersections to refine wall network
+3. Weld endpoints to form continuous wall network
+4. Build wall footprints from wall network
+5. Trace rooms to identify enclosed spaces
+6. Build floor slabs based on room boundaries
 
 ## Retrieved Lessons
-- **Critical Dependency**: `build_floor_slabs` requires both `room_boundaries` and `wall_solids` (from dependency-fp05-r03)
-- **Sequence Requirement**: Must follow `trace_rooms → build_wall_footprints → extrude_walls → build_floor_slabs` (dependency-fp05-r12)
-- **Metric Alignment**: East/west calibrations are mandatory for spatial accuracy (dependency-fp05-r02)
-- **Complete Model**: Floor slabs and wall extrusion are required for final deliverable (dependency-fp05-r19)
+- **floor-plan-model-assembly**: Requires sequential processing of walls, rooms, and openings
+- **dependency-fp05-r02**: Valid sequence for floor slabs when starting with assembled_plan
+- **dependency-fp05-r18**: Confirms room boundaries are prerequisite for floor slabs
+- **dependency-fp05-r12**: Establishes wall footprints as prerequisite for room tracing
 
 ## Execution Checklist
-1. **Inspect Inventory**: Verify `assembled_plan`, `east_metric`, and `west_metric` are available
-2. **Trace Rooms**: Execute `trace_rooms` to generate `room_boundaries` from `assembled_plan`
-3. **Calibrate Fragments**: Run `calibrate_east_sheet` and `calibrate_west_sheet` for metric alignment
-4. **Build Wall Footprints**: Use `build_wall_footprints` with calibrated fragments
-5. **Extrude Walls**: Execute `extrude_walls` to create `wall_solids` from footprints
-6. **Construct Floor Slabs**: Run `build_floor_slabs` with `room_boundaries` and `wall_solids`
-7. **Submit Deliverable**: Use `publish` when `floor_slabs` is confirmed in inventory
+1. **Confirm assembled_plan is available** (already in starting stock)
+2. **Extract wall axes** from assembled_plan using `extract_wall_axes`
+3. **Split intersections** in wall axes using `split_intersections`
+4. **Weld endpoints** to form continuous wall network using `weld_endpoints`
+5. **Build wall footprints** from wall network using `build_wall_footprints`
+6. **Trace rooms** to identify room boundaries using `trace_rooms`
+7. **Build floor slabs** using room boundaries from `trace_rooms` output
+8. **Verify floor_slabs** is in inventory before publishing
 
 ## Cautions
-- Missing `room_boundaries` or `wall_solids` will prevent slab construction
-- Ensure metric calibrations (`east_metric`, `west_metric`) are complete before wall operations
-- Do not attempt `build_floor_slabs` until all prerequisite outputs are confirmed
-- Monitor work units: this workflow consumes 5 units for `build_floor_slabs`
+- Do not skip wall network formation (steps 2-4)
+- Ensure all intermediate outputs are present before proceeding
+- Avoid repeating completed operations (single-use constraint)
+- Confirm `floor_slabs` is available before using `publish`
 
 Current observations and environment feedback always override this skill.

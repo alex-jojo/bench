@@ -1,35 +1,26 @@
-# Valve Effect Prediction for Tank Level Adjustments
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Predict Valve Levels for V2 with LOW Comparison
 
 ## Purpose
-Predict the resulting levels of four tanks after opening a specified valve (V1, V2, or V3) based on the relative levels of its connected tanks before the operation.
+Predict the water levels in all four tanks after opening valve V2 with a LOW comparison case, applying standardized delta vectors to all tanks simultaneously.
 
 ## Possible Strategies
-1. Identify the tanks connected to the target valve (V2 connects B and C)
-2. Compare the specified tanks (B vs C) using the given comparison result (LOW)
-3. Apply fixed adjustment rules for V2 when comparison is LOW
-4. Calculate new levels with overflow protection (no negative values)
+1. **Identify Valve and Comparison Case**: Confirm V2 is the active valve and determine the comparison between B and C.
+2. **Retrieve Delta Vector**: Use the rule for V2-LOW comparison to get the delta vector.
+3. **Apply Delta Vector**: Update all tanks using the delta vector, ensuring no tank level drops below zero.
 
 ## Retrieved Lessons
-- **Valve V2 (B & C) LOW (B < C):** 
-  - **A increases by 1**
-  - **C decreases by 1**
-  - **D decreases by 1**
-  - *Example:* [4,2,3,9] → [5,2,2,8] (A+1, C-1, D-1)
+- **Delta Vector Application**: Use the shared `apply-delta-vector-based-on-comparison` skill to apply deltas to all tanks simultaneously.
+- **Valve-Specific Rules**: For V2-LOW, the delta vector is `[+1, 0, -1, -1]` as defined in `state-prediction-tk06-h05`.
 
 ## Execution Checklist
-1. **Verify Comparison:** Confirm B (2) < C (4) matches the LOW condition
-2. **Apply Adjustments:**
-   - A: 5 + 1 = 6
-   - B: 2 (unchanged)
-   - C: 4 - 1 = 3
-   - D: 0 - 1 = -1 → clamp to 0
-3. **Final Levels:** [6, 2, 3, 0]
+- **Valve Identification**: Confirm the action is V2.
+- **Comparison Case**: Verify B (2) < C (4) for LOW.
+- **Delta Vector**: Apply `[+1, 0, -1, -1]` to [A, B, C, D].
+- **Clamping**: Ensure all levels are non-negative (e.g., D = max(0, 0 - 1)).
 
 ## Cautions
-- Assumes fixed adjustment rules for each valve-comparison pair
-- Requires accurate initial comparison assessment
-- Clamp values to ≥0 after adjustments
+- Ensure the delta vector applies to all tanks, not just connected ones.
+- Verify the comparison is between B and C for V2.
+- Clamp negative values to zero as specified.
 
 Current observations and environment feedback always override this skill.

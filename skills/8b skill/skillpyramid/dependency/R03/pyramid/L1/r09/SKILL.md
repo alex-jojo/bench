@@ -1,25 +1,32 @@
 ---
 name: dependency-r03-r09
 description: |
-  Skill: Dictionary Attachment with Account Expansion via reusable expand-account
+  Attach dictionary and publish when deliverable is dictionary_attached, reusing group expansion
 ---
 
-### Skill: Dictionary Attachment with Account Expansion  
-**Supported Rule**: [reuse skill: expand-account | when: account expansion required | provides: account_expanded], then use `load_dictionary` to attach the account dictionary. Once `dictionary_attached` is available, publish the worksheet to fulfill the work order.  
+### Provisional Skill: Dictionary Attachment and Publication
 
-**Applicability**:  
-- **Required when**: The work order demands `dictionary_attached` as the deliverable (e.g., "Dictionary handoff").  
-- **Triggers**: `dictionary_attached` is not in `available_outputs` initially or after prior operations.  
-- **Validation**: The trajectory confirms `expand_account` (step 1) and `load_dictionary` (step 2) produce `dictionary_attached` (step 3), enabling publication (step 4) with a successful outcome.  
+**Purpose**  
+Attach the dictionary and publish when the deliverable is `dictionary_attached`, reusing the `expand-group` skill for foundational group expansion.
 
-**Unresolved Cases**:  
-- **Alternative Paths**: If `dictionary_attached` is already present (e.g., from supplier input), `load_dictionary` would void the worksheet (per tool rules). This case is not tested here.  
-- **Order Dependencies**: Expanding groups like `period_expanded` or `store_expanded` may be prerequisites for other tools, but this trajectory does not require them for the dictionary task.  
+**When to Use**  
+Use this skill when the target requires `dictionary_attached` as the sole deliverable, and the workflow includes a prerequisite group expansion (e.g., `store_expanded`, `account_expanded`, or `period_expanded`).
 
-**Evidence Rules Out**:  
-- Using `load_dictionary` after `dictionary_attached` is already present would void the worksheet.  
-- Publishing before `dictionary_attached` is available would fail (not tested here but implied by tool constraints).  
+**Inputs / Expected Context**  
+- The worksheet must contain the base worksheet and any required preconditions (e.g., `dictionary_attached` for account expansion).  
+- The group to expand (store, account, or period) must be specified as a prerequisite.  
 
-**Caveat**: This rule applies to work orders explicitly requiring `dictionary_attached`. Other deliverables (e.g., `store_totals`) may need different steps.  
+**Workflow**  
+1. [reuse skill: expand-group | when: group expansion needed | provides: expanded group output]  
+2. Load the dictionary (`load_dictionary`) to produce `dictionary_attached`.  
+3. Publish the worksheet to submit the `dictionary_attached` deliverable.  
 
-**Trajectory Reference**: `R09` (synthetic, optimal calls: 3, actual calls: 5).
+**Verification**  
+Check that the `dictionary_attached` output is present in `available_outputs` after `load_dictionary` and that the workflow completes with `publication_accepted`.
+
+**Constraints / Guardrails**  
+- This skill assumes group expansion is a prerequisite and cannot handle workflows requiring additional steps (e.g., mapping, indexing).  
+- If the dictionary is already attached in `starting_stock`, the `load_dictionary` step would be redundant and void the order.  
+
+**Output**  
+The `dictionary_attached` output is available for submission, with foundational group expansion handled via `expand-group`.

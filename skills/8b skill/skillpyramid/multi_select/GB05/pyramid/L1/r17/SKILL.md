@@ -1,34 +1,36 @@
 ---
-name: gift-box-packing-profile-02
+name: multi-select-gb05-r17
 description: |
-  Gift Box Packing Rules for Profile-02 with Attribute-Driven Inclusion
+  Gift Box Packing Skill (Provisional)
 ---
 
-### Purpose
-Apply conditional item inclusion logic to a specific profile, leveraging a shared attribute-to-item mapping for core rules and adding profile-specific adjustments.
+# Gift Box Packing Skill (Provisional)
 
-### When to Use
-When packing gift boxes for orders with `birthday`: false, `member`: true, `first_order`: false, `gift_wrap`: false, `courier`: false.
+## Applicability Rules
+- **a (Tea)**: Required when `member` is true.
+- **b (Cookies)**: Required when `member` is true.
+- **c (Birthday card)**: Included when `birthday` is true or `member` is true.
+- **d (Tasting sample)**: Included when `gift_wrap` is true.
+- **e (Decorative ribbon)**: Included when `gift_wrap` is true.
+- **x (Brand sticker)**: Included when `member` is true.
+- **y (Coaster)**: Included when `first_order` is true.
 
-### Inputs / Expected Context
-- Order attributes: `gift_wrap`, `first_order`, `birthday`, `member`, `courier`
-- Shelf item IDs: `a`, `b`, `c`, `d`, `e`, `f`, `x`, `y`
+## Packing & Sealing Procedure
+1. [reuse skill: conditional-item-packing-based-on-order-attributes | when: order attributes are available | provides: conditional item inclusion]
+2. Confirm the box contains exactly one unit of every required item based on the evaluated attributes.
+3. Seal the box only after verifying no extras or omissions.
 
-### Workflow
-1. **Check order attributes**: Confirm `birthday`, `member`, `first_order`, `gift_wrap`, and `courier`.  
-2. [reuse skill: attribute-to-item-mapping | when: attributes are checked | provides: items based on attributes]  
-3. **Profile-specific adjustment**: If `member` is true, pack `x` (Brand sticker) in addition to items from the shared mapping.  
-4. **Seal the box**: Ensure the box contains exactly the required items (no extras, no omissions).  
+## Verification
+- Confirm all packed items match the order attributes' truth values.
+- Ensure no unneeded items are included.
+- Validate that items tied to multiple attributes are included based on their conditions.
 
-### Verification
-- Confirm items from the shared mapping are included as per attribute-to-item-mapping.  
-- Verify `x` is added when `member` is true.  
-- Ensure no unneeded items are included.  
+## Constraints / Guardrails
+- Items are only included if their inclusion condition is explicitly met.
+- Must follow the exact item-attribute mappings defined in this skill.
+- No item is required unless explicitly linked to an attribute.
 
-### Constraints / Guardrails
-- Items are required based on at most two attributes.  
-- `y` is never required for `gift_wrap` = false (confirmed in R01).  
-- `f` is always required for `courier` = true (confirmed in R03).  
-
-### Output
-A list of items packed based on evaluated attributes, with no extras or omissions, including profile-specific additions like `x` when `member` is true.
+## Output
+- A box containing exactly one unit of every item required by the order attributes.
+- No unneeded items included.
+- Ready for sealing when all requirements are met.

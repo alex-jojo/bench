@@ -1,32 +1,32 @@
 ---
 name: od-od09-h03
 description: |
-  Applies "Double points" promotion for first-time orders via condition evaluation sequence
+  Determines the correct promotion by evaluating conditions using a shared condition-order-evaluator skill.
 ---
 
-# Promotion for First-Time Orders
+# Promotion Selector with Condition Order
 
 ## Purpose
-Applies "Double points" promotion to first-time orders by leveraging the condition evaluation sequence.
+Selects the applicable promotion by evaluating three conditions in sequence using a shared condition-order-evaluator skill.
 
 ## When to Use
-When handling orders where the customer's first order (a = true) triggers a promotion override.
+When determining promotions based on condition priority, with three ordered conditions derived from facts a-f.
 
 ## Inputs / Expected Context
-- Conditions a-f (first order, membership, app, subtotal ≥200, store-brand item, Saturday/Sunday)
-- Promotion mappings (a → "Double points")
+- Three conditions (e.g., a+b, d, e) selected from facts a-f.
+- A default promotion (e.g., "No promotion") if all conditions are false.
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: a = true | provides: sequential condition check]
-1. The shared sequence ensures "Double points" is applied when a = true, overriding other conditions
+1. [reuse skill: condition-order-evaluator | when: conditions a+b, d, e | provides: promotion selection]
+2. Returns the promotion determined by the first true condition or the default.
 
 ## Verification
-Confirm "Double points" is applied when a = true. Validate that the sequence correctly prioritizes condition a.
+Confirm the first true condition's promotion is selected, with the default used if no conditions are true.
 
 ## Constraints / Guardrails
-- Only applies when a = true
-- Relies on condition-evaluation-sequence to handle condition ordering
-- Does not support other promotion mappings
+- Conditions must be evaluated in the specified order.
+- The default promotion is only used when all conditions are false.
+- Assumes external rules for promotion-to-condition mapping.
 
 ## Output
-"Double points" promotion for first-time orders
+The promotion applied based on the first true condition or the default.

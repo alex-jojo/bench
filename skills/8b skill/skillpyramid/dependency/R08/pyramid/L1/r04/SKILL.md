@@ -1,39 +1,33 @@
 ---
 name: dependency-r08-r04
 description: |
-  Attach dictionary after ensuring required group expansions via reuse of expand-group
+  Skill: Dictionary Attachment with Group Expansion
 ---
 
-### Provisional Skill: Dictionary Attachment with Group Expansion Prerequisite  
+### Skill: Dictionary Attachment with Group Expansion  
 **Purpose**  
-Attach the account dictionary to the worksheet, relying on `expand-group` to handle group expansions as prerequisites.  
+Attach an account dictionary to the workbook and publish the deliverable, leveraging group expansion to ensure prerequisite outputs are available.
 
 **When to Use**  
-- When the required output is `dictionary_attached` and it is not present in `available_outputs`.  
-- When group expansions (`period_expanded`, `account_expanded`, or `store_expanded`) are prerequisites for dictionary attachment.  
+When the deliverable requires `dictionary_attached` and the worksheet contains the supplier's batch, `base_worksheet`, and `account_index`. This skill ensures group expansion is performed before dictionary attachment to satisfy prerequisites.
 
 **Inputs / Expected Context**  
-- The worksheet must lack `dictionary_attached` in `available_outputs`.  
-- The outermost group (period, account, or store) must be expandable to enable subsequent dictionary operations.  
+- `base_worksheet` with supplier's batch.  
+- `account_index` to enable group expansion.  
+- No prior expansion of the same group (e.g., `account_expanded`) applied by the supplier or during this order.  
 
 **Workflow**  
-1. **Check Group Expansion**:  
-   - Verify if `period_expanded`, `account_expanded`, or `store_expanded` exists in `available_outputs`.  
-   - If missing, invoke:  
-     [reuse skill: expand-group | when: group expansion needed | provides: expanded group output]  
-2. **Attach Dictionary**:  
-   - Use `load_dictionary` to produce `dictionary_attached` if it is still missing.  
-3. **Proceed**:  
-   - Use `dictionary_attached` as a prerequisite for subsequent steps (e.g., mapping, aggregation, or publication).  
+1. [reuse skill: expand-group-to-materialize-key | when: account group needed | provides: account_expanded]  
+2. Call `load_dictionary` to attach the account dictionary.  
+3. Call `publish` to finalize the `dictionary_attached` deliverable.  
 
 **Verification**  
-- Check that `dictionary_attached` is present in `available_outputs`.  
-- Ensure no irreversible failures occur during group expansion or dictionary attachment.  
+Confirm `account_expanded` is available in `available_outputs` after expansion. Validate `dictionary_attached` is published successfully with minimal steps.  
 
 **Constraints / Guardrails**  
-- **Group Expansion Requirement**: Expanding a non-outermost group voids the candidate. Always verify the group is the outermost remaining.  
-- **Prerequisite Check**: This skill assumes the group is missing from `available_outputs`. If it is already present, this skill is unnecessary.  
-- **No Redundancy**: This skill does not handle aggregation or mapping; it only ensures group expansion and dictionary attachment via `expand-group`.  
+- **Single-use**: Reapplying expansion on the same group voids the candidate.  
+- **Prerequisites**: `account_index` must be present before expansion.  
+- **Irreversibility**: Failed expansions or missing prerequisites permanently void the candidate.  
 
 **Output**  
-- The `dictionary_attached` output added to `available_outputs` after completing group expansion and dictionary attachment.
+The `dictionary_attached` deliverable, produced via group expansion and dictionary attachment, satisfying the required task state.

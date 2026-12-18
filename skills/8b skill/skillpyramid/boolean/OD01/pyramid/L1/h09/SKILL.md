@@ -1,39 +1,37 @@
 ---
 name: od-od01-h09
 description: |
-  Determines promotion for first-time members with app usage, reusing CNY 20 off condition check for store-brand, subtotal, or weekend eligibility.
+  Determines promotion based on order facts by reusing shared condition evaluation logic for subtotal (d), store-brand (e), and weekend (f) checks.
 ---
 
-# Double Points Promotion Check
+# OD-od01-h09 Promotion Decision
 
 ## Purpose
-Applies "Double points" promotion when a customer has no prior orders (`a`) and is a member (`b`), using `cny-20-off-promotion-condition-check` for store-brand item (`e`), subtotal ≥ CNY 200 (`d`), or weekend order (`f`) checks. Defaults to "No promotion" if all conditions fail.
+Applies promotion rules based on order facts by reusing shared condition evaluation logic for subtotal (d), store-brand (e), and weekend (f) checks while incorporating task-specific context.
 
 ## When to Use
-- When evaluating promotions for first-time members (`a` and `b`) who place orders via the app (`c`).
-- When store-brand items (`e`), subtotal thresholds (`d`), or weekend orders (`f`) need to be checked for overlapping promotions.
+When determining promotions for orders that include facts d (subtotal ≥200), e (store-brand), and f (Saturday/Sunday) in a specific evaluation sequence, along with additional context like membership status (b) and first-order status (a).
 
 ## Inputs / Expected Context
-- Order facts: `a` (first order), `b` (member), `c` (app), `e` (store-brand item), `d` (subtotal ≥ CNY 200), `f` (Saturday/Sunday).
-- Condition evaluation order: `a`, `b`, then `cny-20-off-promotion-condition-check` (e → d → f).
+- Fact d: Merchandise subtotal before discounts and shipping ≥ CNY 200
+- Fact e: Order includes store-brand item
+- Fact f: Order placed on Saturday or Sunday
+- Fact a: First order
+- Fact b: Member status
+- Fact c: App placement
 
 ## Workflow
-1. Check if `a` (first order) is true. If yes, proceed to step 2.
-2. Check if `b` (member) is true. If yes, apply "Double points" promotion.
-3. If `a` and `b` are false, reuse `[reuse skill: cny-20-off-promotion-condition-check | when: e | provides: CNY 20 off]` to evaluate store-brand item (e), subtotal ≥ CNY 200 (d), or weekend order (f) conditions.
-4. If all conditions fail, default to "No promotion".
+1. [reuse skill: evaluate-promotion-conditions | when: d, e, f facts | provides: promotion decision]
+2. Apply promotion label returned by the shared condition evaluation skill.
 
 ## Verification
-- Confirm "Double points" is applied when `a` and `b` are true.
-- Ensure `cny-20-off-promotion-condition-check` handles store-brand, subtotal, or weekend conditions when `a` and `b` are false.
-- Validate "No promotion" is selected when all conditions are false.
+Confirm promotion selection matches the output of the shared condition evaluation logic. Validate that task-specific context (a, b, c) does not override the promotion decision.
 
 ## Constraints / Guardrails
-- Prioritizes `a` and `b` over condition checks.
-- Reuses `cny-20-off-promotion-condition-check` only for `e`, `d`, or `f` conditions.
-- Does not handle combinations involving other promotions or overrides.
+- Must use the shared condition evaluation skill for d, e, f
+- Cannot override promotion mapping rules from the shared skill
+- Conditions must be evaluated in the specified order (d → e → f)
+- Default is only used when all conditions are false
 
 ## Output
-- "Double points" if `a` and `b` are true.
-- "CNY 20 off" if any of `e`, `d`, or `f` is true and evaluated first.
-- "No promotion" if all conditions are false.
+The promotion label determined by the shared condition evaluation logic, or "No promotion" if none apply.

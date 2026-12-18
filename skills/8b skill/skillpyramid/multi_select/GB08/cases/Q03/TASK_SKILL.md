@@ -1,39 +1,45 @@
-# Gift Box Packing Based on Order Attributes
+# Gift Box Packing Policy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required shelf items based on order attributes, pack exactly one unit of each required item, and seal the box according to store policy.
+Determine required shelf items for gift wrapping based on order attributes and pack exactly one unit of each required item, then seal the box.
 
 ## Possible Strategies
-1. **Attribute Evaluation**: Check `birthday`, `member`, `first_order`, `gift_wrap`, and `courier` to determine applicable rules.
-2. **Conditional Item Selection**: 
-   - Pack `a` (Tea) if `member` is true.
-   - Pack `b` (Cookies) if `first_order` is true.
-   - Pack `c` (Birthday card) if `birthday` is true.
-   - Avoid packing `d`, `e`, `f`, `x`, or `y` unless explicitly required by other attributes.
-3. **Box Composition**: Add exactly one unit of each required item.
-4. **Sealing**: Call `seal()` only after confirming the box contains all required items and no extras.
+1. Analyze order attributes (birthday, member, first_order, gift_wrap, courier)
+2. Select required items based on attribute combinations
+3. Pack exactly one unit of each required item
+4. Seal the box when all required items are packed
 
 ## Retrieved Lessons
-- **Item a (Tea)**: Required when `member` is true (from `multi-select-gb08-r04` and `multi-select-gb08-r20`).
-- **Item b (Cookies)**: Required when `first_order` is true (from `multi-select-gb08-r20`).
-- **Item c (Birthday card)**: Required only if `birthday` is true (from `multi-select-gb08-r04`).
-- **Items d, e, f, x, y**: Not required under current attribute values (`courier: false`, `gift_wrap: false`).
+- **Item a (Tea)**: Required if `member=true` or `first_order=true` (from multi-select-gb08-r03)
+- **Item b (Cookies)**: Required if `first_order=true` (from multi-select-gb08-r03)
+- **Item f (Extra cushioning pad)**: Required if `first_order=true` (from multi-select-gb08-r03)
+- **Item x (Brand sticker)**: Required if `member=true` (from multi-select-gb08-r03)
+- **Item c (Birthday card)**: Required if `birthday=true` (from multi-select-gb08-r10)
+- **Item e (Decorative ribbon)**: Not required when `gift_wrap=false` (from multi-select-gb08-r03)
+- **Item y (Coaster)**: Not required when `courier=false` (from multi-select-gb08-r20)
 
 ## Execution Checklist
-- **Attribute Check**: Confirm `birthday: true`, `member: true`, `first_order: true`, `gift_wrap: false`, `courier: false`.
-- **Item Selection**: 
-  - Pack `a` (Tea) for `member: true`.
-  - Pack `b` (Cookies) for `first_order: true`.
-  - Pack `c` (Birthday card) for `birthday: true`.
-- **Packing**: Use `pack("a")`, `pack("b")`, `pack("c")` in any order.
-- **Sealing**: Call `seal()` after confirming the box contains exactly `a`, `b`, and `c`.
+1. **Check order attributes**: birthday=true, member=true, first_order=true, gift_wrap=false, courier=false
+2. **Pack required items**:
+   - Pack `a` (Tea) because `member=true` or `first_order=true`
+   - Pack `b` (Cookies) because `first_order=true`
+   - Pack `f` (Extra cushioning pad) because `first_order=true`
+   - Pack `x` (Brand sticker) because `member=true`
+   - Pack `c` (Birthday card) because `birthday=true`
+3. **Avoid packing**:
+   - Skip `e` (Decorative ribbon) since `gift_wrap=false`
+   - Skip `y` (Coaster) since `courier=false`
+4. **Seal the box** when the box contains exactly the required items (no extras)
 
 ## Cautions
-- **Attribute Limits**: Items may depend on up to two attributes (e.g., `member` and `first_order` for `a` and `b`).
-- **No Extraneous Items**: Avoid packing `d`, `e`, `f`, `x`, or `y` unless explicitly required.
-- **Rule Specificity**: Lower-level rules define exact item-attribute mappings; this skill abstracts the procedural logic.
-- **Sealing Timing**: Reserve `seal()` for the final step to ensure no extra items are included.
+- Ensure no extra items are packed (e.g., `e` or `y` may be unneeded)
+- Verify all required items are included (e.g., `c` for `birthday=true`)
+- Reserve one call to seal the box after packing all required items
+- The policy may require items based on attribute combinations not explicitly stated
+- Gift_wrap=false might exclude certain decorative items
+- First_order might require a welcome item (e.g., `b` or `f`)
+- Birthday requires a birthday card (`c`)
 
 Current observations and environment feedback always override this skill.

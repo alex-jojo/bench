@@ -1,57 +1,50 @@
 ---
 name: dependency-cu11-cu11-r09
 description: |
-  Sequential Component Installation for PDF Readiness with Runtime Reuse
+  Provisional Skill: PDF Installation Dependency Sequence with Shared Foundation
 ---
 
-### Provisional Skill: Sequential Component Installation for PDF Readiness  
-**Supported Rules**:  
-1. **Prerequisite Chain**: To achieve `pdf_ready`, install components in the order `runtime`, `glyph`, `font`, `layout`, and `pdf`. This sequence aligns with the observed trajectory where each step added a new component without voiding the image.  
-2. **Independent Reordering**: While the observed trajectory uses a specific order, the rules permit reordering **independent** installations (e.g., `font` and `glyph` could be swapped if dependencies allow).  
-3. **Submission Condition**: Submit only after all required outputs (`pdf_ready`) are explicitly produced and no prerequisites are missing.  
+### Provisional Skill: PDF Installation Dependency Sequence with Shared Foundation  
+**Supported Rules:**  
+- **Prerequisite Order:** The successful installation of `pdf_ready` requires prior installation of the shared runtime → glyph → font sequence, followed by `layout_ready`. This sequence aligns with the observed trajectory where these components were installed before `pdf_ready`.  
+- **Independent Reordering:** The common instructions allow independent installations to be reordered, but this example demonstrates a valid sequence. Other sequences may also work if dependencies are met, though this is untested.  
+- **Single-Use Constraint:** Installing a component that is already available voids the image, so each component must be installed exactly once.  
 
-**Observations**:  
-- The trajectory successfully installs `pdf_ready` by sequentially adding components, with each step increasing `available_outputs` without irreversible failure.  
-- The final submission was accepted, confirming that the required output was achieved.  
+**Observations:**  
+- The trajectory shows that `pdf_ready` was installed after the shared sequence (runtime, glyph, font) and `layout_ready`, suggesting they may be prerequisites. However, the problem does not explicitly define dependencies, so this is inferred from the sequence.  
+- The submission succeeded only after all required outputs (including `pdf_ready`) were available, confirming that the final step was valid.  
 
-**Unresolved Cases**:  
-- **Dependency Ambiguity**: The observed order may reflect implicit dependencies (e.g., `layout` requiring `font`), but the rules do not explicitly define such relationships. Other orders could work if dependencies are satisfied.  
-- **Work Unit Management**: The trajectory used 5 work units (initial 11 → 6 remaining), but optimal usage (e.g., parallelizing independent installs) is untested.  
+**Unresolved Cases:**  
+- **Alternative Dependencies:** It is possible that `pdf_ready` does not strictly require the prior components, and the observed sequence was coincidental. This remains untested.  
+- **Resource Constraints:** The work units and calls were sufficient in this case, but the skill does not address scenarios with limited resources.  
 
-**Caveats**:  
-- A single successful trajectory does not validate all possible orderings.  
-- Prerequisite checks (e.g., `pdf` requiring `layout`) are inferred but not explicitly stated in the context.  
+## Purpose
+Installs the critical runtime → glyph → font sequence as foundational prerequisites for PDF workflows, followed by layout installation.
 
-**Workflow Revisions**:  
-- Delegated `runtime` installation to `install-runtime` skill to extract shared prerequisite.  
+## When to Use
+- When requiring foundational components for PDF workflows
+- When starting with empty starting_stock or needing to reset component state
 
-[reuse skill: install-runtime | when: "runtime prerequisite" | provides: "runtime_ready"]  
+## Inputs / Expected Context
+- Available work units (minimum 4 units required)
+- No pre-installed components in starting_stock
+- Legal installation order constraints must be respected
 
-**Inputs / Expected Context**  
-- `runtime_ready` must be explicitly installed via `install-runtime` before proceeding.  
+## Workflow
+1. [reuse skill: install-runtime-glyph-font-sequence | when: runtime, glyph, font required | provides: runtime, glyph, font readiness]
+2. [reuse skill: install_layout | when: layout required | provides: layout processing]
 
-### Purpose  
-Provide sequential installation for `pdf_ready` by leveraging shared `runtime_ready` installation and task-specific component dependencies.  
+## Verification
+- Confirm runtime_ready, glyph_ready, font_ready, and layout_ready in available_outputs
+- Ensure no image voiding through sequential installation
+- Validate work unit consumption (4 units used)
 
-### When to Use  
-For workflows requiring `pdf_ready` with the observed component installation sequence, assuming `runtime_ready` is already satisfied via `install-runtime`.  
+## Constraints / Guardrails
+- Must install shared sequence in exact order (runtime → glyph → font)
+- Missing any component voids the image
+- Each installation consumes 1 work unit
+- Cannot install components out of sequence
+- Requires 4 work units minimum
 
-### Workflow  
-1. [reuse skill: install-runtime | when: "runtime prerequisite" | provides: "runtime_ready"]  
-2. Install `glyph_ready` using `install_glyph` tool.  
-3. Install `font_ready` using `install_font` tool.  
-4. Install `layout_ready` using `install_layout` tool.  
-5. Install `pdf_ready` using `install_pdf` tool.  
-6. Submit installation when all required outputs are available.  
-
-### Verification  
-- Confirm `runtime_ready` is present via inspection (from `install-runtime`).  
-- Validate `glyph_ready`, `font_ready`, `layout_ready`, and `pdf_ready` appear in `available_outputs` after installation.  
-
-### Constraints / Guardrails  
-- **Single-Use:** Installing components when prerequisites are missing voids the image.  
-- **Runtime Dependency:** `runtime_ready` must be installed via `install-runtime` before proceeding.  
-- **No Overlap:** This skill strictly handles `pdf_ready` workflow; does not include dependencies on other components.  
-
-### Output  
-`pdf_ready` is produced, enabling downstream workflows that depend on PDF readiness.
+## Output
+Available_outputs containing runtime_ready, glyph_ready, font_ready, and layout_ready

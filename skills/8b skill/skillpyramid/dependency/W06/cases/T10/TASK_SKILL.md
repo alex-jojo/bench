@@ -1,48 +1,37 @@
-# Produce and Deliver Qualified Product
+# Product Delivery with Preexisting Treated Core
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Complete a product delivery task by sequentially processing the treated core through joint shaping, assembly, calibration, tuning, and packaging before final delivery.
+Deliver a qualified product when the treated core is already present in starting_stock, following sequential processing steps to meet delivery requirements.
 
 ## Possible Strategies
-1. Reuse the pre-existing treated core from starting stock
-2. Execute joint shaping and activation to create required components
-3. Assemble unit using core and joint components
-4. Calibrate bench and tune assembled unit
+1. Execute form_core to produce formed core from the preexisting treated core
+2. Shape joint using formed core
+3. Assemble unit with formed core and shaped joint
+4. Tune assembled unit for quality
 5. Package final product
-6. Submit for delivery using required outputs
+6. Submit for delivery using deliver tool
 
 ## Retrieved Lessons
-- **dependency-w06-r08**: Requires sequential processing with shaped joint as prerequisite for assembly
-- **dependency-w06-r09**: Emphasizes joint shaping before assembly and calibration as critical prerequisites
-- **dependency-w06-r01**: Confirms treated core can be used directly for core treatment
-- **dependency-w06-r11**: Highlights treat_core as prerequisite for form_core (though not needed here)
+- **dependency-w06-r02**: Form core directly from treated core when available
+- **dependency-w06-r10**: Sequential processing requires form_core → shape_joint → assemble_unit → tune_unit → package_unit → deliver
+- **dependency-w06-r08**: Direct tool execution is valid when prerequisites are met in starting_stock
+- **dependency-w06-r17**: Tuning-station output requires all prior steps to be completed
 
 ## Execution Checklist
-1. **Shape Joint**: 
-   - Input: `output:activate_joint` (available from starting stock)
-   - Action: `shape_joint` (produces `output:shape_joint`)
-2. **Assemble Unit**: 
-   - Inputs: `output:shape_joint` (from step 1) + `output:activate_joint` (starting stock)
-   - Action: `assemble_unit` (produces `output:assemble_unit`)
-3. **Calibrate Bench**: 
-   - Input: None (not in starting stock)
-   - Action: `calibrate_bench` (produces `output:calibrate_bench`)
-4. **Tune Unit**: 
-   - Inputs: `output:assemble_unit` (from step 2) + `output:calibrate_bench` (from step 3)
-   - Action: `tune_unit` (produces `output:tune_unit`)
-5. **Package Unit**: 
-   - Inputs: All prior outputs (`assemble_unit`, `calibrate_bench`, `tune_unit`) + starting stock items
-   - Action: `package_unit` (produces `output:package_unit`)
-6. **Deliver**: 
-   - Inputs: All outputs from steps 1-5 + starting stock items
-   - Action: `deliver` (requires all outputs in acceptance rule)
+1. **Confirm treated core availability** (already present in starting_stock)
+2. **Run form_core** (requires treated_core input, produces formed_core output)
+3. **Run shape_joint** (requires formed_core input, produces shaped_joint output)
+4. **Run assemble_unit** (requires formed_core and shaped_joint inputs, produces assemble_unit output)
+5. **Run tune_unit** (requires assemble_unit input, produces tune_unit output)
+6. **Run package_unit** (requires all prior outputs, produces package_unit output)
+7. **Run deliver** (requires all outputs from acceptance rule, submits delivered product)
 
 ## Cautions
-- Ensure all prerequisite outputs are available before executing each step
-- Do not repeat completed operations - this will scrap the workpiece
-- Verify `available_outputs` after each step using `inspect` tool
-- This sequence consumes 5 work units (1 per step) from initial 24, leaving sufficient resources
-- Final delivery requires all outputs listed in the acceptance rule
-Current observations and environment feedback always override this skill.
+- Do not repeat form_core after success (single-use processing)
+- Ensure all intermediate outputs are available before proceeding to next step
+- Verify work_units and remaining_calls before each processing step
+- Use inspect to confirm availability of outputs after each operation
+- Cannot skip assemble_unit or tune_unit as they are required for delivery acceptance
+- Submission via deliver tool is only valid when all required outputs are present

@@ -1,49 +1,47 @@
 ---
 name: multi-select-pr08-r17
 description: |
-  Supplier Review Applicability Rules with Reuse
+  Supplier Application Check Applicability Rules with Reused Checks
 ---
 
-# Supplier Review Applicability Rules with Reuse
+# Provisional Skill: Supplier Application Check Applicability Rules  
 
 ## Purpose
-Determines applicable checks for supplier reviews based on application attributes, delegating settlement-channel-specific checks to a shared skill.
+Provides rules for determining applicable checks in supplier applications, delegating mandatory checks (A and B) to a reusable atomic skill.
 
 ## When to Use
-Use this skill when evaluating supplier applications with attributes that determine check applicability, including `settlement_channel`, `data_access`, and `onsite_service`.
+- When evaluating check applicability based on settlement_channel and other attributes
+- When verifying entity identity (Check A) and account ownership (Check B) through a reusable skill
 
 ## Inputs / Expected Context
-- settlement_channel: string ("direct" or "platform")
-- data_access: string ("none", "anonymous", or "personal")
-- onsite_service: boolean (true or false)
+- Application ID
+- Settlement_channel, settlement_region, data_access, onsite_service, supplier_tier
+- Applicant's name, credential, entity ID, account owner's entity ID
 
 ## Workflow
-1. **Check D (Platform Payment Authorization)**  
-   - [reuse skill: settlement-channel-check-applicability | when: settlement_channel is "platform" | provides: check D applicability]  
-   - If applicable, inspect Check D and verify authorizing entity and signature verification.
+1. **Delegate Mandatory Checks (A and B)**  
+   [reuse skill: always-required-checks-a-b | when: check A and B | provides: entity identity and account ownership]  
+   - Inspect Check A (Entity Identity) and Check B (Account Ownership) using the shared atomic skill.  
+   - Record findings and evidence IDs from successful inspections.  
 
-2. **Check A (Entity Identity)**  
-   - If `data_access == "none"`, inspect Check A and verify the applicant's name against credentials.
+2. **Check D (Platform Payment Authorization)**  
+   - If `settlement_channel` is **platform**, inspect Check D.  
+   - Verify authorizing entity and signature record using `inspect(application_id, "D")`.  
 
-3. **Check B (Account Ownership)**  
-   - If `onsite_service == true`, inspect Check B and verify the staff member's employer and credential validity.
-
-4. **Check C (Direct Settlement Documents)**  
-   - [reuse skill: settlement-channel-check-applicability | when: settlement_channel is "direct" | provides: check C applicability]  
-   - If applicable, inspect Check C and verify document number, issuer verification, and validity.
-
-5. **Checks E and F**  
-   - Applicability depends on untested attributes (e.g., `settlement_region`, `supplier_tier`). No inspections were performed in this trajectory.
+3. **Submit Report**  
+   - Include findings for all applicable checks (A, B, and D if applicable) with evidence IDs.  
+   - Use `approve` if all findings are consistent; otherwise, use `request_changes`.  
 
 ## Verification
-Confirm that checks are applied based on the application's attributes. Validate that inspection results include proper findings and evidence IDs for applicable checks.
+- Confirm mandatory checks (A and B) are delegated to the shared skill.  
+- Ensure Check D is applied only when `settlement_channel` is **platform**.  
+- Validate that findings from all inspected checks are included in the report.  
 
 ## Constraints / Guardrails
-- Only valid for settlement_channel values of "direct" or "platform"
-- Requires complete `data_access` and `onsite_service` attributes for proper evaluation
-- Does not handle checks E and F due to unresolved applicability conditions
+- **Mandatory Checks**: A and B are always required, regardless of other attributes.  
+- **No Attribute Dependencies**: Applicability of A and B is not tied to settlement_region, settlement_channel, or other attributes.  
+- **Defective Material**: Defective findings (e.g., name mismatches) require `request_changes` but do not invalidate the check's requirement.  
 
 ## Output
-- check_id: "A", "B", "C", or "D" based on attribute values
-- finding: result of inspection (e.g., "valid", "inconsistent")
-- evidence_id: identifier from inspection material
+- Findings for Check A, Check B, and Check D (if applicable) with evidence IDs.  
+- Decision: `approve` or `request_changes` based on findings.

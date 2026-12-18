@@ -1,33 +1,33 @@
 ---
 name: resolve-door-positions
 description: |
-  Locate door positions in model coordinates based on wall geometry.
+  Resolves door positions using wall network data to enable accurate opening scheduling.
 ---
 
-# Locate Door Positions in Model Coordinates
+### Skill: Door Position Resolution
 
-## Purpose
-Determine the exact coordinates for scheduled door openings using resolved wall geometry.
+**Purpose**  
+Determine the precise coordinates for door openings based on wall network geometry.
 
-## When to Use
-After wall network formation (`weld_endpoints`) and before cutting openings (`cut_openings`). Requires wall solids (`wall_solids`) or wall network (`wall_network`) as input.
+**When to Use**  
+After wall axes are split and welded into a coherent network, and room boundaries are traced.
 
-## Inputs / Expected Context
-- `wall_network` (from `weld_endpoints`) or `wall_solids` (from `extrude_walls`)
-- Validated wall geometry ensuring no missing intersections or endpoints
+**Inputs / Expected Context**  
+- `wall_network` (from `weld_endpoints` or `split_intersections`)  
+- `room_boundaries` (from `trace_rooms`)  
+- `split_axes` (from `split_intersections`)  
 
-## Workflow
-[reuse skill: resolve-door-positions | when: wall geometry input available | provides: door position coordinates]
-1. Execute `resolve_door_positions` tool with available wall geometry input
-2. Generate `door_positions` as output for subsequent opening operations
+**Workflow**  
+1. Validate wall network completeness via `weld_endpoints` and `split_intersections`.  
+2. [reuse skill: resolve-door-positions | when: wall network is validated | provides: door positions in model coordinates]  
+3. Output `door_positions` as required input for `cut_openings` and `walls_with_openings`.  
 
-## Verification
-Confirm `door_positions` appears in `available_outputs` after execution.
+**Verification**  
+Confirm `door_positions` appears in `available_outputs` after execution.  
 
-## Constraints / Guardrails
-- Requires explicit wall geometry input (network or solids)
-- Cannot operate on 2D footprints or unconnected axes
-- Must precede `cut_openings` in workflows requiring physical openings
+**Constraints / Guardrails**  
+- Requires valid wall network geometry; fails if inputs are incomplete.  
+- Single-use tool; cannot be repeated without voiding the workflow.  
 
-## Output
-`door_positions` - Coordinates for scheduled door openings in model space
+**Output**  
+`door_positions` for scheduled door openings.

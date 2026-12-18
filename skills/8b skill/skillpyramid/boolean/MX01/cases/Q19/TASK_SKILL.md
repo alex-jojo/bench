@@ -1,32 +1,39 @@
-# Email Priority Evaluation Skill
+# Priority Determination via Condition-Based Ordering
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine email priority (P0-P3) by evaluating urgent requests, deadlines, service impacts, and sender authority according to organizational policy.
+Assigns email priority based on a predefined condition hierarchy that prioritizes urgency, deadlines, and critical factors over other considerations.
 
 ## Possible Strategies
-1. Check for explicit urgent request (f) - highest priority
-2. Evaluate deadline (d) or executive sender (e) - medium priority
-3. Assess service failure (a), business impact (b), or no workaround (c) - lower priority
-4. Default to P3 if no conditions apply
+1. **Check for explicit urgency (f)**: If the email contains "urgent request" or similar phrasing, assign **P0**.
+2. **Check for stated deadlines (d)**: If a deadline is explicitly mentioned and no urgency is present, assign **P0**.
+3. **Check for no workaround (c)**: If no workaround exists and previous conditions are false, assign **P0**.
+4. **Check for executive sender (e)**: If the sender is an executive and previous conditions are false, assign **P1**.
+5. **Check for customer impact (b)**: If the customer's business is affected and previous conditions are false, assign **P1**.
+6. **Check for service failure (a)**: If a service failure is reported and previous conditions are false, assign **P2**.
+7. **Default to P3**: If none of the above conditions apply, assign **P3**.
 
 ## Retrieved Lessons
-- Condition-evaluation-priority: Use ordered condition checking (f > d/e > a/b/c)
-- mx-mx01-h16: Set P3 only when no urgent conditions and no workaround exists
-- mx-mx01-h06: Enforce strict condition evaluation order
-- mx-mx01-h09: P0 overrides other conditions when urgent request (f) is present
+- **Urgency (f)** always overrides all other conditions.
+- **Deadlines (d)** and **no workaround (c)** are secondary triggers when urgency is absent.
+- **Executive status (e)** only applies when higher-priority conditions are false.
+- **Customer impact (b)** and **service failures (a)** are tertiary considerations.
+- **P3** is the default only when no conditions are met.
 
 ## Execution Checklist
-- Check if sender explicitly requests urgent action (f): "This is urgent. Please act immediately..." → **True**
-- If not, check for deadline (d) or executive sender (e): No deadline mentioned, sender is executive → **False**
-- If neither, check for service failure (a), business impact (b), or no workaround (c): Service normal, no impact, workaround available → **False**
-- Default to P3 only if all conditions fail: **False** (f is true)
+- **Check for explicit urgency (f)**: Look for phrases like "urgent request" or "act immediately."
+- **Check for stated deadlines (d)**: Identify explicit timeframes in the email.
+- **Check for no workaround (c)**: Confirm if the email states "no alternative solutions."
+- **Check for executive sender (e)**: Verify the sender's role (e.g., "Chief Operating Officer").
+- **Check for customer impact (b)**: Assess if the customer's business is affected.
+- **Check for service failure (a)**: Determine if a system outage or failure is reported.
+- **Default to P3**: If none of the above conditions apply, assign **P3**.
 
 ## Cautions
-- Conditions must be evaluated in strict order (f > d/e > a/b/c)
-- Executive sender (e) only triggers P1 if f is false
-- Service impact (a/b/c) only applies when higher priority conditions are absent
-- Explicit urgent request (f) overrides all other conditions
+- **Urgency (f)** always takes precedence over deadlines (d) and other conditions.
+- Avoid prioritizing **P0** for non-urgent emails unless **f**, **d**, or **c** is explicitly stated.
+- Ensure deadlines (d) and no workaround (c) are only used when **f** is absent.
+- **P3** is the default only when no conditions are met.
 
 Current observations and environment feedback always override this skill.

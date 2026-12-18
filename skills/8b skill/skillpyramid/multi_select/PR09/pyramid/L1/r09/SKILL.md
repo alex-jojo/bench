@@ -1,55 +1,37 @@
 ---
-name: multi-select-pr09-r09
+name: check-entity-identity-account-ownership
 description: |
-  Supplier Application Review Rules with Reuse of Core Identity and Credentials Checks
+  Verifies supplier entity identity and account ownership through mandatory checks
 ---
 
-# Supplier Application Review Rules
+# Check Entity Identity and Account Ownership
 
 ## Purpose
-Apply applicability rules for supplier application checks, reusing atomic operations for entity identity (Check A) and onsite staff credentials (Check F) through standardized delegation.
+Verify the applicant's identity and account ownership through mandatory checks by reusing a shared verification skill.
 
 ## When to Use
-- When reviewing supplier applications with potential onsite service requirements
-- When entity identity verification is mandatory
-- When assessing staff credential validity for on-site operations
+Always required for all supplier applications, regardless of attributes. Must be completed before other checks.
 
 ## Inputs / Expected Context
 - Application ID
-- `onsite_service` boolean value
-- `applicant_name` and `credential_name` for Check A
-- Staff member's employer and credential validity for Check F
-- `settlement_channel` for Check C
-- `data_access` for Check E
+- Applicant's name and credential
+- Account owner's entity ID
 
 ## Workflow
-1. [reuse skill: check-a-and-f-identity-and-credentials | when: entity identity required | provides: mandatory identity verification]
-2. [reuse skill: check-a-and-f-identity-and-credentials | when: onsite_service == true | provides: onsite staff credential validation]
-3. For Check B (Account Ownership):
-   - Always inspect account owner entity ID match
-4. For Check C (Direct Settlement Documents):
-   - If `settlement_channel == "direct"`, inspect document validity
-   - Handle material defects by requesting changes
-5. For Check D (Platform Payment Authorization):
-   - Inspect when `settlement_channel == "platform"`
-6. For Check E (Data Processing Terms):
-   - Inspect when `data_access == "personal"` or "anonymous"
+1. [reuse skill: verify-entity-identity-ownership | when: entity verification required | provides: identity and ownership validation]
+2. Inspect Check A (Entity Identity) to verify applicant's name matches credential
+3. Inspect Check B (Account Ownership) to verify applicant's entity ID matches account owner
+4. Record findings and evidence IDs for both checks
+5. Proceed to other checks as needed
 
 ## Verification
-- Confirm Check A passes through identity match verification
-- Validate Check F credentials when `onsite_service == true`
-- Ensure defective materials trigger appropriate decision logic
-- Verify all checks are inspected per applicability rules
+Confirm both checks are applied and findings are consistent with evidence. Validate no attribute dependencies affect these mandatory checks.
 
 ## Constraints / Guardrails
-- Always inspect Check A and B
-- Check F depends solely on `onsite_service` value
-- Check C requires `settlement_channel == "direct"`
-- Check D requires `settlement_channel == "platform"`
-- Check E depends on `data_access` type
-- Must inspect all applicable checks regardless of prior findings
+- Always required for all applications
+- No attribute dependencies for checks A and B
+- Must be completed before other checks
+- Cannot be bypassed or conditional
 
 ## Output
-- Findings for all applicable checks
-- Evidence IDs from inspections
-- Decision (approve/request_changes based on defects)
+Evidence IDs and findings for entity identity (Check A) and account ownership (Check B) verification

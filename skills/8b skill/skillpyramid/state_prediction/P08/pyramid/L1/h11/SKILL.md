@@ -1,41 +1,34 @@
 ---
 name: state-prediction-p08-h11
 description: |
-  Skill for Transition Rules of Glyphs g1, g2, g3 using base toggle operation
+  Applies toggle-cell-value to g1, g2, or g3 glyphs with glyph-specific triggers
 ---
 
-# Skill for Transition Rules of Glyphs g1, g2, g3
+### Skill Output
 
-## Purpose
-Apply glyph-specific transition rules using the base cell toggle operation for g1, g2, and g3 glyphs.
+#### **Glyph g1**
+- **Rule**: Clicking a `g1` cell toggles the clicked cell itself. No neighboring cells are affected.
+- **Application**: When clicking a `g1` cell, [reuse skill: toggle-cell-value | when: glyph is g1 | provides: cell toggle] 
 
-## When to Use
-- When handling transition rules for glyphs g1, g2, or g3
-- As a specialized implementation of the base toggle operation
+#### **Glyph g2**
+- **Rule**: Clicking a `g2` cell toggles the clicked cell itself. No neighboring cells are affected.
+- **Application**: When clicking a `g2` cell, [reuse skill: toggle-cell-value | when: glyph is g2 | provides: cell toggle] 
 
-## Inputs / Expected Context
-- The cell's current value (0 or 1) before the click
-- The cell's position on the 3x3 grid
-- The glyph type (g1, g2, or g3) for specialized behavior
+#### **Glyph g3**
+- **Rule**: Clicking a `g3` cell toggles the clicked cell itself. No neighboring cells are affected.
+- **Application**: When clicking a `g3` cell, [reuse skill: toggle-cell-value | when: glyph is g3 | provides: cell toggle] 
 
-## Workflow
-1. [reuse skill: toggle-cell-value | when: cell clicked | provides: value inversion]
-2. For glyph-specific behavior:
-   - g1: Toggle cell value (no neighbor interaction)
-   - g2: Toggle cell value (no neighbor interaction)
-   - g3: Toggle cell value (no neighbor interaction)
-3. Maintain original board state for all other cells
+---
 
-## Verification
-- Confirm the clicked cell's value has flipped
-- Ensure no other cells were modified
-- Validate glyph-specific behavior matches documented patterns
+### **Unresolved Cases**
+- **Boundary Effects**: The rules do not account for board boundaries (e.g., corner cells like I or G). However, the observed steps show no changes to neighbors, implying no boundary-specific behavior is required.
+- **Neighbor Interaction**: The rules do not involve neighboring cells, which contradicts the problem's note about same glyphs affecting neighbors differently. This may indicate missing data or a simplified rule set in the given trajectory.
 
-## Constraints / Guardrails
-- Does not affect neighboring cells (per observed trajectory data)
-- Clips at board boundaries (no action taken for out-of-bounds cells)
-- Does not trigger chained clicks
-- Maintains original board state for all cells except the clicked one
+---
 
-## Output
-The clicked cell's value is inverted (0 ↔ 1) according to its glyph's rules
+### **Application Procedure**
+1. **Identify the glyph** of the clicked button (e.g., `g1`, `g2`, or `g3`).
+2. **[Reuse toggle-cell-value skill]** to flip the clicked cell's value (0 → 1 or 1 → 0).
+3. **Leave all other cells unchanged**, including neighbors.
+
+This skill applies to any board configuration, as the rules are consistent across the observed steps.

@@ -7,7 +7,9 @@ The original snapshot dates to December 3, 2026. On December 17, 2026 (UTC+8), Q
 
 On December 17, 2026 (UTC+8), Qwen3-8B completed all 192 [qwen_twenty](qwen_twenty/) instance sets at revision [`d23a531c`](https://github.com/alex-jojo/bench/commit/d23a531cb75c146d7e9a55ea48075216de2a8bcd). Each set contains 20 individual trajectory skills and their ordered concatenation, for a total of 3,840 individual skills. For W02, the model regenerated R15 and reused the other 19 skills.
 
-The [qwen_merge20](qwen_merge20/) summaries cover 186 instances at the December 17 revision. State Prediction Q02, Q08, R02, R08 and R11 retain their December 3 summaries. R05 has no published summary.
+On December 17 and 18, 2026 (UTC+8), Qwen3-8B generated all 192 [qwen_merge20](qwen_merge20/) summaries at benchmark revision [`15b55c9e`](https://github.com/alex-jojo/bench/commit/15b55c9edbf0e10faed77740b5571d81acc9fbb4). Each summary uses the 20 individual skills in the corresponding [qwen_twenty](qwen_twenty/) set.
+
+The December 17 and 18 [SkillPyramid](skillpyramid/) runs used those same sets at benchmark revision [`d23a531c`](https://github.com/alex-jojo/bench/commit/d23a531cb75c146d7e9a55ea48075216de2a8bcd). The collection contains 192 frozen trees and 2,304 task skills, one for each public case opening. The last eight instances used an updated parser to complete missing outputs.
 
 On December 17 and 18, 2026 (UTC+8), Qwen3-8B regenerated all 192 [SkillOpt](skillopt/) skills in two batches of 8 and 184 instances. Each skill uses 20 public training trajectories from its own instance and the [instance_rules_v4 prompts](https://github.com/alex-jojo/bench/blob/80305b8bfd66e09b5534accbac29e93cc3f751d2/baselines/skillopt_bench/instance_prompts.py).
 
@@ -15,16 +17,16 @@ On December 17 and 18, 2026 (UTC+8), Qwen3-8B regenerated all 192 [SkillOpt](ski
 | --- | --- | ---: | ---: | ---: |
 | [qwen_one](qwen_one/) | One instance skill induced from twenty pooled training trajectories. | 192 | 0 | 0 |
 | [qwen_twenty](qwen_twenty/) | One skill per training trajectory, plus the ordered concatenation when frozen. | 192 | 0 | 0 |
-| [qwen_merge20](qwen_merge20/) | One model-written summary of the twenty trajectory skills. | 191 | 0 | 1 |
+| [qwen_merge20](qwen_merge20/) | One model-written summary of the twenty trajectory skills. | 192 | 0 | 0 |
 | [trace2skill](trace2skill/) | The final skill directory as serialized by the Trace2Skill adapter. | 169 | 0 | 23 |
 | [skillrefiner](skillrefiner/) | The frozen SkillRefiner v5 proposal and its format receipt. | 191 | 0 | 1 |
 | [skillopt](skillopt/) | The frozen offline SkillOpt skill, with the replay selection gate disabled. | 192 | 0 | 0 |
-| [skillpyramid](skillpyramid/) | The frozen skill tree and available task-conditioned skills generated from public case openings. | 178 | 3 | 11 |
+| [skillpyramid](skillpyramid/) | One frozen tree and 12 task skills generated from public case openings. | 192 | 0 | 0 |
 
 A complete group contains the expected set of generated artifacts. Partial groups contain the available finished files. Coverage reflects generation only. Model-authored text can contain incorrect rules.
 
 The family directories are `boolean`, `multi_select`, `dependency` and `state_prediction`. Instance IDs such as `R01` are local to their family.
 
-For SkillPyramid, `pyramid/` contains the frozen instance tree; `cases/<case>/TASK_SKILL.md` contains the skill generated using that case's public opening. For the twenty-trajectory method, `individual_skills/` holds the individual texts and `SKILL.md` holds their frozen concatenation when available.
+For SkillPyramid, `pyramid/` contains the frozen instance tree. `cases/<case>/TASK_SKILL.md` contains the skill generated using that case's public opening. For the twenty-trajectory method, `individual_skills/` holds the individual texts and `SKILL.md` holds their frozen concatenation when available.
 
 [Coverage and source runs](coverage.json) record every planned group, including missing outputs, and the SkillRefiner format status separately from scoring. [SHA-256 checksums](SHA256SUMS) cover every published file except the checksum list itself.

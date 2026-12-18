@@ -1,33 +1,35 @@
-# Team Assignment from Path
+# Codeowners Team Identifier
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assign the correct team to a file path based on a priority list of directory and filename conditions.
+Classify file ownership by evaluating path patterns against prioritized conditions to select the correct team ownership from [@example/payments, @example/quality, @example/sdk-tooling, @example/core]
 
 ## Possible Strategies
-1. Split the file path into components using `/` as the delimiter
-2. Check conditions in sequence: 
-   - a: Path starts with `sdk/src/payments/` or `sdk/tests/payments/`
-   - b: Path starts with `sdk/tests/` but not `sdk/tests/payments/`
-   - c/d/e: Any directory component is `generated`, `v2`, or `models`
-   - f: Filename ends with `.py`
-3. Map the first true condition to the corresponding team
+1. Check if path matches condition **a** (payments directory immediately after sdk/src/ or sdk/tests/)
+2. If not, check condition **b** (path starts with sdk/tests/)
+3. If not, check for generated/v2/models directories (conditions c/d/e)
+4. Default to core team if no conditions match
 
 ## Retrieved Lessons
-- Use hierarchical priority of path conditions to determine ownership
-- Conditions are evaluated in strict order (a → b → c → d → e → f)
-- Filename extensions only matter for condition f
-- Overlapping conditions (e.g., `sdk/tests/payments/`) are resolved by the priority order
+- Paths matching **a** (payments directory) always override other conditions (CO-co04-h13, CO-co04-h15)
+- **a** takes precedence even when other conditions like **b** are also met (CO-co04-h09)
+- sdk/src/payments/ paths are explicitly assigned to payments team (CO-co04-h20)
+- Generated directories (condition c) only apply when **a** is false (CO-co04-h07)
 
 ## Execution Checklist
-- Split the path into components: `sdk`, `src`, `payments`, `v1`, `generated`, `codecs`, `refund_codec.ts`
-- Check condition a: Path starts with `sdk/src/payments/` → true
-- Assign team `@example/payments` (condition a takes priority over subsequent checks)
-- Confirm no deeper conditions (c/d/e) override the initial match
+- Split path into components and identify filename
+- Check if directory immediately after sdk/src/ or sdk/tests/ is exactly payments (condition a)
+- If condition a is true, assign to @example/payments
+- If condition a is false, check if path starts with sdk/tests/ (condition b)
+- If condition b is true, assign to @example/quality
+- If neither a nor b are true, check for generated/v2/models directories (conditions c/d/e)
+- If none of the above, default to @example/core
 
 ## Cautions
-- Conditions must be evaluated in strict order
-- Deeply nested directories like 'generated' do not override shallow matches
-- Filename extensions only matter for condition f
-- Current observations and environment feedback always override this skill
+- Condition a must be evaluated before any other conditions
+- Generated/v2/models directories only apply when a/b are false
+- Filename extension (condition f) is irrelevant for team assignment
+- The example path satisfies condition a (payments directory) and should be assigned to @example/payments despite containing generated directory
+
+Current observations and environment feedback always override this skill.

@@ -1,46 +1,33 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with conditional sections based on employee attributes and submit the completed draft.
+Selects required onboarding sections based on employee attributes and policy dependencies.
 
 ## Possible Strategies
-1. Reuse foundational sections for position/start date and contact info
-2. Include conditional sections based on attribute combinations
-3. Validate section inclusion against policy rules
-4. Submit the completed letter when all sections are correctly written
+1. Add mandatory "Appointment" (a) via appointment-onboarding
+2. Add "Relocation support" (e) when support_requested is true
+3. Add "Referral award" (x) when support_requested is true and cross_city_move is false
+4. Add "Equipment handover" (d) when support_requested is true and company_equipment is false
 
 ## Retrieved Lessons
-- Use always-required-sections-a-b for mandatory sections
-- Include conditional sections based on attribute combinations (max 2 attributes)
-- Verify field values match reference data exactly
-- Avoid duplicate sections or missing required elements
+- **relocation-support-requirement**: Section e is required when support_requested = true
+- **multi-select-ol09-r18**: Section x is required when support_requested = true and cross_city_move = false
+- **multi-select-ol09-r20**: Section d is required when support_requested = true and company_equipment = false
+- **appointment-onboarding**: Section a is always required for onboarding
 
 ## Execution Checklist
-1. Reuse sections a and b from always-required-sections-a-b with:
-   - Position: "Design Assistant"
-   - Start Date: "2027-03-01"
-   - Contact Name: "Casey Moss"
-   - Contact Email: "casey.moss@example.org"
-
-2. Check attribute conditions:
-   - support_requested: true
-   - cross_city_move: false
-   - No other attributes are true
-
-3. Since support_requested is true but cross_city_move is false, relocation support section (D) is not included per policy
-
-4. No other conditional sections are triggered (cohort_training, company_equipment, normally_remote are all false)
-
-5. Confirm draft contains exactly sections a and b with correct fields
-
-6. Call submit() when all required sections are correctly written
+1. Add section "a" (Appointment) as the foundational step
+2. Add section "e" (Relocation support) because support_requested = true
+3. Add section "x" (Referral award) because support_requested = true and cross_city_move = false
+4. Add section "d" (Equipment handover) because support_requested = true and company_equipment = false
+5. Verify draft contains exactly the required sections with no duplicates
 
 ## Cautions
-- Ensure sections are only included if triggered by at most two attributes
-- Verify field values match reference data exactly
-- Avoid duplicate sections or missing required sections
-- Confirm submission occurs only after all sections are correctly written
+- Assumes policy rules override naming conventions
+- Verifies each section's dependency independently
+- No exceptions for mandatory "Appointment" (a)
+- Avoids adding sections without explicit policy justification
 
 Current observations and environment feedback always override this skill.

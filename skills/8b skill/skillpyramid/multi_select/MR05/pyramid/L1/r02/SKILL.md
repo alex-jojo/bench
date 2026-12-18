@@ -1,35 +1,33 @@
 ---
-name: multi-select-mr05-r02
+name: large-group-with-presentation
 description: |
-  Skill: Room Setup for Training with Breakout Groups
+  Ensures projector and foundational devices for large presentations
 ---
 
-### Skill: Room Setup for Training with Breakout Groups  
+### Skill: Large Group with Presentation Requires Projector and Lighting
+
 **Purpose**  
-Configures devices for training sessions with breakout groups, ensuring essential devices are set according to session attributes.
+Provides equipment for large group presentations, including foundational devices and a projector.
 
 **When to Use**  
-- When `training` is true (requires device `e` to be on).  
-- When `breakout_groups` is true (reuse `device-configuration-breakout-groups` for standard device states).  
+When `large_meeting` is true and `presentation` is true.  
 
 **Inputs / Expected Context**  
-- Booking attribute: `training = true` or `breakout_groups = true`.  
-- Initial device states for all relevant devices (a, b, d, x, e).  
+- `large_meeting` = true  
+- `presentation` = true  
+- No remote attendees or breakout groups  
 
 **Workflow**  
-1. **[reuse skill: device-configuration-breakout-groups | when: breakout_groups = true | provides: a/b on, d/x off]**  
-2. **Activate device `e`** when `training` is true.  
-3. Confirm final states match the combined configuration before calling `ready()`.  
+1. [reuse skill: base-devices-setup | when: large_meeting=true and presentation=true | provides: a, b]  
+2. Enable **Projector (c)** to support the presentation.  
 
 **Verification**  
-- Final `on` list must include **a**, **b**, and **e** (if training is true), and exclude **d** and **x**.  
-- Reward points are earned for toggling **a** (on), **b** (on), **d** (off), **x** (off), and **e** (on).  
+Confirm **Main lighting (a)**, **Door occupancy sign (b)**, and **Projector (c)** are enabled in the on-list before proceeding.  
 
 **Constraints / Guardrails**  
-- **Depends on** `breakout_groups = true` for the shared skill.  
-- **Training-specific rule** for `e` must be explicitly enforced.  
-- No override for device states already correct in the initial setup.  
+- **Main lighting (a)** and **Door occupancy sign (b)** are always required (see `base-devices-setup`).  
+- **Projector (c)** is required only when `large_meeting` and `presentation` are both true.  
+- No attribute dependencies override the foundational devices (`a`, `b`).  
 
 **Output**  
-- Target device states: **a**, **b** (on), **d**, **x** (off), and **e** (on if training is true).  
-- Ready to proceed with additional configuration for other attributes.
+The room is equipped with **Main lighting (a)**, **Door occupancy sign (b)**, and **Projector (c)**, ensuring visibility, accessibility, and presentation support for large groups.

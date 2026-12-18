@@ -1,38 +1,35 @@
-# Source Posting Extraction Skill
+# Source Posting Register
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Extract source postings with period, store, source account, and signed amount from the base worksheet by expanding hierarchical groups and mapping data.
+Financial Data Preparation: Generate source_rows with period, store, source account, and signed amount from the base worksheet
 
 ## Possible Strategies
-1. Expand account group to enable account-level indexing
-2. Load account dictionary for mapping accuracy
-3. Index source accounts using expanded account data
-4. Expand period and store groups for full contextual grouping
-5. Map original postings to required format using indexed accounts and expanded periods
-6. Verify all prerequisites before final publication
+1. Expand store, account, and period groups sequentially to unlock source_rows
+2. Verify required outputs are available before publishing
+3. Check resource constraints before final publication
 
 ## Retrieved Lessons
-- **dependency-r03-r08**: Group expansions (account/period/store) are prerequisites for source_rows publication
-- **period-expansion-requires-account-expansion**: Period expansion depends on completed account expansion
-- **dependency-r03-r10**: Mapping requires account expansion, indexing, and period expansion in sequence
+- Use expand-group for sequential group expansion (store → account → period)
+- Ensure dictionary_attached is available for account expansion
+- Avoid redundant expansions of already-open groups
+- Confirm source_rows availability before publishing
 
 ## Execution Checklist
-1. **Check Initial State**: Confirm `account_expanded`, `period_expanded`, `store_expanded` are missing from `available_outputs`
-2. **Expand Account Group**: Apply `expand_account` tool (1 call, 1 work unit)
-3. **Load Dictionary**: Apply `load_dictionary` tool (1 call, 0 work units)
-4. **Index Accounts**: Apply `index_accounts` tool (1 call, 1 work unit)
-5. **Expand Period**: Apply `expand_period` tool (1 call, 1 work unit)
-6. **Map Lines**: Apply `map_lines` tool (1 call, 1 work unit)
-7. **Verify Outputs**: Confirm `mapped_rows` appears in `available_outputs`
-8. **Publish**: Use `publish` tool to submit deliverable (1 call, 0 work units)
+1. **Check Initial State**: Confirm base_worksheet is available and initially_missing_outputs includes source_rows
+2. **Expand Store**: Apply `expand_store` to open store group (produces store_expanded)
+3. **Expand Account**: Apply `expand_account` to open account group (produces account_expanded)
+4. **Expand Period**: Apply `expand_period` to open period group (produces period_expanded)
+5. **Verify Outputs**: Check available_outputs contains store_expanded, account_expanded, period_expanded
+6. **Check Resources**: Confirm remaining_calls (≥1) and work_units (≥1) before final action
+7. **Publish**: Execute `publish` when source_rows appears in available_outputs
 
 ## Cautions
-- Work units are limited (3 available); optimize by reusing existing outputs
-- Ensure all group expansions (account/period/store) are completed before mapping
-- Do not apply expansion tools if their outputs already exist
-- Verify `mapped_rows` is available before publishing
-- Remaining calls: 5 (this skill uses 6 calls, so use judiciously)
+- Do not expand groups that are already open
+- Ensure dictionary_attached is available before account expansion
+- Verify source_rows appears in available_outputs before publishing
+- Monitor work_units: publication costs 0 units but requires at least 1 remaining
+- Do not perform unnecessary aggregations (store_totals) if source_rows is directly available
 
 Current observations and environment feedback always override this skill.

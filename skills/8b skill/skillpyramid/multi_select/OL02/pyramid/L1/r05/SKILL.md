@@ -1,29 +1,33 @@
 ---
 name: multi-select-ol02-r05
 description: |
-  Provisional Skill: Section Inclusion with Attribute-Specific Exclusions
+  Skill to select onboarding sections based on employee attributes with delegated appointment and remote access rules
 ---
 
-[reuse skill: section-inclusion-rules | when: cross_city_move: false and support_requested: true | provides: exclusion of section y]
+**Skill:**  
+When an employee requests relocation support (`support_requested = true`), the "Relocation support" section (e) must be included. Company-issued equipment (`company_equipment = true`) requires the "Equipment handover" section (d). The "Training schedule" (c) is unnecessary if cohort training is explicitly waived (`cohort_training = false`).  
 
-**Supported Rule:**  
-Section `y` (Benefit) is **not required** when `cross_city_move` is **false** and `support_requested` is **true**, as confirmed by the failed task outcome where including section `y` resulted in a reward of `0`.  
+[reuse skill: appointment-remote-access | when: cross_city_move = true or normally_remote = true | provides: mandatory a/f sections]  
 
-**Observations:**  
-- The assistant included section `y` (`benefit_name: "book voucher"`) despite `cross_city_move: false` and `support_requested: true`.  
-- The reward for this step was `0`, confirming the section was unneeded.  
-- The task failed due to an incorrect inclusion of `y`, even though other sections (`a`, `b`, `d`) were correctly added.  
+**Evidence:**  
+- `support_requested = true` → e is required  
+- `company_equipment = true` → d is required  
+- `cohort_training = false` → c is excluded  
 
-**Untested Possibility:**  
-Section `y` might be required under other combinations of attributes (e.g., if `company_equipment` is true or `normally_remote` is true). However, the current evidence rules out its necessity in this specific case.  
+**Workflow:**  
+1. If `support_requested = true`, add "e" (Relocation support)  
+2. If `company_equipment = true`, add "d" (Equipment handover)  
+3. If `cohort_training = false`, exclude "c" (Training schedule)  
+4. If `cross_city_move = true` or `normally_remote = true`, invoke [reuse skill: appointment-remote-access] to determine "a" (Appointment) and/or "f" (Remote access)  
+5. Ensure no other sections are included  
 
-**Alternative Explanations:**  
-- The policy could require `y` when `benefit_name` is explicitly listed in the reference, regardless of attributes.  
-- The `support_requested` flag might indirectly influence benefit inclusion, but this is not explicitly tied to the policy.  
+**Verification:**  
+- Confirm "e" is present when `support_requested = true`  
+- Confirm "d" is present when `company_equipment = true`  
+- Confirm "c" is excluded when `cohort_training = false`  
+- Confirm "a" and/or "f" are present based on `cross_city_move` and `normally_remote`  
 
-**Applicability:**  
-This rule applies when `cross_city_move: false` and `support_requested: true`. For other attribute combinations, further testing is required.  
-
-**Cited Evidence:**  
-- Trajectory `R05` (steps 4–5): Section `y` was included but rewarded `0`, indicating it was unneeded.  
-- `cross_city_move: false` and `support_requested: true` in the work order.
+**Constraints:**  
+- Only applies to sections e, d, a, and f  
+- "c" is excluded under specific conditions  
+- Must be used with [reuse skill: appointment-remote-access] for a/f logic

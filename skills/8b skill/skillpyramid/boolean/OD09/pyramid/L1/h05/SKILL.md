@@ -1,31 +1,35 @@
 ---
 name: od-od09-h05
 description: |
-  Applies "Double points" promotion when condition a (first order) is the first true condition in the evaluation sequence.
+  Determines promotion for first-time members using shared condition evaluation workflow.
 ---
 
-# Double Points Promotion
+# Promotion Decision for First-Time Members
 
 ## Purpose
-Applies the "Double points" promotion when condition a (first order) is the first true condition in the sequential evaluation of a-f.
+Selects the applicable promotion for first-time members by reusing the shared condition evaluation workflow.
 
 ## When to Use
-When evaluating promotions for orders where condition a (first order) is the first true condition in the a-f sequence.
+When handling first-time member orders (a ∧ b) with condition-based promotions. Requires three ordered conditions and a default promotion.
 
 ## Inputs / Expected Context
-- Conditions a-f (first order, membership, app, subtotal ≥200, store-brand item, Saturday/Sunday)
-- Promotion mappings (e.g., a → Double points)
+- Order facts: a (first-time), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend)
+- Three ordered conditions: (a ∧ b), c, d
+- Default promotion: "No promotion"
 
 ## Workflow
-[reuse skill: condition-evaluation-sequence | when: conditions a-f are checked sequentially | provides: first-true-condition promotion logic]
-If the first true condition among a-f is a (first order), apply "Double points". This is confirmed by the instance where a, b, and c were true, and the feedback ruled out "No promotion".
+[reuse skill: condition-order-evaluator | when: evaluating promotion conditions | provides: prioritized promotion selection]
+1. Pass conditions (a ∧ b), c, d in priority order to the condition-order-evaluator
+2. The evaluator applies the first true condition's promotion
+3. Default to "No promotion" if all conditions fail
 
 ## Verification
-Confirm the promotion is "Double points" when condition a is the first true condition in the evaluation sequence. Validate that the evaluation sequence correctly prioritizes a over other conditions.
+Confirm promotion matches first true condition (e.g., "Double points" for a ∧ b) or defaults to "No promotion".
 
 ## Constraints / Guardrails
-- Conditions must be evaluated in the exact order a-f.
-- This skill only applies when condition a is the first true condition in the sequence.
+- Conditions must follow priority order: (a ∧ b) > c > d
+- Requires valid condition-to-promotion mapping in external rules
+- Does not handle promotion eligibility beyond condition checking
 
 ## Output
-"Double points" promotion when condition a (first order) is the first true condition in the evaluation sequence.
+Promotion applied based on first true condition or default "No promotion"

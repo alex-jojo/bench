@@ -1,34 +1,34 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selection by Relocation and Remote Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with conditional sections based on employee attributes and validate field accuracy against reference data.
+Select required onboarding sections based on employee attributes related to relocation and remote work, following the company's fixed policy linking facts to sections.
 
 ## Possible Strategies
-1. Evaluate employee attributes against section inclusion rules
-2. Write required sections with exact field values from reference data
-3. Submit the letter only when all required sections are correctly included
+1. Always add sections a (Appointment) and b (Onboarding contact) as foundational requirements
+2. Add section e (Relocation support) if support_requested is true
+3. Add section f (Remote access) if normally_remote is true
+4. Exclude sections c (Training schedule) and d (Equipment handover) when their respective conditions (cohort_training and company_equipment) are false
+5. Never include sections x (Referral award) or y (Anniversary benefit) as they lack policy linkage to the provided facts
 
 ## Retrieved Lessons
-- **Section a (Position & Start Date)**: Always required. Use reference fields: position, start_date
-- **Section b (Contact Name & Email)**: Always required. Use reference fields: contact_name, contact_email
-- **Section c (Training Session & Date)**: Required if cohort_training is true. Use reference fields: training_session, training_date
-- **Section d (Handover Method & Date)**: Required if company_equipment is true. Use reference fields: handover_method, handover_date
-- **Section e (Relocation Contact & Deadline)**: Required if support_requested is true. Use reference fields: relocation_contact, relocation_deadline
-- **Section f (Access Slot)**: Required if normally_remote is true. Use reference field: access_slot
+- Prioritize relocation/remotely-related sections when attributes are true
+- Always include foundational sections a and b
+- Exclude sections c and d only when their conditions are explicitly false
+- Maintain strict policy linkage between facts and sections
 
 ## Execution Checklist
-- Verify all required sections are included exactly once
-- Confirm field values match reference data exactly (e.g., dates, names)
-- Ensure no sections are added based on more than two attributes
-- Validate that conditional sections align with attribute values (e.g., section e only if support_requested is true)
-- Submit only when all required sections have correct fields
+- Always add section a (Appointment) first
+- Immediately add section b (Onboarding contact) after a
+- Add section e (Relocation support) if support_requested is true
+- Add section f (Remote access) if normally_remote is true
+- Exclude sections c and d only when cohort_training or company_equipment is false
+- Never add sections x or y under any circumstances
 
 ## Cautions
-- Fields must match reference data exactly or the letter fails
-- Duplicate sections invalidate the entire letter
-- Some sections may depend on multiple attributes (e.g., section e could also require cross_city_move)
-- Always check attribute values against policy conditions before including sections
-
-Current observations and environment feedback always override this skill.
+- Do not assume requirements from section names alone
+- Verify policy dependencies between facts and sections
+- Exclude sections c and d only when their conditions are explicitly false
+- Maintain the required order of section addition as per policy
+- Current observations and environment feedback always override this skill

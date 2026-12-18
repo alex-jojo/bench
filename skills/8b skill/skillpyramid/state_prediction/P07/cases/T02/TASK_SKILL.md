@@ -1,31 +1,34 @@
-# Predict Board State After G2 Click  
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+# Predict Board State for P07
 
-## Purpose  
-Apply glyph-specific transition rules to predict the board state after clicking a g2 cell with initial value 0, following the original state for simultaneous updates.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Possible Strategies  
-1. Confirm the clicked cell (A) is g2 glyph with pre-click value 0  
-2. Toggle the clicked cell's state from 0 to 1 using the base toggle operation  
-3. Apply g2 transition rules for 0-value cell: toggle the cell to the right (B)  
-4. Compute the new board state using the original values for all updates  
+## Purpose
+Predict the board state after clicking a g2 cell with value 0, applying glyph-specific transition rules.
 
-## Retrieved Lessons  
-- **toggle-cell-state**: Invert clicked cell's state (0 ↔ 1) without neighbor changes  
-- **state-prediction-p07-h08**: For g2 glyph, 0-value triggers right neighbor toggle, 1-value triggers bottom neighbor toggle  
-- **state-prediction-p07-h19**: Ensure all changes apply simultaneously using the original board state  
+## Possible Strategies
+1. Identify the clicked cell's glyph (g2) and value (0)
+2. Apply transition rules for g2 when clicked as 0
+3. Calculate new board state with simultaneous updates
 
-## Execution Checklist  
-- **Verify**: Clicked cell A is g2 glyph and pre-click value is 0  
-- **Action**: Toggle cell A from 0 to 1 (independent change)  
-- **Action**: Toggle cell B from 1 to 0 (right neighbor of g2 0-value cell)  
-- **Confirm**: All other cells (C-I) remain unchanged  
-- **Validate**: Final state uses original values for all calculations  
+## Retrieved Lessons
+- **state-prediction-p07-basic-flip**: Toggles g1/g2 cells without neighbor changes
+- **state-prediction-p07-h03**: For g2, flip two right and one down when not in bottom row/rightmost column
+- **state-prediction-p07-h19**: g2 rules require value-specific neighbor interactions
 
-## Cautions  
-- Do not apply chained clicks or sequential updates  
-- Ensure neighbor toggles follow g2 rules: 0-value affects right cell, 1-value affects bottom cell  
-- Clip at boundaries (no changes for edge cells if rules involve neighbors)  
-- Always use the original board state for simultaneous updates  
+## Execution Checklist
+1. **Identify Glyph**: Confirm clicked cell A has glyph g2
+2. **Check Value**: Verify clicked cell value is 0
+3. **Apply Rule**: 
+   - Since cell A (row 1, column 1) is not in bottom row or rightmost column:
+     - Flip two right (column 3) and one down (row 2) → target cell F
+4. **Simultaneous Updates**: 
+   - Flip clicked cell A (0 → 1)
+   - Flip target cell F (0 → 1)
+5. **Boundary Handling**: Ensure no out-of-bounds modifications
+
+## Cautions
+- Assumes g2 rules apply to 0 value as per transition rules
+- Confirms neighbor interactions are applied using original board state
+- No chained clicks or delayed effects
 
 Current observations and environment feedback always override this skill.

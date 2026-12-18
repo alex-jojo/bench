@@ -1,42 +1,47 @@
-# Email Priority Assessment Skill
+# Email Priority Assessment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on service failure, customer impact, deadlines, and sender role according to organizational policy.
+Classify email priority (P0-P3) by evaluating service failure, business impact, deadlines, and urgency factors in a structured order.
 
 ## Possible Strategies
-Evaluate the email against three priority conditions in order:
-1. **P0**: Service failure (a), customer impact (b), and no workaround (c) all true
-2. **P1**: Deadline (d) explicitly stated
-3. **P2**: Executive sender (e) or urgent request (f)
-Default to **P3** if none of the above conditions are met
+1. Check for service failure (a) or business impact (b)
+2. Verify no workaround (c) and deadline (d)
+3. Confirm executive sender (e) or urgent request (f)
+4. Default to P3 if all conditions fail
 
 ## Retrieved Lessons
-- **Condition 1 (P0)**: Requires simultaneous service failure (a), customer impact (b), and no workaround (c). 
-- **Condition 2 (P1)**: Any stated deadline (d), regardless of proximity, triggers P1.
-- **Condition 3 (P2)**: Executive sender (e) or explicit urgent request (f) warrants P2.
-- **Default (P3)**: Applies when none of the above conditions are satisfied.
+- When all service failure (a), business impact (b), and no workaround (c) are false, default to P3 (MX-mx04-h04)
+- Deadline (d) and no workaround (c) together trigger P0 (MX-mx04-h16)
+- Service failure (a) with business impact (b) or no workaround (c) triggers P0 (MX-mx04-h18)
+- Conditions must be evaluated in strict order (a → b/c/d → e/f) (condition-order-priority-evaluation)
 
 ## Execution Checklist
-1. **Check for P0 conditions**: 
-   - Is there a service failure (a)? 
-   - Is the customer's business affected (b)? 
-   - Is there no workaround available (c)? 
-   *If all three are true → P0*
-2. **Check for P1 condition**: 
-   - Is there an explicitly stated deadline (d)? 
-   *If true → P1*
-3. **Check for P2 conditions**: 
-   - Is the sender an executive (e)? 
-   - Is there an explicit urgent request (f)? 
-   *If either is true → P2*
-4. **Default to P3** if none of the above conditions are met
+1. **Check service failure (a)**: Is the email reporting a service failure?  
+   - Email states: "internal processing service is running normally" → **a = false**
+
+2. **Check business impact (b) and no workaround (c)**: Is the customer's business affected and is there no workaround?  
+   - Email states: "customer's work is proceeding normally" → **b = false**  
+   - Email states: "no workaround available" → **c = true**  
+   - Condition (b AND c) = **false**
+
+3. **Check deadline (d)**: Is there a stated deadline?  
+   - Email states: "no delivery date or completion deadline" → **d = false**  
+   - Condition (c AND d) = **false**
+
+4. **Check executive sender (e) or urgent request (f)**: Is the sender an executive or requesting urgent action?  
+   - Sender role: "Project Specialist" → **e = false**  
+   - Email states: "follow up on the usual schedule" → **f = false**  
+   - Condition (e OR f) = **false**
+
+5. **Default**: If all conditions are false, assign P3  
+   - All conditions (a, b/c/d, e/f) are false → **Priority = P3**
 
 ## Cautions
-- Conditions are evaluated in strict priority order (P0 > P1 > P2 > P3)
-- Avoid assuming deadlines override service failures unless explicitly stated in policy
-- Executive sender (e) and urgent request (f) are separate conditions that both trigger P2
-- Always verify the presence of all required facts for each condition before classification
+- Conditions must be evaluated in strict order (a → b/c/d → e/f)
+- Default P3 only when all conditions fail
+- Executive status (e) and urgent request (f) are secondary factors
+- Deadline (d) and urgent request (f) are only considered if earlier conditions are false
 
 Current observations and environment feedback always override this skill.

@@ -3,34 +3,32 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on service failure reports, business impact, deadlines, urgent requests, and sender role according to organizational policy.
+Classify email priority (P0-P3) based on service failure, business impact, deadlines, and urgency conditions.
 
 ## Possible Strategies
-1. Check for explicit urgent request (f) - highest priority (P0)
-2. Verify presence of stated deadline (d) - medium priority (P2)
-3. Assess service failure with business impact and no workaround (a AND b AND c) - highest priority (P0)
-4. Default to P3 if all conditions fail
+Evaluate conditions in order: 
+1. Check if service failure (a) or business impact (b) exists
+2. Verify if no workaround (c) and deadline (d) are present
+3. Confirm executive sender (e) or urgent request (f)
+If all conditions are false, default to P3.
 
 ## Retrieved Lessons
-- When all three conditions (a, b, c) are true, prioritize P0 (MX-mx04-h02)
-- Deadline (d) maps to P2 when other conditions fail (MX-mx04-h11)
-- Urgent request (f) overrides other factors for P0 (MX-mx04-h06)
-- Executive sender (e) and urgent request (f) may suggest higher urgency but are secondary to conditions a-c (MX-mx04-h04)
-- Service failure (a) and customer impact (b) with no workaround (c) trigger P0 (MX-mx04-h02)
+- When all service failure (a), business impact (b), and no workaround (c) are false, default to **P3** (MX-mx04-h04).
+- Deadline (d) and workaround (c) combinations trigger **P0** (MX-mx04-h16).
+- Executive sender (e) or urgent request (f) trigger **P1** or **P2** when earlier conditions are false.
 
 ## Execution Checklist
-- Check if sender explicitly requests urgent action (f): "Please follow up on the usual schedule" indicates no urgent request (f = false)
-- Verify presence of stated deadline (d): No delivery date or deadline mentioned (d = false)
-- Assess service failure with business impact and no workaround (a AND b AND c): 
-  - Service is normal (a = false)
-  - Customer work unaffected (b = false)
-  - Workaround available (c = false)
-- Default priority (P3) applies when all conditions fail
+1. **Check service failure (a)**: Is the service reported as failed?  
+   - Email states: "internal processing service is running normally" → **False**
+2. **Check business impact (b) or no workaround (c) with deadline (d)**:  
+   - Customer unaffected (b = False), workaround available (c = False), no deadline (d = False) → **False**
+3. **Check executive sender (e) or urgent request (f)**:  
+   - Sender is Project Specialist (e = False), request to follow usual schedule (f = False) → **False**
+4. **Default to P3**: All conditions false → **P3**
 
 ## Cautions
-- Condition order is critical - urgent requests (f) take precedence over deadlines (d)
-- Default priority (P3) applies only when all conditions fail
-- Ensure accurate detection of explicit urgent requests vs. standard schedules
-- Avoid assuming deadlines always map to P2; verify context-specific priority rules
+- Prioritize exact condition matching over assumptions.
+- Default to P3 when no conditions apply.
+- Ensure no missing information from email content.
 
 Current observations and environment feedback always override this skill.

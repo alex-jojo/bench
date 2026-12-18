@@ -1,33 +1,33 @@
-# Meeting Room Setup with Breakout Groups, Presentation, and Remote Attendees
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure the room for a meeting with breakout groups, presentation, and remote attendees by ensuring required devices are on and others are off according to policy rules.
+Configure room devices based on meeting attributes and enable them sequentially to ensure readiness.
 
 ## Possible Strategies
-1. Activate devices **a** and **b** for breakout groups (already on)
-2. Ensure **c** is on for presentation/remote attendees
-3. Turn off **e** if it's not required
-4. Turn off **f** and **x** as they should be off
-5. Confirm final state before calling `ready()`
+1. Enable main lighting (a) as it's required for all bookings
+2. Activate video conferencing terminal (d) for remote attendees
+3. Enable whiteboard link (f) for breakout groups
+4. Activate lectern amplification (e) for presentation needs
+5. Confirm configuration with ready() call
 
 ## Retrieved Lessons
-- **enable-devices-a-b-for-breakout-groups**: Ensures **a** and **b** are on for breakout groups (already satisfied)
-- **multi-select-mr07-r16**: Requires **a**, **b**, **c**, **d** to be on when `presentation` and `remote_attendees` are true. Turns off **f** and **x**
-- **multi-select-mr07-r05**: Specifies **d**, **e**, **f** should be on for remote attendees and large meetings (but large meeting is false here)
+- Remote attendees require video conferencing terminal (d) based on trajectory R05 evidence
+- Breakout groups necessitate whiteboard link (f) per training-with-breakout-groups mappings
+- Presentations require lectern amplification (e) from attribute-to-device correlations
+- Main lighting (a) is always required as confirmed in R05 and R11 trajectories
 
 ## Execution Checklist
-- **Check if device c is on**: If not, turn it on
-- **Check if device e is on**: If yes, turn it off (not required by any attribute)
-- **Check if devices f or x are on**: If yes, turn them off
-- **Verify final state**: All required devices (a, b, c, d) are on; others (e, f, x) are off
-- **Call ready()** when all conditions are met
+1. Enable device a (Main lighting)
+2. Enable device d (Video conferencing terminal)
+3. Enable device f (Shared whiteboard link)
+4. Enable device e (Lectern amplification)
+5. Call ready() to confirm configuration
 
 ## Cautions
-- Assumes device **c** is not already on (based on initial observation)
-- Device **e** may be left on if required by other policies not covered here
-- Always verify device states after each action due to potential initial state discrepancies
-- Follows the policy that only required devices should be on; all others must be off
+- Avoid enabling devices not explicitly tied to attributes (e.g., b, c, x, y)
+- Verify device order based on reward patterns from historical trajectories
+- Do not assume device necessity from attribute names alone
 
 Current observations and environment feedback always override this skill.

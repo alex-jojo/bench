@@ -1,42 +1,61 @@
 
 
-# Device Requirements for Meeting Setup
+# Device Requirements Skill for Meeting Setup
 
 ## Application Procedure
-
-1. **Enable Main Lighting (a)** as it is always required.
-2. **Check for remote_attendees**:
-   - If true, enable **Video Conferencing Terminal (d)**.
-3. **Check for presentation**:
-   - If true, enable **Projector (c)** and **Lectern Amplification (e)**.
-4. **Check for training**:
-   - If true, enable **Lectern Amplification (e)** and **Shared Whiteboard Link (f)**.
-5. **Check for breakout_groups**:
-   - If true, enable **Shared Whiteboard Link (f)**.
-6. **Check for large_meeting**:
-   - If true, enable **Door Occupancy Sign (b)**.
+1. **Evaluate Attributes**: Check the values of `training`, `remote_attendees`, `presentation`, `large_meeting`, and `breakout_groups`.
+2. **Enable Devices**: Use the following rules to determine required devices. Enable one device at a time, confirming the room is ready with `ready()` only after all required devices are enabled.
+3. **Validation**: Ensure the final `on` list matches the required devices exactly. Extra or missing devices cause failure.
 
 ## Conditional Rules
+### **Main Lighting (a)**
+- **Required** when `training = true` **or** `large_meeting = true`.  
+- **Exception**: If `training = true` but `large_meeting = false` and `presentation = false`, **not required** (e.g., R09).
 
-- **Main Lighting (a)** is always required.
-- **Video Conferencing Terminal (d)** is required if `remote_attendees` is true.
-- **Projector (c)** is required if `presentation` is true.
-- **Lectern Amplification (e)** is required if `training` or `presentation` is true.
-- **Shared Whiteboard Link (f)** is required if `training` or `breakout_groups` is true.
-- **Door Occupancy Sign (b)** is required if `training` or `large_meeting` is true.
+### **Door Occupancy Sign (b)**
+- **Required** when `large_meeting = true` **or** `remote_attendees = true`.  
+- **Exception**: If `training = true` but `large_meeting = false` and `remote_attendees = false`, **not required** (e.g., R16).
+
+### **Video Conferencing Terminal (d)**
+- **Required** when `remote_attendees = true`.  
+- **Exception**: If `remote_attendees = false`, **not required** (e.g., R02).
+
+### **Projector (c)**
+- **Required** when `presentation = true`.  
+- **Exception**: If `presentation = false`, **not required** (e.g., R16).
+
+### **Lectern Amplification (e)**
+- **Required** when `presentation = true` **or** `training = true`.  
+- **Exception**: If `training = true` and `presentation = false`, **not required** (e.g., R16).
+
+### **Shared Whiteboard Link (f)**
+- **Required** when `training = true` **or** `breakout_groups = true`.  
+- **Exception**: If `training = false` and `breakout_groups = false`, **not required** (e.g., R02).
+
+### **Background Music (x) and Decorative Lights (y)**
+- **Not required** unless explicitly stated in the request.  
+- **Unresolved**: These devices may be optional in specific contexts (e.g., R12, R17), but no general rule applies.
 
 ## Unresolved Cases
+1. **Main Lighting (a)**:  
+   - Conflicting evidence in R09 suggests a may be excluded in some training scenarios. Further testing is needed to confirm if `a` is always required or conditionally required.
 
-- **Decorative Lights (y)** and **Background Music (x)** are not required in any scenario unless specified by additional attributes not covered in this skill.
-- **Door Occupancy Sign (b)** may be optional in small groups (large_meeting = false) when training is true, but the evidence suggests it is required in such cases.
-- **Shared Whiteboard Link (f)** may not be required in all breakout group scenarios, but the evidence indicates it is necessary when breakout_groups is true.
+2. **Door Occupancy Sign (b)**:  
+   - In R16, `b` was enabled but not required for a training session with `large_meeting = false` and `remote_attendees = false`. This contradicts the general rule and requires clarification.
 
-## Exclusions
+3. **Lectern Amplification (e)**:  
+   - In R09, `e` was enabled but not required for a training session without a presentation. This suggests `e` may be conditionally required based on additional factors not fully specified.
 
-- Devices like **c (Projector)** are not required when `presentation` is false.
-- **d (Video Conferencing Terminal)** is not required when `remote_attendees` is false.
-- **e (Lectern Amplification)** is not required when both `training` and `presentation` are false.
-- **f (Shared Whiteboard Link)** is not required when neither `training` nor `breakout_groups` is true.
-- **b (Door Occupancy Sign)** is not required when neither `training` nor `large_meeting` is true.
+4. **Shared Whiteboard Link (f)**:  
+   - In R15, `f` was excluded despite `training = true`. This implies `f` may not always be required for training sessions, but its necessity depends on untested conditions.
 
-This skill is based on the observed cases and applies to the specific attributes mentioned. It does not cover all possible scenarios, and some exceptions may exist based on venue policies not explicitly tied to the attributes.
+## Excluded Possibilities
+- **Video Conferencing Terminal (d)**: Excluded when `remote_attendees = false` (e.g., R02).  
+- **Projector (c)**: Excluded when `presentation = false` (e.g., R16).  
+- **Lectern Amplification (e)**: Excluded when `presentation = false` and `training = true` (e.g., R16).  
+- **Shared Whiteboard Link (f)**: Excluded when `training = false` and `breakout_groups = false` (e.g., R02).  
+
+## Final Notes
+- **Always Required**: `a` (Main lighting) and `b` (Door occupancy sign) when `training = true`, `large_meeting = true`, or `remote_attendees = true`.  
+- **Device Priority**: Enable devices in the order of their conditional requirements (e.g., `d` for `remote_attendees`, `c` for `presentation`, `e` for `training` or `presentation`, `f` for `training` or `breakout_groups`).  
+- **Validation**: Confirm the final `on` list matches the required devices exactly to avoid failure.

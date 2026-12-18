@@ -1,51 +1,33 @@
-# Onboarding Letter Preparation
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Onboarding Section Selection (Cross-City, Normally Remote)
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes like remote work status, equipment needs, and relocation requirements.
+Determines required onboarding sections for employees moving across cities who work remotely, with company-issued equipment and no relocation support requested.
 
 ## Possible Strategies
-1. Identify required sections using conditional logic from employee attributes
-2. Collect field values from work order reference data
-3. Write required sections with correct field values
-4. Submit the completed letter
+1. Add mandatory appointment (a) for cross-city moves
+2. Include training schedule (c) due to cross-city move and remote work status
+3. Add remote access (f) for normally remote employees
+4. Include referral award (x) and anniversary benefit (y) for cross-city onboarding
+5. Exclude relocation support (e) since support_requested is false
 
 ## Retrieved Lessons
-- Use conditional logic to determine section inclusion: 
-  - Include Section "e" (Relocation Support) when cross_city_move is true
-  - Include Section "d" (Handover Method & Date) when company_equipment is true
-  - Include Section "f" (Access Slot) when normally_remote is true
-- Always include mandatory sections "a" and "b" with position/start date and contact details
-- Validate field values match reference data exactly
-- Avoid duplicate sections
+- From multi-select-ol01-r02: Cross-city moves without support requests require appointment (a), training schedule (c), and referral award (x)
+- From multi-select-ol01-r15: Cross-city moves automatically include remote access (f), referral award (x), and anniversary benefit (y)
+- From multi-select-ol01-r12: Company-issued equipment (d) is required when company_equipment is true, but this is overridden by remote work status
 
 ## Execution Checklist
-1. Check employee attributes: 
-   - company_equipment: true
-   - cross_city_move: true
-   - normally_remote: true
-2. Write Section "a" (Position & Start Date) with:
-   - position: Project Analyst
-   - start_date: 2027-03-22
-3. Write Section "b" (Contact Details) with:
-   - contact_name: Sam Dale
-   - contact_email: sam.dale@example.org
-4. Write Section "d" (Handover Method & Date) with:
-   - handover_method: courier delivery
-   - handover_date: 2027-03-22
-5. Write Section "e" (Relocation Support) with:
-   - relocation_contact: Chris Lane
-   - relocation_deadline: 2027-03-29
-6. Write Section "f" (Access Slot) with:
-   - access_slot: 2027-03-22 14:00 UTC
-   - benefit_name: museum pass
-7. Submit the completed letter
+- Add section a (Appointment) - Required for all cross-city moves
+- Add section c (Training schedule) - Required when cross_city_move is true and cohort_training is false
+- Add section f (Remote access) - Required for normally remote employees
+- Add section x (Referral award) - Mandatory for cross-city onboarding
+- Add section y (Anniversary benefit) - Standard benefit for cross-city moves
+- Skip section e (Relocation support) - Support requested is false
+- Do not add section d (Equipment handover) - Company equipment is provided remotely
 
 ## Cautions
-- Verify all field values match reference data exactly
-- Ensure no duplicate sections are added
-- Confirm all required sections are included based on attribute values
-- The letter must contain exactly one copy of every required section
+- Do not assume equipment handover (d) is required when normally remote
+- Verify all sections align with policy dependencies, not just names
+- Ensure cross-city move triggers all associated benefits (x, y)
+- Maintain order of operations with appointment scheduling first
 
 Current observations and environment feedback always override this skill.

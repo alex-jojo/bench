@@ -1,36 +1,32 @@
-# Source Posting Extraction Skill
-
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+# Source Posting Register
 
 ## Purpose
-Extract original postings with period, store, source account, and signed amount from the base worksheet to fulfill the required output of `source_rows`.
+Generate source_rows from the base_worksheet by attaching the account dictionary, expanding account, period, and store groups, then publishing the completed worksheet.
 
 ## Possible Strategies
-1. Expand necessary groups (account, period, store) to unlock required data fields.
-2. Load the account dictionary to enable mapping of source accounts.
-3. Map lines to structure original postings with the required fields.
-4. Publish the structured data once `source_rows` is ready.
+1. Load the account dictionary to enable group expansions.
+2. Expand the account, period, and store groups to unlock source data.
+3. Verify that source_rows is available via inspection.
+4. Publish the worksheet once source_rows is confirmed.
 
 ## Retrieved Lessons
-- **Period Expansion Precedence** (dependency-r12-r18): Ensure `expand_period` is executed before `publish` to meet deliverable requirements.
-- **Account Index Generation** (dependency-r12-r09): Expand `period` first to unlock data for `index_accounts`.
-- **Direct Expansion and Publication** (dependency-r12-r01): Confirm `expand_account` produces `account_expanded` directly if no further processing is needed.
-- **Dictionary Loading** (dependency-r12-r17): Load the dictionary before `map_lines` to assign reporting lines correctly.
+- **dependency-r12-r08**: Expanding account, store, and period groups after dictionary attachment enables direct publication of source_rows.
+- **dependency-r12-r20**: Dictionary attachment is prerequisite for mapping and group expansions.
+- **dependency-r12-r10**: Store and period expansions support mapping to source_rows.
 
 ## Execution Checklist
-1. **Expand Period Group**: Use `expand_period` to generate `period_expanded` (1 call, 1 work unit).  
-   - *Check*: `period_expanded` must be in `available_outputs` before proceeding.  
-2. **Load Dictionary**: Apply `load_dictionary` to attach the account dictionary (1 call, 1 work unit).  
-   - *Check*: `dictionary_attached` must be confirmed via `inspect` before mapping.  
-3. **Map Lines**: Use `map_lines` to assign reporting lines to original postings (1 call, 1 work unit).  
-   - *Check*: `mapped_rows` must replace `source_rows` in `available_outputs`.  
-4. **Publish**: Submit the worksheet with `source_rows` once structured (1 call, 0 work units).  
-   - *Check*: Ensure `source_rows` contains period, store, source account, and signed amount fields.  
+1. **Load Dictionary**: Use `load_dictionary` to attach the account dictionary. Check that `dictionary_attached` appears in `available_outputs`.
+2. **Expand Groups**: 
+   - Call `expand_account` to open the account group.
+   - Call `expand_period` to open the period group.
+   - Call `expand_store` to open the store group.
+3. **Inspect Outputs**: Use `inspect` to confirm `source_rows` is available in `available_outputs`.
+4. **Publish**: Apply `publish` to submit the worksheet once `source_rows` is confirmed.
 
 ## Cautions
-- **Work Unit Limit**: Only 3 work units are available; avoid redundant steps like unnecessary expansions.  
-- **Order Dependency**: `expand_period` must precede `map_lines` to ensure data accessibility.  
-- **Prerequisite Checks**: Use `inspect` to verify outputs like `dictionary_attached` before mapping.  
-- **No Redundant Operations**: Avoid applying tools already performed by the supplier or during this order.  
+- **Missing Dictionary**: If `dictionary_attached` is not present, all operations fail.
+- **Group Order**: Expanding groups in the wrong order may prevent source_rows from being generated.
+- **Work Units**: Only 3 work units are available, so ensure efficient use of processing steps.
+- **Prerequisites**: Ensure `account_index` is present in `starting_stock` or `available_outputs` before expanding groups.
 
 Current observations and environment feedback always override this skill.

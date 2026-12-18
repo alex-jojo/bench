@@ -1,31 +1,28 @@
-# Button Press Track Prediction and Classification
+# Track Map Prediction for K2 Press
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts the track map state after pressing K2 and classifies the relationship between stations C and D before the press.
+Predicts the track map after pressing K2 by analyzing the pre-press relationship of inspection pair CD and applying the button's track toggle operation.
 
 ## Possible Strategies
-1. Identify K2's assigned pair (CD) from inspection_pairs
-2. Check current track state for CD (present in initial observation)
-3. Determine toggle effect: removing CD since it exists
-4. Analyze connectivity before press using existing tracks
+1. Classify the pre-press relationship of CD (direct/indirect/disconnected)
+2. Apply K2's track toggle operation based on the classification
+3. Generate the post-press track map
 
 ## Retrieved Lessons
-- **track-relationship-classification**: Direct connection exists if track is present
-- **state-prediction-r11-h17**: Toggle operation only affects inspection pair track
-- **state-prediction-r11-h13**: Classification depends on pre-press state
+- **state-prediction-r11-h05**: K2 removes CD if the pre-press relationship is direct
+- **state-prediction-r11-h08**: Direct relationship triggers removal of inspection pair track for K2
+- **state-prediction-r11-h16**: K2 toggles CD track presence
 
 ## Execution Checklist
-- Confirm CD track exists in current state (yes)
-- Verify no other paths between C/D exist (AC/AD/BD/BE/DE don't connect C-D without CD)
-- Classify as direct before press
-- Predict removal of CD track after press
-- Confirm post-press state would be disconnected
+- **Classify CD relationship**: CD has a direct track (present in current tracks)
+- **Apply K2 operation**: Remove CD track (direct relationship)
+- **Generate post-press map**: Remove CD from current tracks
 
 ## Cautions
-- Ensure classification is based on pre-press state
-- Verify no indirect paths exist through other tracks
-- Only modify CD track as per inspection_pairs
+- Assumes consistent button behavior based on pre-press relationship classification
+- Requires accurate pre-press relationship classification
+- No other track changes are applied besides the targeted edit
 
 Current observations and environment feedback always override this skill.

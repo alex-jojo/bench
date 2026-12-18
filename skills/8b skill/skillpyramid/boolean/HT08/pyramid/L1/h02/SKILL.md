@@ -1,36 +1,43 @@
 ---
 name: ht-ht08-h02
 description: |
-  Delegates hotel selection for condition `a` to standardized ConditionA-HotelSelector while maintaining Songting Hotel preference for condition `a` evaluations
+  Selects Songting Hotel when condition a (early meeting) is true via condition-evaluation-workflow
 ---
 
-# HT-ht08-h02: Condition A Hotel Selector Delegate
+# HT-ht08-h02: Condition a Hotel Selection
 
 ## Purpose
-Delegates hotel selection for condition `a` (meeting before 09:00) to the standardized ConditionA-HotelSelector skill while maintaining original logic for Songting Hotel preference.
+Selects **Songting Hotel** when condition **a** (a meeting starts strictly before 09:00 on the day after check-in) is true, using the condition-evaluation-workflow.
 
 ## When to Use
-- When condition `a` is strictly true (meeting starts before 09:00 on the day after check-in)
-- As part of the condition evaluation sequence `a → b → c`
+- When condition **a** is explicitly met in the trip itinerary
+- When the condition-evaluation-workflow is required for sequential condition checking
 
 ## Inputs / Expected Context
-- Evaluation of conditions `a`, `b`, and `c` in sequence
-- Confirmation that `a` is the first true condition in the evaluation order
-- Access to the ConditionA-HotelSelector skill
+- Trip itinerary with check-in date/time
+- Meeting schedule (condition a)
+- Intercity transportation type (condition b)
+- Booking duration (condition c)
+- Arrival time relative to check-in date (condition d)
+- Lead guest's visit history (condition e)
+- Group size (condition f)
 
 ## Workflow
-1. Check if condition `a` is true (meeting before 09:00)
-2. [reuse skill: condition-a-hotel-selector | when: `a` is true | provides: prioritized hotel selection for condition `a`]
-3. Maintain Songting Hotel as the default selection for condition `a` when no overriding conditions apply
+1. [reuse skill: condition-evaluation-workflow | when: condition a is true | provides: hotel selection]
+2. If condition **a** is true, apply **Songting Hotel** as the result of the evaluation process
+3. If condition **a** is false, delegate to other condition-specific skills for further evaluation
 
 ## Verification
-- Confirm the submitted label matches the hotel selected by ConditionA-HotelSelector for condition `a`
-- Validate that `a` is evaluated before other conditions in the sequence
+- Confirm the reuse reference to `condition-evaluation-workflow` is present
+- Validate **Songting Hotel** is selected when condition **a** is true
+- Ensure the workflow handles condition **a** as the first priority
 
 ## Constraints / Guardrails
-- Cannot override condition `a` if it is explicitly the first true condition
-- Must respect the evaluation order (`a → b → c`) when determining the correct hotel
-- Default hotel (Hechuan) is only used when all conditions are false
+- Only applies when condition **a** is explicitly met
+- Relies on the condition-evaluation-workflow for full logic
+- Does not handle other conditions (b, c, d, e, f) directly
+- Assumes the workflow correctly maps condition **a** to **Songting Hotel**
 
 ## Output
-- Hotel selection based on the first true condition in the evaluation sequence, with Songting Hotel as the default for condition `a` when no overriding conditions apply
+- **Songting Hotel** when condition **a** is true
+- Delegates to other skills for alternative condition evaluations

@@ -1,45 +1,35 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes like remote work status and training requirements.
+Select required onboarding sections for a work order based on employee attributes and organizational policies.
 
 ## Possible Strategies
-1. Identify required sections using attribute-based rules
-2. Extract field values from reference data
-3. Write sections using the write_section tool
-4. Submit the completed draft
+1. Always include section a (Appointment) as mandatory
+2. Add section c (Training schedule) when cohort_training is true
+3. Add section f (Remote access) when normally_remote is true
+4. Exclude section e (Relocation support) when support_requested is false
+5. Exclude section d (Equipment handover) when company_equipment is false
 
 ## Retrieved Lessons
-- Use mandatory sections "a" and "b" for position/start date and contact details
-- Include Section "c" (Training Details) when cohort_training is true
-- Include Section "f" (Access Slot) when normally_remote is true
-- Avoid duplicate sections and ensure field values match reference data exactly
+- From multi-select-ol01-r06: Always include section a (Appointment) and section b (Onboarding contact) as standard
+- From multi-select-ol01-r01: Evaluate conditional sections based on employee attributes
+- From appointment-scheduling: Mandatory appointment scheduling for new employees
 
 ## Execution Checklist
-1. Write Section "a" (Position & Start Date) with:
-   - position: "Design Assistant"
-   - start_date: "2027-02-08"
-
-2. Write Section "b" (Contact Information) with:
-   - contact_name: "Casey Moss"
-   - contact_email: "casey.moss@example.org"
-
-3. Write Section "c" (Training Details) with:
-   - training_session: "TR-4803"
-   - training_date: "2027-02-09"
-
-4. Write Section "f" (Remote Access) with:
-   - access_slot: "2027-02-08 11:00 UTC"
-   - benefit_name: "book voucher"
-
-5. Submit the draft after all required sections are written
+1. Add section a (Appointment) - Required by policy
+2. Add section c (Training schedule) - cohort_training is true
+3. Add section f (Remote access) - normally_remote is true
+4. Skip section e (Relocation support) - support_requested is false
+5. Skip section d (Equipment handover) - company_equipment is false
+6. Skip section b (Onboarding contact) - no policy condition requires it
+7. Submit when all required sections are added
 
 ## Cautions
-- Verify all fields match reference data exactly
-- Do not add sections for attributes that are false
-- Ensure no duplicate sections are written
-- Submit only after all required sections are included
+- Do not assume section requirements based on name alone
+- Verify policy dependencies for each catalog entry
+- Avoid duplicates and missing sections
+- The work order flags explicitly state the five facts to use for decision making
 
 Current observations and environment feedback always override this skill.

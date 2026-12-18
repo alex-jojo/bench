@@ -1,27 +1,30 @@
 ---
 name: dependency-fp11-r01
 description: |
-  Provisional Skill: Sequential Processing for Floor Slabs
+  Provisional Skill: **Floor Slabs Require Room Boundaries**
 ---
 
-### Provisional Skill: Sequential Processing for Floor Slabs  
-**Supported Rules**:  
-1. **Calibration and Assembly**: Calibrate both east and west fragments (`calibrate_east_sheet`, `calibrate_west_sheet`) to produce `assembled_plan` via `stitch_sheets`. This ensures alignment of drawing fragments.  
-2. **Wall Network Construction**: Extract wall axes (`extract_wall_axes`), split intersections (`split_intersections`), and weld endpoints (`weld_endpoints`) to form a coherent `wall_network`. This enables accurate room boundary detection.  
-3. **Room Boundaries and Floor Slabs**: Trace rooms (`trace_rooms`) to identify `room_boundaries`, then build floor slabs (`build_floor_slabs`) using these boundaries.  
+### Provisional Skill: **Floor Slabs Require Room Boundaries**
 
-**Observations**:  
-- The trajectory successfully completes all steps without irreversible failures, confirming the validity of this sequence.  
-- The `assembled_plan` (from stitching) and `wall_network` (from axes processing) are prerequisites for `room_boundaries` and ultimately `floor_slabs`.  
+**Supported Rules:**  
+- **floor_slabs** can only be produced if **room_boundaries** are present in the inventory.  
+- The sequence of operations to generate **room_boundaries** (e.g., `trace_rooms` after `weld_endpoints`, `split_intersections`, and `extract_wall_axes`) is necessary for completing the work order.  
 
-**Untested Possibilities**:  
-- Alternative orders (e.g., skipping `split_intersections` or `weld_endpoints`) might still produce valid wall networks, but this trajectory does not test them.  
-- The absence of `door_positions` or `cut_openings` suggests this workflow does not involve door scheduling, leaving that as an unresolved case.  
+**Observations from Trajectory R01:**  
+1. **room_boundaries** were generated in step 6 via `trace_rooms`, and **floor_slabs** were built in step 7 using `build_floor_slabs`.  
+2. The inventory before step 7 included **room_boundaries**, confirming it as a prerequisite for **floor_slabs**.  
+3. Earlier steps (e.g., `stitch_sheets`, `extract_wall_axes`, `split_intersections`, `weld_endpoints`) established the wall network and plan alignment required for room tracing.  
 
-**Citations**:  
-- Trajectory `R01` demonstrates the sequence from `calibrate_west_sheet` to `build_floor_slabs` as a valid path.  
-- The terminal `publish` action confirms `floor_slabs` meets the deliverable requirement.  
+**Untested Possibilities:**  
+- Could **floor_slabs** be generated without **room_boundaries** in other contexts? (Not ruled out here.)  
+- Might alternative workflows (e.g., direct slab placement) bypass **room_boundaries**? (Evidence does not address this.)  
 
-**Reservations**:  
-- This sequence assumes the necessity of calibrating both fragments and assembling the plan. Other workflows might bypass this if fragments are pre-aligned.  
-- The reliance on `trace_rooms` implies a plan with distinct enclosed rooms; this approach may not apply to open-plan designs.
+**Evidence Rules Out:**  
+- **floor_slabs** cannot be produced without **room_boundaries** in this instance.  
+- The workflow depends on sequential processing of wall data (axes → intersections → network → rooms) to enable slab creation.  
+
+**Applicability:**  
+This rule applies to work orders requiring **floor_slabs** as a deliverable, provided the starting inventory includes **east_metric** and **source_sheets** (as in R01).  
+
+**Caveats:**  
+A single trajectory cannot confirm universal rules. Other instances might involve different dependencies (e.g., direct slab extrusion without room tracing).

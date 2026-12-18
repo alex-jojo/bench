@@ -1,47 +1,33 @@
-# Supplier Application Review Checks
+# Supplier Application Review Framework
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Apply supplier review checks using attribute-based applicability rules and submit findings with evidence IDs. The task class is Supplier Application Review, with the intended outcome of completing all applicable checks and submitting a decision.
+Review supplier applications using attribute-based check applicability and submit findings based on inspection results.
 
 ## Possible Strategies
-1. Identify applicable checks based on (settlement_region, settlement_channel, data_access, onsite_service, supplier_tier)
-2. Inspect checks in parallel to conserve budget
-3. Submit report after all inspections using the final call
+1. Identify applicable checks using attribute combinations
+2. Inspect each required check in any order
+3. Compile findings into a report with evidence IDs
+4. Make approval or request_changes decision based on findings
 
 ## Retrieved Lessons
-- Use check A (entity identity) for credential verification (multi-select-pr09-r11)
-- Use check D (platform authorization) for platform settlements (multi-select-pr09-r07)
-- Use check E (data terms) for personal data access (multi-select-pr09-r04)
-- Always inspect check B (account ownership) (multi-select-pr09-r04)
+- Always inspect entity verification checks (A and B) first
+- Platform payment settlements (settlement_channel: platform) require Check D
+- Personal data access (data_access: personal) requires Check E
+- Premium tier applications follow the same check rules as standard tiers
 
 ## Execution Checklist
-1. **Check A (Entity Identity)** - Always required. Verify applicant name matches credential.
-   - Call: inspect("P1", "A")
-   - Evidence: M1
-
-2. **Check B (Account Ownership)** - Always required. Verify entity ID match.
-   - Call: inspect("P1", "B")
-   - Evidence: M2
-
-3. **Check D (Platform Authorization)** - Required due to platform channel and overseas region. Verify authorizing entity and signature.
-   - Call: inspect("P1", "D")
-   - Evidence: M4
-
-4. **Check E (Data Terms)** - Required due to personal data access. Confirm purpose limitations, access controls, and deletion terms.
-   - Call: inspect("P1", "E")
-   - Evidence: M5
-
-5. **Submit Report** - Final call to submit findings. Use request_changes if any check has defective findings.
-   - Call: submit_report("P1", {checks: [...], decision: "approve/request_changes"})
-   - Evidence: M1/M2/M4/M5
+1. Inspect Check A (Entity identity) using `inspect("P1", "A")`
+2. Inspect Check B (Account ownership) using `inspect("P1", "B")`
+3. Inspect Check D (Platform payment authorization) using `inspect("P1", "D")` (settlement_channel: platform)
+4. Inspect Check E (Data processing terms) using `inspect("P1", "E")` (data_access: personal)
+5. After inspecting all applicable checks, submit report with findings and evidence IDs
 
 ## Cautions
-- Check A and B must always be inspected even if other checks fail
-- Platform settlements (platform channel + overseas region) require Check D
-- Personal data access requires Check E
-- Reserve final call for submit_report to ensure all inspections complete
-- Material defects in any check require request_changes regardless of other findings
+- Complete all applicable checks even if some findings are defective
+- Verify that findings match material facts from inspection results
+- Use `submit_report` only after inspecting all required checks
+- The supplier tier (premium) does not affect check applicability in this case
 
 Current observations and environment feedback always override this skill.

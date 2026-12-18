@@ -1,36 +1,30 @@
-# Onboarding Letter Generation Skill
+# Onboarding Section Selector
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with required sections based on employee attributes, ensuring correct field values from work_order.reference and proper section inclusion according to policy.
+Select required onboarding sections based on employee attributes and company policy, ensuring compliance with conditional requirements.
 
 ## Possible Strategies
-1. Always include sections A (Position & Start Date) and B (Contact Information)
-2. Determine additional sections based on attribute combinations (max 2 attributes per section)
-3. Write sections with exact field values from work_order.reference
-4. Submit the letter after all required sections are correctly implemented
+1. Use `appointment-remote-access` for mandatory sections "a" (Appointment) and "f" (Remote access)
+2. Add "d" (Equipment handover) when `company_equipment = true`
+3. Exclude other sections based on policy rules
 
 ## Retrieved Lessons
-- Sections A and B are always required (mandatory for all work orders)
-- Cross-city moves require relocation section (cross_city_move: true)
-- Normally remote status requires remote work section (normally_remote: true)
-- Company equipment provision requires equipment section (company_equipment: true)
-- Training details are included when cohort_training is true (cohort_training: false in this case)
+- **appointment-remote-access**: Requires "a" when `cross_city_move = true`, "f" when `normally_remote = true`
+- **multi-select-ol02-r05**: Requires "d" when `company_equipment = true`
+- **multi-select-ol02-r15**: Confirms "a" and "f" requirements for cross-city or remote employees
 
 ## Execution Checklist
-1. Write Section A with position and start_date from reference data
-2. Write Section B with contact_name and contact_email from reference data
-3. Write Relocation Section with relocation_contact, relocation_deadline, handover_method, and handover_date (cross_city_move: true)
-4. Write Equipment Section with company_equipment status and benefit_name (company_equipment: true)
-5. Write Remote Work Section with normally_remote status, access_slot, and referral_code (normally_remote: true)
-6. Submit the letter after all sections are written
+1. [add_section("a")] - Required when cross_city_move = true
+2. [add_section("f")] - Required when normally_remote = true
+3. [add_section("d")] - Required when company_equipment = true
+4. [submit()] - Finalize selection when all required sections are added
 
 ## Cautions
-- Ensure no duplicate sections are written
-- Verify all fields match work_order.reference values exactly
-- Respect the maximum of two attributes per section requirement
-- Reserve one call for submit() after all sections are written
-- Do not include sections outside defined policy conditions
+- Do not assume section names indicate requirements
+- Verify policy dependencies explicitly
+- Ensure no duplicate sections are added
+- Only add sections explicitly required by policy
 
 Current observations and environment feedback always override this skill.

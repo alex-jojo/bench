@@ -1,36 +1,38 @@
-# Mapped Rows from Index and Dictionary
+# Year-End Adjustment Mapping Workflow  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Generate `mapped_rows` by expanding the account group and applying mapping using pre-existing `account_index` and `dictionary_attached`, while preserving the year-end adjustment batch's separate entries.
+## Purpose  
+Generate `mapped_rows` by expanding account/store groups and mapping source rows to reporting lines, preserving the year-end adjustment batch's entries.  
 
-## Possible Strategies
-1. Expand the account group to unlock detailed account data (`account_expanded`) if not already available.
-2. Use `map_lines` to assign reporting lines to original postings, leveraging the pre-existing `account_index` and `dictionary_attached`.
-3. Publish the worksheet once `mapped_rows` is confirmed.
+## Possible Strategies  
+1. Verify `dictionary_attached` and `account_index` are available from starting stock.  
+2. Expand `account` and `store` groups to unlock `source_rows` if not already present.  
+3. Use `map_lines` to assign reporting lines to `source_rows`, ensuring batch entries remain intact.  
+4. Publish `mapped_rows` once validated.  
 
-## Retrieved Lessons
-- **dependency-r02-r05**: Prioritize account expansion (`expand_account`) before mapping to ensure data accessibility.
-- **expand-group-to-expanded-output**: Use single-group expansion for account data without period/store overhead.
-- **dependency-r02-r17**: Confirm `account_index` and `dictionary_attached` are available before invoking `map_lines`.
+## Retrieved Lessons  
+- **load-dictionary-and-index-accounts**: Confirms foundational setup with `dictionary_attached` and `account_index`.  
+- **dependency-r02-r08**: Prioritizes sequential expansion of period/store/account groups.  
+- **dependency-r02-r06**: Uses `map_lines` directly after ensuring prerequisites are met.  
 
-## Execution Checklist
-1. **Check Account Expansion**:  
-   - If `account_expanded` is missing, call `expand_account` to generate it.  
-   - Verify `account_expanded` is added to available_outputs.  
+## Execution Checklist  
+1. **Verify Prerequisites**:  
+   - Confirm `dictionary_attached` and `account_index` are in `available_outputs`.  
+   - Check if `source_rows` exist (if not, expand `account` and `store`).  
+2. **Expand Groups**:  
+   - If `source_rows` are missing:  
+     - Apply `expand_account` to unlock `source_rows`.  
+     - Apply `expand_store` if store grouping is required.  
+3. **Map Lines**:  
+   - Apply `map_lines` to assign reporting lines to `source_rows`, producing `mapped_rows`.  
+4. **Publish**:  
+   - Use `publish` to submit the worksheet once `mapped_rows` is confirmed in `available_outputs`.  
 
-2. **Map Lines**:  
-   - Execute `map_lines` to assign reporting lines to original postings.  
-   - Confirm `mapped_rows` is produced and replaces `source_rows` in available_outputs.  
-
-3. **Publish**:  
-   - Call `publish` to submit the worksheet as the deliverable.  
-   - Ensure no prerequisites (e.g., missing `dictionary_attached`) void the candidate.  
-
-## Cautions
-- **Avoid Redundant Expansions**: Skip `expand_period`/`expand_store` as the deliverable does not require period/store grouping.  
-- **Dependency on Dictionary**: If `dictionary_attached` is missing, the candidate is voided (though starting_stock includes it).  
-- **Work Unit Limits**: Use 3 work units for expansion and mapping; reserve 0 for publication.  
+## Cautions  
+- Avoid redundant expansions (e.g., skip `expand_period` if `period_expanded` is already present).  
+- Ensure `source_rows` are accessible before mapping to prevent workflow failure.  
+- Preserve batch entries by avoiding aggregation (`store_totals`) until final verification.  
+- Do not apply `map_lines` without `dictionary_attached` or `account_index`.  
 
 Current observations and environment feedback always override this skill.

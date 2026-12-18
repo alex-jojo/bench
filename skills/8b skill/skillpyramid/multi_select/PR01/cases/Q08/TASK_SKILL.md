@@ -3,53 +3,59 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by determining applicable checks based on public attributes, inspecting material evidence, and submitting compliant reports with final decisions.
+Review a supplier application by determining applicable checks based on public attributes, inspecting required materials, and submitting a decision (approve/request_changes) based on findings.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute-based rules
-2. Inspect each applicable check's material evidence
-3. Compile findings with evidence IDs
-4. Submit report with final decision (approve/request_changes)
+1. Use attribute-based rules to identify applicable checks:
+   - Always inspect Check A (Entity Identity)
+   - Inspect Check D (Platform Payment Authorization) when settlement_channel is platform
+   - Inspect Check E (Data Processing Terms) when data_access is personal
+   - Inspect Check F (Onsite Staff Credentials) when onsite_service is true
+
+2. Execute inspections in parallel to optimize tool_call_budget
+3. Submit findings after completing all applicable checks
 
 ## Retrieved Lessons
-- Always inspect checks A and B first
-- Check C and D are mutually exclusive
-- Check E is required for personal data access
-- Check D is required for platform settlement channel
-- Complete all applicable checks regardless of findings
+- Check A is always required (no attribute dependency)
+- Check D required when settlement_channel is platform
+- Check E required when data_access is personal
+- Check F required when onsite_service is true
+- Check B depends on supplier_tier or data_access (unconfirmed)
+- Check C depends on settlement_channel being direct (not applicable here)
 
 ## Execution Checklist
-1. **Check A (Entity Identity)**: 
-   - Inspect using `inspect("P1","A")`
-   - Verify applicant name matches credential
-   - Record finding (consistent/mismatch) and evidence ID
+1. **Identify applicable checks** based on current profile:
+   - Check A (always required)
+   - Check D (settlement_channel: platform)
+   - Check E (data_access: personal)
 
-2. **Check B (Account Ownership)**: 
-   - Inspect using `inspect("P1","B")`
-   - Compare account owner's entity ID with applicant
-   - Record finding (consistent/mismatch) and evidence ID
+2. **Inspect materials** for each applicable check:
+   - Call `inspect("P1", "A")`
+   - Call `inspect("P1", "D")`
+   - Call `inspect("P1", "E")`
 
-3. **Check D (Platform Payment Authorization)**: 
-   - Inspect using `inspect("P1","D")`
-   - Verify authorizing entity and signature
-   - Record finding (consistent/invalid) and evidence ID
+3. **Collect findings** from successful inspections:
+   - Store `check_id`, `finding`, and `evidence_id` from each inspect call
 
-4. **Check E (Data Processing Terms)**: 
-   - Inspect using `inspect("P1","E")`
-   - Confirm purpose limitations, access controls, deletion terms
-   - Record finding (consistent/missing) and evidence ID
-
-5. **Final Submission**:
-   - Use `submit_report("P1",{checks:[...],decision:"approve/request_changes"})`
-   - Include all applicable checks with findings and evidence IDs
-   - Use "request_changes" if any defective findings are detected
+4. **Submit report** with all applicable checks:
+   - Format report as: 
+     ```json
+     {
+       "checks": [
+         {"check_id": "A", "finding": "...", "evidence_id": "..."},
+         {"check_id": "D", "finding": "...", "evidence_id": "..."},
+         {"check_id": "E", "finding": "...", "evidence_id": "..."}
+       ],
+       "decision": "approve" or "request_changes"
+     }
+     ```
+   - Call `submit_report("P1", report)`
 
 ## Cautions
-- Check C and D are mutually exclusive (only one applies)
-- Always inspect checks A and B first
-- Tool call budget is limited to 12 calls
-- Defective material requires additional inspection
-- Submission finalizes the review process
-- Do not inspect non-applicable checks to conserve budget
+- The policy is fixed across all applications but may have unconfirmed dependencies (e.g., Check B's conditions)
+- Always verify findings against inspection results before submitting
+- Reserve one tool call for submission (12th call may submit)
+- Defective findings (e.g., "subject_identity_mismatch") require "request_changes" decision
+- Current observations and environment feedback always override this skill
 
 Current observations and environment feedback always override this skill.

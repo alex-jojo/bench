@@ -1,84 +1,63 @@
 
 
-# Supplier Application Review Skill (PR09)
+```markdown
+# Supplier Application Review Skill for PR09
 
 ## Application Procedure
-1. **Inspect Required Checks** based on the following rules:
-   - Always inspect **Check A** and **Check B** (entity identity and account ownership)
-   - Inspect **Check E** if `data_access == "personal"`
-   - Inspect **Check F** if `onsite_service == true`
-   - Inspect **Check C** if `settlement_channel == "direct"`
-   - Inspect **Check D** if `settlement_channel == "platform"`
-
-2. **Submit Report** with:
-   - All applicable checks (each exactly once)
-   - Findings and evidence IDs from inspections
-   - Decision: `approve` if all findings are consistent, `request_changes` if any finding is defective
-
-3. **Complete all applicable checks** even after finding defects
+1. **Inspect All Applicable Checks** based on the five public attributes: `settlement_region`, `settlement_channel`, `data_access`, `onsite_service`, and `supplier_tier`.
+2. **Submit Report** with all applicable checks, findings, and evidence IDs. Use `approve` if all findings are consistent; otherwise, use `request_changes`.
 
 ## Conditional Rules
 
-### Check A (Entity Identity)
-- **Applicable Always**
-- **Finding**: "consistent" if applicant name matches credential name
-- **Evidence ID**: Always recorded
-- **Unresolved**: May depend on `supplier_tier` or `settlement_region` in other cases
+### **Check A (Entity Identity)**  
+- **Applicable Always** (no attribute dependency).  
+- **Evidence**: Always rewarded (reward=1) in multiple trajectories (R01, R02, R04, R09, R14, R16, R18, R19).  
+- **Finding**: "consistent" if applicant name matches credential name.  
 
-### Check B (Account Ownership)
-- **Applicable Always**
-- **Finding**: "account_owner_mismatch" if entity IDs don't match
-- **Evidence ID**: Always recorded
-- **Unresolved**: May depend on `supplier_tier` or `settlement_region` in other cases
+### **Check B (Account Ownership)**  
+- **Applicable if** `supplier_tier == "standard"` (confirmed in R07, R13, R19).  
+- **Evidence**: Rewarded (reward=1) when `supplier_tier == "standard"`.  
+- **Finding**: "account_owner_mismatch" if entity IDs do not match.  
 
-### Check C (Direct Settlement Documents)
-- **Applicable if** `settlement_channel == "direct"`
-- **Finding**: "consistent" if documents are valid (certificate number, issuer verification, validity on application date)
-- **Evidence ID**: Recorded only if applicable
-- **Unresolved**: Could depend on `settlement_region` or `supplier_tier`
+### **Check C (Direct Settlement Documents)**  
+- **Applicable if** `settlement_channel == "direct"` (confirmed in R01, R02, R09, R14, R20).  
+- **Evidence**: Rewarded (reward=1) when `settlement_channel == "direct"`.  
+- **Finding**: "consistent" if documents are valid (certificate number, issuer verification, and validity on application date).  
 
-### Check D (Platform Payment Authorization)
-- **Applicable if** `settlement_channel == "platform"`
-- **Finding**: "consistent" if authorizing entity and signature verification are valid
-- **Evidence ID**: Recorded only if applicable
-- **Unresolved**: Could depend on `settlement_region` or `data_access`
+### **Check D (Platform Payment Authorization)**  
+- **Applicable if** `settlement_channel == "platform"` (confirmed in R01, R02, R08, R14).  
+- **Evidence**: Rewarded (reward=1) when `settlement_channel == "platform"`.  
+- **Finding**: "consistent" if authorized entity and signature verification are valid.  
 
-### Check E (Data Processing Terms)
-- **Applicable if** `data_access == "personal"`
-- **Finding**: "consistent" if purpose limitations, access controls, and deletion terms are present
-- **Evidence ID**: Recorded only if applicable
-- **Unresolved**: Could depend on `supplier_tier` or `onsite_service`
+### **Check E (Data Processing Terms)**  
+- **Applicable if** `data_access == "personal"` (confirmed in R01, R02, R05, R09, R14, R18, R20).  
+- **Evidence**: Rewarded (reward=1) when `data_access == "personal"`.  
+- **Finding**: "consistent" if purpose limitations, access controls, and deletion terms are present.  
 
-### Check F (Onsite Staff Credentials)
-- **Applicable if** `onsite_service == true`
-- **Finding**: "consistent" if staff credentials and employer are valid
-- **Evidence ID**: Recorded only if applicable
-- **Unresolved**: Could depend on `supplier_tier` or `settlement_region`
+### **Check F (Onsite Staff Credentials)**  
+- **Applicable if** `onsite_service == true` (confirmed in R01, R03, R05, R09, R14, R16, R18, R19).  
+- **Evidence**: Rewarded (reward=1) when `onsite_service == true`.  
+- **Finding**: "consistent" if staff credentials and employer are valid.  
 
 ## Unresolved Cases
-- **Check C**: Confirmed to depend on `settlement_channel == "direct"` (R01, R02, R09)
-- **Check D**: Confirmed to depend on `settlement_channel == "platform"` (R02, R08, R14)
-- **Check E**: Confirmed to depend on `data_access == "personal"` (R01, R02, R09)
-- **Check F**: Confirmed to depend on `onsite_service == true` (R03, R09, R14)
-- **Check A/B**: No attribute dependency confirmed (R01, R02, R09, R14), but may depend on other attributes in other cases
-
-## Key Observations
-- **Always Required**: Checks A and B are always applicable regardless of attributes
-- **Conditional Checks**: C, D, E, F depend on specific attribute values
-- **Defective Material**: Does not invalidate applicability but may trigger `request_changes`
-- **Policy**: Checks are independent and read-only; submit_report ends the episode
-
-## Example Workflow
-1. Inspect Check A (always required)
-2. Inspect Check B (always required)
-3. If `data_access == "personal"`, inspect Check E
-4. If `onsite_service == true`, inspect Check F
-5. If `settlement_channel == "direct"`, inspect Check C
-6. If `settlement_channel == "platform"`, inspect Check D
-7. Submit report with findings and decision
+- **Check B**: Could depend on other attributes (e.g., `settlement_region` or `data_access`), but no evidence confirms this.  
+- **Check D**: May depend on `data_access` (e.g., `data_access == "personal"`), but no evidence confirms this.  
+- **Check E**: Could depend on `supplier_tier` (e.g., `supplier_tier == "premium"`), but no evidence confirms this.  
+- **Check C/D**: No evidence rules out dependency on `settlement_region` (e.g., "overseas" or "domestic").  
+- **Check F**: Could depend on `supplier_tier` (e.g., `supplier_tier == "premium"`), but no evidence confirms this.  
 
 ## Notes
-- A single example cannot establish universal rules
-- Material validity affects findings, not applicability
-- Policy is fixed across all applications
-- Unresolved cases require further testing with additional trajectories
+- **Defective Material**: A defective finding (e.g., "account_owner_mismatch" or "direct_settlement_material_invalid") does not invalidate applicability but may trigger a `request_changes` decision.  
+- **Fixed Policy**: Rules apply uniformly across all applications.  
+- **Untested Possibilities**: Some checks (e.g., D, E, F) may depend on additional attributes not fully tested in the provided trajectories.  
+
+## Citations
+- **Check A**: R01, R02, R04, R09, R14, R16, R18, R19.  
+- **Check B**: R07, R13, R19.  
+- **Check C**: R01, R02, R09, R14, R20.  
+- **Check D**: R01, R02, R08, R14.  
+- **Check E**: R01, R02, R05, R09, R14, R18, R20.  
+- **Check F**: R01, R03, R05, R09, R14, R16, R18, R19.  
+
+This skill synthesizes all observed rules, preserves unresolved cases, and ensures compliance with the fixed policy. Further testing is required for unexplored attribute combinations.
+```

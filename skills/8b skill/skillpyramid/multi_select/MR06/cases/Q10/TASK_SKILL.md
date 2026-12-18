@@ -1,35 +1,36 @@
-# Room Setup for Presentation, Breakout Groups, and Remote Attendees
+# Device Setup for Training Meeting with Large Group, Remote Attendees, and Breakout Groups
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices based on booking attributes (presentation, breakout groups, remote attendees) to ensure all required devices are on and others are off.
+Configure room devices for a training session with large attendees, remote participants, and breakout groups.
 
 ## Possible Strategies
-1. **Identify Required Devices**: 
-   - **Presentation (true)** → Device `a` must be on.
-   - **Breakout Groups (true)** → Devices `b`, `e`, `f` must be on.
-   - **Remote Attendees (true)** → Device `y` must be off.
-2. **Adjust Devices**: 
-   - Turn on devices not already on (`e`).
-   - Turn off devices not required (`c`, `d`).
-3. **Confirm Readiness**: Call `ready()` after all adjustments.
+1. Enable **Video Conferencing Terminal (d)** for remote attendees
+2. Activate **Main Lighting (a)** for visibility in large meetings
+3. Use **Shared Whiteboard Link (f)** for breakout group collaboration
+4. Activate **Door Occupancy Sign (b)** to manage large group access
+5. Enable **Lectern Amplification (e)** for training session audio support
 
 ## Retrieved Lessons
-- **device-setup-for-training-and-breakout-groups**: Breakout groups require `b`, `e`, `f` to be on. Remote attendees require `y` to be off.
-- **multi-select-mr06-r12**: Presentation and remote attendees require `a` and `b` to be on, `y` off.
-- **multi-select-mr06-r06**: Remote attendees and breakout groups require `y` off, `d` and `f` on (but `d` is not explicitly required here).
+- **Video Conferencing Terminal (d)** is required for remote attendees (confirmed by multiple trajectories)
+- **Main Lighting (a)** is always required for large meetings
+- **Shared Whiteboard Link (f)** is essential for breakout groups
+- **Door Occupancy Sign (b)** is required for large meetings
+- **Lectern Amplification (e)** supports training sessions
 
 ## Execution Checklist
-1. **Check `e`**: If off, call `set_device("e", true)`.
-2. **Check `c`**: If on, call `set_device("c", false)`.
-3. **Check `d`**: If on, call `set_device("d", false)`.
-4. **Verify `y`**: Ensure it is off (already correct in initial state).
-5. **Call `ready()`**: Confirm all required devices are on and others are off.
+1. enable_device("d") - Video Conferencing Terminal for remote attendees
+2. enable_device("a") - Main Lighting for large meeting visibility
+3. enable_device("f") - Shared Whiteboard Link for breakout groups
+4. enable_device("b") - Door Occupancy Sign for large group management
+5. enable_device("e") - Lectern Amplification for training audio
+6. ready() - Confirm room setup completeness
 
 ## Cautions
-- **Unresolved Conflicts**: If `d` is required by an untested attribute (e.g., `training`), it may need to stay on. Verify based on environment feedback.
-- **Policy Gaps**: The policy does not explicitly link `c` to any attribute, so turning it off is assumed unless evidence suggests otherwise.
-- **Remote Attendees**: Ensure `y` remains off unless explicitly required by another attribute (not tested here).
+- Avoid enabling **Projector (c)** without a presentation (presentation = false)
+- Exclude **Background Music (x)** and **Decorative Lights (y)** unless explicitly required
+- Verify all devices align with the policy's attribute-based requirements
+- Do not assume device necessity based solely on attribute names
 
 Current observations and environment feedback always override this skill.

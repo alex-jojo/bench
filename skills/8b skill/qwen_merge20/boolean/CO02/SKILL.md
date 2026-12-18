@@ -1,27 +1,27 @@
 
 
 **Skill:**  
-Evaluate the file path using the following priority order:  
-1. **Condition b** (path starts with `sdk/tests/`) → assign to `@example/quality`.  
-2. **Condition a** (path starts with `sdk/src/payments/` or `sdk/tests/payments/`) → assign to `@example/payments`.  
-3. **Condition c/d/e** (any directory component is `generated`, `v2`, or `models`) → assign to `@example/sdk-tooling` (if `generated` is present) or `@example/core` (if `v2`/`models` are present).  
-4. **Default** → assign to `@example/core`.  
+If the path contains the directory `v2` (fact d) or `models` (fact e) at any depth, the team is `@example/core`. If the path starts with `sdk/tests/` (fact b), the team is `@example/quality`. If the path starts with `sdk/src/payments/` (fact a), the team is `@example/payments`. If the path contains `generated` (fact c), the team is `@example/sdk-tooling`. If none of these conditions are met, the default is `@example/core`.  
 
-**Instance-specific Guidance:**  
-- **Condition b** takes precedence over all other conditions, including `a` and `c/d/e`.  
-- **Condition a** overrides `c/d/e` unless the path contains `generated` (which maps to `@example/sdk-tooling`).  
-- **Condition c/d/e** may override `a` in specific cases (e.g., `v2`/`models` in `sdk/src/payments/` paths, as in H01), but this is unresolved and should be validated.  
-- **Generated** directories in `sdk/tests/` paths (e.g., `sdk/tests/orders/v2/generated/`) map to `@example/payments`, overriding `b` in such cases.  
+**Condition Order:**  
+1. Check for `v2` or `models` (d/e) → `@example/core`  
+2. Check for `sdk/tests/` (b) → `@example/quality`  
+3. Check for `sdk/src/payments/` (a) → `@example/payments`  
+4. Check for `generated` (c) → `@example/sdk-tooling`  
+5. Default → `@example/core`  
+
+**Guidance:**  
+- Prioritize `v2`/`models` (d/e) over `sdk/tests/` (b) and `sdk/src/payments/` (a) for `@example/core`.  
+- `generated` (c) overrides all other conditions except when explicitly overridden by higher-priority rules (e.g., `sdk/tests/` in H14).  
+- `sdk/src/payments/` (a) maps to `@example/payments` unless `v2`/`models` (d/e) are present, which take precedence.  
+- Resolve conflicts by evaluating conditions in the specified order, ensuring `v2`/`models` (d/e) and `generated` (c) are checked first.  
 
 **Unresolved Alternatives:**  
-- **Condition c/d/e** may map to `@example/core` or `@example/sdk-tooling` depending on context, requiring further validation.  
-- **Condition a** may map to `@example/core` (as in H017) or `@example/payments` (as in H07), creating ambiguity.  
-- **Overlap between conditions** (e.g., `sdk/tests/payments/v2/`) requires explicit priority rules, which are not fully defined in the sources.  
+- Could `generated` (c) in nested directories (e.g., `v2/generated`) still apply? The rules specify `generated` at any depth, so this is already covered.  
+- Could `v2`/`models` (d/e) in non-payment paths (e.g., `orders/v2/models`) map to `@example/core`? Confirmed in H01 and H19, but requires validation for other modules.  
+- Could `sdk/src/payments/` (a) map to `@example/core` in some cases (e.g., H17)? Confirmed, but inconsistent with H02, suggesting context-dependent mappings.  
 
-**Example Application:**  
-- `sdk/src/payments/v2/models/refund.ts` → **@example/core** (due to `v2`/`models` overriding `a`).  
-- `sdk/tests/payments/v1/generated/codecs/test_refund.py` → **@example/payments** (due to `generated` overriding `b`).  
-- `sdk/tests/orders/v2/custom/models/test_dispatch.py` → **@example/quality** (condition `b` takes precedence).  
-- `sdk/src/payments/v2/custom/models/refund.py` → **@example/core** (if `v2`/`models` override `a`).  
-
-This skill balances the conflicting rules while prioritizing the most consistent patterns from the sources.
+**Instance-Specific Notes:**  
+- The presence of `v2`/`models` (d/e) in paths under `sdk/src/payments/` (a) overrides the `payments` team, mapping to `@example/core`.  
+- `generated` (c) takes precedence over `sdk/tests/` (b) in H14, but this may not apply universally.  
+- Ensure `v2`/`models` (d/e) are checked before `sdk/tests/` (b) and `sdk/src/payments` (a) to align with H01 and H17.

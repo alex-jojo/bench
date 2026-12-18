@@ -1,51 +1,44 @@
-# Supplier Application Review Framework
+# Supplier Application Review Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Systematically review supplier applications by determining applicable checks based on public attributes, inspecting required checks, and submitting compliant reports with findings and decisions.
+Attribute-based supplier review to determine applicable checks, inspect materials, and submit findings based on policy rules.
 
 ## Possible Strategies
-1. Use attribute-based rules to identify applicable checks (A-F)
-2. Inspect all applicable checks using the inspect tool
-3. Compile findings with evidence IDs from inspections
-4. Submit report with approval or change request decision based on findings
+1. Determine applicable checks using attribute combinations (settlement_channel, data_access, onsite_service, supplier_tier, settlement_region)
+2. Inspect required materials for each applicable check
+3. Document findings and evidence IDs
+4. Submit comprehensive review report with approve/request_changes decision
 
 ## Retrieved Lessons
-- **supplier-application-check-applicability-rules**: 
-  - Check A (Entity Identity) is always required
-  - Check D (Platform Payment Authorization) applies when settlement_channel=platform
-  - Check E (Data Processing Terms) applies when data_access=personal
-  - Check F (Onsite Staff Credentials) applies when onsite_service=true
+- Use attribute-based logic to determine check applicability (max 2 attributes per check)
+- Inspect all applicable checks regardless of initial findings
+- Submit report with all applicable checks and evidence IDs
 
 ## Execution Checklist
-1. **Identify applicable checks** based on current profile:
-   - **Check A**: Always required (no attribute dependency)
-   - **Check D**: Required since settlement_channel=platform
-   - **Check E**: Required since data_access=personal
-   - **Check F**: Required since onsite_service=true
+1. **Determine Applicable Checks**:
+   - Check D (Platform payment authorization) applies because settlement_channel is platform
+   - Check E (Data processing terms) applies because data_access is personal
+   - Check F (Onsite staff credentials) applies because onsite_service is true
 
-2. **Execute inspections** in any order:
-   - Call `inspect("P1", "A")`
-   - Call `inspect("P1", "D")`
-   - Call `inspect("P1", "E")`
-   - Call `inspect("P1", "F")`
+2. **Inspect Materials**:
+   - Call `inspect("P1", "D")` to verify platform payment authorization
+   - Call `inspect("P1", "E")` to check data processing terms
+   - Call `inspect("P1", "F")` to validate onsite staff credentials
 
-3. **Compile findings** from inspection results:
-   - Collect `finding` and `evidence_id` for each applicable check
-   - Verify findings match attribute conditions (e.g., "consistent" for valid documents)
+3. **Collect Findings**:
+   - Record `finding` and `evidence_id` from each inspection result
 
-4. **Submit report** with:
-   - All applicable checks (A, D, E, F)
-   - Findings from inspections
-   - Decision: 
-     - `approve` if all findings are consistent
-     - `request_changes` if any finding is defective
+4. **Submit Report**:
+   - Call `submit_report("P1", {checks: [D, E, F findings], decision: approve/request_changes})`
+   - Use `request_changes` if any finding is defective, otherwise `approve`
 
 ## Cautions
-- Tool call budget is limited (12 calls)
-- Defective material requires additional inspection
-- Ensure all applicable checks are inspected before submission
-- Do not include inapplicable checks (e.g., C for platform settlements)
+- Attribute combinations may vary across applications
+- Policy rules override default expectations
+- Material quality affects inspection outcomes
+- Check applicability must be determined before inspection
+- Complete all checks even after finding defects
 
 Current observations and environment feedback always override this skill.

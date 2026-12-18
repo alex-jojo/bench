@@ -1,35 +1,30 @@
-# Track Map Prediction After Button Press
+# Track Map Prediction for K2 (CD)
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the complete track map after pressing a button and classify the inspection pair's connectivity state before the press.
+Predict the track map after pressing K2 by analyzing the pre-press relationship of inspection pair CD and applying the button's edit to determine the post-press configuration.
 
 ## Possible Strategies
-1. Verify initial track configuration against provided state
-2. Check direct track presence for inspection pair (CD for K2)
-3. Evaluate indirect connectivity through existing tracks
-4. Apply button press to toggle inspection pair track
-5. Predict resulting track configuration
+1. Verify CD track presence in current state (absent)
+2. Assess connectivity between C and D using existing tracks (AC, AE, CE, DE, BD)
+3. Apply K2's edit (add CD track)
+4. Confirm all other tracks remain unchanged
 
 ## Retrieved Lessons
-- **Track Toggle Rule**: Pressing K2 toggles the CD track (add if absent, remove if present)
-- **Initial State**: CD track is absent in current tracks [AB, AC, AE, BD, CE, DE]
-- **Indirect Connectivity Check**: C connected to E (CE), E connected to D (DE) creates indirect path
+- **state-prediction-r06-h04**: CD is disconnected in initial state but connected via AC/AE/DE indirect path
+- **button-press-relationship-check**: K2 toggles CD track (add if absent, remove if present)
+- **state-prediction-r06-h20**: Button press modifies only inspection pair track
 
 ## Execution Checklist
-- **Verify Initial Tracks**: Confirm CD not in [AB, AC, AE, BD, CE, DE]
-- **Check Direct Connection**: CD track is absent
-- **Evaluate Indirect Path**: 
-  - C connected to E (CE)
-  - E connected to D (DE)
-  - Therefore, indirect path exists
-- **Apply Button Press**: K2 toggles CD track (adds it)
-- **Predict Final Tracks**: Original tracks + CD
+- Confirm CD track is absent from initial state (✓)
+- Verify indirect connectivity via AC-AE-DE path (✓)
+- Apply K2 edit to add CD track (✓)
+- Maintain all other tracks (AB, AC, AE, BD, CE, DE) unchanged (✓)
 
 ## Cautions
-- Ensure no other tracks are modified besides the inspection pair
-- Verify indirect paths using current track configuration
-- Account for state-dependent toggle effects
+- Ensure indirect routes are properly accounted for in connectivity checks
+- Verify button edit only modifies CD track
+- No contradictions detected in this state
 
 Current observations and environment feedback always override this skill.

@@ -1,36 +1,37 @@
 ---
-name: od-od02-h02
+name: OD-od02-h02
 description: |
-  Applies "Free shipping" promotion when weekend condition is first true in shared evaluation sequence
+  Applies promotion based on app placement and weekend ordering when conditions are met.
 ---
 
-# Promotion Decision for Weekend Orders
+# OD-od02-h02 Promotion Logic
 
 ## Purpose
-Applies "Free shipping" promotion when order conditions meet the weekend (f) criterion in the shared condition evaluation sequence.
+Determines promotions for orders placed via the app on weekends when specific conditions are met.
 
 ## When to Use
-When evaluating promotions for orders placed on weekends (f), following the shared condition priority order.
+When evaluating promotions for orders with the following characteristics: placed via the app (c = true), on Saturday/Sunday (f = true), and with a subtotal below CNY 200 (d = false).
 
 ## Inputs / Expected Context
-- a: First order status
-- b: Membership status
-- c: App channel usage
-- d: Subtotal ≥ CNY 200
-- e: Store-brand item inclusion
-- f: Weekend order placement
+- Six boolean facts: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend).
+- Promotion conditions: 
+  - Condition 1: `c (app) OR a (first order)` → "Free shipping"
+  - Condition 2: `b (member) AND d (subtotal ≥200)` → "CNY 20 off"
+  - Condition 3: `e (store-brand) OR f (weekend)` → "Double points"
+- Default: "No promotion"
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: conditions are checked | provides: ordered condition results]
-2. Verify the first true condition from evaluation results is f (weekend)
-3. If yes, apply "Free shipping" promotion
-4. If no conditions are met, apply "No promotion" default
+1. [reuse skill: Condition-Evaluation-Logic | when: conditions are evaluated | provides: promotion selection]
 
 ## Verification
-Confirm the condition-evaluation-order skill is called first. Validate that "Free shipping" is only applied when f is the first true condition in the evaluation sequence.
+Confirm promotion selection by checking:
+- The order was placed via the app (c = true) and on a weekend (f = true).
+- The first true condition triggers the correct label ("Free shipping" for app placement).
 
 ## Constraints / Guardrails
-- Must strictly follow the shared condition evaluation order
-- Cannot override condition prioritization
-- Requires all six facts to be available for complete evaluation
-- Only applies "Free shipping" when f is the first true condition
+- Conditions must be evaluated in strict order; earlier conditions override later ones.
+- Facts must be used exactly once across conditions.
+- Only applies to orders with c = true and f = true.
+
+## Output
+Promotion label: "Free shipping" (if c = true), "CNY 20 off" (if b = true and d = true), "Double points" (if f = true), or "No promotion" (if none apply).

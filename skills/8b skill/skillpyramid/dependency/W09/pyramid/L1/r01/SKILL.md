@@ -1,33 +1,34 @@
 ---
 name: dependency-w09-r01
 description: |
-  Provisional Skill: Direct Treated Core Production using reusable treat-core-operation
+  Execute treat_core tool via direct-tool-execution when prerequisites are confirmed via inspection.
 ---
 
 ### Provisional Skill: Direct Treated Core Production  
 **Purpose**  
-Produce `output:treat_core` as a standalone target using the reusable core-treatment operation.  
+Produce `output:treat_core` by reusing the `direct-tool-execution` skill for direct tool execution when prerequisites are confirmed via inspection.  
 
 **When to Use**  
-- When the work order targets `output:treat_core` and starting stock has no prior processing operations.  
-- When `output:treat_core` is required as a direct deliverable without intermediate steps.  
+- When the target output is explicitly `output:treat_core` and all prerequisites are already fulfilled.  
+- When no intermediate steps (e.g., calibration, assembly) are required by the acceptance rule.  
 
 **Inputs / Expected Context**  
-- Starting stock must contain no prior `output:treat_core` unless explicitly allowed.  
-- No prerequisites required for direct treatment operation.  
+- A confirmed `available_outputs` state via `inspect` showing all prerequisites for `treat_core` are met.  
+- The work order explicitly requires `output:treat_core` as the target.  
 
 **Workflow**  
-1. [reuse skill: treat-core-operation | when: direct treatment needed | provides: output:treat_core]  
-2. Verify output availability via inspection.  
-3. Submit the completed `output:treat_core` for delivery acceptance.  
+1. **Inspect** the workpiece to verify prerequisites for `treat_core` are satisfied.  
+2. **Reuse** [reuse skill: direct-tool-execution | when: target is treat_core | provides: direct tool execution]  
+3. **Submit** via `finish_work_order` for local targets or `deliver` for product delivery.  
 
 **Verification**  
-- Confirm `output:treat_core` is in `available_outputs` after execution.  
-- Ensure the operation is recorded in `episode_completed_operations`.  
+- Confirm `output:treat_core` appears in `available_outputs` after execution.  
+- Ensure no missing prerequisites, as indicated by inspection reports.  
 
 **Constraints / Guardrails**  
-- Single-use: Repeating `treat_core` after success scraps the workpiece.  
-- No implicit prerequisites: Assumes `treat_core` can be applied directly unless restricted by context.  
+- **Instance-specific**: Only valid when prerequisites are explicitly confirmed via inspection.  
+- **No Redundancy**: Avoid reuse if prerequisites are unverified to prevent `missing_processing_prerequisite` errors.  
+- **Tool-Specific**: Only applicable for `treat_core` as defined in the work order.  
 
 **Output**  
-- `output:treat_core` produced by the core-treatment station through reusable operation.
+- The `output:treat_core` produced directly by the `treat_core` tool, ready for reuse or submission.

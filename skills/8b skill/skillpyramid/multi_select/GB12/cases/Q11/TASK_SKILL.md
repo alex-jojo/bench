@@ -1,44 +1,47 @@
-# Conditional Gift Box Packing
+# Gift Box Packing Decision
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Determine required items based on order attributes and pack exactly one unit of each required shelf item for gift boxes with conditional inclusion rules.
+Determine which shelf items to include in a gift box based on order attributes like membership, first-time purchase, gift wrapping, and delivery method.
 
 ## Possible Strategies
-1. Evaluate order attributes (member, gift_wrap, courier, birthday, first_order)
-2. Identify required shelf items based on attribute combinations:
-   - **a (Tea)** and **b (Cookies)** when `member` is true
-   - **e (Decorative ribbon)** when `gift_wrap` is true
-   - **f (Extra cushioning pad)** when `courier` is true
-3. Pack exactly one unit of each required item
-4. Seal the box with no extraneous items
+1. Check order attributes: courier=true, gift_wrap=true, member=true, first_order=false, birthday=false
+2. Apply packing rules based on these attributes:
+   - Always include: 
+     - f (Extra cushioning pad) - courier is true
+     - x (Brand sticker) - member is true
+     - y (Coaster) - member is true
+   - Conditional inclusions:
+     - a (Tea) - member is true
+     - b (Cookies) - member is true
+     - d (Tasting sample) - gift_wrap is true
+     - e (Decorative ribbon) - gift_wrap is true
+   - Exclude:
+     - c (Birthday card) - birthday is false
+3. Verify exactly one unit of each required item
+4. Seal the box
 
 ## Retrieved Lessons
-- **Conditional inclusion rules** from "conditional-item-inclusion-based-on-order-attributes" apply:
-  - `member` → a, b
-  - `gift_wrap` → e
-  - `courier` → f
-- **Profile-specific rules** from "multi-select-gb12-r15" add:
-  - `courier` requires f
-  - `gift_wrap` excludes e (conflict resolved by prioritizing explicit attribute rules)
-- **Member benefits** from "multi-select-gb12-r05" confirm a, b are required for members
+- Always include f when courier is true (confirmed in R03, R08, R10, R14, R18, R19)
+- x and y are required for members or first-time orders
+- d and e are required for gift wrapping or first-time orders
+- c is only needed for birthdays
+- Avoid e when gift_wrap is false (R03, R04)
 
 ## Execution Checklist
-1. **Verify attributes**: Confirm `member` (true), `gift_wrap` (true), `courier` (true)
-2. **Pack required items**:
-   - Call `pack("a")` for Tea (member benefit)
-   - Call `pack("b")` for Cookies (member benefit)
-   - Call `pack("e")` for Decorative ribbon (gift_wrap)
-   - Call `pack("f")` for Extra cushioning pad (courier)
-3. **Seal the box**:
-   - Call `seal()` when box contains exactly [a, b, e, f] with no extras
+- Confirm courier=true → include f
+- Confirm member=true → include x and y
+- Confirm gift_wrap=true → include d and e
+- Confirm birthday=false → exclude c
+- Confirm member=true → include a and b
+- Verify exactly one unit of each required item (a, b, d, e, f, x, y)
+- Call seal() when box contains exactly these items
 
 ## Cautions
-- Avoid adding items not explicitly required by attributes (e.g., c, d, x, y)
-- Ensure exactly one unit of each required item
-- Courier requires f even if other conditions vary
-- Member status guarantees a and b inclusion
-- Gift_wrap requires e despite profile-specific exclusions
+- Assumes policy constraints are correctly implemented
+- Some conditions are untested (e.g., y when courier is true)
+- Avoid adding extra items or omissions
+- Verify all required items are included before sealing
 
 Current observations and environment feedback always override this skill.

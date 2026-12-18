@@ -1,36 +1,33 @@
 ---
 name: dependency-cu08-cu08-r13
 description: |
-  Sequential Component Installation for Print Readiness with Text Foundation
+  Installs print-ready components by reusing a shared core dependency chain
 ---
 
-### Sequential Component Installation for Print Readiness with Text Foundation
+### Provisional Skill: Sequential Component Installation for Print Readiness  
 
 **Purpose**  
-Installs prerequisite components in a validated order to achieve `print_ready`, leveraging a reusable text installation sequence.
+Installs print-ready components by reusing a shared core dependency chain and finalizing with print installation.  
 
 **When to Use**  
-- When `print_ready` is required as a final output  
-- When starting_stock includes `runtime_ready` but lacks subsequent components  
+When print_ready output is required after installing runtime, glyph, font, text, layout, raster, and pdf components in sequence.  
 
 **Inputs / Expected Context**  
-- `runtime_ready` from `starting_stock`  
-- No prior `layout_ready`, `raster_ready`, or `print_ready` components  
+- Starting stock with no pre-installed components  
+- Available work units for installation steps  
+- No prior installation of the seven shared components  
 
 **Workflow**  
-1. [reuse skill: runtime-glyph-font-text-installation | when: runtime_ready | provides: text_ready]  
-2. [reuse skill: install_layout | when: layout_ready | provides: layout_ready]  
-3. [reuse skill: install_raster | when: raster_ready | provides: raster_ready]  
-4. [reuse skill: install_print | when: print_ready | provides: print_ready]  
+1. [reuse skill: sequential-component-installation | when: install shared components | provides: runtime, glyph, font, text, layout, raster, pdf]  
+2. Install `print_ready` using `install_print`  
 
 **Verification**  
-- Confirm `text_ready`, `layout_ready`, `raster_ready`, and `print_ready` are in `available_outputs`  
-- Ensure no irreversible failures occurred during installation  
+Confirm all seven shared components are in `available_outputs` from the reused skill, then verify `print_ready` is installed last. Submission is only valid when all required outputs (shared components + print_ready) are present.  
 
 **Constraints / Guardrails**  
-- Must install components in sequence: text → layout → raster → print  
-- Missing any step voids the image and ends the order  
-- Cannot install non-sequential components (e.g., `font`) without voiding the image  
+- Strict installation order: skipping or reordering steps voids the image  
+- Each component must be installed exactly once  
+- Missing prerequisites at any step causes irreversible failure  
 
 **Output**  
-- `print_ready` as the final output of the sequence
+All seven shared components (`runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, `layout_ready`, `raster_ready`, `pdf_ready`) and `print_ready` ready for use in downstream tasks

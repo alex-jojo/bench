@@ -1,48 +1,44 @@
 ---
-name: ht-ht08-h16
+name: ht08-h16
 description: |
-  Hotel selector for scenario where condition a (meeting before 09:00) is the first true condition
+  Selects hotel based on condition evaluation workflow for early meeting scenario
 ---
 
-## Skill Induction for H16
-
-**Observations Established:**
-- **Condition a (meeting before 09:00)**: True (08:20 meeting).  
-- **Condition b (intercity train arrival)**: True (train from neighboring city).  
-- **Condition d (arrival after 22:00)**: True (23:10 check-in).  
-- **Condition f (multiple travelers)**: True (lead guest + colleague).  
-
-**Key Deductions:**
-- The first true condition is **a**, which prioritizes hotels aligned with early morning meetings.  
-- **Hechuan Hotel** was submitted but marked incorrect, ruling it out for this scenario.  
-- **Default** (if all conditions false) is irrelevant here, as **a** is true.  
+# HT-ht08-h16: Condition Evaluation for Early Meeting Scenario
 
 ## Purpose
-Determines hotel selection when condition `a` (meeting before 09:00) is the first true condition in the evaluation sequence.
+Selects the appropriate hotel for trips with a meeting scheduled before 09:00 on the day after check-in, delegating condition evaluation to a shared process.
 
 ## When to Use
-- When condition `a` is strictly true (meeting starts before 09:00 on the day after check-in)
-- As part of the prioritized condition evaluation sequence `a → b → c`
+- When a trip has a meeting scheduled before 09:00 on the day after check-in
+- When conditions a, b, c, or their negations are explicitly met
+- When the default fallback is required for this specific scenario
 
 ## Inputs / Expected Context
-- Evaluation of conditions `a`, `b`, and `c` in sequence
-- Confirmation that `a` is the first true condition in the evaluation order
+- Trip itinerary with check-in date/time
+- Meeting schedule (condition a)
+- Intercity transportation type (condition b)
+- Booking duration (condition c)
+- Arrival time relative to check-in date (condition d)
+- Lead guest's visit history (condition e)
+- Group size (condition f)
 
 ## Workflow
-1. Check if condition `a` is true (meeting before 09:00)
-2. [reuse skill: condition-a-hotel-selector | when: a is true | provides: hotel selection for condition a]
-3. If `a` is overridden by a later condition (e.g., `b` or `c`), defer to those conditions
-4. If all conditions are false, use the default hotel (Hechuan)
+[reuse skill: condition-evaluation-workflow | when: conditions a→b→c evaluation | provides: ordered condition checking]
+1. Delegates condition evaluation to the shared process
+2. Applies the first true condition's hotel selection
+3. Uses default fallback if all conditions are false
 
 ## Verification
-- Confirm hotel selection aligns with condition `a` prioritization
-- Validate evaluation order (`a → b → c`) is respected
-- Ensure default hotel (Hechuan) is used when all conditions are false
+- Confirm condition evaluation is delegated to shared process
+- Validate hotel selection follows condition evaluation order
+- Ensure default fallback is used when all conditions are false
 
 ## Constraints / Guardrails
-- Cannot override condition `a` if it is explicitly the first true condition
-- Must respect the evaluation order (`a → b → c`) when determining the correct hotel
-- Default hotel (Hechuan) is only used when all conditions are false
+- Requires proper condition data for accurate evaluation
+- Assumes conditions are mutually exclusive when multiple are true
+- Does not handle hotel-specific mappings; relies on shared process
 
 ## Output
-- Hotel selection based on the first true condition in the evaluation sequence
+- Hotel selected based on first true condition (a→b→c)
+- Default fallback hotel if all conditions are false

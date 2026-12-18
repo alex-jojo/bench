@@ -1,31 +1,34 @@
-# Codeowners Team Identification
+# Codeowners Team Assignment
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Identify the correct team for file paths in the SDK repository based on directory structure, prioritizing SDK tooling for paths with generated/v2/models components, payments directories, or tests.
+Determine the correct team ownership for a file path by evaluating directory structure and filename patterns against predefined rules.
 
 ## Possible Strategies
-1. **Check for generated/v2/models**: If any directory component is exactly `generated`, `v2`, or `models` at any depth, map to `@example/sdk-tooling`.
-2. **Check for payments directory**: If the directory immediately after `sdk/src/` or `sdk/tests/` is `payments`, map to `@example/payments`.
-3. **Check for tests directory**: If the path starts with `sdk/tests/`, map to `@example/quality`.
-4. **Default**: If none of the above conditions apply, map to `@example/core` (filename ends with `.py`).
+1. Split the path into components and identify the filename
+2. Check if the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments` (condition a)
+3. If condition a is met, assign to `@example/payments`
+4. If condition a is not met, check if the path starts with `sdk/tests/` (condition b)
+5. If condition b is met, assign to `@example/quality`
+6. If conditions a/b are not met, check for `generated`, `v2`, or `models` directories at any depth (conditions c/d/e)
+7. If any of c/d/e are met, assign to `@example/sdk-tooling`
+8. If none of the conditions are met, default to `@example/core`
 
 ## Retrieved Lessons
-- **Generated/v2/models priority**: Paths with `generated`, `v2`, or `models` directories at any depth map to `@example/sdk-tooling`, overriding payments and tests directories.
-- **Payments directory precedence**: Paths under `sdk/src/payments/` or `sdk/tests/payments/` map to `@example/payments`, taking priority over tests directories.
-- **Tests directory mapping**: Paths starting with `sdk/tests/` map to `@example/quality`, overriding other conditions unless payments directories are present.
-- **Default fallback**: If no conditions are met, map to `@example/core` for files ending with `.py`.
+- Paths meeting condition a (payments directory) are owned by `@example/payments` (CO-co05-h10, CO-co05-h04)
+- Paths starting with `sdk/tests/` (condition b) are owned by `@example/quality` (CO-co05-h17, CO-co05-h10)
+- Paths containing `models` directory (condition e) are owned by `@example/sdk-tooling` (CO-co05-h14)
+- Default team for paths not meeting any conditions is `@example/core` (CO-co05-h20)
 
 ## Execution Checklist
-- **Check for generated/v2/models**: Verify if any directory component is `generated`, `v2`, or `models` at any depth.
-- **Check payments directory**: Confirm if the directory immediately after `sdk/src/` or `sdk/tests/` is `payments`.
-- **Check tests directory**: Confirm if the path starts with `sdk/tests/`.
-- **Default fallback**: If none of the above conditions are met, apply the default mapping to `@example/core`.
+- Split the path into components: sdk, src, payments, v2, generated, models, refund.ts
+- Check if the directory immediately after `sdk/src/` is `payments` → Yes (condition a met)
+- Assign team `@example/payments` as condition a takes precedence over other conditions
 
 ## Cautions
-- **Order matters**: Generated/v2/models directories override payments and tests directories.
-- **Nested directories**: `generated` or `models` in subdirectories still trigger SDK tooling.
-- **Filename endings**: `.py` files default to `@example/core` unless overridden by directory conditions.
+- Conditions must be evaluated in strict order (a > b > c/d/e)
+- Generated/v2/models directories only trigger their conditions if earlier conditions (a/b) are not met
+- Filename extensions (.py) are only relevant for condition f which is not applicable here
 
 Current observations and environment feedback always override this skill.

@@ -1,37 +1,34 @@
 ---
 name: dependency-r02-r07
 description: |
-  Generate store totals by expanding the store group and aggregating the results.
+  Generate store totals via indexed mapping with reusable foundational steps
 ---
 
-# Generate Store Totals
+### Store Totals Generation via Indexed Mapping  
+**Purpose**  
+Produce `store_totals` by mapping source rows to reporting lines and aggregating results, leveraging reusable foundational operations for dictionary loading and indexing.
 
-## Purpose
-Produce `store_totals` by expanding the store group and aggregating the mapped data.
+**When to Use**  
+When `store_totals` is required as a deliverable, and `starting_stock` includes unprocessed data and the supplier's batch.  
 
-## When to Use
-- The deliverable explicitly requires `store_totals`.
-- The worksheet contains the base batch (`starting_stock`).
-- The `store_expanded` group is available or can be generated via expansion.
+**Inputs / Expected Context**  
+- `starting_stock` must include the supplier's batch and unprocessed data.  
+- No prior `dictionary_attached` or `account_index` outputs.  
 
-## Inputs / Expected Context
-- A worksheet containing the supplier's base batch (`starting_stock`).
-- A specified group type (store) to expand.
-- Sufficient work units to execute the `expand_store` tool, `aggregate`, and `publish`.
+**Workflow**  
+1. **Load Dictionary and Index Accounts**:  
+   [reuse skill: load-dictionary-and-index-accounts | when: supplier's batch available | provides: dictionary_attached and account_index]  
+2. **Map Lines**: Apply `map_lines` to assign reporting lines using `account_index`.  
+3. **Aggregate**: Use `aggregate` to compute totals by period, store, and line from `mapped_rows`.  
+4. **Publish**: Finalize with `publish` after confirming `store_totals` generation via `aggregate`.  
 
-## Workflow
-1. [reuse skill: expand-group-to-expanded-output | when: store_expanded needed | provides: store_expanded]
-2. Execute `aggregate` to calculate totals for the expanded store data.
-3. Call `publish` to submit the worksheet as the deliverable.
+**Verification**  
+Confirm `dictionary_attached`, `account_index`, `mapped_rows`, and `store_totals` appear in `available_outputs` after execution.  
 
-## Verification
-- Confirm `store_expanded` is present after expansion.
-- Ensure `aggregate` and `publish` complete without voiding the candidate.
+**Constraints / Guardrails**  
+- Requires `starting_stock` to contain the supplier's batch.  
+- Fails if `dictionary_attached` or `account_index` are already present (redundant operations void the candidate).  
+- `aggregate` must complete successfully; partial work units may block final publication.  
 
-## Constraints / Guardrails
-- **Single Group Expansion**: Only the store group is expanded here.
-- **Preprocessing Assumption**: Assumes `store_expanded` is available or can be generated.
-- **Irreversible Failure**: Missing prerequisites (e.g., `store_expanded`) voids the candidate.
-
-## Output
-The worksheet containing `store_totals` and the deliverable published as-is.
+**Output**  
+Provides `store_totals` as the final deliverable, validated through `publication_accepted` and `task_success` in trajectory R07.

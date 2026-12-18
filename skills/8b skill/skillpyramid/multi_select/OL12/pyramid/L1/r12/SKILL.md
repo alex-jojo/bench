@@ -1,37 +1,41 @@
 ---
 name: multi-select-ol12-r12
 description: |
-  Section Inclusion Based on Attributes and Field Accuracy
+  Determines required onboarding sections based on employee attributes with mandatory appointment inclusion
 ---
 
-# Section Inclusion Based on Attributes and Field Accuracy  
+# Onboarding Section Selector
 
 ## Purpose
-Determines which sections to include in an onboarding letter based on employee attributes and field accuracy requirements.
+Identifies required onboarding sections using employee attributes while ensuring mandatory appointment inclusion through reuse.
 
 ## When to Use
-When generating an onboarding letter with conditional section inclusion based on employee attributes and exact field value matching.
+- When selecting onboarding sections for new employees
+- As part of automated onboarding workflow setup
 
 ## Inputs / Expected Context
-- Employee's attributes: `cross_city_move`, `cohort_training`, `support_requested`, `normally_remote`
-- Reference values for all sections, including conditional sections
+- Employee attributes: cross_city_move, support_requested, cohort_training, company_equipment, normally_remote
+- Onboarding workflow context
 
 ## Workflow
-1. [reuse skill: always-required-sections | when: foundational sections needed | provides: Position & Start Date, Contact Info]
-2. If `cross_city_move` is true, include relocation-related sections (e.g., `relocation_contact`, `relocation_deadline`)
-3. If `cohort_training` is true, include training session details from section `f` with exact `access_slot` value from reference
-4. Validate all fields against reference values for correctness
+1. [reuse skill: always-appointment | when: onboarding workflow starts | provides: mandatory appointment inclusion]
+2. [reuse skill: onboarding-contact | when: onboarding workflow | provides: b (Onboarding contact)]
+3. Evaluate conditional requirements:
+   - If company_equipment = true → add d (Equipment handover)
+   - If cohort_training = true → add c (Training schedule)
+   - If support_requested = true and cross_city_move = true → add e (Relocation support)
+   - If normally_remote = true → add f (Remote access)
+4. Exclude x (Referral award) and y (Anniversary benefit) as untested
 
 ## Verification
-Confirm:
-- Sections a/b are present via reuse reference with correct values
-- Conditional sections match attribute requirements
-- All fields exactly match reference values
+- Confirm mandatory sections a and b are present
+- Validate conditional sections match attribute values
+- Ensure no untested sections are included
 
 ## Constraints / Guardrails
-- Must use exact reference values for all fields
-- Cannot omit sections a/b (handled via reuse)
-- Conditional logic must align with attribute states
+- Cannot override mandatory section a
+- Conditional sections must align with explicit policy rules
+- Untested sections (x, y) must be excluded
 
 ## Output
-Onboarding letter containing mandatory sections a/b and conditionally required sections based on employee attributes, with all fields matching reference values
+- Complete set of required onboarding sections with mandatory appointment inclusion

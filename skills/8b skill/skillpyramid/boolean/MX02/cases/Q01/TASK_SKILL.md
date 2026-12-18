@@ -3,34 +3,34 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on sender role, deadlines, customer impact, and urgent action using structured evaluation conditions.
+Evaluates email priority by checking service failure, business impact, deadlines, executive involvement, and urgent requests using standardized conditions to assign P0-P3.
 
 ## Possible Strategies
-1. Check if sender is executive (e) or deadline (d) present using priority-determinant-e-d
-2. If no executive/deadline, evaluate service failure (a) and customer impact (b) for P0
-3. If no service failure, check for deadline (d), executive (e), or urgent request (f) for P1
-4. If no such conditions, check for no workaround (c) for P2
-5. Default to P3 if none of the above conditions are met
+1. Extract facts from the email: 
+   - a = service failure? (False - service is normal)
+   - b = business affected? (True - customer work blocked)
+   - c = no workaround? (False - workaround available)
+   - d = deadline stated? (True - November 10 at 09:00)
+   - e = executive sender? (True - Chief Operating Officer)
+   - f = urgent request? (False - "follow usual schedule")
+2. Apply condition-priority-evaluation in order:
+   - Condition 1: (a AND b) OR (d AND e) → (False AND True) OR (True AND True) = False OR True = **True** → P0
+   - Conditions 2-3 are skipped due to condition 1 being true
 
 ## Retrieved Lessons
-- Priority-determinant-e-d: Executive senders (e) and deadlines (d) trigger P1, with both triggering P0
-- mx-mx02-h11: Service failure (a) + customer impact (b) override all other conditions for P0
-- mx-mx02-h05: Deadline (d) + urgent request (f) override for P2
-- mx-mx02-h06: Customer impact (b) + no workaround (c) trigger P2
+- mx-email-priority: Use (d AND e) for deadline + executive to trigger P0
+- condition-priority-evaluation: Prioritize (d AND e) over other conditions when true
+- mx-email-deadline-priority: Stated deadlines (even near-term) trigger P0 when combined with executive sender
 
 ## Execution Checklist
-- Check sender role: "Chief Operating Officer" → e = true
-- Check for deadline: "delivery must be completed by 09:00 on November 10" → d = true
-- Check customer impact: "customer has confirmed that their work is blocked" → b = true
-- Check urgent request: "Please follow up on the usual schedule" → f = false
-- Check service failure: "internal processing service is running normally" → a = false
-- Check workaround: "workaround is available" → c = false
+- Confirm sender role (e) is executive
+- Verify deadline (d) is explicitly stated
+- Check if (d AND e) is true
+- Assign P0 if conditions met
 
 ## Cautions
-- Prioritize executive (e) and deadline (d) conditions first
-- Verify that "follow up on usual schedule" indicates no urgent request (f)
-- Confirm service status ("running normally") negates service failure (a)
-- Ensure customer impact (b) is evaluated only if a is false
-- Default to P3 only if all conditions (e, d, a, b, f, c) are false
+- Do not assume deadline urgency without explicit statement
+- Executive sender (e) alone does not trigger P0 without a deadline
+- Always validate all six facts (a, b, c, d, e, f) are accounted for
 
 Current observations and environment feedback always override this skill.

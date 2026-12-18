@@ -1,42 +1,44 @@
 ---
 name: multi-select-pr04-r18
 description: |
-  Supplier application review with entity identity verification
+  Supplier Application Review Rules with Attribute-Based Applicability Checks
 ---
 
-# Provisional Skill for Supplier Application Review
+# Supplier Application Review Rules with Attribute-Based Applicability Checks
 
-## Applicability Rules
-- **Check A (Entity Identity)**  
-  **Always applies** as a required precondition for all supplier applications.  
-  *Delegated to atomic skill `check-entity-identity`.*
+## Purpose
+Define applicability rules for supplier application checks by delegating logic to a shared atomic skill.
 
-- **Check D (Platform Payment Authorization)**  
-  **Applies if** `settlement_channel == "platform"`  
+## When to Use
+- When determining which checks to inspect for a supplier application
+- When evaluating applicability based on settlement_channel, data_access, supplier_tier, and onsite_service
 
-- **Check F (Onsite Staff Credentials)**  
-  **Applies if** `onsite_service == true`  
+## Inputs / Expected Context
+- Application attributes: settlement_channel, data_access, supplier_tier, onsite_service, settlement_region
 
-## Procedure
-1. **[reuse skill: check-entity-identity | when: Check A required | provides: Entity identity verification]**  
-   - Always inspect Check A as a mandatory precondition.
+## Workflow
+1. **Delegate Applicability Checks**:  
+   - Use [check-applicability-attribute-rules] to determine applicable checks based on attribute values.  
+   - Always inspect Check A unless contradicted by future data.  
+2. **Execute Applicable Checks**:  
+   - For each applicable check, perform the inspection workflow using the inspect tool.  
+   - Collect findings and evidence IDs from successful inspections.  
+3. **Submit Report**:  
+   - Include findings from applicable checks with evidence IDs.  
+   - Use `approve` if all findings are consistent; otherwise, request changes.  
 
-2. Inspect applicable checks based on observed rules:  
-   - Check D if `settlement_channel == "platform"`  
-   - Check F if `onsite_service == true`  
-   - Inspect other checks (B, C, E) if their conditions are determined by additional data.
+## Verification
+- Confirm attribute values match defined conditions in [check-applicability-attribute-rules]  
+- Validate that only applicable checks are inspected  
+- Ensure findings align with attribute-based rules  
 
-3. **Submit report** with findings and evidence IDs for all applicable checks.  
-   - Use `approve` if all findings are "consistent"; otherwise, use `request_changes`.
+## Constraints / Guardrails
+- Each check depends on at most two attributes  
+- No attribute dependencies for Check A  
+- Rules are derived from observed rewards (1 = applies, 0 = does not apply)  
 
-4. **Reserve one call** for submission.  
-   - Ensure no duplicate checks or evidence IDs are included.
+## Output
+- List of applicable checks with evidence IDs  
+- Findings for each applicable check  
 
-## Notes
-- **Shared operation**: Check A is now delegated to the atomic skill `check-entity-identity` as required by analysis.
-- **Untested possibilities**:  
-  - Check B may depend on `supplier_tier == "premium"`  
-  - Check C and E are not required in this case due to lack of inspection.  
-- **Limitations**:  
-  - Single example cannot confirm "always" or "never" rules for checks B, C, and E.  
-  - Further trajectories are needed to validate rules for these checks.
+[reuse skill: check-applicability-attribute-rules | when: determining check applicability | provides: attribute-based rules]

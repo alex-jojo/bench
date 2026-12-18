@@ -1,35 +1,47 @@
 ---
 name: state-prediction-p07-h03
 description: |
-  Skill for Instance P07 with reused toggle operation
+  Skill for P07: Glyph Transition Rules with basic-flip reuse
 ---
 
-# Skill for Instance P07
+# Glyph Transition Rules with basic-flip reuse
 
-## Glyph Transition Rules
+## Purpose
+Apply glyph-specific flip rules for g1 and g2 cells using the basic-flip operation, with neighbor interactions based on position.
 
-### g1
-**Rule**: [reuse skill: toggle-cell-state | when: clicking g1 cell | provides: state toggle]  
-**Evidence**:  
-- Clicking **G** (g1, value 0) toggles it to 1.  
-- Clicking **I** (g1, value 1) toggles it to 0.  
+## When to Use
+- Clicking a button with glyph g1 or g2
+- Neighbor interaction rules are required for g1/g2 cells
+- The clicked cell's value is unknown (0 or 1)
 
-### g2
-**Rule**: [reuse skill: toggle-cell-state | when: clicking g2 cell | provides: state toggle]  
-**Evidence**:  
-- Clicking **F** (g2, value 1) toggles it to 0.  
-- Clicking **A** (g2, value 1) toggles it to 0.  
+## Inputs / Expected Context
+- Button glyph (g1 or g2)
+- Current cell value (0 or 1)
+- Board state (for neighbor verification)
 
-### g3
-**Rule**: Unconfirmed.  
-**Evidence**: No recorded clicks on g3 cells in the trajectory.  
-**Application**: The rule for g3 cannot be determined from the provided data. It may involve toggling the cell or affecting adjacent cells, but this requires further observation.  
+## Workflow
+1. **For g1**:  
+   - [reuse skill: state-prediction-p07-basic-flip | when: g1 cell clicked | provides: self-flip]  
+   - If the cell is not in the bottom row or rightmost column, flip the cell **one right and one down**.  
 
-## Application Procedure
-1. **For g1 or g2**: Use [reuse skill: toggle-cell-state] to toggle the cell's state.  
-   - Example: Clicking **G** (g1) changes it from 0 to 1.  
-2. **For g3**: No rule can be inferred. Further experiments are needed.  
+2. **For g2**:  
+   - [reuse skill: state-prediction-p07-basic-flip | when: g2 cell clicked | provides: self-flip]  
+   - If the cell is not in the bottom row or rightmost column, flip the cell **two right and one down**.  
 
-## Uncertainties
-- The rule for g3 remains untested.  
-- The problem statement mentions that glyph-specific rules may differ based on the cell's value (0/1), but this is not observed in the given trajectory.
+3. **Boundary Handling**:  
+   - If the target cell is out of bounds, only the clicked cell is flipped via basic-flip.  
+
+## Verification
+- Confirm the clicked cell's value is flipped via basic-flip
+- Ensure neighbor cells are modified according to position-specific rules
+- Validate the operation was applied using the pre-click board state
+
+## Constraints / Guardrails
+- Only applies to g1 and g2 glyphs (not g3)
+- Neighbor interactions depend on cell position
+- Requires explicit glyph confirmation before application
+
+## Output
+- Updated board state with clicked g1/g2 cell flipped
+- Neighbor cells modified based on position-specific rules
+- All other cells remain unchanged

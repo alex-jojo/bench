@@ -3,33 +3,44 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review supplier applications by evaluating attribute-based checks and submitting compliant reports based on policy rules.
+Review supplier applications by determining applicable checks (A-F) based on public attributes, inspecting required documentation, and submitting findings with evidence IDs to approve or request changes.
 
 ## Possible Strategies
-1. Identify applicable checks using attribute combinations
-2. Inspect each applicable check's material evidence
-3. Document findings with evidence IDs
-4. Submit a decision based on inspection results
+1. Determine applicable checks using attribute combinations from the supplier profile
+2. Inspect all applicable checks to gather evidence
+3. Compile findings and submit final decision based on policy rules
 
 ## Retrieved Lessons
-- **Check A (Entity Identity)**: Applied when `settlement_region` is `domestic` (observed in current profile)
-- **Check B (Account Ownership)**: Applied when `onsite_service == "true"` or `supplier_tier == "standard"` (both conditions met)
-- **Check C (Direct Settlement Documents)**: Applied when `settlement_channel == "direct"` (current profile)
-- **Check E (Data Processing Terms)**: Applied when `supplier_tier == "standard"` (current profile)
-- **Check F (Onsite Staff Credentials)**: Applied when `onsite_service == "true"` (current profile)
+- Use the supplier-application-check-applicability-rules to determine check requirements based on:
+  - Supplier tier (standard/premium)
+  - Settlement region (domestic/overseas)
+  - Settlement channel (direct/platform)
+  - Data access (none/anonymous/personal)
+  - Onsite service (true/false)
 
 ## Execution Checklist
-1. **Check A**: `inspect("P1", "A")` - Verify entity identity (required for domestic settlements)
-2. **Check B**: `inspect("P1", "B")` - Confirm account ownership (required for standard tier)
-3. **Check C**: `inspect("P1", "C")` - Validate direct settlement documents (required for direct channel)
-4. **Check E**: `inspect("P1", "E")` - Ensure data processing terms (required for standard tier)
-5. **Check F**: `inspect("P1", "F")` - Verify onsite staff credentials (required for onsite service)
-6. **Submit Report**: After collecting findings, call `submit_report("P1", {checks: [...], decision: "approve" or "request_changes"})`
+1. **Determine Applicable Checks**  
+   - Check A (Entity Identity): Always required  
+   - Check C (Direct Settlement Documents): Required when settlement_channel is direct  
+   - Check F (Onsite Staff Credentials): Required when onsite_service is true  
+
+2. **Inspect Applicable Checks**  
+   - Call `inspect("P1", "A")` to verify entity identity match  
+   - Call `inspect("P1", "C")` to validate direct settlement documents  
+   - Call `inspect("P1", "F")` to confirm onsite staff credentials  
+
+3. **Compile Findings**  
+   - Collect `finding` and `evidence_id` from successful inspections  
+   - Use `submit_report` with all applicable checks and findings  
+
+4. **Final Decision**  
+   - If any finding is defective (e.g., "subject_identity_mismatch"), use `request_changes`  
+   - If all findings are consistent, use `approve`  
 
 ## Cautions
-- Attribute dependencies may change applicability (e.g., `settlement_region` affects Check A)
-- Material defects require continued inspection (e.g., defective documents in Check C)
-- Complete all applicable checks even after finding defects
-- Reserve one call for final submission
+- Policy may require checks even if attributes suggest otherwise  
+- Attribute values must be interpreted strictly per definitions  
+- Check applicability is determined by policy, not check names  
+- Reserve one call for submission; complete all inspections before final report  
 
 Current observations and environment feedback always override this skill.

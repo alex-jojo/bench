@@ -1,39 +1,37 @@
 ---
 name: state-prediction-r11-h10
 description: |
-  Determines the relationship (direct, indirect, disconnected) between assigned stations before a button press
+  Predicts track state changes and pre-press relationships for button presses using standardized classification
 ---
 
-### Skill: Determine Station Relationship Before Button Press
+# Button Press Effects and Relationship Classification
 
-**Purpose**  
-Classify the connectivity between assigned stations as direct, indirect, or disconnected based on track states before a button press.
+## Purpose
+Predicts track state changes and pre-press relationships for button presses by leveraging standardized classification.
 
-**When to Use**  
-- When analyzing station relationships prior to executing a button press.  
-- The inspection_pair defines the track to toggle, and the current track state determines connectivity.
+## When to Use
+- When determining track state changes after a button press.
+- When analyzing pre-press relationships for inspection pairs.
 
-**Inputs / Expected Context**  
-- `inspection_pairs`: Mapping of buttons to station pairs (e.g., {"K1": "AB"}).  
-- Current track state (presence/absence of tracks).  
+## Inputs / Expected Context
+- Current track configuration (explicit tracks present).
+- Inspection pair (e.g., "AB", "CD", "BE").
+- Map state (stations and existing tracks).
 
-**Workflow**  
-1. [reuse skill: toggle-track-between-stations | when: button is pressed | provides: toggle track between stations]  
-2. Simulate the button press to update the track state.  
-3. Assess connectivity:  
-   - **Direct**: Track exists (e.g., `K1: AB` pressed when `AB` is present).  
-   - **Indirect**: Stations connected via other tracks (e.g., `K3: BE` pressed when `BE` is absent but `A` connects `B` to `E` via `AB` and `AE`).  
-   - **Disconnected**: No path exists (e.g., `K1: AB` pressed when `AB` is absent and no alternative routes connect `A` and `B`).  
+## Workflow
+1. **Identify Inspection Pair**: Determine the stations associated with the pressed button (e.g., K1 → AB).
+2. **Classify Pre-Press Relationship**: Use [reuse skill: track-relationship-classifier | when: pre-press classification | provides: relationship type] to classify the relationship as direct, indirect, or disconnected.
+3. **Apply Toggle**: Modify the track state based on the button’s inspection pair (e.g., K1 toggles AB).
 
-**Verification**  
-- Confirm the relationship matches the track state and connectivity rules.  
-- Ensure no unintended track modifications occur.  
+## Verification
+- Confirm classification matches the current map state.
+- Validate that track state changes align with the button's toggle rule.
 
-**Constraints / Guardrails**  
-- Only the track specified in `inspection_pairs` is modified.  
-- Classification logic must prioritize direct tracks over indirect paths.  
-- Disconnected states require no alternate routes.  
+## Constraints / Guardrails
+- Only evaluates the current map state; does not modify tracks.
+- Assumes undirected tracks (AB = BA).
+- Does not account for future track changes (only pre-press state).
 
-**Output**  
-- Classification result: "direct", "indirect", or "disconnected".  
-- Updated track state after simulating the button press.
+## Output
+- Updated track state after toggle.
+- Pre-press relationship classification (direct/indirect/disconnected) via reuse.

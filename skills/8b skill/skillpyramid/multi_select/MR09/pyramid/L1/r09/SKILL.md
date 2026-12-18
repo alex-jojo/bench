@@ -1,21 +1,44 @@
 ---
 name: multi-select-mr09-r09
 description: |
-  Skill: Room Setup for Large Meetings with Presentation
+  Training with Presentation Requires Video Conferencing Terminal and Projector
 ---
 
-### Skill: Room Setup for Large Meetings with Presentation  
-**Rules:**  
-- **If** `presentation` is true **and** `large_meeting` is true, **turn on** devices `a`, `b`, and `c`.  
-- [reuse skill: device-x-off-breakout-groups | when: breakout_groups is true | provides: ensures device x is off]  
-- **Other devices** (not explicitly mentioned) should be off unless required by other attributes.  
+### Skill: Training with Presentation Requires Video Conferencing Terminal and Projector
 
-**Evidence from Trajectory R09:**  
-- The booking attributes (`presentation: true`, `large_meeting: true`) aligned with the final on-list (`a`, `b`, `c`).  
-- The policy’s two-attribute rule was satisfied for `a` (presentation), `b` (presentation), and `c` (large_meeting).  
+**Supported Rules:**  
+- **Training sessions** (true) require **projector (c)** and **video conferencing terminal (d)**, even without remote attendees.  
+- **Presentations** (true) necessitate **lectern amplification (e)** and **projector (c)**.  
+- **In-person attendance** (false for remote_attendees) mandates **main lighting (a)** and **door occupancy sign (b)** when large_meeting = true.  
+
+**Applicability:**  
+This rule applies when the request specifies a **training session** (training = true), a **presentation** (presentation = true), **in-person attendance** (remote_attendees = false), and **no breakout groups** (breakout_groups = false).  
 
 **Unresolved Alternatives:**  
-- Could `d` or `x` be required under different attribute combinations (e.g., `remote_attendees: true`)?  
-- Might `c` be tied to `training` instead of `large_meeting`?  
+- The necessity of **video conferencing terminal (d)** in the absence of remote attendees (remote_attendees = false) remains untested.  
 
-**Note:** This skill applies to the specific case in R09. A single example cannot confirm general rules. Other configurations may exist depending on untested attributes.
+**Evidence:**  
+- Trajectory R09 enabled **d, e, a, b, c** and achieved task_success, confirming these devices are required for the given attributes.  
+- The policy’s fixed setup and historical records validate that the on-list must include exactly the required devices.  
+
+**Caveats:**  
+- A single example (R09) does not establish an "always" or "never" rule.  
+- The inclusion of **d** (video conferencing terminal) without remote attendees is an untested possibility, but the evidence from R09 supports its inclusion in this specific context.  
+
+## Workflow  
+1. [reuse skill: large-meeting-foundational-devices | when: large_meeting = true | provides: main lighting and door occupancy sign]  
+2. Enable **Projector (c)** for training or presentation needs.  
+3. Enable **Video conferencing terminal (d)** for training sessions.  
+4. Enable **Lectern amplification (e)** for presentations.  
+
+## Verification  
+- Confirm **c, d, e** are enabled in the on-list (a and b are delegated to large-meeting-foundational-devices).  
+- Ensure no unnecessary devices are included (validated by reward system in historical records).  
+
+## Constraints / Guardrails  
+- Only applies when **training = true**, **presentation = true**, **remote_attendees = false**, and **breakout_groups = false**.  
+- Relies on large-meeting-foundational-devices for foundational lighting/sign requirements.  
+- Does not override or conflict with other attribute-specific rules.  
+
+## Output  
+- **c, d, e** enabled as required for training, presentation, and large in-person meetings.

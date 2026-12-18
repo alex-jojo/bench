@@ -1,35 +1,40 @@
 ---
 name: HT-ht08-h04
 description: |
-  Excludes Songting Hotel when conditions a, b, and c are all true
+  Determines hotel selection when condition **a** (meeting before 09:00) is true, excluding \"Songting Hotel\" based on feedback.
 ---
 
-# HT-ht08-h04 Hotel Rule
+# Hotel Selection for Early Meeting Condition
 
 ## Purpose
-Rejects Songting Hotel as a valid option when conditions `a`, `b`, and `c` are all true.
+Selects a hotel when condition **a** (meeting starts before 09:00 on the day after check-in) is true, ensuring \"Songting Hotel\" is excluded based on feedback.
 
 ## When to Use
-- When evaluating hotel selection for an itinerary where `a = true`, `b = true`, and `c = true`
+- When condition **a** is explicitly met
+- When feedback rules out \"Songting Hotel\" for this condition
 
 ## Inputs / Expected Context
-- Evaluation of conditions `a`, `b`, and `c` in sequence
-- Confirmation that all three conditions are true simultaneously
+- Trip itinerary with check-in date/time
+- Meeting schedule confirming start before 09:00
+- Hotel options including \"Songting Hotel\"
 
 ## Workflow
-1. Check if conditions `a`, `b`, and `c` are all true
-2. [reuse skill: condition-a-hotel-selector | when: a is true | provides: hotel selection based on condition a]
-3. If the selected hotel is "Songting Hotel", reject it as invalid
-4. If all conditions are false, use the default hotel (Hechuan)
+1. [reuse skill: condition-evaluation-workflow | when: conditions a→b→c are evaluated | provides: first true condition result]
+2. If condition **a** is confirmed as true:
+   - Exclude \"Songting Hotel\" from valid options
+   - Apply hotel selection logic for condition **a** (e.g., prioritize other hotels based on feedback)
+3. If condition **a** is false but other conditions are true, delegate to condition-evaluation-workflow for final selection
 
 ## Verification
-- Confirm "Songting Hotel" is excluded when `a`, `b`, and `c` are all true
-- Validate that the reuse reference correctly delegates to condition-a-hotel-selector
+- Confirm \"Songting Hotel\" is excluded when condition **a** is true
+- Validate condition-evaluation-workflow correctly identifies condition **a** as true
+- Ensure no direct hardcoded hotel mappings remain
 
 ## Constraints / Guardrails
-- Only applies when all three conditions (`a`, `b`, `c`) are true
-- Cannot override hotel selection from condition-a-hotel-selector
-- Default hotel (Hechuan) is only used when all conditions are false
+- Only applies to condition **a** logic
+- Relies on condition-evaluation-workflow for condition prioritization
+- Does not handle hotel-specific mappings for other conditions
 
 ## Output
-- Hotel selection with "Songting Hotel" explicitly excluded for the a/b/c triple-true case
+- Hotel selection excluding \"Songting Hotel\" when condition **a** is true
+- Delegates to condition-evaluation-workflow for other conditions

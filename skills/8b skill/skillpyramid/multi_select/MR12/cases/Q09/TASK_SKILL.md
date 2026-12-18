@@ -1,34 +1,29 @@
-# Configure Room for Meeting
+# Device Setup for Training and Large Meeting
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices based on booking attributes (e.g., `training`, `large_meeting`) and initial device states to ensure all required devices are on and others are off.
+Configure the room for a training session with a large group by enabling the correct devices based on the booking attributes.
 
 ## Possible Strategies
-1. **Analyze Booking Attributes**: Identify which attributes are true (e.g., `training: true`, `large_meeting: true`).
-2. **Apply Rules**: 
-   - **Training (true)**: Turn on `a`, `c`. Turn off `f`, `x`.
-   - **Large Meeting (true)**: Turn on `a`, `b`, `f`. Turn off `d`, `y`.
-3. **Adjust Devices**: Sequentially set switches using `set_device` while verifying the final state matches the policy.
-4. **Confirm Setup**: Call `ready()` when all required devices are on and others are off.
+1. Enable **Main lighting (a)** for training sessions.
+2. Enable **Door occupancy sign (b)** for large meetings.
+3. Enable **Lectern amplification (e)** when both training and large_meeting are true.
+4. Confirm room readiness by calling `ready()`.
 
 ## Retrieved Lessons
-- **device-configuration-booking-attributes**: Use attributes to determine device states. Prioritize rules for `large_meeting` over `training` when conflicts arise (e.g., `f` remains on due to `large_meeting` requirements).
+- **device-requirements-for-training-with-remote-attendees-and-large-groups**: Requires `a`, `b`, `e` when `training = true` and `large_meeting = true`, regardless of `remote_attendees`.
+- **device-requirements-large-meeting-remote-breakout**: Confirms `a`, `b`, and `e` are required for large meetings with training, even without remote attendees.
+- **device-enablement-for-training-with-remote-attendees**: Reinforces that `a` and `b` are always needed for training, while `e` is required for large groups.
 
 ## Execution Checklist
-- **Check Attributes**: Confirm `training: true`, `large_meeting: true`.
-- **Adjust Devices**:
-  - Turn on `a` (required by both `training` and `large_meeting`).
-  - Turn on `b` (required by `large_meeting`).
-  - Turn off `y` (required by `large_meeting`).
-  - Leave `f` on (priority given to `large_meeting` over `training`).
-- **Verify Final State**: Ensure `a`, `b`, `c`, `e`, `f` are on; `d`, `x`, `y` are off.
-- **Call `ready()`**: Confirm all required devices are on and others are off.
+1. **Enable Main lighting (a)**: Required for all training sessions.
+2. **Enable Door occupancy sign (b)**: Required for large meetings.
+3. **Enable Lectern amplification (e)**: Required when both `training` and `large_meeting` are true.
+4. **Call `ready()`**: Confirm the on-list contains exactly `a`, `b`, and `e`.
 
 ## Cautions
-- **Conflict Resolution**: If `training` and `large_meeting` conflict (e.g., `f`), prioritize `large_meeting` rules.
-- **Initial State**: Do not assume devices not in the initial on-list are off; verify explicitly.
-- **Call Limit**: Reserve one call for `ready()` and ensure all adjustments fit within 12 calls.
-
+- Avoid enabling **Video conferencing terminal (d)** since `remote_attendees = false`.
+- Do not include **Shared whiteboard link (f)** as `breakout_groups = false`.
+- Ensure no extra devices are enabled to prevent setup failure.
 Current observations and environment feedback always override this skill.

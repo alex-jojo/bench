@@ -1,35 +1,32 @@
 ---
 name: dependency-cu06-cu06-r18
 description: |
-  Ensures screen readiness through validated dependency installation
+  Ensures prerequisite components are installed in sequence before target-component installation
 ---
 
-### Installation Dependency Resolution for Screen Readiness
+### Provisional Skill: Component Installation Prerequisites and Task Completion
 
 **Purpose**  
-Guarantees `screen_ready` is installed only after all prerequisites are validated and resolved through sequential dependency checks.
+Ensures prerequisite components are installed in the correct sequence before attempting to install target components, using a standardized dependency chain.
 
 **When to Use**  
-When installing `screen_ready` and ensuring no prerequisite components (e.g., `layout_ready`, `text_ready`) are missing from `available_outputs`.
+When verifying installation prerequisites or installing components that depend on sequential foundational components (e.g., `screen_ready` requiring `runtime_ready` through `layout_ready`).
 
 **Inputs / Expected Context**  
-- `available_outputs` containing pre-installed components  
-- `starting_stock` with initial components  
-- `work_units` remaining for installation steps  
+- `starting_stock` contains `runtime_ready`  
+- `available_outputs` includes previously installed components from the dependency chain  
 
 **Workflow**  
-1. [reuse skill: prerequisite-validation-installation | when: validating prerequisites | provides: sequential dependency resolution]  
-2. Install `screen_ready` directly using `install_screen`.  
-3. Submit only when `screen_ready` is in `available_outputs` and no prerequisites are missing.  
+1. [reuse skill: sequential-component-installation | when: dependency_chain_required | provides: complete_dependency_chain]  
+2. Confirm `available_outputs` includes all components in the sequence: `runtime_ready` → `glyph_ready` → `font_ready` → `text_ready` → `layout_ready` → `pdf_ready` → `export_ready` → `preview_ready` → `print_ready` → `raster_ready` → `screen_ready`  
 
 **Verification**  
-- Confirm `screen_ready` is installed without prerequisite voids.  
-- Validate submission occurs only after all dependencies are satisfied.  
+Validate that the dependency chain is fully installed and `available_outputs` contains all components in the correct order before proceeding to target-specific installations.
 
 **Constraints / Guardrails**  
-- Installing `screen_ready` with missing prerequisites voids the image.  
-- Work units are consumed per installation; insufficient units prevent submission.  
+- Installing a component with missing prerequisites voids the image.  
+- The dependency chain must be completed before attempting to install target components.  
+- Reuse of `sequential-component-installation` ensures consistent prerequisite handling.  
 
 **Output**  
-- `screen_ready` installed in `available_outputs`  
-- Validated dependency chain ensuring no irreversible failures
+A verified dependency chain (runtime → glyph → font → text → layout → pdf → export → preview → print → raster → screen) ready for target-component installation.

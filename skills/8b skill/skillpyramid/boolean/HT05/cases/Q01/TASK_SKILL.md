@@ -1,33 +1,38 @@
-# Hotel Selection by Conditions
+# Hotel Selection Based on Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the correct hotel based on trip conditions and company policy when evaluating three criteria (a, b, c) and a default option.
+Selects the correct hotel based on the evaluation of conditions a, b, c, d, e, f in sequence, using the first true condition's mapping. If all conditions are false, the default hotel is selected.
 
 ## Possible Strategies
-1. **Evaluate condition a** (meeting before 09:00 on day after check-in) first. If true, select **Qinglan Hotel** (supported by historical data where `a` was true and the correct label was Qinglan Hotel). 
-2. **Check condition b** (train arrival) if `a` is false. If true, select **Yunbo Hotel** (confirmed when `b` was true and arrival was by train). 
-3. **Assess condition c** (multi-night stay) if previous conditions are false. If true, select **Hechuan Hotel** (linked to `c` in some historical cases). 
-4. **Use default** (no clear conditions) if all three are false. 
+1. Parse trip details to determine the truth values of conditions a (meeting before 09:00), b (train arrival), c (three consecutive nights), d (arrival at or after 22:00), e (first visit), and f (at least two people).
+2. Evaluate conditions in the order a → b → c → d → e → f.
+3. Map the first true condition to its corresponding hotel:
+   - **Condition a**: Hechuan Hotel (meeting before 09:00).
+   - **Condition b**: Yunbo Hotel (train arrival).
+   - **Condition c**: Songting Hotel (three consecutive nights).
+   - **Condition d**: Qinglan Hotel (arrival at or after 22:00).
+   - **Condition e**: Hechuan Hotel (first visit).
+   - **Condition f**: Yunbo Hotel (at least two people).
+4. If all conditions are false, use the default hotel (Qinglan Hotel).
 
 ## Retrieved Lessons
-- **Condition a** (meeting before 09:00) maps to **Qinglan Hotel** in multiple historical cases (HT-ht05-h02, HT-ht05-h20). 
-- **Condition b** (train arrival) maps to **Yunbo Hotel** (HT-ht05-h16) or **Hechuan Hotel** (HT-ht05-h05), but **Yunbo Hotel** is prioritized when `b` is true. 
-- **Condition c** (multi-night stay) is not applicable here (trip covers one night). 
+- **Condition a (meeting before 09:00)**: If true, select Hechuan Hotel (from `ht-ht05-h11`).
+- **Condition b (train arrival)**: If true, select Yunbo Hotel (from `HT-ht05-h16` and `ht-ht05-h12`).
+- **Condition-evaluation-process**: Conditions are evaluated sequentially, with the first true condition determining the outcome (from `condition-evaluation-process`).
 
 ## Execution Checklist
-1. **Check arrival time**: 20:40 on check-in date → **d = false** (before 22:00 cutoff). 
-2. **Verify meeting time**: 08:45 on day after check-in → **a = true** (strictly before 09:00). 
-3. **Confirm intercity leg**: Flight followed by metro → **b = false** (flight is not a train). 
-4. **Check first visit**: Lead guest has visited before → **e = false**. 
-5. **Traveler count**: Only lead guest → **f = false**. 
-
-Since **a = true**, prioritize **Qinglan Hotel** as the first applicable condition. 
+- **Check condition a**: The first meeting is at 08:45, which is strictly before 09:00 → **True**.
+- **Check condition b**: The lead guest arrives via flight, not train → **False**.
+- **Check condition c**: The trip covers only one night → **False**.
+- **Check condition d**: Arrival is at 20:40, which is before 22:00 → **False**.
+- **Check condition e**: The lead guest has visited before → **False**.
+- **Check condition f**: Only one person is traveling → **False**.
+- **Map the first true condition (a)**: Select **Hechuan Hotel**.
 
 ## Cautions
-- Conflicting historical data exists for `a` (some suggest Qinglan Hotel, others Hechuan Hotel). Resolve by prioritizing the first true condition. 
-- **b = false** because the final intercity leg is a flight, not a train. 
-- **c = false** as the trip covers only one night. 
-
+- Ensure accurate parsing of trip details to determine condition truth values.
+- Conditions are evaluated in strict order (a → b → c → d → e → f). Earlier conditions override later ones.
+- The default hotel (Qinglan Hotel) is only used if all conditions are false.
 Current observations and environment feedback always override this skill.

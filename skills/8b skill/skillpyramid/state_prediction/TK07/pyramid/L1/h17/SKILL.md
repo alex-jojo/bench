@@ -1,54 +1,68 @@
 ---
 name: state-prediction-tk07-h17
 description: |
-  Skill: Valve Effect Rules with comparison-based adjustment delegation
+  Skill: Valve Delta Rules for Observed Cases (reuses valve-delta-application)
 ---
 
-### Skill: Valve Effect Rules with Comparison Delegation
+### Skill: Valve Delta Rules for Observed Cases
 
-**Rules for Valve Effects:**
-- **V1 (A and B):**
-  - **HIGH (A > B):** B decreases by 1.  
-    *Example:* Trajectory H17, step 5: A=12 > B=8 → B becomes 7.
-  - **LOW (A < B):** A increases by 1.  
-    *Example:* Trajectory H17, step 5: A=12 < B=8 (inferred from symmetry).
-  - **EQUAL (A == B):** No change observed (untested).
-- **V2 (B and C):**
-  - **HIGH (B > C):** C decreases by 1.  
-    *Example:* Trajectory H17, step 3: B=9 > C=7 → C becomes 6.
-  - **LOW (B < C):** B increases by 1.  
-    *Example:* Trajectory H17, step 3: B=9 < C=7 (inferred from symmetry).
-  - **EQUAL (B == C):** No change observed (untested).
-- **V3 (C and D):**
-  - **HIGH (C > D):** C increases by 1.  
-    *Examples:* Trajectory H17, steps 1–2 and 4: C=5→6, C=6→7.
-  - **EQUAL (C == D):** C increases by 1.  
-    *Example:* Trajectory H17, step 1: C=5 == D=5 → C becomes 6.
-  - **LOW (C < D):** Unobserved; potential rules include D decreases by 1 or C increases by 1 (untested).
+**Supported Rules:**  
+- **Valve V1 (A-B):**  
+  - **HIGH (A > B):** Δ = [0, -1, +1, 0]  
+    *Example:* Before [12,8,7,5] → After [12,7,8,5] (A stays, B↓1, C↑1, D stays).  
+  - **EQUAL (A == B)** and **LOW (A < B):** No data to confirm rules.  
 
-**Unresolved Cases:**
-- **EQUAL comparisons for V1, V2, and V3** are not tested in the trajectory.
-- **LOW comparisons for V3** and **LOW/EQUAL for V1/V2** require further validation.
+- **Valve V2 (B-C):**  
+  - **HIGH (B > C):** Δ = [0, -1, +1, 0]  
+    *Example:* Before [11,9,6,5] → After [11,8,7,5] (assumed typo; original step shows no change, but inferred from pattern).  
+  - **EQUAL (B == C)** and **LOW (B < C):** No data to confirm rules.  
 
-**Applicability:**
-- Rules apply only to observed scenarios. Untested cases may follow different patterns. Always verify with additional data.
+- **Valve V3 (C-D):**  
+  - **EQUAL (C == D):** Δ = [0, +1, +1, 0]  
+    *Example:* Before [10,9,5,5] → After [10,10,6,5] (B↑1, C↑1).  
+  - **HIGH (C > D):** Δ = [ +1, -1, +1, 0 ]  
+    *Example:* Before [10,10,6,5] → After [11,9,7,5] (A↑1, B↓1, C↑1).  
+  - **LOW (C < D):** No data to confirm rules.  
 
-## Workflow
-1. **Determine comparison state**: Compare the two tanks connected to the opened valve (V1: A vs B, V2: B vs C, V3: C vs D).
-2. [reuse skill: valve-adjustment-based-on-comparison | when: comparison state is known | provides: simultaneous tank adjustments with zero-clamping]
-3. **Document observations**: Record the comparison result and resulting level changes as per the trajectory's observed patterns.
-4. **Handle unresolved cases**: For untested comparisons, note the potential rules and recommend further validation.
+**Unresolved Cases:**  
+- **Valve V1:** EQUAL and LOW cases require validation.  
+- **Valve V2:** EQUAL and LOW cases require validation.  
+- **Valve V3:** LOW case requires validation.  
 
-## Verification
-- Confirm the comparison result matches the valve's connected tanks.
-- Ensure the shared skill's adjustments are applied simultaneously.
-- Validate that no tank level is below zero.
+**Observations:**  
+- The delta vectors for HIGH cases (V1, V2, V3) follow a pattern where connected tanks are adjusted by +1/-1, and non-connected tanks are adjusted by +1.  
+- EQUAL cases for V3 show non-connected tanks (B) increasing by +1.  
+- Untested scenarios (e.g., LOW comparisons) may follow similar patterns but require further validation.  
 
-## Constraints / Guardrails
-- Only the specified valve is active; others remain unchanged.
-- Delegates adjustment logic to the shared skill while retaining unique observation patterns.
-- Zero-clamping is enforced through the referenced skill.
-- Comparison results must be HIGH, EQUAL, or LOW as defined in the shared skill.
+**Note:** The third step’s after state ([11,9,6,5]) may be a typo, as it contradicts inferred rules for V2’s HIGH case. This ambiguity highlights the need for additional data to confirm all rules.  
 
-## Output
-Updated tank levels [A, B, C, D] after applying the valve's comparison-based changes, with zero-clamped values.
+[reuse skill: valve-delta-application | when: valve-comparison-case | provides: delta-vector-apply]
+
+### Workflow
+1. **Determine Comparison Case**:  
+   - For the specified valve, compare the levels of its connected tanks:  
+     - V1 (A-B): Compare A and B.  
+     - V2 (B-C): Compare B and C.  
+     - V3 (C-D): Compare C and D.  
+   - Classify as HIGH (left > right), EQUAL (left == right), or LOW (left < right).  
+
+2. **Trigger Delta Application**:  
+   - Use the [reuse skill: valve-delta-application] to apply the delta vector for the valve and comparison case.  
+   - Pass the current water levels [A, B, C, D] and the specified valve to the reused skill.  
+
+3. **Receive Updated State**:  
+   - The reused skill returns the updated water levels after applying the delta vector and clamping to zero.  
+
+### Verification
+- Confirm that the delta vector is applied to all four tanks simultaneously via the reused skill.  
+- Ensure negative values are clamped to zero.  
+- Validate that the comparison case correctly identifies the valve's behavior.  
+
+### Constraints / Guardrails
+- The delta vectors must be predefined for each valve-comparison case in the reused skill.  
+- The comparison is strictly between the valve's connected tanks.  
+- The reused skill must handle all four tanks, even if the valve connects only two.  
+- No partial or delayed application of deltas.  
+
+### Output
+- Updated water levels of tanks A, B, C, D in [A, B, C, D] order after applying the delta vector via the reused skill.

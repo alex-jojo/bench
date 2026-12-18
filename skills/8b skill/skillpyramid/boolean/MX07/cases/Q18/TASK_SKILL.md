@@ -1,33 +1,43 @@
-# Email Priority Assessment
+# Email Priority Evaluator
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Classify email priority (P0-P3) based on service failure, business impact, deadlines, sender role, and urgency.
+Classify email priority (P0-P3) based on service failure, customer impact, deadlines, and urgent requests according to organizational policy.
 
 ## Possible Strategies
-1. Check for explicit deadline (d) or urgent request (f) first
-2. If not, assess business impact (b) or executive sender (e)
-3. If not, evaluate workaround availability (c)
-4. Default to P3 if none apply
+1. Check for service failure (a) and business impact (b) first
+2. Evaluate deadline (d) if no service failure
+3. Check for executive sender (e) or explicit urgent request (f) if no deadline
+4. Default to P3 if none of the above conditions apply
 
 ## Retrieved Lessons
-- **Deadline/urgent request (d OR f)**: Prioritize as **P0** (MX-mx07-h13, MX-mx07-h20)
-- **Executive sender (e) or business impact (b)**: Prioritize as **P1** (MX-mx07-h16, MX-mx07-h10)
-- **No workaround (c)**: Prioritize as **P2** (MX-mx07-h19)
-- **Default**: P3 if all conditions fail (MX-mx07-h10)
+- Use detect-explicit-urgent-request to identify P0 triggers
+- Prioritize service failures (a) and business impact (b) over deadlines (d)
+- Treat explicit urgent requests (f) as overriding all other conditions
+- Default to P3 when no critical conditions are met
 
 ## Execution Checklist
-1. **Check for deadline (d)**: "delivery must be completed by 09:00 on November 10" → **True**
-2. **Check for urgent request (f)**: "Please follow up on the usual schedule" → **False**
-3. **Check business impact (b)**: "customer has confirmed that their work is blocked" → **True**
-4. **Check executive sender (e)**: "Project Specialist" → **False**
-5. **Check workaround (c)**: "workaround is available" → **False**
+1. **Check service failure (a) and business impact (b)**:
+   - Does the email report a service failure? ✅ Yes
+   - Is the customer's business affected? ✅ Yes
+   - → Condition (a AND b) is true → Assign **P0**
+
+2. **Verify deadline (d)**:
+   - Is there a stated deadline? ✅ Yes (November 10 at 09:00)
+   - However, since condition 1 is already true, deadline is not evaluated
+
+3. **Check executive sender (e) or urgent request (f)**:
+   - Is the sender an executive? ❌ No (Project Specialist)
+   - Is there an explicit urgent request? ❌ No (request to follow usual schedule)
+
+4. **Default to P3 if all conditions fail**:
+   - Not applicable here
 
 ## Cautions
-- Deadline (d) overrides all other factors
-- "Follow usual schedule" explicitly negates urgent request (f)
-- Business impact (b) is secondary to deadline (d)
-- Workaround availability (c) only matters if no higher conditions apply
+- Assumes standard policy rules where service failures and business impact take precedence
+- Explicit urgent requests (f) always override other conditions
+- Deadline (d) only matters if no service failure or business impact is present
+- Default to P3 only when none of the evaluated conditions are met
 
 Current observations and environment feedback always override this skill.

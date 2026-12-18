@@ -1,28 +1,34 @@
 ---
 name: multi-select-gb10-r17
 description: |
-  Gift-Packing Skill for Profile-27 with conditional item inclusion
+  Skill: Gift Box Packing Policy (Profile-27) with reuse of shared gift wrap operation
 ---
 
-## Gift-Packing Skill for Profile-27
+### Skill: Gift Box Packing Policy (Profile-27)
 
-### Applicability Rules
-- **x (Brand sticker)**: Unresolved; no evidence in this case.  
-- **y (Coaster)**: Unresolved; no evidence in this case.  
+#### Applicability Rules
+- **a (Tea)**: Required when `gift_wrap` is **true**.
+- **b (Cookies)**: Required when `gift_wrap` is **true**.
+- **c (Birthday card)**: Required when `birthday` is **true**.
+- **d (Tasting sample)**: Required when `gift_wrap` is **true**.
+- **e (Decorative ribbon)**: Required when `gift_wrap` is **true**.
+- **f (Extra cushioning pad)**: Required when `gift_wrap` is **true**.
+- **x (Brand sticker)**: No evidence; untested.
+- **y (Coaster)**: No evidence; untested.
 
-### Packing and Sealing Procedure
-1. [reuse skill: conditional-item-inclusion | when: `birthday` or `gift_wrap` is true | provides: conditional item selection]  
-2. **Pack** each item in the conditional-item-inclusion output list using `pack(item)`  
-3. **Seal** the box only after including all required items (no extras, no omissions).  
+#### Packing & Sealing Procedure
+1. [reuse skill: pack-a-b-f-for-gift-wrap | when: `gift_wrap` is true | provides: core gift wrap items]
+2. If `birthday` is true, include **c (Birthday card)**.
+3. If `gift_wrap` is true, include **d (Tasting sample)** and **e (Decorative ribbon)**.
+4. Call `seal()` only after the box contains exactly one unit of each required item and no others.
 
-### Unresolved Cases
-- **x (Brand sticker)** and **y (Coaster)**: No data in this trajectory to determine their inclusion conditions. May depend on other attributes (e.g., `member`, `courier`, or `first_order`), but this case does not provide evidence.  
+#### Resolved Constraints
+- **Confirmed inclusion**: Items **a, b, c, d, e, f** are included in the box when `gift_wrap` and `birthday` are **true** (as in R17). No conflicting evidence exists for this profile.
+- **Excluded items**: **x** and **y** are not included in this case, but their conditions remain untested. Other attributes (`member`, `first_order`, `courier`) do not influence the observed items in this trajectory.
 
-### Cited Evidence
-- **Trajectory R17**: Successful box includes `a`, `b`, `c`, `d`, `e`, `f` when `birthday` and `gift_wrap` are true.  
-- **Untested Possibilities**:  
-  - `x` and `y` might be conditionally required for `member` or `courier` attributes.  
-  - `a` and `b` could be required regardless of `gift_wrap` in other scenarios.  
-- **Rules Out**:  
-  - `x` and `y` are not required when `birthday` and `gift_wrap` are true.  
-  - Items like `d`, `e`, `f` are not required for `courier` alone.
+#### Unresolved Uncertainty
+- **x** and **y** may depend on attributes not observed in this case (e.g., `member`, `first_order`, or other combinations). 
+- No evidence rules out their inclusion in other profiles. 
+
+#### Cited Evidence
+- **Trajectory R17**: All items **a, b, c, d, e, f** are included when `gift_wrap` and `birthday` are **true**. No errors or partial rewards suggest deviations from this rule.

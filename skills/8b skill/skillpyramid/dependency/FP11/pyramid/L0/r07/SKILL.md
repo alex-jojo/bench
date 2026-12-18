@@ -1,16 +1,20 @@
 ---
 name: dependency-fp11-r07
 description: |
-  Provisional Skill: Floor Slab Construction Dependency
+  Provisional Skill:
 ---
 
-### Provisional Skill: Floor Slab Construction Dependency  
-**Supported Rule**: To deliver floor slabs (`floor_slabs`), the workflow must first calibrate both fragments (`east_metric`, `west_metric`), stitch sheets into an assembled plan (`assembled_plan`), and extract wall axes (`wall_axes`). These steps establish the spatial framework required for floor slab generation.  
+### Provisional Skill:  
+**Sequence of Calibration and Assembly Precedes Floor Slab Construction**  
+- **Supported Rule**: Calibration of fragments (`calibrate_east_sheet`, `calibrate_west_sheet`) and stitching sheets (`stitch_sheets`) are prerequisites for extracting wall axes (`extract_wall_axes`), which is a prerequisite for generating floor slabs (`build_floor_slabs`).  
+- **Observations**:  
+  - In trajectory R07, `calibrate_east_sheet` and `stitch_sheets` were executed, producing `east_metric`, `assembled_plan`, and `wall_axes`. However, `build_floor_slabs` was never invoked, leading to the rejection of the final `publish` step.  
+  - The absence of `floor_slabs` in the final inventory confirms that the required output was not generated, despite completing earlier steps.  
+- **Untested Possibility**:  
+  - Whether `extrude_walls` or `resolve_door_positions` must precede `build_floor_slabs` remains unverified. The trajectory does not include these steps, so their necessity cannot be confirmed.  
+- **Ruled Out Case**:  
+  - The `publish` step cannot succeed without `floor_slabs`, as demonstrated by the rejection in R07. This establishes that `floor_slabs` is a mandatory output for the deliverable.  
+- **Alternative Explanations**:  
+  - The failure could stem from missing steps (e.g., `extrude_walls`), resource constraints, or incorrect ordering of operations. However, the trajectory’s incomplete sequence does not confirm or deny these possibilities.  
 
-**Applicability**: This rule applies when the target deliverable is `floor_slabs` and the starting stock includes `source_sheets` and one calibrated fragment (`west_metric`). The trajectory demonstrates that missing `floor_slabs` directly caused publication rejection, confirming the dependency.  
-
-**Unresolved Case**: The trajectory does not include `build_floor_slabs` or related steps (e.g., `trace_rooms`, `extrude_walls`). While the evidence rules out publishing without `floor_slabs`, it does not confirm whether additional steps (e.g., resolving door positions or welding endpoints) are strictly required before slab construction.  
-
-**Citation**: Trajectory `R07` (FP11) shows `publish` failed due to absence of `floor_slabs`, establishing that this output is mandatory for submission. The sequence of calibrated sheets and wall axes extraction suggests a partial workflow, but the missing slab-building step invalidates completion.  
-
-**Alternative Explanation**: The failure could also stem from insufficient resources (e.g., work units) or unaccounted processing steps, but the explicit absence of `floor_slabs` in the inventory directly links to the rejection.
+**Applicability**: This skill applies to workflows requiring calibration, assembly, and wall-axis extraction before floor slab generation. It does not generalize to cases where additional steps (e.g., door positioning) are required.

@@ -1,34 +1,38 @@
-# Hotel Selection Based on Meeting Timing and Travel Conditions
+# Hotel Selection by Conditions
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Select the appropriate hotel based on the company's travel policy by evaluating conditions a (meeting timing), b (intercity transport), c (stay duration), and d (arrival time) in priority order. 
+Select the correct hotel based on trip conditions and company policy, evaluating conditions a (meeting time), b (intercity transport type), and c (booking duration) in priority order.
 
 ## Possible Strategies
-1. **Evaluate conditions in priority order**: Check condition a (meeting before 09:00 next day) first, then b (train arrival), followed by c (multi-night stay), and finally d (arrival time cutoff). 
-2. **Map conditions to hotels**: 
-   - If condition **a** is true, select **Songting Hotel** (confirmed by feedback ruling out Yunbo Hotel).
-   - If condition **b** is true (train arrival), select **Qinglan Hotel**.
-   - If condition **c** is true (3+ nights) but no higher-priority conditions apply, use default logic.
-   - If condition **d** is true (arrival at or after 22:00 cutoff), prioritize based on other conditions.
-3. **Use default if all conditions fail**: Default to Qinglan Hotel if no conditions apply.
+1. Check if the meeting starts strictly before 09:00 (condition a). If true, select **Qinglan Hotel**.
+2. If condition a is false, verify if the lead guest arrived via train (condition b). If true, select **Yunbo Hotel**.
+3. If conditions a and b are false, confirm if the booking covers three consecutive nights (condition c). If true, select **Hechuan Hotel**.
+4. If all conditions a, b, c are false, use the default option **Qinglan Hotel**.
 
 ## Retrieved Lessons
-- **Condition a (meeting before 09:00)**: Confirmed to select **Songting Hotel** (from `ht-ht01-h10` and `HT-ht01-h05`). Incorrect feedback rules out alternatives like Yunbo Hotel.
-- **Condition b (train arrival)**: Selects **Qinglan Hotel** (from `hotel-selection-train-arrival` and `HT-ht01-h13`), but this is irrelevant here since the lead guest arrives via coach.
-- **Condition c (3+ nights)**: Relevant but secondary to condition a.
-- **Condition d (arrival time)**: False here (21:59 < 22:00 cutoff).
+- **condition-order-hotel-mapping**: Conditions are evaluated in strict order (a → b → c → default). The first true condition determines the hotel selection.
+- **Priority Rules**: 
+  - **Qinglan Hotel** is selected if the meeting starts before 09:00 (condition a) or as the default.
+  - **Yunbo Hotel** is selected if the lead guest arrives via train (condition b).
+  - **Hechuan Hotel** is selected if the booking covers three consecutive nights (condition c).
 
 ## Execution Checklist
-1. **Check condition a**: Meeting starts at 08:59 → **True**. Select **Songting Hotel**.
-2. **Verify no higher-priority conditions**: No conditions a–d conflict with this result.
-3. **Confirm group size and visit status**: Only lead guest (f = false), and e = false (not first visit). These do not override condition a.
-4. **Final selection**: **Songting Hotel** is selected as condition a is the first true condition.
+- **Check condition a**: Is the meeting starting time strictly before 09:00?  
+  - Yes → Select **Qinglan Hotel**.  
+  - No → Proceed to check condition b.  
+- **Check condition b**: Is the lead guest's intercity leg a train?  
+  - Yes → Select **Yunbo Hotel**.  
+  - No → Proceed to check condition c.  
+- **Check condition c**: Is the booking for three consecutive nights?  
+  - Yes → Select **Hechuan Hotel**.  
+  - No → Use the default **Qinglan Hotel**.
 
 ## Cautions
-- **Condition priority is strict**: Ensure a > b > c > d order is enforced.
-- **Avoid overrides**: Do not apply train-arrival (b) or multi-night (c) logic if condition a is true.
-- **Default fallback**: Only use if all conditions (a–d) are false, which is not the case here.
+- **Strict Condition Order**: Always evaluate conditions in the order a → b → c → default. Do not skip or reorder.
+- **Arrival Time Precision**: For condition d (arrival after 22:00), the provided arrival time (21:59) is before the cutoff, so it is irrelevant here.
+- **Transport Type**: The lead guest arrived by an intercity coach (not train), so condition b is false.
+- **Meeting Time**: The first meeting starts at 08:59, satisfying condition a, which takes priority over other conditions.
 
 Current observations and environment feedback always override this skill.

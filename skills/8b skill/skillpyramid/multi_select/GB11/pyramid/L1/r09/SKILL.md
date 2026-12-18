@@ -1,34 +1,29 @@
 ---
 name: multi-select-gb11-r09
 description: |
-  Gift Box Packing Rules Based on Order Attributes with Conditional Reuse
+  Gift Box Packing Skill with conditional item inclusion
 ---
 
-# Gift Box Packing Rules Based on Order Attributes with Conditional Reuse
+## Gift Box Packing Skill
 
-## Purpose
-Apply conditional item inclusion rules based on order attributes while reusing shared logic for consistency and clarity.
+### Applicability Rules
+- **a (Tea)**: Required when `first_order` is true.
+- **b (Cookies)**: Required when `first_order` is true.
+- **c (Birthday card)**: Required when `birthday` is true.
+- **e (Decorative ribbon)**: Required when `gift_wrap` is true.
+- **x (Brand sticker)**: Required when `gift_wrap` is true.
 
-## When to Use
-- When packing a gift box with conditional item requirements
-- When order attributes like `birthday`, `gift_wrap`, `first_order`, `member`, or `courier` are known
+### Packing & Sealing Procedure
+1. [reuse skill: conditional-item-inclusion | when: first_order is true | provides: pack a]
+2. [reuse skill: conditional-item-inclusion | when: first_order is true | provides: pack b]
+3. [reuse skill: conditional-item-inclusion | when: birthday is true | provides: pack c]
+4. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack e]
+5. [reuse skill: conditional-item-inclusion | when: gift_wrap is true | provides: pack x]
+6. **Seal** the box only after confirming all required items are included and no extras are present.
 
-## Inputs / Expected Context
-- Order attributes: `birthday`, `gift_wrap`, `first_order`, `member`, `courier`
-- Shelf item IDs: c (Birthday card), e (Decorative ribbon), x (Brand sticker)
+### Unresolved Uncertainty
+- **y (Coaster)**: The episode did not include `y` despite `gift_wrap` being true. This could indicate a requirement for `gift_wrap`, but no evidence confirms or rules it out. Further testing is needed.
+- **d (Tasting sample)** and **f (Extra cushioning pad)**: No evidence in this trajectory establishes their inclusion conditions. They may be optional or context-dependent beyond the current attributes.
 
-## Workflow
-1. [reuse skill: conditional-item-inclusion | when: `birthday`, `gift_wrap`, or `first_order` are true | provides: conditional item inclusion]
-2. Seal the box **only** after confirming all required items are included and no extras are present.
-
-## Verification
-- Confirm items are included exactly when their corresponding attribute is true
-- Ensure no unneeded items are packed
-
-## Constraints / Guardrails
-- Assumes `conditional-item-inclusion` handles core conditional logic
-- Does not include items like `y` (Coaster) which are never required
-- Assumes no overlap between attribute conditions unless explicitly stated
-
-## Output
-- A box containing only items required by the active order attributes
+### Cited Evidence
+- **Trajectory R09**: The box included `x`, `b`, `e`, `a`, and `d`, but excluded `c` (Birthday card) despite `birthday` being true. Task failure suggests missing required items. Rewards for packing steps were 1, confirming correct inclusion of packed items.

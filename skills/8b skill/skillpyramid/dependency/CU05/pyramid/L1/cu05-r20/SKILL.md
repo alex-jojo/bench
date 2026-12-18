@@ -1,37 +1,32 @@
 ---
 name: dependency-cu05-cu05-r20
 description: |
-  Skill: Text Installation Dependency with Runtime Prerequisite
+  Installs text components with prerequisite dependencies using a shared sequence
 ---
 
-### Skill: Text Installation Dependency with Runtime Prerequisite  
-**Supported Rules**:  
-- **Prerequisite Order**: `runtime_installation`, `install_font`, and `install_glyph` must precede `install_text` to ensure `text_ready` is achievable.  
-- **Independent Operations**: Components like `install_screen` are optional and unrelated to the `text_ready` target, but their installation may fail due to unmet prerequisites (e.g., missing dependencies not tied to the main task).  
-- **Failure Isolation**: A failed installation (e.g., `install_screen`) does not invalidate prior successful steps (e.g., `text_ready`), as the work order terminates only if the final submission fails.  
+### Text Component Installation
 
-**Observations**:  
-- `text_ready` was successfully produced after `runtime_ready`, `font_ready`, and `glyph_ready` (steps 1–4).  
-- `install_screen` failed due to a missing prerequisite, but this does not affect the validity of `text_ready`.  
+**Purpose**  
+Installs text-related components in sequence to satisfy dependencies for target outputs, leveraging a shared installation workflow.
 
-**Unresolved Cases**:  
-- The exact prerequisite for `install_screen` failure is unspecified, but it is unrelated to the `text_ready` workflow.  
-- Whether `install_screen` is required for the task is untested, as the trajectory includes it as an unnecessary step.  
+**When to Use**  
+When installing `text_ready` as the sole output, with `glyph_ready` and `font_ready` available or installable.
 
-**Applicability**:  
-This skill applies to workflows requiring `text_ready` where `runtime_ready`, `font`, and `glyph` components are prerequisites. Other components (e.g., `screen`, `preview`) may be optional and should be avoided unless explicitly needed.
+**Inputs / Expected Context**  
+- `runtime_ready` must be available from starting stock  
+- No prior installations of glyph, font, or text  
 
-## Workflow
-1. [reuse skill: runtime-installation | when: text installation | provides: runtime_ready]  
-2. Execute `install_font` to produce `font_ready`  
-3. Execute `install_glyph` to produce `glyph_ready`  
-4. Execute `install_text` to produce `text_ready`  
+**Workflow**  
+1. [reuse core-component-installation when: runtime_ready is available | provides: glyph_ready, font_ready, text_ready]  
+2. Install `screen_ready` if required (optional, dependent on external prerequisites)  
 
-## Verification
-Confirm `runtime_ready`, `font_ready`, and `glyph_ready` appear in `available_outputs` before proceeding to `install_text`. Failure to install runtime or prerequisites voids the image (per skill r05 evidence).
+**Verification**  
+Check that `glyph_ready`, `font_ready`, and `text_ready` appear in `available_outputs` sequentially. Confirm `screen_ready` installation only if prerequisites are met.
 
-## Constraints / Guardrails
-- Single-use installation: Installing runtime when already present voids the image  
-- Required before: `font`, `glyph`, and `text` (as per multiple skills)  
-- No work unit cost for inspection, only for installation  
-- Failed `install_screen` does not invalidate prior steps (e.g., `text_ready`)
+**Constraints / Guardrails**  
+- Must install components in exact order (runtime → glyph → font → text)  
+- Installing any component out of sequence voids the image  
+- Each installation consumes 1 work unit  
+
+**Output**  
+Provides `text_ready` as the final output, satisfying prerequisites for export, layout, preview, print, and screen workflows

@@ -1,55 +1,39 @@
-# Build Floor Slabs for Enclosed Rooms
+# Floor Slab Construction Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct floor slabs for every enclosed room by tracing room boundaries, extruding walls, resolving door positions, and building slabs in sequence.
+Generate floor slabs for all enclosed rooms using plan calibration, boundary tracing, and wall network integration.
 
 ## Possible Strategies
-1. Trace room boundaries from source sheets to identify enclosed spaces
-2. Extrude walls to create solid structural components
-3. Resolve door positions in wall solids to define openings
-4. Build floor slabs using room boundaries and wall footprints
+1. Trace room boundaries using `trace_rooms` to define slab extents
+2. Stitch source sheets into an assembled plan with `stitch_sheets`
+3. Calibrate the assembled plan into metric coordinates with `calibrate_mosaic`
+4. Build wall footprints from networked axes with `build_wall_footprints`
+5. Construct floor slabs using room boundaries and wall footprints with `build_floor_slabs`
 
 ## Retrieved Lessons
-- **dependency-fp08-r15**: Build floor slabs only after extruding walls to ensure structural components exist
-- **dependency-fp08-r12**: Room boundaries must be traced before floor slabs can be constructed
-- **dependency-fp08-r03**: Floor slabs are a required precondition for final publication
-- **dependency-fp08-r02**: Wall network construction (extract_wall_axes → split_intersections → weld_endpoints) is foundational
+- **Room Boundary Dependency**: `trace_rooms` must precede `build_floor_slabs` (dependency-fp08-r12)
+- **Wall Network Requirement**: `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `build_wall_footprints` (dependency-fp08-r02)
+- **Calibration Sufficiency**: `assembled_plan` and `metric_mosaic` eliminate need for east/west sheet calibration (dependency-fp08-r02)
+- **Resource Constraints**: 12 work units available for slab construction (dependency-fp08-r08)
+- **Publication Dependency**: `floor_slabs` must be present in inventory before `publish` (dependency-fp08-r03)
 
 ## Execution Checklist
-1. **Trace Rooms**  
-   - Check: `source_sheets` in inventory  
-   - Action: `trace_rooms` → produces `room_boundaries`  
-
-2. **Build Wall Footprints**  
-   - Check: `room_boundaries` from trace_rooms  
-   - Action: `build_wall_footprints` → produces `wall_footprints`  
-
-3. **Extrude Walls**  
-   - Check: `wall_footprints` from previous step  
-   - Action: `extrude_walls` → produces `wall_solids`  
-
-4. **Resolve Door Positions**  
-   - Check: `wall_solids` from extrusion  
-   - Action: `resolve_door_positions` → produces `door_positions`  
-
-5. **Cut Openings**  
-   - Check: `door_positions` from resolution  
-   - Action: `cut_openings` → produces `walls_with_openings`  
-
-6. **Build Floor Slabs**  
-   - Check: `room_boundaries` (from trace_rooms) and `wall_footprints` (from step 2)  
-   - Action: `build_floor_slabs` → produces `floor_slabs`  
-
-7. **Final Publication**  
-   - Check: `floor_slabs` in inventory and all required outputs present  
-   - Action: `publish`  
+1. **Verify Source Sheets**: Confirm `source_sheets` is in starting_stock
+2. **Assemble Plan**: Use `stitch_sheets` to create `assembled_plan` if not already available
+3. **Calibrate Plan**: Execute `calibrate_mosaic` to produce `metric_mosaic`
+4. **Trace Rooms**: Run `trace_rooms` to generate `room_boundaries`
+5. **Build Wall Footprints**: Use `build_wall_footprints` after wall network completion
+6. **Construct Floor Slabs**: Execute `build_floor_slabs` with `room_boundaries` and `wall_footprints`
+7. **Final Inspection**: Use `inspect` to confirm `floor_slabs` in inventory and remaining work units
+8. **Submit Deliverable**: Use `publish` when all requirements are met
 
 ## Cautions
-- Missing any prerequisite output (e.g., no `room_boundaries`) voids the candidate  
-- `build_floor_slabs` must occur after wall extrusion and door resolution  
-- Starting stock contains `source_sheets` but not `floor_slabs`  
-- Publication fails without `floor_slabs` in inventory  
+- **Missing Boundaries**: If `room_boundaries` are absent, `build_floor_slabs` will fail
+- **Wall Network Dependency**: `extract_wall_axes` and `weld_endpoints` must complete before wall footprints
+- **Calibration Requirement**: `metric_mosaic` is needed for accurate slab placement
+- **Resource Limits**: 12 work units are allocated for this task - avoid unnecessary steps
+- **Submission Condition**: `floor_slabs` must be present in inventory before using `publish`
 
 Current observations and environment feedback always override this skill.

@@ -1,34 +1,31 @@
-# Onboarding Letter Section Inclusion for Cross-City Moves with Support Request
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generates onboarding letters with required sections when cross_city_move and support_requested flags are true, using reference data for field values.
+Select required onboarding sections based on employee attributes and relocation status using policy-based rules.
 
 ## Possible Strategies
-1. Reuse always-required sections for position/start date and contact information
-2. Include relocation info section when cross_city_move is true
-3. Add support details section when support_requested is true
-4. Verify all fields match reference data before submission
+1. Check if `support_requested` is true to require section 'e' (Relocation support)
+2. Verify if `company_equipment` is true for section 'd' (Equipment handover)
+3. Confirm if `normally_remote` is true for section 'f' (Remote access)
+4. Validate if `cross_city_move` requires additional sections
 
 ## Retrieved Lessons
-- Use always-required-sections for foundational content (sections a and b)
-- Include section D (handover details) for cross_city_move=true
-- Add section E (relocation info) when support_requested=true
-- Ensure no duplicate sections and verify field values match reference data
+- Section 'e' (Relocation support) is required when `support_requested` is true
+- Section 'd' (Equipment handover) is required when `company_equipment` is true
+- Section 'a' (Appointment) may be required by default but lacks explicit policy linkage
+- Sections 'x' and 'y' lack direct policy justification for this scenario
 
 ## Execution Checklist
-1. Write section "a" with position and start date from reference data
-2. Write section "b" with contact name and email from reference data
-3. If cross_city_move is true, write section "d" with handover_method and handover_date
-4. If support_requested is true, write section "e" with relocation_contact and relocation_deadline
-5. Confirm all sections have correct fields from reference data
-6. Submit the completed letter when all required sections are included
+1. Add section 'e' (Relocation support) - Required when support_requested is true
+2. Verify if other sections apply based on current facts
+3. Submit when all required sections are added
 
 ## Cautions
-- Do not add extra sections beyond those specified by the flags
-- Verify field values exactly match reference data
-- Ensure sections are included only when their trigger conditions are met
-- Reserve one call for submit after confirming all sections are correctly written
+- Do not assume section requirements based on names alone
+- Verify each catalog entry independently against policy
+- Cross-city move and support request are critical factors
+- The policy may require additional sections not explicitly mentioned
 
 Current observations and environment feedback always override this skill.

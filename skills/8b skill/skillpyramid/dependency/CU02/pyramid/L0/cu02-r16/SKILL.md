@@ -1,25 +1,26 @@
 ---
 name: dependency-cu02-cu02-r16
 description: |
-  Provisional Skill: Prerequisite Validation and Target Component Prioritization
+  Provisional Skill: Prioritize Required Output and Validate Dependencies
 ---
 
-### Provisional Skill: Prerequisite Validation and Target Component Prioritization  
+### Provisional Skill: Prioritize Required Output and Validate Dependencies  
 **Supported Rules:**  
-1. **Prerequisite Dependency Check:** Installing a component requires verifying that all prerequisite components are already installed. Failure to meet this condition voids the installation attempt (e.g., the failed `install_print` step in the trajectory).  
-2. **Target Component Focus:** The work order’s required output (`raster_ready`) must be prioritized over unrelated components (e.g., `print_ready`). Installing non-target components (like `print_ready`) risks wasting work units and obscuring progress toward the goal.  
-3. **Single-Use Installation Constraint:** Installing a component that is already available or installing with missing prerequisites permanently voids the image. This applies to all steps, including intermediate components like `font_ready` or `layout_ready`.  
+1. **Install the required output first** (e.g., `raster_ready`) if it is not already present in `starting_stock`.  
+2. **Check dependencies** before installing components: If an installation fails due to a missing prerequisite, re-evaluate the sequence to ensure all prerequisites for the required output are met.  
+3. **Avoid installing unrelated components** (e.g., `print_ready`) when the required output (e.g., `raster_ready`) is unmet, as this may waste work units and void the image.  
 
-**Observed Validations:**  
-- The trajectory’s failure at `install_print` (step 6) confirms that missing prerequisites (likely `raster_ready` or related components) trigger irreversible failure.  
-- The absence of `raster_ready` in `available_outputs` after step 5 (despite installing unrelated components) highlights the lack of prioritization for the target output.  
+**Observations Established:**  
+- The trajectory failed because `install_print` triggered a `missing_processing_prerequisite`, likely due to unmet dependencies (e.g., `raster_ready` or other components).  
+- `raster_ready` was never installed, despite being the required output.  
+- The sequence installed non-essential components (`glyph`, `font`, `text`, `layout`, `screen`) before addressing the required output, leading to inefficiency and failure.  
 
-**Unresolved Cases:**  
-- **Cause of `install_print` Failure:** The failure could stem from missing prerequisites (e.g., `raster_ready` not being installed) or incompatible dependencies. However, the trajectory does not explicitly test this.  
-- **Alternative Path:** Installing `raster_ready` directly (instead of `print_ready`) might have avoided the failure, but this was not attempted in the recorded steps.  
+**Untested Possibility vs. Ruled Out Cases:**  
+- **Untested:** Installing `raster_ready` first might have resolved dependencies for subsequent steps (e.g., `print_ready` or others).  
+- **Ruled Out:** The attempt to install `print_ready` was invalid due to unmet prerequisites, confirming that components must be installed in dependency-respecting order.  
 
-**Preserved Alternatives:**  
-- The `print_ready` installation might have required `raster_ready` as a prerequisite, but this was not validated in the trajectory.  
-- The sequence of installing non-target components (e.g., `glyph_ready`, `font_ready`) could have been optimized to focus on `raster_ready` earlier.  
+**Alternative Explanations:**  
+- The failure could stem from `raster_ready` having unmet prerequisites (e.g., `layout_ready` or `screen_ready`), which were not validated before installation.  
+- The order of installing non-essential components may have inadvertently invalidated the image, as installation is single-use.  
 
-**Applicability:** This skill applies to work orders where the required output is explicitly defined (e.g., `raster_ready`) and where intermediate components may introduce unnecessary dependencies or risks.
+**Key Takeaway:** Always verify prerequisites for the required output before installing other components. Prioritize the target output to avoid voiding the image and wasting resources.

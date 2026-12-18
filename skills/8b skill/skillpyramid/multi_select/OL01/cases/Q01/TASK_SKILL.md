@@ -1,46 +1,32 @@
-# Onboarding Letter Preparation
+# Onboarding Section Selection
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate an onboarding letter with conditionally required sections based on employee attributes, using reference data to populate fields and submit the completed letter.
+Selects required onboarding sections for employees based on their attributes and company policy, ensuring compliance with the provided facts and policy rules.
 
 ## Possible Strategies
-1. Reuse mandatory sections for position/start date and contact details
-2. Conditionally add sections based on attribute values (cohort_training, company_equipment, cross_city_move, support_requested, normally_remote)
-3. Use write_section tool to append sections with correct field values
-4. Submit the completed letter when all required sections are included
+1. Always include mandatory sections based on policy requirements
+2. Evaluate each section's dependency on the five employee attributes
+3. Exclude sections that do not meet their conditional requirements
 
 ## Retrieved Lessons
-- **onboarding-section-inclusion-rules**: 
-  - Include Section "f" (Access Slot) if normally_remote is true
-  - Include Section "d" (Handover Method & Date) if company_equipment is true
-  - Include Section "c" (Training Session & Date) if cohort_training is true
-  - Include Section "e" (Relocation Support) if cross_city_move or support_requested is true
-  - Include Section "x" (Referral Code) if support_requested is true
-- **onboarding-mandatory-sections**: 
-  - Always include Section "a" (Position & Start Date) with position and start_date
-  - Always include Section "b" (Contact Details) with contact_name and contact_email
+- **Appointment scheduling (a)** is always required for onboarding (from appointment-scheduling)
+- **Onboarding contact (b)** is always required for onboarding processes (from multi-select-ol01-r11)
+- **Relocation support (e)** is excluded when support_requested is false (from multi-select-ol01-r14)
+- **Training schedule (c)** is only required if cohort_training is true (from multi-select-ol01-r17)
+- **Remote access (f)** is only required if normally_remote is true (from multi-select-ol01-r11)
+- **Equipment handover (d)** is only required if company_equipment is true (from multi-select-ol01-r14)
+- **Referral award (x)** and **Anniversary benefit (y)** are not required when no flags are active (from multi-select-ol01-r17)
 
 ## Execution Checklist
-1. **Verify mandatory sections**: 
-   - Write Section "a" with position: "Project Analyst", start_date: "2027-01-11"
-   - Write Section "b" with contact_name: "Sam Dale", contact_email: "sam.dale@example.org"
-2. **Check conditional attributes**: 
-   - All flags (cohort_training, company_equipment, cross_city_move, support_requested, normally_remote) are false
-   - No conditional sections required
-3. **Final validation**: 
-   - Confirm draft contains exactly sections "a" and "b" with correct fields
-   - Ensure no duplicate sections
-   - Verify field values match reference data exactly
-4. **Submit**: 
-   - Call submit() when all required sections are correctly included
+1. Add section **a (Appointment)** - Mandatory for all onboarding processes
+2. Add section **b (Onboarding contact)** - Always required for onboarding
+3. Verify no other sections are required since all flags (cohort_training, company_equipment, cross_city_move, support_requested, normally_remote) are false
 
 ## Cautions
-- Assume all flags are false when no active flags are present
-- Verify section field values match reference data exactly
-- Avoid including conditional sections when attributes are false
-- Do not modify mandatory sections logic - they must always be included
-- Fields must match reference data exactly (e.g., "2027-01-11" not "2027-01-11 UTC")
+- Do not assume sections are required based on their names alone
+- Always verify conditional requirements against the five employee attributes
+- The policy may require sections even when their names do not directly match the attributes
 
 Current observations and environment feedback always override this skill.

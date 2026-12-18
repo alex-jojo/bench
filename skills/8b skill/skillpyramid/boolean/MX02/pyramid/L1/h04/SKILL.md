@@ -1,38 +1,34 @@
 ---
-name: mx-mx02-h04
+name: mx-email-deadline-priority
 description: |
-  Evaluates email priority using executive sender (e) and deadline (d) as primary determinants, delegating priority logic to a shared component.
+  Determines priority for emails with explicitly stated deadlines by delegating to standardized condition evaluation
 ---
 
-# Email Priority Evaluation (Executive/Deadline)
-
 ## Purpose
-Determines email priority by prioritizing executive senders (e) and deadlines (d) over other conditions, following the shared priority logic.
+Identifies priority level for emails with deadlines using the standardized condition evaluation framework.
 
 ## When to Use
-- Emails with an executive sender (e) or deadline (d)
-- When other conditions (a, b, c, f) are ambiguous or conflicting
+- When an email contains an explicitly stated deadline (d)
+- When assessing urgency based on deadline proximity and business impact
 
 ## Inputs / Expected Context
-- Sender's executive status (e)
-- Presence of deadline (d)
-- Other conditions (a, b, c, f) as needed
+- Facts a (service failure), b (business impact), c (no workaround), d (deadline), e (executive sender), f (urgent request)
 
 ## Workflow
-1. [reuse skill: priority-determinant-e-d | when: e or d | provides: P0-P3 based on e/d]
-2. If priority is P0, P1, or P2 from step 1 → use that priority
-3. Else, check service failure (a) and customer impact (b): if both true → P0
-4. Else, check no workaround (c): if true → P2
-5. Default → P3
+[reuse skill: condition-priority-evaluation | when: email with deadline | provides: priority based on conditions]
+When an email includes a stated deadline (d):
+1. Confirm deadline (d) is explicitly stated in the email
+2. Delegate to condition-priority-evaluation for priority determination
 
 ## Verification
-- Confirm priority aligns with executive sender (e) or deadline (d) presence
-- Validate overrides of other conditions (a, b, c, f) when applicable
+- Confirm deadline (d) is explicitly stated in the email
+- Validate priority aligns with shared condition evaluation logic
+- Ensure no conditions are evaluated after the first true one
 
 ## Constraints / Guardrails
-- Prioritizes e/d over other conditions in the evaluation order
-- Assumes e/d are evaluated before other conditions in the priority logic
-- Does not handle service failure (a) or customer impact (b) as standalone triggers
+- Only applies to emails with explicitly stated deadlines
+- Maintains order of condition evaluation from shared framework
+- Does not override business impact (b) or service failure (a) when applicable
 
 ## Output
-- Priority level (P0, P1, P2, or P3) based on executive sender (e) and deadline (d) presence
+- Priority level P0, P1, P2, or P3 based on deadline urgency and shared evaluation rules

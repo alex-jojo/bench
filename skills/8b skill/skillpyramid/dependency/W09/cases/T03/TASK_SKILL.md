@@ -1,30 +1,29 @@
-# Produce Shaped Joint Directly
+# Produce Shaped Joint Output Directly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce the `output:shape_joint` directly as a standalone target when no prerequisites are required.
+Produce the `output:shape_joint` by executing the shape_joint tool directly when prerequisites are confirmed via inspection, without requiring intermediate steps.
 
 ## Possible Strategies
-1. **Direct Execution**: Run the `shape_joint` tool directly since it produces the required output with no stated dependencies.
-2. **Verification**: Use `inspect` to confirm the output is available and the operation is recorded.
-3. **Submission**: Finalize the task using the designated submission tool `finish_work_order`.
+1. Confirm starting_stock state via inspection to verify prerequisites
+2. Execute shape_joint tool directly if prerequisites are met
+3. Verify output availability before submission
 
 ## Retrieved Lessons
-- **dependency-w09-r06**: Joint shaping is a standalone operation if prerequisites (like `activated_joint`) are already present. While `activated_joint` is not explicitly in starting_stock, the task assumes direct access to the shaping tool.
-- **dependency-w09-r07**: `shape_joint` does not require `activate_joint` or `calibrate_bench` as prerequisites in this context.
-- **treat-core-operation**: Core treatment is unrelated to joint shaping and is omitted here.
-- **dependency-w09-r03**: Direct output production requires inspecting the initial state, applying the tool, verifying the output, and submitting via `finish_work_order`.
+- **dependency-w09-r12**: Use direct-tool-execution for shaped joint output when prerequisites are confirmed
+- **direct-tool-execution**: Execute tools directly with confirmed prerequisites
 
 ## Execution Checklist
-1. **Verify Tool Availability**: Confirm `shape_joint` is available in the action space.
-2. **Run `shape_joint`**: Execute the joint-shaping station to produce `output:shape_joint`.
-3. **Inspect Outputs**: Use `inspect` to confirm `output:shape_joint` is in `available_outputs` and the operation is recorded in `episode_completed_operations`.
-4. **Submit via `finish_work_order`**: Finalize the task by submitting the completed `output:shape_joint` for acceptance.
+1. **Inspect** the workpiece to confirm prerequisites (`treat_core` from starting_stock, and any other required inputs for `shape_joint`)
+2. **Execute** the `shape_joint` tool to produce `output:shape_joint`
+3. **Inspect** again to confirm `output:shape_joint` is available in `available_outputs`
+4. **Submit** via `finish_work_order` for local target acceptance
 
 ## Cautions
-- **No Hidden Dependencies**: Assumes `shape_joint` does not require intermediate steps like `treat_core` or `activate_joint`.
-- **Resource Constraints**: Ensure sufficient work units (1 unit for `shape_joint`, 0 for submission) and remaining calls (minimum 31 calls required).
-- **Single-Use Constraint**: Repeating `shape_joint` after success will scrap the workpiece.
+- Ensure `treat_core` (from starting_stock) and other prerequisites are confirmed via inspection before executing
+- Verify `shape_joint` is explicitly defined in the work order and available in action_space
+- Confirm sufficient work_units (24 available) for single operation
+- Do not execute if prerequisites are unverified to avoid `missing_processing_prerequisite` errors
 
 Current observations and environment feedback always override this skill.

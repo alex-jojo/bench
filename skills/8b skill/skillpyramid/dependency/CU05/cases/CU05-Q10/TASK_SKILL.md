@@ -1,29 +1,29 @@
-# Preview Installation Workstation
+# Preview Ready Installation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Install the Preview component to produce `preview_ready` when all prerequisites (runtime_ready, layout_ready) are already present in starting_stock, then submit the completed workstation.
+Install the Preview component to achieve `preview_ready` output when foundational components are already available from starting_stock.
 
 ## Possible Strategies
-1. Confirm `preview_ready` is not already available via inspection
-2. Install Preview component using `install_preview` tool
-3. Submit the completed workstation with `preview_ready`
+1. Verify prerequisite components from starting_stock
+2. Install Preview component using install_preview tool
+3. Submit installation when preview_ready is confirmed
 
 ## Retrieved Lessons
-- **Runtime Prerequisite**: `preview_ready` requires `runtime_ready` (already present in starting_stock)
-- **Layout Dependency**: `layout_ready` is available in starting_stock, which may be a prerequisite for Preview
-- **Single-Use Constraint**: Installing Preview when prerequisites are missing voids the image
+- Core components (runtime, glyph, font, text) are already available from starting_stock, eliminating the need for sequential installation
+- Direct installation of Preview is valid since no missing prerequisites exist
+- Submission should occur immediately after preview_ready is produced
 
 ## Execution Checklist
-- **Step 1**: Use `inspect` to verify `preview_ready` is not in `available_outputs`  
-- **Step 2**: Execute `install_preview` to produce `preview_ready` (consumes 1 work unit)  
-- **Step 3**: Use `submit_installation` to finalize the workstation with `preview_ready`  
+- [ ] Use `inspect` to confirm available_outputs includes: export_ready, font_ready, glyph_ready, layout_ready, pdf_ready, runtime_ready, text_ready
+- [ ] Execute `install_preview` to produce `preview_ready`
+- [ ] Use `submit_installation` to finalize the work order
 
 ## Cautions
-- Ensure no hidden dependencies exist beyond explicitly listed starting_stock components
-- Verify `layout_ready` and `runtime_ready` are present before installing Preview
-- Monitor remaining work units (11 available, 1 consumed by installation)
-- Submission ends the order, so confirm all required outputs are ready before final step
+- No work unit exhaustion required (11 units available)
+- No missing prerequisites from starting_stock
+- Single-use installation constraint is satisfied by direct installation
+- Submission must occur immediately after preview_ready is confirmed
 
 Current observations and environment feedback always override this skill.

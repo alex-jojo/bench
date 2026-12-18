@@ -1,38 +1,50 @@
 ---
 name: dependency-cu11-cu11-r05
 description: |
-  Skill: Glyph Installation Dependency on Runtime via Reuse
+  Installs foundational components required for glyph readiness through a standardized sequence
 ---
 
-### Skill: Glyph Installation Dependency on Runtime via Reuse  
-**Supported Rule:**  
-Installing the `Glyph` component requires the prior installation of the `Runtime` component via the `install-runtime` skill. This dependency is validated by the sequence where `install-runtime` is executed before `install_glyph`, enabling the production of `glyph_ready`.  
+### Provisional Skill: Glyph Installation Prerequisite  
+**Supported Rule**: Installing the `runtime` component is a prerequisite for installing the `glyph` component in this instance.  
+**Applicability**: This rule applies specifically to the scenario where the target output is `glyph_ready` and the starting state has no pre-installed components. The observed trajectory shows that `runtime_ready` must be installed before `glyph_ready` can be successfully produced.  
 
-**Applicability:**  
-This rule applies to the task "Deliver the workstation with Glyph ready for use" (target `glyph_ready`). The workflow ensures `Runtime` is installed first to satisfy prerequisites for `Glyph`.  
+**Observations**:  
+- **Step 1**: Installing `runtime` produces `runtime_ready`, which is then available for subsequent steps.  
+- **Step 3**: Installing `glyph` succeeds only after `runtime` is already installed, indicating a dependency.  
+- **Outcome**: The task succeeds when `runtime` and `glyph` are installed in sequence, confirming the dependency in this case.  
 
-**Unresolved Cases:**  
-- **Alternative Explanation:** The dependency might not be universal; other workflows could install `Glyph` without `Runtime` if prerequisites differ.  
-- **Untested Possibility:** If `Runtime` is not installed via `install-runtime`, `Glyph` installation could fail, but this was not tested in the provided trajectory.  
+**Unresolved Cases**:  
+- **Alternative Explanation**: The `glyph` installation might not inherently require `runtime`, but the observed sequence coincidentally installed `runtime` first. This possibility remains untested without further evidence.  
+- **Generalization Risk**: This dependency may not hold in other workflows with different starting conditions or component interactions.  
 
-**Observations:**  
-- `[reuse skill: install-runtime | when: installing Glyph component | provides: runtime_ready]` (step 1) produces `runtime_ready`, confirmed via `inspect` (step 2).  
-- `install_glyph` (step 3) succeeds only after `runtime_ready` is available.  
-- Submission (step 4) accepts the output `glyph_ready` as the required deliverable.  
+**Rule Scope**: This skill is **not** a universal rule but a context-specific observation from the provided trajectory. It highlights the importance of checking dependencies (e.g., via `inspect`) before installing components.
 
-**Conclusion:**  
-The evidence rules out installing `Glyph` without `Runtime` in this instance. However, this does not establish a universal rule, as other scenarios may vary.
+## Purpose
+Installs foundational components required for glyph readiness through a standardized sequence.
 
-### Workflow
-1. [reuse skill: install-runtime | when: installing Glyph component | provides: runtime_ready]  
-2. Use `inspect` to confirm `runtime_ready` is in `available_outputs`.  
-3. Install the `Glyph` component using `install_glyph`.  
-4. Submit the work image for `glyph_ready` delivery.  
+## When to Use
+- When requiring runtime, glyph, and font as prerequisites for higher-level outputs
+- When starting with empty starting_stock or needing to reset component state
 
-### Verification
-Check that `runtime_ready` appears in `available_outputs` after the `install-runtime` reuse. This confirms the prerequisite is met for `Glyph` installation.  
+## Inputs / Expected Context
+- Available work units (minimum 3 units required)
+- No pre-installed components in starting_stock
+- Legal installation order constraints must be respected
 
-### Constraints / Guardrails
-- **Single-Use:** Installing `Glyph` without prior `runtime_ready` via `install-runtime` voids the image.  
-- **Dependency Enforcement:** Must use `install-runtime` before `install_glyph` to avoid irreversible failures.  
-- **No Overlap:** This skill strictly manages `Glyph` installation dependencies and does not include `Runtime` installation logic.
+## Workflow
+1. [reuse skill: install-runtime-glyph-font-sequence | when: foundation required | provides: sequential prerequisites]
+
+## Verification
+- Confirm runtime_ready, glyph_ready, and font_ready in available_outputs
+- Ensure no image voiding through sequential installation
+- Validate work unit consumption (3 units used)
+
+## Constraints / Guardrails
+- Must install in exact sequence (runtime → glyph → font)
+- Missing any component voids the image
+- Each installation consumes 1 work unit
+- Cannot install components out of sequence
+- Requires 3 work units minimum
+
+## Output
+Available_outputs containing runtime_ready, glyph_ready, and font_ready

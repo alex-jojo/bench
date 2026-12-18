@@ -1,39 +1,33 @@
 ---
-name: multi-select-ol09-r16
+name: relocation-support-requirement
 description: |
-  Generates an onboarding letter with attribute-dependent sections while reusing foundational sections a and b from a dedicated skill.
+  Determines if relocation support section e is required based on employee's support request
 ---
 
-# Provisional Skill with Reused Foundational Sections
+# Relocation Support Requirement
 
 ## Purpose
-Generates an onboarding letter with attribute-dependent sections while reusing foundational sections a and b from a dedicated skill.
+Identifies when section **e** ("Relocation support") is required based on employee's relocation request status.
 
 ## When to Use
-- When creating an onboarding letter requiring sections c, d, e, f, and optionally others, while always including sections a and b.
+When `support_requested` is true, section **e** must be included in the onboarding work order.
 
 ## Inputs / Expected Context
-- Employee attributes: `cohort_training`, `company_equipment`, `cross_city_move`, `support_requested`, `normally_remote`.
-- Reference data for section-specific fields (e.g., `access_slot`, `relocation_support_details`).
-- Employee's position, start date, contact name, and email (provided by the reused skill).
+- `support_requested` (boolean): Indicates if the employee has requested relocation support
 
 ## Workflow
-[reuse skill: always-required-sections-a-b | when: letter foundation | provides: Position & Start Date, Contact Name & Email]
-1. Write section "c" (Cohort Training) with `cohort_training: true` if applicable.
-2. Write section "d" (Equipment Provision) with `company_equipment: true` if applicable.
-3. Write section "e" (Relocation Status) with `cross_city_move: true` and `support_requested` status.
-4. Write section "f" (Access Slot) with correct `access_slot` date from reference data.
-5. Validate all sections are included exactly once with accurate field values.
+[reuse skill: appointment-onboarding | when: onboarding initiated | provides: mandatory appointment]
+Add section "e" (Relocation support) as required when `support_requested = true`.  
+Do not include sections "d", "x", or "y" as they lack explicit policy justification in this context.
 
 ## Verification
-- Confirm sections a and b are provided via reuse with correct data.
-- Ensure sections c, d, e, f are present once with accurate field values.
-- Check for no duplicates or missing sections.
+Confirm section "e" is included in the draft when `support_requested` is true.  
+Verify section "a" is present via the reuse reference to appointment-onboarding.
 
 ## Constraints / Guardrails
-- Sections a and b must be reused exactly once; local implementation invalidates the draft.
-- Section f requires precise `access_slot` alignment with reference data.
-- Field value accuracy for all sections is mandatory for task success.
+- Section "e" is required only when `support_requested = true`
+- Sections "d", "x", and "y" must not be included without explicit policy justification
+- Must always reuse appointment-onboarding for section "a"
 
 ## Output
-- A completed onboarding letter containing all required sections with accurate, unambiguous details.
+Section "e" (Relocation support) added to the onboarding work order when relocation support is requested.

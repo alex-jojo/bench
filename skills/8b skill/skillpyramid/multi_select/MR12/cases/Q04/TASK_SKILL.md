@@ -1,49 +1,31 @@
-# Configure Room for Meeting
+# Meeting Room Device Configuration
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Configure room devices based on booking attributes (presentation, remote_attendees, breakout_groups) and ensure all required devices are on while others are off.
+Determine and enable the required devices for a meeting room setup based on attributes like presentation, remote attendees, and breakout groups.
 
 ## Possible Strategies
-1. Check booking attributes (presentation, remote_attendees, breakout_groups)
-2. Apply device configuration rules from the policy
-3. Adjust switches one at a time using set_device
-4. Call ready() when all required devices are on and others are off
+1. **Identify required devices** based on the attributes: `presentation = true`, `remote_attendees = true`, and `breakout_groups = true`.
+2. **Enable devices sequentially** using the `enable_device` tool.
+3. **Confirm room readiness** by calling `ready()` and verifying the final device configuration.
 
 ## Retrieved Lessons
-- Use booking attributes to determine device states
-- Apply rules for presentation, remote_attendees, and breakout_groups
-- Ensure required devices are on and others are off
-- Handle conflicting attribute requirements by prioritizing explicit rules
+- **Video conferencing terminal (d)** is required for `remote_attendees = true` (from `device-requirements-for-training-with-remote-attendees-presentation`).
+- **Projector (c)** is required for `presentation = true` (implied by the catalog and policy).
+- **Shared whiteboard link (f)** is required for `breakout_groups = true` (from `device-requirements-for-training-with-remote-attendees-presentation`).
+- **Main lighting (a)** is not required here as `training = false` (contrary to some skills, as training-specific devices are excluded).
+- **Door occupancy sign (b)** and **lectern amplification (e)** are not required due to `large_meeting = false` and `training = false`.
 
 ## Execution Checklist
-1. **Check Attributes**: 
-   - presentation: true
-   - remote_attendees: true
-   - breakout_groups: true
-
-2. **Required Devices**:
-   - Turn on: a, b, d, f, x
-   - Turn off: e, y
-
-3. **Adjust Devices**:
-   - Set device `e` to false (initially on)
-   - Set device `f` to true (initially off)
-   - Set device `x` to true (initially off)
-   - Set device `y` to false (initially off)
-
-4. **Verify State**:
-   - Confirm all required devices are on (a, b, d, f, x)
-   - Confirm non-required devices are off (e, y)
-
-5. **Final Check**:
-   - Call ready() when configuration is complete
+1. **Enable "Projector" (c)** for the presentation.
+2. **Enable "Video conferencing terminal" (d)** for remote attendees.
+3. **Enable "Shared whiteboard link" (f)** for breakout groups.
+4. **Call `ready()`** to confirm the configuration.
 
 ## Cautions
-- Conflicting attribute requirements may require prioritizing explicit rules
-- Verify device states after each adjustment
-- Ensure no more than 12 tool calls are used
-- Handle device conflicts by following the most specific attribute rule
+- Avoid enabling devices not explicitly required by the attributes (e.g., `a`, `b`, `e`).
+- Do not assume device requirements based on names alone (e.g., `a` is not required here despite some skills suggesting otherwise).
+- Ensure no extra devices are enabled beyond the identified requirements.
 
 Current observations and environment feedback always override this skill.

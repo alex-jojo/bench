@@ -1,30 +1,37 @@
 ---
 name: multi-select-mr10-r09
 description: |
-  Skill: Provisional Room Setup Rule for Large Meetings with Shared Configuration
+  Provisional Skill: Device Requirements for Training Sessions with Large Groups and Breakout Groups
 ---
 
-### Skill: Provisional Room Setup Rule for Large Meetings with Shared Configuration  
-**Rule:** When `large_meeting` is true, **turn on devices `a` and `c`**, and **turn off devices `d` and `x`**. Device `b` is always on.  
+# Provisional Skill: Device Requirements for Training Sessions with Large Groups and Breakout Groups
 
-**Evidence for Inclusion:**  
-- In trajectory **R09**, the booking had `large_meeting: true`, and the final on-list included `a`, `b`, and `c` (with `d` and `x` turned off). This matches the rule.  
-- The steps show that `a` and `c` were explicitly turned on (rewarded), while `d` and `x` were turned off (rewarded).  
+## Purpose
+Determines required devices for training sessions with large groups and breakout groups, building on foundational room setup.
 
-**Unresolved Alternatives:**  
-- **Device `a`** could be tied to `presentation: true` (since `presentation` is also true in this case), but this is **not tested** in other scenarios.  
-- **Device `c`** might relate to `training: false` (e.g., training requires it, but it was turned on here), but this is **not ruled out**.  
-- **Device `d` and `x`** could depend on `remote_attendees: false` (since they were turned off), but this is **not confirmed** in other cases.  
+## When to Use
+- For training sessions (`training = true`) with large groups (`large_meeting = true`) and breakout groups (`breakout_groups = true`)
+- When no remote attendees (`remote_attendees = false`) and no presentation (`presentation = false`)
 
-**Excluded Possibilities:**  
-- **Device `b`** was already on initially and remained on, so it is **always required** (not dependent on any attributes).  
-- No evidence supports keeping `d` or `x` on for `large_meeting`.  
-
-**Limitation:**  
-This rule applies to **this specific instance** and cannot be generalized to all cases (e.g., `large_meeting` might require different devices in other contexts).
+## Inputs / Expected Context
+- `training = true`
+- `large_meeting = true`
+- `breakout_groups = true`
+- `remote_attendees = false`
+- `presentation = false`
 
 ## Workflow
-1. [reuse skill: activate-a-b-deactivate-y | when: `training` and `breakout_groups` are true | provides: device `a` and `b` on, device `y` off]
-2. Turn on device **c** if it is off  
-3. Turn off device **d** if it is on  
-4. Turn off device **x** if it is on
+1. [reuse skill: main-lighting-and-door-sign | when: training = true | provides: basic room setup]
+2. Enable video conferencing terminal (d) to support breakout group communication  
+3. Confirm readiness with final check  
+
+## Verification
+- The reused skill's devices (a, b) are enabled in the on-list  
+- Video conferencing terminal (d) is enabled  
+- No conditional exceptions based on attributes  
+
+## Constraints / Guardrails
+- The reused skill's devices (a, b) are always required regardless of other attributes  
+- Video conferencing terminal (d) is conditionally required for breakout groups  
+- Must enable the reused skill before other devices  
+- Cannot override the reused skill's mandatory device requirements

@@ -1,41 +1,56 @@
-# Export and Preview Installation
+# Export and Preview Installation Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Installs Export and Preview components with prerequisite validation to ensure image integrity and meet the target outputs of `export_ready` and `preview_ready`.
+Install Export and Preview components in the correct sequence while ensuring all prerequisite components are available, using the sequential dependency chain to avoid voiding the image.
 
 ## Possible Strategies
-1. **Dependency Validation**: Use `inspect` to confirm starting_stock and available_outputs.
-2. **Sequential Installation**: Install required components in validated order, leveraging shared prerequisite checks.
-3. **Work Unit Management**: Track remaining work_units to ensure installation feasibility.
+1. Verify starting_stock components (font_ready, glyph_ready, runtime_ready, text_ready) are present
+2. Install required dependencies in sequential order: layout → pdf
+3. Install target components: export → preview
+4. Submit installation when both required outputs are complete
 
 ## Retrieved Lessons
-- **Prerequisite Validation**: Ensures components are installed only after dependencies are met (e.g., `font_ready` for `export_ready`, `runtime_ready` for `preview_ready`).
-- **Dependency Chain Enforcement**: Reorders installations only if dependencies are explicitly satisfied.
-- **Work Unit Constraints**: Each installation consumes one work unit; insufficient units prevent further steps.
+- Use the sequential-component-installation pattern to ensure prerequisite order
+- Verify dependency chain completeness before installing export_ready
+- Reuse existing components from starting_stock to avoid redundant steps
+- Monitor work units (11 available) and remaining calls (13)
 
 ## Execution Checklist
 1. **Inspect Initial State**  
-   - Use `inspect` to confirm `available_outputs` contains `font_ready`, `glyph_ready`, `runtime_ready`, `text_ready` (from `starting_stock`).  
-   - Verify `work_units` (11 remaining) and `remaining_calls` (13) are sufficient for installation steps.
+   - Confirm `font_ready`, `glyph_ready`, `runtime_ready`, and `text_ready` are in `available_outputs`  
+   - Check `work_units` (11 remaining) and `remaining_calls` (13)
 
-2. **Install Export Component**  
-   - Execute `install_export` to produce `export_ready`.  
-   - **Prerequisite Check**: `font_ready` (already present) is validated via `inspect`.  
-   - **Work Unit Cost**: 1 unit (remaining: 10).
+2. **Install Layout Component**  
+   - Execute: `install_layout`  
+   - Verify: `layout_ready` appears in `available_outputs`  
+   - Cost: 1 work unit  
 
-3. **Install Preview Component**  
-   - Execute `install_preview` to produce `preview_ready`.  
-   - **Prerequisite Check**: `runtime_ready` (already present) is validated via `inspect`.  
-   - **Work Unit Cost**: 1 unit (remaining: 9).
+3. **Install PDF Component**  
+   - Execute: `install_pdf`  
+   - Verify: `pdf_ready` appears in `available_outputs`  
+   - Cost: 1 work unit  
 
-4. **Submit Installation**  
-   - Use `submit_installation` only when both `export_ready` and `preview_ready` are in `available_outputs`.  
-   - Confirm no prerequisites are missing and `remaining_calls` (12) allow submission.
+4. **Install Export Component**  
+   - Execute: `install_export`  
+   - Verify: `export_ready` appears in `available_outputs`  
+   - Cost: 1 work unit  
+
+5. **Install Preview Component**  
+   - Execute: `install_preview`  
+   - Verify: `preview_ready` appears in `available_outputs`  
+   - Cost: 1 work unit  
+
+6. **Submit Installation**  
+   - Execute: `submit_installation`  
+   - Confirm: `export_ready` AND `preview_ready` are in `available_outputs`  
+   - Cost: 0 work units  
 
 ## Cautions
-- **Prerequisite Failures**: Installing `export_ready` or `preview_ready` without validated dependencies voids the image.  
-- **Work Unit Limits**: Insufficient units (≤0) prevent installation steps.  
-- **Independent Reordering**: Allowed only if dependencies (e.g., `font_ready` for `export_ready`) are explicitly satisfied.  
-- **Submission Timing**: Submit only after both target outputs are confirmed in `available_outputs`.
+- Do not install components with missing prerequisites (e.g., layout before text)
+- Work units are limited (11 available); optimize installation order
+- Submission requires both `export_ready` and `preview_ready` to be complete
+- Installing a component with missing prerequisites permanently voids the image
+- Use `inspect` after each installation to verify `available_outputs`
+Current observations and environment feedback always override this skill.

@@ -1,44 +1,35 @@
-# Valve Effect Prediction Skill
+# Valve Action Tank Prediction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predicts the resulting water levels in all four tanks after opening a specified valve (V1, V2, or V3) based on the comparison between its connected tanks and predefined adjustment rules.
+Predict the water levels in all four tanks after opening a specified valve with a given comparison case using standardized delta rules.
 
 ## Possible Strategies
-1. **Identify Valve and Comparison**: Determine which valve is being opened and the comparison result (HIGH, EQUAL, LOW) between its connected tanks.
-2. **Apply Valve-Specific Rules**: Use the predefined adjustment rules for the valve and comparison type.
-3. **Simultaneous Updates**: Adjust all affected tanks' levels simultaneously.
-4. **Clamp to Zero**: Ensure no tank level drops below zero.
+1. Confirm the specified valve (V1) and its connected tanks (A-B)
+2. Evaluate the comparison_case between A and B (LOW)
+3. Retrieve the delta vector for V1 LOW from the valve-delta-rule-comparison-cases
+4. Apply the delta vector to all four tanks simultaneously with clamping
 
 ## Retrieved Lessons
-- **Valve V1 (A-B)**: 
-  - **LOW (A < B)**: A increases by 1, B decreases by 1 (based on state-prediction-tk05-h18).
-  - **HIGH (A > B)**: A decreases by 1, B increases by 1.
-  - **EQUAL (A = B)**: No change (untested).
-- **Valve V2 (B-C)**: 
-  - **LOW (B < C)**: B increases by 1, C remains unchanged.
-  - **HIGH (B > C)**: C increases by 1, B remains unchanged.
-  - **EQUAL (B = C)**: No change (untested).
-- **Valve V3 (C-D)**: 
-  - **LOW (C < D)**: C increases by 1, D remains unchanged.
-  - **HIGH (C > D)**: D increases by 1, C remains unchanged.
-  - **EQUAL (C = D)**: No change (untested).
+- Use the delta vector [-1, 0, +1, 0] for V1 LOW comparison
+- Apply deltas to all four tanks simultaneously
+- Clamp results to ≥0
 
 ## Execution Checklist
-1. **Verify Comparison**: Confirm the comparison type (LOW) between connected tanks (A and B for V1).
-2. **Apply Adjustment**: 
-   - For **LOW** comparison on V1: 
-     - Tank A increases by 1.
-     - Tank B decreases by 1.
-     - Tanks C and D remain unchanged.
-3. **Simultaneous Changes**: Update all affected tanks' levels at once.
-4. **Clamp to Zero**: Ensure no tank level is below zero (not applicable in this case).
+1. Confirm valve is V1 (connected to A and B)
+2. Verify comparison_case is LOW (A=4 < B=9)
+3. Apply delta vector [-1, 0, +1, 0] to [4, 9, 8, 2]:
+   - A: 4-1=3
+   - B: 9+0=9
+   - C: 8+1=9
+   - D: 2+0=2
+4. Confirm all values ≥0 (no clamping needed)
 
 ## Cautions
-- **Assumption**: The comparison is correctly identified as LOW between A and B.
-- **Unresolved Cases**: EQUAL comparisons for all valves remain untested and should not be assumed.
-- **Simultaneous Updates**: Ensure all changes are applied at once to maintain consistency.
-- **Clamping**: Although not needed here, ensure levels are clamped to zero if negative in other scenarios.
+- Ensure correct valve identification (V1)
+- Verify comparison_case calculation (A < B)
+- Apply all deltas simultaneously to maintain consistency
+- No other valves are active
 
 Current observations and environment feedback always override this skill.

@@ -1,23 +1,38 @@
 ---
 name: dependency-w09-r10
 description: |
-  Provisional Skill: Sequential Processing for Product Delivery
+  Sequential Processing for Product Delivery with Direct Tool Execution
 ---
 
-### Provisional Skill: Sequential Processing for Product Delivery  
-**Supported Rules**:  
-1. **Core Preparation**: [reuse skill: treat-core-operation | when: treat_core needed | provides: treated core] → `form_core` must precede `assemble_unit` to ensure a treated and formed core is available for assembly.  
-2. **Fixture Calibration**: `calibrate_bench` is required before `assemble_unit` to validate the assembly environment.  
-3. **Component Integration**: `assemble_unit` depends on `treat_core`, `form_core`, and `calibrate_bench` outputs.  
-4. **Tuning and Packaging**: `tune_unit` and `package_unit` follow assembly to finalize the product before delivery.  
-5. **Delivery Condition**: `deliver` requires all outputs from `treat_core`, `form_core`, `calibrate_bench`, `assemble_unit`, `tune_unit`, and `package_unit` to be completed.  
+### Sequential Processing for Product Delivery with Direct Tool Execution  
+**Purpose**  
+Execute a sequence of processing steps to deliver a product, leveraging direct tool execution for atomic operations when prerequisites are met.  
 
-**Observations**:  
-- The trajectory confirms that the sequence `[reuse skill: treat-core-operation | when: treat_core needed | provides: treated core] → form_core → calibrate_bench → assemble_unit → tune_unit → package_unit → deliver` achieves success with minimal calls (7 steps).  
-- Starting stock provided `shape_joint` and `activate_joint`, which were not used in the observed steps, indicating they may be irrelevant or reserved for alternative paths.  
+**When to Use**  
+- When a product delivery requires sequential processing of core preparation, calibration, assembly, tuning, and packaging.  
+- When direct tool execution (e.g., `treat_core`, `activate_joint`) is valid due to confirmed prerequisites.  
 
-**Unresolved Cases**:  
-- **Alternative Paths**: The presence of unused starting outputs (`shape_joint`, `activate_joint`) suggests untested possibilities for parallel or alternative workflows (e.g., using shaped joints in assembly).  
-- **Order Flexibility**: While the observed sequence works, the rules do not explicitly prohibit reordering steps like `calibrate_bench` after `assemble_unit`, though this was not tested.  
+**Inputs / Expected Context**  
+- Starting stock with `output:activate_joint` and `output:shape_joint`.  
+- A workpiece requiring `treat_core` → `form_core` sequence, `calibrate_bench` before `assemble_unit`, and `package_unit` before `deliver`.  
 
-**Applicability**: This skill applies to product delivery tasks where core treatment, calibration, and assembly are prerequisites. It assumes the starting stock includes `shape_joint` and `activate_joint`, but their role in the workflow remains undetermined.
+**Workflow**  
+1. [reuse skill: direct-tool-execution | when: treat_core prerequisites are met | provides: treated core]  
+2. [reuse skill: direct-tool-execution | when: form_core prerequisites are met | provides: formed core]  
+3. [reuse skill: direct-tool-execution | when: calibrate_bench prerequisites are met | provides: calibrated fixture]  
+4. [reuse skill: direct-tool-execution | when: assemble_unit prerequisites are met | provides: assemble_unit output]  
+5. [reuse skill: direct-tool-execution | when: tune_unit prerequisites are met | provides: tuning-station output]  
+6. [reuse skill: direct-tool-execution | when: package_unit prerequisites are met | provides: packaging-station output]  
+7. Submit via `deliver` to complete the product delivery.  
+
+**Verification**  
+- Confirm `output:treat_core`, `output:form_core`, `output:calibrate_bench`, `output:assemble_unit`, `output:tune_unit`, and `output:package_unit` are available via inspection after each step.  
+- Ensure all required outputs are present before submission.  
+
+**Constraints / Guardrails**  
+- Requires starting stock with `output:activate_joint` and `output:shape_joint`.  
+- `package_unit` is mandatory for delivery acceptance.  
+- Direct tool execution depends on verified prerequisites via `inspect`.  
+
+**Output**  
+- A delivered product meeting all acceptance criteria through sequential processing with atomic tool executions.

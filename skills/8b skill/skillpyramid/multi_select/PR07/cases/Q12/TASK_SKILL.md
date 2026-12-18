@@ -1,38 +1,45 @@
-# Supplier Application Review Framework
+# Supplier Application Review Skill
 
-This skill provides a structured approach to reviewing supplier applications by determining applicable checks based on attributes and submitting findings.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Review the supplier application by identifying applicable checks based on attributes, inspecting required checks, and submitting a report with findings and decision.
+Evaluate supplier applications by applying conditional checks based on attributes while reusing mandatory entity verification operations. The skill determines applicable checks, inspects materials, and submits findings with a decision.
 
 ## Possible Strategies
-1. Determine applicable checks using attribute relationships (settlement_channel, data_access, onsite_service, supplier_tier).
-2. Inspect each applicable check using the inspect tool.
-3. Compile findings and submit a report using submit_report.
+1. Execute mandatory checks A (Entity Identity) and B (Account Ownership) first
+2. Inspect conditional checks based on application attributes:
+   - Check D (Platform Payment Authorization) if settlement_channel is "platform"
+   - Check F (Onsite Staff Credentials) if onsite_service is "true"
+3. Aggregate findings from all applicable checks
+4. Submit report with findings and evidence IDs
 
 ## Retrieved Lessons
-- Use attribute relationships to determine check applicability (settlement_channel, data_access, onsite_service, supplier_tier).
-- Always inspect mandatory checks (A, E) even if other checks are not applicable.
+- Always execute checks A and B first for entity verification
+- Conditional checks (D/F) depend on specific attribute values
+- Mandatory checks must precede conditional evaluations
+- Data processing terms (E) are only required for "personal" data access
+- Onsite service checks (F) require staff credential validation
 
 ## Execution Checklist
-1. **Check Applicability**: 
-   - Check D (Platform payment authorization) applies because settlement_channel is platform.
-   - Check F (Onsite staff credentials) applies because onsite_service is true.
-   - Check A (Entity identity) is always required.
-   - Check C (Direct settlement documents) does not apply because settlement_channel is platform.
-   - Check E (Data processing terms) does not apply because data_access is none.
+1. **Mandatory Checks** (Always required):
+   - Inspect A: Entity Identity - Compare applicant name with credential
+   - Inspect B: Account Ownership - Compare entity ID with account owner
 
-2. **Inspect Checks**:
-   - Call `inspect("P1", "A")` to verify entity identity.
-   - Call `inspect("P1", "D")` to verify platform payment authorization.
-   - Call `inspect("P1", "F")` to verify onsite staff credentials.
+2. **Conditional Checks** (Based on attributes):
+   - Since settlement_channel is "platform" → Inspect D: Platform Payment Authorization
+   - Since onsite_service is "true" → Inspect F: Onsite Staff Credentials
 
-3. **Submit Report**:
-   - After inspecting all applicable checks, call `submit_report("P1", {checks: [...], decision: "approve" or "request_changes"})`.
+3. **Final Submission**:
+   - Compile findings from A, B, D, and F
+   - Use `submit_report` with all applicable checks and evidence IDs
+   - Decide: 
+     - `approve` if all checks are consistent
+     - `request_changes` if any check has defective findings
 
 ## Cautions
-- Ensure correct attribute relationships are used for check applicability.
-- Verify findings from inspect calls before submitting the report.
-- Reserve one call for submission to avoid budget exhaustion.
+- Ensure mandatory checks (A/B) are completed before conditional checks
+- Verify attribute conditions match check requirements (e.g., "platform" for D)
+- Complete all applicable checks even if defects are found
+- Do not assume check requirements based on attribute names
 
 Current observations and environment feedback always override this skill.

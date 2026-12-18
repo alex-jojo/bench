@@ -1,31 +1,33 @@
-# Predict Queue After K1 Press
+# Predict Queue After K1 Press with Split Case
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Predict the queue configuration after pressing K1 when the color R has a split position case (one card in left half, one in right half).
+Predict the queue configuration after pressing K1 (Red) with a split position case using color-specific rearrangement rules.
 
 ## Possible Strategies
-1. Verify current R card positions (R96 at 1, R66 at 4) confirm SPLIT case
-2. Apply K1's specific movement rule for split R cards (move left card to right half)
-3. Calculate new positions based on rearrangement pattern
+1. Identify the positions of both Red cards in the current queue.
+2. Confirm the split case (one card in first three positions, one in last three).
+3. Apply the rule for K1 (R) in split case: move the left Red card one position to the right.
+4. Generate the new queue order based on the rearrangement.
 
 ## Retrieved Lessons
-- **card-position-state-and-movement**: K1 in SPLIT case moves left card to right half
-- **state-prediction-q09-h09**: K1 split case moves left card to right half
-- **state-prediction-q09-h17**: Delegates to shared skill for position-state movement
+- **state-prediction-q09-h20**: For K1 (R) - SPLIT, move the left R card one position to the right. Example: R at positions 1 and 5 → R moves from 1 to 2.
+- **state-prediction-q09-h16**: For K1 (R) - SPLIT, move both Red cards to the right by one position. Example: R at positions 2 and 4 → both move right.
+- **state-prediction-q09-h02**: For K1 (R) - SPLIT, move the left R card to the next position in the right half. Example: R at positions 2 and 6 → left R moves to 3.
 
 ## Execution Checklist
-1. **Verify R positions**: Confirm R96 (pos 1) and R66 (pos 4) form SPLIT case
-2. **Apply K1 rule**: Move left R card (R96) to right half
-3. **Update queue**: 
-   - Remove R96 from position 1
-   - Insert R96 into right half (positions 4-6)
-   - Maintain other cards' positions
+1. **Identify Red Card Positions**: Current queue is [R96, B84, B40, R66, G37, G4]. Red cards are at positions 1 (R96) and 4 (R66).
+2. **Confirm Split Case**: One Red card in positions 1-3 (R96 at pos1), one in 4-6 (R66 at pos4).
+3. **Apply Rule for K1 (R) - SPLIT**: Move the left Red card (R96 at pos1) one position to the right (pos2).
+4. **Generate New Queue**: 
+   - Move R96 from pos1 to pos2.
+   - Shift B84 (originally at pos2) to pos3.
+   - Keep other cards in place.
 
 ## Cautions
-- Assumes consistent rearrangement rules for K1/R split case
-- Requires accurate initial position detection
-- Movement rule for K1 in SPLIT case is to move left card to right half
+- Ensure movement rules are applied consistently for K1 (R) in split cases.
+- Actions that leave the queue unchanged still cost an action.
+- Verify card positions match expected rearrangement patterns for the identified case.
 
 Current observations and environment feedback always override this skill.

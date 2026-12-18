@@ -1,37 +1,35 @@
 ---
 name: od-od01-h10
 description: |
-  Determines "Double points" promotion for first-time members (a and b) with fallback to CNY 20 off condition check.
+  Applies "Double points" promotion when a customer's first order is placed via the app with a subtotal ≥200. This rule reuses shared condition evaluation logic for subtotal, store-brand, and weekend checks.
 ---
 
-# Double Points Promotion Check
+# OD-od01-h10 Promotion Rule
 
 ## Purpose
-Applies "Double points" when customer has no prior orders (a) and is a member (b). Fallback to CNY 20 off condition check if primary conditions fail.
+Applies "Double points" promotion when a customer's first order is placed via the app with a subtotal ≥200. This rule reuses shared condition evaluation logic for subtotal, store-brand, and weekend checks.
 
 ## When to Use
-- For customers with no prior orders (a) and membership (b)
-- When needing to evaluate CNY 20 off eligibility as secondary fallback
+When determining promotions for first-time app users with subtotal ≥200, regardless of other conditions.
 
 ## Inputs / Expected Context
-- Order facts: `a` (first order), `b` (member), `c` (app), `d` (subtotal ≥ CNY 200), `e` (store-brand), `f` (weekend)
-- Reuse of CNY 20 off condition check for secondary evaluation
+- Fact a: Customer's first order
+- Fact c: Order placed through the app
+- Fact d: Subtotal ≥ CNY 200
+- Shared condition evaluation for d, e, and f
 
 ## Workflow
-1. Check if `a` (first order) and `b` (member) are true. If yes, apply "Double points".
-2. If primary conditions fail, reuse [reuse skill: cny-20-off-promotion-condition-check | when: primary conditions fail | provides: sequential condition evaluation]
-3. If no conditions apply, default to "No promotion".
+1. [reuse skill: evaluate-promotion-conditions | when: d, e, f facts are present | provides: promotion based on condition order]
+2. If facts a, c, and d are all true, apply "Double points" promotion
+3. If any condition conflicts, prioritize the shared evaluation result
 
 ## Verification
-- Confirm "Double points" is applied when `a` and `b` are true
-- Ensure fallback to CNY 20 off condition check when primary conditions fail
-- Validate "No promotion" when all conditions are false
+Confirm "Double points" is applied when a, c, and d are true. Validate shared evaluation handles conflicting conditions.
 
 ## Constraints / Guardrails
-- Prioritizes `a` and `b` as primary conditions
-- Relies on CNY 20 off condition check for secondary evaluation
-- Does not handle combinations with other conditions (covered in other skills)
+- Must be used in conjunction with shared condition evaluation
+- Cannot override shared evaluation results
+- Requires facts a, c, and d to be true for this rule to apply
 
 ## Output
-- "Double points" if `a` and `b` are true
-- Fallback to "CNY 20 off" or "No promotion" based on secondary conditions
+"Double points" promotion label when a, c, and d are true. Falls back to shared evaluation results if conditions conflict.

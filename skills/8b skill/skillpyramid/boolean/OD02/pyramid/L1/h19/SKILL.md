@@ -1,38 +1,34 @@
 ---
-name: od-od02-h19
+name: OD-od02-h19
 description: |
-  Applies "Double points" promotion when a, b, and c conditions are true after higher-priority conditions (d, e, f) are evaluated as false.
+  Applies "Double points" promotion using shared condition evaluation logic for first-order app customers with membership.
 ---
 
-# Promotion Decision for a, b, c Conditions
+# OD-od02-h19
 
 ## Purpose
-Applies "Double points" promotion when a customer has zero prior orders, is a member, and ordered via app, after verifying higher-priority conditions (d, e, f) are false.
+Applies the "Double points" promotion when the customer's first order through the app with membership status "Member" meets the condition-checking workflow.
 
 ## When to Use
-When evaluating promotions for orders that meet a, b, and c but fail d, e, and f.
+When determining promotions for orders that meet the criteria of being a first order, placed via app, and with membership status "Member".
 
 ## Inputs / Expected Context
-- a: First order status
-- b: Membership status
-- c: App channel usage
-- d: Subtotal ≥ CNY 200
-- e: Store-brand item inclusion
-- f: Weekend order placement
+- Six boolean facts: a (first order), b (member), c (app), d (subtotal ≥200), e (store-brand), f (weekend).
+- Reuse of shared condition evaluation logic to determine promotion eligibility.
 
 ## Workflow
-1. [reuse skill: condition-evaluation-order | when: conditions checked | provides: first true condition]
-2. If first true condition is a, b, or c (in order), apply "Double points"
-3. If all conditions fail, apply "No promotion" default
+1. [reuse skill: Condition-Evaluation-Logic | when: a, b, c | provides: promotion selection]
+2. If the first condition (a, b, c) is true, apply "Double points".
+3. If the first condition is false, evaluate subsequent conditions using the shared logic.
+4. If no conditions are met, default to "No promotion".
 
 ## Verification
-Confirm condition-evaluation-order returns a, b, or c as first true condition. Validate "Double points" is selected when a, b, and c are true.
+Confirm promotion selection by checking the condition order and ensuring the first true condition triggers "Double points".
 
 ## Constraints / Guardrails
-- Requires condition-evaluation-order to enforce d > e > f > a > b > c priority
-- Cannot override condition prioritization
-- Only applies when d, e, f are explicitly false
-- Assumes all six facts are available for evaluation
+- Conditions must be evaluated in strict order; earlier conditions override later ones.
+- Cannot apply "Double points" unless the first condition (a, b, c) is met.
+- Avoid assuming "CNY 20 off" applies to a = true scenarios.
 
 ## Output
-Promotion label: "Double points" (if a, b, or c is first true), "No promotion" (if all false)
+Promotion label: "Double points" if conditions are met, otherwise default to "No promotion".

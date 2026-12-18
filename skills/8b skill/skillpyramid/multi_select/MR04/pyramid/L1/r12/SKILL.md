@@ -1,22 +1,39 @@
 ---
-name: multi-select-mr04-r12
+name: device-requirements-large-meeting
 description: |
-  Device Configuration for Training & Presentation with Attribute-based Reuse
+  Ensures device requirements for large meetings with presentation and breakout groups
 ---
 
-### Device Configuration for Training & Presentation  
-**Rules:**  
-1. [reuse skill: set-device-states-by-attributes | when: presentation and training are true | provides: attribute-based device state determination]  
-2. **Ensure device `a` remains on** regardless of attributes.  
+### Skill: Device Requirements for Large Meetings with Presentation and Breakout Groups
 
-**Applicability:**  
-- Applies to bookings with `presentation = true`, `training = true`, `remote_attendees = false`, `large_meeting = false`, and `breakout_groups = false`.  
+**Purpose**  
+Guarantees essential devices are enabled for large meetings involving presentations and breakout groups, while excluding unnecessary equipment.
 
-**Unresolved Alternatives:**  
-- Device `a`'s constant state may require explicit enforcement due to potential conflicts with other rules.  
+**When to Use**  
+When organizing a large meeting that includes presentations and breakout groups, ensuring visibility and collaboration tools are activated.
 
-**Evidence:**  
-- Trajectory R12 confirms this setup succeeded with `["a", "b", "d"]` as the final on-list.  
-- Device `a`'s state is preserved through explicit enforcement.  
+**Inputs / Expected Context**  
+- `large_meeting = true`  
+- `presentation = true`  
+- `breakout_groups = true`  
+- `remote_attendees = false`  
 
-**Caveat:** This skill is provisional and applies only to the observed attributes and devices. Alternative configurations may exist for different attribute combinations.
+**Workflow**  
+1. [reuse skill: main-lighting-enabling | when: large meeting | provides: main lighting]  
+2. Enable device `c` (Projector) for presentations.  
+3. Enable device `f` (Shared Whiteboard Link) for breakout groups.  
+4. Enable device `e` (Lectern Amplification) for presentations.  
+5. Verify all required devices are in the on-list and exclude unnecessary ones.  
+
+**Verification**  
+- Main lighting (a) must be confirmed via the referenced skill.  
+- Projector (c), Shared Whiteboard Link (f), and Lectern Amplification (e) must be in the on-list.  
+- Video conferencing terminal (d), Decorative Lights (y), and Door Occupancy Sign (b) must be excluded.  
+
+**Constraints / Guardrails**  
+- Main lighting is now handled by the `main-lighting-enabling` skill and cannot be omitted.  
+- Other devices depend on specific attributes (e.g., `presentation`, `breakout_groups`).  
+- Devices like `d`, `y`, and `b` remain context-dependent and require explicit justification.  
+
+**Output**  
+The on-list must include devices `c`, `f`, and `e`, with `a` confirmed via the referenced skill, and exclude `d`, `y`, and `b`.

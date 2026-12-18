@@ -1,33 +1,32 @@
-# Product-Luma Assembly Sequence
+# Product-Luma Assembly Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a qualified product-luma by executing core preparation, joint shaping, unit assembly, packaging, and tuning steps, then submitting via `finish_work_order`.
+Assemble a qualified product-luma by sequentially executing required processing steps using pre-existing core and joint components from starting_stock.
 
 ## Possible Strategies
-1. Confirm pre-existing core and joint components from starting_stock
-2. Execute required shaping and assembly operations
-3. Package and tune the assembled unit
-4. Submit final product via designated submission tool
+1. Confirm availability of prerequisite outputs: form_core, calibrate_bench, treat_core, activate_joint
+2. Execute tune_unit to produce tuning-station output
+3. Perform assemble_unit to create assembly-station output
+4. Run package_unit for final product preparation
+5. Submit via finish_work_order
 
 ## Retrieved Lessons
-- **Core Preparation**: Use `core-preparation-sequence` to ensure treated/formed core (already present in starting_stock) precedes joint operations
-- **Joint Shaping**: `shape_joint` must be executed after `activate_joint` (both present in starting_stock)
-- **Assembly Requirements**: `assemble_unit` requires shaped joint and formed core (both available)
-- **Submission Protocol**: Use `finish_work_order` for product-luma targets, not `deliver`
+- dependency-w04-r19: Core and joint processing sequence for product-luma requires assemble_unit and package_unit
+- product-assembly-workflow: Standardized sequential processing with prerequisite dependencies
+- dependency-w04-r10: Sequential processing for product delivery requires assemble_unit and package_unit
 
 ## Execution Checklist
-1. **Verify Starting Stock**: Confirm `form_core`, `calibrate_bench`, `activate_joint`, and `treat_core` are present (already in starting_stock)
-2. **Execute Shape Joint**: Run `shape_joint` to produce `output:shape_joint` (required for assembly)
-3. **Assemble Unit**: Run `assemble_unit` using `output:shape_joint` and `output:form_core`
-4. **Package Unit**: Run `package_unit` on assembled unit to finalize product
-5. **Tune Unit**: Run `tune_unit` for quality assurance
-6. **Final Submission**: Use `finish_work_order` to submit complete product-luma
+1. Confirm form_core, calibrate_bench, treat_core, and activate_joint are available (starting_stock)
+2. Execute `tune_unit` (cost: 1 work unit, 1 call)
+3. Execute `assemble_unit` (cost: 1 work unit, 1 call)
+4. Execute `package_unit` (cost: 1 work unit, 1 call)
+5. Use `finish_work_order` for submission (cost: 0 work units, 0 calls)
 
 ## Cautions
-- Ensure all required outputs (`assemble_unit`, `package_unit`, `tune_unit`) are in `available_outputs` before submission
-- Do not skip `shape_joint` even though `activate_joint` is present
-- Verify work unit balance (starting at 24, remaining calls at 32)
-- Avoid redundant processing of pre-existing components
+- Ensure all prerequisite outputs are confirmed before processing
+- Avoid repeating completed operations (e.g., treat_core/form_core already present)
+- Monitor remaining work_units (24 available) and calls (32 available)
+- Submission via `finish_work_order` requires all outputs in product-luma acceptance rule
 Current observations and environment feedback always override this skill.
