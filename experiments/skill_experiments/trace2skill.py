@@ -4,10 +4,47 @@ from __future__ import annotations
 import contextlib
 from pathlib import Path
 import shutil
+from uuid import uuid4
 
 from .public_rules import skill_rules, with_public_rules
-from .model import IncompleteSkill, hashes, save
+from .model import IncompleteSkill, hashes, save, validate_english
 from .analysis_reports import SUCCESS_POLICY, POLICY, parse_analysis_report
+
+
+POLICY_VERSION = "trace2skill-protected-root-v1"
+ENGLISH = ("Write every output field in English, including analysis, reasoning, edits and changelog "
+           "entries. Preserve literal identifiers, paths and the required response format.")
+EDIT_RULES = (
+    "SKILL.md already exists. Edit its body with targeted operations only. Preserve its YAML "
+    "frontmatter exactly. Never use create or delete_file on SKILL.md. "
+    "For a new reference, use create with file set to references/<filename>.md and include "
+    "a separate edit linking it from SKILL.md. Copy existing target headings exactly, including "
+    "the number of # characters."
+)
+
+
+def analysis_messages(messages, rules):
+    """Use the same English instruction for preflight, generation and replay."""
+    first, *rest = with_public_rules(messages, rules)
+    return [dict(first, content=first["content"] + "\n\n" + ENGLISH), *rest]
+
+
+def checked_output(result, folder, phase, budget):
+    try:
+        text = result.skill()
+    except IncompleteSkill as exc:
+        reason = "token_limit" if result.finish == "length" else "incomplete"
+        save(folder / "incomplete_outputs" / (uuid4().hex + ".json"),
+             dict(phase=phase, reason=reason, finish_reason=result.finish,
+                  thinking_closed=result.closed, requested_tokens=budget,
+                  completion_tokens=result.raw.get("usage", {}).get("completion_tokens"),
+                  no_retry=True))
+        raise IncompleteSkill(f"{phase}: {reason} ({result.finish}) — {exc}") from exc
+    try:
+        validate_english(text, phase)
+    except ValueError as exc:
+        raise IncompleteSkill(f"Non-English Trace2Skill output in {phase}") from exc
+    return text
 
 
 class UpstreamTrace2Skill:
@@ -54,9 +91,10 @@ class UpstreamTrace2Skill:
                     requested = settings.to_dict()
                     if requested.get("max_tokens", model.settings.extraction_tokens) != model.settings.extraction_tokens:
                         raise RuntimeError("upstream requested a different extraction budget")
-                result = model.generate(with_public_rules(messages, rules), model.settings.trace_budget(self.phase),
+                budget = model.settings.trace_budget(self.phase)
+                result = model.generate(with_public_rules(messages, rules), budget,
                     {"endpoint": "extraction", "condition": "trace2skill", "instance": instance, "phase": self.phase})
-                return result.skill()
+                return checked_output(result, folder, self.phase, budget)
 
         self_max_calls = self.max_calls
         bridge = Bridge()
@@ -70,7 +108,7 @@ class UpstreamTrace2Skill:
         for row in training:
             ident, successful = adapter.training_id(row), adapter.success(row)
             with bridge.scope("analysis/" + ident):
-                text = bridge.chat(adapter.analysis_messages(row))
+                text = bridge.chat(analysis_messages(adapter.analysis_messages(row), rules))
             save(folder / "analysis" / (ident + ".md"), text)
             parser = parse_success_items if successful else parse_error_items
             parsed = parse_analysis_report(text, successful, parser, allow_grouped_success=grouped_success)
@@ -98,7 +136,7 @@ class UpstreamTrace2Skill:
             max_skill_lines=500, max_references=5)
         for stage in getattr(adapter, "evolution_stages", ("map", "merge", "translation", "verification")):
             template = {"role": "system", "content": adapter.evolution_system(stage)}
-            text = with_public_rules([template], rules)[0]["content"]
+            text = with_public_rules([template], rules)[0]["content"] + "\n\n" + ENGLISH + "\n" + EDIT_RULES
             setattr(evolver, "_" + stage + "_system_prompt", text)
             save(folder / "prompts" / (stage + "_system.txt"), text)
         try:
@@ -107,7 +145,8 @@ class UpstreamTrace2Skill:
             raise IncompleteSkill(str(exc)) from exc
         save(folder / "EVOLUTION_RESULT.json", shared.serializable(result))
         if evolver.failed_maps or evolver.failed_merges:
-            raise IncompleteSkill("upstream MAP/MERGE failure; partial skill is not tested")
+            failures = evolver.failed_maps + evolver.failed_merges
+            raise IncompleteSkill("upstream MAP/MERGE failure; partial skill is not tested: " + failures[0])
         valid, explanation = evolver._evolver.validate_skill()
         if not valid:
             raise IncompleteSkill(explanation)
@@ -117,7 +156,7 @@ class UpstreamTrace2Skill:
         shutil.copytree(work, folder / "skill")
         save(folder / "SKILL_BUNDLE.json", {"files_sha256": hashes(folder / "skill"),
              "record_mode": adapter.record_mode, "upstream_revision": shared.REVISION,
-             "analysis_parser_policy": POLICY,
+             "patch_policy": POLICY_VERSION, "analysis_parser_policy": POLICY,
              "success_parser_policy": success_policy, "reference_policy": REFERENCE_POLICY,
              "evolution_input_policy": "upstream_analysis_items_only",
              "all_generated_text_files_included_verbatim": True, "summarized": False})

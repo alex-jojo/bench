@@ -22,7 +22,7 @@ class ActualUpstreamChecks(unittest.TestCase):
         cls.base = Path(cls.temp.name)
         cls.pr01, cls.mail = pr01_fixture(cls.base / "pr01"), mail_fixture(cls.base / "mail")
 
-    def check_environment(self, name):
+    def check_environment(self, name, *, root_correction=False):
         adapter = MailAdapter(self.mail) if name == "mail" else create_adapter("pr01_suite", self.pr01)
         instance = adapter.instances()[0]
         by_id = {adapter.training_id(r): r for r in adapter.training(instance)}
@@ -45,6 +45,12 @@ class ActualUpstreamChecks(unittest.TestCase):
                 edits = [{"file": "SKILL.md", "op": "append_to_section", "target_section": "## Learning objective",
                           "content": "Offline integration: see [observations](references/offline-observations.md)."},
                          {"file": "references/offline-observations.md", "op": "create", "content": "# Offline observations\n\nDeterministic integration fixture; not a learned model rule.\n"}]
+                if root_correction and phase == "merge" and phases["merge"] == 5:
+                    edits[1]["file"] = "SKILL.md"
+                if root_correction and phase == "verification":
+                    self.assertIn("blocked edits", payload["messages"][-1]["content"])
+                    self.assertEqual(payload["max_tokens"], 16384)
+                    edits = edits[1:]
                 if phase == "translation":
                     edits = json.loads(re.findall(r"```json\s*\n(.*?)\n```", payload["messages"][1]["content"], re.DOTALL)[-1])
                 text = "```json\n" + json.dumps({"reasoning": "offline fixture", "edits": edits,
@@ -54,7 +60,8 @@ class ActualUpstreamChecks(unittest.TestCase):
             return response(text, payload["max_tokens"])
 
         extractor = UpstreamTrace2Skill(self.source)
-        pipeline = Pipeline(adapter, self.base / ("actual_upstream_" + name), Settings(), lambda m: 17, transport,
+        run_name = "actual_upstream_" + name + ("_guard" if root_correction else "")
+        pipeline = Pipeline(adapter, self.base / run_name, Settings(), lambda m: 17, transport,
                             conditions=["trace2skill"], trace_extractor=extractor)
         # Real pinned parsers and evolver execute; all model responses are mocks.
         with offline():
@@ -64,6 +71,7 @@ class ActualUpstreamChecks(unittest.TestCase):
         self.assertEqual(phases["map"], 20)
         self.assertEqual(phases["merge"], 5)
         self.assertEqual(phases["translation"], 1)
+        self.assertEqual(phases["verification"], int(root_correction))
         folder = pipeline.out / "conditions/trace2skill/instances" / instance
         self.assertIn("Deterministic integration fixture", (folder / "SKILL.md").read_text(encoding="utf-8"))
         self.assertTrue((folder / "trace2skill/skill/references/offline-observations.md").is_file())
@@ -102,6 +110,9 @@ class ActualUpstreamChecks(unittest.TestCase):
 
     def test_mixed_mail_upstream_pipeline(self):
         self.check_environment("mail")
+
+    def test_root_correction_is_recorded_and_replayable(self):
+        self.check_environment("mail", root_correction=True)
 
     def test_pr01_mixed_upstream_pipeline(self):
         self.check_environment("pr01")

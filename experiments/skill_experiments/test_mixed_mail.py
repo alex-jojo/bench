@@ -168,7 +168,10 @@ class MixedMailUpstreamIntegration(unittest.TestCase):
                     row = next(r for r in adapter.training(metadata['instance']) if r['id'] == ident)
                     good = adapter.success(row)
                     self.assertEqual(payload['max_tokens'], 16384)
-                    self.assertEqual(payload['messages'], adapter.analysis_messages(row))
+                    original = adapter.analysis_messages(row)
+                    self.assertEqual(payload['messages'][1:], original[1:])
+                    self.assertIn(original[0]['content'], payload['messages'][0]['content'])
+                    self.assertIn('Write every output field in English', payload['messages'][0]['content'])
                     counts['success_analysis' if good else 'error_analysis'] += 1
                     title = 'Success Memory' if good else 'Failure Memory'
                     final = f'# {title} Item 1\n\n## Title\nOFFLINE_ONLY\n\n## Description\nFixture only\n\n## Content\nA recorded classification observation.\n'

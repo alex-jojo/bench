@@ -13,9 +13,9 @@ from unittest.mock import patch
 from email_classification_env.mail_trace2skill_upstream import load_mail_evolver, validate_skill
 from email_classification_env.skill_references import reference_issues, SkillPatchError
 from .adapters import create_adapter
-from .model import Settings, HttpTransport
+from .model import Generation, IncompleteSkill, Settings, HttpTransport
 from .pipeline_test_support import OfflinePipeline as Pipeline
-from .trace2skill import UpstreamTrace2Skill
+from .trace2skill import UpstreamTrace2Skill, checked_output
 
 ROOT = Path(__file__).resolve().parents[2]
 UPSTREAM = ROOT / 'baselines/upstream/Trace2Skill'
@@ -33,6 +33,7 @@ class Client:
 
     def chat(self, messages, settings=None):
         self.calls += 1
+        self.messages = messages
         return self.text
 
 
@@ -69,6 +70,89 @@ class ReferenceRepairChecks(unittest.TestCase):
     def test_root_pair_keeps_body_and_link(self):
         self.assertTrue(self.stage(self.pair('x.md', 'x.md'))[0])
         self.assertEqual((self.skill / 'x.md').read_text(), '# Exact original evidence\n')
+
+    def reply(self, *edits):
+        self.client.text = '```json\n' + json.dumps(dict(
+            reasoning='fixture', edits=edits, changelog_entries=[])) + '\n```'
+
+    def test_merge_can_remove_dangerous_map_proposal_without_a_call(self):
+        state = self.evolver.read_skill_state()
+        proposed = self.pair('SKILL.md', 'references/proof.md')
+        self.evolver._enforce_create_pairing([proposed], state)
+        self.assertEqual(self.client.calls, 0)
+        merged = self.pair('references/proof.md', 'references/proof.md')
+        safe = self.evolver._sanitize_translated_edits(state, merged.edits)
+        self.assertEqual(safe, merged.edits)
+        self.assertEqual(self.client.calls, 0)
+
+    def test_redirect_reference_before_overwrite_and_keep_sibling_edits(self):
+        candidate = self.pair('./SKILL.md', 'references/proof.md')
+        candidate.edits.append(self.Edit(file='SKILL.md', op='append_to_section',
+                                         target_section='## Rules', content='Retain this instruction.'))
+        self.reply(dict(file='references/proof.md', op='create', content=candidate.edits[1].content))
+        self.assertTrue(self.stage(candidate)[0])
+        self.assertEqual(self.client.calls, 1)
+        self.assertIn('blocked edits', self.client.messages[-1]['content'])
+        body = (self.skill / 'SKILL.md').read_text()
+        self.assertTrue(body.startswith(SEED))
+        self.assertIn('Retain this instruction.', body)
+        self.assertIn('[Evidence](references/proof.md)', body)
+        self.assertEqual((self.skill / 'references/proof.md').read_text(), candidate.edits[1].content)
+        audit = json.loads((self.folder / 'evolution/PATCH_GUARD.json').read_bytes())
+        self.assertEqual(audit[0]['indices'], [1])
+        self.assertEqual(audit[1]['replacements'][0]['file'], 'references/proof.md')
+
+    def test_repeated_root_operations_and_lost_content_fail_before_writing(self):
+        for op in ('create', 'createFile', 'delete_file', 'deleteFile'):
+            with self.subTest(op=op):
+                self.reply(dict(file='./SKILL.md', op='create', content='Invalid fix'))
+                edits = [self.Edit(file='SKILL.md', op=op, content='Original body')]
+                before = self.client.calls
+                with self.assertRaises(SkillPatchError):
+                    self.evolver._sanitize_translated_edits(self.evolver.read_skill_state(), edits)
+                self.assertEqual(self.client.calls, before + 1)
+                self.assertEqual((self.skill / 'SKILL.md').read_text(), SEED)
+        self.reply(dict(file='references/proof.md', op='create', content='Different body'))
+        with self.assertRaisesRegex(SkillPatchError, 'preserve'):
+            self.stage(self.pair('SKILL.md', 'references/proof.md'))
+        candidate = self.pair('SKILL.md', 'references/proof.md')
+        self.reply(dict(file='SKILL.md', op='append_to_section', target_section='## Absent',
+                        content=candidate.edits[1].content))
+        with self.assertRaisesRegex(SkillPatchError, 'missing from the corrected draft'):
+            self.stage(candidate)
+        self.assertEqual((self.skill / 'SKILL.md').read_text(), SEED)
+
+    def test_verification_cannot_destroy_root_or_change_frontmatter(self):
+        from skill_evolver.skill_evolving_agent import FileEdit
+        valid, _ = self.stage(self.pair('references/proof.md', 'wrong.md'))
+        self.assertFalse(valid)
+        before = self.evolver.read_skill_state()
+        self.reply(dict(file='SKILL.md', op='delete_file'))
+        with self.assertRaises(SkillPatchError):
+            self.evolver.run_verification_phase(max_rounds=1)
+        self.assertEqual(self.client.calls, 2)
+        with self.assertRaises(SkillPatchError):
+            self.evolver._evolver.apply_edits([
+                FileEdit('references/uncommitted.md', 'No partial writes', 'create'),
+                FileEdit('SKILL.md', SEED.replace('fixture', 'wrong'), 'modify')])
+        self.assertEqual(self.evolver.read_skill_state(), before)
+
+    def test_verification_resolves_only_unique_heading_level_mismatch(self):
+        from email_classification_env.skill_references import match_heading
+        self.assertEqual(match_heading('## Rules\n#### Rules\n', '### Rules'), '### Rules')
+        self.assertEqual(match_heading('~~~\n## Rules\n~~~\n', '### Rules'), '### Rules')
+        self.assertEqual(match_heading('## Rules\n', '### Other'), '### Other')
+        root = self.skill / 'SKILL.md'
+        root.write_text(SEED + '\n## Learning objective\n')
+        candidate = self.pair('references/proof.md', 'references/proof.md')
+        candidate.edits = candidate.edits[1:]
+        self.assertFalse(self.stage(candidate)[0])
+        self.reply(dict(file='SKILL.md', op='append_to_section', target_section='### Learning objective',
+                        content='See [Proof](references/proof.md).'))
+        self.evolver.run_verification_phase(max_rounds=1)
+        self.assertIn('["## Rules", "## Learning objective"]', self.client.messages[-1].content)
+        self.assertTrue(self.evolver._evolver.validate_skill()[0])
+        self.assertEqual(self.evolver.patch_audit[-1]['actual'], '## Learning objective')
 
     def test_upstream_map_merge_and_default_verification_prompts(self):
         from skill_evolver.parallel_success_evolving_agent import CombinedParallelSkillEvolver
@@ -227,6 +311,21 @@ class ReferenceRepairChecks(unittest.TestCase):
 
 
 class PhaseBudgetChecks(unittest.TestCase):
+    def test_incomplete_output_is_recorded_without_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            truncated = Generation({'usage': {'completion_tokens': 16384}}, '', 'unfinished', False, 'length')
+            with self.assertRaisesRegex(IncompleteSkill, 'merge: token_limit'):
+                checked_output(truncated, Path(tmp), 'merge', 16384)
+            receipt, = (Path(tmp) / 'incomplete_outputs').glob('*.json')
+            self.assertEqual(json.loads(receipt.read_bytes()), dict(
+                phase='merge', reason='token_limit', finish_reason='length', thinking_closed=False,
+                requested_tokens=16384, completion_tokens=16384, no_retry=True))
+
+    def test_non_english_intermediate_is_rejected_at_its_source(self):
+        for content in ['work\u6a21\u5f0f', r'{"reasoning":"\u6a21\u5f0f"}']:
+            with self.assertRaisesRegex(IncompleteSkill, 'Non-English Trace2Skill output in map'):
+                checked_output(Generation({}, content, '', True, 'stop'), None, 'map', 16384)
+
     def test_service_cap_is_checked_for_trace_only_runs(self):
         import io
         settings = Settings(analysis_tokens=16384, verification_tokens=16384)
@@ -265,8 +364,17 @@ class PuzzleRepairIntegration(unittest.TestCase):
         phases = Counter()
 
         def transport(payload, metadata):
-            self.assertIn(adapter.public_rules('P01'), payload['messages'][0]['content'])
             phase = metadata['phase']
+            system = payload['messages'][0]['content']
+            if metadata['endpoint'] == 'test':
+                # The solver template inserts task guidance between the public rule blocks.
+                for block in adapter.public_rules('P01').split('\n\n'):
+                    self.assertIn(block, system)
+            else:
+                self.assertIn(adapter.public_rules('P01'), system)
+                self.assertIn('Write every output field in English', system)
+                if phase in ('map', 'merge', 'translation', 'verification'):
+                    self.assertIn('Never use create or delete_file on SKILL.md', system)
             phases[phase.split('/')[0]] += 1
             if metadata['endpoint'] == 'test':
                 self.assertEqual(payload['max_tokens'], 8192)

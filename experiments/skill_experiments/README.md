@@ -135,6 +135,25 @@ Tests receive the complete skill and its references. Generated scripts are inclu
 
 The deterministic tests exercise all six conditions. With pinned upstream present, they also cover twenty analyses, twenty MAPs, five MERGEs, translation, reference creation and full-directory loading. See [the test guide](TESTING.md).
 
+## Trace2Skill patch protection
+
+The bench adapter records `trace2skill-protected-root-v1` in `SKILL_BUNDLE.json`.
+MAP and MERGE can combine intermediate proposals before the adapter checks the
+final edits. If a patch would create or delete the existing `SKILL.md`, the
+adapter asks for one correction covering only those operations. This request
+uses the verification budget and counts toward the extraction call cap.
+The adapter retains the other edits and checks that the proposed creation
+content survives an in-memory application. An invalid correction stops
+extraction before the write. A separate check protects the original YAML
+frontmatter across the whole set of file writes.
+
+Verification sees the current Markdown headings. When an append operation
+differs only in heading level, the adapter resolves it only if the title has
+one exact match. See `evolution/PATCH_GUARD.json` for interventions and the
+call ledger for the original responses. The adapter checks English output
+before passing it to the next stage and records truncated or incomplete
+responses under `incomplete_outputs/` without retrying that call.
+
 ## Trace2Skill reference and evidence repair (2026-11-09)
 
 The clean pinned upstream checkout remains unchanged. The shared adaptation

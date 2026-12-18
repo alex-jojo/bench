@@ -8,7 +8,8 @@ from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
 
-from .public_rules import skill_rules, with_public_rules
+from .public_rules import skill_rules
+from .trace2skill import analysis_messages
 from .adapters import create_adapter
 from .model import ContextLimit, IncompleteSkill, RecordedModel, hashes, save
 from . import skillrefiner
@@ -165,12 +166,9 @@ class Pipeline:
                         fixed.append({"instance": instance, "condition": condition, "trace": ident, **row})
                         save(self.out / "prepared" / instance / condition / ((ident or "all20") + ".json"), messages)
                 else:
-                    # Multi-select preflight must use the same creation context as Trace2Skill.
-                    rules = (skill_rules(self.adapter, instance, rows)
-                             if instance.startswith(("GB", "PR", "MR", "OL"))
-                             else self.adapter.public_rules(instance))
+                    rules = skill_rules(self.adapter, instance, rows)
                     for record in rows:
-                        messages = with_public_rules(self.adapter.analysis_messages(record), rules)
+                        messages = analysis_messages(self.adapter.analysis_messages(record), rules)
                         row = self.model.preflight(messages, self.settings.trace_budget("analysis/" + self.adapter.training_id(record)))
                         ident = self.adapter.training_id(record)
                         fixed.append({"instance": instance, "condition": condition, "trace": ident, **row})

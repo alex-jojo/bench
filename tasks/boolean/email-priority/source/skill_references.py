@@ -81,6 +81,24 @@ def reference_issues(state, required_paired=()):
     return issues
 
 
+def headings(text):
+    """Literal ATX headings from the draft, excluding code samples."""
+    lines = text.splitlines()
+    return [lines[token.map[0]].strip() for token in _MARKDOWN.parse(text)
+            if token.type == "heading_open" and lines[token.map[0]].startswith("#")]
+
+
+def match_heading(text, target):
+    """Correct only a heading-level mismatch with one exact title in the draft."""
+    if not re.match(r"^#{1,6} ", target):
+        return target
+    titles = headings(text)
+    if target in titles:
+        return target
+    matches = [h for h in titles if h.lstrip("# ") == target.lstrip("# ")]
+    return matches[0] if len(matches) == 1 else target
+
+
 def verification_edits(state, issues):
     """Suggest literal patch operations against the current draft, in application order."""
     edits = []
@@ -107,11 +125,9 @@ def verification_edits(state, issues):
             label = re.sub(r"([\\\[\]\x60*_])", r"\\\1", posixpath.splitext(posixpath.basename(target))[0])
             link = f"- [{label}]({quote(target, safe='/')})"
             root = draft["SKILL.md"]
-            lines = root.splitlines()
-            headings = [lines[token.map[0]].strip() for token in _MARKDOWN.parse(root)
-                        if token.type == "heading_open" and lines[token.map[0]].startswith("#")]
-            if headings:
-                heading = next((h for h in headings if h.lstrip("# ").casefold() == "references"), headings[-1])
+            titles = headings(root)
+            if titles:
+                heading = next((h for h in titles if h.lstrip("# ").casefold() == "references"), titles[-1])
                 edits.append(dict(file="SKILL.md", op="append_to_section", target_section=heading, content=link))
             else:
                 edits.append(dict(file="SKILL.md", op="add_section", target_section="## References", content=link))

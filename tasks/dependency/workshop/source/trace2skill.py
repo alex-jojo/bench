@@ -1,9 +1,8 @@
 """Use the shared pinned Trace2Skill engine; keep workflow execution and scoring."""
 from pathlib import Path
 
-from skill_experiments.public_rules import with_public_rules
-from skill_experiments.model import hashes
-from skill_experiments.trace2skill import UpstreamTrace2Skill
+from skill_experiments.model import hashes, validate_english
+from skill_experiments.trace2skill import UpstreamTrace2Skill, analysis_messages
 from .runner import read, require
 
 
@@ -53,9 +52,14 @@ def audit_extraction(adapter, instance, base, calls, status, config):
     recover_titles = parser_policy.is_file() and read(parser_policy)["success_reports"] == SUCCESS_POLICY
     for row, (meta, state, request, final) in zip(rows, analyses):
         ident = adapter.training_id(row)
-        require(request["messages"] == with_public_rules(adapter.analysis_messages(row), rules), "Trace2Skill analysis input differs")
+        require(request["messages"] == analysis_messages(adapter.analysis_messages(row), rules), "Trace2Skill analysis input differs")
         report = base / "trace2skill/analysis" / (ident + ".md")
         usable = state["thinking_closed"] and state["finish_reason"] == "stop" and final.strip()
+        if usable:
+            try:
+                validate_english(final, meta["phase"])
+            except ValueError:
+                usable = False
         if not usable:
             require(failed and meta == calls[-1][0] and not report.exists(), "Incomplete analysis was reused")
             parse_complete = False

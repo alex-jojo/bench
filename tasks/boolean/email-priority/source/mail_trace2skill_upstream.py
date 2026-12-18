@@ -1,11 +1,12 @@
 """Recorded adaptation around the pinned upstream evolution scheduler.
 
 Retain complete patches for staged reference validation and verification.
-User-message construction remains inherited from the pinned upstream.
+MAP and MERGE use the pinned upstream's message builders.
 Generated scripts are never executed and hidden answers are never supplied.
 """
 from __future__ import annotations
 
+from collections import Counter
 import dataclasses
 import json
 import re
@@ -13,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
-from .skill_references import (POLICY as REFERENCE_POLICY, normalize_edits,
+from .skill_references import (POLICY as REFERENCE_POLICY, headings, match_heading, normalize_edits,
                               reference_issues, repair_references, verification_edits, file_path, SkillPatchError)
 
 REVISION = '3d0b52a140f002a512930252b613c49048f7d5ac'
@@ -103,6 +104,7 @@ def load_mail_evolver(upstream, record_mode='success'):
         def __init__(self, **kwargs):
             self.failed_maps, self.failed_merges = [], []
             self.reference_audit = []
+            self.patch_audit = []
             self.create_history = {}
             super().__init__(**kwargs)
             frontmatter = (self.skill_dir / 'SKILL.md').read_text(encoding='utf-8').split('---', 2)[1]
@@ -114,8 +116,72 @@ def load_mail_evolver(upstream, record_mode='success'):
             def checked_apply(edits):
                 for edit in edits:
                     checked_path(self.skill_dir, edit.relative_path)
+                    if file_path(edit.relative_path).casefold() == 'skill.md':
+                        if edit.action != 'modify' or edit.relative_path != 'SKILL.md':
+                            raise SkillPatchError('SKILL.md cannot be created, deleted or renamed')
+                        parts = edit.content.split('---', 2)
+                        if len(parts) != 3 or parts[0] or parts[1] != frontmatter or not parts[2].strip():
+                            raise SkillPatchError('A patch would damage the original SKILL.md frontmatter or body')
                 apply(edits)
             self._evolver.apply_edits = checked_apply
+
+        def _audit_patch(self, **record):
+            self.patch_audit.append(record)
+            if self.output_dir:
+                write_json(self.output_dir / 'PATCH_GUARD.json', self.patch_audit)
+
+        def _protect_root(self, state, edits):
+            """Give the verifier one chance to replace only unsafe file operations."""
+            from skill_evolver.parallel_evolving_agent import _SUPPORTED_PATCH_OPS, _PATCH_OP_ALIASES
+            edits = normalize_edits(edits, _SUPPORTED_PATCH_OPS, _PATCH_OP_ALIASES)
+            blocked = [i for i, e in enumerate(edits)
+                       if e.file.casefold() == 'skill.md' and e.op in ('create', 'delete_file')]
+            if not blocked:
+                return edits
+            proposal = [dataclasses.asdict(e) for e in edits]
+            self._audit_patch(action='blocked_root_operation', indices=blocked, proposed=proposal)
+            message = self._build_verification_user_message(
+                state, 'SKILL.md already exists. File-level creation or deletion would destroy the original skill.')
+            message += (
+                '\n\nThe following proposed edits have NOT been applied. Return one JSON patch containing '
+                'only replacements for the blocked edits at zero-based indices ' + json.dumps(blocked) +
+                '. All other edits will be retained automatically. Preserve each blocked create body verbatim '
+                'in a targeted section edit or a new references/*.md file. Include a Markdown link from '
+                'SKILL.md for each new reference unless already present in the proposed edits. '
+                'Never create or delete SKILL.md. Preserve its YAML exactly.\n' +
+                json.dumps(proposal, ensure_ascii=False))
+            with self.client.scope('verification'):
+                response = self.client.chat([dict(role='system', content=self._verification_system_prompt),
+                                             dict(role='user', content=message)])
+            fix = self._coalesce_patches(self._parse_patches(response, tag='patch'))
+            if not fix or not fix.edits:
+                raise SkillPatchError('No replacement for blocked SKILL.md operations')
+            replacements = normalize_edits(fix.edits, _SUPPORTED_PATCH_OPS, _PATCH_OP_ALIASES)
+            occupied = set(state) | {e.file for e in edits if e.op == 'create'}
+            for e in replacements:
+                if e.op == 'delete_file' or (e.op == 'create' and
+                        (not e.file.startswith('references/') or e.file in occupied or not e.file.endswith('.md'))):
+                    raise SkillPatchError('Unsafe replacement for blocked SKILL.md operations')
+                if e.op == 'create':
+                    occupied.add(e.file)
+            bodies = Counter(edits[i].content for i in blocked if edits[i].op == 'create')
+            if bodies - Counter(e.content for e in replacements):
+                raise SkillPatchError('Correction did not preserve the blocked creation content')
+            corrected = edits[:blocked[0]] + replacements + [
+                e for i, e in enumerate(edits) if i > blocked[0] and i not in blocked]
+            # The pinned applicator skips missing sections. Check the resulting text as well as the JSON.
+            preview, _, _ = super().run_apply_phase_programmatic(
+                state, dataclasses.replace(fix, edits=corrected))
+            for body, count in bodies.items():
+                if not body.strip() or sum(e.content.count(body) for e in preview if e.action != 'delete') < count:
+                    raise SkillPatchError('Blocked creation content missing from the corrected draft')
+            self._audit_patch(action='corrected_root_operation', replacements=serializable(replacements))
+            return corrected
+
+        def run_apply_phase_programmatic(self, skill_state, final_patch):
+            # Verification applies its own patches directly, bypassing translation.
+            edits = self._protect_root(skill_state, final_patch.edits)
+            return super().run_apply_phase_programmatic(skill_state, dataclasses.replace(final_patch, edits=edits))
 
         def _check_candidate(self, state, edits, phase):
             from skill_evolver.parallel_evolving_agent import (Patch, PatchEdit, _SUPPORTED_PATCH_OPS,
@@ -123,7 +189,8 @@ def load_mail_evolver(upstream, record_mode='success'):
             edits = normalize_edits(edits, _SUPPORTED_PATCH_OPS, _PATCH_OP_ALIASES)
             # This applies only in memory. Keep mismatched create/link operations
             # together in the private working draft so verification sees the body.
-            candidate, _, _ = self.run_apply_phase_programmatic(
+            # MAP patches are proposals. MERGE can correct them before any file is written.
+            candidate, _, _ = super().run_apply_phase_programmatic(
                 state, Patch(reasoning='reference preflight', edits=edits, changelog_entries=[]))
             final_state = {e.relative_path: e.content for e in candidate if e.action != 'delete'}
             retained = len(edits)
@@ -168,14 +235,34 @@ def load_mail_evolver(upstream, record_mode='success'):
             self.create_history[source] = creates
 
         def _sanitize_translated_edits(self, skill_state, edits):
-            return self._check_candidate(skill_state, edits, 'translation')
+            return self._check_candidate(skill_state, self._protect_root(skill_state, edits), 'translation')
+
+        def _parse_patches(self, *args, **kwargs):
+            patches = super()._parse_patches(*args, **kwargs)
+            if kwargs.get('phase') == 'verification':
+                state = self.read_skill_state()
+                for patch in patches:
+                    for e in patch.edits:
+                        if e.op == 'append_to_section' and e.file in state and e.target_section:
+                            heading = match_heading(state[e.file], e.target_section)
+                            if heading != e.target_section:
+                                self._audit_patch(action='match_heading', file=e.file,
+                                                  proposed=e.target_section, actual=heading)
+                                e.target_section = heading
+            return patches
 
         def _build_verification_user_message(self, skill_state, validation_error):
             message = super()._build_verification_user_message(skill_state, validation_error)
             prefix = "Local reference validation failed: "
-            if not validation_error.startswith(prefix):
-                return message
-            examples = verification_edits(skill_state, json.loads(validation_error[len(prefix):]))
+            issues = []
+            if validation_error.startswith(prefix):
+                issues = json.loads(validation_error[len(prefix):])
+                if not issues:
+                    return message
+            message += ("\n\nCopy target_section exactly from the current Markdown headings, "
+                        "including the # characters.\n" +
+                        json.dumps({p: headings(t) for p, t in skill_state.items() if p.endswith('.md')}))
+            examples = verification_edits(skill_state, issues)
             if examples:
                 message += ("\n\nPreserve existing reference files. If a step depends on a missing file, "
                             "revise it using evidence in this draft or remove the unsupported direction. "
