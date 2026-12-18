@@ -1,18 +1,18 @@
 # SkillState skills from Qwen3-8B
 
-Browse the [189 frozen L2 skills](L2/README.md) by family and instance. The [L2 coverage record](L2/coverage.json) identifies the L1 inputs used for each skill, including 14 selections completed after the L1 snapshot below.
+Browse the [189 frozen L2 skills](L2/README.md) by family and instance. The [L2 coverage record](L2/coverage.json) identifies the L1 inputs used for each skill, including 14 selections added after the initial L1 snapshot.
 
 ## L1 cards
 
-This snapshot covers the public training histories of 16 environments. Each instance has 20 histories. The [draft prompt versions](../../../algorithm/skillstate/README.md#predict-cross-prompts) match revision `e592fb9b`. The source runs used several writer revisions. The last sample was taken at 2026-12-17T00:48:18+08:00.
+This snapshot covers the public training histories of 16 environments. Each instance has 20 histories. The [draft prompt versions](../../../algorithm/skillstate/README.md#predict-cross-prompts) match revision `e592fb9b`. The source runs used several writer revisions. On December 18, 2026, we added 14 verified selections and seven missing draft sets. All 189 selected sets now match the L2 input checksums. For the 14 updated instances, the per-instance sample time supersedes the initial source sample time.
 
 | Family | Planned | Draft sets | Selected sets | Draft cards | Selected cards | Passed | Unresolved |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Boolean | 48 | 41 | 36 | 304 | 269 | 3 | 266 |
-| Dependency | 48 | 48 | 45 | 690 | 639 | 307 | 332 |
+| Boolean | 48 | 48 | 48 | 350 | 350 | 3 | 347 |
+| Dependency | 48 | 48 | 47 | 690 | 674 | 322 | 352 |
 | State prediction | 48 | 46 | 46 | 644 | 644 | 179 | 465 |
 | Multi-select | 48 | 48 | 48 | 582 | 582 | 264 | 318 |
-| Total | 192 | 183 | 175 | 2220 | 2134 | 753 | 1381 |
+| Total | 192 | 190 | 189 | 2266 | 2250 | 768 | 1482 |
 
 ## Reading the snapshot
 
@@ -50,11 +50,11 @@ Draft prompt version `boolean_correct_predict_text_v3`.
 | HT05 | [7 cards](L1/boolean/HT05/L1_LIBRARY.md) | [7 cards](L1-verified/boolean/HT05/L1_LIBRARY.md) | 1 / 7 | Selection complete |
 | HT06 | [8 cards](L1/boolean/HT06/L1_LIBRARY.md) | [8 cards](L1-verified/boolean/HT06/L1_LIBRARY.md) | 0 / 8 | Selection complete |
 | HT07 | [8 cards](L1/boolean/HT07/L1_LIBRARY.md) | [8 cards](L1-verified/boolean/HT07/L1_LIBRARY.md) | 0 / 8 | Selection complete |
-| HT08 | [7 cards](L1/boolean/HT08/L1_LIBRARY.md) | — | — | Draft only, writer running |
+| HT08 | [7 cards](L1/boolean/HT08/L1_LIBRARY.md) | [7 cards](L1-verified/boolean/HT08/L1_LIBRARY.md) | 0 / 7 | Selection complete |
 | HT09 | [7 cards](L1/boolean/HT09/L1_LIBRARY.md) | [7 cards](L1-verified/boolean/HT09/L1_LIBRARY.md) | 0 / 7 | Selection complete |
-| HT10 | — | — | — | Queued |
-| HT11 | — | — | — | Queued |
-| HT12 | — | — | — | Queued |
+| HT10 | [7 cards](L1/boolean/HT10/L1_LIBRARY.md) | [7 cards](L1-verified/boolean/HT10/L1_LIBRARY.md) | 0 / 7 | Selection complete |
+| HT11 | [6 cards](L1/boolean/HT11/L1_LIBRARY.md) | [6 cards](L1-verified/boolean/HT11/L1_LIBRARY.md) | 0 / 6 | Selection complete |
+| HT12 | [7 cards](L1/boolean/HT12/L1_LIBRARY.md) | [7 cards](L1-verified/boolean/HT12/L1_LIBRARY.md) | 0 / 7 | Selection complete |
 | MX01 | [7 cards](L1/boolean/MX01/L1_LIBRARY.md) | [7 cards](L1-verified/boolean/MX01/L1_LIBRARY.md) | 0 / 7 | Selection complete |
 | MX02 | [7 cards](L1/boolean/MX02/L1_LIBRARY.md) | [7 cards](L1-verified/boolean/MX02/L1_LIBRARY.md) | 0 / 7 | Selection complete |
 | MX03 | [8 cards](L1/boolean/MX03/L1_LIBRARY.md) | [8 cards](L1-verified/boolean/MX03/L1_LIBRARY.md) | 0 / 8 | Selection complete |
@@ -62,11 +62,11 @@ Draft prompt version `boolean_correct_predict_text_v3`.
 | MX05 | [8 cards](L1/boolean/MX05/L1_LIBRARY.md) | [8 cards](L1-verified/boolean/MX05/L1_LIBRARY.md) | 0 / 8 | Selection complete |
 | MX06 | [8 cards](L1/boolean/MX06/L1_LIBRARY.md) | [8 cards](L1-verified/boolean/MX06/L1_LIBRARY.md) | 0 / 8 | Selection complete |
 | MX07 | [7 cards](L1/boolean/MX07/L1_LIBRARY.md) | [7 cards](L1-verified/boolean/MX07/L1_LIBRARY.md) | 0 / 7 | Selection complete |
-| MX08 | [7 cards](L1/boolean/MX08/L1_LIBRARY.md) | — | — | Draft only, writer running |
-| MX09 | [7 cards](L1/boolean/MX09/L1_LIBRARY.md) | — | — | Draft only, writer running |
+| MX08 | [7 cards](L1/boolean/MX08/L1_LIBRARY.md) | [7 cards](L1-verified/boolean/MX08/L1_LIBRARY.md) | 0 / 7 | Selection complete |
+| MX09 | [7 cards](L1/boolean/MX09/L1_LIBRARY.md) | [7 cards](L1-verified/boolean/MX09/L1_LIBRARY.md) | 0 / 7 | Selection complete |
 | MX10 | [8 cards](L1/boolean/MX10/L1_LIBRARY.md) | [8 cards](L1-verified/boolean/MX10/L1_LIBRARY.md) | 0 / 8 | Selection complete |
 | MX11 | [8 cards](L1/boolean/MX11/L1_LIBRARY.md) | [8 cards](L1-verified/boolean/MX11/L1_LIBRARY.md) | 0 / 8 | Selection complete |
-| MX12 | — | — | — | Queued |
+| MX12 | [8 cards](L1/boolean/MX12/L1_LIBRARY.md) | [8 cards](L1-verified/boolean/MX12/L1_LIBRARY.md) | 0 / 8 | Selection complete |
 | OD01 | [7 cards](L1/boolean/OD01/L1_LIBRARY.md) | [7 cards](L1-verified/boolean/OD01/L1_LIBRARY.md) | 0 / 7 | Selection complete |
 | OD02 | [8 cards](L1/boolean/OD02/L1_LIBRARY.md) | [8 cards](L1-verified/boolean/OD02/L1_LIBRARY.md) | 0 / 8 | Selection complete |
 | OD03 | [8 cards](L1/boolean/OD03/L1_LIBRARY.md) | [8 cards](L1-verified/boolean/OD03/L1_LIBRARY.md) | 1 / 8 | Selection complete |
@@ -74,11 +74,11 @@ Draft prompt version `boolean_correct_predict_text_v3`.
 | OD05 | [8 cards](L1/boolean/OD05/L1_LIBRARY.md) | [8 cards](L1-verified/boolean/OD05/L1_LIBRARY.md) | 0 / 8 | Selection complete |
 | OD06 | [7 cards](L1/boolean/OD06/L1_LIBRARY.md) | [7 cards](L1-verified/boolean/OD06/L1_LIBRARY.md) | 0 / 7 | Selection complete |
 | OD07 | [8 cards](L1/boolean/OD07/L1_LIBRARY.md) | [8 cards](L1-verified/boolean/OD07/L1_LIBRARY.md) | 0 / 8 | Selection complete |
-| OD08 | [7 cards](L1/boolean/OD08/L1_LIBRARY.md) | — | — | Draft only, writer running |
-| OD09 | — | — | — | Queued |
-| OD10 | — | — | — | Queued |
-| OD11 | — | — | — | Queued |
-| OD12 | [7 cards](L1/boolean/OD12/L1_LIBRARY.md) | — | — | Draft only, writer running |
+| OD08 | [7 cards](L1/boolean/OD08/L1_LIBRARY.md) | [7 cards](L1-verified/boolean/OD08/L1_LIBRARY.md) | 0 / 7 | Selection complete |
+| OD09 | [6 cards](L1/boolean/OD09/L1_LIBRARY.md) | [6 cards](L1-verified/boolean/OD09/L1_LIBRARY.md) | 0 / 6 | Selection complete |
+| OD10 | [6 cards](L1/boolean/OD10/L1_LIBRARY.md) | [6 cards](L1-verified/boolean/OD10/L1_LIBRARY.md) | 0 / 6 | Selection complete |
+| OD11 | [6 cards](L1/boolean/OD11/L1_LIBRARY.md) | [6 cards](L1-verified/boolean/OD11/L1_LIBRARY.md) | 0 / 6 | Selection complete |
+| OD12 | [7 cards](L1/boolean/OD12/L1_LIBRARY.md) | [7 cards](L1-verified/boolean/OD12/L1_LIBRARY.md) | 0 / 7 | Selection complete |
 
 ### Dependency
 
@@ -96,7 +96,7 @@ Draft prompt version `dependency_inventory_predict_v3`.
 | CU08 | [17 cards](L1/dependency/CU08/L1_LIBRARY.md) | [17 cards](L1-verified/dependency/CU08/L1_LIBRARY.md) | 5 / 17 | Selection complete |
 | CU09 | [17 cards](L1/dependency/CU09/L1_LIBRARY.md) | [17 cards](L1-verified/dependency/CU09/L1_LIBRARY.md) | 10 / 17 | Selection complete |
 | CU10 | [16 cards](L1/dependency/CU10/L1_LIBRARY.md) | [16 cards](L1-verified/dependency/CU10/L1_LIBRARY.md) | 7 / 16 | Selection complete |
-| CU11 | [16 cards](L1/dependency/CU11/L1_LIBRARY.md) | — | — | Draft only, writer running |
+| CU11 | [16 cards](L1/dependency/CU11/L1_LIBRARY.md) | [16 cards](L1-verified/dependency/CU11/L1_LIBRARY.md) | 9 / 16 | Selection complete |
 | CU12 | [16 cards](L1/dependency/CU12/L1_LIBRARY.md) | [16 cards](L1-verified/dependency/CU12/L1_LIBRARY.md) | 7 / 16 | Selection complete |
 | FP01 | [12 cards](L1/dependency/FP01/L1_LIBRARY.md) | [12 cards](L1-verified/dependency/FP01/L1_LIBRARY.md) | 11 / 12 | Selection complete |
 | FP02 | [11 cards](L1/dependency/FP02/L1_LIBRARY.md) | [11 cards](L1-verified/dependency/FP02/L1_LIBRARY.md) | 10 / 11 | Selection complete |
@@ -132,7 +132,7 @@ Draft prompt version `dependency_inventory_predict_v3`.
 | W08 | [19 cards](L1/dependency/W08/L1_LIBRARY.md) | [19 cards](L1-verified/dependency/W08/L1_LIBRARY.md) | 7 / 19 | Selection complete |
 | W09 | [18 cards](L1/dependency/W09/L1_LIBRARY.md) | [18 cards](L1-verified/dependency/W09/L1_LIBRARY.md) | 6 / 18 | Selection complete |
 | W10 | [18 cards](L1/dependency/W10/L1_LIBRARY.md) | [18 cards](L1-verified/dependency/W10/L1_LIBRARY.md) | 7 / 18 | Selection complete |
-| W11 | [19 cards](L1/dependency/W11/L1_LIBRARY.md) | — | — | Draft only, writer running |
+| W11 | [19 cards](L1/dependency/W11/L1_LIBRARY.md) | [19 cards](L1-verified/dependency/W11/L1_LIBRARY.md) | 6 / 19 | Selection complete |
 | W12 | [18 cards](L1/dependency/W12/L1_LIBRARY.md) | [18 cards](L1-verified/dependency/W12/L1_LIBRARY.md) | 4 / 18 | Selection complete |
 
 ### State prediction

@@ -1,0 +1,59 @@
+<trajectory_skill id="H03">
+
+
+**Skill:**  
+In this instance, if the three conditions (membership status is "Member" [b], order placed via app [c], and merchandise subtotal ≥ CNY 200 [d]) are all false, the default promotion "No promotion" applies. The evidence rules out the possibility of any of these conditions being true, as the customer is a "Regular customer" (b is false), ordered via Website (c is false), and the subtotal is CNY 86 (d is false). Thus, the default is valid here.  
+
+**Unresolved Alternative:**  
+If the three conditions were different (e.g., including Saturday [f] or store-brand items [e]), the outcome might vary. However, the feedback confirms that the default is correct, so other condition combinations are not tested in this case.
+</trajectory_skill>
+
+<trajectory_skill id="H05">
+
+
+**Skill:**  
+When the merchandise subtotal is at least CNY 200 (fact d) and the conditions are evaluated in the order d → e → f, the promotion "CNY 20 off" applies. However, the presence of a store-brand item (e) or a Saturday order (f) does not override d if d is the first true condition.  
+
+**Instance-Specific Guidance:**  
+In this case, the subtotal (218 CNY) satisfied fact d, making it the first true condition. The store-brand item (e) and Saturday placement (f) were true but irrelevant due to the evaluation order.  
+
+**Unresolved Alternative:**  
+If the conditions were ordered differently (e.g., f → d → e), a Saturday order (f) might trigger a different promotion. However, the current example confirms that d takes precedence.  
+
+**Supporting Trajectory:**  
+Trajectory H05 confirms that fact d (subtotal ≥200) directly maps to "CNY 20 off" when evaluated first.
+</trajectory_skill>
+
+<trajectory_skill id="H12">
+
+
+**Skill:**  
+In this instance, the three conditions (first order + member + app, subtotal ≥200 + store-brand, or Saturday) were all false, leading to the default "No promotion". This confirms that when none of the specified conditions apply, the store defaults to no promotion.  
+
+**Observations:**  
+- The order had no prior completed orders (a: false), membership is "Member" (b: false), placed via Website (c: false), subtotal <200 (d: false), no store-brand items (e: false), and placed on Saturday (f: true).  
+- Since f was true, the third condition (Saturday) would trigger "Free shipping" if it were the first true condition. However, the correct label was "No promotion", implying the promotion linked to f is not applicable here. This rules out "Free shipping" for Saturday orders in this context.  
+
+**Unresolved Alternatives:**  
+- The promotion for Saturday (f) might depend on additional factors not captured in the conditions (e.g., time of day, regional rules).  
+- The default "No promotion" could apply even if one condition is true, suggesting potential overlaps or misconfigurations in the promotion logic.  
+
+**Guidance:**  
+For future cases, prioritize checking the order day (f) first, as it was the only true fact here. If f is true but the promotion is still "No promotion", investigate whether Saturday-specific rules are disabled or context-dependent.
+</trajectory_skill>
+
+<trajectory_skill id="H15">
+
+
+Based on the observation, the conditions that would trigger promotions were not met. The order meets facts a (first order), b (member), c (app), d (subtotal ≥200), and f (Saturday), but not e (store-brand item). Since the three conditions likely include combinations of these facts, the evaluation of all three conditions resulted in no true conditions, leading to the default "No promotion." This suggests that the conditions may have been structured to exclude scenarios where multiple facts overlap (e.g., requiring specific combinations or exclusions). The unresolved alternative is that the conditions might prioritize different fact groupings, but the evidence rules out any promotion being applicable here. 
+
+**Skill:** If an order has a first purchase, membership, app usage, subtotal ≥200, and is placed on a weekend, but lacks store-brand items, the promotion defaults to "No promotion" if none of the conditions are satisfied.
+</trajectory_skill>
+
+<trajectory_skill id="H16">
+
+
+The observations establish that the three conditions for promotions were not met, leading to the default "No promotion". Specifically, the customer's membership status (b), app usage (c), subtotal (d), and Saturday order (f) were all true, but none of the three conditions in the instance were satisfied. This rules out any promotion triggered by those facts. The unresolved alternative is that the conditions might have been structured to exclude these facts, but the evidence confirms the default applies. 
+
+**Skill:** When the customer is a member, placed via app, has a subtotal ≥ CNY 200, and orders on Saturday, but none of the three conditions for promotions are met, the default "No promotion" applies. Unresolved: The exact conditions may have excluded these facts, but the default is confirmed.
+</trajectory_skill>

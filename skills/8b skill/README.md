@@ -26,6 +26,9 @@ On December 17 and 18, 2026 (UTC+8), Qwen3-8B generated all 192 [SkillRefiner](s
 | [skillrefiner](skillrefiner/) | The frozen SkillRefiner v5 proposal and its format receipt. | 192 | 0 | 0 |
 | [skillopt](skillopt/) | The frozen offline SkillOpt skill, with the replay selection gate disabled. | 192 | 0 | 0 |
 | [skillpyramid](skillpyramid/) | One frozen tree and 12 task skills generated from public case openings. | 192 | 0 | 0 |
+| [bge_top5](bge_top5/) | Five retrieved trajectory skills for each of 12 cases per instance. | 192 | 0 | 0 |
+
+For [Top-5 retrieval](bge_top5/), Qwen3-Embedding-0.6B ranked the 20 Qwen3-8B trajectory skills for each case. Each of the 2,304 `cases/<case>/TASK_SKILL.md` files contains the five selected texts in trajectory ID order. The files match the inputs used for evaluation.
 
 A complete group contains the expected set of generated artifacts. Partial groups contain the available finished files. Coverage reflects generation only. Model-authored text can contain incorrect rules.
 

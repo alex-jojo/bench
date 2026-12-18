@@ -1,0 +1,186 @@
+<trajectory_skill id="H04">
+
+
+```markdown
+## Skill: Rearrangement Rules for Keys K1, K2, K3
+
+### Supported Rules
+- **K1 (G)**:
+  - **BOTH_LEFT**: Swap the two G cards.  
+    *Example*: Initial G positions 2 & 3 → swapped to 2 & 4 (step 2).
+  - **SPLIT**: No change.  
+    *Example*: G cards at 2 & 4 (split) → queue unchanged (step 3).
+
+- **K2 (B)**:
+  - **SPLIT**: Move the left B card to position 5 (end of right half).  
+    *Example*: B cards at 1 & 6 → B62 moves to 5 (step 1).
+  - **BOTH_RIGHT**: Move the right B card to position 2 (left half).  
+    *Example*: B cards at 5 & 6 → B42 moves to 2 (step 4).
+
+- **K3 (R)**:
+  - **BOTH_LEFT**: Move the left R card to position 5 (end of right half).  
+    *Example*: R cards at 1 & 3 → R34 moves to 5 (step 5).
+
+### Unresolved Cases
+- **K1 (G)**:
+  - **BOTH_RIGHT**: Untested. No evidence from trajectory.
+  - **SPLIT**: Ambiguous (step 3 shows no change, but may vary).
+- **K2 (B)**:
+  - **BOTH_LEFT**: Untested. No example in trajectory.
+- **K3 (R)**:
+  - **SPLIT**: Untested. No example in trajectory.
+  - **BOTH_RIGHT**: Untested. No example in trajectory.
+
+### Observations
+- The rules are derived from observed transitions in the trajectory.  
+- Some cases (e.g., K1 split) show no effect, but this may not generalize.  
+- The terminal reward of 0 indicates the goal state was not achieved within the budget, but the rules are validated via intermediate steps.  
+```
+</trajectory_skill>
+
+<trajectory_skill id="H05">
+
+
+### Skill: Rearrangement Rules for Keys K1, K2, K3 in Instance Q06
+
+#### **Supported Rules**
+1. **Key K3 (Color R)**  
+   - **SPLIT Case**:  
+     - Move the **left R** card to the **next position in the first half** (positions 1–3).  
+     - Move the **right R** card to **position 6**.  
+     *Example*: In step 2 (before: positions 2 and 5), after pressing K3, R moves to positions 3 and 6.  
+   - **BOTH_RIGHT Case**:  
+     - Move the **left R** card to **position 5**.  
+     *Example*: In step 5 (before: positions 4 and 6), after pressing K3, R moves to positions 5 and 6.  
+
+2. **Key K1 (Color G)**  
+   - **BOTH_LEFT Case**:  
+     - Move the **right G** card to **position 6**.  
+     *Example*: In step 3 (before: positions 1 and 2), after pressing K1, G moves to positions 1 and 6.  
+
+3. **Key K2 (Color B)**  
+   - **BOTH_LEFT Case**:  
+     - Move the **left B** card to **position 2**.  
+     - Move the **right B** card to **position 4**.  
+     *Example*: In step 1 (before: positions 1 and 3), after pressing K2, B moves to positions 2 and 4.  
+
+#### **Unresolved Cases**  
+- **K3 in BOTH_LEFT**: Not tested in the trajectory.  
+- **K3 in SPLIT with different positions**: Not tested (e.g., positions 1 and 4).  
+- **K1 in SPLIT or BOTH_RIGHT**: Not tested.  
+- **K2 in SPLIT or BOTH_RIGHT**: Not tested.  
+
+#### **Observations**  
+- The rules are derived from the steps in trajectory H05, where the terminal reward was **0**, indicating the goal was not achieved within the budget.  
+- The rules apply only to the specific cases observed; other scenarios remain untested.  
+
+#### **Caveats**  
+- A single example (e.g., K1 in BOTH_LEFT) does not confirm an "always" rule.  
+- The rules may not generalize to all possible queue configurations.  
+
+This skill is based on the provided trajectory and does not assume additional untested cases.
+</trajectory_skill>
+
+<trajectory_skill id="H08">
+
+
+### Skill: Rearrangement Rules for Keys K1, K2, K3
+
+#### **Supported Rules**
+1. **K1 (G)**:
+   - **BOTH_LEFT**: Move the **rightmost G** card to the **end** of the queue.
+     - *Example*: Step 1: G32 (position 2) → position 6.
+   - **BOTH_RIGHT**: Move the **leftmost G** card to the **front** of the queue.
+     - *Example*: Step 6: G7 (position 4) → position 1 (though actual outcome differs; see note).
+   - **SPLIT**: No change (unchanged queue).
+     - *Example*: Step 4: G7 (position 4) and G32 (position 5) remain in place.
+
+2. **K2 (B)**:
+   - **BOTH_RIGHT**: No change (unchanged queue).
+     - *Example*: Step 3: B30 (position 4) and B87 (position 5) remain in place.
+
+3. **K3 (R)**:
+   - **BOTH_LEFT**: Swap the two R cards with the two cards in the **opposite half** (left ↔ right).
+     - *Example*: Step 2: R83 (position 2) and R5 (position 5) swapped with B30 (position 4) and B87 (position 5) → partial match.
+   - **SPLIT**: No clear pattern observed in the trajectory.
+
+#### **Unresolved Cases**
+- **K1 (BOTH_RIGHT)**: Step 6's outcome does not align with the proposed rule (G7 moved to front). The actual change involves R83 (non-G) moving to the front, suggesting a possible interaction with other cards or an untested rule.
+- **K3 (BOTH_LEFT)**: Step 5's outcome (B87 moved to front) involves a non-R card, contradicting the expected behavior for R cards.
+
+#### **Observations**
+- The trajectory shows **K1** and **K2** have consistent rules for **BOTH_LEFT** and **BOTH_RIGHT**, but **K3**'s behavior remains ambiguous, especially in **SPLIT** and **BOTH_LEFT** scenarios.
+- The terminal reward of **0** indicates the goal was not achieved within the budget, but the steps provide evidence of partial rearrangements.
+
+#### **Citations**
+- **Trajectory H08**: Steps 1, 2, 3, 4, 5, 6.
+</trajectory_skill>
+
+<trajectory_skill id="H18">
+
+
+### Skill: Rearrangement Rules for Key Presses
+
+**Supported Rules:**
+
+1. **K1 (G):**  
+   - **Split Case (one card in left half, one in right):** Swap positions **4 and 6**.  
+     *Example:* In step 2, the G cards were at positions 1 (left) and 4 (right). After swapping 4 and 6, the G cards moved to positions 1 and 6.  
+
+2. **K2 (B):**  
+   - **Both in Right Half (positions 4–6):** Swap positions **2 and 6**.  
+     *Example:* In step 3, the B cards were at positions 4 and 5 (right half). After swapping 2 and 6, the B cards moved to positions 4 and 6.  
+
+3. **K3 (R):**  
+   - **Both in Left Half (positions 1–3):** Swap positions **1 and 5**.  
+     *Example:* In step 1, the R cards were at positions 2 and 3 (left half). After swapping 1 and 5, the R cards remained in positions 2 and 3, but the queue’s first and fifth elements changed.  
+
+**Unresolved Cases:**  
+- **K3 (R) when split or both in right half:** No evidence in the trajectory to confirm rules.  
+- **K1 (G) when both in left or right:** Not tested in this instance.  
+- **K2 (B) when split or both in left:** Unobserved scenarios.  
+
+**Observations:**  
+- The rules are derived from direct comparisons of `before` and `after` states in the trajectory.  
+- The terminal reward (0) indicates the goal state was not reached within the budget, but the steps themselves provide evidence for the key effects.  
+- The rules assume consistent behavior for the same key and case, as per the problem constraints.  
+
+**Caveats:**  
+- A single example cannot establish general rules. Alternative explanations (e.g., different swap patterns) remain possible for untested cases.  
+- The rules apply only to the specific scenarios observed in the trajectory.
+</trajectory_skill>
+
+<trajectory_skill id="H20">
+
+
+### Skill: Rearrangement Rules for Keys K1, K2, K3 in Instance Q06
+
+#### Supported Rules
+1. **K1 (G)**  
+   - **BOTH_RIGHT**: Swap positions 1 and 3.  
+     *Example*: Trajectory H20, Step 3: Before `["B98","B38","R20","G68","R9","G87"]` → After `["R20","B98","B38","G68","R9","G87"]` (positions 1 and 3 swapped).  
+   - **Unresolved**: No evidence for `BOTH_LEFT` or `SPLIT` cases.
+
+2. **K2 (B)**  
+   - **BOTH_RIGHT**: Move the rightmost B card to position 2, leaving the left B card in its original position.  
+     *Example*: Trajectory H20, Step 1: Before `["R9","G87","R20","G68","B98","B38"]` → After `["R9","B38","R20","G68","B98","G87"]` (B38 moved to position 2).  
+   - **BOTH_LEFT**: Shift both B cards right by one position (positions 3 and 4).  
+     *Example*: Trajectory H20, Step 4: Before `["R20","B98","B38","G68","R9","G87"]` → After `["G68","R20","B98","B38","R9","G87"]` (B98 and B38 shifted to positions 3 and 4).  
+   - **Unresolved**: No evidence for `SPLIT` cases.
+
+3. **K3 (R)**  
+   - **BOTH_LEFT**: Move the leftmost R card to position 5, leaving the right R card in its original position.  
+     *Example*: Trajectory H20, Step 2: Before `["R9","B38","R20","G68","B98","G87"]` → After `["B98","B38","R20","G68","R9","G87"]` (R9 moved to position 5).  
+   - **Unresolved**: No evidence for `BOTH_RIGHT` or `SPLIT` cases.
+
+#### Unresolved Cases
+- **Split configurations** for all keys lack observed examples.  
+- **BOTH_LEFT** for K1 and `BOTH_RIGHT`/`SPLIT` for K3 remain untested.  
+
+#### Notes
+- The terminal reward of `0` in trajectory H20 indicates the goal state was not achieved within the budget, but individual steps (e.g., K2's `BOTH_RIGHT` rule) are validated.  
+- Rules are derived from observed transitions, but alternative explanations (e.g., different rearrangement logic) are possible for unresolved cases.  
+
+---  
+This skill applies to the instance Q06 and is based on trajectory H20. Future steps must test unresolved cases to refine rules.
+</trajectory_skill>

@@ -52,7 +52,7 @@ Each link opens the frozen skill for one instance. Ledger and rail junction both
 
 ## Inputs and generation
 
-The writer reused 175 [selected L1 sets](../L1-verified/) from `d23a531c` and 14 sets that finished Predict Cross verification later. It used the selected cards and 20 public training histories per instance. The [L1 snapshot](../coverage.json) predates those 14 selections. CU07 had only a draft, and the available state prediction sets for P01 and R01 used older prompts. These three instances were excluded.
+The writer reused 175 [selected L1 sets](../L1-verified/) from `d23a531c` and 14 sets that finished Predict Cross verification later. It used the selected cards and 20 public training histories per instance. The [current L1 collection](../coverage.json) includes all 189 selections. CU07 had only a draft, and the available state prediction sets for P01 and R01 used older prompts. These three instances were excluded.
 
 The [system prompt](SYSTEM.txt) asks the writer to check for conflicting L1 claims and resolve them using observed training triples. The [prompt code](../../../../algorithm/skillstate/llm_replay/l2_prompts.py) supplies the environment reference separately. Qwen3-8B used writer revision `e592fb9b` at temperature 0.6 with replay disabled.
 
