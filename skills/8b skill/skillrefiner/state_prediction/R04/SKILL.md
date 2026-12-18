@@ -1,15 +1,36 @@
+---
 name: r04-next-state
 description: Predict the complete state after one action.
+---
+# Transition rules
 
-## Transition rules
+## Core Rule
+Pressing a button toggles the track between its inspection pair stations:
+- K1 toggles AB
+- K2 toggles CD
+- K3 toggles BE
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+## Relationship Classification
+Before pressing:
+- **Direct**: Inspection pair track is present
+- **Indirect**: Inspection pair track is absent but connected via other tracks
+- **Disconnected**: No route exists between inspection pair stations
 
-### Core Rules
-1. **Button scope**: Pressing a button toggles only the track explicitly defined in inspection_pairs (e.g., K1 toggles AB, K2 toggles CD, K3 toggles BE). No other tracks may be modified.
-2. **Track presence**: Classification before the press is 'direct' if the inspection_pair track exists, 'disconnected' if it does not. Indirect connections are not considered before the press.
-3. **State dependency**: The classification (direct/indirect/disconnected) is determined solely by the pre-action state of the inspection_pair track and existing tracks.
+## Effect Logic
+1. **Toggle Operation**: The button press adds the inspection pair track if absent, removes it if present
+2. **Connectivity Impact**:
+   - Direct → Disconnected (track removed)
+   - Disconnected → Direct (track added)
+   - Indirect → (track removed/added based on presence, may alter indirect paths)
 
-### Guardrails
-- Button presses cannot create or remove tracks outside inspection_pairs.
-- Classification before the press is strictly based on direct track presence, not indirect routes.
+## Exception Handling
+- Conflicting edits to non-inspection-pair tracks (e.g., DE, AC) are considered side effects or data inconsistencies
+- When inspection pair is indirect, the toggle may indirectly affect other routes but always targets the inspection pair track
+
+## Example
+Pressing K3 (BE) when BE is disconnected:
+- Adds BE track (direct connection)
+- If BE was indirect, removal may disconnect stations but always toggles BE
+
+## Validation
+Compare pre-press state with recorded after-states. If multiple edits occur, prioritize inspection pair track changes. Unresolved conflicts (e.g., R04/H06) are marked as exceptions.

@@ -1,20 +1,27 @@
-workflow-dependency
+name: workflow-dependency
+description: Complete work orders using inferred processing rules and prerequisite dependencies.
 
-# Workflow dependency skill
+rules:
+  1. If deliverable is period_expanded/store_expanded/account_expanded: expand the corresponding group directly. No prior expansions required.
+  2. If deliverable is account_index: require expand_account → index_accounts sequence. Prior expansions (period/store) are optional but may be needed for other steps.
+  3. If deliverable is mapped_rows: require load_dictionary → expand_account → map_lines sequence. Prior expansions (period/store) are optional but may be needed for other steps.
+  4. If deliverable is store_totals: require load_dictionary → map_lines → aggregate sequence. Prior expansions (period/account) are optional but may be needed for other steps.
+  5. load_dictionary must precede map_lines/aggregate. Requires dictionary in starting_stock.
+  6. Publication requires target deliverable to be present. No other steps allowed after publication.
+  7. All operations are single-use. Reapplying voids the candidate.
+  8. account_expanded is mandatory prerequisite for publication. expand_store/expand_account require prior expansions (account/period) to succeed.
 
-## Learning objective
-Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
+acceptance:
+  - Successful: deliverable present, no voided candidates, no missing prerequisites
+  - Rejected: missing deliverable, voided candidate, unmet prerequisites
+  - Terminal: publication accepted or irreversible failure
 
-### Core Rules
-1. **Group Expansion Sequence**: Expand period/store/account groups in sequence only when deliverable requires grouping keys. Verify dictionary_attached before expand_account (Cluster 100 guardrail). Chain expansions to materialize required outputs without unnecessary operations.
-2. **Account Foundation**: Call expand_account before any account-specific processing (index_accounts/publication). This must occur after period/store expansion and only if dictionary_attached is confirmed (Cluster 2 + 100).
-3. **Dictionary Prerequisite**: load_dictionary must precede map_lines in all workflows producing mapped_rows/store_totals. Inspect for dictionary_attached before mapping/aggregation (Cluster 0 + 101).
-4. **Critical Checks**: Mandatory inspect step before map_lines/aggregate to verify source_rows and dictionary_attached. Avoid assuming starting_stock contains source_rows (Cluster 101).
-5. **Publication Guardrail**: Aggregation/publication requires dictionary_attached and proper grouping expansions. Do not publish without validated deliverable outputs (Cluster 102).
+exceptions:
+  - If deliverable is period_expanded, store_expanded, or account_expanded: expansion alone suffices
+  - If deliverable is account_index: expand_account must precede index_accounts
+  - If deliverable is mapped_rows: dictionary_attached and source_rows required
+  - If deliverable is store_totals: mapped_rows required
 
-### Failure Prevention
-- Prevent store expansion without prior account/period expansion
-- Block expand_account without dictionary_attached
-- Disallow reapplying index_accounts when account_index exists
-- Ensure account_expanded is generated after period/store expansions
-- Reject aggregation without mapped_rows
+fallback:
+  - If prerequisites unmet, publication fails. No further steps allowed
+  - If deliverable not matched by rules, inspection required to identify correct path

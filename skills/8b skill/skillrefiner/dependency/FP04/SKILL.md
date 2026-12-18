@@ -1,24 +1,24 @@
-workflow-dependency
-
-## Learning objective
-Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
-
-```
+---
+name: workflow-dependency
+description: Complete work orders using dependencies learned from the current instance's recorded experience.
+---
 # Workflow dependency skill
 
-## Core rules
-1. **Mandatory dependency chains**: 
-   - `cut_openings` requires `door_positions` (from `resolve_door_positions`) and `room_boundaries` (from `trace_rooms`) as prerequisites
-   - `trace_rooms` must execute after `split_intersections` and `weld_endpoints`
-   - `build_floor_slabs` depends strictly on `trace_rooms` output
-   - `cut_openings` requires both `wall_solids` (from `extrude_walls`) and `door_positions`
+## Rules
+- **build_floor_slabs** requires **room_boundaries** (from trace_rooms) and must be called after wall_solids are generated (via extrude_walls). Missing floor_slabs causes publication rejection (FP04/R07, R15).
+- **cut_openings** depends on **wall_solids** (from extrude_walls) and **door_positions** (from resolve_door_positions). Omitting cut_openings prevents walls_with_openings (FP04/R02, R17).
+- **resolve_door_positions** must precede cut_openings and publish (FP04/R06, R13, R101). Door_positions is a mandatory prerequisite for openings.
+- **weld_endpoints** generates **wall_network**, which is required for build_wall_footprints (FP04/R10). No alternative tools produce wall_network.
+- **trace_rooms** produces **room_boundaries**, directly enabling build_floor_slabs (FP04/R11, R16). Room_boundaries must exist before floor_slabs.
+- **extrude_walls** creates **wall_solids** needed for resolve_door_positions and cut_openings (FP04/R12, R20). Wall_solids must be present before door positioning.
+- **stitch_sheets** and **calibrate_mosaic** are optional unless east/west metric alignment is required (FP04/R01, R03). These are not mandatory for floor_slabs or walls_with_openings.
+- **publish** requires all deliverables: floor_slabs, walls_with_openings, and any assembled_plan (FP04/R01, R16). Missing components cause rejection.
 
-2. **Sequential validation**: 
-   - Execute `inspect` immediately after every processing operation to validate available_outputs against dependency chains
-   - Confirm `floor_slabs` exists via `build_floor_slabs` before any publication attempt if not in starting_stock
+## Key Observations
+- FP04/R02/R17: Omitted cut_openings caused missing walls_with_openings, confirming its necessity.
+- FP04/R07/R15: Missing floor_slabs directly caused publication rejection, validating build_floor_slabs as mandatory.
+- FP04/R06/R13: resolve_door_positions is the sole tool for door_positions, required for cut_openings and publish.
+- FP04/R10: weld_endpoints is the only tool for wall_network, making it irreplaceable.
+- FP04/R16: build_floor_slabs must precede build_wall_footprints, showing independent workflows are possible.
 
-3. **Publication guardrails**: 
-   - Require explicit verification of `door_positions` and `walls_with_openings` in inventory before invoking `publish`
-   - Validate all required deliverables (e.g., `metric_mosaic`, `floor_slabs`) are present before final submission
-
-```
+Confidence: 0.95

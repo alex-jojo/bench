@@ -1,17 +1,19 @@
-## Onboarding letter
+---
+name: ol06-policy
+description: Complete onboarding letter tasks using the instance policy.
+---
+# Onboarding letter
 
-### Applicability rules
+## Applicability rules
 
-- Always include sections a (position/start_date) and b (contact details) regardless of attribute values
-- Add section d (handover details) if cross_city_move is true
-- Include section e (relocation info) only when both cross_city_move and support_requested are true
-- Add section f (access slot) if normally_remote is true
-- Include section x (referral_code) exclusively when support_requested is true
-- Verify no duplicate sections exist before appending
-- Check all required attribute combinations for conditional sections
-- Section c (training details) is required if cohort_training is true
-- Section g (equipment details) is required if company_equipment is true
+- **Section a (Appointment)** is always required.
+- **Section b (Onboarding contact)** is always required.
+- **Section c (Training schedule)** is required if `cohort_training` is true.
+- **Section d (Equipment handover)** is required if `company_equipment` is true **or** `cross_city_move` is true.
+- **Section e (Relocation support)** is required if `cross_city_move` is true (regardless of `support_requested`).
+- **Section f (Remote access)** is required if `normally_remote` is true.
+- **Sections x (Referral award)** and **y (Anniversary benefit)** are excluded unless explicitly linked to the request (no evidence exists in the facts).
 
-### Procedure
+## Procedure
 
 Read the current task, apply the policy, and use the available tools to finish.

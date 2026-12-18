@@ -1,23 +1,30 @@
 name: pr02-policy
-description: Complete supplier review tasks using the instance policy.
-
-# Supplier review
-
-## Applicability rules
-
-- Check A (Entity identity): Always required
-- Check B (Account ownership): Required if supplier_tier = 'premium'
-- Check C (Direct settlement documents): Required if settlement_channel = 'direct'
-- Check D (Platform payment authorization): Required if settlement_channel = 'platform'
-- Check E (Data processing terms): Required if data_access = 'personal'
-- Check F (Onsite staff credentials): Required if onsite_service = true
-
-## Procedure
-
-1. Enumerate all checks (A-F) explicitly listed in the policy
-2. For each check, verify attribute conditions before inspection
-3. Inspect all applicable checks regardless of defect status
-4. Complete inspections for all checks before submission
-5. Use tool calls to gather evidence for each applicable check
-6. Submit report with findings and evidence IDs for all inspected checks
-7. Use 'request_changes' if any applicable finding is defective, otherwise 'approve'
+version: 1.0
+rules:
+  - id: A
+    condition: always_applicable
+    description: Entity identity check is always required
+    checks: [A]
+  - id: B
+    condition: (supplier_tier == 'premium') OR (settlement_region == 'overseas')
+    description: Account ownership check applies for premium tier or overseas settlements
+    checks: [B]
+  - id: C
+    condition: settlement_channel == 'direct'
+    description: Direct settlement documents required for direct payment channels
+    checks: [C]
+  - id: D
+    condition: settlement_channel == 'platform'
+    description: Platform payment authorization required for platform settlements
+    checks: [D]
+  - id: E
+    condition: (data_access == 'personal') AND (supplier_tier == 'premium')
+    description: Data processing terms required for personal data access with premium tier
+    checks: [E]
+  - id: F
+    condition: onsite_service == 'true'
+    description: Onsite staff credentials required for on-site service provision
+    checks: [F]
+actions:
+  - inspect(application_id, check_id)
+  - submit_report(application_id, report)

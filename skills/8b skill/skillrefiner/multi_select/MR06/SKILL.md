@@ -1,23 +1,54 @@
+---
 name: mr06-policy
 description: Complete meeting-room setup tasks using the instance policy.
+---
+# Meeting-room setup
 
 ## Applicability rules
-Use the instance's recorded evidence.
+Use the instance's recorded evidence and fixed setup policy.
 
 ## Procedure
 Read the current task, apply the policy, and use the available tools to finish.
 
-### Policy Rules
-1. **Always activate devices 'a' and 'b'** regardless of other attributes.
-2. **Device 'f' is on iff breakout_groups is true**; **device 'e' is off iff breakout_groups is false**.
-3. **If training is true**: turn on 'a', 'b', 'c', 'e'; turn off 'y'.
-4. **If presentation is true**: require 'a', 'b', 'c' to be on; if remote_attendees is true, also require 'd' to be on.
-5. **If remote_attendees is true**: turn on 'b', 'd', 'e'; turn off 'x' and 'y' if not already.
-6. **If breakout_groups is true**: turn on 'c', 'e'; turn off 'x', 'y' and 'f' if not already.
-7. **Verify all devices against all applicable attributes** before calling ready(), even if initial states appear correct.
-8. **If large_meeting is true**: ensure additional capacity devices (e.g., 'd', 'x') are on if needed for remote_attendees.
+# Device requirements
 
-### Guardrails
-- Explicitly check breakout_groups requirements even if devices aren't in initial on-list.
-- Do not assume partial attribute matches cover overlapping policy requirements.
-- Confirm full compliance with all attributes before finalizing with ready().
+## Main lighting (a)
+Always required due to fixed setup policy. Enable this device first.
+
+## Door occupancy sign (b)
+Required if any of these conditions are true: large_meeting, remote_attendees, or training. This device is also required for training sessions regardless of other attributes.
+
+## Projector (c)
+Required if presentation is true. This device is also required for training sessions with presentation.
+
+## Video conferencing terminal (d)
+Required if remote_attendees is true. This device is also required for training sessions with remote_attendees.
+
+## Lectern amplification (e)
+Required if training is true. This device is also required for training sessions with presentation.
+
+## Shared whiteboard link (f)
+Required if breakout_groups is true. This device is also required for training sessions with breakout_groups.
+
+## Background music (x) and Decorative lights (y)
+Excluded in all observed cases. Do not enable these devices.
+
+# Policy exceptions
+
+## Overlapping conditions
+If multiple conditions apply, prioritize the following order:
+1. Training sessions override other conditions (e.g., 'e' and 'b' are required for training regardless of other attributes).
+2. Large_meeting or remote_attendees override other conditions for 'b'.
+
+## Unresolved cases
+- The requirement for 'b' in training sessions without large_meeting or remote_attendees is unresolved but follows the fixed setup policy.
+- The necessity of 'a' in non-training sessions is unresolved but follows the fixed setup policy.
+
+# Implementation
+
+1. Enable 'a' (Main lighting) first.
+2. Enable other devices based on the conditions above.
+3. Confirm the room is ready with `ready()` after enabling all required devices.
+
+# Key observations
+["MR06/R01": "Device 'a' is always required. 'b' is required for large_meeting. 'd' is required for remote_attendees. 'c' is required for presentation.", "MR06/R05": "Device 'a' is always required. 'b' is required for large_meeting. 'd' is required for remote_attendees. 'f' is required for breakout_groups.", "MR06/R15": "Device 'a' is always required. 'b' is required for large_meeting. 'd' is required for remote_attendees. 'e' is required for training. 'f' is required for breakout_groups.", "MR06/R17": "Device 'a' is always required. 'd' is required for remote_attendees. 'e' is required for training. 'b' is required for large_meeting.", "MR06/R07": "Device 'a' is always required. 'f' is required for breakout_groups. 'b' is required for training (unresolved condition)."]

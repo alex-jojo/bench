@@ -1,5 +1,7 @@
+---
 name: code-review-routing
 description: Choose the responsible team for a changed path in this repository.
+---
 
 ## Routing Procedure
 Read the path and submit the exact team name in the required JSON format.
@@ -11,16 +13,39 @@ Use observations from this repository to guide the choice.
 Consult a linked note when applicable to the current path.
 
 
-### Conditions
-1. If the path starts with `sdk/tests/` (condition b), assign to @example/quality. This overrides all other conditions.
-2. Else, if any directory component is `generated`, `v2`, or `models` (conditions c/d/e), assign to @example/sdk-tooling.
-3. Else, if the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments` (condition a), assign to @example/payments.
-4. Else, if the filename ends with `.py` (condition f), assign to @example/core.
-5. Default: @example/core
+## Rules
+
+1. **Condition b (path starts with 'sdk/tests/')** → '@example/quality' (priority over a/c/d/e/f)
+   - If the path begins with 'sdk/tests/', assign '@example/quality' regardless of other conditions.
+
+2. **Condition a (payments directory after sdk/src or sdk/tests)** → '@example/payments'
+   - If the directory immediately after 'sdk/src/' or 'sdk/tests/' is 'payments', assign '@example/payments' (evaluated after condition b).
+
+3. **Condition c/d/e (directories are generated, v2, or models)** → '@example/sdk-tooling'
+   - If any directory component is 'generated', 'v2', or 'models', assign '@example/sdk-tooling' (evaluated after condition a).
+
+4. **Default** → '@example/core'
+   - If none of the above conditions are met, assign '@example/core'.
 
 
-### Priority Rules
-- Condition b (sdk/tests/) is evaluated first and cannot be overridden by other conditions.
-- Conditions c/d/e are evaluated after b but before a.
-- Condition a (payments directory) is evaluated only if none of the prior conditions apply.
-- Condition f (filename) is the final check before defaulting.
+## Key Observations
+- **CO10/H02**: 'sdk/tests/payments/...' → '@example/quality' (condition b overrides a/c/d/e/f).
+- **CO10/H14**: 'sdk/tests/payments/...' → '@example/sdk-tooling' (condition a applies after condition b is false).
+- **CO10/H18**: 'sdk/src/orders/v1/generated/models/...' → '@example/core' (condition c applies after a/b are false).
+- **CO10/H07**: 'sdk/tests/payments/v2/...' → '@example/quality' (condition b takes precedence over a/c/d/e/f).
+
+
+## Example
+For path 'sdk/tests/payments/v2/custom/models/test_refund.py':
+- Condition b is true → '@example/quality' (priority).
+
+For path 'sdk/src/payments/v2/custom/codecs/refund_codec.ts':
+- Condition a is true → '@example/payments' (after b is false).
+
+For path 'sdk/src/orders/v1/generated/models/dispatch.ts':
+- Condition c is true → '@example/core' (after a/b are false).
+
+
+## Feedback Handling
+- Correct feedback confirms the submitted label for the observed facts.
+- Incorrect feedback rules out only the submitted label for the observed facts.

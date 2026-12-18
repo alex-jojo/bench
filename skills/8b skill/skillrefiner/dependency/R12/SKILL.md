@@ -1,20 +1,37 @@
-workflow-dependency
-
+---
+name: workflow-dependency
+description: Complete work orders using dependencies learned from the current instance's recorded experience.
+---
 # Workflow dependency skill
 
-## Learning objective
-Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
+## Rules
 
-### Core Rules
-1. **Direct Expansion/Indexing**: Use expand_account/expand_store/expand_period when required_output matches their direct results. Verify prerequisites via inspect before expansion.
-2. **Dictionary & Mapping**: Load dictionary (load_dictionary) before mapping lines (map_lines) to produce mapped_rows. Ensure source_rows exist before mapping.
-3. **Dependency Validation**: Check available_outputs via inspect before applying operations that depend on mapped_rows, account_index, or dictionary_attached.
-4. **Avoid Redundancy**: Skip expansions/indexing if required outputs already exist in starting_stock or previous operations.
-5. **Order Enforcement**: Aggregate only after mapped_rows is available. Publish only when worksheet meets deliverable requirements.
+### Mandatory prerequisites
+- **load_dictionary** must be called first to produce `dictionary_attached` (required for all mapping and publication steps). Failure to call it voids the candidate (R12/R19).
+- **expand_period** must precede **map_lines** to unlock `source_rows` (R12/R09, R12/R15).
+- **period_expanded** is required for publication (R12/R18) and **map_lines** (R12/R05).
 
-### Guardrails
-- Never expand/store/period without first verifying mapped_rows or account_index via inspect
-- Always call load_dictionary before map_lines or any dictionary-dependent operation
-- Never re-apply index_accounts if account_expanded is already present
-- Never aggregate without confirming mapped_rows exists
-- Never publish without final inspection of deliverable completeness
+### Deliverable-specific paths
+1. **Direct expansion**:
+   - If deliverable is `account_expanded`, `store_expanded`, or `period_expanded`, expand the corresponding group (`expand_account`, `expand_store`, or `expand_period`) directly. These outputs satisfy the deliverable without additional steps (R12/R01, R12/R02, R12/R03).
+   - **Exception**: `expand_store` requires `mapped_rows` as a prerequisite (R12/R11).
+
+2. **Mapped rows path**:
+   - After `load_dictionary`, perform `expand_period` to generate `source_rows`.
+   - Then call **map_lines** (requires `dictionary_attached` and `period_expanded`) to produce `mapped_rows` (R12/R05, R12/R10).
+   - **Aggregate** (`store_totals`) requires `mapped_rows` as input (R12/R07) but is not mandatory for all deliverables (R12/R17).
+
+3. **Indexing path**:
+   - **expand_account** is required for **index_accounts** (R12/R14).
+   - `index_accounts` produces `account_index`, which is a prerequisite for `map_lines` (R12/R09).
+
+### Terminal acceptance
+- **Publish** only when:
+  - `dictionary_attached` is present (mandatory for publication).
+  - Deliverable-specific outputs (e.g., `period_expanded`, `mapped_rows`, or expanded groups) are available.
+  - No prerequisites are missing (e.g., `source_rows` for `map_lines`).
+
+### Unresolved dependencies
+- Whether **aggregate** is always required for deliverables (R12/R17).
+- Whether **expand_account** is mandatory for `index_accounts` (R12/R14) or if `account_expanded` alone suffices.
+

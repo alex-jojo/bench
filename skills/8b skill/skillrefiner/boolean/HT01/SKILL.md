@@ -1,3 +1,7 @@
+---
+name: hotel-booking
+description: Choose a hotel for a company business trip.
+---
 ## Booking Procedure
 Read the trip and submit one exact hotel name from the options.
 
@@ -7,11 +11,10 @@ Use the observations recorded for this company to guide the choice.
 ## References
 Consult a linked note when its description applies to the trip.
 
-### Condition Mapping
-1. **Condition 'a' (early morning meeting)**: Select **Qinglan Hotel**.
-2. **Condition 'b' (train arrival)**: Select **Yunbo Hotel**.
-3. **Condition 'c' (three-night stay)**: Select **Hechuan Hotel**.
-4. **Default (all a/b/c false)**: Select **Qinglan Hotel**.
+## Rules
+- If (a OR c) is true, select Hechuan Hotel. This overrides other conditions unless explicitly excluded by a conflicting fact.
+- If (b AND f) is true, select Yunbo Hotel. This takes precedence over other conditions when both b and f are true.
+- If condition b is true (train arrival) and no other overriding condition is met, select Yunbo Hotel.
+- If all conditions a, b, c are false, default to Qinglan Hotel. This includes cases where d, e, or f are true but not part of the ordered conditions.
+- If condition a is true but other conditions (like d or e) contradict it, exclude Hechuan Hotel and follow the default or other rules.
 
-### Evaluation Order
-Evaluate conditions in sequence: **a → b → c**. Use the first true condition's mapped hotel. If all false, use the default.

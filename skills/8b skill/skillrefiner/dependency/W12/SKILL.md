@@ -1,22 +1,37 @@
-workflow-dependency
-
+---
+name: workflow-dependency
+description: Complete work orders using dependencies learned from the current instance's recorded experience.
+---
 # Workflow dependency skill
 
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
-### Core Rules
-1. **Prerequisite validation** - Before executing any processing step, explicitly verify all required inputs are present in available_outputs (starting_stock or previously produced)
-2. **Direct tool execution** - When a tool's required inputs are confirmed available, apply the tool directly to produce its output without unnecessary intermediate steps
-3. **Sequential execution** - For product_delivery_acceptance_rule, required outputs must include form_core, shape_joint, calibrate_bench, tune_unit, assemble_unit, and package_unit in any order, with deliver tool submission as final step
-4. **Submission verification** - Before using deliver/finish_work_order, explicitly confirm all acceptance rule outputs are present in available_outputs
-5. **Critical step validation** - For assemble_unit, tune_unit, and product delivery operations, validate all required inputs are completed before processing
+## Rules
+### Prerequisites
+- **form_core** requires `output:treat_core` (W12/R02, W12/R11)
+- **shape_joint** requires `output:activate_joint` (W12/R04, W12/R12)
+- **assemble_unit** requires `output:form_core` (W12/R05, W12/R07)
+- **calibrate_bench** requires `output:shape_joint` (W12/R09, W12/R10)
+- **package_unit** requires `output:assemble_unit` (W12/R16, W12/R17)
+- **deliver** requires `output:package_unit` (W12/R20)
+- **product-orion** requires `output:assemble_unit` and `output:package_unit` (W12/R18, W12/R19)
 
-### Guardrails
-- Never assume intermediate outputs are available without explicit verification
-- Always check starting_stock availability for critical inputs
-- Never execute processing steps with missing prerequisites
-- Never submit without confirming all required outputs are present
+### Execution order
+- `shape_joint` must precede `calibrate_bench` (W12/R09, W12/R10)
+- `treat_core` must precede `form_core` (W12/R11, W12/R14)
+- `form_core` must precede `assemble_unit` (W12/R05, W12/R07)
+- `assemble_unit` must precede `package_unit` (W12/R16, W12/R17)
 
-### Acceptance Rules
-- product_delivery_acceptance_rule requires: [form_core, shape_joint, calibrate_bench, tune_unit, assemble_unit, package_unit]
+### Acceptance
+- **product-orion** requires `output:assemble_unit` and `output:package_unit` (W12/R18, W12/R19)
+- **deliver** requires `output:package_unit` (W12/R20)
+
+## Exceptions
+- `activate_joint` and `calibrate_bench` are standalone (W12/R03, W12/R06)
+- `treat_core` is standalone but required for `form_core` (W12/R01, W12/R11)
+
+## Terminal acceptance
+- Use `deliver` when `output:package_unit` is available
+- Use `finish_work_order` for local targets with all required outputs
+

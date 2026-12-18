@@ -1,17 +1,53 @@
-workflow-dependency
-
+---
+name: workflow-dependency
+description: Complete work orders using dependencies learned from the current instance's recorded experience.
+---
 # Workflow dependency skill
 
-## Learning objective
-Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
+## Rules
 
-### Core Rules
-1. **Prerequisite Validation**: Before initiating any processing step, explicitly verify all required inputs are available via inspection. (Prevents Cluster 101/100 failures)
-2. **Critical Dependency Chain**: Execute calibrate_bench → tune_unit in sequence; form_core → treat_core → assemble_unit must be completed before packaging. (Enforces Cluster 0's critical dependencies)
-3. **Conditional Joint Processing**: If output:activate_joint is present, shape_joint can be executed directly. However, if product-vela submission is required, calibrate_bench must precede shape_joint. (Balances Cluster 2's efficiency with Cluster 100's failure patterns)
-4. **Complete Acceptance Requirements**: All outputs in the target's acceptance rule must be confirmed via inspection before deliver/finish_work_order. (Resolves Cluster 102's incomplete dependencies)
-5. **Avoid Redundant Processing**: If an output exists in starting_stock or available_outputs, skip reprocessing unless explicitly required by an acceptance rule. (Optimizes Cluster 1's efficiency)
+### Starting Stock
+- `output:treat_core` is available by default
+- `output:activate_joint` is available by default
 
-### Guardrails
-- **No Assumed Independence**: No tool can be executed without first validating its prerequisites through inspection.
-- **No Partial Submissions**: Delivery/submission is only permitted after full verification of all target-specific acceptance rules.
+### Processing Requirements
+
+#### Local Order (finish_work_order)
+- Requires: `output:form_core`, `output:shape_joint`, `output:assemble_unit`
+- Optional: `output:calibrate_bench`
+- Use `finish_work_order` when all required outputs are available
+
+#### Product Delivery (deliver)
+- Requires: `output:treat_core`, `output:form_core`, `output:shape_joint`, `output:assemble_unit`, `output:tune_unit`, `output:package_unit`
+- Mandatory: `output:package_unit`
+- Use `deliver` for delivery acceptance
+
+### Tool Prerequisites
+
+| Tool | Required Inputs | Output | Notes |
+|------|----------------|--------|------|
+| `treat_core` | None | `output:treat_core` | Always available in starting stock |
+| `form_core` | `output:treat_core` | `output:form_core` | Must precede `assemble_unit` |
+| `shape_joint` | `output:activate_joint` | `output:shape_joint` | Must precede `assemble_unit` |
+| `calibrate_bench` | None | `output:calibrate_bench` | Optional for most targets, required for product-vela |
+| `assemble_unit` | `output:form_core`, `output:shape_joint` | `output:assemble_unit` | Must follow core preparation and joint shaping |
+| `tune_unit` | `output:calibrate_bench` | `output:tune_unit` | Requires calibration before tuning |
+| `package_unit` | All prior outputs | `output:package_unit` | Mandatory for delivery |
+
+### Acceptance Rules
+- **Local order**: Submit via `finish_work_order` when `form_core`, `shape_joint`, and `assemble_unit` are complete
+- **Product delivery**: Submit via `deliver` when all six core steps (treat_core, form_core, shape_joint, assemble_unit, tune_unit, package_unit) are complete
+- **Product-vela**: Submit via `deliver` when `shape_joint` and `calibrate_bench` are complete (optional steps may vary)
+
+### Terminal States
+- **Success**: All required outputs are available and submission tool succeeds
+- **Failure**: Missing prerequisites (e.g., `form_core` without `treat_core`, `tune_unit` without `calibrate_bench`)
+- **Rejected**: Submission tool used incorrectly (e.g., `finish_work_order` for delivery)
+
+### Resolved Conflicts
+- `form_core` requires `treat_core` (W06/R02, W06/R11)
+- `shape_joint` requires `activate_joint` (W06/R04, W06/R12)
+- `tune_unit` requires `calibrate_bench` (W06/R16, W06/R17)
+- `package_unit` is mandatory for delivery (W06/R18, W06/R20)
+- `deliver` is required for product-vela (W06/R06, W06/R19)
+

@@ -1,5 +1,7 @@
+---
 name: checkout-promotion
 description: Choose the promotion applied by a store to the current order.
+---
 
 ## Checkout Procedure
 Read the order and select one of the available checkout options. Return its exact text.
@@ -11,14 +13,10 @@ Use the observations recorded for this store to guide the choice.
 Consult a linked note when its description applies to the order.
 
 
-### Conditions:
-1. If (d AND e) → "CNY 20 off"
-2. Else if (f AND c) → "Free shipping"
-3. Else if (b AND a) → "Double points"
-4. Else → "No promotion"
+## Rules
+1. If (a AND b) is true, select 'Double points'.
+2. If (c AND d) is true, select 'CNY 20 off'.
+3. If (e AND f) is true, select 'Free shipping'.
 
-### Guardrails:
-- If e (store-brand item) is true, exclude "Double points"
-- If f (weekend) is true, exclude "Double points"
-- If c (app order) is true, exclude "Double points"
-- Conditions must be evaluated in strict sequential order
+Default: If none of the above conditions are met, select 'No promotion'.
+

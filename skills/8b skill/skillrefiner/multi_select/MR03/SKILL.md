@@ -1,6 +1,7 @@
+---
 name: mr03-policy
 description: Complete meeting-room setup tasks using the instance policy.
-
+---
 # Meeting-room setup
 
 ## Applicability rules
@@ -9,20 +10,31 @@ Use the instance's recorded evidence.
 ## Procedure
 Read the current task, apply the policy, and use the available tools to finish.
 
-### Device Rules
-- When training is true: set 'a','b','d' to on; else off
-- When breakout_groups is true: set 'f' to on; else off
-- When large_meeting is true: keep 'e','f' on; else turn off
-- When remote_attendees is true: set 'd','e' to on; set 'f' to off
-- When presentation is true: set 'c' to on; else off
-- When training is true and large_meeting is true: set 'a','b','d','e' to on
+# Device requirements
 
-### Guardrails
-1. Verify all devices against policy rules before finalizing
-2. Only activate devices explicitly listed in policy for current attributes
-3. Prioritize attribute-specific device mappings over default states
+## Main lighting (a)
+Enable when **training is true** or **large_meeting is true**.
 
-### Execution
-1. Check initial device states
-2. Apply rules sequentially
-3. Call ready() when all required devices are on and others are off
+## Door occupancy sign (b)
+Enable when **large_meeting is true** or **remote_attendees is true**.
+
+## Projector (c)
+Enable when **presentation is true**.
+
+## Video conferencing terminal (d)
+Enable when **remote_attendees is true** or **training is true**.
+
+## Lectern amplification (e)
+Enable when **training is true** and **large_meeting is true** (presentation status irrelevant).
+
+## Shared whiteboard link (f)
+Enable when **breakout_groups is true**.
+
+## Background music (x) and Decorative lights (y)
+Always excluded.
+
+# Conflicts and exceptions
+- **Device e** requires **training** and **large_meeting**, not necessarily **presentation** (MR03/R19). 
+- **Device d** is required for **training** even without **remote_attendees** (MR03/R03). 
+- **Device e** is enabled when **training** and **large_meeting** are true, regardless of **presentation** (MR03/R16, MR03/R19).
+

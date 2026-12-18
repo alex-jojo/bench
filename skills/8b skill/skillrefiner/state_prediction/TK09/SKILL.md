@@ -1,16 +1,30 @@
-tk09-next-state
+---
+name: tk09-next-state
+description: Predict the complete state after one action.
+---
+# Transition rules
 
-## Transition rules
+## Valve V1 (A and B)
+- **EQUAL (A = B)**: Applies delta [0, 0, 0, 0] (from TK09/H01, H14). 
+- **HIGH (A > B)**: Applies delta [0, -1, +1, +1] (TK09/H05, H10). 
+- **LOW (A < B)**: Applies delta [0, -1, 0, 0] (TK09/H01, H14). 
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+## Valve V2 (B and C)
+- **EQUAL (B = C)**: Applies delta [-1, 0, +1, 0] (TK09/H01, H06). 
+- **LOW (B < C)**: Applies delta [0, 0, 0, +1] (TK09/H01, H05, H16, H19). 
+- **HIGH (B > C)**: Applies delta [0, +1, -1, +1] (TK09/H09, H08, H14). 
 
-### Valve Effects
-For any valve, when opened, its effect is determined by comparing its two connected tanks. The right tank's level changes as follows:
-- HIGH (left > right): right tank decreases by 1
-- EQUAL: right tank increases by 1
-- LOW (left < right): right tank increases by 1
+## Valve V3 (C and D)
+- **LOW (C < D)**: Applies delta [-1, 0, 0, +1] (TK09/H01, H09, H10, H11, H16, H18). 
+- **EQUAL (C = D)**: Applies delta [-1, -1, +1, 0] (TK09/H02, H07, H20). 
+- **HIGH (C > D)**: Applies delta [0, 0, +1, 0] (TK09/H02, H08, H20). 
 
-### Guardrails
-1. Valves only modify levels of their directly connected tanks (V1:A/B, V2:B/C, V3:C/D). No cross-connection effects allowed.
-2. Only apply valve effects for tested comparison cases; untested cases should not be assumed.
-3. All changes from that opening happen together. If a resulting level is below zero, set it to zero.
+## Boundary conditions
+- All updates are clamped to zero: next_state[i] = max(0, before[i] + delta[i]).
+- Changes apply simultaneously to all tanks in [A, B, C, D] order.
+
+## Key observations
+- **V1 HIGH**: Confirmed by TK09/H05, H10 (A > B triggers [0, -1, +1, +1]).
+- **V2 HIGH**: Validated by TK09/H09, H08, H14 (B > C triggers [0, +1, -1, +1]).
+- **V3 EQUAL**: Supported by TK09/H02, H07, H20 (C = D triggers [-1, -1, +1, 0]).
+- **V1 LOW**: Resolved via TK09/H14 (A < B triggers [0, -1, 0, 0], overriding conflicting H12).

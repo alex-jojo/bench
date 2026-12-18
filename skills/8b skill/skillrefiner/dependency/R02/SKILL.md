@@ -1,19 +1,43 @@
-workflow-dependency
-
+---
+name: workflow-dependency
+description: Complete work orders using dependencies learned from the current instance's recorded experience.
+---
 # Workflow dependency skill
 
-## Learning objective
-Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
+## Rules
 
-### Core rules
-1. **Direct expansion** - Expand period/store/account groups only if their prerequisites (load_dictionary, index_accounts, and required expansions) are confirmed via inspect. Expand directly if the deliverable is a group expansion.
-2. **Minimal path** - Apply tools that produce required outputs directly when possible, but always verify prerequisite outputs exist via inspect before execution.
-3. **Account-first mapping** - After index_accounts, expand_account is mandatory before map_lines. Confirm source_rows availability via inspect before mapping.
-4. **Critical inspection** - Perform inspect before using tools requiring specific outputs (e.g., map_lines needs account_index and source_rows; aggregate needs mapped_rows).
-5. **Expansion guardrails** - expand_store requires both account_expanded and period_expanded to be present in available_outputs.
+### Direct Expansion for Publication
+If the outermost group (period, store, or account) is exposed:
+- Use `expand_period` → produces `period_expanded` for publication (R02/R01, R02/R02)
+- Use `expand_store` → produces `store_expanded` for publication (R02/R02)
+- Use `expand_account` → produces `account_expanded` for publication (R02/R03)
 
-### Failure prevention
-- Never assume source_rows are available without explicit verification
-- Never skip index_accounts after expand_account
-- Never perform redundant expansions without confirming prerequisites
-- Never apply tools with missing dependencies
+### Indexing with Dictionary
+If `dictionary_attached` is in starting_stock:
+- Use `index_accounts` → produces `account_index` for publication (R02/R04, R02/R09)
+
+### Store Totals Pipeline
+For `store_totals` deliverable:
+1. `index_accounts` (requires `dictionary_attached`)
+2. `map_lines` (requires `source_rows`)
+3. `aggregate` (requires `mapped_rows`)
+
+### Mandatory Prerequisites
+- `expand_store` requires `account_expanded`/`period_expanded` (R02/R11)
+- `map_lines` requires `source_rows` (R02/R15, R02/R16)
+- `aggregate` requires `mapped_rows` (R02/R17)
+
+### Terminal Acceptance
+- Publish only when:
+  - `period_expanded`/`store_expanded`/`account_expanded` are present (R02/R01-R03)
+  - `account_index` is present (R02/R04)
+  - `store_totals` is produced via `aggregate` (R02/R07)
+
+### Rejected Operations
+- `expand_account` without `dictionary_attached`/`index_accounts` (R02/R13, R02/R18)
+- `map_lines` without `source_rows` (R02/R15, R02/R16)
+- `aggregate` without `mapped_rows` (R02/R17)
+
+### Unresolved Cases
+- `source_rows` generation mechanism (R02/R20)
+- `expand_store` without prior expansions (R02/R11)

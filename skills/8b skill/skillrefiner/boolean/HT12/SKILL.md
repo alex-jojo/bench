@@ -1,7 +1,8 @@
+---
 name: hotel-booking
 description: Choose a hotel for a company business trip.
-
-## Booking Procedure
+---
+# Booking Procedure
 Read the trip and submit one exact hotel name from the options.
 
 ## Company Evidence
@@ -10,16 +11,26 @@ Use the observations recorded for this company to guide the choice.
 ## References
 Consult a linked note when its description applies to the trip.
 
+## Rules
+- **Condition a (meeting before 09:00)**: If true, select **Songting Hotel**. This overrides other conditions due to precedence.
+- **Condition b (train arrival)**: If true and condition a is false, select **Yunbo Hotel**.
+- **Condition c (three consecutive nights)**: If true and conditions a and b are false, select **Hechuan Hotel**.
+- **Default**: If conditions a, b, and c are all false, select **Qinglan Hotel**.
 
-### Condition Evaluation Order
-1. Check if condition 'a' (meeting starts before 09:00 on check-in day after arrival) is true. If yes, select Qinglan Hotel.
-2. If 'a' is false, check condition 'b' (high-speed train arrival). If true, select Songting Hotel.
-3. If 'b' is false, check condition 'c' (three consecutive nights). If true, select Yunbo Hotel.
-4. If 'c' is false, check condition 'd' (arrival at or after 22:00 on check-in date). If true, select Hechuan Hotel.
-5. If all conditions (a, b, c) are false, default to Qinglan Hotel.
+## Condition Mapping
+- **a** → Songting Hotel (priority 1)
+- **b** → Yunbo Hotel (priority 2)
+- **c** → Hechuan Hotel (priority 3)
+- **Default** → Qinglan Hotel (priority 4)
 
-### Key Rules
-- Always evaluate conditions in strict order (a > b > c > d)
-- The first true condition dictates the hotel selection
-- Do not assume direct mappings between conditions and hotels without validation
-- Default only applies when all three conditions (a, b, c) are explicitly false
+## Exceptions
+- When multiple conditions are true, the first true condition (in order a → b → c) determines the selection.
+- Condition a takes precedence over b and c, even if other conditions are also true.
+- Condition b and c do not override condition a.
+
+## Key Observations
+- **HT12/H01, HT12/H20**: Condition a true → Songting Hotel (correct)
+- **HT12/H13**: Condition b true → Yunbo Hotel (correct)
+- **HT12/H14**: Condition c true → Hechuan Hotel (correct)
+- **HT12/H05**: All conditions false → Qinglan Hotel (correct)
+- **HT12/H09**: Condition a true → Songting Hotel (correct, despite conflicting feedback)

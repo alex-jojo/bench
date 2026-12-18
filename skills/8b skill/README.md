@@ -15,13 +15,15 @@ On December 17 and 18, 2026 (UTC+8), Qwen3-8B regenerated all 192 [SkillOpt](ski
 
 On December 18, 2026 (UTC+8), Qwen3-8B generated all 192 [Trace2Skill](trace2skill/) skills using 20 public training trajectories per instance. The first run completed 183 instances, and a retry completed the remaining nine. Each file preserves the frozen input to the evaluator, including any reference files serialized by the [Trace2Skill adapter](../../tasks/boolean/email-priority/source/mail_trace2skill_upstream.py).
 
+On December 17 and 18, 2026 (UTC+8), Qwen3-8B generated all 192 [SkillRefiner](skillrefiner/) skills using 20 training trajectories per instance. The v5 runs retained 12 skills from `instance_rules_v1` and produced 180 using `instance_rules_v2`. The [coverage file](coverage.json) lists the source batch and prompt version for each instance. All final merges passed validation. PR05 and R08 each had one rejected proposal, and TK09 had one rejected audit response. Their format receipts record `partial`. These counts describe generation only.
+
 | Method | What it contains | Complete groups | Partial groups | Unavailable groups |
 | --- | --- | ---: | ---: | ---: |
 | [qwen_one](qwen_one/) | One instance skill induced from twenty pooled training trajectories. | 192 | 0 | 0 |
 | [qwen_twenty](qwen_twenty/) | One skill per training trajectory, plus the ordered concatenation when frozen. | 192 | 0 | 0 |
 | [qwen_merge20](qwen_merge20/) | One model-written summary of the twenty trajectory skills. | 192 | 0 | 0 |
 | [trace2skill](trace2skill/) | The final skill directory as serialized by the Trace2Skill adapter. | 192 | 0 | 0 |
-| [skillrefiner](skillrefiner/) | The frozen SkillRefiner v5 proposal and its format receipt. | 191 | 0 | 1 |
+| [skillrefiner](skillrefiner/) | The frozen SkillRefiner v5 proposal and its format receipt. | 192 | 0 | 0 |
 | [skillopt](skillopt/) | The frozen offline SkillOpt skill, with the replay selection gate disabled. | 192 | 0 | 0 |
 | [skillpyramid](skillpyramid/) | One frozen tree and 12 task skills generated from public case openings. | 192 | 0 | 0 |
 

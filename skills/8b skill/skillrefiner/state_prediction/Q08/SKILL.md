@@ -1,17 +1,26 @@
-q08-next-state
+---
+name: q08-next-state
+description: Predict the complete state after one action.
+---
+# Transition rules
 
-## Transition rules
+## K1 (Green) rules
+- **BOTH_LEFT**: Right G card moves to position 6 (Q08/H01 step 2, Q08/H12 step 6)
+- **BOTH_RIGHT**: Left G card moves to position 1 (Q08/H01 step 2, Q08/H12 step 4)
+- **SPLIT**: Left G card moves to position 4 (Q08/H18 step 5), right G card moves to front (Q08/H20 step 3)
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+## K2 (Red) rules
+- **BOTH_LEFT**: Both R cards shift right by one (Q08/H12 step 3, Q08/H13 step 1)
+- **BOTH_RIGHT**: No change (Q08/H12 step 5, Q08/H17 step 5)
+- **SPLIT**: Right R card moves left (Q08/H12 step 2, Q08/H16 step 1); left R card moves right if both cards are in positions 1/4 (Q08/H11 step 2)
 
-### Validated Behaviors
-1. **SPLIT Handling**: For SPLIT cases, apply explicit swaps: K1 (G) swaps 1↔4, K2 (R) swaps 2↔5, K3 (B) swaps 3↔6. These patterns are based on consistent observations across traces.
-2. **BOTH_LEFT/BOTH_RIGHT Swaps**: When both cards are in the same half, swap their positions within that half (e.g., K1 swaps 1↔4 for BOTH_LEFT G cards). Verify this behavior occurs reliably before applying.
-3. **BOTH_RIGHT to BOTH_LEFT**: K1 (G) in BOTH_RIGHT positions moves cards to BOTH_LEFT positions (as observed in Cluster 2). This requires confirming the target state alignment before execution.
+## K3 (Blue) rules
+- **BOTH_LEFT**: Right B card moves to position 6 (Q08/H01 step 6, Q08/H15 step 2)
+- **BOTH_RIGHT**: No change (Q08/H13 step 3) or swaps first and third elements (Q08/H17 step 4) - **unresolved**
+- **SPLIT**: Left B card moves to position 2, right B card moves to position 6 (Q08/H10 step 3, Q08/H16 step 6) - conflicting with Q08/H01 step 4 (right B to front)
 
-### Restricted Assumptions
-- Remove assumptions about deterministic movement for SPLIT cases (Cluster 101). Only apply swaps verified in multiple traces.
-- Avoid rigid color-specific rotation rules (Cluster 102). Always check intermediate state progress toward the target configuration.
+## Unresolved cases
+- K3 in BOTH_RIGHT: Conflicting effects between no change (Q08/H13) and element swap (Q08/H17)
+- K2 in SPLIT: No effect in Q08/H18 step 4 when cards are already in target positions
+- K3 in SPLIT: Right B card moves to position 3 (Q08/H16) vs. position 6 (Q08/H10)
 
-### Unresolved Cases
-- BOTH_LEFT/BOTH_RIGHT transitions may produce inconsistent results (Cluster 100). Use these only when the target state is explicitly reachable via such swaps.

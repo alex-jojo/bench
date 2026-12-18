@@ -1,13 +1,26 @@
-q03-next-state
+---
+name: q03-next-state
+description: Predict the complete state after one action.
+---
+# Transition rules
 
-## Transition rules
+## K1 (G) rules
+- **BOTH_LEFT**: Move both G cards right by one position (e.g., positions 1-2 → 2-3, 1-3 → 2-4). Confirmed in Q03/H07.
+- **BOTH_RIGHT**: Move both G cards left by one position (e.g., positions 5-6 → 4-5). Confirmed in Q03/H07.
+- **SPLIT**: Move left G card to position 1 (e.g., positions 1-6 → 1-6, positions 3-6 → 1-6). Confirmed in Q03/H08, Q03/H16. Note: Conflicts in Q03/H01 (right G moves left) and Q03/H04 (left G moves to 3) are unresolved.
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+## K2 (R) rules
+- **BOTH_LEFT**: Move both R cards right by one position (e.g., positions 1-2 → 2-3, 1-3 → 2-4). Confirmed in Q03/H07. Note: Q03/H01 shows swaps with blue, but this is inconsistent with general rules.
+- **BOTH_RIGHT**: Move left R card to position 1, right R card to position 5 (e.g., positions 5-6 → 1-5). Confirmed in Q03/H07, Q03/H15. Note: Q03/H15 shows left R moving to 2, but this is an exception.
+- **SPLIT**: Move left R card to position 1 (e.g., positions 1-5 → 1-5). Confirmed in Q03/H04, Q03/H08. Note: Q03/H12 shows conflicting movement patterns.
 
-### Color-based movement rules
-- **SPLIT cases**: Pressing a key moves the left card to position 1 *only if it's not already there*; the right card moves to the next available position in the right half (positions 4-6). This applies to K1 (G) moving to position 3, K2 (R) to position 1, and K3 (B) leftward by one position.
-- **BOTH_LEFT/BOTH_RIGHT**: Move one card to the opposite half, prioritizing K3 (B) in BOTH_LEFT and K2 (R) in BOTH_RIGHT to avoid inconsistent patterns.
-- **Guardrails**: Do not press K2 (R) or K3 (B) in BOTH_RIGHT scenarios; avoid pressing K1 (G) or K2 (R) in SPLIT cases unless the left card is confirmed to move to front.
+## K3 (B) rules
+- **BOTH_LEFT**: Move right B card to position 5 (e.g., positions 1-2 → 1-5). Confirmed in Q03/H06. Note: Q03/H01 shows swaps with green, but this is inconsistent.
+- **BOTH_RIGHT**: Leave queue unchanged (e.g., positions 5-6 → 5-6). Confirmed in Q03/H06. Note: Q03/H14 shows swaps with green, but this is an exception.
+- **SPLIT**: Move left B card to left half (positions 1-2), right B card to right half (positions 5-6). Confirmed in Q03/H04, Q03/H06, Q03/H15. Note: Positional shifts vary (e.g., Q03/H04: left B → 2, Q03/H15: left B → 1).
 
-### State transition logic
-When both cards of the pressed color are in the same half (BOTH_LEFT/BOTH_RIGHT), move one card to the opposite half. For SPLIT cases, prioritize left-card repositioning to the front (position 1) and right-card repositioning to the right half.
+## Unresolved cases
+- K1 (G) SPLIT: Conflicts in Q03/H01 (right G moves left) and Q03/H04 (left G → 3).
+- K2 (R) BOTH_LEFT: Conflicts in Q03/H01 (swaps with blue) vs. Q03/H07 (shifts right).
+- K3 (B) BOTH_RIGHT: Conflicts in Q03/H14 (swaps with green) vs. Q03/H06 (no change).
+

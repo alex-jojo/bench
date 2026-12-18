@@ -1,26 +1,39 @@
+---
 name: pr10-policy
 description: Complete supplier review tasks using the instance policy.
-
+---
 # Supplier review
 
 ## Applicability rules
 
-1. **Mandatory checks**: Always inspect checks A (Entity identity) and B (Account ownership) regardless of attributes.
-2. **Conditional checks**: 
-   - Check C (Direct settlement documents) applies when settlement_channel='direct'
-   - Check D (Platform payment authorization) applies when settlement_channel='platform'
-   - Check E (Data processing terms) applies only if data_access='personal'
-   - Check F (Onsite staff credentials) applies when onsite_service='true'
-3. **Attribute dependencies**: 
-   - Check A applies when data_access ≠ 'none'
-   - Check B applies when supplier_tier='premium'
+### Check A (Entity identity)
+Applies always (reward 1 in R14, R18, R19) regardless of attributes. Verify applicant_name matches credential_name (evidence: R11-V2, R19-V1).
+
+### Check B (Account ownership)
+Applies if (supplier_tier is premium (R01, R05, R11, R13, R18, R20) OR applicant_entity_id ≠ account_owner_entity_id (R09-V2, R19-V2)).
+
+### Check C (Direct settlement documents)
+Applies if settlement_channel is direct (R02, R06, R08, R16). Verify document_number, issuer verification, and validity on application date.
+
+### Check D (Platform payment authorization)
+Applies if settlement_channel is platform (R02, R15, R17). Verify authorizing entity and signature verification.
+
+### Check E (Data processing terms)
+Applies if data_access is personal (R02, R08, R13, R18). Confirm purpose_limitation, access_controls, and deletion terms are present.
+
+### Check F (Onsite staff credentials)
+Applies if onsite_service is true (R02, R08, R13, R15, R18). Verify employer matches applicant_entity_id and credential validity.
 
 ## Procedure
 
-Read the current task, apply the policy, and use the available tools to finish. Verify all attribute conditions explicitly before inspecting any check. Complete all required checks before submission. If applicability cannot be determined with current data, flag as unresolved and do not consume tool calls.
+1. Inspect all checks in any order using `inspect(application_id, check_id)`.
+2. Submit findings with `submit_report` after inspecting all applicable checks.
+3. Use `request_changes` if any applicable check has a defective finding; otherwise, approve.
 
-## Guardrails
+## Key observations
+- Check B conflicts: R05/R13 show tier dependency, but R09/R11 show entity ID mismatch as sufficient condition.
+- Check F is excluded when onsite_service=false (R19-step3).
+- Check E requires data_access='personal' (R01, R08, R16).
+- Check C/D depend on settlement_channel (R02, R15).
+- Check A is always required (R14, R18).
 
-- Never inspect checks without verifying their attribute conditions
-- Complete all required checks before submitting
-- Do not assume applicability for checks with unresolved conditions

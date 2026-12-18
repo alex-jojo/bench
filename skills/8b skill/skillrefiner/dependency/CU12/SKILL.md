@@ -1,17 +1,28 @@
-component-upgrade
+name: component-upgrade
+description: Complete work orders by installing components in dependency-respecting order, ensuring required_output is last installed before submission.
 
-# Component upgrade skill
+rules:
+1. Install runtime_ready first (no prerequisites)
+2. Install glyph_ready after runtime_ready
+3. Install font_ready after runtime_ready and glyph_ready
+4. Install text_ready after runtime_ready, glyph_ready, and font_ready
+5. Install layout_ready after runtime_ready (no direct dependencies)
+6. Install pdf_ready after runtime_ready, glyph_ready, font_ready, and layout_ready
+7. Install export_ready last after runtime_ready, glyph_ready, font_ready, layout_ready, and pdf_ready
+8. Install preview_ready last after runtime_ready and export_ready
+9. Install print_ready last after runtime_ready, glyph_ready, font_ready, text_ready, and raster_ready
+10. Install raster_ready after runtime_ready, glyph_ready, font_ready, and text_ready
+11. Install screen_ready last after runtime_ready, glyph_ready, font_ready, text_ready, and layout_ready
 
-## Learning objective
-Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
+actions:
+- Use inspect to verify available_outputs before each installation
+- Install components in sequence defined by rules
+- Submit_installation only when required_output is last installed
 
-## Core rules
-1. **Dependency-first installation**: Install Runtime as the first step, followed by Glyph, Font, and Text components in sequence. Verify all prerequisites are available before installing higher-level components (e.g., Layout, Export, Preview). 
-2. **Direct output installation**: If installing a component produces the required output (e.g., install_font → font_ready), install it explicitly. However, confirm all dependencies for this component are already available.
-3. **Prerequisite verification**: Before installing any component with dependencies (e.g., PDF, Preview, Screen), explicitly check available_outputs to ensure required components (e.g., Layout, Text, Export) are present.
-4. **Sequential readiness**: Only submit when all requested outputs are confirmed available via inspection. Avoid parallel installation attempts without verifying sequential dependencies.
+prerequisites:
+- All components must be installed before required_output
+- No component may be installed if its prerequisites are unmet
 
-## Guardrails
-- Never install components without first inspecting available_outputs for required dependencies.
-- Do not assume components like Font/Glyph are sufficient for downstream installations without verifying their prerequisites.
-- Submission is final; ensure all outputs are explicitly ready before executing.
+required_output:
+- Must be the final installed component
+- Must be present in available_outputs before submission

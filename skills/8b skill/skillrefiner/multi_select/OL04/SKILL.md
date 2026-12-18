@@ -1,28 +1,19 @@
+---
 name: ol04-policy
 description: Complete onboarding letter tasks using the instance policy.
-
+---
 # Onboarding letter
 
 ## Applicability rules
 
-Use the instance's recorded evidence.
+- **Section a (Appointment)** is always required for onboarding, regardless of other facts.
+- **Section c (Training schedule)** is required if `cohort_training` is true.
+- **Section d (Equipment handover)** is required if `company_equipment` is true.
+- **Section e (Relocation support)** is required if `cross_city_move` is true, overriding `support_requested` conditions.
+- **Section f (Remote access)** is required if `normally_remote` is false.
+- **Section x (Referral award)** is required if `support_requested` is true.
+- **Section y (Anniversary benefit)** is excluded due to no factual basis.
 
 ## Procedure
 
 Read the current task, apply the policy, and use the available tools to finish.
-
-### Policy
-
-1. Always include sections 'a' (position/start_date) and 'b' (contact_info) regardless of attributes.
-2. Include section 'c' (training_session/date) only when cohort_training is true.
-3. Include section 'e' (relocation_contact/deadline) when support_requested is true or cross_city_move is true.
-4. Exclude section 'd' (company_equipment) when company_equipment is false.
-5. Include section 'f' (access_slot) only when normally_remote is true and verify date format matches reference material.
-6. Never include section 'x' (referral_code) under any conditions.
-
-### Implementation
-
-- Check draft for existing sections before writing
-- Validate section 'f' date against reference material
-- Use exact field names and values from reference sheet
-- Ensure exactly one copy of each required section

@@ -1,6 +1,7 @@
+---
 name: code-review-routing
 description: Choose the responsible team for a changed path in this repository.
-
+---
 ## Routing Procedure
 Read the path and submit the exact team name in the required JSON format.
 
@@ -10,12 +11,17 @@ Use observations from this repository to guide the choice.
 ## References
 Consult a linked note when applicable to the current path.
 
+## Conditions and Team Mapping
+1. **Condition a**: The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`. Maps to `@example/payments`. 
+2. **Condition e**: A directory component is exactly `models`. Overrides condition b and maps to `@example/payments`. 
+3. **Condition d**: A directory component is exactly `v2`. Maps to `@example/quality`. 
+4. **Condition b**: The path starts with `sdk/tests/`. Maps to `@example/quality` unless overridden by condition e. 
+5. **Condition c**: A directory component is exactly `generated`. Maps to `@example/payments`. 
+6. **Condition f**: The filename ends with `.py`. Maps to `@example/core`. 
 
-### Conditions
-1. **Condition a**: If the path contains a directory named `payments` immediately after `sdk/src/` or `sdk/tests/` (e.g., `sdk/src/payments/` or `sdk/tests/payments/`), map to `@example/payments`. This takes precedence over all other conditions.
-2. **Condition e**: If the path contains a directory named `models` (at any depth), map to `@example/payments`. This overrides condition b if both are true.
-3. **Condition b**: If the path starts with `sdk/tests/`, map to `@example/core`. This is only evaluated if conditions a and e are false.
-4. **Condition c/d/f**: If the path contains `generated`, `v2`, or ends with `.py`, map to `@example/payments` (unless condition b is true). These are secondary checks after a, e, and b.
+## Evaluation Order
+Conditions are evaluated in the following priority: **a > e > d > b > c > f**. If none of these conditions apply, use the default.
 
-### Default
-If none of the above conditions match, map to `@example/sdk-tooling`.
+## Default
+If no conditions are met, the default team is `@example/core`.
+

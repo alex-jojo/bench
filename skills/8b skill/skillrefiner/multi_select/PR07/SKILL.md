@@ -1,17 +1,32 @@
 name: pr07-policy
+version: 1.0
 description: Complete supplier review tasks using the instance policy.
-
-# Supplier review
-
-## Applicability rules
-
-1. **Check A (Entity identity)**: Always applicable. Verify applicant's name matches credential.
-2. **Check B (Account ownership)**: Always applicable. Compare account owner's entity ID with applicant's.
-3. **Check C (Direct settlement documents)**: Applicable if settlement_channel='direct'.
-4. **Check D (Platform payment authorization)**: Applicable if settlement_channel='platform'.
-5. **Check E (Data processing terms)**: Applicable if data_access='anonymous' or 'personal'.
-6. **Check F (Onsite staff credentials)**: Applicable if onsite_service=true.
-
-## Procedure
-
-Read the current task, apply the policy, and use the available tools to finish. Only inspect checks when their attribute conditions are explicitly met. Complete all applicable checks regardless of intermediate findings. Submit report only after inspecting all applicable checks.
+checks:
+  A:
+    condition: always applicable
+    action: inspect(application_id, 'A')
+    finding: defective if applicant_name != credential_name
+  B:
+    condition: always applicable
+    action: inspect(application_id, 'B')
+    finding: defective if applicant_entity_id != account_owner_entity_id
+  C:
+    condition: settlement_channel == 'direct'
+    action: inspect(application_id, 'C')
+    finding: defective if document_number or issuer_verification invalid
+  D:
+    condition: settlement_channel == 'platform'
+    action: inspect(application_id, 'D')
+    finding: defective if authorizing_entity invalid
+  E:
+    condition: data_access in ['anonymous', 'personal']
+    action: inspect(application_id, 'E')
+    finding: defective if purpose_limitations, access_controls, or deletion_terms missing
+  F:
+    condition: onsite_service == 'true'
+    action: inspect(application_id, 'F')
+    finding: defective if employer_entity_id != applicant_entity_id or credential_invalid
+actions:
+  submit_report:
+    condition: all applicable checks inspected
+    decision: approve if no defective findings, else request_changes

@@ -1,11 +1,29 @@
+---
 name: r03-next-state
 description: Predict the complete state after one action.
+---
+# Transition rules
 
-## Transition rules
+## Core Rule
+Each button toggles the track corresponding to its inspection pair:
+- **K1 toggles AB**
+- **K2 toggles CD**
+- **K3 toggles BE**
 
-1. **Track Toggle Rule**: Pressing a button toggles the presence of the track specified in its inspection_pair (e.g., K1 toggles AB). Verify the pre-press presence/absence of this track before applying the change.
-2. **Connection Classification**: For a pair, check if the direct track exists (direct). If absent, evaluate indirect connections via other tracks. If no path exists, classify as disconnected.
-3. **Isolation Guardrail**: Only the track in the inspection_pair for the pressed button may be modified. All other tracks remain unchanged.
-4. **Cascading Effects**: Changes to one track may affect indirect connections, so re-evaluate all pairs after applying the toggle.
+## Exception
+When the pre-press relationship of the inspection pair is **indirect**, pressing K1 removes **BE** instead of AB. This is an unresolved condition observed in R03/H06 and R03/H17, but no consistent pattern exists for other buttons.
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+## Application
+1. Identify the inspection pair for the pressed button.
+2. Check if the pre-press relationship of the inspection pair is **direct** or **indirect**:
+   - If **direct**: Toggle the inspection pair track (add/remove).
+   - If **indirect**: For K1, remove **BE**; for other buttons, follow the core rule.
+3. All other tracks remain unchanged.
+
+## Key Observations
+- **R03/H01**: K1 toggles AB, K2 toggles CD, K3 toggles BE.
+- **R03/H06**: K1 removes BE when AB is indirect (conflict with core rule).
+- **R03/H17**: K3 toggles BE consistently, but K1's effect is ambiguous.
+- **R03/H19**: K3 toggles BE directly; K1 and K2 follow core rule.
+
+Confidence: 0.8

@@ -1,37 +1,50 @@
+---
 name: mr07-policy
 description: Complete meeting-room setup tasks using the instance policy.
+---
+# Meeting-room setup
 
 ## Applicability rules
-Use the instance's recorded evidence.
+Use the instance's recorded evidence. All devices start off. Enable one device at a time. The on-list shows every enabled ID. Repeating an ID or sending an invalid call leaves the list unchanged.
 
 ## Procedure
 Read the current task, apply the policy, and use the available tools to finish.
 
-### Policy Rules
-1. **Breakout Groups Priority**: When breakout_groups is true:
-   - Require device 'f' to be on
-   - Require devices 'd' and 'x' to be off
-   - Maintain devices 'a' and 'b' in on state unless explicitly overridden
+# Device requirements
 
-2. **Training Requirements**: When training is true:
-   - Ensure devices a, c, e are on
-   - If breakout_groups is also true, prioritize breakout-specific overrides
+## Main lighting (a)
+Always required. Enable when large_meeting is true or when training is true. Confirmed in MR07/R02, MR07/R06, MR07/R07, MR07/R09, MR07/R13, MR07/R18.
 
-3. **Large Meeting Requirements**: When large_meeting is true:
-   - Require devices b (speakers) and c (monitors) to be on
-   - If breakout_groups is true, ensure device b remains on
+## Door occupancy sign (b)
+Required when large_meeting is true. Confirmed in MR07/R02, MR07/R06, MR07/R07, MR07/R17, MR07/R18. No direct attribute link in MR07/R05, MR07/R09, MR07/R13, but enabled in all large_meeting traces.
 
-4. **Presentation Requirements**: When presentation is true:
-   - Require devices a (projector) and e (audio) to be on
+## Projector (c)
+Required when presentation is true. Confirmed in MR07/R02, MR07/R06, MR07/R07, MR07/R09, MR07/R13, MR07/R16. Excluded when presentation is false (MR07/R05, MR07/R19).
 
-5. **Remote Attendees Requirements**: When remote_attendees is true:
-   - Require device b (speakers) to be on
-   - Ensure devices x and y are off
+## Video conferencing terminal (d)
+Required when remote_attendees is true. Confirmed in MR07/R02, MR07/R03, MR07/R04, MR07/R05, MR07/R10, MR07/R14, MR07/R15, MR07/R19. Excluded when remote_attendees is false (MR07/R03, MR07/R15).
 
-6. **Default Off State**: All devices not explicitly required by above rules must be off
+## Lectern amplification (e)
+Required when training is true. Confirmed in MR07/R02, MR07/R03, MR07/R04, MR07/R05, MR07/R06, MR07/R07, MR07/R08, MR07/R10, MR07/R12, MR07/R13, MR07/R15, MR07/R18. Also enabled when large_meeting is true (MR07/R17) but not explicitly tied to this attribute.
 
-### Guardrails
-- Only modify devices with explicit policy requirements
-- Verify all devices against policy rules after each adjustment
-- Do not turn off devices initially on unless explicitly mandated by policy
-- Resolve conflicts by prioritizing breakout_groups overrides over other attributes
+## Shared whiteboard link (f)
+Required when breakout_groups is true. Confirmed in MR07/R06, MR07/R07, MR07/R08, MR07/R11, MR07/R19. Excluded when breakout_groups is false (MR07/R02, MR07/R05, MR07/R13).
+
+## Background music (x) and Decorative lights (y)
+Never required. Excluded in all traces (MR07/R04, MR07/R12, MR07/R14, MR07/R16, MR07/R19, MR07/R20).
+
+# Conflicts and unresolved cases
+- Device b (door sign) is required for large_meeting but not explicitly tied to any other attribute.
+- Device e (amplification) is required for training but also enabled in large_meeting traces (MR07/R17) without explicit linkage.
+- Device f (whiteboard) is required for breakout_groups and training, but its necessity for training is untested in some cases (MR07/R05).
+
+# Implementation
+Enable devices in this order:
+1. a (Main lighting) always
+2. b (Door occupancy sign) if large_meeting is true
+3. c (Projector) if presentation is true
+4. d (Video conferencing terminal) if remote_attendees is true
+5. e (Lectern amplification) if training is true
+6. f (Shared whiteboard link) if breakout_groups is true
+
+Call ready() after enabling all required devices.

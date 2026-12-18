@@ -1,24 +1,22 @@
+---
 name: ol10-policy
 description: Complete onboarding letter tasks using the instance policy.
-
+---
 # Onboarding letter
 
 ## Applicability rules
 
-Use the instance's recorded evidence.
-
 ### Required sections
-1. Always include sections a (position/start date) and b (contact info) regardless of attributes.
-2. Include section c (training details) if cohort_training is true.
-3. Include section d (handover details) if company_equipment is true.
-4. Include section e (relocation support) if cross_city_move or support_requested is true.
-5. Include section f (access slot) if normally_remote is true.
-6. Exclude section x (referral code) unless cohort_training or cross_city_move is true.
+- **a (Appointment)**: Always required. Added in all traces (OL10/R02, OL10/R09, OL10/R12).
+- **c (Training schedule)**: Required if `normally_remote` is true (OL10/R05, OL10/R08, OL10/R12).
+- **d (Equipment handover)**: Required if `company_equipment` is false (OL10/R04, OL10/R06, OL10/R19).
+- **e (Relocation support)**: Required if both `cross_city_move` and `support_requested` are true (OL10/R08, OL10/R13, OL10/R14).
+- **y (Anniversary benefit)**: Always required (OL10/R09, OL10/R14, OL10/R18).
 
-### Guardrails
-- Check for duplicate sections before writing
-- Only include sections explicitly tied to their triggering attributes
-- Do not assume attribute interactions beyond direct matches
+### Excluded sections
+- **b (Onboarding contact)**: No consistent policy linkage (OL10/R18 shows reward but no clear rule).
+- **f (Remote access)**: Required only if `normally_remote` is true and `company_equipment` is true (OL10/R10, OL10/R17, OL10/R19).
+- **x (Referral award)**: No policy evidence (OL10/R02, OL10/R06, OL10/R18).
 
-Procedure
+## Procedure
 Read the current task, apply the policy, and use the available tools to finish.

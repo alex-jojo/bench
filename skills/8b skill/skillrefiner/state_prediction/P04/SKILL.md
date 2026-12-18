@@ -1,17 +1,17 @@
+---
 name: p04-next-state
 description: Predict the complete state after one action.
+---
+# Transition rules
 
-## Transition rules
+## Glyph g1
+- **Rule**: Toggle the clicked cell regardless of its value. If the cell is 0, flip to 1; if 1, flip to 0. No neighbors are affected. Boundary handling: no neighbors exist for edge cells, so no changes beyond the clicked cell.
 
-Apply glyph-specific state-dependent toggling patterns:
-- g1: Toggle itself always
-- g2: Toggle itself and right neighbor if 1, only itself if 0
-- g3: Toggle itself and left neighbor if 0, only itself if 1
+## Glyph g2
+- **Rule**: If the clicked cell is 1, toggle itself and its right neighbor (if exists). If the clicked cell is 0, toggle only itself. Boundary handling: right neighbor exists only if column < 3.
 
-Boundary clipping: Leftmost cells affect only right neighbor, rightmost cells affect only left neighbor. All changes apply simultaneously using the original board state.
+## Glyph g3
+- **Rule**: If the clicked cell is 0, toggle itself and its left neighbor (if exists). If the clicked cell is 1, toggle only itself. Boundary handling: left neighbor exists only if column > 1.
 
-Guardrails:
-1. Do not apply transition rules to g3 when no observations exist for its behavior
-2. Check both glyph type and pre-click state before applying any transition rule
-3. Prioritize self-toggling over neighbor interactions when glyph-specific rules are ambiguous
-
+## General behavior
+- All changes are applied simultaneously using the original board state. Unaffected cells remain unchanged. No chained clicks or intermediate rewards.

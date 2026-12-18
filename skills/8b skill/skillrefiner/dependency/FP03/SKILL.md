@@ -1,20 +1,39 @@
-workflow-dependency
+---
+name: workflow-dependency
+description: Complete work orders using dependencies learned from the current instance's recorded experience.
+---
+# Workflow dependency skill
 
-## Learning objective
-Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
+## Rules
+- **If** `assembled_plan` is not in starting_stock: 
+  1. Use `calibrate_east_sheet` and `calibrate_west_sheet` to produce `east_metric` and `west_metric`
+  2. Use `stitch_sheets` to create `assembled_plan`
+- **Always**: 
+  1. Use `extract_wall_axes` to produce `wall_axes`
+  2. Use `split_intersections` to create `split_axes`
+  3. Use `weld_endpoints` to generate `wall_network`
+  4. Use `build_wall_footprints` to produce `wall_footprints`
+  5. Use `extrude_walls` to create `wall_solids`
+  6. Use `trace_rooms` to generate `room_boundaries`
+  7. Use `resolve_door_positions` requiring `assembled_plan` (from stitch_sheets or starting_stock) and `room_boundaries` to produce `door_positions`
+  8. Use `cut_openings` requiring `wall_solids` and `door_positions` to create `walls_with_openings`
+  9. Use `build_floor_slabs` requiring `room_boundaries` to produce `floor_slabs`
+- **Only when** `floor_slabs` and `walls_with_openings` are available: 
+  1. Use `publish` to finalize deliverables
 
-### Validated Behaviors
-1. **Structural precedence**: 'weld_endpoints' → 'trace_rooms' → 'build_floor_slabs' (Cluster 0)
-2. **Door resolution prerequisites**: 'wall_network' and 'room_boundaries' required for 'resolve_door_positions' (Cluster 1)
-3. **Opening workflow**: 'extrude_walls' → 'resolve_door_positions' → 'cut_openings' (Cluster 2)
-4. **Publish validation**: Requires 'floor_slabs', 'wall_solids', and 'metric_mosaic' (Cluster 100)
-5. **Cut_openings dependency**: Requires 'wall_solids' and 'door_positions' (Cluster 2)
+## Prerequisites
+- `resolve_door_positions` requires `assembled_plan` (from stitch_sheets or starting_stock) and `room_boundaries`
+- `cut_openings` requires `wall_solids` (from extrude_walls) and `door_positions` (from resolve_door_positions)
+- `build_floor_slabs` requires `room_boundaries` (from trace_rooms)
+- `publish` requires `floor_slabs` and `walls_with_openings`
 
-### Guardrails
-- Prevent 'resolve_door_positions' unless 'walls_with_openings' exists (Cluster 102)
-- Enforce 'extrude_walls' before 'resolve_door_positions' (Cluster 101)
+## Acceptance
+- Terminal acceptance occurs only when `publish` is called with all required deliverables present
+- Calibration steps (calibrate_east_sheet, calibrate_west_sheet, stitch_sheets) are optional if `assembled_plan` is in starting_stock
 
-### Key Constraints
-- 'cut_openings' must execute after 'extrude_walls' and 'resolve_door_positions'
-- 'publish' requires explicit confirmation of all structural and metric artifacts
-- 'resolve_door_positions' cannot execute without 'walls_with_openings' in inventory
+## Exceptions
+- `build_wall_footprints` is optional if wall_network is formed via weld_endpoints alone
+- `calibrate_mosaic` is not required if `assembled_plan` is available
+
+## Confidence
+0.95

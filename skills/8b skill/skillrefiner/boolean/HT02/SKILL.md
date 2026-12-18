@@ -1,23 +1,20 @@
+---
 name: hotel-booking
 description: Choose a hotel for a company business trip.
-
-## Booking Procedure
+---
+# Booking Procedure
 Read the trip and submit one exact hotel name from the options.
 
-## Company Evidence
-Use the observations recorded for this company to guide the choice.
+## Conditions
+1. **Condition a (meeting before 09:00)**: If true, select **Qinglan Hotel**.
+2. **Condition b (train arrival)**: If true, select **Hechuan Hotel**.
+3. **Condition c (three consecutive nights)**: If true, select **Yunbo Hotel**.
+
+## Default
+If all conditions are false, select **Songting Hotel**.
 
 ## References
-Consult a linked note when its description applies to the trip.
-
-### Condition Prioritization
-1. Evaluate condition a (meeting before 09:00) first. If true, select Qinglan Hotel only if explicitly mapped by company evidence.
-2. If a is false, evaluate condition b (train arrival). If true, select Hechuan Hotel if condition b is explicitly mapped.
-3. If b is false, evaluate condition c (three consecutive nights). If true, select Yunbo Hotel if condition c is explicitly mapped.
-4. Default: Select Qinglan Hotel only if no conditions are met and no explicit mappings exist.
-
-### Mapping Rules
-- Condition a → Qinglan Hotel (only if company evidence explicitly links a to Qinglan)
-- Condition b → Hechuan Hotel (only if company evidence explicitly links b to Hechuan)
-- Condition c → Yunbo Hotel (only if company evidence explicitly links c to Yunbo)
-- Default: Qinglan Hotel (only if no conditions are met and no explicit mappings exist)
+- Condition a (meeting before 09:00) prioritizes Qinglan Hotel (HT02/H01, HT02/H19). 
+- Condition b (train arrival) prioritizes Hechuan Hotel (HT02/H10, HT02/H14, HT02/H17). 
+- Condition c (three consecutive nights) selects Yunbo Hotel (HT02/H03, HT02/H06). 
+- Default (no conditions met) selects Songting Hotel (HT02/H15).

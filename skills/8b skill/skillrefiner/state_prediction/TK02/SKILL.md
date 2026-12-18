@@ -1,22 +1,25 @@
-## Transition rules
+---
+name: tk02-next-state
+description: Predict the complete state after one action.
+---
+# Transition rules
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+## Valve V1
+- **HIGH** (A > B): [-1, 0, -1, 1] (TK02/H07, H11, H18)
+- **EQUAL** (A = B): [1, 0, 0, -1] (TK02/H01, H07, H09, H19)
+- **LOW** (A < B): [1, 0, 0, 0] (TK02/H02, H03, H06, H08, H12, H14, H15, H18, H19)
 
-Valve actions depend on the comparison between its directly connected tanks (e.g., V1 compares A and B). Each comparison state (HIGH/EQUAL/LOW) triggers consistent, predefined tank-level changes **only for the tanks directly connected to the valve** (V1: A/B, V2: B/C, V3: C/D). Non-connected tanks remain unchanged. Opening a valve applies tank-level deltas based on the comparison between its connected tanks, with predefined changes for HIGH/EQUAL/LOW states:
+## Valve V2
+- **HIGH** (B > C): [-1, 0, 0, 0] (TK02/H01, H02, H03, H05, H07, H10, H12, H13, H14, H15, H16, H17, H18)
+- **LOW** (B < C): [-1, +1, 0, +1] (TK02/H01, H02, H03, H04, H06, H08, H12, H13, H14, H15, H16, H17, H18)
+- **EQUAL** (B = C): *Unresolved* (no observed transitions in TK02/H02, H03, H13, H17)
 
-- **V1 (A/B):**
-  - LOW (A < B): A+1, B 0
-  - EQUAL (A = B): A+1, B 0
-  - HIGH (A > B): B+1, A 0
+## Valve V3
+- **HIGH** (C > D): [0, 0, +1, 0] (TK02/H01, H02, H03, H05, H07, H09, H10, H12, H13, H15, H17, H18, H19)
+- **EQUAL** (C = D): [-1, -1, +1, 0] (TK02/H01, H04, H07, H11, H17, H19)
+- **LOW** (C < D): *Unresolved* (conflicting deltas: [-1,0,-1,0] in TK02/H12, H14, H18 vs. [-1,0,0,0] in TK02/H18, H14)
 
-- **V2 (B/C):**
-  - LOW (B < C): B+1, C 0
-  - EQUAL (B = C): B 0, C 0
-  - HIGH (B > C): C+1, B 0
-
-- **V3 (C/D):**
-  - LOW (C < D): C+1, D 0
-  - EQUAL (C = D): C 0, D 0
-  - HIGH (C > D): D+1, C 0
-
-All changes happen simultaneously. If a resulting level is below zero, set it to zero.
+## Key Observations
+- **V1 EQUAL** confirmed as [1,0,0,-1] (TK02/H07) despite conflicting claims in Cluster 101.
+- **V2 EQUAL** remains unresolved due to absence in all traces (TK02/H02, H03, H13, H17).
+- **V3 LOW** delta is ambiguous due to conflicting evidence in TK02/H12, H14, H18.

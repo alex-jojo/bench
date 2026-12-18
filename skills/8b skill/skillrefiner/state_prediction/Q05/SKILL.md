@@ -1,14 +1,26 @@
-q05-next-state
+---
+name: q05-next-state
+description: Predict the complete state after one action.
+---
+# Transition rules
 
-## Transition rules
+## K1 (Blue)
+- **BOTH_LEFT**: Swap left B (position 1/2) with position 3 and right B with position 5 (H11, H10)
+- **BOTH_RIGHT**: Move left B to position 1 (H01, H09, H18)
+- **SPLIT**: Move left B to position 2 and right B to position 5 (H07, H06); unchanged in H06 step 5 (unresolved)
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+## K2 (Red)
+- **BOTH_LEFT**: Swap left R (position 1/2) with position 2 and right R with position 4 (H11, H10)
+- **BOTH_RIGHT**: Move left R to position 2 (H01, H10)
+- **SPLIT**: Swap left R with right R (H19, H08); no effect in H07 step 2 (unresolved)
 
-### Key Rules
-1. **BOTH_LEFT/RIGHT/SPLIT Determinism**: When both cards of the pressed key's color are in the same half (BOTH_LEFT/BOTH_RIGHT) or split (SPLIT), pressing the key rearranges them predictably. For BOTH_LEFT, move both cards to the left half in fixed order (leftmost to rightmost). For BOTH_RIGHT, leave unchanged. For SPLIT, swap cards between halves.
-2. **Key-Specific Behavior**: K1 (B) moves left card to left half in BOTH_RIGHT; K2 (R) and K3 (G) swap split cards. No movement occurs if cards are already in target positions.
-3. **Guardrails**: In SPLIT cases, only move one card at a time (prioritize leftmost). Avoid arbitrary movement directions for same key/case combinations.
+## K3 (Green)
+- **BOTH_LEFT**: Move right G to position 6 (H10, H16)
+- **BOTH_RIGHT**: Move left G to position 1 (H01, H09, H18)
+- **SPLIT**: Move left G to position 1 and right G to position 2 (H01, H18, H20); swap in H13 (unresolved)
 
-### Cluster Conflicts
-- Remove inconsistent rules (e.g., K1/B in SPLIT moving cards unpredictably). Replace with deterministic swaps.
-- Qualify positive behaviors with conditions (e.g., 'BOTH_LEFT → fixed left-to-right order') to prevent over-application.
+## Unresolved cases
+- K1 SPLIT: H06 step 5 shows no change
+- K2 SPLIT: H07 step 2 shows no change
+- K3 SPLIT: H13 shows swap instead of movement
+

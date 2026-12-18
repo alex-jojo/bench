@@ -1,12 +1,25 @@
-q09-next-state
+---
+name: q09-next-state
+description: Predict the complete state after one action.
+---
+# Transition rules
 
-## Transition rules
+## K1 (Red) rearrangement
+- **BOTH_LEFT**: Swap second red card with last card in right half (per H18: positions 2/3 → 3/6)
+- **BOTH_RIGHT**: Rotate right half left by one (per H19: positions 4-6 → 3-5)
+- **SPLIT**: Move right red card to left half (per H07: position 4 → 1; H16: positions 2/4 → 3/5)
 
-When pressing a key:
-1. If both cards are in the same half (BOTH_LEFT/BOTH_RIGHT):
-   - Move the right card to the opposite half (BOTH_LEFT → move right card to right half; BOTH_RIGHT → move right card to left half)
-2. If split (one card in each half):
-   - Swap positions only if the left card is in the first three positions and the right card is in positions 4-6
-3. Avoid pressing keys when both cards are in the left half (positions 1-3)
+## K2 (Blue) rearrangement
+- **BOTH_LEFT**: Move right blue card to end (per H09: position 2 → 6; H15: positions 1/3 → 1/2)
+- **BOTH_RIGHT**: Move right blue card to position 4 (per H14: position 5 → 4)
+- **SPLIT**: Move right blue card to left half (per H07: position 6 → 1; H15: positions 3/5 → 1/3)
 
-Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+## K3 (Green) rearrangement
+- **BOTH_LEFT**: Move left green card to position 2 (per H13: position 4 → 2; H18: position 1 → 2)
+- **BOTH_RIGHT**: Move right green card to position 3 (per H14: position 6 → 3; H18: position 5 → 3)
+- **SPLIT**: Move right green card to left half (per H07: position 5 → 4; H16: position 4 → 3)
+
+## Unresolved cases
+- K2 in BOTH_RIGHT may leave first three cards unchanged (H04 step 5)
+- K3 in BOTH_LEFT may move both cards right (H04 step 3)
+

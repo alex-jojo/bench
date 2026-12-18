@@ -1,15 +1,28 @@
+---
 name: p10-next-state
 description: Predict the complete state after one action.
+---
+# Transition rules
 
-## Transition rules
+## Glyph-specific effects
 
-Apply these rules strictly: 
-1. **g1**: Toggle itself always (0↔1)
-2. **g2**: If 1 → toggle itself and right cell; if 0 → toggle only itself
-3. **g3**: If 0 → toggle self and adjacent cells; if 1 → toggle only itself
+### g1
+- **Clicked as 0**: Toggle the clicked cell (0→1). No neighbor changes.
+- **Clicked as 1**: Toggle the clicked cell (1→0). No neighbor changes.
 
-Process: 
-- Read cells in A B C D E F G H I order
-- Apply all changes simultaneously using original board state
-- Clip at boundaries, keep other cells unchanged
-- No chained clicks
+### g2
+- **Clicked as 0**: Toggle the clicked cell (0→1). No neighbor changes.
+- **Clicked as 1**: Toggle the clicked cell (1→0). No neighbor changes.
+
+### g3
+- **Clicked as 0**: Toggle the clicked cell (0→1). If a left neighbor exists, toggle it (0→1).
+- **Clicked as 1**: Toggle the clicked cell (1→0). No neighbor changes.
+
+## Neighbor handling
+- Neighbors are checked in the original board state before the click.
+- Boundary cells (e.g., A, I) have no left/right neighbors where applicable.
+- All changes are applied simultaneously using the original board state.
+
+## Unresolved cases
+- **g2 neighbor interactions**: H03 shows g2 (G) toggling right neighbor H when clicked as 0, conflicting with self-toggle rule. This remains unresolved.
+

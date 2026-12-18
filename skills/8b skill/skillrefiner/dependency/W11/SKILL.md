@@ -1,20 +1,37 @@
-workflow-dependency
+---
+name: workflow-dependency
+description: Complete work orders using dependencies learned from the current instance's recorded experience.
+---
+# Workflow dependency skill
 
-## Learning objective
-Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
+## Rules
 
-### Core Rules
-1. **Prerequisite Validation**: Before executing any processing tool, verify all required inputs are present in starting_stock or available_outputs. Do not reprocess outputs already available.
-2. **Dependency Enforcement**: assemble_unit requires form_core, which requires treat_core; shape_joint must precede assemble_unit; calibrate_bench must precede tune_unit.
-3. **Minimal Processing**: Apply tools directly to available inputs (starting_stock/available_outputs) without redundant calibration or preparatory steps.
-4. **Submission Criteria**: Use finish_work_order for local/product targets after meeting all acceptance rules. Deliver only when all required outputs are present.
-5. **Critical Step Integrity**: Ensure no processing steps are omitted; validate all prerequisite outputs exist before proceeding.
+### Starting Stock
+- `treat_core` is available in starting_stock if not processed.
+- `activate_joint` is available in starting_stock if not processed.
+- `form_core` requires `treat_core` (must be processed even if in starting_stock).
+- `assemble_unit` requires `form_core` and `shape_joint`.
+- `package_unit` requires `assemble_unit`.
+- `deliver` requires `package_unit`.
 
-### Guardrails
-- Check for existing outputs in starting_stock/available_outputs before processing.
-- Do not assume starting_stock contains all required inputs; verify explicitly.
-- Prioritize dependent steps (e.g., calibrate_bench → tune_unit, shape_joint → assemble_unit) to avoid missing prerequisites.
+### Required Operations
+1. **treat_core** must be processed to satisfy prerequisites for `form_core`, even if present in starting_stock.
+2. **form_core** requires `treat_core` (processed) as input.
+3. **shape_joint** requires `activate_joint` if not in starting_stock; otherwise, skip.
+4. **assemble_unit** requires `form_core` and `shape_joint` (both processed).
+5. **package_unit** requires `assemble_unit` (processed).
+6. **deliver** requires `package_unit` (processed).
 
-### Exception Handling
-- If an output is missing, initiate the required processing step to generate it.
-- If an output is redundant, skip processing and reuse the existing one.
+### Exceptions
+- If `treat_core` is in starting_stock, it must be explicitly processed before `form_core`.
+- `calibrate_bench` and `tune_unit` are optional for product-orion acceptance but not required for other targets.
+- `shape_joint` can bypass `activate_joint` if `activate_joint` is in starting_stock.
+
+### Terminal Acceptance
+- Submit via `deliver` only after `package_unit` is processed.
+- `finish_work_order` is valid only for direct targets like `treat_core` or `form_core`.
+
+### Conflicts
+- Skipping `treat_core` processing (even if in starting_stock) leads to `missing_processing_prerequisite`.
+- `assemble_unit` fails without `form_core` or `shape_joint`.
+

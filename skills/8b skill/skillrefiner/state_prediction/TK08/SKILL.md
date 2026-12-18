@@ -1,13 +1,26 @@
-## Transition rules
+---
+name: tk08-next-state
+description: Predict the complete state after one action.
+---
+# Transition rules
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+## Valve V1 (A and B)
+- **HIGH (A > B):** [0, +1, 0, 0] (confirmed by H01, H05, H08, H12, H14)
+- **LOW (A < B):** [0, -1, 0, +1] (confirmed by H01, H05, H08, H12, H13, H17)
+- **EQUAL (A = B):** Unresolved (conflicting deltas: [1,-1,-1,0] in H01 vs [1,-2,-1,0] in H05)
 
-### Valve Behavior Rules
-- **V1 (A-B):** When A < B (LOW), B decreases by 1; when A = B (EQUAL), A increases by 1 and B decreases by 1; when A > B (HIGH), B increases by 1. Clamp all levels to ≥0.
-- **V2 (B-C):** When B > C (HIGH), B decreases by 1 and C increases by 1; when B = C (EQUAL), B decreases by 1 and C increases by 1; when B < C (LOW), C decreases by 1.
-- **V3 (C-D):** When C < D (LOW), C decreases by 1 and D increases by 1; when C = D (EQUAL), C decreases by 1 and D increases by 1; when C > D (HIGH), D decreases by 1 and C increases by 1.
+## Valve V2 (B and C)
+- **HIGH (B > C):** [-1, +1, -1, 0] (confirmed by H01, H05, H06, H12, H14, H18)
+- **LOW (B < C):** [0, -1, 0, 0] (confirmed by H09, H12, H13, H16)
+- **EQUAL (B = C):** [-1, -1, 0, 0] (confirmed by H02, H12, H13, H16)
 
-### Guardrails
-- Valve effects are confined to their assigned tanks (V1:A/B, V2:B/C, V3:C/D). No other tanks may be modified.
-- All changes are applied simultaneously. If a resulting level is below zero, set it to zero.
-- All comparison cases (HIGH/EQUAL/LOW) for each valve must be explicitly observed before applying transitions.
+## Valve V3 (C and D)
+- **HIGH (C > D):** [-1, 0, 0, -1] (confirmed by H12, H14)
+- **LOW (C < D):** [0, 0, -1, +1] (confirmed by H01, H03, H05, H08, H09, H12, H14)
+- **EQUAL (C = D):** [1, 0, 0, 0] (confirmed by H03, H12, H13)
+
+## General rules
+- All deltas apply to all four tanks simultaneously in [A, B, C, D] order.
+- Resulting levels are clamped to 0 if negative.
+- Unresolved cases (e.g., V1 EQUAL, V2 HIGH in H04) are explicitly marked.
+

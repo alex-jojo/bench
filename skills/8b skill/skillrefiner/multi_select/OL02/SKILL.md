@@ -1,17 +1,33 @@
-## Onboarding letter
+---
+name: ol02-policy
+description: Complete onboarding letter tasks using the instance policy.
+---
+# Onboarding letter
 
-### Applicability rules
-- Always include sections a (position/start_date) and b (contact details)
-- Include section c (training) only when cohort_training is true
-- Include section d (handover) only when cross_city_move is true
-- Include section e (relocation) only when cross_city_move AND support_requested are both true
-- Include section f (access slot) only when normally_remote OR company_equipment is true
-- Never include sections not explicitly tied to the five attributes
-- Prevent duplicate sections by checking draft before writing
+## Applicability rules
 
-### Procedure
-1. Write sections a and b unconditionally
-2. For conditional sections, verify attribute combinations
-3. Check draft for existing sections before appending
-4. Use exact field values from work order
-5. Submit only when all required sections are correctly included
+Use the instance's recorded evidence.
+
+## Procedure
+
+Read the current task, apply the policy, and use the available tools to finish.
+
+### Required sections
+- **a (Appointment)**: Always required for onboarding.
+- **b (Onboarding contact)**: Always required for onboarding.
+- **c (Training schedule)**: Required if `cohort_training` is true.
+- **d (Equipment handover)**: Always required, regardless of `company_equipment` status.
+- **e (Relocation support)**: Required only if both `cross_city_move` and `support_requested` are true.
+- **f (Remote access)**: Always required, regardless of `normally_remote` status.
+
+### Excluded sections
+- **x (Referral award)**: No policy evidence for inclusion.
+- **y (Anniversary benefit)**: No policy evidence for inclusion.
+
+### Conditions
+- `a` and `b` apply unconditionally.
+- `c` applies only when `cohort_training` is true.
+- `d` applies unconditionally.
+- `e` applies only when `cross_city_move` and `support_requested` are both true.
+- `f` applies unconditionally.
+

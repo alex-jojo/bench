@@ -1,21 +1,37 @@
-component-upgrade
-
+---
+name: component-upgrade
+description: Complete work orders using dependencies learned from the current instance's recorded experience.
+---
 # Component upgrade skill
 
-## Learning objective
-Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
+## Rules
 
-### Core Rules
-1. **Dependency-first installation**: Install Runtime → Glyph → Font → Text components first to establish foundational prerequisites (Cluster 2/3). Verify all required outputs are present before submission.
-2. **Target-output prioritization**: Install components that directly produce requested outputs (e.g., install_font → font_ready) immediately if prerequisites are met (Cluster 1). If dependencies exist, follow the validated sequence: runtime → glyph → font → layout → [target_component] (Cluster 0).
-3. **Prerequisite validation**: Before installing any component, inspect available_outputs to confirm all component-specific prerequisites (e.g., layout_ready, text_ready for export) are fulfilled (Clusters 101/102).
-4. **Completion check**: Halt processing if required_output is already achieved; do not install unnecessary components (Cluster 100).
+### Starting Stock
+The initial image includes `runtime_ready` as a pre-installed component. No other components are available unless explicitly installed.
 
-### Guardrails
-- **Export installation**: Verify layout_ready and text_ready are installed before attempting export_installation.
-- **Dependency inspection**: Always inspect available_outputs against component-specific prerequisites before installation attempts.
-- **No partial success**: If required_output is complete, stop installing additional components to prevent unmet prerequisites (Cluster 100).
+### Required Output Production
+- **`export_ready`**: Install `install_export` **only after** `layout_ready` is available (confirmed by CU09-R02 failure without `layout_ready`).
+- **`layout_ready`**: Install `install_layout` directly without prerequisites (validated by CU09-R07 and CU09-R09).
+- **`font_ready`**: Install `install_font` **only after** `glyph_ready` and `runtime_ready` are available (confirmed by CU09-R04 success sequence).
+- **`text_ready`**: Install `install_text` **only after** `runtime_ready`, `glyph_ready`, and `font_ready` are available (evidenced by CU09-R11, CU09-R17, CU09-R19).
+- **`print_ready`**: Install `install_print` **only after** `preview_ready` or `export_ready` is available (inferred from CU09-R14 failure without these).
+- **`raster_ready`**: Install `install_raster` **only after** `pdf_ready` and `print_ready` are available (inferred from CU09-R16 failure without these).
 
-### Validation
-- Submit only when all requested outputs are present in available_outputs.
-- Installation attempts cost work units; avoid irreversible failures by validating prerequisites first.
+### Optional Components
+- `install_preview`, `install_screen`, `install_pdf`, and `install_export` can be installed in any order **if their prerequisites are met**, but their installation is unnecessary if their target outputs are not required (e.g., `install_print` is skipped if `preview_ready` is already available).
+
+### Terminal Acceptance
+Submission is valid **only when** the required output (`export_ready`, `text_ready`, etc.) is available. Other components may be present but are irrelevant to the target output (as seen in CU09-R01, CU09-R03).
+
+### Prerequisite Enforcement
+- Installing a component with missing prerequisites (e.g., `install_export` without `layout_ready`) permanently voids the image and ends the order (as in CU09-R02).
+- Reinstalling a component that is already ready has no effect and costs a work unit (per public rules).
+
+### Installation Order
+- `runtime_ready` must precede `glyph_ready` when both are installed (observed in CU09-R05, CU09-R09), but this is not a strict dependency.
+- `install_font` can succeed independently of `layout_ready` or `pdf_ready` (as in CU09-R03).
+
+### Exceptions
+- `install_preview` and `install_screen` can be installed after `text_ready` but are not required for the target output (CU09-R18, CU09-R20).
+- `install_raster` requires `pdf_ready` and `print_ready` (inferred from CU09-R16 failure).
+

@@ -1,14 +1,24 @@
-tk11-next-state
-
+---
+name: tk11-next-state
+description: Predict the complete state after one action.
+---
 ## Transition rules
 
-For each valve action:
-1. Compare the two tanks it connects (V1:A-B, V2:B-C, V3:C-D)
-2. Apply fixed deltas based on comparison state:
-   - LOW (left < right): lower tank +1, higher tank -1
-   - EQUAL (left = right): swap values (left +1, right -1)
-   - HIGH (left > right): lower tank +1, higher tank -1
-3. All changes apply simultaneously to connected tanks only
-4. Clamp all levels ≥0 after calculation
+### Valve V1 (A and B)
+- **EQUAL (A = B)**: Apply delta [-1, +1, 0, 0]
+- **HIGH (A > B)**: Apply delta [0, +1, 0, 0]
+- **LOW (A < B)**: Apply delta [1, -1, 0, 0]
 
-Valves only modify directly connected tanks (V1:A/B, V2:B/C, V3:C/D). No cross-connections allowed.
+### Valve V2 (B and C)
+- **EQUAL (B = C)**: Apply delta [1, -1, 0, +1]
+- **HIGH (B > C)**: Apply delta [0, 0, 0, -1]
+- **LOW (B < C)**: Apply delta [0, -1, 0, +1]
+
+### Valve V3 (C and D)
+- **EQUAL (C = D)**: Apply delta [0, -1, +1, -1]
+- **HIGH (C > D)**: Apply delta [0, -1, -1, 0]
+- **LOW (C < D)**: Apply delta [0, +1, 0, 0]
+
+### Clamping
+After applying the delta, set any tank level to zero if it becomes negative.
+

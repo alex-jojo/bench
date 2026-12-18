@@ -1,31 +1,29 @@
 name: pr11-policy
 description: Complete supplier review tasks using the instance policy.
 
-# Supplier review
-
 ## Applicability rules
 
-Use the instance's recorded evidence. Apply checks based on explicit attribute dependencies defined in the policy. Each check depends on at most two attributes, and applicability is determined by matching attribute values to check requirements. Do not infer dependencies beyond documented rules.
+### Check A (Entity identity)
+Always required. No attribute dependency.
+
+### Check B (Account ownership)
+Always required. No attribute dependency.
+
+### Check C (Direct settlement documents)
+Applies when settlement_channel is direct.
+
+### Check D (Platform payment authorization)
+Applies when settlement_channel is platform.
+
+### Check E (Data processing terms)
+Applies when data_access is not 'none' (i.e., anonymous or personal).
+
+### Check F (Onsite staff credentials)
+Applies when onsite_service is true.
 
 ## Procedure
 
-Read the current task, apply the policy, and use the available tools to finish.
+1. Inspect checks based on the above conditions.
+2. Submit findings and decision after inspecting all applicable checks.
+3. Use submit_report with findings and evidence IDs from inspections.
 
-
-### Explicit applicability rules
-
-- Check A applies when data_access is 'none'
-- Check B applies when supplier_tier is 'premium'
-- Check C applies when settlement_channel is 'direct'
-- Check D applies when settlement_channel is 'platform'
-- Check E applies when data_access is 'anonymous'
-- Check F applies when onsite_service is 'true'
-
-
-### Enforcement rules
-
-1. Complete all applicable checks regardless of defect status
-2. Inspect each check exactly once per application
-3. Do not assume attribute combinations beyond documented dependencies
-4. Use evidence from inspections to confirm applicability
-5. Submit findings only after inspecting all applicable checks

@@ -1,5 +1,7 @@
-checkout-promotion
-
+---
+name: checkout-promotion
+description: Choose the promotion applied by a store to the current order.
+---
 ## Checkout Procedure
 Read the order and select one of the available checkout options. Return its exact text.
 
@@ -9,15 +11,9 @@ Use the observations recorded for this store to guide the choice.
 ## References
 Consult a linked note when its description applies to the order.
 
----
+## Rules
+1. If **f** (Saturday/Sunday) is true, apply **Free shipping**.
+2. Else if **a** (first order) is true, apply **Double points**.
+3. Else if **d** (subtotal ≥ CNY 200) is true, apply **CNY 20 off**.
+4. Else, apply **No promotion**.
 
-### Condition Evaluation Rules
-1. Evaluate conditions in strict order: **a (first order)** → **b/c (membership or app)** → **d/e/f (subtotal, store-brand, weekend)**
-2. Apply the promotion of the **first true condition** encountered
-3. If all conditions fail, default to **'No promotion'**
-
-### Promotion Mapping
-- **Double points**: a (first order) OR b (membership) OR c (app usage)
-- **CNY 20 off**: d (subtotal ≥200) OR e (store-brand item)
-- **Free shipping**: f (Saturday/Sunday)
-- **No promotion**: All conditions false

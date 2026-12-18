@@ -1,13 +1,25 @@
-workflow-dependency
-
+---
+name: workflow-dependency
+description: Complete work orders using dependencies learned from the current instance's recorded experience.
+---
 # Workflow dependency skill
 
-## Learning objective
-Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
+## Rules
+- **Starting stock**: `treat_core`, `calibrate_bench`, `activate_joint` are pre-available. If `treat_core` is missing, execute `treat_core` first.
+- **Direct outputs**: `treat_core` (no prerequisites), `calibrate_bench` (no prerequisites), `activate_joint` (no prerequisites) produce their outputs directly.
+- **Prerequisites**: `form_core` requires `treat_core`; `shape_joint` requires `activate_joint`; `assemble_unit` requires `form_core` and `treat_core`; `tune_unit` requires `assemble_unit` and `calibrate_bench`.
+- **Ordering**: `activate_joint` must precede `shape_joint`; `calibrate_bench` must precede `assemble_unit`.
+- **Product-nova**: Requires `assemble_unit` and `tune_unit` (mandatory). `form_core` is optional if `treat_core` is in starting stock.
+- **Product-luma**: Requires `assemble_unit`, `package_unit`, or `tune_unit` in addition to `treat_core`, `shape_joint`, `calibrate_bench`, and `form_core`.
+- **Delivery**: Requires `package_unit` output. Submit via `deliver` only if `package_unit` is available.
+- **Terminal acceptance**: `finish_work_order` accepts `product-nova` if `assemble_unit` and `tune_unit` are present. `deliver` accepts `product-luma` if `package_unit` is present.
 
-### Core Rules
-1. **Prerequisite Validation**: Before executing any tool, verify all required inputs are present (either in starting_stock or previously produced outputs). If 'output:treat_core' exists in starting_stock, directly use it to satisfy acceptance criteria without processing.
-2. **Submission Protocol**: Use 'finish_work_order' for local targets when all required outputs are available; use 'deliver' for product targets only after confirming all acceptance rule outputs are present.
-3. **Dependency Sequencing**: Execute operations in this order: shape_joint → assemble_unit → tune_unit. Ensure 'form_core' is produced before 'assemble_unit' and 'activate_joint' is present before 'shape_joint'.
-4. **Inspection Mandate**: Perform inspection() before any submission tool use to validate all acceptance rule outputs are complete.
-5. **No Redundant Processing**: Avoid unnecessary tool calls by reusing available outputs and following acceptance rules strictly.
+## Exceptions
+- If `treat_core` is in starting stock, `form_core` can proceed without reprocessing `treat_core`.
+- `calibrate_bench` is optional if `calibrated_fixture` is in starting stock.
+- `package_unit` is mandatory for delivery but optional for product-luma acceptance.
+
+## Unresolved
+- The exact dependency chain for `tune_unit` remains untested in some scenarios.
+- Whether `calibrate_bench` is strictly required for `assemble_unit` in all cases is unresolved.
+

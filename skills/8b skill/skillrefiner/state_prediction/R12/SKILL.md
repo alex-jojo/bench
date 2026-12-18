@@ -1,20 +1,32 @@
+---
 name: r12-next-state
 description: Predict the complete state after one action.
+---
+# Transition rules
 
-## Transition rules
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+## Button edit rules
+- **K1 toggles AB**: When AB is disconnected, pressing K1 adds AB. When AB is direct, pressing K1 removes AB. When AB is indirect, pressing K1 adds AB (conflict in R12/H10, unresolved).
+- **K2 toggles CD**: When CD is disconnected, pressing K2 adds CD. When CD is direct, pressing K2 removes CD. When CD is indirect, pressing K2 adds CD (conflict in R12/H02, unresolved).
+- **K3 toggles BE**: When BE is disconnected, pressing K3 adds BE. When BE is direct, pressing K3 removes BE. When BE is indirect, pressing K3 adds BE (conflict in R12/H15, unresolved).
 
-### Core Rules:
-1. Pressing a button toggles the track between its assigned stations (add if absent, remove if present) - this action may create or break indirect connections through existing tracks.
-2. Button actions may add/remove tracks outside the inspection pair; classification must consider all routes (direct/indirect/disconnected) between stations.
-3. The same button and relationship do not guarantee the same edit - actual state changes depend on current track states and connectivity.
+## Relationship classification
+- **Direct**: Inspection pair has a direct track (e.g., AB exists). 
+- **Indirect**: Inspection pair is connected via other stations (e.g., A-E-B). 
+- **Disconnected**: No track or path exists between inspection pair stations.
 
-### Classification Guidelines:
-- Direct: A track exists between stations, even if other routes also exist.
-- Indirect: No direct track exists, but stations are connected through other stations.
-- Disconnected: No route connects the stations.
+## State update logic
+1. **Identify the inspection pair** (AB, CD, BE) based on the pressed button. 
+2. **Classify the pre-press relationship** of the inspection pair: 
+   - Direct: Track exists directly between stations. 
+   - Indirect: Path exists via other stations. 
+   - Disconnected: No track or path exists. 
+3. **Apply the toggle** to the inspection pair's track: 
+   - Add if disconnected or indirect. 
+   - Remove if direct. 
+4. **Preserve all other tracks** unchanged. 
 
-### Guardrails:
-- Assume buttons may affect tracks beyond their inspection pair, creating indirect effects.
-- Always verify connectivity states by checking all possible routes, not just direct tracks.
-- Track states are context-dependent and may change based on existing network configurations.
+## Key observations
+- Conflicts in R12/H10 (K1 adds AE instead of AB) and R12/H15 (K3 removes BE but it remains) are unresolved. 
+- Pre-press relationship determines the exact track modification, not the inspection pair's directness. 
+- Button edits depend on the current map state, not static rules. 
+

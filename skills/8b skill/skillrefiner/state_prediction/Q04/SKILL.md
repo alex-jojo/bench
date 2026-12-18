@@ -1,18 +1,26 @@
-q04-next-state
+---
+name: q04-next-state
+description: Predict the complete state after one action.
+---
+# Transition rules
 
-## Transition rules
+## K1 (Red)
+- **BOTH_LEFT**: When both R cards are in positions 1-3, swap the rightmost R with position 1 (evidenced in H07, H11). If both R cards are in positions 4-6, swap the rightmost R with position 1 (H05, H12). 
+- **BOTH_RIGHT**: Swap the rightmost R with position 1 (H01, H05, H12). 
+- **SPLIT**: Move the right R card left by one position (H04, H18). If the right R is in position 6, no effect (H08).
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+## K2 (Green)
+- **BOTH_LEFT**: Swap the rightmost G with position 4 (H07, H11). 
+- **BOTH_RIGHT**: Move the rightmost G to position 1 (H01, H02, H12). If both G cards are in positions 1-3, move the right G to position 5 (H04). 
+- **SPLIT**: Move the right G card left by one position (H04, H15). If the right G is in position 6, no effect (H08).
 
-### Validated behaviors:
-1. **BOTH_LEFT → BOTH_RIGHT**: Pressing K1 (R) swaps both R cards in the left half (BOTH_LEFT) to the right half (BOTH_RIGHT) when no other colors occupy the left half.
-2. **BOTH_RIGHT → BOTH_LEFT**: Pressing K3 (B) swaps both B cards in the right half (BOTH_RIGHT) to the left half (BOTH_LEFT) when no other colors occupy the right half.
-3. **SPLIT → LEFT_ONLY**: Pressing K2 (G) moves the right G card (in SPLIT) to the left half, leaving the left G card in place, when no other colors occupy the left half.
-4. **BOTH_LEFT → SPLIT**: Pressing K2 (G) moves one G card from the left half (BOTH_LEFT) to the right half, creating a SPLIT configuration, when no other colors occupy the right half.
+## K3 (Blue)
+- **BOTH_LEFT**: Reverse the order of both B cards and move them to the front (H01, H07). If both B cards are in positions 4-6, swap them with positions 1 and 3 (H07). 
+- **BOTH_RIGHT**: Swap the rightmost B with position 3 (H07, H12). 
+- **SPLIT**: If the right B is in position 6, no effect (H08). Otherwise, move the right B to position 4 (H15, H19). If the right B is in position 4, move it to position 6 (H15). 
 
-### Guardrails:
-- **Avoid split positions**: Do not press keys when cards are in SPLIT configuration (one in each half) due to inconsistent rearrangement patterns.
-- **No cross-color swaps**: Only rearrange BOTH_LEFT/BOTH_RIGHT cards if the color's cards are the only ones in that half.
+## Unresolved Cases
+- K1 in BOTH_LEFT with overlapping cards (H06). 
+- K2 in BOTH_LEFT with split behavior (H10). 
+- K3 in SPLIT with position 6 (H08, H15). 
 
-### Unresolved effects:
-- The exact behavior of K1 (R) in BOTH_RIGHT configurations remains ambiguous without additional state context.

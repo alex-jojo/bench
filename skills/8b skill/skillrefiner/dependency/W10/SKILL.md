@@ -1,16 +1,25 @@
-workflow-dependency
+---
+name: workflow-dependency
+description: Complete work orders using dependencies learned from the current instance's recorded experience.
+---
+# Workflow dependency skill
 
-## Learning objective
-Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
+## Rules
+- **Product-vela**: Requires `shape_joint`, `assemble_unit`, and `calibrate_bench` (confirmed by W10/R06). `assemble_unit` requires `form_core` (W10/R09), and `calibrate_bench` must precede `tune_unit` (W10/R08).
+- **Product-luma**: Requires `form_core`, `treat_core`, and `assemble_unit` (W10/R05). `assemble_unit` requires `form_core` (W10/R09), but additional steps may be needed (W10/R18).
+- **Delivery**: Requires `package_unit` (W10/R20). `package_unit` must precede `deliver` (W10/R09).
+- **Shape_joint**: Requires `input:activated_joint` from starting_stock (W10/R04).
+- **Assemble_unit**: Requires `output:form_core` (W10/R09, W10/R13).
+- **Tune_unit**: Requires `output:calibrate_bench` (W10/R13, W10/R16).
+- **Deliver**: Requires `output:package_unit` (W10/R20).
 
-### Core Rules
-1. **Direct Use Rule**: Check starting_stock first; use finish_work_order if target is directly achievable without intermediate steps.
-2. **Tool Execution Rule**: Execute tools immediately when inputs are available in starting_stock or available_outputs.
-3. **Dependency Verification Rule**: Before executing any tool, inspect available_outputs to confirm all prerequisite inputs (including calibration/treatment steps) are present.
-4. **Sequence Rule**: Execute form_core before assemble_unit, calibrate_bench before tune_unit, and package_unit before deliver. Ensure all acceptance rule outputs are available via inspect() before submission.
-5. **Guardrail Rule**: If a tool's output matches the acceptance rule, execute it directly before submission after verifying all dependencies.
+## Exceptions
+- `treat_core` can be submitted directly if in starting_stock (W10/R01), but `form_core` is required for some targets (W10/R02).
+- `calibrate_bench` prerequisites remain unresolved (Cluster 101).
 
-### Exception Handling
-- **Calibration Guardrail**: Calibrate_bench requires explicit prerequisite verification via inspect() before execution.
-- **Submission Guardrail**: Deliver/package_unit only after inspect() confirms all required outputs (tune_unit, package_unit) are present.
-- **Dependency Override**: If starting_stock lacks required inputs, execute treatment/activation steps (treat_core, activate_joint) before proceeding.
+## Terminal acceptance
+- Use `finish_work_order` for local targets (e.g., `treat_core` in W10/R01).
+- Use `deliver` for delivery targets only after `package_unit` (W10/R20).
+
+## Unresolved
+- `calibrate_bench` prerequisites (Cluster 101).

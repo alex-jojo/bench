@@ -1,19 +1,26 @@
-## Transition rules
+---
+name: tk03-next-state
+description: Predict the complete state after one action using confirmed delta rules for valves under specific comparison cases.
+---
+# Transition rules
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+## Valve V1 (A-B)
+- **HIGH (A > B)**: Apply delta [1, 0, 0, 0] (confirmed by TK03/H01, TK03/H04, TK03/H07, TK03/H08, TK03/H09)
+- **EQUAL (A = B)**: Apply delta [1, -1, -1, 0] (confirmed by TK03/H02, TK03/H09, TK03/H18)
+- **LOW (A < B)**: Unresolved (conflicting D changes in TK03/H14, TK03/H17, TK03/H20)
 
-### Valve Rules
-- **V1 (A-B):** 
-  - If A > B (HIGH): A+1, B same
-  - If A = B (EQUAL): A+1, B-1
-  - If A < B (LOW): B+1
-- **V2 (B-C):** 
-  - If B = C (EQUAL): B-1, C+1
-  - If B < C (LOW): B-1, C+1
-- **V3 (C-D):** 
-  - If C = D (EQUAL): C-1, D+1
-  - If C < D (LOW): C+1, D same
+## Valve V2 (B-C)
+- **EQUAL (B = C)**: Apply delta [-1, 0, -1, 0] (confirmed by TK03/H01, TK03/H07, TK03/H10, TK03/H19)
+- **HIGH (B > C)**: Unresolved (conflicting deltas [0,0,0,+1] in TK03/H01/H04 vs [0,0,0,0] in TK03/H07)
+- **LOW (B < C)**: Apply delta [-1, -1, +1, 0] (confirmed by TK03/H13, TK03/H16, TK03/H18, TK03/H20)
 
-### Guardrails
-- Only apply valve effects for comparison states explicitly observed in validated traces
-- All changes occur simultaneously; no tank level may drop below zero
+## Valve V3 (C-D)
+- **EQUAL (C = D)**: Apply delta [-1, 0, -1, 0] (confirmed by TK03/H01, TK03/H04, TK03/H19)
+- **HIGH (C > D)**: Unresolved (conflicting deltas [0,0,-1,0] in TK03/H05 vs [0,0,0,0] in TK03/H07)
+- **LOW (C < D)**: Apply delta [-1, +1, +1, 0] (confirmed by TK03/H04, TK03/H16, TK03/H19)
+
+## General rules
+- All changes apply simultaneously to [A, B, C, D] order.
+- Resulting levels below zero are clamped to zero.
+- Unresolved cases require additional observations.
+

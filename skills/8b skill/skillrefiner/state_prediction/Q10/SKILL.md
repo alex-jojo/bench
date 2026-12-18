@@ -1,14 +1,26 @@
-q10-next-state
+---
+name: q10-next-state
+description: Predict the complete state after one action.
+---
+# Transition rules
 
-## Transition rules
+## K1 (Green) behavior
+- **BOTH_LEFT**: Swap cards to adjacent positions within the left half (positions 1-3). Example: positions 1/2 → 2/3 (H03), positions 2/3 → 3/4 (H01).
+- **BOTH_RIGHT**: Swap cards to adjacent positions within the right half (positions 4-6). Example: positions 4/5 → 5/6 (H01), positions 4/6 → 5/6 (H14).
+- **SPLIT**: Move left card to position 3 (H10), but conflicting behavior observed in H19 (left card to 4). **Unresolved**.
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+## K2 (Blue) behavior
+- **BOTH_LEFT**: Swap left card with right half's end. Example: positions 1/3 → 1/5 (H03), positions 1/2 → 1/4 (H05).
+- **BOTH_RIGHT**: No change (H03), but H02 shows left card moved to position 1. **Unresolved**.
+- **SPLIT**: Swap cards to opposite halves. Example: positions 2/4 → 3/6 (H13), positions 1/5 → 1/4 (H05). **Conflicts with H19 (no change)**.
 
-### Color-specific movement rules
-- **K1 (Green)**: When both cards are in BOTH_LEFT, move both forward to front (positions 1-2). When both are in BOTH_RIGHT, swap to BOTH_LEFT. In SPLIT, move left card to left half.
-- **K2 (Blue)**: When both cards are in BOTH_RIGHT, move leftmost Blue card to position 1. In SPLIT, maintain split configuration (e.g., positions 2/4 → 3/6) only if verified positions match.
-- **K3 (Red)**: When both cards are in BOTH_LEFT, swap to BOTH_RIGHT. In SPLIT, avoid use due to inconsistent behavior. When both are in BOTH_RIGHT, move left card further right.
+## K3 (Red) behavior
+- **BOTH_LEFT**: Move right card to position 6 (H03), left card to position 2 (H08). Example: positions 1/2 → 1/6 (H03), positions 2/3 → 1/6 (H18).
+- **BOTH_RIGHT**: Move both cards to front, preserving order. Example: positions 4/5 → 1/2 (H09), positions 5/6 → 1/2 (H10). **Conflicts with H16 (left card to 5)**.
+- **SPLIT**: Move left card to position 3 (H10), but conflicting behavior in H19 (left card to 4) and H10 (left card to 1). **Unresolved**.
 
-### Guardrails
-- Apply movement rules only if card positions match specified configurations.
-- Avoid K3 in SPLIT cases unless explicit verification confirms consistent behavior.
+## General rules
+- **Same-half swaps**: For BOTH_LEFT/BOTH_RIGHT, adjacent swaps within the half (e.g., 4/6 → 5/6 for K1). 
+- **Split swaps**: For SPLIT, cards are moved to opposite halves (K2) or ambiguous positions (K1/K3). 
+- **Unresolved cases**: K3 split, K2 both_right, K3 both_right. 
+
