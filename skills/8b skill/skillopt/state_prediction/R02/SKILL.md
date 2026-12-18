@@ -1,11 +1,26 @@
 
 
-Apply button presses that directly address discrepancies between current state and goal configuration.
+## Button Action Rules
 
-Evaluate current track configuration before selecting any button press.
+### K1 (AB):
+- Direct (AB exists): remove AB
+- Indirect (connected via other stations): remove CE
+- Disconnected (no route): add AB
 
-## Relationship Classification Rule
-Classify the pair as direct/indirect/disconnected before pressing. Only press buttons that create direct connections between goal-required stations.
+### K2 (CD):
+- Direct (CD exists): remove CD
+- Indirect (connected via other stations): remove DE
+- Disconnected (no route): add CD
 
-## Track Modification Rule
-Before pressing a button, check if the track exists in the current map. If it does, pressing the button removes it; if not, it adds it. Only perform this action if the track is required by the goal configuration.
+### K3 (BE):
+- Direct (BE exists): remove BE
+- Indirect (connected via other stations): remove BC or CE
+- Disconnected (no route): add BE
+
+## Rule: Relationship Classification
+- **Direct**: Track exists between stations.
+- **Indirect**: Stations connected via other tracks.
+- **Disconnected**: No route exists between stations.
+
+## Rule: Consistent Edit Behavior
+- The same button and relationship always apply the same edit, toggling the presence of the track corresponding to the inspection pair or related tracks as defined.

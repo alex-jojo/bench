@@ -1,13 +1,33 @@
 
 
-## Valve Selection Strategy
-When choosing a valve, first compare the assigned tanks' levels. Select the valve that creates the most progress toward the goal while respecting the comparison state (HIGH/EQUAL/LOW) and addresses the most critical tank discrepancy (highest absolute difference from goal).
+## Valve Delta Rules
 
-## Valve Selection Strategy
-Always choose valves based on their assigned tank pairs: V1 for A/B, V2 for B/C, V3 for C/D. This ensures targeted adjustments for the specific tanks needing modification.
+### V1 (A/B)
+- **HIGH** (A > B): [0, -1, +1, 0]
+- **LOW** (A < B): [0, -1, -1, 0]
+- **EQUAL**: [0, 0, 0, 0]
 
-## Valve Order Strategy
-Apply valves in sequence V3 → V2 → V1 to systematically adjust rightmost tanks first, then middle, then leftmost. Prioritize valves affecting tanks closest to their target states first.
+### V2 (B/C)
+- **HIGH** (B > C): [0, +1, -1, 0]
+- **LOW** (B < C): [0, 0, +1, 0]
+- **EQUAL** (B = C): [-1, 0, +1, 0]
 
-## Budget Monitoring Rule
-Track remaining budget steps and avoid actions that do not reduce the total tank discrepancy from the goal. Before each action, verify if remaining steps can achieve the goal; if not, prioritize operations that make the most significant progress toward the target state while ensuring the action does not exceed the budget.
+### V3 (C/D)
+- **HIGH** (C > D): [0, 0, +1, 0]
+- **LOW** (C < D): [0, 0, 0, +1]
+- **EQUAL** (C = D): [-1, -1, +1, 0]
+
+## Valve Delta Application
+1. For valve V1 (A-B): compare A and B. Use delta = rules['V1'][comparison_case] for all four tanks [A,B,C,D].
+2. For valve V2 (B-C): compare B and C. Use delta = rules['V2'][comparison_case] for all four tanks [A,B,C,D].
+3. For valve V3 (C-D): compare C and D. Use delta = rules['V3'][comparison_case] for all four tanks [A,B,C,D].
+4. Apply delta[i] = max(0, before[i] + delta[i]) to all four tanks simultaneously.
+
+## Comparison Case Determination
+- HIGH: left tank > right tank
+- EQUAL: left tank == right tank
+- LOW: left tank < right tank
+For V1: compare A and B; for V2: compare B and C; for V3: compare C and D.
+
+## State Update Rule
+next_state[i] = max(0, before[i] + delta[i]) for all i in [A,B,C,D] after applying delta vector from rules[valve][comparison_case].

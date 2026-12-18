@@ -1,15 +1,35 @@
 
 
-## Valve Selection Rule
-1. For each valve, compare assigned tanks (V1: A-B, V2: B-C, V3: C-D) using HIGH/EQUAL/LOW
-2. Select valve with comparison that maximizes progress toward goal state
-3. Prioritize valves that most reduce absolute differences between current levels and target levels for affected tanks
+## Valve Delta Rules
 
-## Budget Management Rule
-1. Track remaining budget
-2. Only perform actions that reduce distance to goal
-3. If budget < 2, prioritize critical tank adjustments that address largest discrepancies first
+### Comparison Case Determination
+- For V1: Compare A and B
+  - HIGH: A > B
+  - EQUAL: A == B
+  - LOW: A < B
+- For V2: Compare B and C
+  - HIGH: B > C
+  - EQUAL: B == C
+  - LOW: B < C
+- For V3: Compare C and D
+  - HIGH: C > D
+  - EQUAL: C == D
+  - LOW: C < D
 
-Repeat valve actions based on observed outcomes until the goal is achieved
+### Delta Application
+- Use rules[action][comparison_case] to get delta vector [dA, dB, dC, dD]
+- Apply all four changes simultaneously: next_state[i] = max(0, before[i] + delta[i])
+- No partial updates or sequential changes allowed
 
-When multiple valves could achieve progress, choose the one that maximizes remaining budget efficiency by addressing the largest discrepancies first.
+## Valve Delta Vectors
+- **V1 HIGH** (A > B): [-1,0,0,1]
+- **V1 LOW** (A < B): [1,-1,0,0]
+- **V2 HIGH** (B > C): [-1,0,0,0]
+- **V2 LOW** (B < C): [0,1,-1,0]
+- **V3 HIGH** (C > D): [-1,0,-1,0]
+- **V3 LOW** (C < D): [-1,0,-1,1]
+
+## Budget Constraint
+Maximum allowed actions = `budget`. Exceeding this results in automatic failure.
+
+**Rule**: count(valve_actions) ≤ budget

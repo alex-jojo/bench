@@ -1,12 +1,7 @@
 
 
-## Condition Evaluation Rules
-1. Check conditions in this order: a → b → c → d → e → f
-2. Each condition maps to a unique promotion:
-   - a: Double points
-   - b: Free shipping
-   - c: CNY 20 off
-   - d: CNY 20 off
-   - e: Free shipping
-   - f: Double points
-3. Select the first true condition's mapped promotion; if none are true, use default 'No promotion'
+Ordered decisions:
+1. If (a AND b) → "CNY 20 off"
+2. Else if (d OR e) → "Free shipping"
+3. Else if (c OR d) → "Double points"
+Default: "No promotion"

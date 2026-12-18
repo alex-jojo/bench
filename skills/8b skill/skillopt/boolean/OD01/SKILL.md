@@ -1,16 +1,13 @@
 
 
-## Condition Evaluation Rules
-1. Evaluate conditions in this exact order: a → b → c → d → e → f
-2. Each condition maps to one label: a=Double points, b=CNY 20 off, c=Free shipping, d=No promotion (default)
-3. Select the first true condition's mapped label; if all false, use the default label 'No promotion'
+## Ordered Decisions
+1. If (a and b and c) → 'Double points'
+2. If (d and e) → 'CNY 20 off'
+3. If f → 'Free shipping'
+Default: 'No promotion' if all conditions false
 
-## Label Mapping
-- Condition a (first order): Double points
-- Condition b (Member status): CNY 20 off
-- Condition c (app order): Free shipping
-- Default (all false): No promotion
-
-If order is first (prior_completed_orders == 0), select 'Double points'
-
-If membership is 'Member', select 'CNY 20 off'
+## Dependencies
+- 'Double points' requires prior orders 0 (a), membership (b), and app channel (c)
+- 'CNY 20 off' requires subtotal ≥200 (d) and store-brand item (e)
+- 'Free shipping' requires Saturday/Sunday (f)
+- 'No promotion' requires all conditions false

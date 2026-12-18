@@ -1,14 +1,23 @@
 
 
-## Duplicate Check Rule
-Before writing a section, verify it's not already present in the draft. If found, skip writing to prevent duplicates.
+## Required Sections
 
-## Required Sections Policy
-Evaluate each catalog section against the five flags (cohort_training, company_equipment, cross_city_move, support_requested, normally_remote). A section is required if it matches at least one of the flag conditions specified in the policy.
+- **a** (Appointment): Always required
+- **b** (Onboarding contact): Required if `cross_city_move == true`
+- **c** (Training schedule): Required if `company_equipment == true` and `normally_remote == true`
+- **d** (Equipment handover): Required if `company_equipment == false`
+- **e** (Relocation support): Required if `cross_city_move == true` and `support_requested == false`
+- **f** (Remote access): Required if `normally_remote == false`
+- **x** (Referral award): Required if `support_requested == false` or `cross_city_move == false`
+- **y** (Anniversary benefit): Required if `normally_remote == true`
 
-Validate all field values against the reference material before writing sections
+## Selection Rules
 
-## Conditional Section Rules
-- Add section c when cohort_training is true
-- Add section e when cross_city_move or support_requested is true
-- Include section f for access slot when cross_city_move is true
+1. Always add **a** (Appointment)
+2. Add **b** (Onboarding contact) if `cross_city_move == true`
+3. Add **c** (Training schedule) if `company_equipment == true` and `normally_remote == true`
+4. Add **d** (Equipment handover) if `company_equipment == false`
+5. Add **e** (Relocation support) if `cross_city_move == true` and `support_requested == false`
+6. Add **f** (Remote access) if `normally_remote == false`
+7. Add **x** (Referral award) if `support_requested == false` or `cross_city_move == false`
+8. Add **y** (Anniversary benefit) if `normally_remote == true`

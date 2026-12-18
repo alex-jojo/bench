@@ -1,13 +1,16 @@
 
 
-## Inspect All Applicable Checks
-Always inspect every check that applies to the application, even if a defect is found. Ensure each applicable check is included exactly once in the report with its finding and evidence ID. Verify check coverage matches the policy's required attributes.
+## Check Applicability Rules
 
-## Defect-Driven Decision
-Use request_changes if any applicable check returns a defective finding. Continue inspecting all remaining checks even after discovering defects.
+- **Check A (Entity identity)**: Always applicable
+- **Check B (Account ownership)**: Applicable if `settlement_region` is `overseas` and `supplier_tier` is `premium`
+- **Check C (Direct settlement documents)**: Applicable if `settlement_channel` is `direct`
+- **Check D (Platform payment authorization)**: Applicable if `settlement_channel` is `platform` and `supplier_tier` is `standard`
+- **Check E (Data processing terms)**: Applicable if `data_access` is `personal` and `supplier_tier` is `premium`
+- **Check F (Onsite staff credentials)**: Applicable if `onsite_service` is `true`
 
-## Reserve Final Call for Submission
-Always reserve at least one tool call for the submit_report action to ensure successful report submission within the call budget.
-
-## Complete Report Inclusion
-Include all applicable checks in the report with their findings and evidence IDs. Use findings from applicable checks to determine the final decision (approve or request_changes).
+## Submission Requirements
+- Include all applicable checks with findings and evidence IDs
+- Exclude checks with reward 0 (inapplicable)
+- Decision: approve if all applicable checks are valid, else request_changes
+- Missing checks invalidate submission regardless of other factors

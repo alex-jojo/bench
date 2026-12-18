@@ -1,13 +1,25 @@
 
 
-## Apply Policy Flags
-For each section, evaluate the five flags (cohort_training, company_equipment, cross_city_move, support_requested, normally_remote) to determine if it's required. Only include sections that match the policy's conditions.
+## Required Section Rules
 
-## Validate Field Values
-Always cross-check field values against the work order's reference data before writing sections. Verify dates, names, and other critical fields match exactly.
+### Always add:
+- `a` (Appointment)
+- `y` (Anniversary benefit)
 
-## Prevent Duplicate Sections
-Always check if a section ID already exists in the draft before writing. If present, skip writing to avoid duplication.
+### Conditional additions:
+- If `cross_city_move` is true → add `b` (Onboarding contact)
+- If `cross_city_move` or `support_requested` is true → add `e` (Relocation support)
+- If `company_equipment` is false → add `d` (Equipment handover)
+- If `company_equipment` is true and `normally_remote` is false → add `f` (Remote access)
+- If `normally_remote` is false → add `x` (Referral award)
 
-## Verify Section Completeness
-After writing all required sections, confirm the draft contains exactly one copy of every mandated section with correct field values before submitting.
+### Exclusions:
+- No sections are excluded
+
+## Selection Constraints
+- `a` and `y` are always required
+- `b` is required only when `cross_city_move` is true
+- `e` is required when `cross_city_move` or `support_requested` is true
+- `d` is required when `company_equipment` is false
+- `f` is required when `company_equipment` is true and `normally_remote` is false
+- `x` is required when `normally_remote` is false

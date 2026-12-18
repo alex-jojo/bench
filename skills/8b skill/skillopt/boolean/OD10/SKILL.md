@@ -1,26 +1,9 @@
 
 
-## Condition Evaluation Rules
-1. Check conditions in this order: a → b → c → d → e → f
-2. Apply first true condition's mapped promotion
-3. Use 'No promotion' only if all conditions fail
-4. Map conditions to promotions:
-   - a (first order) → 'Double points'
-   - b (Member) → 'CNY 20 off'
-   - c (app) → 'CNY 20 off'
-   - d (subtotal ≥200) → 'Free shipping'
-   - e (store-brand) → 'CNY 20 off'
-   - f (Saturday/Sunday) → 'Free shipping'
+Ordered decisions:
+1. If a (prior_completed_orders == 0) AND c (order_channel == "App") → Double points
+2. Else if b (membership_status == "Member") AND d (merchandise_subtotal_cny_before_discounts_excluding_shipping >= 200) → CNY 20 off
+3. Else if e (product_brands includes "store-brand") OR f (order_day == "Saturday" OR order_day == "Sunday") → Free shipping
+4. Else → No promotion
 
-## Promotion Selection Guidance
-Always verify:
-1. Exact fact matches without inference
-2. Condition syntax (AND/OR combinations)
-3. Sequential evaluation order
-4. First true condition's mapped promotion before selecting
-
-## Membership Priority
-Check membership status (fact b) first as it is a key differentiator for promotions. Non-members should trigger default conditions unless other factors override.
-
-## Fact-Based Decision Making
-Check for specific facts (membership status, order channel, subtotal, store-brand items, order day) to identify applicable conditions and map to promotions.
+Dependencies: a requires prior_completed_orders=0; b requires membership_status="Member"; c requires order_channel="App"; d requires merchandise_subtotal_cny_before_discounts_excluding_shipping ≥ 200; e requires product_brands="Includes a store-brand item"; f requires order_day="Saturday" or "Sunday".

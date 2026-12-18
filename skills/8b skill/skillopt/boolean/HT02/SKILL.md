@@ -1,16 +1,14 @@
 
 
-## Condition Evaluation Rules
-1. Check condition a (meeting time) first
-2. Evaluate condition b (intercity transport type) second
-3. Verify condition c (night count) third
-4. Use Qinglan Hotel by default if all previous conditions are false
+Ordered decisions: (a AND e) -> Songting Hotel; (d AND f) -> Yunbo Hotel; (c OR b) -> Qinglan Hotel; default -> Hechuan Hotel
 
-## Fact-Condition Mapping
-- Condition b: Only true for train-based intercity travel (high-speed or conventional)
-- Condition d: True for arrivals at/after 22:00 on check-in date or 00:20+ on following day
-- Condition e: True only for first-time visitors
+Dependencies:
+- Condition 1: Check (a AND e)
+- Condition 2: Check (d AND f)
+- Condition 3: Check (c OR b)
 
-1. Check if meeting starts strictly before 09:00 (a). If true, select corresponding hotel.
+Selection constraints:
+- Only one option selected based on first true condition
+- Default (Hechuan Hotel) used only if all three conditions are false
 
-2. If a is false, check if arrival time is at or after 22:00 (d). If true, select corresponding hotel.
+State transitions: a=TRUE, e=TRUE, d=TRUE, f=FALSE, c=FALSE, b=FALSE -> Songting Hotel; a=TRUE, e=FALSE, d=FALSE, f=TRUE, c=TRUE, b=FALSE -> Qinglan Hotel

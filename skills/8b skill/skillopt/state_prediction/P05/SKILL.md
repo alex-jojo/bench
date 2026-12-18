@@ -1,13 +1,27 @@
 
 
-## Check Cell State Before Clicking
-Always verify if a cell is 0 or 1 before clicking, as this affects neighboring cell transitions differently for identical glyphs.
+## Glyph Transition Rules
 
-## Glyph-State Prioritization
-Check both the glyph and pre-click cell value (0/1) for all buttons. Same-glyph transitions vary based on pre-click state, so prioritize glyphs with predictable effects.
+- **g1**:
+  - Clicked 0: Flip self, left (A), and down (E)
+  - Clicked 1: Flip self and down-right (E)
 
-## Simultaneous State Updates
-Apply all changes based on the original board state to prevent chained effects and ensure accurate, board-wide transformations.
+- **g2**:
+  - Clicked 0: Flip self, left (B), and down (D)
+  - Clicked 1: Flip self, right (C), and up (A)
 
-## Click Impact Evaluation
-Always simulate the effect of a click on the current state before executing it. Calculate how many cells would match the goal_colors after applying the transition rule.
+- **g3**:
+  - Clicked 0: Flip self, up (A), and down (D)
+  - Clicked 1: Flip self, left (F), and right (H)
+
+## Neighbor Table Lookup
+For each neighbor, use original clicked value (0/1) and neighbor value (0/1) to determine final value from neighbor_table_00_01_10_11 in this order:
+- **g1**: 1110 (clicked 0) / 0001 (clicked 1)
+- **g2**: 1110 (clicked 0) / 0001 (clicked 1)
+- **g3**: 1110 (clicked 0) / 0001 (clicked 1)
+
+## Rule: Click Toggle
+When a button is clicked, its value is flipped (0→1 or 1→0). This applies to all glyphs, including g1, g2, and g3.
+
+## Rule: Click Application
+All changes apply simultaneously using the original board state before the click. Neighbors are updated based on their original values and the clicked cell's original value.

@@ -1,13 +1,19 @@
 
 
-## Validate Field Values
-Cross-check all written field values against the reference data. Ensure dates, names, and other fields match exactly as provided in the work order.
+## Required Selection Rules
 
-## Conditional Sections
-Add section c (cohort training) when cohort_training is true. Add section d (handover details) when cross_city_move is true. Add section e (relocation support) when support_requested is true. Add section f (access slot) when normally_remote is true.
+- **Always required**: `a` (Appointment), `x` (Referral award), `y` (Anniversary benefit)
+- **Conditional requirements**:
+  - `b` (Onboarding contact) if `support_requested` is true and `cross_city_move` is false
+  - `c` (Training schedule) if `cohort_training` is false
+  - `d` (Equipment handover) if `company_equipment` is false
+  - `e` (Relocation support) if `support_requested` or `cross_city_move` is true
+  - `f` (Remote access) if `normally_remote` is true or `company_equipment` is true
 
-## Core Sections
-Always include sections a and b first as they contain essential employee information (position/start date and contact details).
-
-## Prevent Duplicate Sections
-Always check if a section ID already exists in the draft before writing. If present, skip writing to avoid duplicates.
+Dependencies:
+- add_section('a') requires no prerequisites
+- add_section('b') depends on `support_requested` and `cross_city_move`
+- add_section('c') depends on `cohort_training` being false
+- add_section('d') depends on `company_equipment` being false
+- add_section('e') depends on `support_requested` or `cross_city_move`
+- add_section('f') depends on `normally_remote` or `company_equipment`

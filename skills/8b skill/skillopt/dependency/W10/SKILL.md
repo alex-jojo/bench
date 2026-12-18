@@ -1,12 +1,23 @@
 
 
-Before executing any processing step, verify that all required inputs are present in available_outputs. If any prerequisite is missing, skip the step and identify the missing requirement.
+## Required Processing Steps
+| Target       | Processing Sequence                              |
+|-------------|--------------------------------------------------|
+| deliver     | form_core → shape_joint → assemble_unit → calibrate_bench → tune_unit → package_unit → deliver |
+| form_core   | form_core → finish_work_order                   |
+| product-vela| shape_joint → assemble_unit → calibrate_bench → finish_work_order |
+| tune_unit   | activate_joint → shape_joint → calibrate_bench → tune_unit → finish_work_order
 
-## Process in Required Order
-Always execute processing steps in the sequence dictated by task acceptance rules. Ensure each operation's output is used as input for subsequent steps to maintain dependency chains.
+## Dependency Constraints
+- 'form_core' requires no prerequisites (starting stock includes treated_core).
+- 'tune_unit' requires activate_joint, shape_joint, and calibrate_bench outputs.
+- 'product-vela' requires shape_joint, assemble_unit, and calibrate_bench outputs.
+- 'assemble_unit' requires output:form_core to be available before execution.
+- 'calibrate_bench' requires output:form_core and output:activate_joint to be available before execution.
 
-## Pre-Submission Validation
-Before using any submission tool, inspect available_outputs to confirm all required outputs for the target are present. If missing, prioritize processing steps that generate those outputs.
+## Inspection Requirement
+- Mandatory inspection is required before submission for local targets to confirm output availability. Inspection (`inspect`) must occur after every processing step to verify `available_outputs` and track `episode_completed_operations` for submission validation.
 
-## Use Correct Submission Tool
-Submit using the specified tool (e.g., 'deliver' or 'finish_work_order') only when all required outputs are available. Verify task requirements before submission.
+## Product Acceptance Rule
+- Required outputs: output:assemble_unit, output:package_unit, output:tune_unit
+- Missing any invalidates submission

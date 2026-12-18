@@ -1,14 +1,12 @@
 
 
-## Condition Evaluation Order
-Evaluate conditions in strict sequence: a → b → c → d. Use the first true condition encountered. If all false, apply default (d).
+## Condition Mapping
+- If `a` is true (meeting < 09:00) → select **Yunbo Hotel**
+- If `b` is true (train arrival) → select **Hechuan Hotel**
+- If `c` is true (≥3 nights) → select **Qinglan Hotel**
+- Default (all false) → select **Songting Hotel**
 
-## Arrival Time Rule
-For condition d, arrival at 22:00 or later on check-in date (including 00:20 next day) is considered true.
-
-## Condition to Hotel Mapping
-Map condition a (meeting <09:00) to Songting Hotel, b (train arrival) to Yunbo Hotel, c (3+ nights) to Hechuan Hotel, and d (arrival ≥22:00) to Qinglan Hotel.
-
-## Priority Conditions
-1. Verify first visit status (e=true) and three-night stay (c=true) → select Yunbo Hotel
-2. Confirm meeting starts before 09:00 (a=true) → select Songting Hotel
+## Exclusion Rules
+- `Songting Hotel` is excluded when `a` is true (H03)
+- `Yunbo Hotel` is excluded when `c` is true (H08)
+- `Yunbo Hotel` is excluded when `d` is true (H13)

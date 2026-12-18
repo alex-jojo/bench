@@ -1,21 +1,44 @@
 
 
-## Color-Key Mapping
-Always use keys in the order K1=R, K2=B, K3=G for systematic color-based operations. Select keys based on card color matching inspection_colors.
+## Key Rearrangement Rules
 
-## Key Selection Rule
-1. For each color in the target configuration, identify its current positions
-2. Select the key corresponding to the color with the most positional discrepancies
-3. Prioritize keys with both cards in the same half (BOTH_LEFT/BOTH_RIGHT) over splits
-4. For splits, alternate key usage to ensure balanced progress
+**Ordered decisions**: When using a key:
+1. Find both cards of its inspected color
+2. If both in positions 1-3 (BOTH_LEFT): swap them
+3. If both in positions 4-6 (BOTH_RIGHT): swap them
+4. If split (one in 1-3, one in 4-6): move the left card to the end
 
-## Positional Rearrangement Rule
-1. For selected key's color, scan queue left-to-right to record card positions
-2. Classify as:
-   - BOTH_LEFT: positions 1-3
-   - BOTH_RIGHT: positions 4-6
-   - SPLIT: one in 1-3, one in 4-6
-3. Apply corresponding rearrangement rule to bring cards closer to target positions
+**Move Execution**: 
+- When moving, remove the specified card (left card in split) and insert it at the end of the queue, preserving other card order.
 
-## Iterative Key Application
-Repeatedly press the same key until its assigned color's cards reach the target configuration. Continue processing colors in K1→K2→K3 order as needed.
+**Color Inspection Mapping**: 
+- K1 → R
+- K2 → B
+- K3 → G
+
+**Position Analysis**: 
+- BOTH_LEFT: Both cards in positions 1-3
+- BOTH_RIGHT: Both cards in positions 4-6
+- SPLIT: One card in 1-3, one in 4-6
+
+**Action Validity**: 
+- Swap actions are invalid for SPLIT positions
+- Swap actions are valid for BOTH_LEFT/BOTH_RIGHT
+
+## Rule: K1 (R) BOTH_LEFT Rearrangement
+When both R cards are in positions 1-3, swap them. This is observed in H01 step 3 and aligns with general patterns.
+
+## Rule: K1 (R) BOTH_RIGHT Rearrangement
+When both R cards are in positions 4-6, swap them. This matches the general rule for same-half swaps.
+
+## Rule: K1 (R) Split Rearrangement
+When split, move the left R card to the end. This follows the general pattern for split cases (support_count=4).
+
+## Rule: K3 (G) BOTH_LEFT Rearrangement
+When both G cards are in positions 1-3, swap them. Follows the general rule for same-half swaps.
+
+## Rule: K3 (G) BOTH_RIGHT Rearrangement
+When both G cards are in positions 4-6, swap them. Observed in H01 step 4.
+
+## Rule: K3 (G) Split Rearrangement
+When split, move the left G card to the end. Aligns with the general pattern for split cases.

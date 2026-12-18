@@ -1,9 +1,35 @@
 
 
-Before selecting a valve, compare the assigned tanks (A-B for V1, B-C for V2, C-D for V3) using HIGH/EQUAL/LOW. Choose the valve that will most directly address the imbalance toward the goal.
+## Valve Comparison Rules
+- V1 compares A vs B (before[0] vs before[1])
+- V2 compares B vs C (before[1] vs before[2])
+- V3 compares C vs D (before[2] vs before[3])
 
-Track progress toward the goal: prioritize valves that reduce discrepancies between current levels and target levels, especially for tanks with the largest gaps.
+## Delta Application Rules
+- Apply delta vector to all four tanks: next_state[i] = max(0, before[i] + delta[i])
+- Delta vectors are valve-specific and comparison-case-specific
 
-After each action, check if current state matches goal. If yes, terminate to avoid budget exhaustion.
+## Valve Delta Rules
 
-When budget is tight, avoid redundant operations: if a valve's effect would not bring any tank closer to the goal, skip it.
+### V1 (A-B)
+- HIGH (A > B): [1, -1, 0, 0]
+- EQUAL (A = B): [0, 1, 0, 0]
+- LOW (A < B): [0, -1, 0, 1]
+
+### V2 (B-C)
+- HIGH (B > C): [0, -1, 0, 0]
+- EQUAL (B = C): [0, -1, 0, 1]
+- LOW (B < C): [0, 0, 0, 1]
+
+### V3 (C-D)
+- HIGH (C > D): [0, 0, -1, 1]
+- EQUAL (C = D): [1, 1, 0, -1]
+- LOW (C < D): [0, 0, 1, -1]
+
+## State Transition Constraints
+1. Apply deltas simultaneously to all four tanks
+2. Set levels to 0 if negative: next_state[i] = max(0, before[i] + delta[i])
+3. Only open specified valve once per action
+
+## Budget Constraint
+- Maximum 4 steps allowed (H11) or 5 steps (H12). Exceeding steps results in reward 0.

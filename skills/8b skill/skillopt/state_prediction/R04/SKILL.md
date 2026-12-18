@@ -1,12 +1,20 @@
 
 
-## Core Strategy
-Use inspection_pairs to identify track targets, verify current state before each button press, and apply buttons iteratively to achieve incremental map modifications.
+## Rule Table
 
-Only add tracks that are explicitly present in the goal configuration. Remove any tracks not present in the goal configuration after each action.
+| Button | Relationship | Action | Target Track |
+|--------|--------------|--------|--------------|
+| K1 (AB) | Direct | Add | CE |
+| K1 (AB) | Indirect | Add | AB |
+| K1 (AB) | Disconnected | Add | AB |
+| K2 (CD) | Direct | Remove | CD |
+| K2 (CD) | Indirect | Add | CD |
+| K2 (CD) | Disconnected | Add | CD |
+| K3 (BE) | Direct | Remove | BE |
+| K3 (BE) | Indirect | Add | DE |
+| K3 (BE) | Disconnected | Add | DE |
 
-## Goal Alignment Check
-Always verify if a track exists in the goal before adding/removing it. If the track is not in the goal, avoid modifying it unless explicitly required by the task.
-
-## State Evaluation Rule
-Before pressing a button, analyze the current track configuration to determine if the action will move closer to the goal. Consider connectivity patterns and existing tracks.
+## Rule: Relationship Classification
+- Direct: track exists
+- Indirect: path through other stations
+- Disconnected: no path

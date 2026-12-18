@@ -1,3 +1,8 @@
 
 
-Evaluate promotions by checking conditions in order: 1. Saturday/Sunday placement (fact f) → 'CNY 20 off'; 2. First-time orders or store-brand items → 'Double points'; 3. Member status or app purchase → 'Free shipping'; 4. Default to 'No promotion' if none apply.
+Ordered decisions:
+1. If a (prior orders 0) → 'Double points'
+2. Else if (d OR f) [merchandise_subtotal_cny_before_discounts_excluding_shipping >= 200 OR order_day is Saturday/Sunday] → 'CNY 20 off'
+3. Else if (b AND c) [membership_status == 'Member' AND order_channel == 'App'] → 'Double points'
+4. Else if (c OR e) [order_channel == 'App' OR product_brands includes 'store-brand'] → 'Free shipping'
+Default: 'No promotion'

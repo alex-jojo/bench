@@ -1,11 +1,20 @@
 
 
-## Verify Glyph State Before Clicking
-Always check the current glyph state (0/1) of a button before clicking, as it determines how the transition will affect neighboring cells.
+## Glyph Transition Rules
 
-## Prioritize Goal-Related Clicks
-Evaluate how each potential click affects the goal state before executing. Prefer buttons whose glyph transitions directly contribute to matching the goal configuration.
+### g1
+- **Click 0**: Flip self to 1. No neighbor changes.
+- **Click 1**: Flip self to 0. No neighbor changes.
 
-Track remaining clicks and avoid actions that don't reduce the difference from the goal.
+### g2
+- **Click 0**: Flip self to 1. Flip left neighbor if its original value is 0.
+- **Click 1**: Flip self to 0. Flip right neighbor if its original value is 0.
 
-After each action, verify if current state matches goal. If yes, terminate immediately.
+### g3
+- **Click 0**: Flip self to 1. Flip top and bottom neighbors if their original value is 0.
+- **Click 1**: Flip self to 0. Flip left and right neighbors if their original value is 0.
+
+## Neighbor Update Logic
+- Apply changes simultaneously using original board state
+- For each neighbor, use neighbor_table_00_01_10_11 based on (clicked_value, neighbor_value) pair
+- Clip at boundaries; keep non-affected cells unchanged

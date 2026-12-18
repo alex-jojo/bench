@@ -1,15 +1,12 @@
 
 
-## Item Selection Rules
-When gift_wrap is true, always include 'y' (Coaster) and 'e' (Decorative ribbon).
-When member is true, include 'x' (Brand sticker).
-When first_order is true, include 'b' (Cookies) and 'a' (Tea).
-When courier is true, include 'f' (Extra cushioning pad).
-Never add items not specified by these rules.
+## Required Items
 
-If birthday is true, include item c (Birthday card).
-
-### Core Packing Protocol
-1. Identify required items using order attributes (birthday, member, first_order, gift_wrap, courier).
-2. Pack each required item exactly once - no extras, no omissions.
-3. Seal only when the box contains precisely one unit of every required item and no other items.
+- **a (Tea)**: Always required
+- **b (Cookies)**: Always required
+- **c (Birthday card)**: Required if birthday is true **and** gift_wrap is true
+- **d (Tasting sample)**: Required if (birthday is true **and** courier is true) **or** first_order is true
+- **e (Decorative ribbon)**: Required if gift_wrap is true
+- **f (Extra cushioning pad)**: Required if courier is true
+- **x (Brand sticker)**: Required if gift_wrap is true **and** member is true
+- **y (Coaster)**: Required if gift_wrap is true

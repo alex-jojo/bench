@@ -9,7 +9,7 @@ On December 17, 2026 (UTC+8), Qwen3-8B completed all 192 [qwen_twenty](qwen_twen
 
 The [qwen_merge20](qwen_merge20/) summaries cover 186 instances at the December 17 revision. State Prediction Q02, Q08, R02, R08 and R11 retain their December 3 summaries. R05 has no published summary.
 
-On December 17, 2026 (UTC+8), Qwen3-8B regenerated eight [SkillOpt](skillopt/) skills using the [instance_rules_v4 prompts](https://github.com/alex-jojo/bench/blob/80305b8bfd66e09b5534accbac29e93cc3f751d2/baselines/skillopt_bench/instance_prompts.py). The batch covered MX01, MX02, GB01, GB02, W01, W02, P01 and P02 with 20 public training trajectories each. The other 184 SkillOpt files retain their original versions. This batch did not include held-out evaluation.
+On December 17 and 18, 2026 (UTC+8), Qwen3-8B regenerated all 192 [SkillOpt](skillopt/) skills in two batches of 8 and 184 instances. Each skill uses 20 public training trajectories from its own instance and the [instance_rules_v4 prompts](https://github.com/alex-jojo/bench/blob/80305b8bfd66e09b5534accbac29e93cc3f751d2/baselines/skillopt_bench/instance_prompts.py).
 
 | Method | What it contains | Complete groups | Partial groups | Unavailable groups |
 | --- | --- | ---: | ---: | ---: |

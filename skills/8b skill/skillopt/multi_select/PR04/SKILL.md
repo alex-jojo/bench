@@ -1,18 +1,18 @@
 
 
-## Mandatory Check Inclusion
-Always include all checks with reward=1 in the report. If any check has reward=1, inspect it and add to report. Never submit without inspecting all applicable checks.
+### Applicability Rules
+- **Check A (Entity identity)**: Always required
+- **Check B (Account ownership)**: Always required
+- **Check C (Direct settlement documents)**: Required if `settlement_channel == 'direct'`
+- **Check D (Platform payment authorization)**: Required if `settlement_channel == 'platform'`
+- **Check E (Data processing terms)**: Required if `data_access == 'personal'` AND `terms_present` includes ["purpose_limitation","access_control","deletion"]
+- **Check F (Onsite staff credentials)**: Required if `onsite_service == true` AND `data_access == 'none'`
 
-## Check Coverage Rule
-Always inspect all checks that meet any of these conditions:
-1. Check's attribute pair matches application attributes
-2. Reward signal indicates applicability (reward=1)
-3. Policy requires mandatory checks
+## Decision Rule
+- If any applicable check has a defective finding (e.g., `account_owner_mismatch`, `onsite_qualification_invalid`), submit `request_changes`. Otherwise, submit `approve`.
 
-Include all inspected checks in report, even if defects found.
-
-## Decision Based on Findings
-Use findings from inspections to determine the decision: submit `request_changes` if any defective findings exist, otherwise use `approve`.
-
-## Proper Report Submission
-Submit the report only after inspecting all applicable checks. Ensure all required checks are included exactly once in the report with their findings and evidence IDs.
+## Mandatory Checks
+- Check B is always applicable
+- Check A is always applicable
+- Check E is applicable if data_access == "personal" and terms_present is complete
+- Check F is applicable if onsite_service == true and data_access == "none"

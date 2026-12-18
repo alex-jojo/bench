@@ -1,21 +1,15 @@
 
 
-## Item Requirement Rules
-- If birthday is true, include item c (Birthday card)
-- If first_order is true, include item x (Brand sticker)
-- If gift_wrap is true, include items e (Ribbon) and c (Birthday card)
-- If courier is true, include item f (Extra cushioning)
-- If member is true, include item y (Coaster)
-- Always exclude items not covered by these conditions
-- Always exclude y (Coaster) when gift_wrap=false
+## Required Items
 
-## Sealing Protocol
-1. Count required items using attribute-based rules
-2. Confirm box contains exactly one unit of each required item
-3. Ensure no unneeded items are present
-4. Only call seal when all criteria are met
+- **Always required**: `a` (Tea), `b` (Cookies)
+- **If gift_wrap is true**: `e` (Decorative ribbon), `x` (Brand sticker)
+- **If courier is true and gift_wrap is false**: `d` (Tasting sample)
+- **If birthday is true and gift_wrap is true**: `c` (Birthday card)
+- **If courier is true**: `f` (Extra cushioning pad)
+- **If member is true**: `y` (Coaster)
 
-## Core Packing Rule
-Always include items a (Tea) and b (Cookies) as base components. Add e (Ribbon) when gift_wrap is true, otherwise add f (Cushioning).
+## Validation Rules
 
-Ensure no extra items are added beyond the required ones.
+- **Missing Required Item**: Task fails if any item required by attribute combinations is omitted.
+- **Extra Item**: Task fails if any item not required by attribute combinations is included.

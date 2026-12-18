@@ -1,13 +1,43 @@
 
 
-## Simultaneous State Application
-Apply all changes based on the original board state simultaneously. Avoid incremental updates and ensure no click triggers chained reactions beyond the immediate transition.
+## Glyph Transition Rules
 
-## State-Aware Clicking
-Check both the cell's current value (0/1) and glyph type before clicking. Glyph transitions differ based on pre-click state, and some clicks may waste remaining actions if applied to non-goal cells.
+### g1 (buttons: B, F, G)
+- **If clicked cell is 0**:
+  - Flip clicked cell to 1
+  - Apply neighbor_table_00_01_10_11 using (clicked=0, neighbor) values
+- **If clicked cell is 1**:
+  - Flip clicked cell to 0
+  - Apply neighbor_table_00_01_10_11 using (clicked=1, neighbor) values
 
-## Goal-Driven Prioritization
-Evaluate each click's impact on the Hamming distance to the target configuration. Prioritize actions that reduce this distance most effectively while respecting cell state constraints.
+### g2 (buttons: C, D, E)
+- **If clicked cell is 0**:
+  - Flip clicked cell to 1
+  - Apply neighbor_table_00_01_10_11 using (clicked=0, neighbor) values
+- **If clicked cell is 1**:
+  - Flip clicked cell to 0
+  - Apply neighbor_table_00_01_10_11 using (clicked=1, neighbor) values
 
-## Glyph-based Transition Strategy
-Prioritize cells with defined glyph behaviors that directly impact the goal state. When multiple buttons share the same glyph, apply clicks based on their shared transition rules while considering the target cell's current value (0/1) before clicking.
+### g3 (buttons: A, H, I)
+- **If clicked cell is 0**:
+  - Flip clicked cell to 1
+  - Apply neighbor_table_00_01_10_11 using (clicked=0, neighbor) values
+- **If clicked cell is 1**:
+  - Flip clicked cell to 0
+  - Apply neighbor_table_00_01_10_11 using (clicked=1, neighbor) values
+
+## Update Mechanics
+1. Read original board state before click
+2. Apply changes simultaneously to all affected cells
+3. Clip at boundaries, keep unchanged cells untouched
+4. Use neighbor_table_00_01_10_11 for neighbor value calculations
+
+## Neighbor Stencils
+- g1/g2/g3 use right neighbor (if exists) as the sole affected neighbor
+
+## Rule: Click Effect
+When a cell is clicked:
+- **Flipping**: Toggle the clicked cell's value (0→1 or 1→0)
+- **Neighbors**: Apply glyph-specific neighbor updates as defined in the transition rules
+- **Precondition**: The clicked cell must be identified by its glyph and position
+- **Postcondition**: Only the clicked cell's value and specified neighbors change; all others remain the same

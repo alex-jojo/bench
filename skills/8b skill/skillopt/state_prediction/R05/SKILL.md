@@ -1,12 +1,22 @@
 
 
-## Button Selection
-Use the inspection_pairs mapping to select buttons that affect the specific station relationship needed for the goal.
+## Rule: Track Toggle by Inspection Pair
+When the inspection pair is (X,Y), and the current relationship between X and Y is direct (track exists), pressing the button removes the track. If the relationship is disconnected (track doesn't exist), pressing adds the track. For indirect relationships (connected via other stations), pressing toggles the track between X and Y.
 
-## Track Modification Rule
-Always verify current track existence before pressing. If present, remove it; if absent, add it. Ensure this action aligns with goal progress and maintains required connections.
+## Rule: Relationship-Driven Action
+The action for a button is determined by the pre-press relationship of its inspection pair. Direct → remove track; disconnected → add track; indirect → toggle track. This behavior is consistent across all states.
 
-## Redundancy Prevention
-Do not press a button if the track associated with it is already in the desired state (present or absent) based on the current map.
+## Rule: Button Consistency
+The same button and relationship always select the same edit, targeting the exact track between the inspection pair. This ensures predictable behavior regardless of the current map state.
 
-When modifying track configurations, prioritize adding tracks that are present in the goal state to minimize steps required.
+## Rule: K1 (AB) Toggle
+- **Direct**: Remove AB if present.
+- **Indirect/Disconnected**: Add AB if absent.
+
+## Rule: K2 (CD) Toggle
+- **Direct**: Remove CD if present.
+- **Indirect/Disconnected**: Add CD if absent.
+
+## Rule: K3 (BE) Toggle
+- **Direct**: Remove BE if present.
+- **Indirect/Disconnected**: Add BE if absent.

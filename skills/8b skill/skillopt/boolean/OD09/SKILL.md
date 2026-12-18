@@ -1,18 +1,25 @@
 
 
-## Condition Evaluation Rules
-1. Evaluate conditions in strict order: a → b → c → d → e → f
-2. Map first true condition to its corresponding promotion:
-   - a (first order) → Double points
-   - b (member status) → Free shipping
-   - c (app channel) → CNY 20 off
-   - d (subtotal ≥200) → No promotion
-   - e (store-brand item) → Double points
-   - f (weekend) → Free shipping
+Ordered decisions:
+1. If (b AND f) is true, label is 'CNY 20 off'.
+2. Else if (a AND d) is true, label is 'Double points'.
+3. Else if (c AND e) is true, label is 'Free shipping'.
+4. Else → label 'No promotion'.
 
-## Promotion Selection Logic
-Always use the first true condition's mapped promotion. If all conditions false, default to 'No promotion'.
+Dependencies:
+- Condition 1: b (membership) AND f (Saturday/Sunday)
+- Condition 2: a (first order) AND d (subtotal ≥200)
+- Condition 3: c (app) AND e (store-brand item)
+- Default: No promotion if all conditions false
 
-Evaluate conditions in the specified order and select the first true condition to determine the promotion.
+Ordered decisions:
+1. If (e OR f) is true, label is 'Free shipping'.
+2. Else if (c AND d) is true, label is 'CNY 20 off'.
+3. Else if (a OR b) is true, label is 'Double points'.
+4. Else → label 'No promotion'.
 
-Check order details including subtotal, membership status, order channel, and store-brand items to assess promotion eligibility.
+Dependencies:
+- Condition 1: e (store-brand item) OR f (Saturday/Sunday)
+- Condition 2: c (app) AND d (subtotal ≥200)
+- Condition 3: a (first order) OR b (membership)
+- Default: No promotion if all conditions false

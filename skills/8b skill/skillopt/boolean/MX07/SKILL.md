@@ -1,25 +1,13 @@
 
 
-## Condition Priority Rule
-Always evaluate conditions in this order: f → d → e → b → a → c. The first true condition determines the priority.
+Ordered decisions:
+1. If f is true → P0
+2. Else if (e AND d) is true → P1
+3. Else if (a AND b AND c) is true → P2
+Default: P3
 
-## Deadline Recognition Rule
-Any explicit deadline statement (e.g., 'must be completed by 09:00') triggers condition d, overriding lower priority conditions.
+Selection: P0 if f is true; P1 if (e AND d) is true and f is false; P2 if (a AND b AND c) is true and f/e/d are false; P3 otherwise
 
-## Condition Evaluation Rules
-1. Check if sender is executive (e) → P0
-2. Check if deadline exists (d) → P1
-3. Check if no workaround (c) → P2
-4. Check if customer's business is affected (b) → P1
-5. Check if service failure reported (a) → P0
-6. Default to P3 if all false
+Dependencies: f requires urgent request; e AND d require executive sender and deadline; a AND b AND c require service failure, business impact, and no workaround
 
-## Priority Mapping
-- First true condition determines priority:
-  - (f) = P0
-  - (d) = P1
-  - (e) = P0
-  - (b) = P1
-  - (a) = P0
-  - (c) = P2
-- Default: P3 if all conditions false
+State transitions: f=true → P0; (e AND d)=true → P1; (a AND b AND c)=true → P2; all false → P3

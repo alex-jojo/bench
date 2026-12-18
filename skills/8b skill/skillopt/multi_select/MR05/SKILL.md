@@ -1,23 +1,18 @@
 
 
-## Policy Application Rule
-Always evaluate booking attributes (presentation, remote_attendees, training, large_meeting, breakout_groups) to determine device requirements. For each device:
-1. Check if it's required by any attribute combination
-2. Confirm current state matches target state
-3. Only toggle devices that need state changes
-4. Verify all required devices are on and others are off before calling ready
+## Device Requirements
 
-## Device Policy Rules
-1. For large_meeting=true, ensure devices a, c, e, f are on
-2. For breakout_groups=true, ensure devices d, x are off
-3. For training=true, ensure devices b, y are on
-4. For remote_attendees=true, ensure devices g, h are on
-5. Always verify all devices are in target state before calling ready
+- **Main lighting (a)**: Always required.
+- **Door occupancy sign (b)**: Always required.
+- **Video conferencing terminal (d)**: Required if `remote_attendees` is true.
+- **Projector (c)**: Required if `presentation` or `training` is true.
+- **Lectern amplification (e)**: Required if `presentation` or `training` is true.
+- **Shared whiteboard link (f)**: Required if `breakout_groups` is true and `remote_attendees` is true, or `training` is true.
+- **Background music (x)**: Required if `training` is true.
+- **Decorative lights (y)**: Required if `breakout_groups` is true and `large_meeting` is false.
 
-## Verification Procedure
-1. After each device change, cross-check with attribute requirements
-2. Maintain a checklist of all devices and their required states
-3. Only call ready when all required devices are on and all others are off
-
-## Sequential Device Adjustment
-Process devices one at a time, using reward feedback to confirm each correction before proceeding to the next device.
+## Excluded Devices
+- **Never enable** `e` (Lectern amplification) if `presentation` or `training` is false.
+- **Never enable** `f` (Shared whiteboard link) if `breakout_groups` is false and `remote_attendees` is false and `training` is false.
+- **Never enable** `x` (Background music) if `training` is false.
+- **Never enable** `y` (Decorative lights) if `breakout_groups` is false or `large_meeting` is true.

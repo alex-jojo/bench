@@ -1,16 +1,14 @@
 
 
-## Required Items Rule
-- Birthday card (c) required if birthday is true
-- Ribbon (e) and extra cushioning pad (f) required if gift_wrap is true
-- Brand sticker (x) required if member is true
-- Coaster (y) required if courier is true
-- Tasting sample (d) required if first_order is true
-- Never include items not explicitly required by these conditions
+## Required Items
+- Always pack `a` (Tea) and `b` (Cookies)
+- If `birthday` is true: pack `c` (Birthday card)
+- If `gift_wrap` is true: pack `x` (Brand sticker) and `e` (Decorative ribbon)
+- If `first_order` is true: pack `d` (Tasting sample) and `f` (Extra cushioning pad)
+- If `courier` is true: pack `f` (Extra cushioning pad)
 
-## Sealing Condition
-Only call seal when the box contains exactly the required items determined by the order attributes, with no extra items and no missing required items.
-
-Seal the box only after confirming all required items are included and no extras are present. Reserve one call to finish and verify the box contains exactly the required items.
-
-Pack each required item exactly once to avoid extra items. The first successful pack of each required item earns reward, while extra copies or unneeded items receive no reward.
+## State Transitions
+- Seal only when box contains exactly `a`, `b`, `x`, and `e` (if `gift_wrap` is true)
+- Seal only when box contains exactly `a`, `b`, `d`, and `f` (if `first_order` is true)
+- Seal only when box contains exactly `a`, `b`, and `f` (if `courier` is true)
+- Seal only when box contains exactly `a`, `b`, `c`, `x`, `e`, and `d` (if `birthday` and `first_order` are true)

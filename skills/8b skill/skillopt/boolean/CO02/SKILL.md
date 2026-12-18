@@ -1,13 +1,11 @@
 
 
-## Condition Evaluation Order
-Evaluate conditions in this priority: (c OR d OR e) > a > b. Check for directory components matching 'generated', 'v2', or 'models' at any depth first, then check if the directory after 'sdk/src/' or 'sdk/tests/' is 'payments', and finally check if path starts with 'sdk/tests'.
+Ordered decisions:
+1. If a (payments directory) → @example/payments
+2. Else if b (sdk/tests path) → @example/quality
+3. Else if (c OR d OR e) (generated/v2/models) → @example/sdk-tooling
+4. Else if f (filename ends with .py) → @example/quality
+5. Else → @example/core
 
-## Directory Matching Rules
-- For conditions c/d/e: Match any directory component at any depth
-- For condition a: Only check the immediate directory after 'sdk/src/' or 'sdk/tests/'
-- Ignore filename extensions and business purpose for directory analysis
-
-If any directory component is exactly `models` or `v2`, select @example/sdk-tooling.
-
-If the path starts with `sdk/tests/`, select @example/quality.
+Dependencies: a = (path starts with 'sdk/src/payments/' OR 'sdk/tests/payments/') AND (directory immediately after 'sdk/src/' or 'sdk/tests/' is 'payments')
+Dependencies: b = path starts with 'sdk/tests/'

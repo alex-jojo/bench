@@ -1,16 +1,17 @@
 
 
-## Condition Evaluation Priority
-1. If service failure (a) → P0
-2. If urgent request (f) → P0
-3. If deadline (d) → P1
-4. Default to P3
+Ordered decisions:
+1. If (a AND f) → P0
+2. Else if (e AND b) → P0
+3. Else if (d AND c) → P2
+4. Else P3
 
-## Executive Identification Rule
-Always verify sender's role in the email header for 'Chief Operating Officer' or equivalent executive titles
+Dependencies:
+- a = The email reports a service failure.
+- b = The customer's business is affected.
+- c = No workaround is available.
+- d = The email states a deadline for completing the work.
+- e = The sender is an executive.
+- f = The sender explicitly asks for urgent or immediate action.
 
-## Condition Evaluation
-Always evaluate conditions in the specified order. Use the first true condition to determine the priority level.
-
-## Fact Identification
-Extract specific facts from email content (e.g., deadlines, urgent requests) to trigger corresponding priority rules.
+Selection: P0 if (a AND f) or (e AND b); P2 if (d AND c); P3 otherwise

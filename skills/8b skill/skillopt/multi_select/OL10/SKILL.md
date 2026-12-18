@@ -1,14 +1,22 @@
 
 
-## Conditional section inclusion
-Add sections based on flag values:
-- Include section 'c' if cohort_training is true
-- Include section 'e' if cross_city_move or support_requested is true
-- Include section 'f' if normally_remote is true
+## Required Section Rules
 
-## Duplicate Check Rule
-Before appending a section, verify it does not already exist in the draft. If duplicate, skip the write operation.
+- **Always add** `a` (Appointment)
+- **Add** `c` (Training schedule) if `cohort_training` is true
+- **Add** `d` (Equipment handover) if `company_equipment` is true
+- **Add** `e` (Relocation support) if `cross_city_move` is true
+- **Add** `f` (Remote access) if `normally_remote` is true
 
-Verify no extra or duplicate sections are added to the draft to maintain compliance with required structure.
+## Conditional Sections
+- **Add** `x` (Referral award) if `cross_city_move` and `support_requested` are inverse
+- **Add** `y` (Anniversary benefit) if `support_requested` is false
 
-Populate fields using reference data from the work_order dictionary to ensure accuracy.
+## Excluded Sections
+- `b` (Onboarding contact) is never required
+
+a
+
+y
+
+x

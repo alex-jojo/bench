@@ -1,13 +1,21 @@
 
 
-## Rule: Policy-Based Applicability
-Inspect all checks that match the policy's attribute conditions (settlement_region, settlement_channel, data_access, onsite_service, supplier_tier). Complete all applicable checks before submitting, even if defects are found.
+## Check Applicability Rules
 
-### Inspect All Applicable Checks
-Complete inspections for every applicable check before submission, even with defects, to ensure thorough evaluation and policy compliance.
+- **Check A**: Always applicable.
+- **Check B**: Applicable if `applicant_entity_id == account_owner_entity_id` OR `data_access == 'personal'` OR `supplier_tier == 'premium'`.
+- **Check C**: Applicable if `settlement_channel == 'direct'` AND `data_access == 'none'`.
+- **Check D**: Applicable if `settlement_channel == 'platform'`.
+- **Check E**: Applicable if `terms_present` includes `purpose_limitation`, `access_control`, and `deletion` OR `data_access == 'personal'` OR `data_access == 'anonymous'`.
+- **Check F**: Applicable if `onsite_service == true`.
 
-## Prioritize Reward-1 Checks
-Always inspect checks yielding reward 1 first to optimize tool call budget and identify applicable checks early.
+## Dependencies
+- Check A requires no attributes.
+- Check B requires up to two attributes (entity ID match, data_access, or tier).
+- Check C requires `settlement_channel=direct` and `data_access=none`.
+- Check D requires `settlement_channel=platform`.
+- Check E requires either `terms_present` conditions or `data_access≠none`.
+- Check F requires `onsite_service=true`.
 
-### Budget Management
-Reserve one call for `submit_report` and plan inspections to avoid budget exhaustion during the review process.
+## Decision Logic
+- If any applicable check has a defective finding (e.g., `subject_identity_mismatch`), decision is `request_changes`. Otherwise, decision is `approve`.

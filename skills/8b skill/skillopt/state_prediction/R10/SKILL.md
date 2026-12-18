@@ -1,10 +1,15 @@
 
 
-Always check current track state before pressing buttons to determine add/remove operation.
+## Rule: Relationship Classification
+- Direct: Track exists between stations
+- Indirect: Stations connected via other tracks
+- Disconnected: No route connects stations
 
-## Rule: Single Button Action
-Always press each button once per action step. Repeated presses toggle tracks unpredictably.
+## Rule: K1 Toggle
+When the button is K1, the action toggles the presence of track AB. If AB exists, it is removed; if absent, it is added.
 
-Use the inspection_pairs mapping to select keys based on target station pairs.
+## Rule: K2 Toggle
+When the button is K2, the action toggles the presence of track CD. If CD exists, it is removed; if absent, it is added.
 
-When pressing a button, toggle the track between its assigned station pair (add if absent, remove if present).
+## Rule: K3 Toggle
+When the button is K3, the action toggles the presence of track BE. If BE exists, it is removed; if absent, it is added.

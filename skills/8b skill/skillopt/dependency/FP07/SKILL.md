@@ -1,13 +1,17 @@
 
 
-## Required Output Verification
-Before using the 'publish' tool, confirm all required outputs for the deliverable are in the confirmed inventory. For floor plans, this includes: wall_solids, walls_with_openings, floor_slabs, door_positions, and assembled_plan.
+## Dependency Rules
+- `resolve_door_positions` requires `trace_rooms` and `wall_network` to be available
+- `build_floor_slabs` requires `trace_rooms` and `wall_footprints` to be available
+- `cut_openings` requires `door_positions` and `wall_solids` to be available
+- `publish` requires `required_output` to be in available_outputs and `work_units` ≥ 0
+- `extract_wall_axes` must precede `split_intersections` and `weld_endpoints` in all valid sequences
 
-## Structural Preparation
-Always execute split_intersections, weld_endpoints, build_wall_footprints, and trace_rooms in sequence to establish foundational plan elements before generating deliverables.
+## Rule: Final Publication
+If required_output is in available_outputs and all dependencies for required_output are satisfied, then execute publish. This ends the work order with publication_accepted status.
 
-## Resolve Door Positions First
-Always perform `resolve_door_positions` before `cut_openings` to ensure accurate door placement in wall structures.
+## Rule: Floor Slabs Production
+If required_output == 'floor_slabs' and available_outputs contains 'room_boundaries' and 'wall_footprints', then execute build_floor_slabs. This produces floor_slabs required for task completion.
 
-## Direct Publication
-Publish the required output immediately after its generation, ensuring all dependencies are satisfied in the inventory before final submission.
+## Rule: Wall Openings Creation
+If required_output == 'walls_with_openings' and available_outputs contains 'door_positions' and 'wall_solids', then execute cut_openings. This produces walls_with_openings required for task completion.

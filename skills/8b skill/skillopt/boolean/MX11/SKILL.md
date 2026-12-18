@@ -1,10 +1,19 @@
 
 
-## Condition Evaluation Rules
-1. Check for explicit urgency (f) first: If sender explicitly requests urgent/immediate action (regardless of other factors), assign P0.
-2. If no urgency, check if (a AND d) OR (b AND e) → assign P1.
-3. If no urgency, service failure, or business impact, check for no workaround (c) → assign P2.
-4. Default to P3 if all conditions fail.
+Ordered decisions:
+1. (a AND b) → P0
+2. (c AND d) → P1
+3. (e AND f) → P2
+Default: P3
 
-## Deadline Priority Rule
-Always prioritize any stated deadline (d) over other conditions unless explicitly overridden by higher-priority conditions (a/f).
+Dependencies:
+- Condition 1 requires a=TRUE and b=TRUE
+- Condition 2 requires c=TRUE and d=TRUE
+- Condition 3 requires e=TRUE and f=TRUE
+- Default P3 if all conditions fail
+
+State transitions:
+- If (a AND b) is TRUE, set priority to P0
+- If (c AND d) is TRUE, set priority to P1
+- If (e AND f) is TRUE, set priority to P2
+- If all conditions fail, default to P3

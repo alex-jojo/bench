@@ -1,12 +1,41 @@
 
 
-## Valve Selection Rule
-When selecting valves, first compare assigned tanks (V1: A-B, V2: B-C, V3: C-D) using HIGH/EQUAL/LOW criteria. Prioritize valves that address tanks with the largest discrepancies from the goal state by calculating absolute differences between current and target levels for each tank.
+## Valve Comparison Case Determination
+- For V1: Compare A and B
+  - HIGH: A > B
+  - EQUAL: A == B
+  - LOW: A < B
+- For V2: Compare B and C
+  - HIGH: B > C
+  - EQUAL: B == C
+  - LOW: B < C
+- For V3: Compare C and D
+  - HIGH: C > D
+  - EQUAL: C == D
+  - LOW: C < D
 
-## Budget Optimization Rule
-Track remaining budget strictly. Prioritize valves that make the most progress toward the goal state per step - if any tank requires more than 1 step to correct, choose valves that reduce target discrepancies most effectively while conserving budget.
+## Valve Delta Rules
 
-## Valve Application Strategy
-Iteratively apply the same valve multiple times to achieve incremental level changes, then switch to other valves based on HIGH/EQUAL/LOW comparisons of assigned tanks.
+- **V1 (A & B)**:
+  - HIGH (A > B): [0, +1, 0, 0] (H09 step 4)
+  - EQUAL (A = B): [1, -1, -1, 0] (H01 step 1)
+  - LOW (A < B): [0, -1, 0, +1] (H01 step 1)
 
-For interconnected tank systems, alternate between adjacent valves (V1-V2, V2-V3) to systematically adjust connected tanks while using level comparisons to guide the sequence.
+- **V2 (B & C)**:
+  - HIGH (B > C): [-1, +1, -1, 0] (H01 step 1)
+  - EQUAL (B = C): [-1, -1, 0, 0] (H02 step 1)
+  - LOW (B < C): [0, -1, 0, 0] (H09 step 1)
+
+- **V3 (C & D)**:
+  - HIGH (C > D): [-1, 0, 0, -1] (H02 step 3)
+  - EQUAL (C = D): [0, 0, 0, 0] (H06 step 1)
+  - LOW (C < D): [-1, 0, -1, +1] (H07 step 2)
+
+## Delta Application
+Apply delta vector to all four tanks simultaneously. Clamp negative values to zero (e.g., H09 step 7 clamps A to 0).
+
+## State Transition Constraints
+- Each valve opens exactly once per action
+- Other valves remain inactive
+- All tank changes occur in parallel
+- No partial state updates allowed

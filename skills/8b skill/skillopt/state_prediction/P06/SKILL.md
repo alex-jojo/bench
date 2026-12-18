@@ -1,12 +1,31 @@
 
 
-## Sequential Clicking Strategy
-Always click cells in a sequence that incrementally aligns the current state with the goal, considering both cell values and glyph transition rules.
+## Glyph Transition Rules
 
-## Click Budget Management
-Plan clicks to ensure sufficient remaining actions for critical transformations, avoiding premature termination due to exhausted click budgets.
+- **g1**:
+  - Clicked cell flips (0→1 or 1→0)
+  - Adjacent cells (up/down/left/right) flip if clicked cell was 0
+  - Diagonals flip if clicked cell was 1
+  - neighbor_table_00_01_10_11 = [1, 1, 0, 0]
 
-## Verify Goal State
-Always check if current colors match goal_colors before making any click. If matched, terminate immediately with success.
+- **g2**:
+  - Clicked cell flips
+  - Right and bottom-right cells flip if clicked cell was 0
+  - Left and top-left cells flip if clicked cell was 1
+  - neighbor_table_00_01_10_11 = [1, 0, 1, 0]
 
-Prioritize clicks that reduce the difference between current and goal states by analyzing cell value-dependent transitions.
+- **g3**:
+  - Clicked cell flips
+  - Left and bottom-left cells flip if clicked cell was 0
+  - Right and top-right cells flip if clicked cell was 1
+  - neighbor_table_00_01_10_11 = [1, 1, 0, 0]
+
+## Terminal Reward Condition
+
+- Achieved only when:
+  1. Final colors exactly match goal_colors
+  2. remaining_clicks reaches 0
+  3. No chained clicks or boundary clipping effects alter the state
+
+## Rule: Simultaneous Updates
+All cell changes are applied simultaneously using the original board state before the click. Neighbors are updated based on their original values and the clicked cell's original value.

@@ -1,12 +1,9 @@
 
 
-## Condition Evaluation Rules
-1. Check if path starts with `sdk/tests/` → label @example/quality
-2. Check if directory after `sdk/src/` or `sdk/tests/` is exactly `payments` → label @example/payments
-3. Check for `generated`, `v2`, or `models` directories → label @example/sdk-tooling
-4. Default: @example/core
+Ordered decisions:
+1. If path starts with `sdk/src/payments/` or `sdk/tests/payments/` (a), label is @example/payments
+2. If path starts with `sdk/tests/` but not a (b), label is @example/quality
+3. If path contains `generated`, `v2`, or `models` (c) and not a/b, label is @example/sdk-tooling
+Default: @example/core
 
-## Priority Rules
-- Evaluate conditions in numerical order
-- Payment-related paths (rule 2) override all other conditions
-- Default label only applies when all conditions are false
+State transitions: if a is true → @example/payments; else if b is true → @example/quality; else if c is true → @example/sdk-tooling; else → @example/core

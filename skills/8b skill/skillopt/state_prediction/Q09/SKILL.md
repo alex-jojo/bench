@@ -1,18 +1,27 @@
 
 
-## Position-Based Action Selection
-Before pressing a key, always:
-1. Identify the color assigned to the key (e.g., K1=R)
-2. Find both cards of that color in the current queue
-3. Determine their positions:
-   - BOTH_LEFT: both in positions 1-3
-   - BOTH_RIGHT: both in positions 4-6
-   - SPLIT: one in each half
-4. Apply the corresponding action type (BOTH_LEFT/BOTH_RIGHT/SPLIT) for optimal rearrangement
+## Rule: Position State Detection
+- BOTH_LEFT: Both cards in positions 1-3
+- BOTH_RIGHT: Both cards in positions 4-6
+- SPLIT: One card in 1-3, one in 4-6
 
-## Key Rotation Strategy
-Always apply keys in the order K1 → K2 → K3 for color-based operations. This systematic approach ensures all color pairs are addressed in a predictable sequence.
+## Rule: Action Validation
+- Each press must: (1) Identify both cards of the key's color (2) Apply specific rearrangement based on positions (3) Maintain six-card queue (4) Not exceed budget
 
-Start by using K1 to address the R cards first, then proceed with K2 (B) and K3 (G) in sequence to handle remaining colors.
+## Rearrangement Rules
 
-Repeat the same key multiple times if cards are in a split position or require further adjustment. After each action, verify card positions to determine the next key selection and rearrangement strategy.
+- **K1 (R):**
+  - BOTH_LEFT: Move to positions 1 and 2 (front)
+  - BOTH_RIGHT: Move to positions 1 and 2 (front)
+  - SPLIT: Swap to positions 1 and 6
+
+- **K2 (B):**
+  - BOTH_LEFT/BOTH_RIGHT: Move to positions 1 and 2 (front)
+  - SPLIT: Swap to positions 1 and 6
+
+- **K3 (G):**
+  - BOTH_LEFT/BOTH_RIGHT: Move to positions 1 and 2 (front)
+  - SPLIT: Swap to positions 1 and 6
+
+## Exception: K1 (Red) BOTH_LEFT
+When both R cards are in positions 1-3, they are swapped with front positions (1 and 2) rather than moved to positions 4 and 5 as previously described.

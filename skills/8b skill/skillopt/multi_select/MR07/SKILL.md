@@ -1,15 +1,25 @@
 
 
-## Device Policy
-1. For each device, check if it is required by at least one of the booking attributes (presentation, remote_attendees, training, large_meeting, breakout_groups)
-2. Only activate devices explicitly mandated by the policy
-3. Deactivate devices only if they are not required by any attribute and were initially on
+## Device Enable Rules
+- Always enable `a` (Main lighting)
+- Always enable `b` (Door occupancy sign)
+- Always enable `e` (Lectern amplification)
+- Enable `c` (Projector) if `presentation` is true or `breakout_groups` is true
+- Enable `d` (Video conferencing terminal) if `remote_attendees` is true
+- Enable `f` (Shared whiteboard link) if `training` is true or `breakout_groups` is true
+- Enable `x` (Background music) if `breakout_groups` is true
+- Enable `y` (Decorative lights) if `presentation` is true
 
-## Attribute-driven configuration
-Evaluate booking attributes (presentation, remote_attendees, training, large_meeting, breakout_groups) to determine required device states. This ensures alignment with the fixed setup policy.
+## Device Constraints
+- `a`, `b`, and `e` are always required
+- `c` requires `presentation` = true or `breakout_groups` = true
+- `d` requires `remote_attendees` = true
+- `f` requires `training` = true or `breakout_groups` = true
+- `x` requires `breakout_groups` = true
+- `y` requires `presentation` = true
 
-## Final confirmation protocol
-Call `ready()` only when all required devices are explicitly set to their target states and all others are off. This guarantees compliance with the setup policy and avoids premature completion.
+## Validation Logic
+- Final on-list must match required devices exactly. Missing or extra devices cause failure. Required devices are determined by the five attributes without additional equipment
 
-## Sequential adjustment with verification
-Process one device at a time, checking its current state before modification. Verify the updated state after each change using reward feedback to confirm successful transitions.
+## Reward Mechanics
+- First valid enable_device call for a required device earns 1 reward. First valid call for an unnecessary device earns 0. Repeated enables or invalid calls earn 0. The final ready() call confirms the complete and correct device set

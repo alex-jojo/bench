@@ -1,13 +1,22 @@
 
 
-## general_prerequisites
-Before applying any processing tool, verify all required prerequisites are present in available_outputs. If missing, prioritize operations that generate those prerequisites first.
+## Dependencies
+- **load_dictionary**: Requires `base_worksheet` (from starting_stock) and absence of `dictionary_attached`. Produces `dictionary_attached`.
+- **expand_account**: Requires `base_worksheet` (from starting_stock) and absence of `account_expanded`. Produces `account_expanded`.
+- **expand_store**: Requires `base_worksheet` (from starting_stock) and absence of `store_expanded`. Produces `store_expanded`.
+- **map_lines**: Requires `dictionary_attached` (from load_dictionary) and `account_index` (from index_accounts). Produces `mapped_rows`.
+- **aggregate**: Requires `mapped_rows` (from map_lines) and `store_expanded` (from starting_stock or expand_store). Produces `store_totals`.
 
-## Always inspect first
-Begin every task with an inspect action to establish available outputs, resource limits, and required outputs.
+## map_lines Prerequisites
+When `source_rows` and `account_index` are present, execute `map_lines` to produce `mapped_rows`. Otherwise, this operation voids the candidate.
 
-## Expand critical groups first
-Expand account, period, and store groups sequentially to unlock required outputs. Inspect after each expansion to confirm availability.
+```
+if source_rows exists and account_index exists:
+  perform map_lines
+else:
+  candidate_void
+```
 
-## tool_order_check
-Follow the listed_tool_order sequence to ensure prerequisites are met for each operation.
+Ordered decisions: If required_output is 'store_expanded', then 'expand_store' must be called before 'publish'.
+
+Dependencies: To produce 'account_index', 'index_accounts' must be called before 'publish'.

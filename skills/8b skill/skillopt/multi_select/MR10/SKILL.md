@@ -1,26 +1,29 @@
 
 
-## Device Configuration Policy
-1. For each device, determine required state based on booking attributes:
-   - Training sessions require devices a, b, c
-   - Large meetings require devices d, e
-   - Breakout groups require devices x, y
-   - Presentations require projector and screen
-   - Remote attendees require internet and conferencing tools
-2. Verify all required devices are on and others are off before calling ready
-3. Never modify devices not specified in the policy
+## Device Requirements
 
-## Adjust device states based on booking attributes
-- Turn on devices required by attributes (presentation, remote_attendees, training, large_meeting, breakout_groups)
-- Turn off devices not required by attributes
-- Follow the fixed policy of always required, never required, or conditional on at most two attributes
+| Device | Required When |
+|--------|--------------|
+| **a** (Main lighting) | `large_meeting == true` |
+| **b** (Door occupancy sign) | `remote_attendees == true` or `large_meeting == true` |
+| **c** (Projector) | `presentation == true` or `training == true` |
+| **d** (Video conferencing terminal) | `remote_attendees == true` or `training == true` or `presentation == true` |
+| **e** (Lectern amplification) | `training == true` |
+| **f** (Shared whiteboard link) | `breakout_groups == true` and `remote_attendees == true` |
+| **x** (Background music) | Never required |
+| **y** (Decorative lights) | Never required |
 
-## Final State Validation
-1. After adjusting devices, cross-check current on-list with target configuration
-2. Confirm no devices are left in incorrect states
-3. Only call ready when all requirements are fully satisfied
+## Ordered Enablement
 
-## Finalize setup
-- Call ready() after all device adjustments are completed
-- Ensure no unnecessary devices remain on
-- Confirm all required devices are in their target states before finalizing
+1. Always enable **a** and **b** first.
+2. If `presentation == true` → enable **c** and **e**.
+3. If `remote_attendees == true` → enable **d**.
+4. If `training == true` → enable **e** (if not already enabled).
+5. If `breakout_groups == true` and `remote_attendees == true` → enable **f**.
+6. Only enable **x** if `presentation == false` and `breakout_groups == false`.
+
+## Exclusions
+
+- **x** and **y** are never required under any conditions.
+- Never enable **d** unless `remote_attendees == true`, `training == true`, or `presentation == true`.
+- **e** is required for `training == true` regardless of `presentation`.

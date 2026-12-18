@@ -1,14 +1,9 @@
 
 
-## Rule: Evaluate item requirements
-Check order attributes (birthday, member, first_order, gift_wrap, courier) to determine which shelf items are required. Each item may be required based on up to two attributes.
+Always include item a (Tea), item b (Cookies), and item d (Tasting sample).
 
-## Item Selection Rules
-- If gift_wrap is true, always include decorative ribbon (e) and brand sticker (x). If birthday is true, include birthday card (c). If courier is true, include cushioning pad (f).
-- If first_order is true, include brand sticker (x). Exclude coaster (y) and tasting sample (d) when gift_wrap is false.
-- Include tasting sample (d) when both first_order and gift_wrap are true
+State transitions: seal only when all required items are present and no others
 
-## Sealing Protocol
-- Only call seal when box contains exactly all required items (no extras, no omissions). Verify via: 1) Check required item counts, 2) Confirm no unneeded items are present. Ensure exactly one unit of every required item and no other items before sealing
+If courier is true, include item f (Extra cushioning pad).
 
-Pack each required item exactly once, in any order. Multiple packs of the same item will not earn additional rewards.
+If gift_wrap is true and courier is false, include item e (Decorative ribbon).

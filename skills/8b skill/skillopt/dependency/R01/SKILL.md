@@ -1,13 +1,27 @@
 
 
-## Prerequisite Check
-Before using any tool, verify that all required outputs are present in available_outputs. If any prerequisite is missing, use 'inspect' to identify missing components before proceeding.
+## Mapping Requirements
+| Condition | Action |
+|----------|--------|
+| required_output = 'mapped_rows' and 'account_index' available | Call 'map_lines' after 'account_expanded' |
+| 'dictionary_attached' and 'source_rows' available | Call 'map_lines' to produce 'mapped_rows' |
+| Missing 'source_rows' | Void candidate when 'map_lines' is applied |
+| Missing 'mapped_rows' | Void candidate when 'aggregate' is applied
 
-## Expand Groups Sequentially
-Expand period, store, and account groups in that order to unlock required outputs. This ensures all prerequisite expansions are completed before processing steps.
+## Core Processing Flow
+1. If 'base_worksheet' available → call 'expand_account' for 'account_expanded'
+2. If 'account_expanded' available → call 'index_accounts' for 'account_index'
+3. If 'dictionary_attached' available → call 'load_dictionary' for 'dictionary_attached'
+4. If 'mapped_rows' available → call 'aggregate' for 'store_totals'
+5. If 'period_expanded' available → call 'expand_period' for 'period_expanded'
 
-## Process After Expansions
-Only perform mapping or dictionary loading operations after all required group expansions have been completed. This avoids irreversible failures from missing prerequisites.
+## Publication Condition
+When 'required_output' is in available_outputs and no further processing is needed → call 'publish' to finalize task
+- **Failure**: Rejected if any required_output is missing
+- **Validation**: 'publish' requires exactly 'required_output' to be in available_outputs
 
-## Check Required Output
-Before publishing, verify the required output exists in available_outputs. If missing, perform the operation that generates it before proceeding.
+## Dependency Chain
+- 'load_dictionary' requires dictionary to be in starting_stock
+- 'expand_account' requires 'dictionary_attached' to be present
+- 'expand_store' requires 'account_expanded' to be available
+- 'index_accounts' requires 'account_index' not to be in available_outputs

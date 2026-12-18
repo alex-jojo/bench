@@ -1,22 +1,26 @@
 
 
-## Submission Check
-Only submit when all required sections are present with correct field values. Verify no extra sections exist before final submission.
+## Required Section Rules
+- **Always add** `a` (Appointment), `b` (Onboarding contact), `x` (Referral award), and `y` (Anniversary benefit)
+- **Add** `c` (Training schedule) if `cohort_training` is true and `normally_remote` is true
+- **Add** `d` (Equipment handover) if `support_requested` is true
+- **Add** `e` (Relocation support) if `support_requested` is true
+- **Add** `f` (Remote access) if `normally_remote` is false
 
-## Field Validation Rule
-Verify field values match work_order reference. For example:
-- 'access_slot' must use the exact value from reference
-- 'training_date' must match the reference's date format
-Always confirm field values align with the work_order's reference data before writing.
+## Fact-Section Mapping
+- `cohort_training == true` and `normally_remote == true` → require `c`
+- `support_requested == true` → require `d` and `e`
+- `normally_remote == false` → require `f`
+- All other sections are prohibited
 
-## Section Exclusion Rule
-Never include sections not specified in the policy. Common errors include adding sections 'x', 'y', or 'z' when they are not required. Check the draft before appending to avoid duplicates.
+## Validation Constraints
+- `a`, `b`, `x`, and `y` must be present in all valid submissions
+- `c` is required exactly once when `cohort_training` and `normally_remote` are true
+- `d` and `e` are required exactly once when `support_requested` is true
+- `f` is required exactly once when `normally_remote` is false
 
-## Section Selection Rule
-When choosing sections, evaluate the five flags (cohort_training, company_equipment, cross_city_move, support_requested, normally_remote). Each section is required if it matches **at least one** of the following:
-1. `cross_city_move` is true → include relocation-related sections
-2. `support_requested` is true → include relocation support sections
-3. `company_equipment` is true → include equipment sections
-4. `normally_remote` is true → include remote work sections
-5. `cohort_training` is true → include training sections
-Always verify that a section's fields match the work_order's reference data before writing.
+## Exclusion Rules
+- `c` is never required unless `cohort_training` and `normally_remote` are both true
+- `d` and `e` are never required unless `support_requested` is true
+- `f` is never required unless `normally_remote` is false
+- No section may be added if it does not match the above inclusion criteria

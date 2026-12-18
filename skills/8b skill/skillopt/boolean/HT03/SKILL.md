@@ -1,9 +1,21 @@
 
 
-## Condition Evaluation Priority
-Evaluate conditions in strict order: a → b → c. The first true condition determines the selection. If all false, use the default option.
+## Ordered Conditions
+1. a = meeting before 09:00 → Songting Hotel
+2. e = first visit → Yunbo Hotel
+3. d = arrival after 22:00 → Qinglan Hotel
+4. c = 3+ nights → Hechuan Hotel
+Default → Qinglan Hotel
 
-## Arrival Time Threshold
-For condition d, arrival at 22:00 or later on the check-in date is required. Times like 21:59 are explicitly excluded.
+## Dependencies
+- a requires meeting before 09:00
+- e requires first visit
+- d requires arrival after 22:00
+- c requires 3+ consecutive nights
+- b requires train intercity leg (true for train, false for coach/flight/car)
+- f requires at least two people
 
-If the lead guest's first visit to the destination city (e) is true, select Songting Hotel.
+## Selection Constraints
+- Evaluate a → e → d → c in order
+- Hotels are uniquely assigned to conditions
+- Default (all false) selects Qinglan Hotel

@@ -1,9 +1,18 @@
 
 
-Check the current state (0/1) of the cell before applying any transition rule.
+## Glyph Transition Rules
 
-Evaluate the effect of each potential click on the goal state before executing, prioritizing cells that contribute most to the goal.
+### g1:
+- Clicked=0: Flip cell to 1, no neighbor changes
+- Clicked=1: Flip cell to 0, flip right and down neighbors
 
-After each action, check if the current state matches the goal. If not, adjust the strategy to prioritize remaining clicks towards the goal.
+### g2:
+- Clicked=0: Flip cell to 1, flip up and down neighbors
+- Clicked=1: Flip cell to 0, flip left and right neighbors
 
-Use the same button multiple times to toggle cell states when needed for progress.
+### g3:
+- Clicked=0: Flip cell to 1, no neighbor changes
+- Clicked=1: Flip cell to 0, no neighbor changes
+
+## Terminal State:
+- When remaining_clicks=0: terminal_reward=1 if colors match goal_colors, else 0

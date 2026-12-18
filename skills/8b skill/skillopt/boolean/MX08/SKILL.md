@@ -1,18 +1,21 @@
 
 
-## Priority Rules
-1. If (d) email states a deadline OR (f) sender explicitly asks for urgent action → P0
-2. If (a) service failure AND (b) customer affected → P1
-3. If (c) no workaround → P2
-4. Default: P3
+Ordered decisions:
+1. If (e AND f) → P0 (executive urgent request)
+2. Else if (a AND d) → P1 (service failure with deadline)
+3. Else if (b OR c) → P2 (customer impact or no workaround)
+4. Else P3 (default)
 
-## Condition Evaluation
-- Always check (d) and (f) first
-- (e) executive status only matters if other conditions are false
-- Deadline priority overrides all other factors
-- Check (a) with (d OR e) first
-- Check (b AND c) next
-- Check (f) finally
+Dependencies:
+- e: Sender is executive
+- f: Urgent request
+- a: Service failure
+- d: Deadline
+- b: Customer impact
+- c: No workaround
 
-## Priority Rule: Executive or Critical Service
-If sender is executive (e) OR (a AND b), assign P0.
+State transitions:
+- Evaluate (e AND f) first
+- Then (a AND d)
+- Then (b OR c)
+- Default to P3 if all conditions false

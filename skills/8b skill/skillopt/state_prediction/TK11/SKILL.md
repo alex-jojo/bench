@@ -1,17 +1,25 @@
 
 
-## Iterative Valve Application
-Repeat valves for incremental adjustments. Use the order V3 → V2 → V1 to systematically address tanks C/D, B/C, and A/B while leveraging comparison results (HIGH/EQUAL/LOW) for decision-making.
+## Valve Delta Rules
 
-## Valve Effect Rule
-For each comparison result:
-- HIGH: Decrease left tank, increase right tank
-- EQUAL: Keep both tanks unchanged
-- LOW: Increase left tank, decrease right tank
-Apply these changes to all tanks simultaneously.
+- **V1 (A & B):**
+  - HIGH (A > B): [0, +1, 0, 0]
+  - EQUAL (A == B): [0, 0, 0, 0]
+  - LOW (A < B): [0, -1, 0, 0]
 
-## Valve Comparison Rule
-When selecting a valve, compare its assigned tanks (V1: A-B, V2: B-C, V3: C-D). Use HIGH if left > right, EQUAL if equal, LOW if left < right. This determines the valve's effect.
+- **V2 (B & C):**
+  - HIGH (B > C): [0, 0, 0, -1]
+  - EQUAL (B == C): [0, 0, 0, 0]
+  - LOW (B < C): [0, -1, 0, +1]
 
-## Budget Optimization Rule
-Track remaining budget and prioritize valves that directly impact goal tanks. If steps exceed 75% of budget, prioritize valves that make the most progress toward the goal state. Avoid redundant operations that don't advance toward the target state.
+- **V3 (C & D):**
+  - HIGH (C > D): [0, 0, -1, -1]
+  - EQUAL (C == D): [0, 0, 0, 0]
+  - LOW (C < D): [0, 0, +1, +1]
+
+## State Transition Rules
+
+1. Only the specified valve opens; others remain inactive.
+2. Comparison case determined by the valve's assigned tanks before operation.
+3. Delta applied **only to the two tanks the valve affects**, not all four.
+4. Clamp all tank levels to zero post-update.

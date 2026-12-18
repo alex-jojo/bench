@@ -1,13 +1,27 @@
 
 
-## Condition Evaluation Rules
-1. Check if path starts with `sdk/tests/` → label @example/quality
-2. Check if directory after `sdk/src/` or `sdk/tests/` is exactly `payments` → label @example/payments
-3. Check for any occurrence of `generated`, `v2`, or `models` at any depth → label @example/sdk-tooling
-4. Default: filename ends with `.py` → label @example/core
+## Ordered Decisions
+1. If (path starts with `sdk/tests/`) → @example/quality
+2. If (directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`) → @example/payments
+3. If (any directory component is `generated`, `v2`, or `models`) → @example/sdk-tooling
+4. Else if (filename ends with `.py`) → @example/core
 
-## Priority Rules
-- Always evaluate conditions in this exact order
-- Use first matching condition; do not skip or reorder checks
-- For `generated`, `v2`, and `models`: scan all directory components (excluding filename) at any level of nesting
-- Use regex pattern matching for directory components: `.*?(generated|v2|models).*?`
+## Dependencies
+- `sdk/tests/` prefix → @example/quality
+- `payments` directory → @example/payments
+- `generated`, `v2`, or `models` directory → @example/sdk-tooling
+- `.py` filename → @example/core
+
+## Conditions
+- a: directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`
+- b: path starts with `sdk/tests/`
+- c: any directory component is exactly `generated`
+- d: any directory component is exactly `v2`
+- e: any directory component is exactly `models`
+- f: filename ends with `.py`
+
+## Selection Logic
+- If b → @example/quality
+- Else if a → @example/payments
+- Else if (c OR d OR e) → @example/sdk-tooling
+- Else → @example/core

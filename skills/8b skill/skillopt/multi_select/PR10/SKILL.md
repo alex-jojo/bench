@@ -1,10 +1,29 @@
 
 
-## Inspection Completion
-Always inspect all applicable checks in sequence. Complete the full inspection workflow before submitting. Do not submit until every check that applies to the application has been inspected and documented.
+## Applicability Rules
+- **Check A**: Always applicable
+- **Check B**: Always applicable
+- **Check C**: settlement_channel == 'direct' AND settlement_region == 'domestic'
+- **Check D**: settlement_channel == 'platform'
+- **Check E**: data_access == 'personal' AND supplier_tier == 'premium'
+- **Check F**: onsite_service == true AND supplier_tier == 'premium'
 
-## Report completeness
-Include every applicable check in the report, regardless of reward status. Use 'request_changes' if any applicable finding is defective. After inspecting all applicable checks, submit a report containing every check with findings and evidence_id from this episode.
+## Check Conditions
+- **A**: applicant_name == credential_name
+- **B**: applicant_entity_id == account_owner_entity_id
+- **C**: document_number, issuer_verification, validity_on_application_date present
+- **D**: authorizing_entity, signature_verification present
+- **E**: purpose_limitations, access_controls, deletion_terms present
+- **F**: applicant_entity_id == employer_entity_id AND qualification_valid == true
 
-## Check Selection
-Inspect checks based on application attributes: settlement_region, settlement_channel, data_access, onsite_service, and supplier_tier. Use attribute combinations to determine applicability. Prioritize checks likely to be applicable to optimize tool call budget.
+## Inspection Requirements
+- Inspect all checks with `reward == 1` before submission.
+- Exclude checks with `reward == 0` (inapplicable or uninspected).
+- Include only checks where applicability conditions are met and inspected.
+
+## Dependencies
+- Check C: settlement_channel, settlement_region
+- Check D: settlement_channel
+- Check E: data_access, supplier_tier
+- Check F: onsite_service, supplier_tier
+- Check A/B: supplier_tier

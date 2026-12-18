@@ -1,13 +1,21 @@
 
 
-## Input Verification Rule
-Before executing any processing step, check starting_stock and available_outputs to confirm all required inputs are present. Use the inspect tool to validate availability of prerequisites before proceeding.
+## Required Output Dependencies
+- **product-solis** requires `output:assemble_unit` and `output:package_unit`
+- **product-luma** requires `output:form_core` and `output:package_unit`
+- **assemble_unit** requires `output:form_core` and `output:treat_core`
 
-## Submission Verification Rule
-Before using finish_work_order or deliver, explicitly check available_outputs to ensure all required outputs specified in the task are present. Use inspect to confirm completion of all necessary processing steps.
+## Submission Rule
+Use `finish_work_order` only when all required outputs for the target are present in `available_outputs`.
 
-### Inspect Before Processing
-Always inspect initial state to identify available outputs and determine required processing steps. This prevents unnecessary operations and ensures prerequisites are met.
+## Processing Step Order
+- Processing must follow fixed acceptance rules: `activate_joint` → `shape_joint` → `assemble_unit` → [optional: `tune_unit`, `package_unit`] for delivery tasks. Disrupting this order (e.g., skipping `shape_joint`) leads to task failure.
 
-### Inspect After Processing
-Verify output availability through inspection after each processing step. This confirms successful completion and ensures outputs meet acceptance criteria before proceeding.
+## Submission Tool Selection
+- If task requires 'product-luma' or 'product-solis', use `finish_work_order` as submission tool after completing `activate_joint`, `shape_joint`, and `assemble_unit`.
+- If task requires 'delivered', use `deliver` as submission tool after completing `activate_joint`, `shape_joint`, `assemble_unit`, `tune_unit`, and `package_unit`.
+
+## Rule: package_unit prerequisites
+- **Condition**: `assemble_unit` and `tune_unit` must be completed
+- **Effect**: `package_unit` can be executed
+- **Precedence**: Requires both outputs in available_outputs

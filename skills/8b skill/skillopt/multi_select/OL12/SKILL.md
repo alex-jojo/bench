@@ -1,9 +1,9 @@
 
 
-## Use reference data exactly as provided\nCopy all field values directly from the reference material without modification. Incorrect values are the primary cause of failed letters.
+add_section(b) if cross_city_move is true
 
-## Avoid duplicate sections\nTrack written sections to prevent repetition. Duplicate sections earn zero credit and may trigger validation failures.
+add_section(e) if cross_city_move is true and support_requested is false or support_requested is true
 
-## Submit only after complete validation\nCall submit only when the draft contains exactly one copy of every required section with all fields correct. Reserve one call for final submission.
+add_section(d) if company_equipment is false and cross_city_move is true
 
-## Write sections in sequential order\nAlways begin with section 'a' for position/start date, followed by 'b' for contact info, then add conditional sections based on flags in the order: c, d, e, f.
+add_section(y) if cross_city_move is true or support_requested is true

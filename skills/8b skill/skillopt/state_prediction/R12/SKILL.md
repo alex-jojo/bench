@@ -1,10 +1,21 @@
 
 
-When pressing a button, verify the inspection_pairs mapping to identify the exact track pair associated with the button. Only modify that specific track, preserving all other tracks unchanged.
+## Rule: K1 (AB)
+- **Direct**: Remove AB if AB exists.
+- **Indirect**: Add AB if A and B are connected through other stations.
+- **Disconnected**: Add AE if no route connects A and B.
 
-## Key-Effect Mapping
-When pressing a key, first verify its assigned station pair from inspection_pairs. Always add the track if it's absent, or remove it if present, while preserving all other tracks.
+## Rule: K2 (CD)
+- **Direct**: Remove CD if CD exists.
+- **Indirect**: Add CD if C and D are connected through other stations.
+- **Disconnected**: Add CD if no route connects C and D.
 
-Use inspection pairs to target tracks aligned with the goal. Press buttons repeatedly to toggle track presence until the desired state is achieved, verifying each change against the goal configuration.
+## Rule: K3 (BE)
+- **Direct**: Remove BE if BE exists.
+- **Indirect**: Add BE if B and E are connected through other stations.
+- **Disconnected**: Add BD if no route connects B and E.
 
-After each action, evaluate the track configuration to adjust subsequent actions, ensuring all tracks in the goal state are present and those not in the goal are absent.
+## Relationship Classification
+- **Direct**: Track exists between stations
+- **Indirect**: Stations connected via other stations
+- **Disconnected**: No route exists

@@ -1,19 +1,21 @@
 
 
-## Device Adjustment
-Evaluate booking attributes (presentation, training, large_meeting) to determine required device states. Adjust devices one at a time based on these attributes, confirming the updated state after each action.
+## Device Enable Rules
+- Always enable device `a` (Main lighting)
+- Always enable device `b` (Door occupancy sign)
+- Always enable device `e` (Lectern amplification)
+- Enable device `c` (Projector) if `presentation` is true
+- Enable device `d` (Video conferencing terminal) if `remote_attendees` is true
+- Enable device `f` (Shared whiteboard link) if `breakout_groups` is true
 
-## Device Requirement Rules
-- If large_meeting is true, ensure devices a, b, c, d, y are on
-- If breakout_groups is true, ensure devices x, y, z are on
-- If remote_attendees is true, ensure device d is on
-- If training is true, ensure devices e, f are on
-- If presentation is true, ensure device f is on
-- If remote_attendees is true and training is true, ensure all remote access devices and training equipment are on
-- Never modify devices not specified in the policy
+**Never enable**: `y` (Decorative lights), `x` (Background music)
 
-## Finalization
-Call ready() only after confirming all required devices are on and all others are off. Reserve one action call for final confirmation.
+## Dependency Constraints
+- `d` requires `remote_attendees` = true
+- `c` requires `presentation` = true
+- `f` requires `breakout_groups` = true
 
-## Device Policy
-Always verify final state matches required devices before calling ready
+## State Transitions
+- `a` and `b` must be enabled before `ready()`
+- `d` must be enabled before `ready()` if `remote_attendees` is true
+- `ready()` fails if any required device is missing or any unnecessary device is enabled

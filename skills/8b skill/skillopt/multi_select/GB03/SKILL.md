@@ -1,10 +1,16 @@
 
 
-When determining required items, cross-check each shelf item against the order attributes (birthday, member, first_order, gift_wrap, courier) using the fixed policy. Only include items explicitly required by the policy for the current attribute combination.
+## Mandatory Items
+- Always pack `a` (Tea) and `b` (Cookies) regardless of attributes.
 
-If gift_wrap is true, include e (Decorative ribbon) and c (Birthday card) if birthday is true. If first_order is true, include d (Tasting sample). If member is true, include x (Brand sticker). Only pack items explicitly required by at most two attributes; exclude all others.
+## Conditional Items
+- Pack `d` (Tasting sample) if `first_order` is true.
+- Pack `c` (Birthday card) if `birthday` is true.
+- Pack `f` (Extra cushioning pad) if `gift_wrap` is true or `courier` is true.
+- Pack `e` (Decorative ribbon) if `gift_wrap` is true or `courier` is false.
 
-## Seal only when complete
-Call seal() only after the box contains exactly one unit of every required item and no other items. Reserve one tool call to seal the box after confirming all required items are packed.
+## Exclusions
+- `y` (Coaster) and `x` (Brand sticker) are never required.
 
-Before sealing, verify that the box contains exactly one unit of every required item and no additional items. Use the policy to confirm completeness.
+## Sealing Condition
+- Seal only when box contains exactly the required items defined by the above rules and no others

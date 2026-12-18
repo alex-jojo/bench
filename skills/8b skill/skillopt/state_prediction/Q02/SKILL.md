@@ -1,18 +1,27 @@
 
 
-## Position Detection
-1. For each key, identify both cards of its color
-2. Classify positions as BOTH_LEFT (1-3), BOTH_RIGHT (4-6), or SPLIT (cross-half)
-3. Verify positions before selecting keys
+## Key Rearrangement Rules
 
-## Action Efficiency
-1. Verify each action changes the queue; if not, switch keys to avoid redundant actions
-2. Track card positions for each color to ensure all required swaps are completed within the budget
+### K1 (B)
+- **BOTH_LEFT**: Move left B to 1, right B to 4
+- **BOTH_RIGHT**: Move left B to 3, right B to 5
+- **SPLIT**: Move left B to 2, right B to 4
 
-## Key Selection Strategy
-1. Use K1 for blue (B) when cards are in positions 4-6
-2. Use K3 for red (R) when cards are in positions 1-3
-3. Use K2 for green (G) when cards are split between halves
-4. Prioritize keys required for the goal state's color mismatch
+### K2 (G)
+- **BOTH_LEFT**: Move left G to 1, right G to 2
+- **BOTH_RIGHT**: Move left G to 3, right G to 5
+- **SPLIT**: Move left G to 6, right G remains
 
-Process colors in K1→K2→K3 order. For each color, repeatedly apply the corresponding key until both cards are in correct positions using BOTH_LEFT/BOTH_RIGHT/SPLIT rearrangement rules.
+### K3 (R)
+- **BOTH_LEFT**: Move left R to 1, right R to 2
+- **BOTH_RIGHT**: Move left R to 1, right R remains
+- **SPLIT**: Move left R to 2, right R remains
+
+### General Application
+- Apply case-specific rules based on initial card positions: BOTH_LEFT (both in 1-3), BOTH_RIGHT (both in 4-6), SPLIT (one in each half). Actions preserve card IDs and cost 1 budget each.
+
+## Rule: Case Detection
+- **BOTH_LEFT**: Both cards in positions 1-3
+- **BOTH_RIGHT**: Both cards in positions 4-6
+- **SPLIT**: One card in 1-3, one in 4-6
+- Use this detection to apply the corresponding rearrangement rule for each key.

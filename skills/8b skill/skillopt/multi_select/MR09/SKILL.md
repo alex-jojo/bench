@@ -1,17 +1,29 @@
 
 
-## Attribute-Based Decision Making
-Use booking attributes (presentation, remote_attendees, training, large_meeting, breakout_groups) to determine device states according to the fixed setup policy. Evaluate each device's required state independently.
+## Device Requirements
 
-## Device State Policy
-1. For each device, determine required state based on booking attributes:
-   - Required when (training AND breakout_groups) OR (presentation AND remote_attendees)
-   - Never required if large_meeting is true
-2. Compare initial_on list with derived target states
-3. Only toggle devices that differ between initial and target states
+| Device | Condition |
+|--------|----------|
+| **a** (Main lighting) | Always required |
+| **b** (Door occupancy sign) | `large_meeting` is true |
+| **c** (Projector) | `presentation` or `large_meeting` is true |
+| **d** (Video conferencing terminal) | `training` is true or `remote_attendees` is true |
+| **e** (Lectern amplification) | `presentation` is true and `breakout_groups` is false |
+| **f** (Shared whiteboard link) | `breakout_groups` is true and `remote_attendees` is true OR `training` is true |
+| **y** (Decorative lights) | Never required |
+| **x** (Background music) | Never required |
 
-## Sequential Device Adjustment
-Modify devices one at a time, verifying the updated on-list after each action. Correct discrepancies by turning devices on/off as needed while maintaining the sequential process.
+## Execution Order
 
-## Final Confirmation
-Call `ready()` only when all required devices are on, all others are off, and the final state matches the target configuration. Ensure no devices remain in incorrect states.
+1. Enable **a** (always required)
+2. Enable **b** if `large_meeting`
+3. Enable **c** if `presentation` or `large_meeting`
+4. Enable **d** if `training` or `remote_attendees`
+5. Enable **f** if `breakout_groups` and `remote_attendees` or `training`
+6. Enable **e** if `presentation` and `breakout_groups` is false
+7. Skip **y/x** in all cases
+
+## Exclusions
+
+- **Never enable** `y` (Decorative lights) or `x` (Background music) under any condition.
+- **Do not enable** unnecessary devices (e.g., `c` without `presentation`/`large_meeting`, `d` without `training`/`remote_attendees`)

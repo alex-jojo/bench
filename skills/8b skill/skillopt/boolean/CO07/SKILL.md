@@ -1,10 +1,13 @@
 
 
-## Condition Priority
-Evaluate condition a (payments directory structure) before any other conditions. If a is true, select @example/payments immediately.
+## Ordered decisions
+1. If `a` is true (directory immediately after sdk/src/ or sdk/tests/ is exactly payments), choose `@example/payments`.
+2. If `b` is true (path starts with sdk/tests/), choose `@example/quality`.
+3. If `c`, `d`, `e`, or `f` is true (contains generated/v2/models or .py), choose `@example/core`.
+Default: `@example/sdk-tooling`.
 
-b = If path starts with `sdk/tests/`, use `@example/quality` (priority over other conditions).
+Condition a: directory immediately after sdk/src/ or sdk/tests/ is exactly payments
 
-If the path contains 'generated', 'v2', or 'models' at any depth, assign to @example/payments.
+Condition b: path starts with sdk/tests/
 
-a = Check if the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments` (e.g., `sdk/src/payments/` or `sdk/tests/payments/`). Use `@example/payments` if true.
+Dependencies: a requires payments directory; b requires sdk/tests prefix; (c/d/e/f) requires generated/v2/models/.py in path

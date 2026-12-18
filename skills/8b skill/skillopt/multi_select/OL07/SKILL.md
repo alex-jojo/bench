@@ -1,13 +1,40 @@
 
 
-## Mandatory Sections
-Always include sections a and b in every onboarding letter. These sections contain essential employee information that is always required.
+## Required Sections
+- **a** (Appointment): Always required
+- **b** (Onboarding contact): Required if `cross_city_move == true`
+- **c** (Training schedule): Always required
+- **d** (Equipment handover): Always required
+- **e** (Relocation support): Required if `support_requested == true`
+- **f** (Remote access): Required if `normally_remote == true`
+- **x** (Referral award): Required if `cross_city_move == true AND support_requested == true`
+- **y** (Anniversary benefit): Required if `cross_city_move == true AND normally_remote == true`
 
-## Conditional Sections
-Include section c when cohort_training is true. Include section e when support_requested is true. Include section f when cross_city_move or normally_remote is true. These conditions align with the policy's requirement to evaluate sections based on up to two attributes.
+## Decision Logic
+1. **a** must be added first (always required)
+2. **b** is required only when `cross_city_move == true`
+3. **c** is always required
+4. **d** is always required
+5. **e** is required only when `support_requested == true`
+6. **f** is required only when `normally_remote == true`
+7. **x** is required only when `cross_city_move == true AND support_requested == true`
+8. **y** is required only when `cross_city_move == true AND normally_remote == true`
 
-## Rule: Field Value Verification
-For each required section, copy fields exactly from the reference data. Validate that all field values match the work_order before writing.
+## Validation Rules
+- If `cross_city_move == true` and **b** is missing → failure
+- If **c** is missing → failure
+- If **d** is missing → failure
+- If `support_requested == true` and **e** is missing → failure
+- If `normally_remote == true` and **f** is missing → failure
+- If `cross_city_move == true AND support_requested == true` and **x** is missing → failure
+- If `cross_city_move == true AND normally_remote == true` and **y** is missing → failure
 
-## Rule: Duplicate Prevention
-Track written sections to avoid duplicates. If a section is already in the draft, skip writing it again.
+## Reward Constraints
+- **a** always grants +1 reward
+- **b** grants +1 only if `cross_city_move == true`
+- **c** always grants +1 reward
+- **d** always grants +1 reward
+- **e** grants +1 only if `support_requested == true`
+- **f** grants +1 only if `normally_remote == true`
+- **x** grants +1 only if `cross_city_move == true AND support_requested == true`
+- **y** grants +1 only if `cross_city_move == true AND normally_remote == true`

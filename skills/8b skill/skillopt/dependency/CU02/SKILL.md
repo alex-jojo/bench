@@ -1,12 +1,30 @@
 
 
-## Prerequisite Check
-Before installing the required component, use `inspect` to verify all prerequisites are available. Only install components explicitly needed for the required_output.
+## Component Installation Rule
 
-## Task Completion Order
-Install the required component as the final step before submission to ensure all dependencies are met.
+**Ordered decisions**: Install only the tool that produces the required_output. If the required_output is `raster_ready`, use `install_raster`. If it is `layout_ready`, use `install_layout`, and so on. Installing any other component (e.g., `install_print`, `install_preview`) permanently voids the image and ends the order.
 
-## Submission Protocol
-Submit the installation only when all required outputs are explicitly available in the available_outputs list.
+**Dependencies**: Each installation tool (e.g., `install_raster`) requires the `runtime_ready` component from starting_stock. No other prerequisites are allowed. The `submit_installation` tool can only be used when the required_output is present in `available_outputs`.
 
-Avoid installing components that are not prerequisites for the required_output, as they may lead to missing prerequisites errors.
+## Component Installation Prerequisites
+
+- **install_preview** requires `layout_ready`, `text_ready`, and `font_ready` to be present in available_outputs.
+- **install_screen** requires `layout_ready` to be present in available_outputs.
+- **install_pdf** requires `layout_ready` and `raster_ready` to be present in available_outputs.
+- **install_print** requires `layout_ready`, `text_ready`, `font_ready`, and `raster_ready` to be present in available_outputs.
+
+## Installation Constraints
+- Only install components required for required_output
+- Avoid installing non-essential components after required_output is achieved
+
+## Installation Order
+- install_runtime must precede install_glyph
+- install_glyph must precede install_font
+- install_font must precede install_text
+- install_text must precede install_layout
+- install_layout must precede required_output installation
+- install_runtime is a prerequisite for all component installations
+
+## Submission Condition
+- submit_installation is valid only when required_output is in available_outputs
+- This ends the order and validates the task

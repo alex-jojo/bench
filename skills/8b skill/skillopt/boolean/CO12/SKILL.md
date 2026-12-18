@@ -1,18 +1,28 @@
 
 
-## Condition Mapping
-1. If path contains 'sdk/tests/payments' (exact directory match), label @example/payments
-2. If path starts with 'sdk/tests' but not 'sdk/tests/payments', label @example/quality
-3. If any directory component is 'generated', label @example/core
-4. Default: @example/sdk-tooling
+Ordered decisions:
+- If a (directory after sdk/src/sdk/tests is payments) → @example/core
+- Else if b (path starts with sdk/tests) → @example/sdk-tooling
+- Else if (c OR d OR e) (any generated/v2/models directory) → @example/payments
+- Else if f (filename ends with .py) → @example/quality
+- Default → @example/core
 
-## Priority Rules
-Evaluate conditions in this order: 1) exact payments directory, 2) sdk/tests prefix, 3) generated directory, 4) default
+Dependencies:
+- a: Split path on `/`, check directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`
+- b: Verify path starts with `sdk/tests/`
+- c: Check for `generated` in any directory component
+- d: Check for `v2` in any directory component
+- e: Check for `models` in any directory component
+- f: Confirm filename ends with `.py`
 
-## Condition Priority Rules
-1. Check if directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments` → @example/payments
-2. Check if path starts with `sdk/tests/` → @example/quality
-3. Check if any directory component is `generated`, `v2`, or `models` → @example/sdk-tooling
-4. Default to @example/core if none match
+State transitions:
+- When a is true: Set label to @example/core, ignore other conditions
+- When b is true: Set label to @example/sdk-tooling, ignore other conditions
+- When (c OR d OR e) is true: Set label to @example/payments, ignore other conditions
+- When f is true: Set label to @example/quality, ignore other conditions
 
-1. Check if directory immediately after sdk/src or sdk/tests is exactly 'payments' → label @example/payments
+Selection:
+- @example/core: Only when a is true
+- @example/sdk-tooling: Only when b is true and a is false
+- @example/payments: Only when (c OR d OR e) is true and a/b are false
+- @example/quality: Only when f is true and all other conditions are false

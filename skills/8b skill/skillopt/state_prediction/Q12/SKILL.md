@@ -1,17 +1,35 @@
 
 
-## Color Prioritization
-Use keys in the order K1 (blue) → K2 (green) → K3 (red) to systematically address each color's card positions. This sequence aligns with inspection_colors and ensures comprehensive coverage.
+## Key Rearrangement Rules
 
-## Positional Analysis
-Before each press, determine if target cards are BOTH_LEFT (positions 1-3), BOTH_RIGHT (positions 4-6), or SPLIT (one in each half). Apply rearrangement strategies based on this state to minimize redundant actions.
+### K1 (B)
+- BOTH_LEFT (1-3): move to 2 and 3
+- BOTH_RIGHT (4-6): move to 1 and 5
+- SPLIT: left card → 1, right card → 5
 
-Before applying key action:
-1. Identify both cards of key's color
-2. Determine position state (BOTH_LEFT/BOTH_RIGHT/SPLIT) relative to target configuration
-3. Only proceed if action will change queue state
-4. Prioritize keys whose colors appear in target configuration's required order
+### K2 (G)
+- BOTH_LEFT (1-3): move to 2 and 3
+- BOTH_RIGHT (4-6): move to 1 and 4
+- SPLIT: left card → 1, right card → 5
 
-If action doesn't alter queue state:
-- Skip action
-- Select next key with most impactful position change based on target requirements
+### K3 (R)
+- BOTH_LEFT (1-3): move to 1 and 2
+- BOTH_RIGHT (4-6): move to 5 and 6
+- SPLIT: left card → 1, right card → 6
+
+## Execution Order
+K3 (R) → K2 (G) → K1 (B) → K2 (G) to achieve goal state
+
+## Dependencies
+- For each key press: identify color's card positions as BOTH_LEFT/BOTH_RIGHT/SPLIT
+- Apply movement rules based on color and position state
+- Maintain queue order for non-target cards
+
+## State Transitions
+When applying key `K`:
+1. Locate both cards of color `K`
+2. Apply:
+   - BOTH_LEFT → move to right half (positions 4-6)
+   - BOTH_RIGHT → move to left half (positions 1-3)
+   - SPLIT → swap left card to 1 and right card to 5 (or 6, per color)
+3. Preserve other cards' order

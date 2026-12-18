@@ -1,14 +1,9 @@
 
 
-## Condition Evaluation Rules
-1. Evaluate conditions in strict order: first order (a) → membership (b) → app channel (c) → subtotal (d) → store-brand (e) → weekend (f)
-2. Promotion mapping:
-   - (a AND b) → 'Double points'
-   - (c AND d) → 'CNY 20 off'
-   - (e AND f) → 'Free shipping'
-3. Default: 'No promotion' if all conditions fail
+Ordered decisions: Evaluate conditions in sequence. First true condition determines promotion. If none true, use default 'No promotion'.
 
-## Label Selection Guidance
-- Always verify exact condition match before selecting a label
-- 'Free shipping' only applies if condition (e) is true and all prior conditions are false
-- Never assume default unless all conditions explicitly fail
+Condition 1: (order_channel == 'App' OR merchandise_subtotal_cny_before_discounts_excluding_shipping >= 200) → 'CNY 20 off'
+Condition 2: (product_brands includes 'store-brand' OR order_day is Saturday/Sunday) → 'Free shipping'
+Condition 3: (prior_completed_orders == 0 OR membership_status == 'Member') → 'Double points'
+
+Exception: If (membership_status == 'Member' AND order_day is Saturday/Sunday), prioritize 'CNY 20 off' over Condition 1.

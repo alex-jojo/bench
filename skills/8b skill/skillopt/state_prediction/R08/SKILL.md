@@ -1,10 +1,21 @@
 
 
-After every action, immediately check if the current track configuration matches the goal. If so, terminate the sequence to conserve action budget
+## Rule: Relationship Classification
+- **Direct**: Track exists between stations
+- **Indirect**: Stations connected via other tracks
+- **Disconnected**: No route connects stations
 
-Before modifying tracks, check if the current state's connectivity matches the goal's required relationships
+## Rule: K1 (AB) Edit
+- If relationship is **direct** (AB exists): Remove BD
+- If relationship is **indirect** (no direct AB but connected via others): Add AC
+- If relationship is **disconnected** (no route between A and B): Add AB
 
-## State-Aware Iteration
-Verify current track states after each button press. The same button's effect varies with configuration, so sequence actions based on evolving states and inspection_pairs relationships.
+## Rule: K2 (CD) Edit
+- If relationship is **direct** (CD exists): Remove BE
+- If relationship is **indirect** (no direct CD but connected via others): Add CE
+- If relationship is **disconnected** (no route between C and D): Add CD
 
-Before modifying tracks, verify if the track exists in the current state and aligns with the inspection pair's defined relationship
+## Rule: K3 (BE) Edit
+- If relationship is **direct** (BE exists): Remove BC
+- If relationship is **indirect** (no direct BE but connected via others): Add DE
+- If relationship is **disconnected** (no route between B and E): Add BE

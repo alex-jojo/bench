@@ -1,13 +1,36 @@
 
 
-## Check Applicability
-Evaluate each check's conditions against the application's attributes (settlement_region, settlement_channel, data_access, onsite_service, supplier_tier). A check is applicable if it matches at least one of the Boolean functions defined in the policy.
+## Mandatory Requirements
+- **Check A** is always applicable
+- **Check B** applies if applicant_entity_id matches account_owner_entity_id
+- **Checks C, D, E, F** are conditionally required based on attributes
 
-## Mandatory Inspection
-Inspect all applicable checks before submitting. If any check's reward is 0, it is not applicable and should be skipped. Complete all applicable checks regardless of intermediate rewards.
+## Applicability Conditions
+| Check | Applicability Conditions |
+|-------|-------------------------|
+| A | Always applicable |
+| B | applicant_entity_id == account_owner_entity_id |
+| C | settlement_channel == 'direct' |
+| D | settlement_channel == 'platform' |
+| E | data_access != 'none' (i.e., 'anonymous' or 'personal') |
+| F | supplier_tier == 'premium' AND onsite_service == true |
 
-## Report Completeness
-Ensure all applicable checks are included in the report, even if defective findings are discovered. Include every inspected check with its finding and evidence ID, regardless of material quality.
+## Decision Logic
+- If any applicable check has finding='defective', decision must be request_changes
+- If all applicable checks have finding='consistent', decision must be approve
 
-### Reserve Final Call for Submission
-Always save one tool call for submit_report. Ensure the final call is made after completing all required inspections and including all applicable checks in the report.
+## Inspection Rules
+- inspect() requires check_id matching policy conditions
+- submit_report() requires all applicable checks inspected
+- material_handles are consumed per inspection call
+
+## State Transitions
+- When settlement_channel='direct', Check C becomes applicable
+- When settlement_channel='platform', Check D becomes applicable
+- When data_access!='none', Check E becomes applicable
+- When supplier_tier='premium' AND onsite_service=true, Check F becomes applicable
+- Check A is always active
+
+Dependencies: Check A requires material handle M1. Check B requires M2. Check C requires M3. Check D requires M4. Check E requires M5. Check F requires M6.
+
+Ordered inspections: Always inspect A. Inspect B if entity ID match. Inspect C/D based on settlement_channel. Inspect E if data_access is personal. Inspect F if supplier_tier='premium' AND onsite_service=true.

@@ -1,13 +1,36 @@
 
 
-## Simultaneous State Updates
-When applying multiple clicks, use the original board state for all transitions. Calculate all changes based on pre-click values, then apply them simultaneously.
+## Glyph Transition Rules
 
-## Check Cell State Before Clicking
-Always verify the clicked cell's current value (0/1) and glyph type before applying transitions. Different glyphs have distinct 0/1 behavior rules.
+### g1:
+- Click 0: Flip self (0→1)
+- Click 1: Flip self (1→0)
 
-## Glyph-based Transition Strategy
-When clicking buttons, prioritize glyphs with transition rules that affect neighboring cells. Check the cell's state (0/1) before clicking to predict outcomes.
+### g2:
+- Click 0: Flip self (0→1)
+- Click 1: Flip self (1→0)
 
-## Prioritize High-Impact Clicks
-Evaluate which clicks will most reduce the Hamming distance to the goal state. Focus on cells that flip the most differing bits between current and target states while respecting cell-state-dependent transition rules.
+### g3:
+- Click 0: Flip self (0→1)
+- Click 1: Flip self (1→0)
+
+## Neighbor Table Lookup
+For each neighbor, use (clicked, neighbor) pair to determine final value:
+- 00 → 0
+- 01 → 1
+- 10 → 0
+- 11 → 1
+Apply changes simultaneously using original board state.
+
+## Neighbor Table Details
+- **g1**:
+  - Click 0: `neighbor_table_00=0`, `neighbor_table_01=1`, `neighbor_table_10=0`, `neighbor_table_11=1`
+  - Click 1: `neighbor_table_00=1`, `neighbor_table_01=0`, `neighbor_table_10=1`, `neighbor_table_11=0`
+
+- **g2**:
+  - Click 0: `neighbor_table_00=0`, `neighbor_table_01=1`, `neighbor_table_10=1`, `neighbor_table_11=0`
+  - Click 1: `neighbor_table_00=1`, `neighbor_table_01=0`, `neighbor_table_10=0`, `neighbor_table_11=1`
+
+- **g3**:
+  - Click 0: `neighbor_table_00=0`, `neighbor_table_01=0`, `neighbor_table_10=0`, `neighbor_table_11=0`
+  - Click 1: `neighbor_table_00=1`, `neighbor_table_01=1`, `neighbor_table_10=1`, `neighbor_table_11=1`

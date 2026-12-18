@@ -1,19 +1,19 @@
 
 
-## Classification Check
-Before pressing any button, analyze the current relationship between the pair:
-1. Direct: Track exists or can be added directly
-2. Indirect: Connected via other stations
-3. Disconnected: No path exists
-Use this classification to determine the correct button action.
+## K1 (AB) Edit Rules
+- If relationship is `direct`: remove AB
+- If relationship is `disconnected`: add AB
 
-## Observe current state before each action
-Always check the track configuration before pressing buttons to determine the correct modification (add/remove track).
+## K2 (CD) Edit Rules
+- If relationship is `direct`: remove CD
+- If relationship is `indirect`: add CD
+- If relationship is `disconnected`: add DE
 
-## Targeted Edits with Inspection Pairs
-Use the inspection_pairs mapping to determine which station pair the button affects. Focus on pairs directly associated with the button being pressed to achieve precise state changes.
+## K3 (BE) Edit Rules
+- If relationship is `direct` or `indirect`: remove BE
+- If relationship is `disconnected`: add BE
 
-Before applying an action:
-1. Check if the track defined by the inspection pair exists in the current state
-2. If it exists, remove it; if not, add it
-3. Ensure this operation doesn't disrupt required tracks in the goal state
+## Relationship Classification
+- `direct`: Track exists between pair
+- `indirect`: Connected through other stations
+- `disconnected`: No route exists

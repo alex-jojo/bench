@@ -1,16 +1,11 @@
 
 
-## Device Configuration Rules
-1. Evaluate booking attributes to determine device requirements:
-   - If `presentation` is true, ensure projector and screen are on
-   - If `remote_attendees` is true, power on video conferencing equipment
-   - If `training` is true, activate training-specific devices (e.g., 'c', 'e')
-   - For `large_meeting`, keep all devices in initial_on list active unless explicitly excluded
-   - If `breakout_groups` exists, prepare auxiliary rooms/tables
-2. Always verify that:
-   - All required devices are on
-   - All non-required devices are off
-   - Current states match policy conditions for each attribute
-3. Call `ready()` only after confirming all devices meet target states
+## Device Enable Rules
+- **Always enable** `a` (Main lighting) and `b` (Door occupancy sign)
+- **Enable** `d` (Video conferencing terminal) if `remote_attendees` is true
+- **Enable** `c` (Projector) if `presentation` is true
+- **Enable** `e` (Lectern amplification) if `training` is true
+- **Enable** `f` (Shared whiteboard link) if `breakout_groups` is true
+- **Never enable** `y` (Decorative lights)
 
-Process devices sequentially: adjust one switch at a time based on attributes, confirming each change yields a reward (1 for correct first-time adjustment).
+**Policy**: Devices are enabled only when their corresponding attribute conditions are met. Extra devices (e.g., decorative lights) are never required.

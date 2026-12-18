@@ -1,13 +1,21 @@
 
 
-## Check Cell Value Before Clicking
-Always verify the current cell's value (0/1) before clicking, as glyph transition rules differ based on pre-click state.
+## Click Toggle Rule
+When a button is clicked, its value is flipped (0 becomes 1, 1 becomes 0). This applies to all glyphs, but neighbor effects depend on glyph-specific rules not fully observable in the provided cases.
 
-## Apply Changes Based on Original State
-When clicking, calculate all resulting changes using the state before any clicks in the current step to ensure simultaneous updates.
+## Glyph Transition Rules
 
-## Consider Neighbor Effects
-Evaluate how clicked cells affect neighboring cells according to glyph-specific rules to avoid unintended state changes.
+- **g1**:
+  - Clicked as 0: Toggle to 1. Neighbors with value 1 become 0; neighbors with value 0 remain 0.
+  - Clicked as 1: Toggle to 0. Neighbors with value 0 become 0; neighbors with value 1 remain 1.
 
-## Click Budget and Goal Verification
-Track remaining clicks and prioritize actions that maintain sufficient budget for required operations. After completing a sequence, perform explicit goal verification to confirm success.
+- **g2**:
+  - Clicked as 0: Toggle to 1. Neighbors with value 0 remain 0; neighbors with value 1 become 0.
+  - Clicked as 1: Toggle to 0. Neighbors with value 0 remain 0; neighbors with value 1 become 0.
+
+- **g3**:
+  - Clicked as 0: Toggle to 1. Neighbors with value 0 remain 0; neighbors with value 1 become 0.
+  - Clicked as 1: Toggle to 0. Neighbors with value 0 remain 0; neighbors with value 1 become 0.
+
+## Terminal Condition
+When remaining_clicks reaches 0 and colors exactly match goal_colors, terminal_reward is 1 with end_reason 'click_budget_exhausted'

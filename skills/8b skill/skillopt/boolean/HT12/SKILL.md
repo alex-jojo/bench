@@ -1,13 +1,9 @@
 
 
-## Condition Evaluation Order
-1. Check condition a (meeting time < 09:00) first
-2. Evaluate condition b (train intercity leg) second
-3. Verify condition c (≥3 nights) third
-4. Use default if all previous conditions fail
+Ordered decisions:
+- If (f AND a) → Qinglan Hotel
+- Else if (e AND b) → Songting Hotel
+- Else if (c AND d) → Hechuan Hotel
+- Else → Yunbo Hotel
 
-## Arrival Time Rule
-Arrival time ≥22:00 on check-in date OR ≥00:20 next day for same booked night triggers condition d (true)
-
-## Time Priority Rule
-When multiple conditions involve time thresholds (e.g., meeting start times in a, arrival cutoffs in d), prioritize evaluating these conditions before others to ensure accurate hotel selection.
+Dependencies: (f AND a) requires lead guest's first visit and meeting before 09:00; (e AND b) requires first visit and train arrival; (c AND d) requires ≥3 nights and arrival ≥22:00; default requires all a/b/c false

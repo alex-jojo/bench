@@ -1,12 +1,27 @@
 
 
-## Check Glyph-State Interaction
-Before clicking, verify the clicked cell's glyph and its current 0/1 state to apply the correct transition rule. This ensures proper neighbor cell modifications based on pre-click values.
+## Glyph Transition Rules
 
-## Simulate Full Board State
-Always simulate the entire board state changes using the original configuration before executing any click. This prevents unintended side effects and ensures alignment with the goal.
+### g1 (Buttons B, D, H)
+- **If clicked cell is 0**: Flip to 1; apply neighbor_table_00_01_10_11 for (0, neighbor): 
+  - Left neighbor (G) flips 1→0
+  - Right neighbor (I) flips 0→1
+- **If clicked cell is 1**: Flip to 0; apply neighbor_table_00_01_10_11 for (1, neighbor): 
+  - Left neighbor (G) flips 1→0
+  - Right neighbor (I) flips 0→1
 
-## Prioritize Goal-State Cells
-Focus on cells that need to change to match the goal configuration, as these have the highest impact on progress toward the target state.
+### g2 (Buttons E, F, G)
+- **If clicked cell is 0**: Flip to 1; apply neighbor_table_00_01_10_11 for (0, neighbor): 
+  - Left neighbor (D) flips 0→1
+  - Right neighbor (F) flips 0→1
+  - Down-left neighbor (G) flips 0→1
+- **If clicked cell is 1**: Flip to 0; apply neighbor_table_00_01_10_11 for (1, neighbor): 
+  - Left neighbor (D) flips 1→0
+  - Right neighbor (F) flips 0→1
 
-Prioritize clicks that reduce the difference between the current state and the goal state, conserving remaining clicks.
+### g3 (Buttons A, C, I)
+- **If clicked cell is 0**: Flip to 1; all neighbors become 1
+- **If clicked cell is 1**: Flip to 0; all neighbors become 0
+
+### Neighbor Table Application
+- For each neighbor, use original clicked value and original neighbor value to index into neighbor_table_00_01_10_11 in order (clicked, neighbor) = 00, 01, 10, 11. The entry determines the neighbor's final value.

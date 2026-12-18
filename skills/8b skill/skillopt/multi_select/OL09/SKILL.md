@@ -1,13 +1,17 @@
 
 
-## Rule: Section Uniqueness
-Check if the section ID already exists in the draft before writing to prevent duplicates.
+## Policy Rules
 
-## Rule: Complete Submission
-Only submit when the draft contains exactly one copy of every required section with all fields correct.
+### Mandatory
+- **a** (Appointment) - Always required
+- **b** (Onboarding contact) - Always required
 
-## Rule: Required Sections
-Evaluate all sections against the five attributes (cohort_training, company_equipment, cross_city_move, support_requested, normally_remote) to determine required sections. Always include relocation support (support_requested) and equipment (company_equipment) sections when applicable.
+### Conditional
+- **c** (Training schedule) - If `cohort_training = true`
+- **d** (Equipment handover) - If `company_equipment = true`
+- **e** (Relocation support) - If `support_requested = true OR cross_city_move = true`
+- **f** (Remote access) - If `normally_remote = true`
 
-## Rule: Field Validation
-Verify field values match the reference data before writing to ensure accuracy. Copy field values exactly from the reference material without modification.
+### Excluded
+- **x** (Referral award) - Never required
+- **y** (Anniversary benefit) - Never required

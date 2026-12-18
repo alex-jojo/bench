@@ -1,13 +1,38 @@
 
 
-## Inspect First
-Always begin by using the inspect tool to identify available outputs, remaining resources, and completed operations. This establishes the current worksheet state and reveals missing prerequisites for the required deliverable.
+## Publication Requirements
+When using `publish`, the worksheet must contain `period_expanded` and `account_index`.
 
-## Process in Required Order
-Perform operations in the sequence that directly produces the required output. Prioritize tools that generate missing outputs listed in the work order's initially_missing_outputs and apply them after validating prerequisites.
+```
+if not (period_expanded in available_outputs and account_index in available_outputs):
+    reject publication
+```
 
-## Mandatory Output Verification
-Before publishing, inspect to confirm all required outputs are present. If missing, execute the necessary processing steps to generate them before attempting publication.
+## Dependency Rules
+| Output | Requirements |
+|--------|-------------|
+| mapped_rows | expand_store → expand_account → expand_period → map_lines |
+| store_totals | map_lines → aggregate |
+| account_index | load_dictionary → index_accounts |
+| period_expanded | expand_period |
+| store_expanded | expand_store |
 
-## Publish Final Output
-Once the required output is achieved, immediately use the publish tool. Delaying publication increases risk of resource exhaustion and unnecessary operations.
+```
+map_lines requires source_rows and account_index
+aggregate requires mapped_rows
+store_totals requires mapped_rows
+```
+
+## State Transitions
+- `expand_account` can only be applied if `source_rows` exists in available_outputs
+- `index_accounts` can only be applied if `dictionary_attached` exists in available_outputs
+- `map_lines` can only be applied if `source_rows` and `account_index` exist
+- `aggregate` can only be applied if `mapped_rows` exists
+
+## Index Accounts Requirement
+`index_accounts` must be used before `publish` to generate `account_index`.
+
+```
+if account_index not in available_outputs:
+    require index_accounts
+```

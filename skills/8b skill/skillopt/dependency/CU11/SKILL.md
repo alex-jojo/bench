@@ -1,11 +1,31 @@
 
 
-## Prerequisite Check
-Before installing any component, use `inspect` to verify all required prerequisites are present in `available_outputs`. If any prerequisite is missing, install it first before proceeding to the target component.
+## Dependencies
+- `install_runtime` produces `runtime_ready` and requires `runtime_ready` not in `available_outputs`
+- `install_glyph` produces `glyph_ready` and requires `runtime_ready` in `available_outputs`
+- `install_font` produces `font_ready` and requires `glyph_ready` in `available_outputs`
+- `install_layout` produces `layout_ready` and requires `font_ready` in `available_outputs`
+- `install_pdf` produces `pdf_ready` and requires `layout_ready` in `available_outputs`
+- `install_screen` produces `screen_ready` and requires `text_ready` in `available_outputs`
+- `install_preview` produces `preview_ready` and requires `text_ready` in `available_outputs`
+- `install_print` produces `print_ready` and requires `text_ready` in `available_outputs`
+- `install_export` produces `export_ready` and requires `layout_ready` in `available_outputs`
 
-Install only components explicitly required by the work_order's required_output. Do not install unrelated components.
+## State Transitions
+- `install_XXX` consumes 1 work_unit and adds `XXX_ready` to `available_outputs`
+- `submit_installation` is valid only when `required_output` is in `available_outputs` and work_units ≥ 0
+- When installing_export: if layout_ready not in available_outputs → irreversible_failure
+- When installing_pdf: if layout_ready not in available_outputs → irreversible_failure
 
-If the required_output is not present, install only the components directly needed to produce it, in the correct order.
+## Ordered Decisions
+- Required output must be last installed component before submission
+- Installation sequence: install_runtime → install_glyph → install_font → install_layout → [required_output]
+- Installing any component not in required_output's dependency chain transitions work_order_ended to true with irreversible_failure
 
-## Submission Validation
-Only call `submit_installation` when all required outputs are explicitly listed in `available_outputs` and the work order's `required_output` is achieved.
+## Component Installation Dependencies
+
+- **install_preview**: Requires `layout_ready`, `text_ready`, and `runtime_ready`
+- **install_print**: Requires `layout_ready`, `text_ready`, and `runtime_ready`
+- **install_screen**: Requires `text_ready` and `runtime_ready`
+- **install_pdf**: Requires `layout_ready` and `text_ready`
+- **install_export**: Requires `layout_ready`

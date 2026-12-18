@@ -1,10 +1,21 @@
 
 
-## Valve Selection Rule
-Always compare the two tanks assigned to the selected valve (V1: A-B, V2: B-C, V3: C-D) before opening. Use HIGH (left > right), EQUAL (match), or LOW (left < right) to determine the valve's effect. Only open the valve that directly addresses the current comparison state.
+## Valve Delta Rules
 
-When selecting a valve, compare the levels of its assigned tanks (V1: A/B, V2: B/C, V3: C/D) to determine which valve will most effectively address imbalances.
+### V1 (A vs B)
+- **HIGH** (A > B): [0, -1, 0, 0]
+- **EQUAL** (A == B): [0, +1, 0, 0]
+- **LOW** (A < B): [0, +1, 0, 0]
 
-Prioritize valves affecting central tanks (B/C) before outer tanks (A/D) to create cascading adjustments that impact multiple tanks simultaneously.
+### V2 (B vs C)
+- **HIGH** (B > C): [0, -1, +1, 0]
+- **EQUAL** (B == C): [0, +1, +1, 0]
+- **LOW** (B < C): [0, 0, +1, 0]
 
-When selecting a valve, prioritize the one that most directly advances toward the goal state while considering tank level comparisons.
+### V3 (C vs D)
+- **HIGH** (C > D): [0, 0, -1, +1]
+- **EQUAL** (C == D): [0, 0, 0, 0]
+- **LOW** (C < D): [0, 0, +1, +1]
+
+## Delta Application
+After identifying delta vector, compute next_state[i] = max(0, before[i] + delta[i]) for all i in [A, B, C, D]

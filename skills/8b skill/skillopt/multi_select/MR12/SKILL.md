@@ -1,26 +1,20 @@
 
 
-## Device Requirement Evaluation
-Evaluate devices based on booking attributes:
-- Training=true: Always activate devices a, b, c, d
-- Breakout_groups=true: Ensure devices x and y are on
-- Large_meeting=true: Activate projectors and whiteboards
-- Remote_attendees=true: Keep devices d and y on
-- Presentation=true: Ensure device a is on
-Cross-reference all attributes with policy rules before activation
+## Always Required Devices
+- `a` (Main lighting) is always required.
+- `b` (Door occupancy sign) is always required.
 
-## State Validation Protocol
-Before calling ready():
-1. Confirm all required devices are on
-2. Verify no non-required devices are on
-3. Cross-check final state against attribute requirements
-4. Ensure initial_on list is fully accounted for in configuration
-5. Validate device states align with policy rules
+## Conditional Devices
+- `d` (Video conferencing terminal) is required when `remote_attendees` is true.
+- `c` (Projector) is required when `presentation` is true or `breakout_groups` is true.
+- `f` (Shared whiteboard link) is required when `breakout_groups` is true and `presentation` is false.
+- `e` (Lectern amplification) is required when `large_meeting` is true or `presentation` is true and `remote_attendees` is false.
 
-## Policy Application
-1. Calculate target states for all devices using policy attributes
-2. Compare current states with calculated targets
-3. Only call ready when all required devices are on, non-required are off, and states match policy requirements
+## Exclusions
+- `x` (Background music) and `y` (Decorative lights) are never required under any conditions.
 
-## Sequential Device Adjustment
-Process devices one at a time using set_device, confirming state after each action. Turn off any device that was initially on but does not match the final target state.
+Ordered decisions:
+- If `remote_attendees` is true, enable `a`, `b`, `d` (precedence 1)
+- If `presentation` is true, enable `c` (precedence 2)
+- If `large_meeting` is true, enable `e` (precedence 3)
+- If `breakout_groups` is true and `presentation` is false, enable `f` (precedence 4)

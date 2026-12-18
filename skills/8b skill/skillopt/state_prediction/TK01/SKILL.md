@@ -1,20 +1,24 @@
 
 
-## Valve Effect Application
-1. For each valve, compare assigned tanks (V1: A vs B, V2: B vs C, V3: C vs D) using:
-   - HIGH: left > right
-   - EQUAL: left == right
-   - LOW: left < right
-2. Apply fixed four-tank changes based on comparison type for each valve (see system prompt for specifics).
+## Valve Delta Rules
 
-## Budget Management
-Always track remaining steps. If budget reaches zero without achieving goal, immediately terminate and report failure.
+### V1 (A vs B)
+- **HIGH** (A > B): [1, 0, 1, 0]
+- **EQUAL** (A == B): [0, +1, 0, 0]
+- **LOW** (A < B): [-1, +1, -1, 0]
 
-## Valve Selection Strategy
-1. Calculate Manhattan distance to the goal for all possible valve actions and prioritize the one with the greatest distance reduction.
-2. Prioritize valves affecting tanks not meeting the goal's target levels.
-3. Avoid using the same valve consecutively unless necessary to correct an imbalance.
-4. If steps are limited, prioritize actions with the most significant impact on the goal.
+### V2 (B vs C)
+- **HIGH** (B > C): [0, -1, +1, 0]
+- **EQUAL** (B == C): [0, 1, 1, 0]
+- **LOW** (B < C): [0, -1, 1, -1]
 
-## Iterative Adjustment
-Apply valves sequentially, using each step's outcome to inform the next action. Monitor budget usage per step and repeat valve operations as needed until the goal is achieved or the budget is exhausted.
+### V3 (C vs D)
+- **HIGH** (C > D): [0, 0, 0, 1]
+- **EQUAL** (C == D): [0, 0, 0, 1]
+- **LOW** (C < D): [-1, 0, -1, 1]
+
+### Comparison Logic
+For valve X affecting tanks Y & Z: compare Y and Z levels. Use HIGH if Y>Z, EQUAL if Y=Z, LOW if Y<Z. Apply delta vector to all four tanks simultaneously with max(0, level + delta).
+
+## Clamping Rule
+After applying deltas, set all tank levels to max(0, calculated value) to ensure non-negative results.

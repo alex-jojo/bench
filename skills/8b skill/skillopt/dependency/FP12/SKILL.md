@@ -1,13 +1,12 @@
 
 
-## Required Output Dependency
-When the target specifies a required_output, verify that the tool producing this output is executed and the output appears in available_outputs before using the submission tool.
+## Floor Slabs Rule
+If required_output is 'floor_slabs' and 'room_boundaries' is missing from starting_stock, then trace_rooms must be performed before build_floor_slabs.
 
-## Wall Preparation Sequence
-Execute wall operations in this order: extract_wall_axes → split_intersections → weld_endpoints → trace_rooms → extrude_walls. This creates a coherent wall network for accurate door placement and structural integrity.
+## Walls with Openings Rule
+If required_output is 'walls_with_openings' and 'wall_solids' is missing from starting_stock, then build_wall_footprints → extrude_walls → resolve_door_positions → cut_openings must precede publish.
 
-## Final Publication Check
-Only use the publish tool when walls_with_openings is confirmed in the inventory. This guarantees all required artifacts are available for acceptance.
+## Step Ordering Rule
+Operations must follow dependencies: weld_endpoints before trace_rooms if 'wall_network' is missing, and extrude_walls before cut_openings if 'wall_solids' is missing.
 
-## Workflow Finality
-Publish final deliverable using the publish tool as the last step after all required processing. This ensures proper completion protocol.
+Ordered decisions: If required_output == 'walls_with_openings', then [extrude_walls, resolve_door_positions, cut_openings, publish] must execute in sequence. If required_output == 'complete_model', then [build_floor_slabs, build_wall_footprints, extrude_walls, resolve_door_positions, cut_openings, publish] must execute in sequence. publish is only valid when 'walls_with_openings' is in available_outputs.

@@ -1,18 +1,21 @@
 
 
-## Position Analysis
-1. For each key's color, scan the queue to find both cards of that color
-2. Determine if both cards are in positions 1-3 (BOTH_LEFT), 4-6 (BOTH_RIGHT), or split between halves (SPLIT)
-3. Verify position state before selecting a key
-4. Use this classification to guide rearrangement and prioritize keys whose colors appear in the goal's first three positions first
+## Key-Color Mapping
+- **K1 (R)**: Only affects red cards (R\d+). Using K1 for non-red cards has no effect.
+- **K2 (G)**: Only affects green cards (G\d+). Using K2 for non-green cards has no effect.
+- **K3 (B)**: Only affects blue cards (B\d+). Using K3 for non-blue cards has no effect.
 
-## Action Selection
-- BOTH_LEFT: Move both cards to the leftmost available positions
-- BOTH_RIGHT: Move both cards to the rightmost available positions
-- SPLIT: Swap cards between left and right halves while maintaining relative order
+## Position Detection Logic
+- **BOTH_LEFT**: Both cards in positions 1-3
+- **BOTH_RIGHT**: Both cards in positions 4-6
+- **SPLIT**: One card in 1-3, one in 4-6
 
-## Action Effectiveness Check
-After each press, verify if the queue is moving closer to the goal. If no progress is made, switch to a different key strategy.
+## K1 (Red) Rearrangement Rules
+- **BOTH_LEFT**: Move to 1 and 3
+- **BOTH_RIGHT**: Move to 1 and 2
+- **SPLIT**: Move left to 1, right to 6
 
-## Iterate until target achieved
-Continue applying key actions incrementally until the queue matches the target configuration, even if intermediate steps seem to have no effect.
+## K3 (Blue) Rearrangement Rules
+- **BOTH_LEFT**: Move to 4 and 6
+- **BOTH_RIGHT**: Move to 5 and 6
+- **SPLIT**: Move left to 4, right to 6

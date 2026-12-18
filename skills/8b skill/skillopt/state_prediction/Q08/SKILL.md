@@ -1,13 +1,22 @@
 
 
-## Position-Based Rearrangement
-1. For each key press, first identify both cards of its inspection color
-2. Determine their positions: BOTH_LEFT (1-3), BOTH_RIGHT (4-6), or SPLIT (one in each half)
-3. Apply the corresponding rearrangement rule: move both left, both right, or swap halves
+## Key Rearrangement Rules
 
-## Action Prioritization
-Prioritize keys that align with the target's required color positions. Verify if a key's action would move cards closer to the goal configuration before executing.
+### K1 (G)
+- **SPLIT**: Move left G to position 1, right G to position 6
+- **BOTH_LEFT**: Swap G cards to positions 3 and 4
+- **BOTH_RIGHT**: Swap G cards to positions 2 and 5
 
-Use the inspection_colors map to determine which cards correspond to each key before performing actions.
+### K2 (R)
+- **SPLIT**: Move left R to position 2, right R to position 4
+- **BOTH_LEFT**: Swap R cards to positions 2 and 4
+- **BOTH_RIGHT**: Swap R cards to positions 1 and 3
 
-Alternate between keys corresponding to different colors to systematically rearrange the queue.
+### K3 (B)
+- **SPLIT**: Move left B to position 1, right B to position 4
+- **BOTH_LEFT**: Swap B cards to positions 4 and 5
+- **BOTH_RIGHT**: Swap B cards to positions 5 and 6
+
+## General Rule: Key Action Behavior
+- If both cards of the key's color are in the same half (BOTH_LEFT or BOTH_RIGHT), swap their positions.
+- If split (one card in each half), move the left card to position 1 and the right card to position 6.

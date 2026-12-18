@@ -1,28 +1,17 @@
 
 
-## Section Requirements Rule
-Evaluate flags to determine required sections:
-1. If cross_city_move is true and support_requested is true, include section e
-2. If company_equipment is true, include section c
-3. Always include sections a and b
-4. Exclude sections not covered by the above conditions
+## Required Section Rules
 
-## Validate Field Values
-Ensure all field values match reference data exactly. Incorrect values (e.g., wrong dates, names) lead to task failure.
+### Always Add
+- `a` (Appointment)
+- `y` (Anniversary benefit)
 
-## Duplicate Prevention
-Do not append sections already present in the draft. Duplicates result in zero credit and task failure.
+### Conditional Additions
+1. **Add** `b` (Onboarding contact) and `c` (Training schedule) if `cross_city_move == true`
+2. **Add** `d` (Equipment handover) if `company_equipment == true` OR `company_equipment == false` AND `normally_remote == false`
+3. **Add** `e` (Relocation support) if `cross_city_move == true` OR `support_requested == true`
+4. **Add** `f` (Remote access) if `normally_remote == false` AND `company_equipment == false`
+5. **Add** `x` (Referral award) if `support_requested == true` OR `normally_remote == true`
 
-## Final Validation
-Before submitting, verify all required sections are present and no extra sections exist.
-
-## Conditional Section Inclusion
-
-Add these sections based on flag combinations:
-- Include section c if cohort_training is true
-- Include section e if cross_city_move or support_requested is true
-- Include section f for access slot information
-
-## Writing Order
-
-Write sections in this sequence: a → b → conditional sections (c/e) → f. Submit only after all required sections are written with correct field values.
+### Exclusions
+- No section may be added twice or omitted if required by conditions.

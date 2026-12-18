@@ -1,13 +1,23 @@
 
 
-## Condition Evaluation Order
-Evaluate conditions in this strict order: a (meeting time) → b (intercity leg) → c (booking duration). The first true condition determines the hotel selection.
+Ordered decisions:
+1. If (e AND c) is true, select Hechuan Hotel
+2. If (d AND NOT b) is true, select Yunbo Hotel
+3. If (a AND f) is true, select Qinglan Hotel
+Default: Songting Hotel
 
-## Intercity Travel Mode
-For condition b: train (including conventional/high-speed) = true; flight/bus/car = false.
+Selection constraints:
+- Hechuan Hotel: requires (e AND c) AND (b=false) AND (f=false)
+- Yunbo Hotel: requires (d AND NOT b) AND (e=false) AND (f=false)
+- Qinglan Hotel: requires (a AND f) AND (b=true) AND (e=false)
+- Songting Hotel: requires (e=true) OR (f=true) OR (b=true)
 
-## Arrival Time Rule
-For condition d: arrival at or after 22:00 on check-in date is TRUE. Arrival before 22:00 is FALSE. This affects hotel selection when condition d is part of the evaluation.
+Dependencies:
+- (e AND c) requires: (e=true) AND (c=true) AND (b=false) AND (f=false)
+- (d AND NOT b) requires: (d=true) AND (b=false) AND (e=false) AND (f=false)
+- (a AND f) requires: (a=true) AND (f=true) AND (b=true) AND (e=false)
 
-## First Visit Rule
-Condition e (first visit) is TRUE if the lead guest has never visited the destination. This status must be explicitly checked before condition f (trip size) in the evaluation sequence.
+State transitions:
+- When (e AND c) is true: set label to Hechuan Hotel, override all other conditions
+- When (d AND NOT b) is true: set label to Yunbo Hotel, override default
+- When (a AND f) is true: set label to Qinglan Hotel, override default

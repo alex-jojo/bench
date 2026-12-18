@@ -1,13 +1,22 @@
 
 
-## Check Coverage Rule
-Always inspect all checks that apply to the application based on the five attributes (settlement_region, settlement_channel, data_access, onsite_service, supplier_tier). Complete all applicable checks regardless of findings before submitting. Do not stop inspections after discovering defects.
+## Check Applicability Rules
+- **Check A**: Always applicable
+- **Check B**: Always applicable
+- **Check C**: `settlement_channel == 'direct'`
+- **Check D**: `settlement_channel == 'platform'`
+- **Check E**: `data_access == 'personal' AND supplier_tier == 'premium'`
+- **Check F**: `onsite_service == true`
 
-## Check Applicability
-Evaluate all checks against attribute pairs using the policy's Boolean conditions. Inspect every check matching at least one attribute pair. Reward 0 indicates inapplicability but does not justify stopping inspections.
+## Decision Logic
+- `decision == 'request_changes'` if any applicable check has a defective finding
+- `decision == 'approve'` if all applicable checks are consistent
 
-## Report Completeness
-Include every check with reward 1 in the report after full inspection. Use findings and evidence IDs from successful inspections. Do not omit checks based on inspection order or intermediate rewards.
+## State Transitions
+- When `settlement_channel == 'direct'`, include Check C
+- When `settlement_channel == 'platform'`, include Check D
+- When `onsite_service == true`, include Check F
+- Always include Checks A, B, and E
 
-## Submit After Exhausting Inspection Budget
-Reserve the final tool call for submit_report. Only call submit_report after inspecting all applicable checks and exhausting the inspection budget, ensuring complete coverage of requirements.
+## Defective Handling
+- Include defective checks in report with `decision == 'request_changes'` even if other checks are valid

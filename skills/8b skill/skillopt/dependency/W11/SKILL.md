@@ -1,11 +1,21 @@
 
 
-## Pre-Submission Validation
-Before using any submission tool, inspect available_outputs to confirm all required outputs for the task are present. Verify the submission tool matches the task type (local/product) as specified in the work_order's required_output field.
+## form_core requires treat_core, shape_joint, and calibrate_bench
+- **Condition**: All three (`treat_core`, `shape_joint`, `calibrate_bench`) must be completed before `form_core`
+- **Effect**: Missing any causes irreversible failure
+- **Evidence**: R11 (failed form_core without shape_joint), R12 (shape_joint failed without treat_core), R20 (reprocessing treat_core failed)
 
-Before performing a processing step, verify that all required inputs are available in available_outputs.
+## assemble_unit requires form_core and activate_joint
+- **Condition**: Both `form_core` and `activate_joint` must be available
+- **Effect**: Missing either causes publication_rejection
+- **Evidence**: R13 (failed without form_core), R15 (failed due to missing activate_joint)
 
-Do not reprocess an operation that is already present in the starting_stock or has been completed.
+## package_unit requires assemble_unit, tune_unit, and calibrate_bench
+- **Condition**: All three must be completed
+- **Effect**: Missing any causes publication_rejection
+- **Evidence**: R16 (failed without assemble_unit), R18 (failed without package_unit/tune_unit), R17 (failed without tune_unit)
 
-### Inspect After Processing
-Verify output availability through inspection after each processing step. This confirms successful execution and updates knowledge of completed operations for subsequent steps.
+## treat_core restriction
+- **Condition**: Cannot reprocess if `treat_core` exists in starting_stock or available_outputs
+- **Effect**: Attempting to reprocess causes irreversible failure
+- **Evidence**: R20 (reprocessing treat_core failed)

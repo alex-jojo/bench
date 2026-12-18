@@ -1,13 +1,23 @@
 
 
-## Rule: Inspect all applicable checks based on five attributes
-Evaluate all checks that are applicable according to settlement_region, settlement_channel, data_access, onsite_service, and supplier_tier. Complete inspections for all applicable checks before submission.
+## Applicability Rules
+- **Check A**: always applicable
+- **Check B**: always applicable
+- **Check E**: always applicable
+- **Check C**: applicable if `settlement_channel == 'direct'`
+- **Check D**: applicable if `settlement_channel == 'platform'`
+- **Check F**: applicable if `onsite_service == true`
 
-## Rule: Include only reward 1 checks in the report
-Include a check in the report if and only if its first valid inspection yields reward 1. Exclude checks with reward 0 or no label.
+Ordered decisions:
+- If (onsite_service == true and F.finding == 'onsite_qualification_invalid') or (applicant_entity_id != account_owner_entity_id and B.finding == 'account_owner_mismatch') or (applicant_name != credential_name and A.finding == 'inconsistent') or (data_access in ['personal','anonymous'] and E.finding == 'incomplete'), then request_changes.
+- Else, approve
 
-## Rule: Decision based on complete findings
-Use request_changes if any applicable check has a defective finding. Approve only if all applicable checks are non-defective.
+State transitions:
+- When inspecting check F: if qualification_valid is false, set finding to 'onsite_qualification_invalid'.
+- When inspecting check B: if applicant_entity_id != account_owner_entity_id, set finding to 'account_owner_mismatch'.
+- When inspecting check A: if applicant_name != credential_name, set finding to 'inconsistent'.
+- When inspecting check E: if terms_present lacks any element, set finding to 'incomplete'.
 
-## Submission Management
-Always reserve at least one tool call for submit_report to ensure successful submission without budget exhaustion.
+## Report Requirements
+- **Mandatory**: Include all applicable checks with findings and evidence IDs
+- **Decision Logic**: Use ordered decisions from above
