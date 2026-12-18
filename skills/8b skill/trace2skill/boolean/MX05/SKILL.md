@@ -1,3 +1,7 @@
+# Complete skill directory
+
+## File SKILL.md
+
 ---
 name: email-priority
 description: Classify one email into a priority category using learned organization conventions.
@@ -28,28 +32,35 @@ Write the skill in English.
 
 ## Classification guidance
 
-### Priority Conditions
-1. **P0**: `f=True` (explicit urgent request) — Overrides all other factors. Always prioritize P0 if urgent language is present.
-2. **P1**: `(d=True AND b=True)` (deadline + business impact) — Assign P1 if deadline exists and customer business is affected.
-3. **P2**: `(e=True AND a=True AND c=True)` (executive sender + service failure + no workaround) — Assign P2 if executive signals criticality without urgency or deadline.
-Default: **P3** (no urgent factors, no deadline, no service impact).
+### Priority Decision Framework
+1. **Verify all six facts (a-f)** explicitly from the email content.
+2. **Check conditions in order**: 
+   - **P0**: (f=true) OR (e=true AND f=true) OR (a=true AND b=true) OR (d=true AND c=true)
+   - **P1**: (f=true AND c=true) OR (d=true AND NOT e) OR (a=true OR b=true) AND (d=false OR c=false)
+   - **P2**: (d=true) AND (a=false AND b=false AND c=false) OR (e=true AND NOT d)
+   - **P3**: Default (no conditions met)
+3. **Critical rules**: 
+   - Urgent requests (f=true) **override deadlines (d=true)** unless a workaround exists (c=true)
+   - Executives (e=true) require explicit urgency (f=true) to override usual schedules
+   - Workarounds (c=true) increase urgency but do not override P0/P1 triggers
+   - Always evaluate conditions sequentially; first true condition determines priority
 
-### Fact-Checking Checklist
-- Evaluate all six facts (a-f) explicitly against conditions in priority order.
-- Verify deadlines (d) and urgency (f) strictly per policy; standalone deadlines do not justify P0.
-- Ensure no fact is overlooked, especially when multiple conditions apply.
-- Apply conditions in strict sequence: `f → (d AND b) → (e AND a AND c)`.
-- A request to follow the usual schedule (f=False) negates urgency even if deadlines (d) are present.
+### Priority Evaluation Protocol
+1. **Check explicit urgency (f) first**: Verify urgent requests (e.g., 'act immediately') before evaluating other conditions. 'Follow usual schedule' explicitly negates f.
+2. **Executive override (e) next**: If sender is executive (e=True) and f=False, prioritize P0 regardless of other factors.
+3. **Deadline (d) evaluation**: If no higher-priority conditions, check for explicit deadlines (d=True). Deadlines alone do not trigger P0 unless paired with f or e.
+4. **Service impact (a/b) check**: If no higher-priority conditions, assess service failure (a) or business impact (b) for P2.
+5. **Fact verification**: Cross-check all six facts (a-f) verbatim against the email. Assume false for unstated facts (e.g., service failure requires explicit confirmation).
+
+### Key Validation Rules
+- Executive urgency (e=true) overrides deadlines (d=true) but not service failures (a=true)
+- Service failures with business impact (a=true AND b=true) take precedence over deadlines
+- Always verify fact extraction before applying rules
+- Use the [classification-evidence.md](references/classification-evidence.md) reference for condition interactions
 
 ## Output format
 
 Return the selected priority in the response format specified by the current task.
-### Verification Checklist
-- [ ] Confirm `f=True` (urgent request) first; it overrides all other factors.
-- [ ] Check `d=True` and `b=True` for P1; standalone deadlines do not justify P0.
-- [ ] Validate `e=True`, `a=True`, and `c=True` for P2; executives imply urgency without explicit requests.
-- [ ] Ensure all six facts (a-f) are explicitly evaluated in order.
-- [ ] Follow condition sequence: `f → (d AND b) → (e AND a AND c)`; first true condition dictates priority.
 
 # Shared public task structure and feedback semantics
 The email facts are six Boolean variables: a=service fault, b=customer business affected, c=no available alternative, d=an explicit completion deadline, e=executive sender, f=an explicit request for urgent or immediate action. Each is true or false.
@@ -58,3 +69,23 @@ An instance has three ordered conditions. Use the first matching condition; othe
 Across the three conditions, each of a through f occurs exactly once. Each condition uses one to three variables. Allowed conditions are one variable, AND of two or three variables, OR of two or three variables, or AND of two variables OR the third variable. AND has precedence over OR. No negation, nested parentheses, counts, weights, or numeric thresholds are used.
 Training records may contain correct and incorrect submissions. The terminal feedback records correctness: true confirms the submitted priority; false excludes only that submitted priority and does not reveal the correct priority.
 Each test is a fresh independent one-output session. Classify only its current email; submission ends the task. Do not carry feedback or history from a different test or instance.
+
+
+## File references/classification-evidence.md
+
+## Classification Evidence Examples
+### Case 1: Urgent Request Over Deadline
+- **Email**: 'Please resolve immediately by 5 PM today.'
+- **Facts**: f=true, d=true, a=false, b=false.
+- **Priority**: P0 (urgent request overrides deadline).
+
+### Case 2: Service Failure with Business Impact
+- **Email**: 'Service outage is blocking production.'
+- **Facts**: a=true, b=true, c=true, d=false.
+- **Priority**: P1 (critical service failure affecting business).
+
+### Case 3: Deadline-Driven Priority
+- **Email**: 'Final delivery due by 3 PM tomorrow.'
+- **Facts**: d=true, f=false, a=false, b=false.
+- **Priority**: P2 (deadline present but no urgent request).
+

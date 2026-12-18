@@ -11,81 +11,52 @@ description: Predict the complete state after one action.
 
 Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
 
-### Valve Assignments
-- **V1** affects tanks A and B
-- **V2** affects tanks B and C
-- **V3** affects tanks C and D
+### Valve Assignment & Comparison
+- **V1 (A/B)**: Compare A vs B; affects all four tanks via delta vector
+- **V2 (B/C)**: Compare B vs C; affects all four tanks via delta vector
+- **V3 (C/D)**: Compare C vs D; affects all four tanks via delta vector
 
-### Comparison-Based Adjustments
-Tank changes depend on relative levels between connected tanks:
-- **HIGH**: left level > right level
-- **EQUAL**: left level = right level
-- **LOW**: left level < right level
+### Structured Workflow
+1. **Identify valve** and its assigned tanks (e.g., V1 = A/B)
+2. **Determine comparison_case**: HIGH (left > right), EQUAL (match), or LOW (left < right)
+3. **Select delta vector**: Use `rules[action][comparison_case]` for fixed four-tank changes
+4. **Simultaneous update**: Apply delta to all four tanks [A, B, C, D] using `next_state[i] = max(0, before[i] + delta[i])`
+5. **Validate**: Confirm all four tanks match expected states; skip valve if no net impact
 
-**Critical Rule**: Only modify tanks explicitly connected to the opened valve. Changes to unassigned tanks indicate incorrect application.
+### Critical Rules
+- Deltas apply uniformly to all tanks, even if valve connects to two
+- Reuse valves in changing comparison cases for iterative adjustments
+- Always verify comparison_case before applying changes
+- Clamp values to ≥0 using `max(0, ...)`
 
-### Valve Effect Rules
-- **V1 (A-B)**: If A > B → A-1, B+1; if B > A → B-1, A+1; else no change.
-- **V2 (B-C)**: If B > C → B-1, C+1; if C > B → C-1, B+1; else no change.
-- **V3 (C-D)**: If C > D → C-1, D+1; if D > C → D-1, C+1; else no change.
+### Validation Checklist
+- Confirm valve's connected tanks match comparison_case
+- Ensure deltas are applied uniformly across all four tanks
+- Verify zero clamping after updates
+- Skip valves with zero net impact
 
-### Pre-Operation Check Requirement
-Before applying any valve effect, verify the relative levels of its connected tanks. Only modify directly connected tanks based on this comparison. Never alter tanks outside the valve's connection.
-
-### Budget Prioritization
-Evaluate which valve most directly reduces the difference between current and target levels before acting.
-
-### Key Strategies
-- **Valve Sequencing**: Prioritize valves based on tank disparities (e.g., V1→V2→V3 for A-B→B-C→C-D)
-- **Iterative Adjustments**: Use repeated valve openings for controlled changes
-- **Secondary Effects**: Monitor cascading influences across non-connected tanks
-
-### Step-by-step Process
-1. Compare connected tank pairs (A-B for V1, B-C for V2, C-D for V3) using HIGH/EQUAL/LOW.
-2. Apply valve's fixed Δ levels based on comparison:
-   - HIGH (left > right): left loses -1, right gains +1
-   - EQUAL: no change
-   - LOW (left < right): left gains +1, right loses -1
-3. Sequential valve use isolates effects on distinct tank pairs.
-4. Monitor intermediate states to avoid overshooting.
-
-See [Valve Matrix](references/transition-rule-evidence.md), [Examples](references/transition-rules.md), [Redistribution](references/valve-redistribution.md), [Iterative Approach](references/iterative-approach.md), and [Secondary Effects](references/secondary-effects.md) for detailed analysis.
+### Reference
+See [references/transition-rule-evidence.md](references/transition-rule-evidence.md) for full delta vector mappings
 
 
-## File references/iterative-approach.md
+**Warning**: Avoid oscillation - repeated valve openings on same tanks waste budget. Prioritize actions that directly reduce tank discrepancies. Always apply full delta vectors simultaneously.
 
-## Iterative Valve Application
-Use sequential valve openings to control changes. For example, adjusting V3 (C-D) first then V2 (B-C) allows precise manipulation of D via indirect pathways.
-
-## File references/secondary-effects.md
-
-## Secondary Tank Influence
-Valves may affect non-connected tanks when their connected pair creates a comparison chain. For instance, V2 (B-C) can influence D if B/C levels trigger a cascade through other valves.
 
 ## File references/transition-rule-evidence.md
 
-## Valve Effect Matrix
-Each valve has fixed four-tank changes:
+## Valve Delta Vectors
+V1:
+- HIGH: [0, +1, -1, 0]
+- EQUAL: [0, 0, 0, 0]
+- LOW: [0, -1, +1, 0]
 
-| Valve | A Change | B Change | C Change | D Change |
-|-------|----------|----------|----------|----------|
-| V1 (A-B) | +1/-1 | +1/-1 | -1/0 | -1/0 |
-| V2 (B-C) | -1/0 | +1/-1 | +1/-1 | -1/0 |
-| V3 (C-D) | -1/0 | -1/0 | +1/-1 | +1/-1 |
+V2:
+- HIGH: [+1, 0, -1, 0]
+- EQUAL: [0, 0, 0, 0]
+- LOW: [-1, 0, +1, 0]
 
-Changes depend on whether the connected tanks are HIGH, EQUAL, or LOW.
-
-## File references/transition-rules.md
-
-## Valve Behavior Examples
-- **V3 when C < D**: C+1, D-1 (e.g., C=3, D=5 → C=4, D=4)
-- **V2 when B = C**: No change (e.g., B=4, C=4 → remains 4/4)
-- **V1 when A < B**: A+1, B-1 (e.g., A=2, B=5 → A=3, B=4)
-
-Use these patterns to predict state changes systematically.
-
-## File references/valve-redistribution.md
-
-## Valve Redistribution Mechanics
-Valves always equalize connected tanks by transferring 1 unit from higher to lower. If levels match, no change occurs. Example: V1 (A-B) with A=5, B=3 → A becomes 4, B becomes 4.
+V3:
+- HIGH: [0, 0, -1, +1]
+- EQUAL: [0, 0, 0, 0]
+- LOW: [0, 0, +1, -1]
 

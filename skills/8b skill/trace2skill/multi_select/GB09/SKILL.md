@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: gift-packing
 description: Pack and seal an order under the current store's policy.
@@ -12,43 +8,25 @@ description: Pack and seal an order under the current store's policy.
 
 Use the recorded evidence for this store.
 
-### Core gift wrapping items
-- **Decorative ribbon (e)**: Required when `gift_wrap` is true.
-- **Extra cushioning pad (f)**: Required when `courier` is true.
-- **Tasting sample (d)**: Required when `birthday` is true.
+### Mandatory items
+- **a (Tea)**: Required when `member` is true or `first_order` is true.
+- **b (Cookies)**: Required when `member` is true or `first_order` is true.
+- **d (Tasting sample)**: Required only when `first_order` is true and `gift_wrap` is false.
+- **f (Extra cushioning pad)**: Required when `courier` is true or `gift_wrap` is true.
+- **x (Brand sticker)**: Never included in gift wrapping.
 
-### Birthday occasion items
-- **Birthday card (c)**: Required when `birthday` is true and `gift_wrap` is true.
-
-### Member benefits
-- **Tea (a)**: Required when `member` is true and `gift_wrap` is true.
-- **Cookies (b)**: Required when `gift_wrap` is true or `first_order` is true.
-
-### Additional items
-- **Brand sticker (x)**: Required when `member` is true.
-- **Coaster (y)**: Required when `first_order` is true.
-
-### Verification step
-Always verify `birthday`, `member`, `first_order`, `courier`, and `gift_wrap` attributes before packing.
+### Conditional requirements
+- **c (Birthday card)**: Required when `birthday` is true, regardless of other attributes.
+- **e (Decorative ribbon)**: Required only if `gift_wrap` is true and `birthday` is true.
+- **y (Coaster)**: Required if `first_order` is true (member status irrelevant).
 
 ## Procedure
 
 Read the order, choose the required shelf items, pack them and seal the box.
 
-1. Evaluate order attributes: `birthday`, `member`, `first_order`, `courier`, and `gift_wrap`.
-2. Pack items based on the inclusion rules above, ensuring no extras.
-3. Seal the box only when it contains exactly the required items.
-
-- [applicability-evidence](references/applicability-evidence.md)
-
-
-## File references/applicability-evidence.md
-
-### Applicability Evidence
-- `member` true → include a, b, x.
-- `birthday` true → include c, d.
-- `gift_wrap` true → include e.
-- `courier` true → include f.
-- `first_order` true → include y.
-- `gift_wrap` false → exclude b (if member).
-
+1. Check `gift_wrap` first: if true, exclude d (tasting sample) and include e (ribbon) only if `birthday` is also true.
+2. Include a (tea) and b (cookies) if `member` is true or `first_order` is true.
+3. Add c (birthday card) if `birthday` is true.
+4. Include f (cushioning pad) if `courier` or `gift_wrap` is true.
+5. Add y (coaster) if `first_order` is true.
+6. Seal only when the box contains exactly the required quantities with no extra items.

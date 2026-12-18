@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: email-priority
 description: Classify one email into a priority category using learned organization conventions.
@@ -32,28 +28,26 @@ Write the skill in English.
 
 ## Classification guidance
 
-### Unified Priority Evaluation
-1. **Executive First (e=True)**: Always check first. If true, assign P0 regardless of other factors.
-2. **Urgency > Deadline**: If no executive, check f=True (urgent request) first. If true, assign P0. If false, check d=True (deadline). Deadlines justify P1 unless overridden by urgency.
-3. **Service Impact (a=True) or Workaround Absence (c=True)**: Final check for P1/P2. Business impact (b=True) overrides technical status (a=True) if no executive/urgency.
+### Priority Decision Hierarchy
+1. **P0**: (e = true) OR ((f = true) AND (d = true)) OR ((f = true) AND (b = true))
+2. **P1**: (b = true) AND (a = true) AND (NOT (d = true OR f = true))
+3. **P2**: (c = true) AND (NOT (b = true OR d = true OR f = true))
+4. **P3**: Default (no critical factors)
 
-### Priority Rules
-- **P0**: (e=True) OR (f=True AND NOT d=True) OR (d=True AND e=True)
-- **P1**: (d=True AND NOT e=True) OR (b=True AND NOT a=True) OR (f=True AND d=True)
-- **P2**: (a=True OR c=True) AND NOT (d=True OR f=True OR e=True)
-- **P3**: Default if no conditions apply
+### Evaluation Workflow
+- **First**: Check if executive sender (e=true) → Assign P0 immediately.
+- **Next**: If no executive, check for urgent request (f=true) with deadline (d=true) or business impact (b=true) → Assign P0.
+- **Then**: If no P0, evaluate business impact (b=true) and service failure (a=true) without higher-priority factors → Assign P1.
+- **Finally**: If no P0/P1, check for no workaround (c=true) → Assign P2. Default to P3 otherwise.
 
-### Fact Interpretation
-- **Deadline (d)**: Present if explicitly stated; 'usual schedule' phrases negate d=True.
-- **Urgency (f)**: Only true for explicit requests ('urgent', 'immediate action'); 'follow schedule' makes f=False.
-- **Executive (e)**: Verify sender role explicitly; overrides all other conditions.
-- **Service Fault (a)**: True only if email explicitly states a service failure.
-- **Business Impact (b)**: True if customer operations are blocked or delayed.
-- **No Workaround (c)**: True only if email explicitly states no alternative solutions.
-
-### Edge Case Handling
-- Overlapping signals: Urgency (f=True) overrides deadlines (d=True) unless explicitly overridden by policy.
-- Default Rule: If all conditions fail, **always select P3**. Do not infer priorities from context.
+### Validation Rules
+- Explicitly confirm all six facts (a-f) directly from email text.
+- 'Follow usual schedule' makes f=false, even with deadlines.
+- Executives (e=true) override all other factors but must satisfy a condition.
+- Urgent requests (f=true) require explicit deadline (d=true) or business impact (b=true) to trigger P0.
+- Deadlines (d=true) alone only trigger P0 if combined with service failure (a=true) or urgent request (f=true).
+- Customer impact (b=true) overrides deadlines (d=true) unless explicitly combined with urgency.
+- Workarounds (c=true) reduce urgency unless combined with business impact (b=true).
 
 ## Output format
 
@@ -66,22 +60,3 @@ An instance has three ordered conditions. Use the first matching condition; othe
 Across the three conditions, each of a through f occurs exactly once. Each condition uses one to three variables. Allowed conditions are one variable, AND of two or three variables, OR of two or three variables, or AND of two variables OR the third variable. AND has precedence over OR. No negation, nested parentheses, counts, weights, or numeric thresholds are used.
 Training records may contain correct and incorrect submissions. The terminal feedback records correctness: true confirms the submitted priority; false excludes only that submitted priority and does not reveal the correct priority.
 Each test is a fresh independent one-output session. Classify only its current email; submission ends the task. Do not carry feedback or history from a different test or instance.
-
-- [priority-order](references/priority-order.md)
-
-
-## File references/priority-order.md
-
-## Priority Condition Order
-
-### Rule 1: Executive Senders First
-- If e=True, assign P0 immediately. This overrides all other conditions (d, f, a, c).
-- Example: An email from a VP about a service outage (a=True) with no deadline (d=False) still gets P0 due to e=True.
-
-### Rule 2: Urgency > Deadline
-- If no executive sender, check f=True first. Explicit urgency (f=True) supersedes deadlines (d=True), even if distant.
-- Example: An email with d=True (deadline in 72h) and f=True gets P0, while d=False and f=True gets P1.
-
-### Rule 3: Service Impact
-- If no executive sender or urgency, check a=True first. Service failure (a=True) takes precedence over c=True (no workaround).
-

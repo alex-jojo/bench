@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: tk12-next-state
 description: Predict the complete state after one action.
@@ -11,49 +7,26 @@ description: Predict the complete state after one action.
 
 Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
 
-### Valve Assignment
-V1 affects A and B, V2 affects B and C, V3 affects C and D. Only these tanks are modified when a valve opens.
+### Valve Assignments
+- **V1** affects A and B
+- **V2** affects B and C
+- **V3** affects C and D
 
-### Comparison-Based Effects
-When a valve opens, compare its connected tanks:
-- **HIGH** (left > right): Decrease left tank by 1, increase right tank by 1
-- **EQUAL**: No change
-- **LOW** (left < right): Increase left tank by 1, decrease right tank by 1
+### Delta Rules
+- **V1 (A/B):** EQUAL (A=B): A-1, B-0, C-0, D-0; LOW (A<B): A-1, B-0, C+1, D-0
+- **V2 (B/C):** EQUAL (B=C): B-1, C-0, D-0, A-0; LOW (B<C): B-1, C+1, D-0, A-0
+- **V3 (C/D):** EQUAL (C=D): C-1, D-0, A-0, B-0; LOW (C<D): C-1, D+1, A-0, B-0
 
-All adjustments occur simultaneously. Clamp values to ≥0. Never modify unassigned tanks.
+### Workflow Steps
+1. Compare assigned tanks (e.g., A/B for V1) to determine HIGH/EQUAL/LOW
+2. Fetch delta vector from rules[action][comparison_case] for all four tanks [A, B, C, D]
+3. Apply changes via next_state[i] = max(0, before[i] + delta[i])
+4. Verify all tanks (A-D) for unintended side effects
 
-### Valve Application Steps
-1. Compare connected tanks (e.g., V3 checks C vs D)
-2. Apply changes based on comparison
-3. Validate all four tanks ≥0
-4. Track budget usage strictly
+### Prioritization
+- Address HIGH discrepancies first (e.g., C>D for V3 yields [0,0,0,0] delta)
+- Repeat valves in same comparison case for controlled adjustments
+- Alternate valves (V1 → V3 → V2 → V3) for balanced corrections
 
-### Key Strategies
-- Prioritize valves with largest level differences
-- Reuse valves for iterative adjustments
-- Validate against success_memory patterns (e.g., H05's V3 behavior)
-
-See [Valve Effects](references/valve-effects.md) for detailed behavior and comparison logic.
-
-
-## File references/valve-effects.md
-
----
-title: Valve Effects
----
-
-## Valve Effects
-
-| Valve | Tanks | Behavior |
-|-------|-------|----------|
-| V1 | A, B | Adjusts A and B simultaneously |
-| V2 | B, C | Adjusts B and C simultaneously |
-| V3 | C, D | Adjusts C and D simultaneously |
-
-## Comparison Logic
-- **HIGH**: Left tank > Right tank → decrease left, increase right
-- **EQUAL**: No change
-- **LOW**: Left tank < Right tank → increase left, decrease right
-
-Always verify that valve operations only impact their assigned tanks.
-
+### Budget Strategy
+Reserve steps for critical adjustments. Prioritize valves connecting tanks with large discrepancies before exhausting available steps.

@@ -32,29 +32,22 @@ Write the skill in English.
 
 ## Classification guidance
 
-### Priority Rules
-1. **Check for explicit urgent request (f) first**: If true, classify as P0 regardless of other conditions.
-2. **Verify all six facts (a-f)** systematically before applying rules.
-3. **Follow condition order strictly**: The first true condition determines priority. Deadlines (d) only matter if f is false.
-4. **Default to P3** if no conditions apply.
+### Unified Priority Decision Framework
+1. **Urgent Requests (f=T) First**: Explicit urgent/immediate requests (e.g., 'reply as soon as possible') trigger P0. 'Follow usual schedule' explicitly sets f=false.
+2. **Deadline + Executive Impact (d=T ∧ e=T)**: Present deadlines with executive sender elevate to P0; otherwise, P1.
+3. **Critical Service Impacts (a=T ∧ b=T ∧ c=T)**: Service failure with business impact and no workaround = P0.
+4. **Executive Override (e=T)**: Elevates priority to P1 unless urgency (f=T) or critical conditions (a=T ∧ b=T ∧ c=T) apply.
+5. **Deadline Priority (d=T)**: Assign P1 if no urgency or executive involvement; otherwise, P2.
+6. **Default (P3)**: Only if no conditions met. Always validate 'usual schedule' negation before evaluating f.
 
-### Condition Order
-1. (f) Explicit urgent request → P0
-2. (d AND b) Deadline with business impact → P1
-3. (e AND a AND c) Executive sender with service fault and no workaround → P2
+### Condition Evaluation Protocol
+- **Strict Order**: Evaluate f → d → e → (a ∧ b ∧ c) → (a ∧ b) → b → a
+- **Fact Validation**: Confirm all six facts (a-f) explicitly stated; ignore inferred information
+- **Conflict Resolution**: 'Usual schedule' directives override f=true; deadlines (d) override executives (e) only when f=false
+- **No Assumptions**: Never combine variables across conditions or infer missing facts
 
-### Critical Evaluation Steps
-- **Verify urgency**: Check if deadline (d) or explicit urgency (f) exists before considering executive sender (e) for P0.
-- **Systematic condition order**: Evaluate conditions sequentially - (f) > (d AND b) > (e AND a AND c) > default.
-- **Workaround impact**: Explicitly note that available workarounds (c=false) reduce urgency, even if other factors suggest higher priority.
-- **Executive caveat**: Executive sender (e) alone never justifies P0 without concurrent d or f.
-
-### Deadline Handling
-- **Always treat d as a standalone priority driver**: A deadline (e.g., 'must be completed by 09:00') justifies higher priority regardless of other factors.
-- **Schedule instructions (e.g., 'follow usual schedule') only negate f, not d**: Deadlines remain critical even if urgency requests are explicitly dismissed.
-
-### Critical Warning
-Failure to follow the exact condition order or default rule is the most common error. Always validate all six facts against the policy's three conditions in sequence before selecting a priority.
+### Condition Mapping Reference
+For detailed condition structure, see [classification-conditions.md](references/classification-conditions.md). Always use the first matching condition. Do not infer missing facts or combine variables across conditions.
 
 ## Output format
 
@@ -68,17 +61,14 @@ Across the three conditions, each of a through f occurs exactly once. Each condi
 Training records may contain correct and incorrect submissions. The terminal feedback records correctness: true confirms the submitted priority; false excludes only that submitted priority and does not reveal the correct priority.
 Each test is a fresh independent one-output session. Classify only its current email; submission ends the task. Do not carry feedback or history from a different test or instance.
 
-- [Service failure patterns](references/service-failure-patterns.md)
 
+## File references/classification-conditions.md
 
-## File references/service-failure-patterns.md
+## Condition Order and Mapping
+1. **P0**: (f=T) OR (d=T ∧ e=T) OR (a=T ∧ b=T ∧ c=T)
+2. **P1**: (e=T) OR (d=T) OR (a=T ∧ b=T)
+3. **P2**: (b=T) OR (a=T)
+4. **P3**: Default (no conditions met)
 
-## Service Failure Priority Rules
-1. **P0 Trigger**: a=true AND b=true AND c=true (service fault, business impact, no workaround)
-2. **P0 Override**: Any P0-triggering condition supersedes lower-priority conditions
-3. **Evaluation Order**: Check P0 conditions first, then P1/P2 conditions, then default to P3
-
-### Common Pitfalls
-- Do not assume deadlines (d) or urgency (f) override service failure patterns
-- Always verify all three service failure factors before considering other conditions
+Each condition uses unique facts. Always use the first matching condition. Do not infer missing facts or combine variables across conditions.
 

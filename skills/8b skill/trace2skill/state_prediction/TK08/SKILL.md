@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: tk08-next-state
 description: Predict the complete state after one action.
@@ -11,76 +7,55 @@ description: Predict the complete state after one action.
 
 Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
 
-### Valve Assignment Scope
-Valves modify only their assigned tank pairs:
-- V1: A and B
-- V2: B and C
-- V3: C and D
+### Valve Assignments & Connections
+- **V1**: Tanks A and B
+- **V2**: Tanks B and C
+- **V3**: Tanks C and D
 
-### Pre-Valve Comparison Logic
-1. Compare left vs right tanks (e.g., B vs C for V2)
-2. Use HIGH/EQUAL/LOW to determine delta values
-3. Apply changes only to assigned tanks
+Deltas **only** modify connected tanks (e.g., V3 affects C/D only). Comparison cases use connected tanks (e.g., V3 uses C/D levels). Never alter unconnected tanks.
 
-### Valve Effect Rules
-- **V1 (A-B)**: HIGH (A>B) → A-1, B+1; LOW (A<B) → A+1, B-1; EQUAL → no change
-- **V2 (B-C)**: HIGH (B>C) → B-1, C+1; LOW (B<C) → B+1, C-1; EQUAL → no change
-- **V3 (C-D)**: HIGH (C>D) → C-1, D+1; LOW (C<D) → C+1, D-1; EQUAL → no change
+### Comparison Case Validation
+1. For V1 (A/B): Compare A vs B - HIGH (A>B), EQUAL, or LOW (A<B)
+2. For V2 (B/C): Compare B vs C - HIGH (B>C), EQUAL, or LOW (B<C)
+3. For V3 (C/D): Compare C vs D - HIGH (C>D), EQUAL, or LOW (C<D)
 
-### Budget Optimization
-Prioritize valves directly impacting target tanks. For example:
-- Use V2 to increase B when B < target
-- Use V3 to adjust D only when C < D
+### Delta Application
+Apply vectors from [transition-rule-evidence.md](#transition-rule-evidence). Verify:
+- V1's HIGH case increases B, LOW decreases B
+- V2's HIGH case increases C, LOW decreases C
+- V3's HIGH case increases D, LOW decreases D
 
-### Overshoot Prevention
-- Check if D == target before using V3
-- Use V2 to adjust B/C when D is overfilled
+### Valve Selection Based on Comparison Case
+Always match the valve to the comparison case between its assigned tanks:
+- For LOW (left < right): select the valve that can reduce the left tank
+- For EQUAL: select the valve that maintains balance
+- For HIGH: select the valve that can lower the right tank
 
-### Validation Checklist
-1. Confirm valve assignments match tank pairs
-2. Verify comparison logic (HIGH/EQUAL/LOW)
-3. Ensure all changes apply simultaneously and levels ≥ 0
+### Delta Vector Application
+- Use rules[action][comparison_case] for pre-defined delta vectors.
+- Apply same vector to all four tanks [A, B, C, D] simultaneously: next_state[i] = max(0, before[i] + delta[i]).
 
-See [Valve Effects](references/valve-effects.md) and [Adjustment Patterns](references/sequential-patterns.md) for detailed examples and sequential strategies.
+### HIGH Case Prioritization
+- Open HIGH case valves first to systematically reduce higher tanks and increase lower tanks
+- This enables targeted reduction of excess levels while maintaining balance
+
+### Iterative Adjustment
+- Repeatedly apply same valve with changing comparison cases
+- Monitor evolving comparisons (LOW → EQUAL → HIGH) for precise adjustments
+- Use sequential valve actions (e.g., V2 then V3) for controlled progress
+
+### Validation Checks
+1. Validate delta ranges: Ensure all tank changes adhere to -1, 0, or +1
+2. Recheck valve-assigned tank relationships (HIGH/EQUAL/LOW) before applying delta vectors
+3. Enforce delta consistency: Record and reuse delta vectors for identical valve-comparison pairs across steps
+
+### Zero-Limit Enforcement
+- After applying deltas, set all tank levels to 0 if negative
+- Final states must match [A, B, C, D] order with non-negative integers
 
 
-## File references/sequential-patterns.md
+## Transition rules
 
----
-# Sequential Adjustment Patterns
-
-## Priority Rules
-1. Address tanks with largest discrepancies first
-2. Use valves affecting two tanks for balanced adjustments
-
-## Gradual Correction
-1. Identify highest absolute difference
-2. Apply corresponding valve
-3. Repeat until target state achieved
----
-
-## File references/valve-effects.md
-
----
-# Valve Effect Examples
-
-## V1 (A-B)
-- A > B → A-1, B+1
-- A < B → A+1, B-1
-- Equal → no change
-
-## V2 (B-C)
-- B > C → B-1, C+1
-- B < C → B+1, C-1
-- Equal → no change
-
-## V3 (C-D)
-- C > D → C-1, D+1
-- C < D → C+1, D-1
-- Equal → no change
-
-## Edge Case Handling
-- Resulting levels below zero are clamped to zero
-- All changes apply simultaneously to connected tanks
----
-
+## Iterative Valve Strategy
+- Repeated valve operations enable gradual adjustments (e.g., reduce B via V1 or increase D via V3).
+- Prioritize valves connecting tanks with largest discrepancies from goal (e.g., target V3 for rapid D increases).

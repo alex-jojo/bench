@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: r05-next-state
 description: Predict the complete state after one action.
@@ -11,40 +7,29 @@ description: Predict the complete state after one action.
 
 Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
 
-### Button-Track Alignment
-1. **Verify inspection_pairs**: Each button toggles only its assigned track (e.g., K1 toggles AB). Confirm alignment before action execution.
-2. **Immutable Tracks**: Only modify tracks listed in `inspection_pairs` (e.g., K3 affects BE, not CE). Revert unintended changes immediately.
+
+### Key-Track Verification
+1. **Confirm track presence** in `before` state before toggling: existing tracks are removed, absent tracks are added.
+2. **Strict inspection pair mapping**: Buttons (e.g., K1→AB) modify **only** their specified track; unrelated tracks (e.g., K3→BE cannot affect CE) remain unchanged.
 
 ### Pre-action Validation
-- Check if goal tracks are covered by `inspection_pairs`. Flag impossible goals if critical tracks are missing.
-- Confirm track presence/absence before toggling to ensure expected state transitions.
+1. **Verify button-track mapping**: Cross-check `inspection_pairs` (e.g., K1 → AB) before pressing to ensure correct track targeting.
+2. **Confirm track existence**: Verify the inspection pair's track exists in the current state before adding/removing.
+3. **Preserve goal tracks**: Never remove tracks explicitly required in the goal until final verification.
 
-### Core Principles
-- **Toggle Mechanics**: Buttons switch track presence (add if absent, remove if present) for their assigned pair. Pressing twice reverts the state.
-- **Track Prioritization**: Add direct tracks from `inspection_pairs` first (e.g., K1=AB, K3=BE) to establish goal-aligned connections.
-- **Iterative Toggling**: Apply actions sequentially to test intermediate states while maintaining existing routes.
+### Core Strategies
+- **Toggle Behavior**: Buttons invert track presence (add if absent, remove if present). Verify current state before pressing.
+- **Goal-Driven Prioritization**: Add tracks critical to the goal first (e.g., AB, BE) using inspection pair buttons (K1-K3). Remove non-essential tracks (e.g., CD, AE) to simplify networks.
+- **Iterative Construction**: Add one required track per button press; reapply actions to toggle states for fine-tuning.
 
-### Post-action & Connectivity
-1. **Validate Routes**: After each action, use BFS/DFS to check connectivity (direct/indirect/disconnected) between all station pairs.
-2. **Track Verification**: Ensure no unintended modifications. Critical tracks must remain present unless explicitly targeted.
-3. **Budgeted Changes**: Execute modifications step-by-step, tracking side effects. Adjust strategies based on state: remove redundant tracks or add unexpected ones if needed.
+### Post-action Verification
+- **Toggle completion**: Validate the intended track was modified (e.g., K1 (AB) must remove AB if present).
+- **Audit transitions**: Confirm track changes match the button's inspection_pair mapping and maintain valid connectivity. Avoid modifying unrelated tracks (e.g., K2 must affect CD, not CE or AC).
 
-### Reference
-See [transition-rule-evidence.md](references/transition-rule-evidence.md) for toggle mechanics and connection analysis examples.
-
-
-## File references/transition-rule-evidence.md
-
-## Transition Rule Evidence
-
-### Correct Pattern
-- Button K3 (BE) toggles only BE track. Verify presence/absence based on prior state.
-
-### Incorrect Pattern
-- Adding CE when K3 is pressed (misaligned inspection pair). Unintended track additions like BC persist in final state.
-
-### Connectivity Examples
-- **Direct**: Track exists (e.g., AB).
-- **Indirect**: Connected via other tracks (e.g., A-C-D-B for AB).
-- **Disconnected**: No path exists between stations.
-
+### Checklist
+Before pressing a button:
+1. Confirm the inspection pair's relationship (direct/indirect/disconnected)
+2. Prioritize direct connections over indirect paths
+3. Remove unused tracks to simplify the map
+4. Toggle critical tracks (e.g., K3 for BE) when essential for connectivity
+5. Reapply actions iteratively for precision

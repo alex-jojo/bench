@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: email-priority
 description: Classify one email into a priority category using learned organization conventions.
@@ -32,22 +28,30 @@ Write the skill in English.
 
 ## Classification guidance
 
-### Priority Conditions
-1. **P0**: (f AND d) — Urgent request with explicit deadline
-2. **P0**: e — Executive sender
-3. **P1**: (b AND c) — Customer business affected and no workaround available
-4. **P2**: (a AND c) — Service fault with no workaround
-5. **P3**: Default if none of the above apply
+### Unified Priority Framework
 
-Always evaluate (f AND d) first, then e, followed by (b AND c). Verify all six facts (a-f) systematically and apply conditions in strict order.
+1. **Condition Order**: Evaluate in this strict sequence:
+   - **P0**: (e AND f) OR (d AND f) OR (a AND b AND c) – Executive urgency, synergistic urgency-deadline, or critical service failure with business impact and no workaround
+   - **P1**: (b AND c) OR (d AND NOT e) – Critical business impact with no workaround, or deadline without executive context
+   - **P2**: (a AND b) OR (a AND c) – Service failure with business impact or no workaround
+   - **P3**: Default (no conditions met)
+
+2. **Executive Context**: COO/CEO senders (e=true) trigger P0 automatically with explicit urgency (f=true) or deadline (d=true). Verify if standard schedules are overridden.
+
+3. **Deadline Priority**: Explicit deadlines (d=true) override urgency (f=true) unless explicitly overridden. Example: (d=1 AND f=1) → P0; (d=1 AND f=0) → P1.
+
+4. **Workaround Rule**: Absence of workaround (c=true) elevates priority by one level if other conditions are met.
+
+5. **Fact Verification Checklist**:
+   - Cross-check all six facts (a-f) verbatim against email text
+   - Flag explicit 'no impact' or 'no deadline' statements as definitive negatives
+   - Use exact wording for deadline confirmation (e.g., 'must be completed by 09:00')
+
+Always follow this order strictly. Single factors (e.g., f=true alone) do not trigger P0 unless combined with deadlines or service impact.
 
 ## Output format
 
 Return the selected priority in the response format specified by the current task.
-### Critical Evaluation Steps
-- Verify (f AND d) first; this combination overrides all other factors.
-- Confirm executive sender (e) status before checking other conditions.
-- Ensure all six facts (a-f) are explicitly evaluated in order, with no fact reused across conditions.
 
 # Shared public task structure and feedback semantics
 The email facts are six Boolean variables: a=service fault, b=customer business affected, c=no available alternative, d=an explicit completion deadline, e=executive sender, f=an explicit request for urgent or immediate action. Each is true or false.
@@ -56,30 +60,3 @@ An instance has three ordered conditions. Use the first matching condition; othe
 Across the three conditions, each of a through f occurs exactly once. Each condition uses one to three variables. Allowed conditions are one variable, AND of two or three variables, OR of two or three variables, or AND of two variables OR the third variable. AND has precedence over OR. No negation, nested parentheses, counts, weights, or numeric thresholds are used.
 Training records may contain correct and incorrect submissions. The terminal feedback records correctness: true confirms the submitted priority; false excludes only that submitted priority and does not reveal the correct priority.
 Each test is a fresh independent one-output session. Classify only its current email; submission ends the task. Do not carry feedback or history from a different test or instance.
-
-- [classification-evidence](references/classification-evidence.md)
-
-- [classification-patterns](references/classification-patterns.md)
-
-
-## File references/classification-evidence.md
-
-## Deadline vs. Urgency Distinction
-Deadlines (d) indicate target completion times but do not inherently imply urgency. Explicit urgency requests (f) require immediate action regardless of deadlines. Always prioritize f over d in conflicting scenarios.
-
-## File references/classification-patterns.md
-
-## Priority Pattern Examples
-### P0 Triggers
-- e=true (executive sender)
-- (f=true AND d=true) (urgent request with deadline)
-- (b=true AND c=true) (customer impact with no workaround)
-
-### P1 Triggers
-- (a=true AND c=true) (service fault with no workaround)
-
-### P2/P3
-- No deadline, no executive, and (b=false OR c=true) indicates lower urgency
-
-*Always apply executive status first, then deadlines, then business impact analysis.*
-

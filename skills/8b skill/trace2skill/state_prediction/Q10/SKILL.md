@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: q10-next-state
 description: Predict the complete state after one action.
@@ -11,52 +7,28 @@ description: Predict the complete state after one action.
 
 Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
 
-### Transition Rules
-1. **BOTH_LEFT**: Swap cards within positions 1-3 (e.g., B59 in 2 ↔ B78 in 3). Prioritize aligning with target positions 1-2.
-2. **BOTH_RIGHT**: Swap cards within 4-6 (e.g., B59 in 5 ↔ B78 in 6). Move left card (position 4) to front (1) while keeping right card (6) in place.
-3. **SPLIT**: Swap left card (position 2) with 3 (left half), right card (position 6) with 5 (right half). Example: G2 (2) ↔ G5 (6) → G2 (3), G5 (5).
+### Key-Color Mapping
+Always use the key corresponding to the target color (K1 for G, K2 for B, K3 for R). This ensures the correct rearrangement rule (both-left, both-right, split) is applied based on card positions.
 
-### Key-Specific Behavior
-- **K1 (G)**: Prioritize BOTH_RIGHT to move G cards right; if SPLIT, swap to align with target.
-- **K2 (B)**: Use SPLIT to iteratively shift B cards; if BOTH_LEFT, swap to left half.
-- **K3 (R)**: Target BOTH_LEFT to align R cards left; if SPLIT, swap to refine positions.
+### Split Case Strategy
+For split cases, apply the same key iteratively to refine positions within the correct half. Repeated actions with the same key gradually align cards to their target half. Check split status first: use BOTH_LEFT/BOTH_RIGHT only when both cards are in the same half (positions 1-3 or 4-6). For SPLIT states, prioritize keys with split colors (K1/G, K2/B, K3/R) to enable systematic rearrangement.
 
-### Color Prioritization
-Process in inspection order (K1 → K2 → K3) to maintain G-R-B sequence. Avoid redundant swaps: do not press same key if cards are already in pre-swap positions (e.g., positions 3 & 4 for R). Resolve splits first by shifting cards between halves.
+### Both-Half Handling
+For BOTH_LEFT/BOTH_RIGHT cases: 
+1. **Both Right (positions 4-6)**: Apply the key to swap cards into target order (e.g., K1 swaps G74 to 5 and G32 to 6).
+2. **Both Left (positions 1-3)**: Systematically shift the left card to the opposite half (e.g., front) to create predictable rearrangement.
 
-### Iterative Adjustments
-Apply same key repeatedly for incremental corrections. Verify post-action positions match expected cases. If no change occurs, retry with different key or strategy.
+### Sequential Color Focus
+Handle colors in target position sequence: blue (B) → red (R) → green (G). This ensures incremental adjustments without conflicts.
 
-### Position Tracking
-1. Identify both cards' positions
-2. Classify as BOTH_LEFT/BOTH_RIGHT/SPLIT
-3. Apply pre-defined rearrangement logic
-4. Confirm state changes after each action
+### Directional Movement
+- BOTH_RIGHT → LEFT: Press the key to shift the color to the left half.
+- BOTH_LEFT → RIGHT: Press the key to shift the color to the right half.
+- **Final Adjustments**: Reapply the key to resolve minor misplacements (e.g., K1 swaps G74 and G32 in Step 6).
 
+### Verification Steps
+1. Confirm key-color alignment (e.g., K3 = red) before actions.
+2. Track post-action positions to validate alignment.
+3. Re-evaluate cases if cards cross halves during actions.
 
-## New Section
-
-## Reference: Transition Rule Evidence
-See [references/transition-rule-evidence.md](references/transition-rule-evidence.md) for detailed case studies of successful transitions.
-
-## File references/transition-rule-evidence.md
-
-## Transition Rule Evidence
-
-### BOTH_LEFT Case
-- Swap cards within positions 1-3 (e.g., B59 in 2 ↔ B78 in 3) to maintain front-half order.
-
-### BOTH_RIGHT Case
-- Swap cards within 4-6 (e.g., B59 in 5 ↔ B78 in 6). Move left card (position 4) to front (1) while keeping right card (6) in place.
-
-### SPLIT Case
-- Swap left card (position 2) with 3 (left half), right card (position 6) with 5 (right half). Example: G2 (2) ↔ G5 (6) → G2 (3), G5 (5).
-
-### Key-Specific Examples
-- **K1 (G)**: Pressing on SPLIT cards (e.g., G2 in 1, G5 in 6) swaps to align with target positions.
-- **K2 (B)**: Pressing on BOTH_LEFT cards (e.g., B59 in 1, B78 in 2) swaps to left half.
-- **K3 (R)**: Pressing on BOTH_RIGHT cards (e.g., R41 in 6, R42 in 5) swaps to refine positions.
-
-### Color Order Criticality
-Disrupting G-R-B sequence (e.g., placing B cards first) invalidates the target. Move G cards to front positions 1-3 first, then R cards to 4-6, and finally B cards to remaining slots.
-
+**Note**: Always prioritize inspection_colors: K1→G, K2→B, K3→R.

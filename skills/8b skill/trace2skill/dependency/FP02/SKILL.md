@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: workflow-dependency
 description: Complete work orders using dependencies learned from the current instance's recorded experience.
@@ -12,52 +8,28 @@ description: Complete work orders using dependencies learned from the current in
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
-### Critical Output Verification
-1. Confirm all required deliverables (e.g., 'floor_slabs', 'walls_with_openings', 'door_positions') are in available_outputs before submission
-2. Prioritize tools generating deliverables first (e.g., 'build_floor_slabs', 'extrude_walls', 'resolve_door_positions')
-3. Validate dependencies explicitly: extrude_walls → resolve_door_positions → cut_openings; build_floor_slabs → floor_slabs
-4. Inspect inventory using the inspect tool before publish to confirm all components are present
-5. Avoid irrelevant steps and ensure critical outputs like 'door_positions' are generated through required processing
+
+### Key Workflow Principles
+
+- **Leverage Starting Stock**: Always check `starting_stock` first to reuse pre-existing outputs like `assembled_plan`, `wall_network`, and `metric_mosaic`.
+- **Process in Structural Order**: Follow foundational steps first (e.g., footprints → solids → openings) before addressing floors or final outputs.
+- **Verify Inventory**: Use `inspect` to confirm all required artifacts (e.g., `walls_with_openings`, `room_boundaries`) are present before calling `publish`.
+
+### Core Dependency Workflow
+Establish foundational elements first: build wall footprints → extrude walls → resolve door positions → cut openings. This sequence ensures subsequent operations have valid inputs and avoids rework.
+
+### Output Validation Checklist
+Before initiating any process, verify required outputs exist in the confirmed inventory. Use `inspect` to confirm availability of prerequisites like `wall_solids` or `door_positions`.
+
+### Critical Processing Sequence
+1. Trace rooms → extract wall axes → split intersections → weld endpoints → build wall network
+2. Extrude walls → resolve door positions → cut openings → build floor slabs
+3. Validate all deliverable components (e.g., `walls_with_openings`) match requirements before using `publish`.
 
 
 ## New Section
 
-## Best Practices
-- Always call `inspect` first to confirm inventory
-- Resolve door positions before cutting openings to ensure accurate spatial relationships
-- Confirm all required outputs are in inventory before using `publish`
-- Prioritize sequential dependencies (e.g., walls before openings)
-- Reuse completed outputs to minimize redundant processing
-- See [workflow-patterns.md](references/workflow-patterns.md) for detailed sequential processing examples
-## Calibration as Prerequisite
-Always calibrate the assembled drawing (`calibrate_mosaic`) before spatial operations. This establishes a unified coordinate system.
-
-## Sequential Axis Processing
-Extract axes (`extract_wall_axes`), split intersections (`split_intersections`), then weld endpoints (`weld_endpoints`) for structural integrity.
-
-## Critical Processing Order
-1. Split axes → weld endpoints → trace rooms → build wall footprints → extrude walls → resolve door positions → cut openings
-2. Use `assembled_plan` and `metric_mosaic` from starting stock
-
-## Workflow Execution
-- Establish prerequisites first: wall networks → room boundaries
-- Break tasks into phases for error control
-- Verify inputs exist before proceeding
-
-## Resource Management
-- Reuse pre-existing outputs
-- Avoid redundant calibrations/extrusions
-- Execute each tool exactly once
-
-## Final Validation
-Confirm all required outputs (`floor_slabs`, `walls_with_openings`, etc.) are in inventory before `publish`.
-
-
-## File references/workflow-patterns.md
-
-## Structural Processing Pattern
-1. Start with `build_wall_footprints` to establish base geometry
-2. Use `extrude_walls` to create solids before `cut_openings`
-3. Verify `door_positions` exists before modifying wall solids
-4. Reuse `assembled_plan` and `wall_network` when available to avoid recalculating
-
+## Dependency Resolution Strategy
+1. Check available_outputs for required inputs before each processing step
+2. Process in dependency order: extract axes → split intersections → weld endpoints → build wall network
+3. Validate inventory state with `inspect` after critical operations like `stitch_sheets` and `calibrate_mosaic`

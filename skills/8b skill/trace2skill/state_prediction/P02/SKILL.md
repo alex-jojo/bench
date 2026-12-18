@@ -1,72 +1,51 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
-name: p02-next-state
-description: Predict the complete state after one action.
+name: p01-next-state
+description: Recover the three glyph rules and predict a board after one specified click.
 ---
 
-## Transition rules
+## Task interface
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+The input gives a 3 by 3 binary board and one button to click.
+Cells are ordered A through I, left to right and top to bottom.
+The visible layout maps each button to one of the three glyphs.
+Return one JSON object with a nine-character binary next_state string.
 
-### Glyph-Specific State Rules
-- **g1**: Toggles self and cell below (if exists) when value=1; toggles only self when value=0
-- **g2**: Toggles self and all adjacent cells (horizontal/vertical) when value=1; toggles only self when value=0
-- **g3**: Toggles self and cell right (if exists) when value=1; toggles only self when value=0
+## Learning objective
 
-### Universal Principles
-- All clicks invert clicked cell's value using pre-click state
-- Neighboring cells remain unchanged unless specified by glyph rules
-- Apply changes simultaneously based on original board state
-- Clip at boundaries (corner cells affect 2-3 neighbors, edge cells affect 2-3, center cells affect 4)
-
-### Verification Checklist
-1. Confirm cell state (0/1) and glyph type before clicking
-2. Validate neighbor existence within boundaries
-3. Ensure simultaneous state updates using pre-click values
-4. Track clicked cells to prevent reversion
-
-### Key Strategies
-1. Prioritize 0→1 conversions for direct goal alignment
-2. Process cells in A→I order using original state
-3. Avoid double-clicking by tracking clicked cells
-4. Use reference file for detailed glyph behavior patterns
-
-See [transition-rule-evidence.md](references/transition-rule-evidence.md) for detailed glyph behavior patterns and adjacency rules.
+Recover the state-transition rule for each of the three visible glyphs g1, g2, and g3 from the recorded attempts.
+Compare the complete board before and after each click. For each glyph, infer which cells change, the conditions under which they change, and how the rule applies at board boundaries.
+Check whether the clicked cell is 0 or 1 before the click. Even for the same glyph, clicking a 0 can affect neighboring cells differently from clicking a 1.
+Use the inferred rules to predict the complete board after one specified click on a new board.
+The recorded goal explains the historical attempt. The reusable skill must describe transition rules that also apply to other boards and goals.
+Observed transitions in an unsuccessful attempt are evidence of the environment's behavior. Keep repeated clicks and other observations when they help distinguish candidate rules.
+Ground each claim in the supplied observations. State uncertainty when the supplied evidence does not identify a rule.
+Write the skill in English.
 
 
-## File references/transition-rule-evidence.md
+### Glyph-Specific Transition Rules
+- **g1**: When clicked as 0, flips cell and toggles adjacent cells (up, down, left, right); when clicked as 1, flips cell and toggles diagonal neighbors (up-left, up-right, down-left, down-right). Boundary cells have clipped neighbors.
+- **g2**: Always flips its cell (0→1, 1→0) regardless of state. No neighbor effects.
+- **g3**: When clicked as 0, flips cell and toggles adjacent cells (up, down, left, right); when clicked as 1, flips cell and toggles horizontal neighbors (left, right). Boundary cells follow clipping rules.
 
----
-name: transition-rule-evidence
----
+### Critical Workflow
+1. Record clicked cell's pre-click value (0/1)
+2. Apply glyph-specific flip rules using original board state
+3. For neighbors: use neighbor_table_00_01_10_11 with original clicked and neighbor values
+4. Clip boundary effects (e.g., edge cells have reduced neighbors)
+5. Preserve unchanged cells and avoid chaining clicks
 
-## Observed Glyph Behaviors
+### Validation Checklist
+- Confirm clicked cell's pre-click value
+- Note glyph-specific neighbor stencils (e.g., down_right)
+- Apply state-dependent rules (e.g., g1's 0→adjacent vs 1→diagonal behavior)
+- Verify boundary clipping (e.g., H's right neighbor only)
+- Use iterative clicks to progressively align with goal
 
-### g1
-- Value=1: Toggles self and cell below
-- Value=0: Only toggles self
+### Strategic Guidance
+- Prioritize edge/corner cells (A, H, I) first to minimize unintended neighbor interactions
+- Use sequential adjustments for precise control, especially with state-dependent glyphs (g1/g3)
+- Always verify clicked cell's state (0/1) before applying rules
+- Clicking any glyph toggles its value (0→1 or 1→0) regardless of neighbors
 
-### g2
-- Value=1: Toggles self and all adjacent cells
-- Value=0: Only toggles self
-
-### g3
-- Value=1: Toggles self and cell right
-- Value=0: Only toggles self
-
-## Boundary Conditions
-- Corner cells (A, C, G, I): 2-3 neighbors
-- Edge cells: 2-3 neighbors
-- Center cells (E): 4 neighbors
-
-## Implementation Notes
-- All changes apply simultaneously using original state
-- Adjacency includes horizontal/vertical neighbors only
-- Clip at boundaries to prevent out-of-bounds errors
-
-## Best Practices
-Always evaluate full board state (A-I) before actions. Track clicked cells to avoid reversion.
-
+### Uncertainty Note
+Rules for edge cases (e.g., g3 on column 1 when clicked as 0) remain undetermined. Use neighbor-aware clicking and sequential flipping (as in success records) to handle ambiguous scenarios.

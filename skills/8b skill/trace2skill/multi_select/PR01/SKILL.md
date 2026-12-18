@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: pr01-parallel-review
 description: Use learned applicability rules to complete an independent supplier review and submit an evidence-grounded report.
@@ -31,10 +27,12 @@ The records are synthetic action scripts replayed through a deterministic enviro
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill.
 
 
-> ⚠️ **Critical requirement**: Submit the report only after completing all applicable checks. A check is applicable if it receives reward=1 during the first successful inspection. Include each applicable check exactly once in the report with its findings and evidence ID. Defective findings do not justify omission of reward=1 checks.
-
-### Decision Logic
-Use `decision=approve` only if all applicable checks have consistent findings. Complete all required checks regardless of defects before finalizing the report.
+### Critical Workflow
+1. Inspect all six checks using the Applicability Rules section as guidance.
+2. Complete inspections for all applicable checks before submitting. Use remaining tool calls to verify unperformed checks.
+3. Final report must contain **only checks with a first-inspection reward of 1**. Include findings and evidence IDs only from the first successful inspection of applicable checks.
+4. A report is invalid if it omits any applicable check or includes inapplicable ones. Maintain a checklist of all six checks and cross off completed inspections after each call.
+5. Use the 12th call only for final checks, not submission. Premature submission without complete check coverage results in task failure.
 
 ## Learning objective
 
@@ -50,41 +48,14 @@ Write the reusable skill in English. Preserve exact tool names, field names, enu
 
 
 ### Applicability Rules
-- **Check A (Entity Identity)**: Always required (reward 1)
-- **Check B (Account Ownership)**: Always required (reward 1)
-- **Check C (Direct Settlement Documents)**: Required if `settlement_channel` = 'direct'
-- **Check D (Platform Payment Authorization)**: Required if `settlement_channel` = 'platform'
-- **Check E (Data Processing Terms)**: Required if `data_access` ≠ 'none'
-- **Check F (Onsite Staff Credentials)**: Required if `onsite_service` = true
+- **Check A (Entity Identity)**: Always required (reward 1 in R03 step 2). Applicant's name must match credential.
+- **Check B (Account Ownership)**: Always required (reward 1 in R03 step 3). Entity ID must match account owner's ID.
+- **Check C (Direct Settlement Documents)**: Required only when `settlement_channel` is `direct` (reward 1 in R05).
+- **Check D (Platform Payment Authorization)**: Required only when `settlement_channel` is `platform` (reward 1 in R19, R20).
+- **Check E (Data Processing Terms)**: Required only when `data_access` is `personal` (reward 1 in R15).
+- **Check F (Onsite Staff Credentials)**: Required only when `onsite_service` is `true` (reward 1 in R19, R20).
 
-Each check depends on at most two attributes. Use first-successful-inspection rewards to validate applicability.
-
-
-- **Mandatory inclusion rule**: Include all checks with first-inspection reward=1 in the report, regardless of finding type. Exclude checks with reward=0 as they are inapplicable. Complete all applicable checks even after finding defects.
-- Ensure all checks with reward=1 are included in the report. Omitting any such check is an automatic failure.
-
-- [applicability-evidence](references/applicability-evidence.md)
-
-
-## File references/applicability-evidence.md
-
-## Applicability Conditions
-
-### Check A (Entity Identity)
-- Always applicable. Verify applicant_name matches credential_name.
-
-### Check B (Account Ownership)
-- Always applicable. Compare entity IDs.
-
-### Check C (Direct Settlement Documents)
-- Applicable only if settlement_channel = 'direct'.
-
-### Check D (Platform Payment Authorization)
-- Applicable only if settlement_channel = 'platform'.
-
-### Check E (Data Processing Terms)
-- Applicable only if data_access ≠ 'none'.
-
-### Check F (Onsite Staff Credentials)
-- Applicable only if onsite_service = true.
-
+### Mandatory Inspection Protocol
+- Inspect all six checks regardless of initial reward status. Complete all applicable checks even after defects, as material defects do not cancel inspection credit.
+- Include only checks with a first-inspection reward of 1 in the final report. Exclude checks with reward 0 (inapplicable) and do not list incomplete or repeated inspections.
+- Correlate check applicability to attribute combinations observed in first-successful-inspection rewards.

@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: checkout-promotion
 description: Choose the promotion applied by a store to the current order.
@@ -10,48 +6,22 @@ description: Choose the promotion applied by a store to the current order.
 ## Checkout Procedure
 Read the order and select one of the available checkout options. Return its exact text.
 
-1. Verify membership status (b) first. 2. Evaluate conditions in priority order: weekend (f) → store-brand (e) → subtotal (d). 3. Confirm numerical thresholds and categorical data (e.g., app vs website) before applying promotions. 4. Use default if all conditions fail.
+1. Read all six facts (a-f) verbatim from the order. 2. Evaluate conditions in strict sequence: first check (d) subtotal ≥ CNY 200, then (e) store-brand item, then (f) weekend. 3. For each condition, verify facts directly (e.g., confirm 'product_brands' explicitly states 'store-brand'). 4. Apply the first true condition's mapped promotion. 5. If all false, use default (a/b). 6. Always validate the subtotal meets d's threshold before applying promotions.
 
 ## Store Evidence
 Use the observations recorded for this store to guide the choice.
 
-### Condition Evaluation Protocol
-1. **Priority Order**: Evaluate conditions in this sequence: weekend (f) → store-brand (e) → subtotal (d). Saturday/Sunday placements trigger promotions immediately.
-2. **Membership Check**: Verify membership status (b) separately before condition checks. Members receive enhanced benefits.
-3. **Critical Verification**:
-   - Confirm exact numeric subtotal (≥ CNY 200) using order data.
-   - Explicitly check app usage (c) and first-order status (a) for eligibility.
-   - Store-brand items (e) override other conditions if true.
-4. **Default Fallback**: If all conditions fail, recheck all facts (a-f) systematically before selecting 'No promotion'.
-
-### Promotion Mapping
-- **Double points**: (a AND b) OR (c AND d)
-- **CNY 20 off**: (e AND f) OR (d AND c)
-- **Free shipping**: (f AND e) OR (a AND d)
-- **Default**: None of the above
+### Condition Evaluation
+1. **Strict Order**: Evaluate conditions in this exact sequence: (d) subtotal ≥ CNY 200 → (e) store-brand item → (f) weekend. Each fact (a-f) is used exactly once across conditions. Prioritize day-of-week checks (f) for 'Free shipping' to avoid redundant evaluations.
+2. **Explicit Verification**: Confirm order_day explicitly (e.g., 'Saturday') for weekend promotions. Validate store-brand items (fact e) directly from order data. Ensure subtotal (fact d) meets exact thresholds (CNY 200) before applying promotions.
+3. **Promotion Mapping**: Cross-check selected promotions against this guide:
+   - **Double points** → (a AND b) OR (c AND e)
+   - **CNY 20 off** → (d AND f) OR (b AND c)
+   - **Free shipping** → (e AND f) OR (d AND c)
+   - Default (no conditions met) → 'No promotion'
 
 ## References
 Consult a linked note when its description applies to the order.
 
-
-## References
-
-[condition-evaluation.md](references/condition-evaluation.md) - Sequential evaluation protocol
-[classification-evidence.md](references/classification-evidence.md) - Condition priority rules
-
-## File references/classification-evidence.md
-
-## Condition Priority Rules
-- **Weekend orders (f)**: Always evaluated first due to direct promotion triggers
-- **Store-brand items (e)**: Override other conditions if true
-- **Membership (b)**: Checked separately before condition evaluation
-- **Numerical thresholds**: Must match exact values (e.g., subtotal ≥ CNY 200)
-
-## File references/condition-evaluation.md
-
-## Condition Evaluation Protocol
-1. Parse conditions in order: weekend (f) → store-brand (e) → subtotal (d)
-2. Verify exact numeric values (e.g., subtotal ≥ CNY 200) and categorical data (e.g., app vs website)
-3. Store-brand items (e) and weekend orders (f) override other conditions if true
-4. Membership status (b) is checked separately before condition evaluation
-
+references/promotion-mapping.md
+*Consult this guide for exact condition-promotion correlations and priority rules*

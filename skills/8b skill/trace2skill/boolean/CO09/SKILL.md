@@ -10,58 +10,51 @@ description: Choose the responsible team for a changed path in this repository.
 ## Routing Procedure
 Read the path and submit the exact team name in the required JSON format.
 
-1. Check if path starts with `sdk/tests/` (condition b) → team @example/quality
-2. Check if directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments` (condition a) → team @example/payments
-3. Systematically evaluate all components for `generated` (c), `v2` (d), or `models` (e) at any depth → team @example/sdk-tooling
-4. Default → team @example/core
-
-⚠️ Critical: Only exact matches count. 'v1' ≠ 'v2', 'generated_models' ≠ 'generated'.
+1. **Check condition a first**: Split the path into components. If the directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`, assign to @example/payments (condition a).
+2. **Check condition b next**: If condition a is false, check if the path starts with `sdk/tests/` (condition b). If true, assign to @example/quality.
+3. **Check c/d/e at any depth**: If conditions a/b are false, scan all directory components for `generated`, `v2`, or `models` (conditions c/d/e). If found, assign to @example/sdk-tooling.
+4. **Final fallback (condition f)**: If all prior conditions fail, default to @example/core for Python files (filename ends with `.py`).
 
 ## Repository Evidence
 Use observations from this repository to guide the choice.
 
-### Condition Priority
-1. Check condition b (sdk/tests/) before condition a (payments directory)
-2. Evaluate conditions in this order: b → a → c/d/e → default
+### Condition Evaluation Rules
+- **Priority**: a → b → c/d/e → f
+- **Condition a**: Directory after `sdk/src/` or `sdk/tests/` must be exactly `payments` (e.g., `sdk/src/payments/`, `sdk/tests/payments/`).
+- **Condition b**: Only applies if condition a is explicitly false (e.g., `sdk/tests/`).
+- **Conditions c/d/e**: Match any directory component (e.g., `generated/models/file.py`, `v2/api.py`, `models/data.py`).
+- **Condition f**: Only applies if all prior conditions fail and filename ends with `.py` (e.g., `utils.py` in `sdk/src/`).
 
-### Condition-Team Mapping
-- condition b → @example/quality
-- condition a → @example/payments
-- condition c/d/e → @example/sdk-tooling
-- default → @example/core
+### Examples
+- `sdk/src/payments/` → @example/payments (condition a)
+- `sdk/tests/` → @example/quality (condition b)
+- `generated/models/file.py` → @example/sdk-tooling (conditions c/e)
+- `file.py` in `sdk/src/` → @example/core (condition f)
 
-⚠ **Depth Awareness**: Directories like `generated`/`v2`/`models` can appear at any depth but do not override condition b if present.
-
-### Condition Examples
-- `sdk/tests/payments/test.py` → condition b → @example/quality
-- `sdk/src/payments/codec.py` → condition a → @example/payments
-- `sdk/src/orders/v1/generated/models/dispatch.py` → condition c/e → @example/sdk-tooling
-- `sdk/src/orders/file.py` → default → @example/core
+### Key Constraints
+- `v2`/`models`/`generated` must match exactly; `v1`/`v3`/`mocks` do not trigger conditions.
+- Filename extensions are last-resort checks; never assume `.py` files belong to @example/sdk-tooling without explicit condition matches.
 
 ## References
 Consult a linked note when applicable to the current path.
 
+- [classification-priority.md](references/classification-priority.md): Details on condition priority and directory hierarchy rules
 
-## References
 
-## References
-- [Test Path Handling](references/test-path-handling.md): Special considerations for sdk/tests/ paths
-- [Condition Order](references/condition-order.md): Detailed explanation of condition evaluation sequence and examples
+## File references/classification-priority.md
 
-## File references/condition-order.md
+## Condition Priority and Directory Rules
 
-## Condition Evaluation Priority
-1. **Tests First**: Any path starting with `sdk/tests/` immediately maps to @example/quality
-2. **Models Override**: Presence of 'models' in any directory component (e.g., `sdk/src/models/`, `generated/models.py`) selects @example/core
-3. **Payments Logic**: Only apply if path starts with `sdk/src/payments/` or `sdk/tests/payments/`
+### Priority Order
+Evaluate condition a first for all paths starting with `sdk/src/` or `sdk/tests/`. Only check other conditions if condition a is explicitly false.
 
-Always check conditions in this exact order. Never use directory names alone to infer ownership.
+### Directory Hierarchy
+For condition a:
+1. Split the path into components
+2. Find the directory immediately after `sdk/src/` or `sdk/tests/`
+3. If that directory is exactly `payments`, condition a is true
+4. Ignore any deeper directories (e.g., `v2`, `generated`, `models`) when evaluating condition a
 
-## File references/test-path-handling.md
-
-## Test Path Handling
-Paths starting with `sdk/tests/`:
-- Always map to @example/quality
-- Ignore deeper directory structures
-- Do not apply conditions a/c/d/e unless explicitly required by repository structure
+### Condition b
+Condition b (path starts with `sdk/tests/`) is only true for paths beginning with that exact string. Paths starting with `sdk/src/` never satisfy condition b.
 

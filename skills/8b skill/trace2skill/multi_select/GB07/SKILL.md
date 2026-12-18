@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: gift-packing
 description: Pack and seal an order under the current store's policy.
@@ -12,50 +8,30 @@ description: Pack and seal an order under the current store's policy.
 
 Use the recorded evidence for this store.
 
-### Mandatory items
-- **a (Tea)**: Required for `first_order` or `gift_wrap`
-- **b (Cookies)**: Required when `first_order` and `gift_wrap` are true, or `birthday` and `gift_wrap` are true
-- **c (Birthday card)**: Required only when `birthday` is true and `gift_wrap` is false
-- **d (Tasting sample)**: Required when `gift_wrap` is false
-- **e (Decorative ribbon)**: Required when `gift_wrap` is true
-- **f (Extra cushioning pad)**: Required when `courier` is true
+### Core items
+- **Tea (a)** and **Cookies (b)**: Required when `gift_wrap` is true.
 
-### Excluded items
-- **x (Brand sticker)**: Not required under any observed conditions
-- **y (Coaster)**: Not required under any observed conditions
+### Gift wrapping requirements
+- **Decorative ribbon (e)**, **Tasting sample (d)**, **Brand sticker (x)**, and **Coaster (y)**: Required when `gift_wrap` is true. **Tasting sample (d)** is excluded if `gift_wrap` is true.
+- **Birthday card (c)**: Required only if both `birthday` and `gift_wrap` attributes are true.
+
+### Courier delivery
+- **Extra cushioning pad (f)**: Required when `courier` is true.
+- **Brand sticker (x)**: Always included in all orders.
+
+### Special cases
+- **Tasting sample (d)**: Required if `first_order` is true and `gift_wrap` is false.
+- **Coaster (y)**: Required when `gift_wrap` is true.
 
 ## Procedure
 
-1. Verify `birthday`, `gift_wrap`, `courier`, `member`, and `first_order` attributes from the order slip.
-2. Include mandatory items based on these conditions:
-   - Add `a` (Tea) for `first_order` or `gift_wrap`
-   - Add `b` (Cookies) when `first_order` and `gift_wrap` are true, or `birthday` and `gift_wrap` are true
-   - Add `f` (Cushioning pad) for `courier`
-   - Add `e` (Ribbon) for `gift_wrap`
-   - Add `c` (Birthday card) only if `birthday` is true and `gift_wrap` is false
-3. Pack items in any order, then seal the box when it contains exactly the required items and no extras.
+Read the order, choose the required shelf items, pack them and seal the box.
 
-
-## References
-
-For item-specific inclusion rules, see [applicability-evidence.md](references/applicability-evidence.md).
-
-## File references/applicability-evidence.md
-
----
-name: applicability-evidence
-description: Evidence-based rules for item inclusion conditions
----
-### Key Patterns
-- **a (Tea)**: Required for `first_order` or `gift_wrap` (R13, R18)
-- **b (Cookies)**: Added when `first_order` and `gift_wrap` are true, or `birthday` and `gift_wrap` are true (R13, R18)
-- **c (Birthday card)**: Required only when `birthday` is true and `gift_wrap` is false (R13)
-- **d (Tasting sample)**: Required when `gift_wrap` is false (R13)
-- **e (Decorative ribbon)**: Required for all `gift_wrap` orders (R13)
-- **f (Cushioning pad)**: Required for `courier` deliveries (R13, R18)
-- **x (Brand sticker)**: Never required (R13)
-- **y (Coaster)**: Never required (R13)
-
-### Verification
-Check these conditions before packing to avoid errors.
-
+1. Verify `gift_wrap`, `birthday`, `courier`, `first_order`, and `member` attributes.
+2. Include tea (a) and cookies (b) if `gift_wrap` is true.
+3. Add decorative ribbon (e), tasting sample (d), brand sticker (x), and coaster (y) if `gift_wrap` is true. Exclude tasting sample (d) if `gift_wrap` is true.
+4. Include birthday card (c) only if both `birthday` and `gift_wrap` are true.
+5. Add extra cushioning pad (f) for courier deliveries.
+6. Include tasting sample (d) if `first_order` is true and `gift_wrap` is false.
+7. Always include brand sticker (x).
+8. Seal the box only when it contains exactly the required items with no extras.

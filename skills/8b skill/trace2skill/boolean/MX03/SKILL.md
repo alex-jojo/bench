@@ -22,30 +22,33 @@ Identify which facts, combinations of facts, and decision order are supported by
 Use email facts and supplied training labels or explicit correctness feedback as classification evidence. Distinguish a supplied label from a merely recorded submission.
 The terminal Observation explicitly certifies classification correctness in the recorded feedback. A false value excludes the submitted priority without revealing the corrected priority.
 Distinguish an observed fact-label combination from an inferred rule. State the evidence scope and unresolved uncertainty; do not invent unobserved decision boundaries or complete rules for unsupported categories.
-During induction, use only the supplied training evidence from this instance.
-When applying the skill, strictly follow the ordered conditions above. Misordering evaluations (e.g., prioritizing deadlines over service failure) creates classification gaps. Always confirm deadline absence (d=false) explicitly and treat urgent requests (f) as overriding signals. When applying the skill, classify the new email from its own facts using the learned conditions. Do not mix conventions across instances or import a generic urgency policy.
+During induction, use only the supplied training evidence from this instance. When applying the skill, classify the new email from its own facts using the learned conditions. Do not mix conventions across instances or import a generic urgency policy.
 Preserve the stated provenance of the records; do not describe synthetic demonstrations as actual model rollouts.
 Write the skill in English.
 
 ## Classification guidance
 
-### Priority Decision Rules
-1. **P0 (Executive Urgency)**: (e AND f) - Executives requesting urgent action override all other factors.
-2. **P1 (Urgency Override)**: If f = true but no higher-priority conditions apply, prioritize P1. Urgency (f) overrides deadlines (d) unless tied to executive status.
-3. **P2 (Deadline/Impact)**: If d = true (explicit deadline) or (a AND b) = true (service failure affecting business) with no higher-priority conditions, assign P2.
-4. **P3 (Default)**: Use P3 only when none of the above conditions are met.
+### Priority Decision Framework
+1. **Executive Urgency First**: If (e AND f) is true (executive + explicit urgent request), assign **P0** regardless of other factors.
+2. **Deadline + Urgency**: If (d AND f) is true (explicit deadline + urgent request), assign **P0**.
+3. **Critical Service Impact**: If (a AND b) is true (service failure + business impact), assign **P0**.
+4. **Deadline Alone**: If d is true but no urgent request (f=false), assign **P1**.
+5. **Business Impact with Workaround**: If (b AND c) is true (business impact + no workaround), assign **P2**.
+6. **Default**: If none apply, assign **P3**.
 
-### Evaluation Order
-- Check (e AND f) first. If true, classify as P0.
-- If e = false, check for explicit urgent request (f). If true, prioritize P1 or P0 based on other conditions.
-- If f = false, evaluate schedule overrides before checking d = true. Deadlines (d) take precedence over sender instructions about usual schedules.
-- Finally, assess (a AND b) or c as critical factors before defaulting to P3.
+### Condition Evaluation Order
+- (e AND f) → (d AND f) → (a AND b) → (d or f) → b → P3
+- Always verify deadlines against 'usual schedule' phrases (sets d=false)
+- Explicit urgency (f) overrides standard deadlines (d)
+- Executives (e) without urgency (f) require checking f before prioritization
+- Combined conditions (e.g., d AND c) require all factors to be true
 
-### Critical Rules
-- 'Follow usual schedule' explicitly negates f = true even with d = true.
-- Always verify all six facts (a-f) explicitly before evaluation.
-- Urgent request (f) overrides deadlines (d) unless combined with executive status (e).
-- Deadline (d) only triggers P1 if no urgent request (f) or executive involvement.
+### Fact Verification Checklist
+- [ ] Confirm all six facts (a-f) are explicitly extracted
+- [ ] Prioritize (e AND f) > (d AND f) > (a AND b) > d/f > b
+- [ ] Treat 'usual schedule' as explicit negation of d
+- [ ] Never ignore explicit urgency signals (f)
+- [ ] Verify executive sender (e) status independently of urgency
 
 ## Output format
 

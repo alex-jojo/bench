@@ -7,21 +7,45 @@ description: Predict the complete state after one action.
 
 Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
 
-### Case Verification & Key-Color Enforcement
-Before pressing, confirm the color state (BOTH_LEFT/BOTH_RIGHT/SPLIT) for the key's assigned color (K1=B, K2=R, K3=G). Apply rearrangement rules only after validation. For SPLIT, ensure one card remains in left half (1-3) and one in right half (4-6). Track positions after each action.
+### Case Identification
+Before each action, verify the target color's card positions:
+- BOTH_LEFT: Both cards in positions 1–3
+- BOTH_RIGHT: Both cards in positions 4–6
+- SPLIT: One card in each half
 
-### Color-Specific Rearrangement
-- **BOTH_LEFT**: Move both cards to right half (positions 4-6) via swaps. Example: K1 (Blue) swaps leftmost with card after rightmost (positions 1-4, 3-5).
-- **BOTH_RIGHT**: Move both cards to left half (positions 1-3). Example: K3 (Green) swaps rightmost with position 4.
-- **SPLIT**: Move right card to target half (K2/R → left, K3/G → right). Prioritize splits early to minimize adjustments.
+**Color-Key Association**: K1 = blue, K2 = red, K3 = green. Ensure actions only affect cards of the target color.
 
-### Sequential Key Order
-Use keys in fixed sequence: K1 (Blue) → K3 (Green) → K2 (Red) for systematic progress. Resolve splits first, then both-left/both-right configurations.
+### Key-Specific Rearrangement
+- **K1 (B)**:
+  - BOTH_LEFT: Swap positions 1 and 3
+  - BOTH_RIGHT: Swap positions 4 and 6
+  - SPLIT: Move left card to position 5, right card to position 6
+- **K2 (R)**:
+  - BOTH_LEFT: Swap positions 1 and 3
+  - BOTH_RIGHT: Swap positions 4 and 6
+  - SPLIT: Move left card to position 4, right card to position 5
+- **K3 (G)**:
+  - BOTH_LEFT: Move right card to position 6
+  - BOTH_RIGHT: Swap positions 4 and 6
+  - SPLIT: Move both cards to left half (goal requires G22 first position)
 
-### Iterative Pressing
-Repeatedly press same key for incremental alignment (e.g., K3 for G). Swap non-target cards indirectly to correct positions. Always verify intermediate states against target configuration.
+### Split Case Handling
+1. Prioritize moving split-color cards to target halves (e.g., K2/R to right half, K3/G to left half)
+2. Swap non-target cards in split regions to reposition target colors
+3. Verify both cards' positions before pressing
 
-### Validation Checks
-1. Confirm swapped cards' new positions match expected outcomes.
-2. Cross-check state after each press to avoid redundant actions.
-3. Ensure inspection_colors (K1=B, K2=R, K3=G) are respected. Disregard inferred rules conflicting with fixed mappings.
+### BOTH_RIGHT Enforcement
+- Maintain cards strictly within 4–6; preserve relative order
+- If out of target order, swap within the right half
+- Flag splits between halves as invalid for BOTH_RIGHT cases
+
+### Progress Verification
+After each action:
+1. Cross-check state against goal configuration
+2. Confirm queue alters (discard no-op actions)
+3. Apply iterative key use for incremental refinement
+
+### Constraint Sequencing
+1. Address misaligned cards first (e.g., K1 for blue in 4–6)
+2. Use inspection_colors (K1: B, K2: R, K3: G) to prioritize keys with most misaligned colors
+3. Document observed rules for each key's behavior in different cases

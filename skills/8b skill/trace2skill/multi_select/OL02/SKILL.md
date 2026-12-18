@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: ol02-policy
 description: Complete onboarding letter tasks using the instance policy.
@@ -12,45 +8,26 @@ description: Complete onboarding letter tasks using the instance policy.
 
 Use the instance's recorded evidence.
 
-Use flag combinations (max 2 attributes) to determine section inclusion:
-- **Section 'd' (Relocation Support)**: Required if `cross_city_move` = true OR `support_requested` = true
-- **Section 'e' (Cross-City Move)**: Required if `cross_city_move` = true AND `support_requested` = true
-- **Section 'a' (Training)**: Required if `cohort_training` = true
-- **Section 'b' (Remote Policy)**: Required if `normally_remote` = true
-- **Section 'c' (Equipment)**: Required if `company_equipment` = true
-- **Section 'f' (General Onboarding)**: Always required
-Always reference [references/applicability-evidence.md](references/applicability-evidence.md) for flag-section mappings and field value examples.
+### Fact-to-section mappings
+1. **cohort_training=true** → Add section c (Training schedule)
+2. **support_requested=true** or **cross_city_move=true** → Add section e (Relocation support)
+3. **company_equipment=true** → Add section d (Equipment handover)
+4. **normally_remote=true** *and* **company_equipment=false** → Add section f (Remote access)
+5. **Never add** sections x (Referral award) or y (Anniversary benefit) under any conditions
+
+### Core sections
+- **a (Appointment)**: Always required
+- **b (Onboarding contact)**: Always required
+- **c (Training schedule)**: Always required
 
 ## Procedure
 
 Read the current task, apply the policy, and use the available tools to finish.
 
-1. Evaluate attribute combinations (e.g., `cross_city_move` + `support_requested`) to determine required sections
-2. Check draft for duplicates before writing new sections
-3. Use reference data verbatim for all fields (e.g., position, start date) regardless of flag values
-4. Validate flag combinations against section requirements (max 2 attributes)
-5. Confirm all required sections are present with correct field values
-6. Cross-reference policy flags with catalog section conditions
-7. Reserve final call: Submit only after all sections are fully written with exact field values
-⚠️ **Critical Warning**: Premature submission yields 0 reward. Always verify fields match reference values exactly.
-
-
-## File references/applicability-evidence.md
-
-## Section Requirements
-- **Section 'd'**: Required when `cross_city_move` = true OR `support_requested` = true
-- **Section 'e'**: Required when `cross_city_move` = true AND `support_requested` = true
-- **Section 'a'**: Required when `cohort_training` = true
-- **Section 'b'**: Required when `normally_remote` = true
-- **Section 'c'**: Required when `company_equipment` = true
-- **Section 'f'**: Always required
-
-## Flag Combinations
-- `cross_city_move` + `support_requested` = Section 'e'
-- `cohort_training` = Section 'a'
-- `normally_remote` = Section 'b'
-- `company_equipment` = Section 'c'
-
-## Field Accuracy
-Use exact values from reference material (e.g., 'courier delivery' for handover_method). Never infer or abbreviate.
-
+1. Add core sections **a**, **b**, and **c** first.
+2. Check **support_requested** or **cross_city_move** for **e**.
+3. Add **d** if **company_equipment=true**.
+4. Add **f** only if **normally_remote=true** and **company_equipment=false**.
+5. Systematically validate all conditions against the five facts (cohort_training, company_equipment, cross_city_move, normally_remote, support_requested).
+6. Reject any section that doesn't match exact policy conditions.
+7. Final check: ensure x/y are omitted and no duplicates exist

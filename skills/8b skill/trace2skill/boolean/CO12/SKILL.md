@@ -10,30 +10,13 @@ description: Choose the responsible team for a changed path in this repository.
 ## Routing Procedure
 Read the path and submit the exact team name in the required JSON format.
 
-1. **Check condition a**: If the directory immediately after `sdk/src/` or `sdk/tests/` is `payments`, assign to `@example/payments`.
-2. **Check condition b**: If the path starts with `sdk/tests/`, assign to `@example/quality`.
-3. **Check conditions c/d/e**: If any directory component is `generated`, `v2`, or `models` at any depth, assign to `@example/sdk-tooling`.
-4. **Check condition f**: If the filename ends with `.py` and no other conditions apply, assign to `@example/core` (default).
+1. **Check condition a first**: If the path begins with `sdk/src/payments/` or `sdk/tests/payments/`, assign to `@example/payments`. 2. **Check condition b next**: If the path starts with `sdk/tests/`, assign to `@example/quality`. 3. **Evaluate c/d/e last**: Scan all directories for `generated`, `v2`, or `models` at any depth. If found, assign to `@example/sdk-tooling`. 4. **Check condition f**: If none of the above apply, check if the filename ends with `.py`. If true, assign to `@example/core`. 5. **Default**: If all conditions fail, assign to `@example/sdk-tooling`.
 
 ## Repository Evidence
 Use observations from this repository to guide the choice.
 
-### Condition Order
-- **Condition a** (payments directory) is evaluated **before** condition b (sdk/tests/).
-- **Condition b** is evaluated **before** conditions c/d/e (generated/v2/models).
-- **Condition f** (filename) is the **last** check, only applying if no other conditions match.
-
-### Team Mapping
-- a (payments directory): `@example/payments`
-- b (tests path): `@example/quality`
-- c/d/e (generated/v2/models): `@example/sdk-tooling`
-- Default (filename ends with `.py`): `@example/core`
-
-### Examples
-- `sdk/tests/payments/test_utils.py` → `@example/quality` (b)
-- `sdk/src/payments/transaction.py` → `@example/payments` (a)
-- `generated/models/schema.py` → `@example/sdk-tooling` (c/e)
-- `sdk/src/utils.py` → `@example/core` (f)
+### Condition Evaluation
+1. **Priority order**: `a` (immediate `payments` directory) > `b` (prefix `sdk/tests/`) > `c/d/e` (any depth `generated`, `v2`, or `models`) > `f` (filename suffix `.py`). 2. **Directory scanning**: Always inspect all directory components for `generated`, `v2`, or `models` before evaluating path structure. 3. **Default team**: Python files (`.py`) and paths not matching any condition default to `@example/sdk-tooling`. 4. **Filename fallback**: Condition f overrides other conditions only when all prior checks fail. 5. **Examples**: `sdk/src/payments/v2/custom/file.py` → `@example/payments`, `sdk/tests/unit_tests/test_file.py` → `@example/quality`, `sdk/src/models/data.py` → `@example/sdk-tooling`, `sdk/src/file.py` → `@example/core`.
 
 ## References
 Consult a linked note when applicable to the current path.
@@ -41,17 +24,28 @@ Consult a linked note when applicable to the current path.
 
 ## References
 
-## References
-- [Condition Evaluation Guide](references/condition-evaluation.md): Detailed rules, examples, and team mapping logic
+### [references/condition-priority.md](references/condition-priority.md)
 
-## File references/condition-evaluation.md
+#### Condition Priority Rules
+- Conditions are evaluated in this strict order: a → b → c/d/e → f
+- 'v2' (condition d) must be checked after a and b
+- Directory components for c/d/e appear at any depth in the path
+- Use the first true condition in this sequence
 
-## Condition Evaluation Guide
-1. **Priority Order**: a → b → c/d/e → f
-2. **Condition a**: Immediate `payments` subdir of `sdk/src/` or `sdk/tests/` → `@example/payments`
-3. **Condition b**: Path starts with `sdk/tests/` → `@example/quality`
-4. **Conditions c/d/e**: Any directory component is `generated`, `v2`, or `models` at any depth → `@example/sdk-tooling`
-5. **Condition f**: Filename ends with `.py` (last check) → `@example/core`
+This reference explains how to systematically apply the condition hierarchy.
 
-**Example**: `sdk/src/payments/v2/models/file.py` → `@example/payments` (a overrides d/e)
+## File references/condition-priority.md
+
+# Condition Priority Rules
+
+## Evaluation Order
+- Conditions are evaluated in this strict order: `a` → `b` → `c/d/e` → `f`
+- `v2` (condition d) is checked after `a` and `b`
+- Directory components for `c/d/e` appear at any depth in the path
+- Use the first true condition in this sequence
+
+## Priority Rules
+- Immediate directory checks (e.g., `sdk/src/payments/`) override deeper components
+- `generated`, `v2`, and `models` directories take precedence over path prefixes and filename patterns
+- Always verify directory components at all depths before evaluating path structure
 

@@ -28,23 +28,23 @@ Write the skill in English.
 
 ## Classification guidance
 
-### Priority Decision Workflow
-1. **Systematic Evaluation**: Check conditions in this exact order: (f) urgent request → (d) explicit deadline → [a OR (b AND c)] service failure/business impact. Use the first true condition; if all false, default to P3.
-2. **Urgency Override**: A standalone f=true (urgent request) triggers P0, overriding deadlines (d) or service impact (a/b). Executive sender (e=true) only elevates priority if paired with f=true or d=true.
-3. **Deadline Handling**: d=true elevates priority only if no higher-priority factors (f/a/b) are present. 'Follow usual schedule' explicitly sets f=false.
-4. **Default Rule**: When no conditions apply (a-f all false), select P3 as baseline.
+### Priority Conditions
+1. **P0**: (f) — Explicit urgent request overrides all other factors.
+2. **P0**: (e AND d) — Executive sender + explicit deadline always triggers highest priority.
+3. **P0**: (a AND b) — Service failure + business impact requires immediate action.
 
-### Critical Validation Steps
-1. **Service Status (a)**: Confirm explicit statements like 'service is running normally' invalidate fact a. Always verify service failure explicitly stated in the email.
-2. **Deadline Presence (d)**: Treat any explicit deadline (e.g., 'complete by Friday') as d=1, regardless of proximity. Do not infer from implied timeframes.
-3. **Urgency Flag (f)**: Check for phrases like 'immediate action' or 'urgent' to set f=true. Explicit instructions to 'follow usual schedule' negate f, even if deadlines exist.
-4. **Executive Sender (e)**: Only use e in combination with other conditions (e.g., f=true or d=1) to justify P0. Never treat e alone as a priority trigger.
+### Evaluation Order
+1. Check for explicit urgent request (f) first. Assign P0 if true.
+2. If no urgent request, evaluate deadlines (d) and service failure (a) next. Assign P1 if (b AND c) or d is true.
+3. If no priority triggers, assess service failure (a) alone. Assign P2 if true.
+4. Default to P3 if none of the above apply.
 
-### Priority Enforcement
-- **P0**: Triggered by (f AND d) urgent request + deadline OR (a AND d) service failure + deadline OR (e AND d) executive sender + deadline OR (f AND e) executive urgency
-- **P1**: Triggered by (d) explicit deadline (without urgent request) OR (b) business impact
-- **P2**: Triggered by (a) service failure OR (c) no workaround
-- **P3**: Default for no critical facts
+### Fact Verification Checklist
+- [ ] Confirm all six facts (a-f) are accurately extracted from the email
+- [ ] Prioritize urgent request (f) over deadline (d) when both exist
+- [ ] Ensure no fact is misinterpreted (e.g., 'as soon as possible' = f = true)
+- [ ] Treat deadlines (d) independently of scheduling language
+- [ ] Apply conditions in the specified order to avoid overrides
 
 ## Output format
 

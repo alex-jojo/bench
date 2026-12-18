@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: workflow-dependency
 description: Complete work orders using dependencies learned from the current instance's recorded experience.
@@ -13,53 +9,35 @@ description: Complete work orders using dependencies learned from the current in
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
 
-## Critical Workflow Principles
-- **Dependency Sequence**: Expand core groups (store → period → account) first; perform index-building (`index_accounts`) before mapping (`map_lines`), and mapping before aggregation (`aggregate`).
-- **Prerequisite Validation**: Verify `dictionary_attached` before mapping, confirm `account_index` before `map_lines`, and check `store_expanded` before aggregation. Use `inspect` after each operation.
-- **Efficient Expansion**: Reuse pre-expanded groups from starting_stock; avoid redundant expansions unless required.
-- **Direct Output Generation**: Use specialized tools (e.g., `load_dictionary`) when outputs match deliverables. Prioritize `publish` immediately after target outputs (e.g., `mapped_rows`).
-- **Minimal Processing**: Expand groups only when outputs are prerequisites. Validate all required outputs (e.g., `mapped_rows`, `store_totals`) before publishing.
+### Critical Workflow Steps
+1. **Inspect first**: Always use `inspect` to verify available_outputs before processing
+2. **Follow expansion hierarchy**: Expand outermost groups first (store → period → account)
+3. **Load dictionary first**: Ensure `dictionary_attached` exists before `index_accounts`
+4. **Build foundations**: Create `account_index` before expanding accounts
+5. **Process in order**: Map lines (`map_lines`) after expansions, then aggregate (`aggregate`)
 
-## Workflow Steps
-1. Verify initial state with `inspect`
-2. Expand required groups in order (store → period → account)
-3. Build indexes (`index_accounts`) for mapping
-4. Map lines with `map_lines` using indexes
-5. Aggregate results (`aggregate`) for final output
-6. Publish immediately upon achieving deliverables
+### Prerequisite Checklist
+- Confirm `dictionary_attached` exists before mapping
+- Validate `account_index` is present before `expand_account`
+- Ensure group expansions match required outputs
+- Never apply operations with missing prerequisites
+- Avoid redundant operations - check starting_stock first
+- Handle irreversible steps (index_accounts, aggregate) with caution
 
-## Best Practices
-- Target direct outputs (e.g., `store_expanded`) instead of intermediate steps
-- Validate available_outputs before processing dependencies
-- Reuse completed outputs to minimize calls
-- Always inspect after critical operations (expansion, mapping)
+### Execution Sequence
+1. Load dictionary (`load_dictionary`) 
+2. Expand groups (`expand_account`, `expand_period`, `expand_store`) 
+3. Create index (`index_accounts`) 
+4. Map lines (`map_lines`) 
+5. Aggregate (`aggregate`) 
 
-## Reference
-See [workflow-patterns.md](references/workflow-patterns.md) and [dependency-patterns.md](references/dependency-patterns.md) for examples
+### Validation Checkpoints
+- Verify presence of 'account_expanded' output before publishing
+- Confirm all deliverables are generated through inspection
+- Ensure tool sequences: expand_account → index_accounts → map_lines → aggregate
 
+### Tool Alignment
+- Match tool calls to exact output requirements (e.g., use `map_lines` for mapping, ensure `source_rows` is explicitly generated)
+- Never assume outputs are available unless explicitly produced by a tool in the processing sequence
 
-## File references/dependency-patterns.md
-
-## Dependency Pattern Examples
-### Success Pattern: Expand-Index-Map Flow
-1. Expand period/account groups to unlock indexing.
-2. Use `index_accounts` to build supplier record links.
-3. Map lines with `map_lines` after prerequisites are met.
-### Edge Case: Preloaded Outputs
-Always check `available_outputs` first—e.g., use `store_expanded` directly if present.
-
-## File references/workflow-patterns.md
-
-### Direct Output Targeting
-Task: Generate `store_expanded`
-Action: Apply `expand_store` directly. No mapping/aggregation needed.
-
-### State Verification
-After expansion, use `inspect` to confirm output exists before proceeding.
-
-### Expansion Order
-Expand store → period → account to unlock nested data.
-
-### Immediate Publication
-If deliverable is a single expansion, complete with one `expand_*` call and `publish`.
-
+> ⚠️ DO NOT assume outputs are available unless explicitly produced by a tool in the processing sequence. Always validate availability through `inspect` before critical operations.

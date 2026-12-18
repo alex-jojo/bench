@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: workflow-dependency
 description: Complete work orders using dependencies learned from the current instance's recorded experience.
@@ -12,58 +8,16 @@ description: Complete work orders using dependencies learned from the current in
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
-See [dependency-patterns](references/dependency-patterns.md) for detailed workflow requirements and [required-expansions](references/required-expansions.md) for mandatory expansion sequence.
-
-## Critical Workflow Requirements
-1. **Inspect first**: Use `inspect` to verify available_outputs before irreversible operations (e.g., `load_dictionary`, `expand_*`, `map_lines`). Confirm required outputs like `mapped_rows`, `period_expanded`, and `dictionary_attached` are present.
-2. **Strict sequencing**: Follow this order: `index_accounts` → `load_dictionary` → expand groups (store, period, account) → `map_lines` → `aggregate` → `publish`. Expansion tools require closed groups; avoid redundant processing.
-3. **Prioritize deliverables**: Generate `mapped_rows` and `store_totals` before publishing. Never skip period/account/store expansions, as they are foundational for accurate mapping.
-4. **Failure safeguards**: Do not call `map_lines` without `period_expanded`; do not publish without `mapped_rows` and `store_totals`. Use `inspect` before each tool invocation to prevent voiding workflows.
-
-## Required workflow steps
-1. Load dictionary (`load_dictionary`) before mapping
-2. Index accounts (`index_accounts`) after dictionary attachment
-3. Map lines (`map_lines`) using indexed accounts
-4. Expand groups (accounts/periods/stores) in required sequence
-5. Aggregate (`aggregate`) to produce `store_totals`
-6. Publish only after complete processing
-
-## Key Strategies
-- **Direct Expansion**: Use tools like `expand_store` for `store_expanded` to target required outputs directly
-- **Verification**: Inspect worksheet state after critical operations (e.g., expansions, mappings)
-- **Minimal Sequence**: Prioritize core operations over exploratory steps
-
-## Validation Checklist
-- Always inspect available_outputs before acting
-- Ensure all required outputs (e.g., `store_expanded`, `mapped_rows`) are present
-- Avoid redundant expansions of unrelated groups
-- Confirm prerequisites (e.g., `dictionary_attached`) exist before applying operations
-- Publish immediately when deliverable (e.g., `store_totals`) is complete
+Always verify required outputs are available before performing expansion operations. Check available_outputs after each step to ensure all prerequisites (like mapped_rows) are present before attempting to expand groups. Follow this sequence: 1. Index accounts (index_accounts) 2. Load dictionary (load_dictionary) 3. Expand necessary groups (only after dependencies are met) 4. Map lines (map_lines) 5. Aggregate results (aggregate) 6. Publish final output. Before expanding groups, inspect available_outputs to verify exposure status. Validate all required outputs (e.g., dictionary) are present. Failure to complete required outputs like source_rows will cause irreversible termination. Ensure mapping (map_lines), expansion (expand_*), and aggregation (aggregate) are performed in sequence before publishing.
 
 
-## File references/dependency-patterns.md
+## Learning objective
 
-### Prerequisite Validation
-Before executing:
-1. Check `available_outputs` for required inputs
-2. Confirm `starting_stock` contains all necessary base data
-3. Validate tool prerequisites from public rules
-
-### Irreversible Operation Safeguards
-- `load_dictionary` requires `dictionary_attached` in `starting_stock`
-- `expand_*` tools require closed groups
-- `map_lines` needs `account_index` and `dictionary_attached`
-
-### Workflow Order Enforcement
-1. Index accounts (`index_accounts`)
-2. Attach dictionary (`load_dictionary`)
-3. Expand groups (`expand_store`, `expand_period`, `expand_account`)
-4. Map lines (`map_lines`)
-5. Aggregate (`aggregate`)
-6. Publish
-
-## File references/required-expansions.md
-
-## Mandatory Expansion Sequence
-Always expand period, store, and account groups in this order. Missing any step will prevent publication. Use `inspect` to confirm each expansion produces its output before proceeding.
-
+## Critical workflow pattern
+1. Load dictionary → 2. Inspect dictionary attachment → 3. Perform required operations → 4. Publish only when all outputs are verified
+## Critical Workflow Steps
+1. **Mandatory Sequence**: Execute operations in order - `load_dictionary` → `map_lines` → `aggregate`. Missing steps prevent deliverables like `store_totals`.
+2. **Prerequisite Checks**: Always inspect `available_outputs` before dependent operations (e.g., `map_lines` requires `dictionary_attached`).
+3. **Tool Validation**: Confirm tool outputs match deliverables (e.g., `map_lines` → `mapped_rows`, `aggregate` → `store_totals`).
+4. **Systematic Inspection**: Use `inspect` after every operation to track progress and verify prerequisites like `account_index` or `period_expanded`.
+5. **Final Verification**: Only publish when all required outputs (e.g., `period_expanded`, `store_expanded`, `account_expanded`) are explicitly present and match deliverable specifications.

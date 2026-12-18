@@ -8,20 +8,29 @@ description: Complete work orders using dependencies learned from the current in
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
-## Key Workflows
-1. **Dependency Installation Order**: Install components in this sequence: Runtime → Glyph → Font → Text → Layout → PDF → Screen to ensure all prerequisites are met before final components.
-2. **Resource Management**: Use one work unit per installation to preserve units for submission. Check remaining work units before each action.
-3. **Progressive Verification**: After every installation, inspect `available_outputs` to confirm readiness. Only proceed when dependencies are satisfied.
-4. **Target-Centric Submission**: Submit only when all requested outputs (e.g., `preview_ready`, `print_ready`) are explicitly present in `available_outputs`.
+## Prerequisite Installation Order
+Install components in this sequence: Runtime, Glyph, Font, Layout, PDF before dependent components like Screen and Text. Verify dependencies via available_outputs inspection before proceeding.
 
-## Validation Checkpoints
-- Always inspect `available_outputs` before installation
-- Verify prerequisite components are ready before installing dependent components
-- Confirm all requested outputs are present before submitting
+## Work Unit Management
+Reduce work units by 1 per installation step. Never install without sufficient work units. Check remaining resources after each operation.
 
-## Installation Checklist
-1. Check `starting_stock` and `available_outputs` for initial components.
-2. Identify dependencies for the required output (e.g., `preview_ready` needs `layout_ready`).
-3. Install only missing components in dependency order using `install_*` tools.
-4. Inspect `available_outputs` after each installation to validate progress.
-5. Submit when all requested outputs are ready.
+## Incremental Verification
+Use inspect after every installation to confirm outputs (e.g., runtime_ready, glyph_ready). Validate progress toward target state by checking available_outputs.
+
+## Submission Criteria
+Only call submit_installation when all required outputs (e.g., text_ready) are explicitly in available_outputs. Final validation must confirm complete workflow success.
+
+## Error Prevention
+Avoid: installing without prerequisites, proceeding with depleted work units, or submitting before required outputs are ready.
+
+⚠️ Installing a component without its prerequisites (e.g., layout without runtime/font/glyph) permanently voids the image. Always validate dependencies through observations before installation.
+
+
+## New Section
+
+## Critical Workflow Steps
+- **Install prerequisites first**: Verify and install foundational components (Runtime, Glyph, Font) before target components (Layout, Export, Print) to avoid irreversible image voidance.
+- **Track outputs through observations**: After each installation, confirm available_outputs contain expected components (e.g., runtime_ready, glyph_ready) before proceeding.
+- **Install sequentially**: Follow dependency chains (e.g., install_export → install_font → install_text) to ensure prerequisites are met.
+- **Monitor work units**: Install one component at a time and only proceed when resources remain for final submission.
+- **Submit immediately upon completion**: Once all requested outputs are ready, submit the work order to minimize unnecessary steps.

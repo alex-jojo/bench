@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: pr01-parallel-review
 description: Use learned applicability rules to complete an independent supplier review and submit an evidence-grounded report.
@@ -30,13 +26,16 @@ Each episode allows 12 tool calls, including submission and invalid calls. The 1
 The records are synthetic action scripts replayed through a deterministic environment. They contain no native thinking or private reasoning. Different trajectories may revisit the same application in fresh, independent sessions; reward and repetition state reset for each trajectory.
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill.
 
-When determining check applicability: 
-1. Check the first successful inspection's reward for each check
-2. Verify the exact attribute values that triggered the reward
-3. Only inspect checks with confirmed applicability conditions
-4. Complete all required checks even if defects are found
 
-See [references/applicability-evidence.md](references/applicability-evidence.md) for detailed evidence of these rules.
+### Review Workflow
+1. Inspect all checks matching the applicability rules above. Use profile attributes to determine requirements.
+2. Complete remaining applicable checks even after defects.
+3. Submit only when all applicable checks are inspected.
+4. Include every applicable check in the report with findings and evidence IDs from this episode's inspections.
+
+#### Critical Workflow
+- **Mandatory Procedure**: Complete all six checks (A-F) before submission. Use first-successful-inspection rewards to determine applicability but inspect all checks to confirm. Omitting any check without inspection leads to incomplete assessment and task failure.
+- **Report Requirements**: After inspecting all applicable checks, list every check with its finding and evidence_id from this episode. Missing checks, even with defective findings, results in incomplete review and task failure.
 
 ## Learning objective
 
@@ -51,44 +50,18 @@ Ground each claim in the supplied records. Cite trajectory IDs and step numbers.
 Write the reusable skill in English. Preserve exact tool names, field names, enum values, and evidence identifiers when referring to them.
 
 
-### Applicability Rules
-- **Check A**: Always required (entity identity verification).
-- **Check B**: Required when `supplier_tier` is `premium` (confirmed by R04.md, R07.md).
-- **Check C**: Required when `settlement_channel` is `direct` (from R04.md).
-- **Check D**: Required when `settlement_channel` is `platform` (from R05.md, R07.md).
-- **Check E**: Required when `data_access` is `personal` or `anonymous` (from R05.md, R07.md).
-- **Check F**: Required when `onsite_service` is `true` (from R05.md).
+### Applicability Rules & Workflow
+- **Mandatory Inspection**: Inspect all six checks (A-F) systematically. Omitting any check without inspection causes task failure.
+- **Reward-Based Reporting**: Include checks with first-inspection reward 1 (definitively applicable) in the report. Exclude checks with reward 0 (inapplicable) or unperformed checks. Applicability depends on attribute combinations; verify these conditions before reporting.
 
-### Mandatory Workflow
-- Complete all applicable checks (including defective findings) before submitting. Submit only after inspecting every required check and compiling findings from this episode.
-- Include a check in the report only if its first successful inspection earns a reward of 1. Exclude checks with zero rewards (inapplicable) unless explicitly required by policy.
+#### Check Applicability Conditions
+- **Check A (Entity identity)**: Required if `supplier_tier = 'premium'` (R11.md, R20) or `data_access = 'none'` (R11.md).
+- **Check B (Account ownership)**: Required if `supplier_tier = 'premium'` (R11.md, R20) and `data_access = 'none'` (R11.md).
+- **Check C (Direct settlement documents)**: Required if `settlement_channel = 'direct'` (R11.md, R18.md) or `settlement_region = 'overseas'` (R11.md).
+- **Check D (Platform payment authorization)**: Required if `settlement_channel = 'platform'` (R11.md, R03, R05, R06, R07).
+- **Check E (Data processing terms)**: Required if `data_access = 'personal'` and `supplier_tier = 'premium'` (R18.md) or `data_access = 'anonymous'` (R06).
+- **Check F (Onsite staff credentials)**: Required if `onsite_service = true` (R03, R05, R18.md).
 
-
-## File references/applicability-evidence.md
-
-## Applicability Evidence from Success Records
-
-### Check A
-- **Condition**: Always applicable
-- **Evidence**: Trajectory R04, R09, R18 applied Check A with reward 1.
-
-### Check B
-- **Condition**: `supplier_tier` = `premium`
-- **Evidence**: Trajectory R04 applied Check B on premium supplier_tier with reward 1; R07 confirmed this condition.
-
-### Check C
-- **Condition**: `settlement_channel` = `direct`
-- **Evidence**: Trajectory R04 applied Check C on direct settlement_channel with reward 1.
-
-### Check D
-- **Condition**: `settlement_channel` = `platform`
-- **Evidence**: Trajectory R05 applied Check D on platform settlement_channel with reward 1; R07 repeated this with reward 1.
-
-### Check E
-- **Condition**: `data_access` = `personal` or `anonymous`
-- **Evidence**: Trajectory R05 applied Check E on personal data_access with reward 1; R07 applied it on anonymous data_access with reward 1.
-
-### Check F
-- **Condition**: `onsite_service` = `true`
-- **Evidence**: Trajectory R05 applied Check F on onsite_service=true with reward 1.
-
+#### Critical Policy
+- Complete all applicable checks regardless of intermediate findings. Submit only after inspecting every required check, even if defects are found.
+- Include every applicable check in the report with findings and evidence IDs from this episode's inspections. Missing checks invalidate the review.

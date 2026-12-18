@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: component-upgrade
 description: Complete work orders using dependencies learned from the current instance's recorded experience.
@@ -12,54 +8,26 @@ description: Complete work orders using dependencies learned from the current in
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
-Before installing any component:
-1. Use `inspect` to verify available_outputs contains all required prerequisites
-2. Confirm dependencies like Layout/Text are installed before Export
-3. Install foundational components (Layout, Text, Font) first
-4. Check starting_stock and required_output to infer correct installation order
-5. Install only components explicitly needed for the target output
-6. Avoid installing components already present or not required
-7. Submit immediately upon achieving the required output to conserve work units
-8. Critical warning: Missing prerequisites lead to irreversible failure and work unit loss
-9. Validate dependency chains using `inspect` to prevent errors
-10. Example: PDF installation requires layout_ready and text_ready
-
-Follow these validated patterns:
-- Install components in dependency order (runtime → glyph → font → export/pdf)
-- Manage work units incrementally to preserve capacity
-- Validate all required outputs before submission
-- Avoid installing unnecessary components
-
-Use the public tool interface strictly for component installation and inspection.
+### Critical Installation Workflow
+1. **Prerequisite Validation**: Use `inspect` to confirm all dependencies (e.g., `layout_ready`, `text_ready`, `font_ready`) are in `available_outputs` before installing any component. Failures here are irreversible.
+2. **Core Component Prioritization**: Install foundational components (`install_layout`, `install_text`, `install_font`) before dependent components. Validate dependency chains via `inspect` for components with subcomponents.
+3. **Target-Only Installation**: Focus exclusively on components required for `required_output` (e.g., `glyph_ready`). Avoid unrelated components like `print_ready` or `export_ready` unless explicitly needed.
+4. **Resource Optimization**: Use `starting_stock` and target to create a dependency checklist. Install only missing components needed for `required_output` in optimal order.
+5. **Immediate Submission**: Once the required output is achieved, submit immediately to prevent irreparable errors from unnecessary installations.
 
 
-## New Section
+## Workflow
 
-## Critical Workflow Steps
-1. Read starting_stock and target output
-2. Apply learned dependencies to identify required components
-3. Install only components needed for required_output
-4. Verify prerequisites before installation
-5. Submit when all requested outputs are ready
+1. Install prerequisite components identified through dependency analysis
+2. Verify "available_outputs" after each installation
+3. Only submit when all requested outputs are present
 
-### Dependency Prioritization
-Install foundational components (runtime, glyph, font) before dependent ones (export, layout, pdf). Prerequisites must be ready before installing higher-level components.
+⚠️ **Do not install components without verifying their prerequisites are in available_outputs**
 
-### Key Principles
-- **Dependency-first**: Always satisfy prerequisites before requiring outputs
-- **Target-focused**: Install only components needed for the final output
-- **Immediate submission**: Finalize work orders as soon as all requested outputs are confirmed available
-- **Resource efficiency**: Balance installation sequence to maintain sufficient work units for the entire workflow
+### Installation Order
+- Always install foundational components (Runtime, Glyph) first, followed by text-related components (Font, Text)
+- Prioritize components with higher resource demands to optimize work unit usage
+- Install only components required for the target output
 
-- [dependency-checklist](references/dependency-checklist.md)
-
-## File references/dependency-checklist.md
-
-## Dependency Verification Checklist
-- Confirm required_output from task description
-- Cross-reference with starting_stock
-- Validate component prerequisites using available_outputs
-- Never install components not explicitly needed
-- Always check for missing_processing_prerequisite errors
-- Submit only when all requested outputs are ready
-
+### Submission Validation
+- Confirm all requested outputs (e.g., `screen_ready`, `preview_ready`) are explicitly listed in `available_outputs` before calling `submit_installation`

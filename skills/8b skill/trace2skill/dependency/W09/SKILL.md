@@ -8,34 +8,32 @@ description: Complete work orders using dependencies learned from the current in
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
-Always verify prerequisites before processing: Check acceptance rules for required inputs. Follow sequential dependencies strictly - treat_core must complete before form_core. Avoid redundant steps by analyzing target requirements and starting_stock availability. Verify all prerequisite outputs are available before executing any processing tool. Use finish_work_order for local targets and deliver for product targets. Prioritize shaping/forming operations before assembly/activation to ensure calibration prerequisites are met. Inspect available_outputs after each operation to confirm completion. Never attempt to submit via processing tools - use only the specified submission tool (finish_work_order/deliver) when target outputs are fully available.
+## Verifying Prerequisites
+Before executing any processing tool, cross-reference its required inputs with available_outputs from starting_stock and previous operations. Validate that all dependencies (e.g., `output:calibrate_bench` for `form_core`) are present before invocation.
 
-
-## New Section
-
-## Workflow Validation Checklist
-- [ ] Confirm all required outputs are in `available_outputs`
-- [ ] Check for pre-existing components in `starting_stock`
-- [ ] Validate processing order matches dependency rules
-- [ ] Final inspection before delivery
 ## Critical Workflow Checks
-- **Prerequisite Validation**: Confirm all required inputs are available via inspect or starting_stock
-- **Dependency Sequence**: Process steps in order inferred from tool dependencies (e.g., form_core before assemble_unit)
-- **Redundancy Check**: Skip operations whose outputs are already present in starting_stock or intermediate results
-- **Preprocessing Check**: Before executing assemble_unit, ensure form_core is completed
-- **Inspection Step**: After every 2 tools, run inspect to verify output availability
-- **Submission Guard**: Final step must be inspect + confirmation of all delivery requirements
-- **Calibration Prerequisites**: Ensure calibrate_bench is completed before activation/joining operations
+- Verify all tool requirements against available_outputs before execution
+- Prioritize calibration steps (`calibrate_bench`) early in the workflow
+- Track implicit dependencies (e.g., calibrated fixture for `tune_unit`)
+- Use `inspect` to validate completed operations before dependent steps
 
-### Key Workflow Patterns
-1. **Prioritize Required Outputs**: Identify mandatory outputs from the target's acceptance rule and process them first (e.g., shape_joint, calibrate_bench, treat_core)
-2. **Inspect Progress**: Use inspect to validate intermediate outputs and avoid redundant processing
-3. **Submit Immediately**: Submit as soon as all required outputs are available to minimize calls
+### Core Workflow Principles
+1. **Direct Tool Mapping**: Prioritize tools whose descriptions explicitly match target outputs (e.g., `activate_joint` → `output:activate_joint`).
+2. **Input Validation**: Always inspect starting_stock first to confirm available inputs and verify dependencies are completed before initiating operations.
+3. **Post-Action Verification**: After critical steps (e.g., `form_core`, `shape_joint`, `treat_core`), use `inspect` to confirm output availability and ensure prerequisites are met.
+4. **Optimal Submission**: Submit using `finish_work_order` for local outputs or `deliver` for product orders immediately after achieving the target output, ensuring all acceptance rule outputs are completed.
 
-### Processing Sequence
-Follow this order: treat_core → form_core → shape_joint → assemble_unit → tune_unit → package_unit
+### Workflow Strategy
+1. **Foundational First**: Always form the core (`form_core`) and shape joints (`shape_joint`) first to establish required inputs for downstream operations. Calibrate fixtures (`calibrate_bench`) early to ensure precision.
+2. **Sequential Dependencies**: Process in this order: `form_core` → `shape_joint` → `activate_joint` → `treat_core` → `assemble_unit` → `tune_unit` → `package_unit`. Verify each output via `inspect` before proceeding.
+3. **Starting Stock Optimization**: Assess `starting_stock` and `available_outputs` first to avoid redundant processing. Prioritize required outputs like `tune_unit` to minimize steps.
+4. **Dependency Checks**: After each operation, use `inspect` to confirm outputs match expected inputs for next steps. Never skip validation even if inputs appear available.
+5. **Final Validation**: Before delivery, ensure all acceptance rule outputs are present via `inspect`. Submit immediately after completing all criteria to minimize calls.
 
-### Correct Submission
-- Use finish_work_order for local/product targets
-- Use deliver only for delivery orders
-- Confirm acceptance rules match the target before submission
+## Critical Pre-Submission Checks
+1. Verify all required outputs are completed via `inspect`
+2. Confirm no starting_stock items were unnecessarily reprocessed
+3. Systematically log progress against acceptance rules
+4. Cross-check completed outputs against target's acceptance rule
+5. Track completed outputs against required counts to prevent premature submission
+6. Use explicitly designated submission tools (e.g., `finish_work_order` for local targets, `deliver` for product delivery)

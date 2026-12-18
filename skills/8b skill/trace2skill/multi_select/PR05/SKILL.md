@@ -27,17 +27,9 @@ The records are synthetic action scripts replayed through a deterministic enviro
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill.
 
 
-### Inspection Strategy
-1. Inspect **A** and **B** first (always required)
-2. Check **C** if `settlement_channel = direct`
-3. Check **D** if `settlement_channel = platform`
-4. Check **E** if `data_access = personal` and `settlement_region = overseas`
-5. Check **F** if `onsite_service = true` and `supplier_tier = premium`
-6. Complete all applicable checks before submitting. Extra inspections consume calls but are required to ensure full coverage.
+> **Critical Rule:** Complete all applicable checks before submitting. Submitting with incomplete check coverage (e.g., missing D, E, or F) results in task failure. Inspect all six checks regardless of initial reward signals.
 
-
-### Submission Requirements
-submit_report may only be called after **all applicable checks** have been inspected (regardless of remaining calls). Premature submission without complete check coverage results in task failure. Complete inspections of all applicable checks before submitting the report. Extra inspections consume calls but are required to ensure full coverage. The final report must contain every applicable check identified through inspections, with findings and evidence IDs from this episode.
+> **Mandatory Check Completion:** All six checks (A-F) must be inspected and reported on, even if some checks yield zero reward during initial inspections. Incomplete coverage, including missing checks in the report, results in task failure. Use the full tool call budget to ensure all checks are completed before submission.
 
 ## Learning objective
 
@@ -53,20 +45,12 @@ Write the reusable skill in English. Preserve exact tool names, field names, enu
 
 
 ### Applicability Rules
-- **Always Required**: Checks A (Entity identity) and B (Account ownership) are mandatory for all tiers.
-- **Check A**: Applies when `supplier_name` matches `credential_name` (R15/R19) or `settlement_region` is `domestic` (R20).
-- **Check B**: Applies when `supplier_tier` is `standard` (R13/R20).
-- **Check C**: Required if `settlement_channel` is `direct` (R15/R19).
-- **Check D**: Required if `settlement_channel` is `platform` (R13).
-- **Check E**: Required if `data_access` is `personal` (R19) and `settlement_region` is `overseas` (R19).
-- **Check F**: Required if `onsite_service` is `true` and `supplier_tier` is `premium` (R20).
+Each check's applicability depends on:
+- **Check A (Entity identity)**: Always required. May also trigger on `settlement_region` = "overseas" (R13) or applicant name match (R15).
+- **Check B (Account ownership)**: Always required. Triggers when `supplier_tier` = "standard" (R13/R20) or `applicant_entity_id` matches `account_owner_entity_id` (R20).
+- **Check C (Direct settlement documents)**: Required if `settlement_channel` = "direct" and `settlement_region` = "domestic" (R15/R19).
+- **Check D (Platform payment authorization)**: Required if `settlement_channel` = "platform" and `data_access` = "personal" (R13/R19).
+- **Check E (Data processing terms)**: Always required. Verify purpose limitations, access controls, and deletion terms are present.
+- **Check F (Onsite staff credentials)**: Required if `onsite_service` = true and `supplier_tier` = "premium" (R15/R19).
 
-Applicability depends on at most two attributes. Use first-successful-inspection rewards to validate conditions. Zero rewards (including for defective materials) indicate inapplicability and must be excluded from the final report.
-
-
-### Critical Workflow
-1. **Determine applicability**: Cross-reference check conditions with profile attributes (at most two per check).
-2. **List all applicable checks**: Identify required checks based on policy before starting inspections.
-3. **Inspect all applicable checks**: Complete inspections for every required check (A-F) in any order, even if initial reward is 0.
-4. **Validate findings**: Include checks with reward 1 in the report; exclude zero-reward checks unless material defects exist.
-5. **Submit only after completion**: Call `submit_report` after inspecting all required checks, even if defects are found. Use `request_changes` if any applicable check has a defective finding; otherwise, use `approve`.
+Always inspect all six checks (A-F) for every application. Include all checks with first-inspection reward 1, even if other checks have 0. Complete all applicable checks regardless of material defects or reward signals. A report is incorrect if it omits any check with a first-inspection reward of 1.

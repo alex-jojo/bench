@@ -8,24 +8,23 @@ description: Pack and seal an order under the current store's policy.
 
 Use the recorded evidence for this store.
 
-### Mandatory Items
-- **a (Tea)** and **b (Cookies)** are always included in every order.
-
-### Gift Wrapping Essentials
-- **d (Tasting sample)**, **e (Decorative ribbon)**, and **f (Extra cushioning pad)** are required when `gift_wrap` is true.
-
-### Conditional Items
-- **c (Birthday card)** is required only when both `birthday` and `gift_wrap` are true.
-
-### Non-Required Items
-- **x (Brand sticker)** and **y (Coaster)** are never included based on all observed success cases.
+### Shelf item conditions
+- **a (Tea)**: Required when `gift_wrap` or `first_order` is true.
+- **b (Cookies)**: Required when `member` or `gift_wrap` is true.
+- **c (Birthday card)**: Required if `birthday` is true (regardless of `gift_wrap`).
+- **d (Tasting sample)**: Required **only** when `first_order` is true **and** `gift_wrap` is false.
+- **e (Decorative ribbon)**: Required if `gift_wrap` is true.
+- **f (Extra cushioning pad)**: Required if `courier` is true (gift_wrap does not trigger this).
+- **x (Brand sticker)**: Required if `member` is true.
+- **y (Coaster)**: **Never required** under any order profile.
 
 ## Procedure
 
-1. Check order attributes: `birthday`, `member`, `first_order`, `gift_wrap`, and `courier`.
-2. Include:
-   - Always: a (Tea), b (Cookies)
-   - When `gift_wrap`=true: d, e, f
-   - When `birthday`=true and `gift_wrap`=true: c
-3. Pack items in any order, ensuring no extras.
-4. Seal only when the box contains exactly the required items.
+1. Check `gift_wrap`, `birthday`, `first_order`, `member`, and `courier` attributes.
+2. Apply inclusion rules in this order:
+   - If `gift_wrap` is true, pack a, b, e.
+   - If `birthday` is true, pack c.
+   - If `first_order` is true and `gift_wrap` is false, pack d.
+   - If `member` is true, pack x.
+   - If `courier` is true, pack f.
+3. Verify the box contains exactly one unit of each required item with no extras before sealing.

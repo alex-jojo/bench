@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: workflow-dependency
 description: Complete work orders using dependencies learned from the current instance's recorded experience.
@@ -12,46 +8,39 @@ description: Complete work orders using dependencies learned from the current in
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
-Always use `inspect` to verify prerequisites: check `available_outputs` and `episode_completed_operations` before executing tools. Critical dependencies like `calibrate_bench` must precede tools requiring calibrated fixtures (e.g., `form_core`). Follow sequential processing rules (calibration → treatment → assembly → tuning → packaging) to avoid permanent workpiece scrap. Prioritize operations directly required by the target's acceptance rule; skip unrelated steps like `treat_core` when not needed. Confirm all outputs in acceptance rules are complete via inspection before submission.
+
+## Critical Workflow Steps
+1. **Check starting_stock first** - Reuse pre-existing outputs (treated_core, formed_core, assembly-station output) to avoid redundant processing.
+2. **Process in dependency order**: form_core → shape_joint → activate_joint → calibrate_bench → tune_unit → package_unit.
+3. **Use correct submission tool**: `deliver` for product orders, `finish_work_order` for local orders.
+4. **Validate acceptance rules**: Inspect available_outputs and episode_completed_operations before submission. Confirm all required outputs (activated joint, shaped joint, calibrated fixture, tuned unit, packaged unit) are complete.
+
+## Dependency Validation Checklist
+1. Read `starting_stock` and target requirements
+2. For each operation, cross-check `inspect` outputs against tool prerequisites
+3. Never assume dependencies are satisfied without explicit verification
+4. Use `inspect` before `calibrate_bench`, `assemble_unit`, and other critical steps
+
+## Mandatory Checklist
+- Always call `inspect` before processing or submission
+- Validate inputs against tool requirements
+- Use `deliver` for product orders requiring packaging; use `finish_work_order` for local orders
+- Confirm packaging-station output exists for delivery acceptance
+
+### Avoidable pitfalls
+- Do not initiate processing without confirming all prerequisites
+- Do not submit incomplete workpieces
+- Do not repeat operations on completed outputs
+- Do not skip inspections after critical processing steps
+- Do not use incorrect submission tools (e.g., `deliver` for local orders)
+- Do NOT: Skip dependency checks or submit incomplete workpieces. Always verify available_outputs match acceptance rules.
 
 
 ## New Section
 
 ## Key Workflow Steps
-1. Inspect starting_stock and target requirements
-2. Process dependencies in order (prerequisites first)
-3. Validate outputs match acceptance rules
-4. Submit only when all required outputs are complete
-
-## Leverage Initial Stock
-Check starting_stock contents before any processing. Use available outputs as inputs to avoid redundant tool calls.
-
-## Dependency Ordering
-Sequence tools based on input requirements: activate_joint → shape_joint → calibrate_bench → tune_unit → package_unit.
-
-- [dependency-checklist](references/dependency-checklist.md)
-
-- [workflow-patterns](references/workflow-patterns.md)
-
-## File references/dependency-checklist.md
-
-### Dependency Verification Checklist
-- [ ] Confirm starting_stock contains all required inputs
-- [ ] Use `inspect` to validate available_outputs before processing
-- [ ] Cross-reference tool acceptance rules for prerequisites
-- [ ] Track completed operations to avoid redundant steps
-- [ ] Prioritize target-relevant operations only
-
-### Common Order Errors
-- Never process form_core if treat_core is in starting_stock
-- Always tune_unit before package_unit
-- Assemble_unit must precede shape_joint
-
-## File references/workflow-patterns.md
-
-## Mandatory Packaging Step
-Always execute `package_unit` after tuning_unit to produce packaging-station output. This is a required component for delivery acceptance.
-
-## Sequential Dependency Enforcement
-Process in this order: form_core → treat_core → assemble_unit → tune_unit → package_unit. Skipping steps creates incomplete products.
-
+- **Verify prerequisites**: Use `inspect` to confirm all inputs are present in starting_stock
+- **Direct processing**: Select the tool that produces the exact required output (e.g., `shape_joint` for joint-shaped outputs)
+- **Output validation**: Perform inspections after critical steps (core-forming, joint-activation, calibration) to confirm output availability
+- **Submission selection**: Use `finish_work_order` for product targets, `deliver` for local orders
+- **Immediate submission**: Call `deliver` or `finish_work_order` as soon as the target output is available

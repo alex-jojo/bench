@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: r06-next-state
 description: Predict the complete state after one action.
@@ -11,66 +7,22 @@ description: Predict the complete state after one action.
 
 Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
 
-### Button Effect Isolation
-- Only the track between the button's assigned stations (e.g., K2 toggles CD) should be modified. No other tracks may be added/removed.
+### Button Action Rule
+1. The inspection pair (e.g., K1: AB) defines the exact track modified by the button press. Always verify the button's target track matches its inspection pair before applying.
+2. **State-aware toggling**: Check if the inspection-pair track exists in the before-state map. A press removes it if present, adds it if absent. Do not assume track states.
 
-### Pre-Action State Check
-- Verify the current presence of the target track before pressing. If present, the action removes it; if absent, it adds it. Unrelated tracks must remain unchanged.
+### Inspection Pair Fidelity
+Always verify the button's designated inspection pair (e.g., K2 → CD) before applying changes. Incorrectly targeting other tracks (e.g., K2 → DE) causes unintended modifications.
 
-### Button-Track Mapping
-Each button toggles its assigned track (K1=AB, K2=CD, K3=BE). Always verify the exact track pair from inspection_pairs before pressing.
+### Goal Track Preservation
+Never remove tracks in the goal state (e.g., AB, BE, AE) unless explicitly required by the action. Verify goal tracks remain intact before and after each button press. Preserve all required connections throughout steps.
 
-### Connection Assessment
-After toggling, check:
-1. **Direct**: Track exists between stations
-2. **Indirect**: Path exists via other stations
-3. **Disconnected**: No path exists
+### Pre-Press Relationship Analysis
+1. **Identify the inspection pair's relationship**: Check if stations are *directly connected* (track exists), *indirectly connected* (via other stations), or *disconnected*.
+2. **Apply button edits based on state**: For K1/K2/K3, modify the track in `inspection_pairs` according to pre-press conditions. For example:
+- K1 (AB) adds AB if absent (direct connection);
+- K3 (BE) removes BE if redundant (simplify map);
+- K2 (CD) may add/remove tracks based on context.
 
-### Track Validation
-After any action, confirm:
-1. The inspected track (from inspection_pairs) is toggled
-2. All goal tracks are present
-3. No extraneous tracks exist
-
-### Button-Track Verification
-- Confirm each button press toggles **only** the track in `inspection_pairs` (e.g., K1 modifies AB, K3 modifies BE)
-- Cross-check inspection_pairs before acting; misassociating keys with tracks (e.g., K3 for AD) causes critical failures
-
-### Goal Track Protection
-- Avoid removing tracks in the goal state unless explicitly required
-- Ensure all goal tracks remain present after each action; indirect removals are not allowed
-- Verify all goal tracks are controllable by available buttons; uncontrolled tracks make goals unachievable
-- After each action, validate that no required tracks were removed through indirect effects
-
-### Strategic Guidelines
-1. **Prioritize goal tracks**: Add/remove tracks directly involved in the target state first (e.g., press K1 for AB).
-2. **Iterative simplification**: Remove non-essential tracks (e.g., AC/AD) via irrelevant buttons (e.g., K2) to reduce complexity.
-3. **Sequential presses**: Apply button presses in a controlled order (e.g., K2 → K3 → K1) to build toward the goal state.
-4. **State verification**: Confirm the map's current configuration before action to prevent accidental modifications.
-5. **Button consistency**: K1 toggles AB, K2 toggles CD, K3 toggles BE. Always validate alignment with inspection_pairs.
-
-### Key Strategies
-- **Targeted Track Toggling**: Buttons (e.g., K1-K3) add/remove tracks between their assigned pairs (AB, CD, BE). Always verify pre-action state via inspection_pairs.
-- **Goal-Centric Iteration**: Prioritize adding tracks in the goal state while removing non-essential ones incrementally to conserve action budget.
-- **State-Aware Adjustments**: Re-press buttons to confirm/remove tracks if the map state deviates from the goal. Avoid modifying tracks not explicitly referenced in inspection_pairs.
-
-### Optimal Action Strategies
-1. **Incremental Connectivity**: Build paths step-by-step, ensuring valid intermediate states (e.g., add AB, then CD, then BE).
-2. **Inspection Pair Validation**: Confirm the relationship (direct/indirect/disconnected) of the pair before pressing to avoid unintended disconnections.
-3. **Toggle-Based Refinement**: Use buttons to systematically adjust the map, leveraging their consistent effects across states.
-
-**Critical Check**: Always align actions with the goal state and verify pre-action relationships to prevent failures.
-
-
-## Reference: Transition Rule Evidence
-
-See [references/transition-rule-evidence.md](references/transition-rule-evidence.md) for detailed examples of correct/incorrect track modifications.
-
-## File references/transition-rule-evidence.md
-
-### Correct Action
-Pressing K1 (AB) adds/removes **only** the AB track. Other tracks (CD, BE, etc.) remain unchanged.
-
-### Incorrect Action
-Adding CD when K1 is pressed violates the inspection_pairs mapping. Always verify the exact track affected by the button.
-
+### State Validation
+After each action, audit that only the inspection pair's designated track was modified. If unintended changes occur (e.g., K3 removing AD instead of BE), re-evaluate state transition logic. Confirm all goal tracks remain present and connections match the inspection pair's relationship (direct/indirect/disconnected).

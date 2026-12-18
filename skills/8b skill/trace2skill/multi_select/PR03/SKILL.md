@@ -19,20 +19,23 @@ All six checks are independently available from the initial state. No check supp
 inspect(application_id, check_id) returns material facts, finding, and evidence_id. A successful call returns ok=true even when finding reports a defect. A material_handle is not an observed evidence_id.
 In training, the first successful inspection of a required check earns 1; repeated, inapplicable, invalid, or wrong-application calls earn 0. Submission earns 0. An actual material defect does not cancel inspection credit. The maximum process score is application-specific.
 At test time, process rewards, the required-check count, the applicable set, and terminal correctness are hidden. Do not plan to discover applicability from live test rewards.
-submit_report(application_id, report) ends the episode.
-
-**Critical workflow**:
-1. Inspect all six checks in parallel using first-successful-inspection rewards and attribute dependencies
-2. For each check, verify applicability against the applicability rules
-3. Document findings and evidence IDs for all checks with reward 1
-4. Include every applicable check (reward 1) in the report, even with defective findings
-5. Complete remaining checks after identifying defects to ensure full coverage
-6. Submit report only after inspecting all applicable checks report has checks and decision; each checks entry has check_id, finding, and evidence_id. Include each applicable check once and use only findings and evidence from this episode's inspections.
+submit_report(application_id, report) ends the episode. report has checks and decision; each checks entry has check_id, finding, and evidence_id. Include each applicable check once and use only findings and evidence from this episode's inspections.
 Use decision=approve when every applicable material's finding is consistent; otherwise use decision=request_changes. Complete the other applicable checks even after finding a defect.
 Extra inspections consume calls and receive no applicability credit. Listing an inapplicable check in the report is incorrect. A full process score alone does not establish a correct report, and accepted=true only acknowledges receipt.
 Each episode allows 12 tool calls, including submission and invalid calls. The 12th call may submit; a 12th non-submission exhausts the budget. Every final assistant turn must contain exactly one JSON tool call with tool and arguments.
 The records are synthetic action scripts replayed through a deterministic environment. They contain no native thinking or private reasoning. Different trajectories may revisit the same application in fresh, independent sessions; reward and repetition state reset for each trajectory.
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill.
+
+
+
+### Policy Enforcement
+- All checks must be inspected even if findings are defective
+- Settlement_channel directly determines applicability of checks C and D
+- First-inspection rewards for checks C, D, E, and F must be explicitly verified based on profile attributes
+- Submission occurs only after all required checks are inspected, with findings and evidence from this episode
+
+### Applicability Guidance
+Perform checks A and B for all applications. Check D is required only when settlement_channel is "platform". Check C may require inspection when settlement_channel is "direct". Always verify material validity before submission. Check E and F depend on data_access and onsite_service respectively.
 
 ## Learning objective
 
@@ -47,16 +50,28 @@ Ground each claim in the supplied records. Cite trajectory IDs and step numbers.
 Write the reusable skill in English. Preserve exact tool names, field names, enum values, and evidence identifiers when referring to them.
 
 
-- **Mandatory inclusion rule**: Include all checks with first-inspection reward of 1. Omitting any such check invalidates the review. Even with defective findings, complete and report all applicable checks based on reward status.
-- **Reward-based applicability**: Treat first-inspection rewards as definitive evidence of applicability. Reward 1 requires inclusion in the report; reward 0 indicates inapplicability and exclusion.
-- **Complete all checks**: Inspect all six checks regardless of applicability determination. Omitted checks invalidate the review. Use first-successful-inspection rewards to validate applicability, but always perform all checks before submission.
-
 ### Applicability Rules
-- **Check A (Entity identity)**: Required when `supplier_tier: premium` (validated in R01/R07)
-- **Check B (Account ownership)**: Required when `supplier_tier: premium` (validated in R01/R07)
-- **Check C (Direct settlement documents)**: Required when `settlement_channel: direct` (validated in R08 step 5)
-- **Check D (Platform payment authorization)**: Required when `settlement_channel: platform` (validated in R01/R05)
-- **Check E (Data processing terms)**: Required when `data_access: anonymous` or `data_access: personal` (validated in R07/R08 steps 1/5)
-- **Check F (Onsite staff credentials)**: Required when `onsite_service: true` (validated in R01/R05/R07/R08)
+- **Check A**: Always required (confirmed in R07)
+- **Check B**: Required when `settlement_channel` is 'platform' (R12) or `settlement_region`='domestic' and `supplier_tier`='premium' (R11)
+- **Check C**: Required when `settlement_channel`='direct' (R11)
+- **Check D**: Applicability conditions unresolved in provided records
+- **Check E**: Required when `data_access`≠'none' (i.e., 'anonymous' or 'personal') (R10/R11/R12)
+- **Check F**: Required when `onsite_service`='true' (R10/R11/R12)
 
-These rules align with the policy's two-attribute dependency constraint and trajectory-specific validations.
+All checks depend on at most two attributes. Defective findings do not exempt checks from inclusion.
+
+### Applicability Checklist
+1. **Check F** is required if `onsite_service: true`. Always inspect when `onsite_service: true` regardless of other attributes.
+2. **Check D** is required only if `settlement_channel: platform`.
+3. **Check C** is required if `settlement_region: overseas` and `settlement_channel: direct`.
+4. **Check E** is required if `data_access` is *personal* or *anonymous*.
+5. **Checks A, B** are always required for valid applications.
+
+### Applicability Check Workflow
+1. Evaluate dependency on at most two attributes using first-successful-inspection reward patterns.
+2. Inspect all checks with confirmed applicability (reward=1) and those inspected (reward=0) if conditions are met.
+3. Complete all applicable checks regardless of findings; do not stop after defects.
+4. Use attribute combinations (e.g., data_access=personal + supplier_tier=premium for Check E) to determine required checks.
+
+### Report submission rule
+Include **every applicable check** in the report, regardless of finding validity. Omissions result in task failure.

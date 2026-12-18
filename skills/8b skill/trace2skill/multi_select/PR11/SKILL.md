@@ -1,3 +1,7 @@
+# Complete skill directory
+
+## File SKILL.md
+
 ---
 name: pr01-parallel-review
 description: Use learned applicability rules to complete an independent supplier review and submit an evidence-grounded report.
@@ -27,16 +31,9 @@ The records are synthetic action scripts replayed through a deterministic enviro
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill.
 
 
-
-### Critical Workflow
-1. **Systematic Inspection**: Inspect checks A-F in any order, using profile attributes to assess applicability. Do not skip checks based on initial reward; repeated inspections may yield applicability evidence.
-2. **Applicability Evaluation**: 
-   - Check B applies when account_owner_entity_id matches applicant_entity_id
-   - Check C applies only if settlement_channel = *direct*
-   - Check D applies only if settlement_channel = *platform*
-   - Check E is inapplicable when data_access = *none*
-   - Check F applies when onsite_service = *true*
-3. **Complete Before Submitting**: Finish inspecting all applicable checks (based on profile) before calling submit_report. Budget allows 12 calls, so reserve calls for required checks even if some inspections return zero rewards.
+- **Mandatory Inspection Policy**: All six checks (A-F) must be inspected in every application, regardless of initial reward patterns. Omitting any check violates the policy and leads to incomplete reviews.
+- **Report Completeness**: The report must include every check with a first-inspection reward of 1. Exclude only checks with reward 0. Omitting any applicable check (reward 1) constitutes incomplete coverage and task failure.
+- **Key Policy**: Complete all applicable checks based on inferred policy before submission. Include every check that applies to the application, even if its first inspection yields zero reward.
 
 ## Learning objective
 
@@ -51,16 +48,53 @@ Ground each claim in the supplied records. Cite trajectory IDs and step numbers.
 Write the reusable skill in English. Preserve exact tool names, field names, enum values, and evidence identifiers when referring to them.
 
 
+### Applicability Rules
+- **Check A**: Always required (reward 1 on first inspection)
+- **Check B**: Applies when `settlement_region` is *domestic* (R11-step-1) or `supplier_tier` is *premium* (R10)
+- **Check C**: Required if `settlement_channel` is *direct* (R11-step-2, R02, R03)
+- **Check D**: Required if `settlement_channel` is *platform* (R05-step-2, R10)
+- **Check E**: Required if `data_access` is *anonymous* (R17-step-4) or *personal* (R02, R03, R05)
+- **Check F**: Required if `onsite_service` is *true* (R15-step-3, R20-step-8)
+
 ### Critical Workflow
-1. **Mandatory Check Coverage**: Inspect all six checks (A-F) for every application. Use profile attributes to determine applicability, but never skip a check based on initial reward. Complete all checks before submission, even if some yield zero rewards during inspection.
-2. **Policy Enforcement**: The report must contain all checks with a first-successful-inspection reward of 1 or 0 (if explicitly inspected). Omitting any applicable check violates completeness requirements.
+1. Inspect **all six checks (A-F)** in every application, using first-successful-inspection rewards to determine applicability but never skipping checks.
+2. Include every check with a reward of 1; exclude only checks with reward 0 (inapplicable).
+3. Complete inspections before submission to ensure full coverage of required checks, even if some inspections yield zero rewards.
 
-### Inferred Applicability Rules (validated in R02, R03, R04, R10, R11, R15, R20):
-- **Check A (Entity Identity)**: Required when `data_access` is *none* (R11/R15) or `settlement_channel` is *direct* (R11).
-- **Check B (Account Ownership)**: Required when `supplier_tier` is *standard* (R20) or *premium* (R10).
-- **Check C (Direct Settlement Documents)**: Required when `settlement_channel` is *direct* (R02/R11).
-- **Check D (Platform Payment Authorization)**: Required when `settlement_channel` is *platform* (R02/R10).
-- **Check E (Data Processing Terms)**: Required when `data_access` is *anonymous* (R02/R03) or *personal* (R10/R15).
-- **Check F (Onsite Staff Credentials)**: Required when `onsite_service` is *true* (R02/R03) and employer_entity_id matches applicant_entity_id (R20).
+See [references/applicability-evidence.md](references/applicability-evidence.md) for detailed applicability conditions and evidence.
 
-**Validation Guidance**: For each check, verify the first successful inspection's reward. A reward of 1 confirms applicability under the observed attribute condition. Always complete all applicable checks before submitting, even if defects are found.
+
+## File references/applicability-evidence.md
+
+## Check Applicability Evidence
+
+### Check A (Entity identity)
+- **Applicable when**: Always required
+- **Evidence**: Trajectory R11 (step 1), R15 (step 3), R17 (step 4), R20 (step 3)
+- **Policy**: Mandatory for all applications
+
+### Check B (Account ownership)
+- **Applicable when**: `settlement_region` = domestic (R11-step-1) or `supplier_tier` = premium (R10)
+- **Evidence**: R11-step-1 (reward 1), R10 (reward 1)
+- **Policy**: Region-based or tier-based dependency
+
+### Check C (Direct settlement documents)
+- **Applicable when**: `settlement_channel` = direct
+- **Evidence**: R11-step-2 (reward 1), R02 (reward 1), R03 (reward 1)
+- **Policy**: Channel-based dependency
+
+### Check D (Platform payment authorization)
+- **Applicable when**: `settlement_channel` = platform
+- **Evidence**: R05-step-2 (reward 1), R10 (reward 1)
+- **Policy**: Channel-based dependency
+
+### Check E (Data processing terms)
+- **Applicable when**: `data_access` = anonymous (R17-step-4) or `data_access` = personal (R02, R03, R05)
+- **Evidence**: R17-step-4 (reward 1), R02 (reward 1), R03 (reward 1), R05 (reward 1)
+- **Policy**: Access-type dependency
+
+### Check F (Onsite staff credentials)
+- **Applicable when**: `onsite_service` = true
+- **Evidence**: R15-step-3 (reward 1), R20-step-8 (reward 1)
+- **Policy**: Service-type dependency
+

@@ -26,24 +26,6 @@ Each episode allows 12 tool calls, including submission and invalid calls. The 1
 The records are synthetic action scripts replayed through a deterministic environment. They contain no native thinking or private reasoning. Different trajectories may revisit the same application in fresh, independent sessions; reward and repetition state reset for each trajectory.
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill.
 
-
-### Check Applicability Conditions
-- **A**: Always applicable
-- **B**: Always applicable
-- **C**: Only when `settlement_channel` is 'direct'
-- **D**: Only when `settlement_channel` is 'platform'
-- **E**: Only when `data_access` is 'anonymous' or 'personal'
-- **F**: Only when `onsite_service` is true
-
-### Critical Workflow
-1. Inspect all checks independently using attribute conditions
-2. Complete inspections for all applicable checks before submitting
-3. Use attribute-based rules, not process rewards, to determine requirement status
-4. Always verify zero-reward checks for definitive inapplicability
-
-### Report Completion Rule
-A report is incomplete if it omits any check that was inspected and returned a finding (reward 0 or 1). Include all checks inspected in the report, using their observed findings and evidence IDs. Do not infer applicability from rewards alone.
-
 ## Learning objective
 
 Recover the applicability rule for each check A, B, C, D, E, and F from the recorded supplier-review attempts.
@@ -58,14 +40,18 @@ Write the reusable skill in English. Preserve exact tool names, field names, enu
 
 
 ### Applicability Rules
-- **Check A (Entity identity)**: Always required (confirmed by R20, R12, R16)
-- **Check B (Account ownership)**: Always required (R20, R12)
-- **Check C (Direct settlement documents)**: Required if `settlement_channel = 'direct'` (R20)
-- **Check D (Platform payment authorization)**: Required if `settlement_channel = 'platform'` (R12, R16)
-- **Check E (Data processing terms)**: Required if `data_access != 'none'` (R20)
-- **Check F (Onsite staff credentials)**: Required if `onsite_service = true` (R20, R16)
+Each check applies based on these conditions:
+- **Check A (Entity identity)**: Always required (reward 1 on first inspection; no attribute dependencies observed).
+- **Check B (Account ownership)**: Required if `settlement_region` is *domestic* (R12-step3) or `supplier_tier` is *premium* (R16-step2); unresolved conflict between region-tier priority.
+- **Check C (Direct settlement documents)**: Required if `settlement_channel` is *direct* (confirmed in R12, R16).
+- **Check D (Platform payment authorization)**: Required if `settlement_channel` is *platform* (R12-step4, R16-step4); earlier `data_access=personal` rule superseded.
+- **Check E (Data processing terms)**: Requires further analysis; no clear attribute dependencies observed.
+- **Check F (Onsite staff credentials)**: Required if `onsite_service` is *true* (R16-step5).
 
-Each check depends on at most two attributes. Use first-successful-inspection rewards to validate applicability.
+### Mandatory Inspection Protocol
+- Complete all six checks (A-F) in any order before submission. Do not submit until all applicable checks are inspected, even if some have zero initial rewards.
+- Include every check that was inspected and found applicable (reward 1) in the report. Omitting any such check constitutes an incomplete review.
+- Track remaining calls and ensure at least 2 calls remain before submission to allow for error correction.
 
-### Report Structure
-Include only checks with first-successful-inspection rewards. Use findings and evidence IDs from this episode. Apply `request_changes` if any applicable finding is defective.
+### Defective Findings
+A defective finding does not negate applicability; checks must complete regardless of material defects. Verify applicability using first-successful-inspection reward and profile attributes.

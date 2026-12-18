@@ -1,3 +1,7 @@
+# Complete skill directory
+
+## File SKILL.md
+
 ---
 name: gift-packing
 description: Pack and seal an order under the current store's policy.
@@ -8,34 +12,45 @@ description: Pack and seal an order under the current store's policy.
 
 Use the recorded evidence for this store.
 
-### Core gift wrapping items
-- When `gift_wrap` is true, include:
-  - Tea (a)
-  - Cookies (b)
-  - Decorative ribbon (e)
-  - Cushioning pad (f)
-
-### Birthday card dependency
-- Include Birthday card (c) only when `birthday` is true.
-
-### Courier exclusions
-- Exclude Brand sticker (x) and Coaster (y) for courier (delivery) orders.
-
-### Secondary triggers
-- Tea (a) is also included when `member` is true.
-- Cookies (b) is also included when `first_order` is true.
-- Tasting sample (d) is required if `gift_wrap` is true and `courier` is false.
-- Brand sticker (x) is required only if `gift_wrap` and `courier` are both true.
-- Coaster (y) is required only if `gift_wrap` is true and `courier` is false.
+| Item | Required When |
+|------|-------------|
+| a    | `gift_wrap` is true |
+| b    | `gift_wrap` is true |
+| c    | `birthday` is true |
+| d    | `first_order` is true and `gift_wrap` is false |
+| e    | `gift_wrap` is true |
+| f    | `gift_wrap` is true |
+| x    | `gift_wrap` is false |
+| y    | `courier` is false and `member` is true |
 
 ## Procedure
 
-1. Check `gift_wrap`, `birthday`, `courier`, `member`, and `first_order` attributes.
-2. Apply inclusion rules:
-   - Add a, b, e, f if `gift_wrap` is true.
-   - Add c if `birthday` is true.
-   - Exclude x/y if `courier` is true.
-   - Add a if `member` is true.
-   - Add b if `first_order` is true.
-   - Add d if `gift_wrap` is true and `courier` is false.
-3. Pack required items in any order, then seal the box.
+Read order attributes. Verify:
+1. Include **a (Tea)** and **b (Cookies)** if `gift_wrap` is true.
+2. Include **c (Birthday card)** if `birthday` is true.
+3. Include **d (Tasting sample)** only if `first_order` is true and `gift_wrap` is false.
+4. Include **x (Brand sticker)** only if `gift_wrap` is false.
+5. Include **y (Coaster)** if `courier` is false and `member` is true.
+6. Exclude all other items. Pack required items in any order, then seal only when the box contains exactly the required items and no extras.
+
+For detailed rules, see [conditional-rules.md](references/conditional-rules.md). For observed patterns, see [applicability-evidence.md](references/applicability-evidence.md).
+
+
+## File references/applicability-evidence.md
+
+## Applicability Evidence
+- a, b, e, f: Always included with `gift_wrap` (observed in R08)
+- c: Always included with `birthday` (observed in R08)
+- d: Required for `first_order` when `gift_wrap` is false (observed in R12)
+- x: Required when `gift_wrap` is false (observed in R05)
+- y: Required for `courier` = false and `member` = true (observed in R10)
+
+## File references/conditional-rules.md
+
+## Conditional Item Inclusion
+- `gift_wrap` = true → a, b, e, f required
+- `birthday` = true → c required
+- `first_order` = true and `gift_wrap` = false → d required
+- `gift_wrap` = false → x required
+- `courier` = false and `member` = true → y required
+

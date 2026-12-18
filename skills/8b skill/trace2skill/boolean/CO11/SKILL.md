@@ -10,36 +10,46 @@ description: Choose the responsible team for a changed path in this repository.
 ## Routing Procedure
 Read the path and submit the exact team name in the required JSON format.
 
-1. **Check condition a first**: If path starts with `sdk/src/payments/` or `sdk/tests/payments/`, the owning team is always @example/payments. Ignore deeper directories like `v1`, `generated`, or `models` for this condition.
-2. **Check condition b next**: If path starts with `sdk/tests/`, map to @example/quality.
-3. **Check conditions c/d/e**: If any directory component is `generated`, `v2`, or `models` (at any depth), map to @example/sdk-tooling.
-4. **Default to core**: If none apply, default to @example/core.
+1. Split the path into components. The last component is the filename.
+2. Check conditions in order: a → b → c/d/e. For conditions c, d, e, check all directory components at any depth.
+3. Use the first true condition. If multiple conditions match, use the default team.
+4. Always verify against CODEOWNERS policy for ambiguous cases.
+5. If no conditions match, default to @example/core.
 
 ## Repository Evidence
 Use observations from this repository to guide the choice.
 
-### Priority Order
-- **Condition a** (payments directory) > **Condition b** (sdk/tests/) > **Conditions c/d/e** (generated/v2/models) > **Default** (core)
+### Condition Priority
+- **Condition a** (payments directory): Always check first. Example: `sdk/src/payments/v2/...` → @example/payments.
+- **Condition b** (sdk/tests path): Check after a. Example: `sdk/tests/payments/test_file.py` → @example/quality.
+- **Conditions c/d/e** (generated/v2/models): Check last. Example: `sdk/src/models/file.py` → @example/sdk-tooling.
+- **Condition f** (filename ends with .py): Final fallback. Example: `sdk/src/orders/file.py` → @example/core.
+
+### Validation Steps
+1. Verify conditions in order: a → b → c/d/e → f.
+2. Ensure higher-priority conditions (a/b) do not override lower ones by verifying all directory components.
+3. Map conditions explicitly to teams to avoid assumptions.
+4. Exact filename matches (e.g., `file.py`) are required for condition f.
 
 ### Success Patterns
-- Paths starting with `sdk/tests/` unconditionally belong to @example/quality (direct prefix match).
-- Paths with `sdk/tests/payments/` indicate payments module tests and should be evaluated before other conditions.
-- `generated`, `v2`, or `models` directories override general patterns (e.g., `sdk/src/payments/v2/file.py` uses `v2` before `payments`).
-- Ambiguity resolution: When multiple conditions apply, default to @example/core (e.g., `sdk/tests/payments/generated/file.py` selects @example/core over @example/payments).
+- 'v2' directories (condition d) reliably map to @example/sdk-tooling when no higher-priority conditions apply.
+- 'payments' directory (condition a) immediately after 'sdk/src/' or 'sdk/tests/' determines @example/payments ownership.
+- 'sdk/tests/' prefix (condition b) is a high-priority shortcut for @example/quality.
+- Filename patterns (condition f) are only used as a final fallback.
 
 ## References
 Consult a linked note when applicable to the current path.
 
+- [classification-evidence](references/classification-evidence.md)
+
 
 ## References
 
-For detailed condition prioritization, see [classification-evidence.md](references/classification-evidence.md).
+## classification-evidence.md
+Guidance on handling overlapping conditions and default team selection.
 
 ## File references/classification-evidence.md
 
-### Condition Prioritization
-1. **Condition a** always takes precedence for paths starting with `sdk/src/` or `sdk/tests/`.
-2. **Condition b** checks if the path starts with `sdk/tests/`.
-3. **Conditions c/d/e** evaluate deeper directories (e.g., `generated`, `v2`, `models`) in order.
-4. **Default** (core) is used when all prior conditions fail.
+## Classification Evidence
+When paths meet multiple conditions (e.g., `sdk/tests/payments/models/file.py` matches a, b, e), the default team is selected to prevent conflicting ownership claims. Always defer to the default when ambiguity persists.
 

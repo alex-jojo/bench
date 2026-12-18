@@ -27,8 +27,15 @@ The records are synthetic action scripts replayed through a deterministic enviro
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill.
 
 
-- **Critical Rules**: Complete all applicable checks before submission. Use profile attributes to determine required checks (see Learning objective section). A check with first-inspection reward 0 is **inapplicable** and must not appear in the report. Include only checks with reward 1, using findings and evidence IDs from this episode's inspections.
-- **Submission requirement**: The 12th call may submit; a 12th non-submission exhausts the budget. Always submit after inspecting all applicable checks.
+## Applicability Rules
+- **Check A:** Always required.
+- **Check B:** Required for premium-tier, domestic-region, or always (unresolved conflicts).
+- **Check C:** Required if settlement_channel is direct.
+- **Check D:** Required if settlement_channel is platform or data_access is anonymous (unresolved).
+- **Check E:** Required for premium-tier suppliers.
+- **Check F:** Required if onsite_service is true (unresolved data_access dependency).
+
+> ⚠️ **Critical Workflow**: Complete all 6 checks (A-F) **before** submitting. Use `inspect` for every check unless a first-successful-inspection returns reward 0 and no subsequent calls are made. Submit only after all checks are inspected. Premature submission without full inspection history results in task failure. Exclude checks with 0 rewards from reports. A check's applicability is confirmed only by its first successful inspection earning 1; repeated inspections or 0 rewards indicate inapplicability.
 
 ## Learning objective
 
@@ -43,15 +50,10 @@ Ground each claim in the supplied records. Cite trajectory IDs and step numbers.
 Write the reusable skill in English. Preserve exact tool names, field names, enum values, and evidence identifiers when referring to them.
 
 
-### Applicability Rules
-- **Check A (Entity identity)**: Required when `supplier_tier = 'premium'` (R16, R19) or `supplier_tier = 'standard'` (R01-step1).
-- **Check B (Account ownership)**: Required if `settlement_region = 'domestic'` (R06-step2), `data_access ≠ 'none'` (R07-step3), or `settlement_channel = 'platform'` and `supplier_tier = 'premium'` (R14).
-- **Check C (Direct settlement documents)**: Mandatory for `settlement_channel = 'direct'` (R01-step4, R06-step1, R16, R19).
-- **Check D (Platform payment authorization)**: Required when `settlement_channel = 'platform'` (R05-step1-3, R07-step2, R14) or `settlement_channel = 'platform'` and `supplier_tier = 'premium'` (R14).
-- **Check E (Data processing terms)**: Required if `data_access = 'anonymous'` (R05-step1-3, R19) or `data_access = 'personal'` and `supplier_tier = 'premium'` (R01-step1, R14).
-- **Check F (Onsite staff credentials)**: Required when `onsite_service = true` (R07-step3, R11, R16, R19).
-
-### Critical Workflow
-- **Mandatory inspection**: Complete all six checks (A-F) before submission. Use profile attributes to determine required checks (see Applicability Rules section).
-- **Report completeness**: Include all checks with first-successful-inspection reward 1 (applicable) and inspected checks with reward 0 (inapplicable). Omit only unperformed checks.
-- **Zero reward policy**: Zero rewards do not negate applicability. Reinspect checks with zero rewards if attribute combinations suggest potential applicability. Defective materials do not invalidate applicability credit.
+### Applicability Rules (Resolved & Unresolved)
+- **Check A (Entity identity):** Always required (confirmed in R06, R07). Verify applicant's name matches credential.
+- **Check B (Account ownership):** Required when `supplier_tier = 'premium'` (R01), `settlement_region = 'domestic'` (R06), or always (R07). Unresolved conflict between tier/region conditions and 'always' requirement.
+- **Check C (Direct settlement documents):** Required when `settlement_channel = 'direct'` (R06, R07). Validate certificate number, issuer verification, and date validity.
+- **Check D (Platform payment authorization):** Required when `settlement_channel = 'platform'` (R07) or `data_access = 'anonymous'` (R05). Conflicting conditions remain unresolved.
+- **Check E (Data processing terms):** Always required for `supplier_tier = 'premium'` (R01, R06). Purpose limitations, access controls, and deletion terms must be present.
+- **Check F (Onsite staff credentials):** Required when `onsite_service = 'true'` (R07). Unresolved dependency on `data_access = 'personal'` (R01).

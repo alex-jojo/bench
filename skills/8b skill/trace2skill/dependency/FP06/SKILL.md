@@ -13,52 +13,52 @@ description: Complete work orders using dependencies learned from the current in
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
 
-### Structural Processing Order
-- **Structural First**: Build walls (`extrude_walls`) before openings (`cut_openings`) and floors (`build_floor_slabs`).
-- **Dependency Chains**: Follow `walls_with_openings` → `room_boundaries` → `floor_slabs` sequence.
-- **Verification**: Use `inspect` to confirm all required artifacts are present before publishing.
+### Key Strategies
+- Prioritize direct dependencies (e.g., `room_boundaries` for `floor_slabs`)
+- Leverage starting_stock artifacts like `assembled_plan` and `metric_mosaic`
+- Validate inventory completeness before `publish` to prevent submission failures
+
+### Sequential Dependency Management
+Process in this order: 1. Create wall_network/wall_solids 2. Define wall footprints 3. Cut openings 4. Trace rooms 5. Build floor slabs
+
+### Structural Foundations First
+Prioritize wall_network and wall_solids early for stable geometry
+
+### Final Validation
+Always verify inventory contains: floor_slabs, walls_with_openings, room_boundaries, and calibrated sheets before publishing
+
+See [references/workflow-patterns.md](references/workflow-patterns.md) for detailed workflows.
 
 
-## Learning objective
+## New Section
+
+## Critical Workflow Patterns
+- **Calibration First**: Calibrate assembled_plan using stitch_sheets and calibrate_mosaic before structural analysis
+- **Wall Preparation Sequence**: extract_wall_axes → split_intersections → weld_endpoints → trace_rooms → build_floor_slabs → extrude_walls
+- **Dependency Sequencing**: resolve_door_positions → cut_openings → walls_with_openings; verify wall_solids before processing openings
+- **Artifact Reuse**: Leverage starting_stock and completed outputs to avoid redundant operations
+
+## New Section
 
 ## Best Practices
+1. Validate inventory with `inspect` before each action
+2. Sequence operations by dependency: axes → splits → welding → room tracing
+3. Reuse preexisting artifacts like assembled_plan and metric_mosaic from starting_stock
+4. Minimize tool usage by only employing operations directly contributing to target outputs
 
-### Dependency Management
-Always check for pre-assembled components (e.g., `assembled_plan`, `metric_mosaic`) before calibrating. Process spatial dependencies topologically: `weld_endpoints` → `extract_wall_axes` → `split_intersections` → `wall_network` → `resolve_door_positions`. Reuse starting stock artifacts like `wall_network` and `door_positions` to avoid redundant processing.
+## New Section
 
-### Workflow Principles
-1. **Assess initial stock first**: Reuse existing outputs like `wall_network` and `door_positions` from starting_stock.
-2. **Sequential Dependency Check**: Verify each processing step's output is available before proceeding (e.g., `weld_endpoints` → `extract_wall_axes` → `extrude_walls` → `cut_openings` → `build_floor_slabs`).
-3. **Inventory-Driven Actions**: Use `available_outputs` to determine next operations.
-4. **Final Validation**: Confirm all required outputs (`walls_with_openings`, `floor_slabs`, `room_boundaries`) exist before submission.
-
-### Critical Processing Chains
-- **Wall Construction**: `build_wall_footprints` → `extrude_walls` → `cut_openings` → `walls_with_openings`
-- **Floor Slabs**: Always call `build_floor_slabs` before publication. Verify `floor_slabs` exists via `inspect`.
-- **Door Positioning**: `resolve_door_positions` must precede `cut_openings` and `publish`
-
-### Submission Checklist
-- Confirm `floor_slabs`, `walls_with_openings`, and `room_boundaries` are available
-- Validate all required outputs (e.g., `door_positions`, `wall_solids`) are present
-- Ensure no redundant processing of existing outputs
-- Final inventory verification before using `publish`
-
-- [workflow-patterns](references/workflow-patterns.md)
+## Validation Checkpoints
+- Confirm `wall_network` exists before extruding walls
+- Ensure `door_positions` and `walls_with_openings` are available before final submission
+- Verify all required outputs (e.g., `room_boundaries`, `floor_slabs`) are in inventory
+- Avoid repeating completed processing or using missing inputs
 
 ## File references/workflow-patterns.md
 
-## Wall Construction Workflow
-1. Use `build_wall_footprints` to establish base wall structure
-2. Run `extrude_walls` to create full-height wall solids
-3. Apply `cut_openings` with door positions to create openings
-4. Verify `walls_with_openings` exists before proceeding
-
-### Submission Checklist
-- Confirm all required artifacts are in `available_outputs`
-- Ensure no processing steps were skipped in critical chains
-- Validate outputs match deliverable specifications
-
-### Floor Slab Workflow
-- Always call `build_floor_slabs` before publication
-- Use `inspect` to verify `floor_slabs` exists in inventory
+## Example Workflow
+1. extract_wall_axes → split_intersections → weld_endpoints → trace_rooms → build_floor_slabs → extrude_walls
+2. calibrate_east_sheet → calibrate_west_sheet → stitch_sheets → calibrate_mosaic
+3. resolve_door_positions → cut_openings → walls_with_openings
+4. Validate inventory completeness before submission
 

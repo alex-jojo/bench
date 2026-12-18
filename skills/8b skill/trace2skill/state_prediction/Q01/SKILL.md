@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: q01-next-state
 description: Predict the complete state after one action.
@@ -11,47 +7,18 @@ description: Predict the complete state after one action.
 
 Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
 
-### Configuration-Specific Actions
-- **BOTH_LEFT**: Swap cards within left half (1-3), preserving relative order.
-- **BOTH_RIGHT**: Swap cards within right half (4-6), maintaining original sequence.
-- **SPLIT**: Move left card to left half end (position 3) and right card to right half start (position 4). Apply to all colors (R/B/G).
+### Position & Case Validation
+1. **Confirm inspected color positions** (K1=R, K2=B, K3=G): BOTH_LEFT (1-3), BOTH_RIGHT (4-6), or SPLIT (one in each half). 2. **Prioritize key-specific actions**:
+   - **K1 (R) SPLIT**: Move left card (1-3) to front.
+   - **K2 (B) SPLIT**: Swap split cards directly.
+   - **K3 (G) SPLIT**: Move right card (4-6) to end.
 
-### Key-Specific Rules
-- **K1 (R)**: Prioritize same-half swaps; resolve splits by aligning right card to positions 1-3.
-- **K2 (B)**: Swap cards in same halves; move left card to position 1 in splits.
-- **K3 (G)**: Move right card to right half (4-6) in splits; use for critical card alignment (e.g., G9).
+### Case Handling Rules
+- **BOTH_LEFT**: Swap reversed pair (e.g., R9-R35 in positions 1-3).
+- **BOTH_RIGHT**: Always swap cards (e.g., G72-G61 in 4-6). Do not move.
+- **SPLIT**: Follow key-specific movement (see above).
 
-### Positional Checks
-1. Identify BOTH_LEFT/BOTH_RIGHT/SPLIT before pressing keys.
-2. Avoid redundant swaps; plan moves toward target positions.
-
-### Validation Steps
-1. Verify intermediate states for essential cards (e.g., R cards in positions 2-3).
-2. Place fixed-position cards (e.g., B12 to position 1) early to prevent conflicts.
-
-### Prioritization
-1. Resolve SPLIT cases first to minimize steps.
-2. Process colors in R → G → B sequence for systematic alignment.
-
-**Note**: Always use K1=Red, K2=Blue, K3=Green per inspection_colors mapping.
-
-- [transition-rule-evidence](references/transition-rule-evidence.md)
-
-
-## File references/transition-rule-evidence.md
-
----
-title: Transition Rule Evidence
----
-
-### Split-Color Priority
-- **K3 (G)**: In splits, move right card to positions 4-6 (e.g., resolved H18 failure).
-- **K1 (R)**: Align both cards to left half (positions 1-3) in splits.
-
-### Same-Half Swaps
-- **BOTH_LEFT/BOTH_RIGHT**: Press key to swap card order for precise control (e.g., R9 to position 2).
-
-### Sequential Color Order
-- **R → G → B**: Reduces complexity by gradually aligning the queue with targets.
-- Example: K1 (R) pressed twice in steps 2–3 resolved recurring R card issues.
-
+### Action Selection
+- **BOTH_RIGHT**: Use SWAP; **SPLIT**: Use MOVE (key-specific). Example: K3/G requires moving G42 to end.
+- **Verification**: Cross-check post-action positions against target state. Avoid redundant moves that leave queue unchanged.
+- **Color Sequence**: Apply K1 (R) → K2 (B) → K3 (G) order for systematic progress.

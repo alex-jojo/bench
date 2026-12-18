@@ -28,25 +28,19 @@ Write the skill in English.
 
 ## Classification guidance
 
-### Priority Decision Framework
-1. **Strict Evaluation Order**: Check conditions sequentially:
-   - (f AND NOT d) → P0 (urgent request without deadline)
-   - (d AND b) → P0 (deadline with business impact)
-   - (a AND b) → P1 (service failure with business impact)
-   - (e AND NOT f) → P0 (executive sender without urgency negation)
-   - (d AND NOT b) → P2 (deadline without business impact)
-   - (b OR c) → P2 (business impact or no workaround)
-   - Default → P3
+### Priority Evaluation Framework
+1. **Strict Condition Order**: Evaluate in this sequence: (f=true) > (d=true AND deadline ≤ 24h) > (e=true AND f=true) > (a=true AND c=true) > (b=true AND d=false) > (a=true OR b=true). First true condition determines priority.
+2. **Urgency Overrides**: Explicit urgent requests (f=true) override deadlines (d) and business impact (b). Executive sender (e=true) alone never triggers P0 without f=true or d=true.
+3. **Deadline Priority**: Deadlines (d=true) override executive status (e) unless urgency (f=true) is explicitly stated. Deadlines ≤ 24h trigger P0 automatically.
+4. **Workaround Mitigation**: When c=true, reduce priority by one level (e.g., P0→P1, P1→P2) even if other conditions suggest higher priority.
+5. **Fact Verification**: Cross-reference all six facts (a-f) with policy definitions. Missing/incorrect facts invalidate priority logic.
+6. **Default Safety**: Use P3 only when no conditions apply. Explicitly state when default is used.
 
-2. **Urgency Validation**: Set f=false for 'follow usual schedule' or similar phrasing. Verify all six facts (a-f) before finalizing priority.
-
-3. **Key Patterns**: 
-   - Deadlines (d=true) override business impact (b) unless paired with urgency (f)
-   - Executives (e=true) elevate priority by one level unless overridden by stricter conditions
-   - Workaround availability (c=false) increases urgency for service failures (a)
-   - Scheduling requests explicitly negate f=true
-
-4. **Condition Dependencies**: No single fact determines priority; conditions are combinations of facts. Always validate against the full set of email facts before classification.
+### Priority Decision Conditions
+- **P0**: (f=true) OR (d=true AND deadline ≤ 24h) OR (e=true AND f=true)
+- **P1**: (b=true AND d=false) OR (a=true AND c=true)
+- **P2**: (a=true OR b=true) AND (d=false)
+- **P3**: Default when none above apply
 
 ## Output format
 

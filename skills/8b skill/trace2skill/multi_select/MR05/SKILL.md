@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: mr05-policy
 description: Complete meeting-room setup tasks using the instance policy.
@@ -10,52 +6,33 @@ description: Complete meeting-room setup tasks using the instance policy.
 
 ## Applicability rules
 
-Use the instance's recorded evidence.
+Use the instance's recorded evidence. Prioritize:
+- **d** for `remote_attendees = true`, `training = true`, or `presentation = true`
+- **c** for `presentation = true` and `remote_attendees = false`
+- **e** for `training = true`
+- **a** and **b** for all active meetings
+- **f** for `breakout_groups = true` or `training = true`
+- **x** for `large_meeting = true` and `presentation = false`
+- **y** only if explicitly requested
 
-### Device Conditions
-- **Projector (a)**: ON if `presentation=true`
-- **Audio system (d)**: ON if `remote_attendees=true` or `large_meeting=true`
-- **Whiteboard (c)**: ON if `training=true`
-- **Multiple screens (x)**: ON if `breakout_groups=true`
-- **Lighting (l)**: ON if `large_meeting=true`
-- **Device e**: ON if `training=true` and `breakout_groups=true`; OFF if `presentation=true` or `remote_attendees=true`
-- **Device y**: ON if `training=true`; OFF if `presentation=true` or `remote_attendees=true`
-- **Device f/g**: ON if `training=true`
-- **Device h/i**: ON if `large_meeting=true`
-- **Device j/k**: ON if `breakout_groups=true`
-- **Non-essential devices (x, y)**: OFF if `large_meeting=false` and `breakout_groups=true`
-- **General use (l, m)**: OFF unless explicitly required by `large_meeting` or `training`
+### Device Requirements
+- **Video conferencing terminal (d)**: Required if `remote_attendees = true`, `training = true`, or `presentation = true`
+- **Projector (c)**: Required if `presentation = true` and `remote_attendees = false`
+- **Lectern amplification (e)**: Required if `training = true`
+- **Shared whiteboard link (f)**: Required if `breakout_groups = true` or `training = true`
+- **Main lighting (a)** and **Door occupancy sign (b)**: Always enabled for active meetings
+- **Background music (x)**: Required if `large_meeting = true` and `presentation = false`
+- **Decorative lights (y)**: Enable only if explicitly requested in the original task
 
 ## Procedure
 
 Read the current task, apply the policy, and use the available tools to finish.
 
-1. Check `presentation`, `remote_attendees`, `training`, `large_meeting`, and `breakout_groups` attributes
-2. Prioritize devices serving multiple purposes (e.g., presentation + training) first
-3. Systematically toggle devices one at a time, confirming each change via the updated `on` list
-4. Deactivate initial unnecessary devices that don't match target states
-5. Call `ready()` only after verifying all required devices are on and others are off
-
-- [applicability-evidence](references/applicability-evidence.md)
-
-
-## File references/applicability-evidence.md
-
-## Applicability Evidence
-
-### Device Rules
-- **Projector (a)**: Required for presentations (`presentation` = true).
-- **Audio system (d)**: Required for remote attendees (`remote_attendees` = true) or large meetings (`large_meeting` = true).
-- **Whiteboard (c)**: Required for training sessions (`training` = true).
-- **Multiple screens (x)**: Required for breakout groups (`breakout_groups` = true).
-- **Lighting (l)**: Required for large meetings (`large_meeting` = true).
-- **Device e**: On for training + breakout groups; off for presentations or remote attendees.
-- **Device y**: Always on for training; off for presentations or remote attendees.
-- **Device f/g**: On for training.
-- **Device h/i**: On for large meetings.
-- **Device j/k**: On for breakout groups.
-- **Non-essential devices (x, y)**: Off if large meeting is false and breakout groups are true.
-
-### Prioritization
-Always fix misconfigured devices first to earn process rewards. Verify final state with `ready()`.
-
+### Enablement Logic
+1. Enable **a** (Main lighting) and **b** (Door occupancy sign) by default
+2. If `training = true`: enable **e** (Lectern amplification)
+3. If `remote_attendees = true` or `presentation = true`: enable **d** (Video conferencing terminal)
+4. If `breakout_groups = true`: enable **f** (Shared whiteboard link)
+5. If `large_meeting = true` and `presentation = false`: enable **x** (Background music)
+6. If `presentation = true` and `remote_attendees = false`: enable **c** (Projector)
+7. Verify final on-list matches exactly required devices before calling `ready()`

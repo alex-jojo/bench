@@ -27,12 +27,11 @@ The records are synthetic action scripts replayed through a deterministic enviro
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill.
 
 
-> ⚠️ **Critical workflow**: Inspect all checks that match these patterns:
-> - Settlement_region (domestic/overseas) + settlement_channel (direct/platform)
-> - data_access (personal) + onsite_service (true)
-> - supplier_tier (standard/premium) + any other attribute. Always exhaust call budget before submitting.
 
-- **Report completeness**: The report must include every check that applies to the application, based on the profile attributes. Do not omit checks with zero rewards; they may still be required for accurate decision-making.
+### Completion Protocol
+1. **Verify all applicable checks** are inspected before submission using the `inspect` tool.
+2. **Submit only after completing all required checks**, even if defects are found. Premature submission causes task failure.
+3. The 12th call may submit, but **do not submit until all checks are verified**.
 
 ## Learning objective
 
@@ -48,17 +47,19 @@ Write the reusable skill in English. Preserve exact tool names, field names, enu
 
 
 ### Applicability Rules
-- **Check A (Entity identity)**: Always required.
-- **Check B (Account ownership)**: Required if `supplier_tier = 'premium'` (validated in R16, R18).
-- **Check C (Direct settlement documents)**: Required if `settlement_channel = 'direct'` (observed in R17).
-- **Check D (Platform payment authorization)**: Required if `settlement_channel = 'platform'` (validated in R18).
-- **Check E (Data processing terms)**: Required if `data_access = 'personal'` or `data_access = 'anonymous'` (observed in R16, R17).
-- **Check F (Onsite staff credentials)**: Required if `onsite_service = 'true'` (validated in R18).
+- **Check A (Entity identity)**: Always required (trajectories R15-R19).
+- **Check B (Account ownership)**: Required when `supplier_tier` is `premium` (R15, R19) or `settlement_region` is `domestic` (R17).
+- **Check C (Direct settlement documents)**: Required if `settlement_channel = "direct"` (R17, R18).
+- **Check D (Platform payment authorization)**: Required when `settlement_channel` is `platform` (R18).
+- **Check E (Data processing terms)**: Required when `data_access` is `personal` (R15) or `anonymous` (R17); unresolved for `none` (limited evidence).
+- **Check F (Onsite staff credentials)**: Required if `onsite_service = true` (R17, R18).
 
-**Zero-reward interpretation**: A zero reward on the first successful inspection indicates inapplicability. Exclude such checks from reports. Repeated inspections with zero rewards confirm this conclusion.
+All checks must be inspected if their conditions are met. Unresolved patterns (e.g., Check E) require further investigation.
 
-**Critical Workflow**:
-1. Inspect all six checks in any order, using remaining calls to verify applicability and collect evidence.
-2. Complete inspections for all checks before submission, even if some yield zero rewards.
-3. Only include checks with a first-successful-inspection reward of 1 in the report. Exclude zero-reward or invalid checks.
-4. Submit only after exhausting tool calls or verifying all required checks.
+
+**Critical Protocol:** Complete all applicable checks (regardless of initial reward) before submitting. Premature submission without full inspection of required checks results in task failure. Even if some checks show zero reward, they may still be applicable and must be inspected to ensure compliance with the fixed policy.
+
+
+- **Mandatory completeness**: Include all checks with first-inspection reward 1 (applicable checks) in the report. Applicability is determined by first-successful-inspection reward (1 for applicable, 0 for inapplicable). Omitting any applicable check invalidates the review.
+- **Defective findings handling**: A defective finding does not justify omitting a check from the report. All applicable checks must be listed with observed findings and evidence IDs.
+- **Systematic inspection**: Inspect all six checks regardless of initial reward. Exclude only after confirming inapplicability via first-successful-inspection reward (0) and no subsequent valid calls.

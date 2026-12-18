@@ -10,42 +10,40 @@ description: Choose a hotel for a company business trip.
 ## Booking Procedure
 Read the trip and submit one exact hotel name from the options.
 
-1. Evaluate conditions in strict order: a → b → c. Check condition a first (meeting < 09:00), then condition b (train arrival), then condition c (3+ consecutive nights). 2. Validate all facts explicitly against the itinerary. 3. Select the hotel mapped to the first true condition. 4. If all false, use default (Qinglan Hotel).
+1. Evaluate conditions **a → b → c** in strict sequence. Use first true condition's mapped hotel. 2. For condition a, confirm meeting starts strictly before 09:00 (e.g., 08:59 is true, 09:00 is false). 3. For condition b, verify lead guest's final intercity leg is a train (high-speed or conventional). 4. For condition c, ensure booking covers ≥3 consecutive nights. 5. Cross-verify with [Condition Mapping](references/condition-mapping.md). 6. If all conditions false, use Songting Hotel as default.
 
 ## Company Evidence
 Use the observations recorded for this company to guide the choice.
 
-Condition a: Meeting time < 09:00 → Songting Hotel. Condition b: Train arrival → Yunbo Hotel. Condition c: 3+ consecutive nights → Hechuan Hotel. Condition e: First visit → prioritize e over other conditions. Condition d: Arrival ≥ 22:00 → true. Default: Qinglan Hotel (when all conditions fail).
+### Critical Checks
+- **Condition a**: Validate meeting time < 09:00 (e.g., 08:20 = true, 09:00 = false).
+- **Condition b**: Confirm intercity leg is train (true) or coach/flight/car (false).
+- **Condition c**: Ensure ≥3 consecutive nights booked.
+- **Condition d**: Compare arrival time to 22:00 cutoff (arrival ≥22:00 = true).
+- **Condition e/f**: First visit (e) and group size (f) are evaluated **after** a → b → c sequence.
+
+### Success Patterns
+- Prioritize condition checks in order.
+- Use explicit time comparisons for a/d.
+- Map conditions to hotels explicitly: a=Qinglan, b=Yunbo, c=Hechuan, default=Songting.
+- Include condition e for single travelers to simplify selection.
 
 ## References
 Consult a linked note when its description applies to the trip.
 
-For intercity transport classification, consult [references/intercity-transport.md](references/intercity-transport.md). For condition evaluation examples, see [references/condition-evaluation.md](references/condition-evaluation.md).
 
-[Condition Mapping](references/condition-mapping.md) - See how each condition corresponds to hotel options.
+## References
 
-
-## File references/condition-evaluation.md
-
-## Condition Evaluation Examples
-- **Condition d**: Arrival at 20:40 → false (before 22:00 cutoff)
-- **Condition e**: Lead guest's first visit → prioritize this condition over others
-- **Condition order**: e > d > c when multiple facts apply
+[Condition Mapping](references/condition-mapping.md) - Details how each condition (a-f) maps to the four hotel options.
 
 ## File references/condition-mapping.md
 
 ## Condition-to-Hotel Mapping
-- **Condition a** (meeting before 09:00): Qinglan Hotel
-- **Condition b** (train arrival): Yunbo Hotel
-- **Condition c** (3+ nights): Hechuan Hotel
-- **Condition d** (arrival ≥22:00): Songting Hotel
-- **Condition e** (first visit): Qinglan Hotel
-- **Default**: Yunbo Hotel
 
-## File references/intercity-transport.md
+- **Condition a (meeting before 09:00)** → Qinglan Hotel
+- **Condition b (train arrival)** → Yunbo Hotel
+- **Condition c (3+ nights)** → Hechuan Hotel
+- **Default** → Songting Hotel
 
-## Intercity Transport Classification
-- **Train**: High-speed or conventional passenger trains → condition b = true
-- **Bus/Flight/Car**: Intercity coach, flight, or private car → condition b = false
-- Always check the final intercity leg, ignoring local transfers after arrival.
+Always use the first true condition's mapped option.
 

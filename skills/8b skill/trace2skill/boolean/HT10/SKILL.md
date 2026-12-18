@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: hotel-booking
 description: Choose a hotel for a company business trip.
@@ -10,50 +6,32 @@ description: Choose a hotel for a company business trip.
 ## Booking Procedure
 Read the trip and submit one exact hotel name from the options.
 
-1. Check if a meeting starts before 09:00 (condition a). If true, select mapped hotel.
-2. If a is false, verify lead guest’s intercity leg is a train (condition b). If true, select mapped hotel.
-3. If b is false, confirm three consecutive nights (condition c). If true, select mapped hotel.
-4. If all false, use default (Songting Hotel). Always validate time cutoffs (08:59/22:00) and leg types explicitly.
+1. Evaluate conditions **a → b → c** in strict order. Use the first true condition's mapped hotel.
+2. Verify each condition uses exactly one fact from the trip (e.g., arrival time for d, transport type for b).
+3. If all conditions fail, select the default hotel per the provided mapping.
 
 ## Company Evidence
 Use the observations recorded for this company to guide the choice.
 
-### Condition Priority
-Evaluate in order: **a (meeting time) → b (train arrival) → c (three consecutive nights)**. First true condition determines hotel. For time thresholds:
-- **Condition a**: Meeting before 09:00 (e.g., 08:59 = true; 09:00+ = false)
-- **Condition d**: Arrival ≥22:00 on check-in date (e.g., 22:00/00:20 = true; 21:59 = false)
+### Condition Evaluation
+Evaluate in strict order: **a → b → c**. For time thresholds:
+- **Condition a**: Meeting strictly before 09:00 (e.g., 08:59 = true, 09:00+ = false)
+- **Condition d**: Arrival at/after 22:00 (e.g., 22:00 or 00:20 next day = true)
 
-Facts:
-a = Meeting before 09:00
-b = Train arrival
-c = Three nights
-d = Arrival after 22:00
-e = First visit
-f = Multiple guests
-Each instance uses three unique facts from these six.
+### Intercity Leg Check
+Verify lead guest's final leg: **train** (including high-speed) = b=true; **bus/flight/car** = b=false
+
+### Condition-Hotel Mapping
+- **a** (meeting before 09:00): Qinglan Hotel
+- **b** (train arrival): Yunbo Hotel
+- **c** (3+ consecutive nights): Hechuan Hotel
+- **Default**: Songting Hotel
+
+### Priority Rules
+1. Always check intercity leg type and arrival time (d) first
+2. Use first true condition from a→b→c
+3. Validate default only when all conditions are false
+4. Each fact (a, b, c, d, e, f) appears exactly once across conditions
 
 ## References
 Consult a linked note when its description applies to the trip.
-
-
-## References
-
-[Condition Evaluation](references/condition-evaluation.md)
-[Mapping Rules](references/mapping-rules.md)
-
-## File references/condition-evaluation.md
-
-## Condition Evaluation
-1. **Strict Order**: Check a → b → c sequentially. First true condition determines hotel.
-2. **Train Arrival Priority**: If b=true (train), this overrides d even if arrival is after 22:00.
-3. **Timing Cutoff**: For d, arrival at 22:00+ on check-in date is true.
-4. **First Visit Bonus**: e=true strengthens suitability but does not override condition order.
-
-## File references/mapping-rules.md
-
-## Hotel Mapping
-- **Condition a (meeting time)**: Yunbo Hotel
-- **Condition b (train arrival)**: Qinglan Hotel
-- **Condition c (three nights)**: Hechuan Hotel
-- **Default**: Songting Hotel
-

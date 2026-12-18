@@ -12,56 +12,42 @@ description: Complete work orders using dependencies learned from the current in
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
-[See dependency-checks.md for detailed verification patterns]
 
 
 ## New Section
 
-## Validation Checkpoints
-1. Always check `available_outputs` after each operation via `inspect`
-2. Ensure worksheet contains exact deliverable outputs before `publish`
-3. Reuse completed outputs instead of reprocessing data
-4. Confirm single-use processing by verifying outputs are not already present
-5. Validate group exposure status before expansion
-6. Confirm prerequisite outputs exist before critical operations
-7. Reinspect worksheet state after any failed operation
+## Critical Workflow Checks
+- Always inspect available_outputs before executing operations
+- Confirm required outputs (e.g., source_rows) exist before expansions
+- Avoid operations producing already-existing outputs
+- Recover from failures by checking if subsequent steps (e.g., aggregation) can still complete deliverables
+- Do not terminate prematurely after failed operations
+## Key Workflow Principles
+- **Verify prerequisites**: Check initial state for required inputs (`account_index`, `dictionary_attached`) before transformative operations. Use `inspect` to confirm available_outputs and avoid missing prerequisites.
+- **Direct path to deliverables**: Prioritize generating exactly the requested output (`mapped_rows`, `store_totals`) through minimal, necessary processing. Reuse supplied outputs like `starting_stock` to avoid redundant operations.
+- **Expand outermost groups first**: Unlock nested data layers by expanding `store`, `period`, or `account` groups sequentially before mapping or aggregating.
 
-## New Section
+## Critical Steps
+1. **Load dictionary first**: Use `load_dictionary` before mapping to ensure accurate account-to-line translation.
+2. **Map before aggregating**: Create `mapped_rows` via `map_lines` before using `aggregate` to produce `store_totals`.
+3. **Validate after expansion**: Inspect output availability after each group expansion to confirm progress toward deliverables.
 
-## Reference: Workflow Patterns
-- **Dependency Checks**: Verify `source_rows`, `dictionary_attached`, and expanded groups before mapping
-- **Direct Output Generation**: Minimize steps by applying tools producing target outputs (e.g., `map_lines` → `mapped_rows` → `aggregate`)
-- **Pre-Expanded Groups**: Always check for existing expansions (e.g., `account_expanded`) before attempting to open them
-- **Expand Order**: Open outermost groups first (store → period → account)
-- **Call Efficiency**: Use exactly 5 calls max (expand, index, map, aggregate, publish)
-## Critical Workflow
-- Always inspect available_outputs with `inspect` before tool calls
-- Verify `account_index` exists before `load_dictionary`
-- Follow strict sequence: `index_accounts → load_dictionary → expand_account/period/store → map_lines → aggregate`
-- Use `publish` only after `dictionary_attached` and `store_totals` are present
-- Check worksheet state after every 2 operations to prevent unmet dependencies
-- Confirm starting_stock contains `supplier_batch` and required outputs
-- Handle failures by reassessing sequence and attempting alternative valid operations
+## Common Pitfalls
+- **Do not expand nested groups**: Always open outermost groups first to establish data access prerequisites.
+- **Never map without a loaded dictionary**: This causes incorrect line assignments and processing failures.
+- **Avoid out-of-order processing**: Check output dependencies (e.g., `source_rows`, `dictionary_attached`) before applying tools.
 
-### Key Steps
-1. Load dictionary first: Call `load_dictionary` immediately
-2. Expand only required groups (store → period → account)
-3. Generate direct outputs (`mapped_rows`, `store_totals`) when prerequisites met
-4. Use exactly 5 calls max: expand → index → map → aggregate → publish
-5. Publish immediately when `mapped_rows` meets delivery requirements
+## Publishing Protocol
+Publish immediately when all required outputs are available. This minimizes unnecessary processing steps and optimizes call efficiency.
 
-- [Dependency Checks](references/dependency-checks.md)
+- [Required output dependency pattern](references/workflow-patterns.md)
 
 
-## File references/dependency-checks.md
+## File references/workflow-patterns.md
 
-# Prerequisite Verification Pattern
-1. Before expanding groups, inspect for exposure status
-2. Validate all outputs listed in `available_outputs` match expected dependencies
-3. Use `inspect` after loading dictionary/index to confirm foundation outputs are ready
-
-### Failure Prevention
-- Do not apply operations with missing prerequisites
-- Reinspect worksheet state after any failed operation
-- Always check group exposure before expansion
+# Required Output Dependency Pattern
+1. Always inspect initial state
+2. Expand account > period > store groups
+3. Confirm all outputs in task target are generated
+4. Publish only when worksheet meets deliverable criteria
 

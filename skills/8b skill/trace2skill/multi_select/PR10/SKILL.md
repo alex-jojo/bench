@@ -27,12 +27,9 @@ The records are synthetic action scripts replayed through a deterministic enviro
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill.
 
 
-
-**Mandatory Inspection Rule**: All six checks must be inspected in full before submission. Do not omit checks based on initial reward status. Repeated inspections of inapplicable checks consume calls but are required for completeness.
-
-**Policy Enforcement**: Verify applicability using the above rules before inspecting. A check's applicability depends on **at most two attributes**, not identifiers or other checks.
-
-**Report Completeness**: The final report must contain *every check that was successfully inspected*, with findings and evidence IDs from this episode. Exclude only checks that were never inspected. Include all applicable checks regardless of finding consistency.
+- **Mandatory Completion**: Complete all applicable checks before submission, even if defects are found. Do not terminate early; all checks must be inspected and reported on to ensure comprehensive review.
+- **Submission Requirement**: submit_report may only be called after inspecting all applicable checks. Premature submission is invalid and results in incomplete review.
+- **Inspection Strategy**: Prioritize checks based on first-inspection rewards. Include all checks with reward=1, even if other checks are defective. This ensures complete coverage of required requirements.
 
 ## Learning objective
 
@@ -48,19 +45,17 @@ Write the reusable skill in English. Preserve exact tool names, field names, enu
 
 
 ### Applicability Rules
-- **Check A**: Always required. Inspect first for all applications.
-- **Check B**: Required when `settlement_channel = 'platform'` and account_owner_entity_id matches applicant_entity_id.
-- **Check C**: Required when `settlement_channel = 'direct'` and `settlement_region = 'overseas'`.
-- **Check D**: Required when `settlement_channel = 'platform'` and `settlement_region = 'domestic'`.
-- **Check E**: Required when `data_access != 'none'` (i.e., 'anonymous' or 'personal').
-- **Check F**: Required when `onsite_service = true`.
+- **Check A (Entity Identity)**: Always required (observed in R05, R14, R19, R20)
+- **Check B (Account Ownership)**: Required if `supplier_tier=premium` (R15, R20), `settlement_region=overseas` (R19), or `data_access=anonymous` (R05)
+- **Check C (Direct Settlement Documents)**: Required if `settlement_channel=direct` (R14, R19)
+- **Check D (Platform Payment Authorization)**: Required if `settlement_channel=platform` (R15, R20)
+- **Check E (Data Processing Terms)**: Required if `data_access=personal` (R05, R11); inapplicable if `data_access=none` (R19)
+- **Check F (Onsite Staff Credentials)**: Required if `onsite_service=true` (R05, R11, R14, R19, R20)
 
-### Critical Workflow
-1. Validate `supplier_tier` first to trigger premium-tier checks (A, B, E, F)
-2. For non-premium tiers, check `settlement_region`, `settlement_channel`, and `onsite_service` combinations
-3. Always perform Check A first for premium tiers due to its name-comparison requirement
-4. Complete inspections for all applicable checks regardless of material findings
-5. Use first-successful-inspection rewards to validate applicability (reward 1 = applicable, reward 0 = not applicable)
-
-### Submission Guidelines
-Include all checks that apply based on profile attributes. Complete all applicable checks before submission. Use decision=approve if all applicable findings are consistent; otherwise use decision=request_changes.
+**Critical Workflow**:
+1. Inspect checks A/B first for premium-tier applications
+2. Inspect check D when settlement_channel is platform
+3. Skip check E if data_access is none
+4. Inspect check F only if onsite_service is true
+5. Always verify settlement_region before inspecting C/D
+6. Complete all applicable checks before submission (R15, R19, R20)

@@ -4,62 +4,70 @@
 
 ---
 name: p01-next-state
-description: Predict the complete state after one action.
+description: Recover the three glyph rules and predict a board after one specified click.
 ---
 
-## Transition rules
+## Task interface
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+The input gives a 3 by 3 binary board and one button to click.
+Cells are ordered A through I, left to right and top to bottom.
+The visible layout maps each button to one of the three glyphs.
+Return one JSON object with a nine-character binary next_state string.
 
-### Glyph-specific behavior
-- **g1 (A, H, I)**: Toggle itself regardless of state
-- **g2 (E, F, G)**: Toggle self if 0; toggle self + adjacent cells if 1
-- **g3 (B, C, D)**: Toggle self if 0; toggle self + left neighbor if 1
+## Learning objective
 
-### Execution Protocol
-1. Read cells in A B C D E F G H I order
-2. Record original state of clicked cell
-3. Apply all changes based on original state simultaneously
-4. Clip boundaries, skip unchanged cells
+Recover the state-transition rule for each of the three visible glyphs g1, g2, and g3 from the recorded attempts.
+Compare the complete board before and after each click. For each glyph, infer which cells change, the conditions under which they change, and how the rule applies at board boundaries.
+Check whether the clicked cell is 0 or 1 before the click. Even for the same glyph, clicking a 0 can affect neighboring cells differently from clicking a 1.
+Use the inferred rules to predict the complete board after one specified click on a new board.
+The recorded goal explains the historical attempt. The reusable skill must describe transition rules that also apply to other boards and goals.
+Observed transitions in an unsuccessful attempt are evidence of the environment's behavior. Keep repeated clicks and other observations when they help distinguish candidate rules.
+Ground each claim in the supplied observations. State uncertainty when the supplied evidence does not identify a rule.
+Write the skill in English.
 
-### Key Transition Rules
-- Always verify clicked cell's pre-action value (0/1)
-- Adjacent influence varies by glyph/state (e.g., g3 affects left neighbor when value is 1)
-- Edge cells only affect valid neighbors
+### Glyph Transition Analysis
+1. **Check clicked cell value**: Determine if the clicked cell is 0 or 1 before the click.
+2. **Identify affected cells**: For each glyph, note which cells (self, neighbors) change based on the clicked value.
+3. **Boundary handling**: Clip effects at board edges; unaffected cells remain unchanged.
+4. **Neighbor table lookup**: Use neighbor_table_00_01_10_11 for each (clicked, neighbor) pair to determine final values.
+5. **Repeated testing**: Use multiple clicks to isolate value-dependent behaviors (e.g., g3's left neighbor toggle when value=1).
 
-See [transition-rule-evidence.md](references/transition-rule-evidence.md) for detailed patterns and examples.
+### Glyph-Specific Transition Rules
+- **g1**: Value 0 → flip self and all adjacent cells (including diagonals); value 1 → flip self only.
+- **g2**: Value 0 → flip self and right neighbor; value 1 → flip self and bottom neighbor.
+- **g3**: Value 0 → flip right neighbor and bottom neighbor; value 1 → flip left neighbor and top neighbor. Boundary cells use available neighbors only.
 
+### Critical Workflow
+1. Verify clicked cell's value first.
+2. Apply value-dependent neighbor rules using original board state.
+3. Clip at boundaries (no extrapolation beyond edges).
+4. Validate transitions with neighbor_table_00_01_10_11.
 
-## Validation Checkpoints
+### Best Practices
+- Use repeated clicks to reverse unintended changes.
+- Track state after each click systematically.
+- Prioritize glyphs with distinct boundary behaviors.
+- Check directional rules against observed transitions in [Transition Rule Evidence](references/transition-rule-evidence.md).
 
-### Post-Click Verification
-1. Compare clicked cell's pre-click state (0/1) with glyph rules
-2. Confirm neighbor changes match transition logic
-3. Prioritize goal-critical cells
-
-### Iterative Refinement
-1. Identify cells with highest discrepancy from goal
-2. Apply changes one cell at a time
-3. Re-evaluate after each click
 
 ## File references/transition-rule-evidence.md
 
-## Transition Rule Evidence
+# Transition Rule Evidence
 
-### Glyph Rule Examples
-- **g1 (0)**: Toggles itself
-- **g1 (1)**: Toggles itself + right neighbor
-- **g2 (0)**: Toggles itself
-- **g2 (1)**: Toggles itself + adjacent cells
-- **g3 (0)**: Toggles itself
-- **g3 (1)**: Toggles itself + left neighbor
+### g1 Neighbor Behavior
+- Clicked as 0: Flips self and all adjacent cells (up, down, left, right, diagonals).
+- Clicked as 1: Flips self only.
 
-### Boundary Cases
-- Corner cells (A, C, G, I): 2 neighbors
-- Edge cells (B, D, H): 3 neighbors
+### g2 Neighbor Behavior
+- Clicked as 0: Flips self and right neighbor.
+- Clicked as 1: Flips self and bottom neighbor.
 
-### Verification Steps
-1. Read cells in A B C D E F G H I order
-2. Apply changes using original state
-3. Clip boundaries, preserve unchanged cells
+### g3 Neighbor Behavior
+- Clicked as 0: Flips right and bottom neighbors.
+- Clicked as 1: Flips left and top neighbors.
+
+### Boundary Handling
+- Corner cells (A, C, G, I) use available neighbors only.
+- Edge cells (B, D, F, H) have one fewer neighbor.
+- All rules apply to the original board state before the click.
 

@@ -13,12 +13,14 @@ The December 17 and 18 [SkillPyramid](skillpyramid/) runs used those same sets a
 
 On December 17 and 18, 2026 (UTC+8), Qwen3-8B regenerated all 192 [SkillOpt](skillopt/) skills in two batches of 8 and 184 instances. Each skill uses 20 public training trajectories from its own instance and the [instance_rules_v4 prompts](https://github.com/alex-jojo/bench/blob/80305b8bfd66e09b5534accbac29e93cc3f751d2/baselines/skillopt_bench/instance_prompts.py).
 
+On December 18, 2026 (UTC+8), Qwen3-8B generated all 192 [Trace2Skill](trace2skill/) skills using 20 public training trajectories per instance. The first run completed 183 instances, and a retry completed the remaining nine. Each file preserves the frozen input to the evaluator, including any reference files serialized by the [Trace2Skill adapter](../../tasks/boolean/email-priority/source/mail_trace2skill_upstream.py).
+
 | Method | What it contains | Complete groups | Partial groups | Unavailable groups |
 | --- | --- | ---: | ---: | ---: |
 | [qwen_one](qwen_one/) | One instance skill induced from twenty pooled training trajectories. | 192 | 0 | 0 |
 | [qwen_twenty](qwen_twenty/) | One skill per training trajectory, plus the ordered concatenation when frozen. | 192 | 0 | 0 |
 | [qwen_merge20](qwen_merge20/) | One model-written summary of the twenty trajectory skills. | 192 | 0 | 0 |
-| [trace2skill](trace2skill/) | The final skill directory as serialized by the Trace2Skill adapter. | 169 | 0 | 23 |
+| [trace2skill](trace2skill/) | The final skill directory as serialized by the Trace2Skill adapter. | 192 | 0 | 0 |
 | [skillrefiner](skillrefiner/) | The frozen SkillRefiner v5 proposal and its format receipt. | 191 | 0 | 1 |
 | [skillopt](skillopt/) | The frozen offline SkillOpt skill, with the replay selection gate disabled. | 192 | 0 | 0 |
 | [skillpyramid](skillpyramid/) | One frozen tree and 12 task skills generated from public case openings. | 192 | 0 | 0 |

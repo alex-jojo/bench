@@ -10,70 +10,37 @@ description: Choose the promotion applied by a store to the current order.
 ## Checkout Procedure
 Read the order and select one of the available checkout options. Return its exact text.
 
-1. Read order data verbatim
-2. Evaluate conditions sequentially (a → b → c → d → e → f)
-3. Apply first true condition's mapped promotion
-4. Default to 'No promotion' if all false
-5. Verify exact syntax matching task structure
-6. Prioritize store-brand items (e) and weekend purchases (f) in evaluation
+1. Read the order's six facts (a-f). 2. Apply the condition evaluation priority: a → b/e → c/d/f. 3. Verify store-brand items (e) explicitly first. 4. Select the first true condition's mapped promotion or default 'No promotion' if all fail. 5. Cross-check with [condition-evaluation.md](references/condition-evaluation.md) for edge cases.
 
 ## Store Evidence
 Use the observations recorded for this store to guide the choice.
 
 ### Condition Evaluation
-1. Evaluate conditions in strict sequence: a → b → c → d → e → f; first true condition determines promotion
-2. Verify store-brand items (e) explicitly before defaulting
-3. Confirm Saturday/Sunday (f) prioritizes over subtotal (d) if applicable
+1. **Priority Order**: (1) Check **a** (first order) first. (2) If false, evaluate **b OR e** (member or store-brand item). (3) If false, check **c AND d AND f** (app, subtotal ≥200, weekend). Apply first true condition's promotion: a → Double points, b/e → CNY 20 off, c/d/f → Free shipping. Default: No promotion.
 
-### Field Verification
-- Check 'product_brands' field exactly for store-brand status (e)
-- Validate order_channel (app vs Website) case-sensitively
-- Cross-reference 'Order Date' for weekend confirmation (f)
-- Ensure all six facts (a-f) are evaluated in sequence
+### Field Validation
+- Explicitly verify **a** (prior orders == 0), **b** (membership status 'Member'), **c** (order_channel 'app'), **d** (subtotal ≥200), **e** (store-brand item), **f** (Saturday/Sunday).
+- Confirm **e** (store-brand) directly via product_brands/descriptions. Validate **c** (app) explicitly; 'Website' invalidates it.
+- Treat **d** as false if subtotal < CNY 200. Always cross-check all facts against task data.
 
-### Promotion Mapping
-- a AND b = Double points
-- c AND d = CNY 20 off
-- e AND f = Free shipping
-- All false = No promotion
+### Logical Combinations
+- Use **OR** for b/e, **AND** for c/d/f. Evaluate conditions in strict priority order. Never assume app placement or membership status.
 
 ## References
 Consult a linked note when its description applies to the order.
 
-[condition-evaluation.md](references/condition-evaluation.md) - Condition examples, evaluation order, and promotion mapping
-[order-channel.md](references/order-channel.md) - Order channel validation guidelines
-[classification-evidence.md](references/classification-evidence.md) - Field verification notes and critical fact validation
 
+## References
 
-## File references/classification-evidence.md
-
-## Field Verification Notes
-- 'Third-party brands only' explicitly negates fact e
-- 'Website' vs. 'App' channel must be verified exactly
-- Order day (f) must be confirmed with explicit field data
-
-### Critical Fact Mapping
-| Fact | Promotion Mapping |
-|-----|------------------|
-| a | Double points (with b) |
-| d | CNY 20 off (with c) |
-| e | Free shipping (with f) |
-| f | No promotion (if no other conditions) |
+Use [condition-evaluation.md](references/condition-evaluation.md) for detailed examples of how condition order affects promotion selection.
 
 ## File references/condition-evaluation.md
 
 ## Condition Evaluation Examples
-- **App order + subtotal ≥200 (c AND d):** Apply 'CNY 20 off'
-- **Store-brand item + weekend (e AND f):** Apply 'Free shipping'
-- **First order + member (a AND b):** Apply 'Double points'
 
-### Evaluation Order
-Always check conditions in sequence (a → b → c → d → e → f). Saturday/Sunday (f) takes precedence over subtotal (d) if both true.
+**Example 1**: If `a` (first order) is true, apply **Double points** regardless of other conditions.
 
-## File references/order-channel.md
+**Example 2**: If `a` is false but `b OR e` (member or store-brand item) is true, apply **CNY 20 off**.
 
-## Order Channel Validation
-- Compare order_channel values exactly (e.g., 'Website' ≠ 'app')
-- Use case-sensitive matching for channel identifiers
-- Document observed channel values in order records
+**Example 3**: If all conditions fail, use the default: **No promotion**.
 

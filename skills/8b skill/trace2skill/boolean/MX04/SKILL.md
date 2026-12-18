@@ -28,30 +28,28 @@ Write the skill in English.
 
 ## Classification guidance
 
-### Priority Decision Framework
-1. **Condition Priority**: Evaluate in this order: f (urgent request) > e (executive sender) > d (deadline) > b (business impact) > a (service fault) > c (no workaround). Explicit urgent requests (f=true) override all other factors, including executive status.
-2. **Priority Conditions**:
-   - **P0**: f=true (explicit urgent request)
-   - **P1**: e=true AND d=true (executive + explicit deadline)
-   - **P2**: a=true AND b=true AND c=true (critical service failure with business impact and no workaround)
-   - **P3**: Default when none of the above apply
-3. **Systematic Verification**:
-   - Verify all six boolean facts (a-f) against the email
-   - Treat 'follow usual schedule' as f=False
-   - Confirm no condition is satisfied before defaulting
-   - Use the three ordered conditions from the public task structure
+### Priority Decision Hierarchy
+1. **Explicit Urgency (f=True)**: If the email explicitly requests urgent/immediate action (e.g., 'urgent', 'immediate', 'follow up'), assign **P0** regardless of other factors.
+2. **Executive Sender (e=True)**: If the sender is an executive and no explicit urgency is stated, assign **P0** only if combined with a deadline (d=True) or business impact (b=True).
+3. **Deadline/Workaround Conflict (d=True AND c=True)**: If a deadline is present with no workaround available, assign **P2**.
+4. **Service Failure with Business Impact (a=True AND b=True)**: If a service failure affects the customer’s business, assign **P1**.
+5. **Deadline or Business Impact (d=True OR b=True)**: If a deadline is present or business impact exists but no urgency/workaround conflict, assign **P1**.
+6. **Default (P3)**: If none of the above apply, assign **P3** after verifying all six facts (a-f).
 
-### Key Patterns
-- Always verify f explicitly (e.g., 'follow usual schedule' = false)
-- Executive emails require explicit urgency (f=true) or deadline (d=true) for higher priority
-- Service faults (a) with no workaround (c) are prioritized via P2 when business impact (b) is true
-- Avoid assuming urgency; use only explicit evidence
+### Condition Evaluation Order
+- **First**: Check for explicit urgency (f=True) — overrides all other conditions.
+- **Second**: Verify executive sender (e=True) with urgency or deadline/business impact.
+- **Third**: Evaluate deadline/workaround conflict (d=True AND c=True) or service failure (a=True) with business impact (b=True).
+- **Fourth**: Confirm deadline (d=True) or business impact (b=True) alone.
+- **Fifth**: Default to P3 if no conditions match.
 
-### Validation Checklist
-- Confirm all conditions use exactly the six facts (a-f) once each
-- Verify priority order: P0 > P1 > P2 > P3
-- Ensure no condition contains negations or numeric thresholds
-- Check that d (deadline) and f (urgency) are prioritized over e (executive) in condition order
+### Fact Coverage
+- **P0 Conditions**: (f=True) OR (e=True AND (d=True OR b=True))
+- **P1 Conditions**: (d=True AND c=True) OR (a=True AND b=True) OR (d=True OR b=True)
+- **P2 Conditions**: (d=True AND c=True)
+- **P3 Default**: All other cases
+
+Always validate all six Boolean facts (a-f) in this sequence before finalizing classification.
 
 ## Output format
 

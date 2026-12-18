@@ -12,79 +12,46 @@ description: Predict the complete state after one action.
 Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
 
 ### Valve Assignments
-- V1: A (left) and B (right)
-- V2: B (left) and C (right)
-- V3: C (left) and D (right)
+- **V1**: Tanks A and B
+- **V2**: Tanks B and C
+- **V3**: Tanks C and D
 
-### Comparison Logic
-Valve effects depend on relative levels of its assigned tanks:
-- **HIGH**: left > right → adjust per valve's fixed pattern
-- **EQUAL**: left = right → adjust per valve's fixed pattern
-- **LOW**: left < right → adjust per valve's fixed pattern
+### Step-by-step Procedure
+1. **Identify the valve**: V1 (A-B), V2 (B-C), V3 (C-D)
+2. **Determine comparison_case**: Compare left tank level vs right tank level of connected tanks (e.g., A vs B for V1)
+   - HIGH: left > right
+   - EQUAL: left == right
+   - LOW: left < right
+3. **Apply delta vector**: Use pre-defined changes for the valve and comparison_case
+4. **Simultaneous updates**: Adjust all four tanks ([A, B, C, D]) with the same delta vector
+5. **Clamping**: Set all levels ≥ 0
 
-⚠️ **Never** apply valve effects to unassigned tanks.
-
-### Valve Effect Rules
-1. **V1 (A-B)**: If A < B, increase A by 1; if A > B, decrease B by 1; else no change.
-2. **V2 (B-C)**: If B < C, increase B by 1; if B > C, decrease C by 1; else no change.
-3. **V3 (C-D)**: If C < D, increase C by 1; if C > D, decrease D by 1; else no change.
-
-Always apply all tank changes simultaneously. Set negative levels to 0.
-
-### Strategic Adjustment Guidelines
-1. **Discrepancy Prioritization**: Address the tank pair with the largest level difference first to minimize cascading errors.
-2. **Iterative Valve Use**: Apply valves in sequences (e.g., V2 → V3 → V1) to maintain stability through intermediate states.
-3. **Zero Boundary Handling**: Anticipate zero limits: If a tank's level would drop below zero, adjust steps to stabilize it at zero before finalizing changes.
+### Delta Application
+- Apply changes simultaneously to all four tanks: next_state[i] = max(0, before[i] + delta[i])
+- **EQUAL**: Deltas may indirectly affect non-connected tanks (e.g., V2's EQUAL case increased tank A)
+- **HIGH**: Typically increases left tank (e.g., V1's HIGH case raises A)
+- **LOW**: Usually boosts right tank (e.g., V3's LOW case raises D)
 
 ### Key Strategies
-- **Balance Connected Tanks**: When connected tanks (e.g., B/C) are equal, opening V2/V3 enables upstream adjustments (e.g., increasing A). Always check if balancing creates indirect modification opportunities.
-- **Iterative Valve Use**: Sequentially apply valves to exploit state transitions (e.g., A>B → EQUAL) for gradual progress. Track how each action shifts tank relationships.
-- **Equal-State Indirect Adjustments**: When a valve's connected tanks are equal, opening it may indirectly affect non-connected tanks (e.g., V1 reducing C). Verify all four tanks post-action.
+- **Valve Prioritization**: Target valves connecting tanks with largest imbalance (e.g., use V3 when C < D to directly reduce D)
+- **Iterative Adjustments**: Repeated valve openings refine levels (e.g., use V2 multiple times to incrementally adjust C when B > C)
+- **Equal-State Leverage**: Modify non-connected tanks via EQUAL states (e.g., raise A when B/C are equal)
+- **Zero-Net Validation**: Confirm no-op transitions (e.g., V2 on [3,10,3,1]) validate delta vectors
+- **Sequential Operations**: Use multiple valve actions for complex imbalances (e.g., apply V3 twice to gradually adjust B and D)
 
-### Validation Steps
-1. Compare pre-action levels for all tank pairs
-2. Apply valve-specific delta rules simultaneously
-3. Clamp negative values to zero
-4. Verify all four tanks' final states
+#### Critical Notes
+- Avoid V1 in HIGH cases when A is at target (A = goal). Opening V1 increases A by 1, risking overshoot.
+- Monitor indirect B changes when using V3 in LOW cases (C < D). V3's delta may raise B by 1 despite targeting C/D.
+- Prioritize V2 in HIGH cases for overfilled C. V2 directly reduces C when C > D, achieving decrements without side effects.
+- When a tank fails to reach target, check if other valves can affect it. For example, V3's EQUAL case ([+1,0,0,0]) only modifies A, requiring alternative valves or repeated operations for D adjustments.
 
 - [transition-rule-evidence](references/transition-rule-evidence.md)
-
-- [valve-adjustment-patterns](references/valve-adjustment-patterns.md)
 
 
 ## File references/transition-rule-evidence.md
 
----
-title: transition-rule-evidence
----
-
-## Valve Connection Examples
-- V1 (A-B): If A > B → A-1, B+1; if A < B → A+1, B-1; else no change
-- V2 (B-C): Similar logic for B-C
-- V3 (C-D): Similar logic for C-D
-
-## Error Prevention
-Always verify valve connections before applying changes. Misapplying effects to wrong tanks causes inconsistent state transitions.
-
-## File references/valve-adjustment-patterns.md
-
-## Valve Adjustment Patterns
-
-### V1 (A/B)
-- A > B (HIGH): A+1, B-1
-- A == B (EQUAL): A+0, B+0
-- A < B (LOW): A-1, B+1
-
-### V2 (B/C)
-- B < C (LOW): B+1, C-1
-- B == C (EQUAL): B+0, C+0
-- B > C (HIGH): B-1, C+1
-
-### V3 (C/D)
-- C > D (HIGH): C+1, D-1
-- C == D (EQUAL): C+0, D+0
-- C < D (LOW): C-1, D+1
-
-### Zero Boundaries
-All adjustments clamp tank levels to ≥0. For example, if C=0 and V3 is opened (C < D), C remains 0 and D+1.
+## Comparison Case Examples
+- **HIGH**: A=5, B=3 → V1 HIGH → delta=[+1, -1, 0, 0]
+- **EQUAL**: B=4, C=4 → V2 EQUAL → delta=[0, 0, +1, +1]
+- **LOW**: C=2, D=5 → V3 LOW → delta=[+1, +1, -1, 0]
 

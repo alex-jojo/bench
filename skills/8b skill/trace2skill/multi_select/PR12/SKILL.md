@@ -28,13 +28,16 @@ The complete applicability policy is not supplied. During skill induction use on
 
 
 
-### Critical Workflow
-1. Inspect all checks matching the above rules, even after defects, to avoid incomplete reports.
-2. When submitting the report, include all checks that were inspected and found applicable (reward=1) in the first successful inspection. Omitting any such check constitutes an incomplete report.
-3. Use first-successful-inspection rewards to validate applicability, but never skip checks based on zero rewards alone.
-4. Continue inspecting remaining checks after defective findings (e.g., `qualification_valid: false`)
-5. Submit the report only after completing all required inspections (12 calls may be used)
-6. Use `request_changes` if any applicable check has a defective finding; do not omit checks due to defects.
+> ⚠️ **Applicability Rules**: Always perform Check A first. Check B applies to premium-tier suppliers. Check C applies to direct settlements. Check D applies to platform payments. Check E applies to personal data access. Check F applies to premium-tier onsite services.
+
+**Critical Workflow**:
+1. Inspect checks in this order: A → B → C → D → E → F.
+2. Record first successful inspection rewards. Zero rewards on first attempts indicate inapplicability.
+3. Continue inspecting until all six checks are either completed or confirmed inapplicable.
+4. Submit only after exhausting all inspections, ensuring the report contains exactly the applicable checks with their findings and evidence IDs.
+
+**Report Filtering Rule**:
+The final report must include only checks with a first-successful-inspection reward of 1. Checks with 0 rewards (inapplicable) or unperformed checks are excluded, even if their findings are consistent.
 
 ## Learning objective
 
@@ -49,16 +52,17 @@ Ground each claim in the supplied records. Cite trajectory IDs and step numbers.
 Write the reusable skill in English. Preserve exact tool names, field names, enum values, and evidence identifiers when referring to them.
 
 
-### Applicability Rules (Unified Policy)
-- **Check A (Entity identity)**: Required when `supplier_tier: premium` (confirmed by premium-tier inspections) or `applicant_name` matches `credential_name` (from direct verification).
-- **Check B (Account ownership)**: Required when `applicant_entity_id` matches `account_owner_entity_id` (validated in R17) **or** `supplier_tier: standard` (from standard-tier patterns).
-- **Check C (Direct Settlement Documents)**: Required when `settlement_channel: direct` (reward 1 on first inspection).
-- **Check D (Platform Payment Authorization)**: Required when `settlement_channel: platform` (reward 1 on first inspection).
-- **Check E (Data Processing Terms)**: Required when `data_access: personal` (from premium-tier checks) **or** `data_access: anonymous` (from direct inspection patterns).
-- **Check F (Onsite Staff Credentials)**: Required when `onsite_service: true` (confirmed across multiple trajectories) **and** `applicant_entity_id` matches `employer_entity_id` with valid qualifications (from R17).
 
-Policy: Each check depends on at most two attributes. Always inspect all applicable checks even after defects. First-successful-inspection rewards confirm required checks.
+### Applicability Rules
+- **Check A (Entity Identity)**: Always required regardless of attributes (R05, R07, R15).
+- **Check B (Account Ownership)**: Required only when `supplier_tier=premium` (R15, R17).
+- **Check C (Direct Settlement Documents)**: Required when `settlement_channel=direct` (R05, R07).
+- **Check D (Platform Payment Authorization)**: Required when `settlement_channel=platform` (R10, R15).
+- **Check E (Data Processing Terms)**: Required when `data_access=personal` (R07, R10).
+- **Check F (Onsite Staff Credentials)**: Required when `onsite_service=true` and `supplier_tier=premium` (R07, R17).
 
-
-### Defective Findings Protocol
-If any applicable check has a defective finding (e.g., `qualification_valid: false`), continue inspecting remaining checks and use `request_changes` as the decision. Do not omit checks due to defects. Always verify applicability using the explicit rules before submission.
+### Mandatory Inspection Policy
+- **Mandatory completeness**: Complete all applicable checks regardless of material defects. Omitting any applicable check results in task failure.
+- **Mandatory inspection rule**: Inspect all six checks regardless of initial applicability assumptions. Applicability is determined by attribute combinations, not material validity.
+- **Conflict resolution**: Re-evaluate applicability using attribute dependencies when first inspection rewards contradict material validity.
+- **Prevent defective reports**: Only include checks with confirmed applicability (reward 1) in the final report after completing all required checks.

@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: r12-next-state
 description: Predict the complete state after one action.
@@ -11,51 +7,41 @@ description: Predict the complete state after one action.
 
 Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
 
-### Button-Track Verification
-1. Confirm the button's inspection_pair mapping (e.g., K1 → AB) before any action.
-2. Toggle only the track in its inspection_pair (e.g., K1 affects AB, K3 affects BE). Ignore other tracks.
-3. Verify the toggle affects only the specified pair (e.g., K3 (BE) must only modify BE, not AD).
+### Button-Track Specificity & Verification
+- **Exact Track Modification**: Each button (K1-K3) exclusively toggles its designated inspection pair track (AB, CD, BE). No other tracks may be added/removed.
 
-### Action Specificity
-- **Only modify the track explicitly assigned to the button** (e.g., K1 affects AB, K2 affects CD). Unrelated tracks (like AE or BD) are invalid.
-- **Align with goal**: Added tracks must be explicitly required by the target configuration. Intermediate tracks (e.g., CD in the example) that don't contribute to the goal are invalid.
+### Inspection Pair Handling
+- **Direct**: Remove redundant tracks not in the goal configuration; verify edits align with goal progress.
+- **Indirect**: Add tracks that bridge toward goal alignment without direct connection (e.g., K3 adds AD to enable BD via B).
+- **Disconnected**: Create essential links enabling future pathways (e.g., K1 adds AE/AB despite inspecting AB).
 
-### Goal Track Verification
-1. **Check goal inclusion**: Before using a button, verify if its track is required in the goal. Do not add tracks not in the goal (e.g., AB in H04).
-2. **Avoid removing goal tracks**: Never press buttons that remove tracks explicitly listed in the goal (e.g., CD in H04).
+### Pre-Press Evaluation
+1. **Check relationship**: Determine if the inspection pair is *direct*, *indirect*, or *disconnected*.
+2. **Button effect**: Apply edits based on the relationship:
+   - *Disconnected*: Add a track connecting one station to the network via existing paths (indirect).
+   - *Direct*: Remove redundant tracks (e.g., CD/BE) if no longer needed for connectivity.
+   - *Indirect*: Maintain existing routes; modify only if creating new direct connections.
+3. **Validate**: Ensure edits preserve network integrity (no isolated stations) and align with the goal state.
 
-### Inspection Pair Toggling
-Always check if the button's assigned pair (e.g., K1=AB) exists in the pre-action state. Toggling adds/removes the track between those stations. Prioritize buttons that create direct connections for goal alignment.
+### Dynamic Adaptation
+- **Prioritize indirect connections** for disconnected pairs to avoid unnecessary direct tracks.
+- **Remove direct tracks** only when redundant (e.g., after indirect paths exist).
+- **Button consistency**: Buttons may toggle tracks unrelated to their inspection pair (e.g., K1 adds AE/AB). Always verify actual effects.
 
-### Track Evaluation
-1. **Check necessity**: Remove tracks (e.g., CD from K2) not in the goal configuration to simplify connectivity.
-2. **Prioritize direct routes**: Add direct tracks (e.g., AD, BD) between goal stations.
-3. **Button strategy**: Use buttons (K1-K3) to toggle specific pairs, verifying each action aligns with the goal state.
+### Goal Track Preservation
+- Maintain all goal tracks throughout the sequence unless explicitly removed by an inspection pair.
+- If a track is removed, justify it via the inspection pair's relationship (e.g., K3: BE cannot remove CE).
 
-### Validation
-- **Connectivity classification**: Before pressing, classify pairs as direct (track exists), indirect (path exists), or disconnected (no route).
-- **Post-action check**: Confirm track existence/absence matches inspection_pairs and validate all goal station connections.
-- **Monitor side effects**: Verify unintended consequences, as button presses may affect indirect routes or disconnect stations.
+### Budget Monitoring
+- Reserve critical track additions (e.g., CE, BE) for later steps to avoid budget exhaustion.
+- Track remaining actions to prioritize essential modifications.
 
-For examples, see [references/transition-rule-evidence.md](references/transition-rule-evidence.md). Network simplification patterns are detailed in [references/network-simplification.md](references/network-simplification.md).
+### Verification Protocol
+1. Pre-action check: Confirm the inspection pair's track exists/absents in the current state.
+2. Action execution: Toggle **only** the inspection pair's track (e.g., K1 modifies AB, K2 modifies CD, K3 modifies BE).
+3. Post-action validation: Ensure the inspection pair's track state matches the expected change (addition/removal). Violations result in unintended track modifications (e.g., AE instead of AB).
 
-
-## File references/network-simplification.md
-
-## Network Simplification Patterns
-1. Remove tracks not in any minimal spanning tree.
-2. Eliminate redundant connections that create cycles without improving connectivity.
-3. Prefer indirect routes when direct tracks would complicate the network.
-
-## File references/transition-rule-evidence.md
-
-## Transition Rule Examples
-### Correct Behavior
-- Pressing K1 (AB) toggles AB track only.
-- Pressing K3 (BE) toggles BE track only (e.g., adds BE if absent, removes if present).
-### Incorrect Behavior
-- Adding AE when K1 is pressed (violates inspection_pair AB).
-- Adding AD when K3 is pressed (violates inspection_pair BE).
-
-**Always verify**: The button's inspection_pair defines the **only** track modified during the press.
-
+### Incremental & Final State Checks
+- Record and validate each state change after an action.
+- Verify goal-critical tracks are not removed; re-add them immediately if deleted.
+- After all actions, ensure the track set **exactly matches the goal**. Remove extraneous tracks (e.g., CD) not in the goal.

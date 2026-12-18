@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: ol03-policy
 description: Complete onboarding letter tasks using the instance policy.
@@ -12,42 +8,24 @@ description: Complete onboarding letter tasks using the instance policy.
 
 Use the instance's recorded evidence.
 
-### Section Conditions
-- **Relocation Support (e)**: Required if `support_requested` is true or `cross_city_move` is true
-- **Equipment Info (b)**: Required if `company_equipment` is true
-- **Handover Details (a)**: Always required
-- **Remote Setup (d)**: Required if `normally_remote` is true
-- **Training Info (c)**: Required if `cohort_training` is true
-- **Access Slot (f)**: Required if `cross_city_move` is true or access slot date exists
+### Mandatory and Conditional Sections
+- **a (Appointment)** and **b (Onboarding contact)**: Always required for structured onboarding.
+- **d (Equipment handover)**: Required if `company_equipment` is true.
+- **e (Relocation support)**: Required if `support_requested` or `cross_city_move` is true.
+- **c (Training schedule)**: Required if `cohort_training` is true **or** `normally_remote` is true.
+- **f (Remote access)**: Required if `normally_remote` is true.
+- **x (Referral award)** and **y (Anniversary benefit)**: Never required unless explicitly permitted by policy.
 
-Evaluate sections using flag combinations: cross_city_move + support_requested triggers relocation support. Always include section a first. Use up to two attributes per section.
+> Policy conditions may override direct fact matches. For example, equipment handover (d) might apply even if `company_equipment` is false.
 
 ## Procedure
 
 Read the current task, apply the policy, and use the available tools to finish.
 
-1. Check for existing sections before writing
-2. Prioritize section a (always required) first
-3. Evaluate flag combinations (e.g., cross_city_move + support_requested) for relocation support
-4. Validate fields against reference material values
-5. Write sections in order: a → d/e/f → b/c
-6. Confirm no duplicates and all required sections are included
-7. Cross-reference with [applicability-evidence.md](references/applicability-evidence.md) for flag combinations
-
-
-## References
-
-### applicability-evidence.md
-Contains validated flag combinations and section inclusion rules from success records.
-
-## File references/applicability-evidence.md
-
-## Flag Combination Examples
-- `cross_city_move` + `support_requested` = section e (Relocation Support)
-- `company_equipment` = section b (Equipment Info)
-- `normally_remote` = section d (Remote Setup)
-- `cohort_training` = section c (Training Info)
-- Always include section a (Handover Details)
-
-Section f (Access Slot) required when cross_city_move=true or access slot date exists.
-
+1. **Add mandatory sections first**: Always include 'a' (Appointment) and 'b' (Onboarding contact).
+2. **Check relocation support**: Add 'e' (Relocation support) if `support_requested` or `cross_city_move` is true.
+3. **Apply conditional rules in order**:
+   - If `company_equipment` is true, add 'd' (Equipment handover).
+   - If `cohort_training` is true or `normally_remote` is true, add 'c' (Training schedule) or 'f' (Remote access) as needed.
+4. **Validate policy overrides**: Ensure sections align with policy conditions, not just direct fact matches.
+5. **Finalize**: Submit only after all required sections are added and system accepts them.

@@ -1,3 +1,7 @@
+# Complete skill directory
+
+## File SKILL.md
+
 ---
 name: email-priority
 description: Classify one email into a priority category using learned organization conventions.
@@ -28,19 +32,30 @@ Write the skill in English.
 
 ## Classification guidance
 
-### Priority Conditions and Evaluation
-1. **P0**: (f=true) OR (e=true AND NOT f=true) OR (d=true AND f=true)
-2. **P1**: (d=true AND NOT f=true) OR (b=true AND d=false AND c=false)
-3. **P2**: (a=true AND b=true AND c=true) OR (d=true AND f=true)
-4. **Default (P3)**: None of the above apply
+### Priority Decision Order
+1. **P0**: (e AND a) OR (a AND b) OR (d AND f) OR (d AND c) — Executive-driven service failure, critical service failure with business impact, urgent deadline, or deadline with no workaround
+2. **P1**: (e AND c) — Executive sender with no workaround
+3. **P2**: (b AND NOT f) OR (d AND NOT f) — Business impact without urgency, or deadline without urgency
+4. **P3**: Default for all other combinations
 
-📌 **Rules**: Evaluate in order. Explicit urgency (f) > executive sender (e) > deadlines (d) > business impact (b). Workarounds (c) reduce urgency. All facts (a-f) used exactly once. Default to P3 if no conditions apply.
+### Critical Evaluation Workflow
+1. Verify all six facts (a-f) explicitly in the email
+2. Apply conditions in strict order: (e AND a) > (a AND b) > (d AND f) > (e AND c) > (b AND NOT f) > (d AND NOT f)
+3. Executive sender (e=True) never overrides (e AND a) condition
+4. Deadlines (d=True) require explicit urgency (f=True) or critical impact (a/b=True) to justify P0/P1
+5. 'Follow usual schedule' instructions explicitly set f=False
+6. Business impact (b=True) takes precedence over workarounds (c=True) when no urgency (f=False)
+7. Default to P3 only when no conditions apply and no facts indicate urgency
 
-### Key Evaluation Steps
-1. Check for explicit urgency (f) first—it overrides all other factors.
-2. If no urgency, prioritize executive senders (e) or deadlines (d) with no higher urgency.
-3. Balance business impact (b) with workarounds (c): no workaround (c=true) increases urgency.
-4. Verify all facts (a-f) are explicitly addressed in conditions. No assumptions allowed.
+### Key Prioritization Patterns
+- **Executive-Driven Failures**: (e AND a) always triggers P0 regardless of other factors
+- **Urgency Override**: f=True takes precedence over a, b, c, d, or e
+- **Deadline Context**: d=True alone does not justify P0; must be paired with f=True or a/b=True
+- **Customer Impact First**: When b=True and f=False, prioritize based on business impact over workarounds (c=True)
+- **Avoid Assumptions**: Never infer deadlines (d=True) from vague language; only use explicit deadlines
+- **P2 Default**: Used for ambiguous cases with no matching conditions or urgency signals
+
+For reference, see [classification-evidence.md](references/classification-evidence.md) for example emails and their priority mappings based on these rules.
 
 ## Output format
 
@@ -53,3 +68,13 @@ An instance has three ordered conditions. Use the first matching condition; othe
 Across the three conditions, each of a through f occurs exactly once. Each condition uses one to three variables. Allowed conditions are one variable, AND of two or three variables, OR of two or three variables, or AND of two variables OR the third variable. AND has precedence over OR. No negation, nested parentheses, counts, weights, or numeric thresholds are used.
 Training records may contain correct and incorrect submissions. The terminal feedback records correctness: true confirms the submitted priority; false excludes only that submitted priority and does not reveal the correct priority.
 Each test is a fresh independent one-output session. Classify only its current email; submission ends the task. Do not carry feedback or history from a different test or instance.
+
+
+## File references/classification-evidence.md
+
+## Example Priority Mappings
+1. **P0**: 'Urgent: Fix service outage by 10 AM' (f=true, d=true, a=true)
+2. **P1**: 'Deadline: Report by Friday' (d=true, a=false)
+3. **P2**: 'Business impact: Payment delay affects operations' (b=true, c=false)
+4. **P3**: 'Routine follow-up' (all facts false)
+

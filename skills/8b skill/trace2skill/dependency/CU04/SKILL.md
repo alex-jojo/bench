@@ -8,36 +8,31 @@ description: Complete work orders using dependencies learned from the current in
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
+Always inspect available_outputs before installation. Verify prerequisites using `inspect` and prioritize components explicitly needed for the target output. Install foundational components (Runtime, Glyph, Font, Text) before target components (Layout, Export, Print). Monitor work units and avoid non-essential installations like `glyph_ready`/`screen_ready`. Failure to validate dependencies or install unnecessary components will void the image. Confirm all requested outputs are ready before submission.
 
 
 ## New Section
 
-## Workflow Guidelines
-- Install components in prerequisite order to maintain dependency integrity.
-- Prioritize installations that expand `available_outputs` (e.g., `runtime_ready`, `glyph_ready`).
-- Submit only after verifying all required outputs (e.g., `text_ready`, `export_ready`) are present.
-- Parallelize independent components (e.g., `install_print`, `install_preview`) when dependencies are satisfied.
-## New Section
+## Key Workflow Principles
 
-## Dependency Verification Checklist
-- Confirm `available_outputs` and `starting_stock` match prerequisite requirements.
-- Reinspect after each installation to track progress.
-- Reserve 2 work units for error recovery.
-- Validate outputs progressively: Runtime → Glyph → Font → Text → Layout.
-- Use `episode_completed_operations` to infer missing prerequisites from historical data.
-## Critical Workflow
-1. **Inspect First**: Use `inspect` to verify `available_outputs`, `starting_stock`, and remaining work units before installation. Confirm all dependencies are met to avoid irreversible image voids.
-2. **Dependency Prioritization**: Install foundational components (Runtime, Glyph, Font) before target outputs (Text, Layout, Export). Follow order: Runtime → Glyph → Font → Text → Layout.
-3. **Resource Efficiency**: Use one work unit per installation; reserve at least 2 units for error recovery. Reuse completed outputs instead of reinstalling.
-4. **Sequential Validation**: After each installation, inspect `available_outputs` to confirm readiness. Submit only when all requested outputs (e.g., `text_ready`, `export_ready`) are explicitly available.
+### Prioritize Required Output Directly
+Identify the exact target output from `required_output` and install only those components. Avoid installing unnecessary components to minimize resource usage.
 
-## Failure Prevention
-- **Do not** install components beyond required outputs.
-- **Always** validate prerequisites using `episode_completed_operations` and `starting_stock`.
-- **Parallelize Independently**: Reorder installations of independent components (e.g., Runtime, Glyph, Screen) when dependencies are satisfied.
-- **Submit Immediately**: Use `submit_installation` as soon as required outputs are achieved to avoid unnecessary actions.
+### Verify Prerequisites Before Installation
+Check dependency relationships from `starting_stock` and `available_outputs` before installing components. Install foundational components (runtime, glyph, font) first to satisfy prerequisites. Use completed outputs to enable subsequent installations through systematic dependency chaining.
 
-## Validation Checklists
-1. Before installing: Verify prerequisites via `inspect` and confirm work unit availability.
-2. After installation: Validate output readiness (e.g., `font_ready`, `layout_ready`).
-3. Before submitting: Ensure all required outputs are present and dependencies are satisfied.
+### Optimize Installation Order
+Reorder independent installations to avoid redundant steps while maintaining workflow continuity. Install components with direct dependencies first, following the exact sequence from `starting_stock` to `required_output`.
+
+### Validate Before Submitting
+Always confirm all requested outputs are present in `available_outputs` before submitting. Use `inspect` to verify completeness. Submit only after complete dependency resolution and output validation.
+
+
+### Critical Workflow Steps
+1. Read `starting_stock` and `required_output`
+2. Install only components necessary to achieve required outputs
+3. Submit_installation immediately after all requested outputs are ready
+4. Never install components not directly required
+5. Use `inspect` to track completed operations and missing components
+6. Validate dependencies systematically before installation attempts
+7. Follow the installation sequence: runtime_ready → glyph_ready → font_ready → text_ready → layout_ready → export_ready → print_ready

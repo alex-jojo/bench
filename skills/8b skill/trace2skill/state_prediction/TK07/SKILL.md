@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: tk07-next-state
 description: Predict the complete state after one action.
@@ -11,49 +7,29 @@ description: Predict the complete state after one action.
 
 Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
 
-### Valve Assignments
-- **V1** affects A and B
-- **V2** affects B and C
-- **V3** affects C and D
+### Core Workflow
+1. **Valve Identification**: V1=A/B, V2=B/C, V3=C/D. Only the specified valve opens exactly once.
+2. **Comparison Case**: Determine HIGH/EQUAL/LOW between valve's assigned tanks using the original [A, B, C, D] state:
+   - HIGH: left > right
+   - EQUAL: left == right
+   - LOW: left < right
+3. **Delta Application**: Retrieve rules[action][comparison_case] for simultaneous [A, B, C, D] updates. Apply next_state[i] = max(0, before[i] + delta[i])
 
-### Comparison Logic
-Before opening a valve, compare connected tanks (e.g., V1 compares A and B). Use HIGH/EQUAL/LOW to determine effects:
-- **V1 (A-B)**: If A > B (HIGH): A-1, B+1; if A < B (LOW): A+1, B-1; if EQUAL: no change
-- **V2 (B-C)**: If B > C (HIGH): B-1, C+1; if B < C (LOW): B+1, C-1; if EQUAL: no change
-- **V3 (C-D)**: If C > D (HIGH): C-1, D+1; if C < D (LOW): C+1, D-1; if EQUAL: no change
+### Validation Requirements
+- **Single Valve Activation**: Ensure only one valve opens per action
+- **Delta Scope**: Changes affect only the valve's connected tanks (V1: A/B, V2: B/C, V3: C/D)
+- **Clamping**: Set all negative results to 0
+- **Comparison Recheck**: Use original before state for case determination
 
-### Valve-Specific Effects
-Valves only modify directly connected tanks:
-- **V1**: Adjusts A and B based on their comparison
-- **V2**: Adjusts B and C based on their comparison
-- **V3**: Adjusts C and D based on their comparison
+### Strategic Patterns
+- **Prioritize Discrepancies**: Address valves with largest level differences first
+- **Iterative Adjustments**: Reapply valves in identical conditions for controlled changes
+- **Sequential Alignment**: Balance directly connected tanks before indirect ones
+- **Delta Verification**: Confirm changes align with tank relationships (e.g., EQUAL cases maintain proportional changes)
 
-### Priority Rules
-1. Prioritize valves directly connected to target tanks (V1 for A/B, V2 for B/C, V3 for C/D)
-2. Address valves in sequence V1 → V2 → V3 for incremental control
-3. Reapply the same valve up to 2 times if tanks remain imbalanced
-
-### Validation Checklist
-- Confirm all valve effects apply simultaneously
-- Clamp levels ≥0 after operations
-- Verify comparisons match pre-action states
-- Track valve usage count to avoid over-application
-- Monitor zero-level tanks to prevent unintended stabilization
-
-### Critical Warnings
-- **Never** modify tanks outside assigned pairs
-- Always verify comparisons before applying changes
-- Avoid assuming cumulative effects without verifying intermediate states
-
-See [transition-rule-evidence.md](references/transition-rule-evidence.md) for detailed effect examples.
-
-
-## File references/transition-rule-evidence.md
-
-## Valve Effect Examples
-1. **V2 opening when B > C**: Tank C decreases by 1
-2. **V2 opening when B = C**: Both B and C change (e.g., B-1/C+1)
-3. **V3 opening when C < D**: Tank C increases by 1
-
-**Key**: Never alter non-assigned tanks. All changes happen simultaneously.
-
+### Checklist
+1. Verify single valve activation
+2. Confirm comparison case using original state
+3. Apply delta vector to all four tanks simultaneously
+4. Clamp negative values to 0
+5. Validate delta scope matches valve connections

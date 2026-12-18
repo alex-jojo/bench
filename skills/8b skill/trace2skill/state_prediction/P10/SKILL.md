@@ -3,63 +3,89 @@
 ## File SKILL.md
 
 ---
-name: p10-next-state
-description: Predict the complete state after one action.
+name: p01-next-state
+description: Recover the three glyph rules and predict a board after one specified click.
 ---
 
-## Transition rules
+## Task interface
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
-
-### Glyph-Specific Transition Rules
-- **g1**: Toggles self and adjacent cells if 1; toggles self if 0.
-- **g2**: Toggles adjacent cells if 1; toggles self if 0. **Special case**: Toggles diagonally down-left cell (if exists) when 1.
-- **g3**: Toggles self and adjacent cells if 0; toggles self if 1.
-
-### Application Rules
-1. Read cells in A B C D E F G H I order, left to right and top to bottom.
-2. Apply all changes simultaneously using the original board state.
-3. Clip boundary cells, keep every other cell unchanged.
-
-### Strategic Click Prioritization
-Target **g2** and **g3** cells first, as they influence more cells per click. Prioritize cells with higher adjacency counts for efficient state changes.
-
-### Validation Checklist
-- Confirm pre-click state (0/1) for the clicked cell.
-- Apply rules based on glyph type and state.
-- Ensure boundary cells are clipped and unchanged.
+The input gives a 3 by 3 binary board and one button to click.
+Cells are ordered A through I, left to right and top to bottom.
+The visible layout maps each button to one of the three glyphs.
+Return one JSON object with a nine-character binary next_state string.
 
 
-## New Section
+### Glyph Transition Rules
+- **g1**: Clicking toggles the clicked cell itself
+- **g2**: Clicking toggles the clicked cell itself
+- **g3**: 
+  - If clicked cell is 1: flip self and left neighbor (if exists)
+  - If clicked cell is 0: flip self only
+  - Edge cells have fewer neighbors
 
-## Click Budget Strategies
-Use clicks to iteratively adjust cells: prioritize cells with the greatest impact on the goal, and reverse changes by clicking the same cell twice (0 → 1 → 0). Always verify intermediate states against the target to avoid overshooting.
+Always apply changes simultaneously using original board state.
+
+### Verification Steps
+1. Check clicked cell's pre-click value (0/1)
+2. Apply rules based on glyph and cell state
+3. For g3, verify left neighbor existence before flipping
+4. Compare full board transitions from recorded attempts
+
+[reference: transition-rule-evidence.md]
+
+## Learning objective
+
+Recover the state-transition rule for each of the three visible glyphs g1, g2, and g3 from the recorded attempts.
+Compare the complete board before and after each click. For each glyph, infer which cells change, the conditions under which they change, and how the rule applies at board boundaries.
+Check whether the clicked cell is 0 or 1 before the click. Even for the same glyph, clicking a 0 can affect neighboring cells differently from clicking a 1.
+Use the inferred rules to predict the complete board after one specified click on a new board.
+The recorded goal explains the historical attempt. The reusable skill must describe transition rules that also apply to other boards and goals.
+Observed transitions in an unsuccessful attempt are evidence of the environment's behavior. Keep repeated clicks and other observations when they help distinguish candidate rules.
+Ground each claim in the supplied observations. State uncertainty when the supplied evidence does not identify a rule.
+Write the skill in English.
+
+
+**Critical Check:** If a glyph is not clicked in any attempt, its transition rule cannot be determined. Explicitly note uncertainty for such glyphs and prioritize testing all three glyphs (g1, g2, g3) across multiple attempts to ensure complete rule recovery.
+
+### Glyph Transition Rules
+- **g1**: Toggles itself only (no neighbor effects) regardless of value (confirmed by B and H transitions in H08).
+- **g2**: Toggles itself only (confirmed by E and F transitions). Neighbor interactions are uniform across all glyphs.
+- **g3**: 
+  - If clicked cell is 1: flip self and left neighbor (if exists)
+  - If clicked cell is 0: flip self only
+  - Edge cells (A, C, G, I) have no left neighbor
+
+### Core Rule
+Clicking any glyph toggles the clicked cell's state (0→1 or 1→0) based on its pre-click value. Neighbor interactions are conditional and glyph-specific.
+
+### Validation Steps
+1. Record clicked cell's pre-click value
+2. Compare full board state before/after click
+3. Track neighbor interactions based on original values
+4. Apply boundary conditions (edges/corners) to distinguish rules
+
+[reference: transition-rule-evidence.md]
 
 - [transition-rule-evidence](references/transition-rule-evidence.md)
 
-- [transition-rules](references/transition-rules.md)
 
 ## File references/transition-rule-evidence.md
 
-# Observed Transitions
-- g1 (0) → toggles self
-- g1 (1) → toggles self and adjacent cells
-- g2 (0) → toggles self
-- g2 (1) → toggles adjacent cells and diagonally down-left cell (if exists)
-- g3 (0) → toggles self and adjacent cells
-- g3 (1) → toggles self
+## Glyph Rule Evidence
 
-## Validation Checklist
-1. Confirm pre-click state (0/1) for the clicked cell.
-2. Apply rules based on glyph type and state.
-3. Ensure boundary cells are clipped and unchanged.
+### g1 Rule
+- Clicking B (g1, 0) → flipped to 1
+- Clicking H (g1, 1) → flipped to 0
+- Consistent self-flip regardless of state
 
-## File references/transition-rules.md
+### g2 Rule
+- Clicking G (g2, 1) → flipped to 0
+- Clicking E (g2, 1) → flipped to 0
+- Always flips self
 
-# Glyph Transition Rules
-- **g1**: Toggles self and adjacent cells when clicked on 1; toggles self when clicked on 0.
-- **g2**: Toggles adjacent cells when clicked on 1; toggles self when clicked on 0. **Special case**: Toggles diagonally down-left cell (if exists) when 1.
-- **g3**: Toggles self and adjacent cells when clicked on 0; toggles self when clicked on 1.
-
-*Note: All changes apply simultaneously using the original board state.*
+### g3 Rule
+- Clicking C (g3, 1) → flips C and B
+- Clicking C (g3, 0) → flips C only
+- Clicking A (g3, 0) → no change (no left neighbor)
+- Edge cells follow reduced neighbor rules
 

@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: checkout-promotion
 description: Choose the promotion applied by a store to the current order.
@@ -10,61 +6,28 @@ description: Choose the promotion applied by a store to the current order.
 ## Checkout Procedure
 Read the order and select one of the available checkout options. Return its exact text.
 
-1. Read order fields in exact sequence.
-2. Validate all facts against task definitions.
-3. Apply conditions in this order: Condition 1 (a, b, c) → Condition 2 (d OR e) → Condition 3 (f).
-4. Select the first true condition's mapped promotion.
-5. Default to 'No promotion' if all conditions fail.
-
-**Key Rule**: Conditions are evaluated in the exact order provided in the task definition.
+1. Evaluate conditions in this sequence: check if the order is first-time (a), then membership status (b), then app placement (c). 2. Evaluate numerical thresholds (d) and store-brand items (e) next. 3. Confirm weekend placement (f) last. 4. Apply the first true condition's promotion; use the default if none apply. 5. Always perform explicit type conversion for numerical fields and exact string matching for categorical facts. 6. Cross-check promotion-option mapping using the store's exact condition-to-promotion rules.
 
 ## Store Evidence
 Use the observations recorded for this store to guide the choice.
 
-### Condition Evaluation Order
-1. **Condition 1**: Check if the order is the customer's first (a) AND membership is 'Member' (b) AND placed via app (c). Apply 'Double points' if true.
-2. **Condition 2**: Verify subtotal (d) ≥ CNY 200 OR includes store-brand item (e). Apply 'CNY 20 off' (d) or 'Double points' (e) if true.
-3. **Condition 3**: Check if order was placed on Saturday/Sunday (f). Apply 'Free shipping' if true.
-
-### Membership Validation
-- 'Member' status is only true if explicitly stated.
-- 'Regular customer' explicitly negates 'Member' status.
-- Always cross-check facts directly from order fields.
-
-### Field Verification
-- Confirm 'Saturday/Sunday' in order_day field.
-- Ensure subtotal ≥ CNY 200 before discounts.
-- Check for explicit store-brand item inclusion.
-
-[Condition-Promotion Mapping](references/condition-promotion-mapping.md)
+### Condition Evaluation & Fact Mapping
+1. **Strict Sequence**: Evaluate conditions in this exact order: (a) first order → (b) membership 'Member' → (c) app channel → (d) subtotal ≥ CNY 200 → (e) store-brand item → (f) weekend. The first true condition determines the promotion.
+2. **Fact-Promotion Mapping**:
+   - a (first order) → Double points
+   - b (membership) → CNY 20 off
+   - c (app) → Free shipping
+   - d (subtotal ≥ 200) → CNY 20 off
+   - e (store-brand) → Double points
+   - f (weekend) → Free shipping
+3. **Validation Requirements**:
+   - Confirm 'prior_completed_orders' is exactly 0 for fact a
+   - Verify 'membership_status' matches 'Member' exactly (case-sensitive)
+   - Ensure 'merchandise_subtotal' is numeric and ≥ 200
+   - Check for store-brand items via exact product branding
+   - Validate 'order_day' against 'Saturday'/'Sunday' explicitly
+   - Confirm 'order_channel' is exactly 'App' or 'Website' (case-sensitive)
+4. **Default Rule**: If all conditions fail, automatically select 'No promotion'.
 
 ## References
 Consult a linked note when its description applies to the order.
-
-- [Condition Evaluation Examples](references/condition-evaluation.md)
-
-
-## File references/condition-evaluation.md
-
-## Condition Evaluation Examples
-
-### Example 1:
-- Facts: a=true, b=true, c=true → Condition 1 (a AND b AND c) is true → Apply 'Double points'.
-- Facts: d=true, e=false, f=false → Condition 2 (d OR e) is true → Apply 'CNY 20 off'.
-
-### Example 2:
-- Facts: a=false, b=false, c=false, d=false, e=false, f=false → Default option applies.
-
-### Key Rule:
-Conditions are evaluated in the exact order provided in the task definition.
-
-## File references/condition-promotion-mapping.md
-
-### Condition-Promotion Mapping
-
-| Condition | Promotion         |
-|-----------|------------------|
-| f         | Free shipping    |
-| d         | CNY 20 off       |
-| e         | Double points    |
-

@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: gift-packing
 description: Pack and seal an order under the current store's policy.
@@ -12,42 +8,23 @@ description: Pack and seal an order under the current store's policy.
 
 Use the recorded evidence for this store.
 
-### Shelf item conditions
-- **a (Tea)**: Required when `first_order` and `gift_wrap` are both true
-- **b (Cookies)**: Required when `gift_wrap` is true
-- **c (Birthday card)**: Required when `birthday` is true
-- **d (Tasting sample)**: Required when `courier` is true
-- **e (Decorative ribbon)**: Required when `gift_wrap` is true
-- **f (Extra cushioning pad)**: Required when `gift_wrap` or `courier` is true
-- **x (Brand sticker)**: Required when `gift_wrap` is true
-- **y (Coaster)**: Required when `gift_wrap` is true
+### Core Inclusion Rules
+- **Tea (a)** and **Cookies (b)**: Always included in every order.
+- **Birthday card (c)**: Required when `birthday` is true.
+- **Tasting sample (d)**: Required when `first_order` is true and `gift_wrap` is false.
+- **Decorative ribbon (e)**: Required when `gift_wrap` is true.
+- **Extra cushioning pad (f)**: Required when `gift_wrap` or `courier` is true.
+- **Brand sticker (x)** and **Coaster (y)**: Never included under any profile.
 
 ## Procedure
 
 Read the order, choose the required shelf items, pack them and seal the box.
 
-1. Check `birthday`, `gift_wrap`, `first_order`, and `courier` attributes
-2. Add required items based on the rules above
-3. Pack items in any order
-4. Seal the box only when it contains exactly the required items and no extras
-
-- [applicability-evidence](references/applicability-evidence.md)
-
-
-## File references/applicability-evidence.md
-
----
-name: applicability-evidence
-description: Detailed conditions for item inclusion based on order attributes.
----
-### Gift Wrapping
-- `gift_wrap` requires e, f, x, y
-- `gift_wrap` + `first_order` requires a, b, d
-- `gift_wrap` + `courier` requires a, b, f
-### Birthday
-- `birthday` requires c
-### Courier
-- `courier` requires d, f
-### Exclusions
-- No items are excluded under observed conditions
-
+1. Check order attributes: `birthday`, `gift_wrap`, `first_order`, `member`, and `courier`.
+2. Always pack Tea (a) and Cookies (b) first.
+3. Add:
+   - Birthday card (c) if `birthday` is true
+   - Tasting sample (d) if `first_order` is true and `gift_wrap` is false
+   - Decorative ribbon (e) if `gift_wrap` is true
+   - Extra cushioning pad (f) if `gift_wrap` or `courier` is true
+4. Seal the box only when it contains exactly one unit of each required item and no others.

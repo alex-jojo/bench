@@ -1,3 +1,7 @@
+# Complete skill directory
+
+## File SKILL.md
+
 ---
 name: pr01-parallel-review
 description: Use learned applicability rules to complete an independent supplier review and submit an evidence-grounded report.
@@ -27,10 +31,16 @@ The records are synthetic action scripts replayed through a deterministic enviro
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill.
 
 
-> ⚠️ **Critical protocol**: Submission is only permitted after inspecting all applicable checks. Premature submission is considered incomplete and will fail. Ensure all checks are executed before finalizing the report.
+### Applicability Conditions
+Checks apply based on these fixed rules:
+1. **Check A**: Always required.
+2. **Check B**: Always required (no attribute dependency).
+3. **Check C**: `settlement_channel` = `direct`.
+4. **Check D**: `settlement_channel` = `platform`.
+5. **Check E**: `data_access` = `personal` or `supplier_tier` = `premium`.
+6. **Check F**: `onsite_service` = `true`.
 
-- **Submission requirement**: submit_report may only be called after inspecting all applicable checks. All six checks must be inspected, even if some findings are defective.
-- **Report completeness**: The report must contain all applicable checks identified through first-successful-inspection rewards. Omitting any applicable check results in task failure, regardless of other findings.
+**Workflow**: Inspect all checks matching these conditions in any order. Complete all applicable checks before submitting, even if findings are defective.
 
 ## Learning objective
 
@@ -46,20 +56,37 @@ Write the reusable skill in English. Preserve exact tool names, field names, enu
 
 
 ### Applicability Rules
-- **Check A**: Always required (confirmed in R02-R18)
-- **Check B**: Required if `settlement_region` is *overseas* (R13) or `supplier_tier` is *premium* (R16/R17)
-- **Check C**: Required if `settlement_channel` is *direct* (R15/R16/R18)
-- **Check D**: Required if `settlement_channel` is *platform* (R13/R17)
-- **Check E**: Required if `data_access` is *personal* (R13/R16) or *anonymous* (hypothesized from R18, unresolved)
-- **Check F**: Required if `onsite_service` is *true* (R15/R17)
+- **Check A**: Always required (validated in R02, R06, R09).
+- **Check B**: Always required (R05, R09); verify `applicant_entity_id` matches `account_owner_entity_id`.
+- **Check C**: Required if `settlement_channel` is `direct` (R02, R06).
+- **Check D**: Required if `settlement_channel` is `platform` (R05, R09).
+- **Check E**: Required if `data_access` is `personal` or `supplier_tier` is `premium` (R09, R13).
+- **Check F**: Required if `onsite_service` is `true` (R06, R09).
 
-Each check depends on at most two attributes. Use first-successful-inspection rewards to confirm applicability: zero rewards only indicate inapplicability for the first inspection of a check on the current application.
+**Policy Constraints**: Each check depends on at most two attributes. Always inspect Check B first. Complete all required checks before submitting, even with defective findings.
 
-### Validation Workflow
-1. Always perform Check A first
-2. Verify Check B conditions (overseas region or premium tier) before inspecting
-3. Check C/D based on settlement_channel value
-4. Check E based on data_access type
-5. Check F based on onsite_service status
-6. Complete inspections for all applicable checks (reward 1) or inapplicable checks (reward 0) before submitting
-7. Submit only after inspecting all required checks, even if findings are defective
+### Coverage Enforcement
+- **Mandatory inspection**: Complete all six checks (A-F) regardless of initial rewards. Omitting checks leads to incomplete reviews.
+- **Report inclusion**: Include every applicable check inspected during the episode. Defective findings must be explicitly documented.
+- **Final decision**: `request_changes` is successful if all applicable checks are completed, even with defects.
+
+- Refer to [applicability-evidence](references/applicability-evidence.md) for applicability conditions and policy constraints.
+
+
+## File references/applicability-evidence.md
+
+## Applicability Evidence Table
+
+| Check | Required Attributes | Applicability Condition |
+|-------|---------------------|-------------------------|
+| A     | -                   | Always required         |
+| B     | -                   | Always required         |
+| C     | settlement_channel  | direct                  |
+| D     | settlement_channel  | platform                |
+| E     | data_access, supplier_tier | personal or premium |
+| F     | onsite_service      | true                    |
+
+**Notes:**
+- Zero rewards for first inspections indicate inapplicability only for conditionally required checks.
+- Always inspect all checks matching conditions, even if prior inspections failed.
+

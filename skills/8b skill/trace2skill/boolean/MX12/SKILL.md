@@ -28,24 +28,28 @@ Write the skill in English.
 
 ## Classification guidance
 
-### Priority Evaluation Framework
-1. **Urgent Requests (f=true)**: Explicit urgent/immediate action requests override all other factors (e.g., 'act immediately', 'critical issue'). If f=true, bypass lower-priority conditions immediately.
-2. **Critical Service Failures (a=true ∧ c=true)**: Service outage with no workaround mandates P0 unless overridden by urgency.
-3. **Executive Signals (e=true)**: Executives require immediate attention; combine with urgency (f=true) for P0 or deadlines (d=true) for P1.
-4. **Deadlines (d=true)**: Explicit deadlines raise priority but are secondary to urgency. Override workaround availability (c) but not service failure severity.
-5. **Default Handling (P3)**: Apply only when no critical factors (a-f) apply, ensuring consistent classification for non-urgent emails.
+### Unified Classification Framework
+1. **Systematic Fact Verification**: Explicitly validate all six email facts (a-f) with zero assumptions. Cross-check:
+- Urgency (f): Confirm direct requests like 'urgent' or 'immediate action' (vague terms like 'prioritized' are insufficient)
+- Deadline (d): Treat explicit denials ('no deadline') as d=false; only count stated completion dates
+- Executive override: If 'follow usual schedule' appears, explicitly set f=false regardless of deadlines
 
-### Fact-Checking Protocol
-- **Verify all six facts (a-f)** explicitly in the email text using direct quotes or explicit statements.
-- **Prioritize f** over d: If f=true, bypass lower-priority conditions immediately.
-- **Check for multiple triggers**: When both f and d are true, f dictates priority. When a-f are all false, default to P3.
-- **Document evidence**: For each fact, note the exact email text supporting its truth value.
+2. **Priority Decision Order**:
+- **P0 (Most Urgent)**: 
+  - (e AND f) - Executive with explicit urgency request
+  - (c) - No available workaround (overrides service status)
+- **P1**: 
+  - (d) - Explicit deadline without urgency
+- **P2**: 
+  - (b AND NOT a) - Business impact without service failure
+- **P3 (Least Urgent)**: Default if no conditions match
 
-### Priority Mapping
-- **P0**: (f=true) OR (a=true ∧ c=true)
-- **P1**: (e=true ∧ d=true) OR (b=true ∧ c=true)
-- **P2**: (e=true ∧ d=false) OR (d=true ∧ f=false)
-- **P3**: Default when no conditions apply
+3. **Condition Evaluation Rules**:
+- Always check (e AND f) first - overrides all other conditions
+- Deadline (d) alone does not justify P0; requires f=true
+- Service failure (a) with business impact (b) but workaround exists (NOT c) → P1
+- Verify all condition components explicitly (e.g., (d AND e) requires both to be true)
+- Maintain strict sequential evaluation: earlier conditions take precedence
 
 ## Output format
 

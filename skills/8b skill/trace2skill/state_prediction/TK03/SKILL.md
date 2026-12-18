@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: tk03-next-state
 description: Predict the complete state after one action.
@@ -11,48 +7,49 @@ description: Predict the complete state after one action.
 
 Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
 
-### Valve Assignments
-- **V1**: A and B
-- **V2**: B and C
-- **V3**: C and D
+### Valve Assignments & Comparison Cases
+- **Valve Effects**: V1 (A/B), V2 (B/C), V3 (C/D) affect only their connected tanks. Comparison_case is determined by pre-action state of assigned tanks:
+  - HIGH: Left > Right (e.g., A > B for V1)
+  - EQUAL: Left == Right
+  - LOW: Left < Right
 
-### Comparison Logic
-Valve actions depend on relative levels of connected tanks:
-- **HIGH** (left > right): Adjust based on valve-specific rules (e.g., V1 increases A, decreases B)
-- **EQUAL** (left == right): No change
-- **LOW** (left < right): Adjust to balance (e.g., V3 increases C when C < D)
+### Valve Behavior by Comparison Case
 
-### Effect Rules
-- **V1 (A/B)**: If A > B, add 1 to A; if B > A, add 1 to B; else no change.
-- **V2 (B/C)**: If B > C, add 1 to B; if C > B, add 1 to C; else no change.
-- **V3 (C/D)**: If C > D, add 1 to C; if D > C, add 1 to D; else no change.
+**V1 (A & B):**
+- HIGH: [A:+1, B:0, C:0, D:0]
+- EQUAL: [A:+1, B:-1, C:0, D:0]
+- LOW: [A:0, B:-1, C:0, D:0]
 
-### Constraints
-- Each valve (V1, V2, V3) must be opened **exactly once**.
-- Clamp all tank levels to ≥0 after adjustments.
-- Only modify tanks directly connected to the active valve.
+**V2 (B & C):**
+- HIGH: [A:0, B:+1, C:0, D:0]
+- EQUAL: [A:0, B:+1, C:-1, D:0]
+- LOW: [A:0, B:0, C:-1, D:0]
 
-- [valve-effects](valve-effects.md)### Validation
-1. Verify only assigned tanks are modified.
-2. Ensure changes align with comparison logic.
-3. Confirm all levels ≥0 post-calculation.
+**V3 (C & D):**
+- HIGH: [A:0, B:0, C:+1, D:0]
+- EQUAL: [A:0, B:0, C:+1, D:-1]
+- LOW: [A:0, B:0, C:0, D:-1]
 
-- [valve-comparison-checklist](references/valve-comparison-checklist.md)
+### Delta Application Rules
+1. Apply fixed delta vectors to **all four tanks** simultaneously ([A, B, C, D] order). Unconnected tanks receive 0 delta.
+2. Use `rules[action][comparison_case]` to retrieve deltas. Apply `max(0, before[i] + delta[i])` to ensure non-negative values.
+3. **EQUAL Comparisons**: Deltas affect both connected tanks symmetrically (e.g., +1/-1 for V1 in EQUAL case).
+4. **LOW/HIGH Comparisons**: Follow valve-specific delta patterns but apply deltas simultaneously.
 
+### Step-by-step Process
+1. Identify valve and its connected tanks.
+2. Determine comparison_case using pre-action state.
+3. Retrieve delta vector from rule table.
+4. Apply deltas to all tanks simultaneously with clamping.
+5. Validate results: Confirm comparison_case matches original state and all tanks ≥ 0.
 
-## File references/valve-comparison-checklist.md
+### Strategic Prioritization
+- **Balance first**: Prioritize equalizing tanks (e.g., C/D for V3) to simplify delta application.
+- **High-impact valves**: Target valves connecting tanks with largest discrepancies first.
+- **Budget efficiency**: Use no-op deltas ([0,0,0,0]) when possible to avoid wasting budget.
+- **Sequential adjustments**: Repeated valve use can incrementally adjust states when deltas align with goals.
 
-## Key Checks for Valve Actions
-1. Compare left and right tanks of the valve's assignment.
-2. Apply fixed adjustments for HIGH/EQUAL/LOW states.
-3. Ensure simultaneous changes to all affected tanks.
-4. Clamp levels to ≥0 post-calculation.
-5. Validate against expected state after each action.
-
-## File valve-effects.md
-
-## Valve Effects
-- **V1 (A/B)**: When A=B, opening V1 increases A by 1 and decreases B by 1. When A<B, V1 increases A by 1. When A>B, V1 decreases A by 1.
-- **V2 (B/C)**: When B=C, opening V2 increases B by 1 and decreases C by 1. When B<C, V2 increases B by 1. When B>C, V2 decreases B by 1.
-- **V3 (C/D)**: When C=D, opening V3 decreases C by 1 (D remains). When C<D, V3 increases C by 1. When C>D, V3 decreases C by 1.
-
+### Best Practices
+- Apply deltas in sequence (A→B→C→D) for systematic balancing.
+- Always clamp values to 0 to prevent negative levels.
+- Track intermediate states after each valve operation to prevent overshooting target levels.

@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: email-priority
 description: Classify one email into a priority category using learned organization conventions.
@@ -32,21 +28,17 @@ Write the skill in English.
 
 ## Classification guidance
 
-### Priority Conditions
-1. **P0**: If `f` (explicit urgency) is true, assign P0 immediately. Urgent requests override all other factors, including deadlines (d) and workarounds (c).
-2. **P2**: If `(d AND b)` (deadline + business impact) is true and `f` is false, assign P2.
-3. **P1**: If `(c OR a AND b)` (no workaround or service failure + business impact) is true and none of the above apply, assign P1.
-4. **P3**: Default to P3 if none of the above conditions are met.
+### Priority Decision Conditions
+1. **P0 (Urgent)**: (d AND f) — Explicit deadline and urgent request override other factors.
+2. **P1 (High)**: (a AND b) — Service failure impacting business operations.
+3. **P2 (Medium)**: (c OR e) — No workaround available or executive sender.
+4. **P3 (Low)**: Default when none of the above apply
 
-### Systematic Evaluation
-- Verify all six facts (a-f) explicitly using the [urgency checklist](references/urgency-checklist.md).
-- Prioritize combinations over single factors (e.g., `f` > `d` alone).
-- 'Follow usual schedule' only affects `f` (set to false) but does not negate `d` (deadline remains active).
-
-### Executive Sender Handling
-- If `e` (executive) is true and `f` is true, assign P0.
-- If `e` is true but `f` is false, evaluate based on other conditions (e.g., `(d AND b)` for P2).
-- Executives never override other conditions alone.
+### Evaluation Order & Critical Checks
+- **Strict condition order**: Evaluate conditions sequentially; first true condition determines priority.
+- **Check deadlines (d) and urgency (f) first** — these override other factors.
+- **Verify sender (e) and workaround absence (c)**: Executives require service failure (a) for priority; no workaround justifies higher urgency.
+- **Distinguish urgency signals**: A 'usual schedule' request invalidates f, even with deadline (d).
 
 ## Output format
 
@@ -59,20 +51,3 @@ An instance has three ordered conditions. Use the first matching condition; othe
 Across the three conditions, each of a through f occurs exactly once. Each condition uses one to three variables. Allowed conditions are one variable, AND of two or three variables, OR of two or three variables, or AND of two variables OR the third variable. AND has precedence over OR. No negation, nested parentheses, counts, weights, or numeric thresholds are used.
 Training records may contain correct and incorrect submissions. The terminal feedback records correctness: true confirms the submitted priority; false excludes only that submitted priority and does not reveal the correct priority.
 Each test is a fresh independent one-output session. Classify only its current email; submission ends the task. Do not carry feedback or history from a different test or instance.
-
-
-## File references/urgency-checklist.md
-
-## Explicit Urgency Indicators
-Phrases like 'urgent', 'immediate action required', 'please act now', or 'deadline approaching' directly satisfy condition f. Always verify these before considering other factors.
-
-## Fact Extraction Template
-- [ ] a: Service failure mentioned?
-- [ ] b: Business impact stated?
-- [ ] c: No workaround available?
-- [ ] d: Explicit deadline present?
-- [ ] e: Sender is executive?
-- [ ] f: Urgent/immediate action requested?
-
-Use this template to methodically extract facts before applying conditions.
-

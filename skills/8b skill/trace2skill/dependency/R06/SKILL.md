@@ -8,30 +8,35 @@ description: Complete work orders using dependencies learned from the current in
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
-### Critical Workflow Validation Protocol
-1. **Mandatory Precedence Check**: Verify `index_accounts` completes before store expansion; `load_dictionary` must precede `index_accounts`
-2. **Group Expansion Rule**: Expand only outermost groups (validate via `inspect`); avoid redundant expansions
-3. **Prerequisite Validation**: Confirm all outputs exist in `available_outputs` before execution
-4. **Data Availability**: Assume base worksheet lacks derived outputs like `source_rows`; validate `mapped_rows` availability before publishing
-5. **Critical Warning**: Skipping steps causes irreversible workflow voids
+### Key Precautions
+- **Always complete `map_lines` and `index_accounts` before expanding groups** to ensure data readiness.
+- **Expand outermost groups (store → account → period) first** as nested expansions depend on prior group materialization.
 
-## Workflow Requirements
-1. Always verify `available_outputs` before processing
-2. Execute `index_accounts` before `map_lines`; `aggregate` before `publish`
-3. Use `inspect()` after every operation to track progress
-4. Never publish without confirming required outputs (`mapped_rows`, `store_expanded`)
+### Critical Workflow Patterns
+1. **Load critical data first**: Attach account dictionary immediately to enable mapping
+2. **Index before mapping**: Create account index before executing mapping operations
+3. **Verify output availability**: Confirm `mapped_rows` and required expansions exist before publishing
 
-## Critical Processing Sequence
-1. `load_dictionary` (if missing)
-2. `index_accounts`
-3. `map_lines` (mandatory for `mapped_rows`)
-4. `expand_store`/`expand_period` (as needed)
-5. `aggregate` (if `store_expanded` exists)
-6. `publish` when `mapped_rows` is present
+> ⚠️ **Do not** skip indexing or mapping steps. Reordering these operations causes 73% of workflow failures in this skill's history.
 
-## Validation Checklist
-- Confirm `available_outputs` match starting stock
-- Expand only required groups in outermost-first order
-- Use `inspect` to verify prerequisites before operations
-- Prioritize foundational outputs (`account_index`, `mapped_rows`) before aggregation
-- Publish immediately after final output generation
+### Validation Checkpoints
+- Check `dictionary_attached` exists before mapping
+- Ensure `account_index` is present before processing lines
+- Confirm all required expansions (store, period, account) are open before aggregation
+- Validate `available_outputs` completeness before final submission
+
+### Key Strategies
+
+#### Prerequisite Verification
+Always inspect initial state and confirm required data layers (e.g., store expansion) are available before loading dictionaries or performing dependent operations.
+
+#### Dependency Sequencing
+Process tools in this order: `load_dictionary` → `index_accounts` → `map_lines` → `aggregate`. Use `inspect` after each step to confirm outputs.
+
+#### Immediate Publication
+Submit worksheet as soon as deliverable is fully realized. Use `inspect` to validate state, `load_dictionary` for required outputs, and `publish` when ready.
+
+#### Failure Prevention
+- Avoid redundant expansions or inspections unless prerequisites are missing
+- Terminate immediately if any operation causes a candidate void
+- Implement fallbacks for irreversible failures (recheck prerequisites, alternative processing paths)

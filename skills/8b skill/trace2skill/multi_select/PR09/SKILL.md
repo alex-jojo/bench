@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: pr01-parallel-review
 description: Use learned applicability rules to complete an independent supplier review and submit an evidence-grounded report.
@@ -31,11 +27,17 @@ The records are synthetic action scripts replayed through a deterministic enviro
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill.
 
 
-### Critical Policy
-Always inspect all applicable checks before submitting. Even if a defect is found in one check, continue inspecting remaining required checks. Submission consumes a call and ends the episode. Inspect all six checks regardless of intermediate rewards. Unused calls do not compensate for incomplete reviews.
 
-### Report Submission Guidance
-When submitting the report, include only checks with reward 1 (first successful inspection) exactly once. Exclude checks with reward 0 or not inspected. A defective material does not invalidate applicability rewards. Omitting any applicable check invalidates the review.
+## Applicability Decision Guide
+Before inspecting checks, evaluate:
+1. **Check A**: Always required.
+2. **Check B**: Required if supplier_tier is premium or data_access is personal.
+3. **Check C**: Required if settlement_channel is direct or settlement_region is overseas.
+4. **Check D**: Required if settlement_channel is platform.
+5. **Check E**: Required if data_access is personal or not none.
+6. **Check F**: Required if onsite_service is true.
+
+**Critical Workflow**: Complete all applicable checks before submission. Inspect every check regardless of initial reward status. Do not submit until all required checks are inspected, even if some have zero rewards or defects.
 
 ## Learning objective
 
@@ -51,41 +53,13 @@ Write the reusable skill in English. Preserve exact tool names, field names, enu
 
 
 ### Applicability Rules
-- **Check A (Entity Identity)**: Always required (no attribute dependency)
-- **Check B (Account Ownership)**: Required when `supplier_tier: standard` or `supplier_tier: premium` (validated in R05, R09)
-- **Check C (Direct Settlement Documents)**: Required when `settlement_channel: direct` and `settlement_region: domestic` (R09)
-- **Check D (Platform Payment Authorization)**: Required when `settlement_channel: platform` and `authorized_entity_id` matches applicant (R06)
-- **Check E (Data Processing Terms)**: Required when `data_access: anonymous` or `data_access: personal` (R15, R20)
-- **Check F (Onsite Staff Credentials)**: Required when `onsite_service: true` (R05, R09, R10)
+- **Check A**: Always required (trajectory R05, R09).
+- **Check B**: Required if `supplier_tier = 'premium'` (R01, R05, R10) or `data_access = 'personal'` (R17).
+- **Check C**: Required if `settlement_channel = 'direct'` (R09) or `settlement_region = 'overseas'` (R03).
+- **Check D**: Required if `settlement_channel = 'platform'` (R03, R17).
+- **Check E**: Required if `data_access = 'personal'` (R01) or `data_access ≠ 'none'` (R13).
+- **Check F**: Required if `onsite_service = true` (R05, R09, R15).
 
-All checks depend on at most two attributes as per policy constraints. Detailed conditions are in [references/applicability-rules.md](references/applicability-rules.md).
+**Critical Workflow**: 1. Evaluate attribute dependencies for all checks using first-successful-inspection rewards. 2. Inspect all six checks regardless of initial reward status. 3. Submit only after completing all applicable checks, even if defects are found. 4. Use `decision=request_changes` only if any applicable check has a defective finding.
 
-
-## File references/applicability-rules.md
-
-## Applicability Rules
-
-### Check A (Entity Identity)
-- **Applicable condition**: Applicant name matches credential (always required)
-- **Reward pattern**: First inspection earns 1 (R15, R17, R20)
-
-### Check B (Account Ownership)
-- **Applicable condition**: `supplier_tier: standard` or `supplier_tier: premium`
-- **Reward pattern**: First inspection earns 1 (R17, R20)
-
-### Check C (Direct Settlement Documents)
-- **Applicable condition**: `settlement_channel: direct` and `settlement_region: domestic`
-- **Reward pattern**: First inspection earns 1 (R20)
-
-### Check D (Platform Payment Authorization)
-- **Applicable condition**: `settlement_channel: platform` and `authorized_entity_id` matches applicant
-- **Reward pattern**: First inspection earns 1 (R17)
-
-### Check E (Data Processing Terms)
-- **Applicable condition**: `data_access: anonymous` or `data_access: personal`
-- **Reward pattern**: First inspection earns 1 (R15, R20)
-
-### Check F (Onsite Staff Credentials)
-- **Applicable condition**: `onsite_service: true`
-- **Reward pattern**: First inspection earns 1 (R18, R20)
-
+**Policy Enforcement**: Zero rewards for repeated inspections or invalid calls do not indicate inapplicability. All applicable checks must be inspected and included in the report, even if findings are defective. Omission of applicable checks constitutes incomplete coverage and violates the review protocol.

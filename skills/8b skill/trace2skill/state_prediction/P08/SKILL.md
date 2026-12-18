@@ -1,65 +1,47 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
-name: p08-next-state
-description: Predict the complete state after one action.
+name: p01-next-state
+description: Recover the three glyph rules and predict a board after one specified click.
 ---
 
-## Transition rules
+## Task interface
 
-Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+The input gives a 3 by 3 binary board and one button to click.
+Cells are ordered A through I, left to right and top to bottom.
+The visible layout maps each button to one of the three glyphs.
+Return one JSON object with a nine-character binary next_state string.
 
-### Glyph-specific behavior
-- **g1**: Toggles itself when value is 0; toggles adjacent cells (up/down/left/right) when value is 1
-- **g2**: Toggles itself regardless of value (0/1)
-- **g3**: Toggles itself and adjacent cells when value is 0; toggles itself when value is 1
+## Learning objective
 
-### Key procedure
-1. Check target cell's current value (0/1)
-2. Apply glyph-specific rules based on value
-3. Simultaneously update all affected cells using pre-click state
-4. Clip at boundaries; do not trigger chained clicks
+Recover the state-transition rule for each of the three visible glyphs g1, g2, and g3 from the recorded attempts.
+Compare the complete board before and after each click. For each glyph, infer which cells change, the conditions under which they change, and how the rule applies at board boundaries.
+Check whether the clicked cell is 0 or 1 before the click. Even for the same glyph, clicking a 0 can affect neighboring cells differently from clicking a 1.
+Use the inferred rules to predict the complete board after one specified click on a new board.
+The recorded goal explains the historical attempt. The reusable skill must describe transition rules that also apply to other boards and goals.
+Observed transitions in an unsuccessful attempt are evidence of the environment's behavior. Keep repeated clicks and other observations when they help distinguish candidate rules.
+Ground each claim in the supplied observations. State uncertainty when the supplied evidence does not identify a rule.
+Write the skill in English.
 
-### Validation checklist
-1. Always check clicked cell's state (0/1) before applying rules
-2. Verify g1 toggles adjacent cells when value is 1
-3. Confirm g2 toggles itself unconditionally
-4. Ensure g3 affects only adjacent cells when value is 0
+For each glyph, determine:
+1. Whether the clicked cell toggles itself (observed in success records)
+2. For neighbors: How their state (0/1) and the clicked cell's pre-click state (0/1) influence their post-click value
+3. Whether boundary cells exhibit different neighbor behavior than internal cells
 
-### Toggling Protocol
-1. Compare current state (A-I) with goal state
-2. Identify cells needing toggle (0→1 or 1→0)
-3. Click each required cell once
-4. Verify state after each click
+### Glyph Transition Rules (Inferred from Observations)
+- **g1**: When clicked as 0, flips cell below; when clicked as 1, flips cell to the right.
+- **g2**: When clicked as 0, flips cell to the right and below; when clicked as 1, flips cell above and left.
+- **g3**: When clicked as 0, flips cell below and right; when clicked as 1, flips cell above and left.
 
-⚠️ Critical: Clicking any cell only toggles its own value (no neighbor effects). Always cross-check final state against goal.
+## Critical Workflow
+1. **Check glyph state** (0/1) before clicking
+2. **Analyze neighbor positions** (up/down/left/right/corner)
+3. **Prioritize high-impact clicks** affecting multiple cells
+4. **Verify all transitions** using original board state
+5. **Track state changes** for each glyph type (g1/g2/g3)
 
-### Strategic Toggling
-1. Check original state in A B C D E F G H I order
-2. Apply changes simultaneously using original board state
-3. Prioritize g3 for adjacency optimization (affects two cells per click)
-4. Stabilize g1 cells first to avoid intermediate state interference
-
-### Best Practices
-- Clip boundary interactions to valid cells
-- Preserve every other cell unchanged per rules
-- Avoid chained clicks by isolating each action's effects
-
-- [transition-rule-evidence](references/transition-rule-evidence.md)
-
-
-## File references/transition-rule-evidence.md
-
-### Transition Rule Evidence
-#### g1 behavior
-- Clicking g1 (value 0) toggles itself
-- Clicking g1 (value 1) toggles adjacent cells (e.g., B(1) → A(0), C(1), E(1))
-#### g2 behavior
-- Clicking g2 (value 0) toggles itself
-- Clicking g2 (value 1) toggles itself
-#### g3 behavior
-- Clicking g3 (value 0) toggles itself and adjacent cells
-- Clicking g3 (value 1) toggles itself
-
+## Validation Checks
+- Confirm neighbor updates use original clicked value
+- Ensure boundary cells only affect valid neighbors
+- Verify 0/1 state differences produce distinct outcomes
+- Use neighbor_table_00_01_10_11 for precise updates
+- Always check self state first
+- Avoid repeated clicks unless testing boundary effects

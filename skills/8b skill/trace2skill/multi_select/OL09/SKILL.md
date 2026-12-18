@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: ol09-policy
 description: Complete onboarding letter tasks using the instance policy.
@@ -12,55 +8,35 @@ description: Complete onboarding letter tasks using the instance policy.
 
 Use the instance's recorded evidence.
 
-### Always Required
-- **Section a**: Position and Start Date (always included)
-- **Section b**: Contact Information (always included)
+### Fact-Section Mapping
+| Fact | Required Section(s) |
+|------|---------------------|
+| company_equipment = true | d |
+| support_requested = true | e, x |
+| cross_city_move = true | a, b, x |
+| normally_remote = true | d, f |
+| cohort_training = true | c |
 
-### Conditional Requirements
-- **Section e**: Relocation Contact if `cross_city_move` = true (regardless of `support_requested`)
-- **Section e**: Relocation Support if `cross_city_move` and `support_requested` = true
-- **Section d**: Cohort Training if `cohort_training` = true
-- **Section f**: Remote Work if `normally_remote` = true
-- **Section c**: Equipment Details if `company_equipment` = true
-
-### Rules
-- Use at most two attributes per section
-- Prioritize `cross_city_move` over `support_requested` for relocation sections
-- Verify all flag combinations against the [applicability-evidence.md](references/applicability-evidence.md) table
+### Explicit Rules
+- **a (Appointment)**: Always required for new hires.
+- **b (Onboarding contact)**: Always required.
+- **x (Referral award)**: Required if `support_requested=true` or `cross_city_move=true`.
+- **e (Relocation support)**: Required if `support_requested=true`.
+- **d (Equipment handover)**: Required if `normally_remote=true` (regardless of `company_equipment`).
+- **f (Remote access)**: Required if `normally_remote=true` and `company_equipment=false`.
+- **y (Anniversary benefit)**: Required if a start date is explicitly mentioned in the request.
+- **x/y**: Never add unless explicitly stated in the request.
 
 ## Procedure
 
 Read the current task, apply the policy, and use the available tools to finish.
 
-1. Include always-required sections (a/b) unconditionally
-2. Check `cross_city_move` flag first: Add relocation_contact and relocation_deadline sections if true
-3. Verify conditional sections using two-attribute combinations from the applicability table
-4. Copy field values verbatim from reference material
-5. Validate all fields match work order values before first write
-6. Check draft for existing sections to prevent duplicates
-7. Reserve final call for submit() only after all required sections are correctly written
-8. Confirm no extra/duplicate sections exist
-
-
-## Validation Checks
-
-Before submitting, verify:
-- All required sections are included (no extras or duplicates)
-- Every field value matches the work order's reference data
-- Section inclusion aligns with at most two applicable flags
-- No incorrect sections are appended after a valid first copy
-- Reward feedback (0 = error, 1 = correct) is validated for all steps
-
-## File references/applicability-evidence.md
-
-## Applicability Decision Table
-| Section | Required When |
-|---------|--------------|
-| relocation_contact | cross_city_move = true |
-| training_session | cohort_training = true |
-| equipment_disclosure | company_equipment = true |
-| remote_policy | normally_remote = true |
-| relocation_support | support_requested = true |
-
-**Note**: Always prioritize flag-based conditions over support_requested status for relocation sections.
-
+1. **Prioritize fixed sections**: Always add 'a' (Appointment) and 'b' (Onboarding contact) first.
+2. **Evaluate in this order**: `cross_city_move` → `support_requested` → `normally_remote` → `company_equipment`.
+3. **Add sections based on rules**:
+   - If `support_requested=true`, add 'e' (Relocation support) and 'x' (Referral award).
+   - If `cross_city_move=true`, add 'a', 'b', and 'x' (if not already added).
+   - If `normally_remote=true`, add 'd' (Equipment handover) and 'f' (Remote access) if `company_equipment=false`.
+   - If `cohort_training=true`, add 'c' (Training schedule).
+   - If a start date is explicitly mentioned, add 'y' (Anniversary benefit).
+4. **Validate**: Confirm each addition aligns with policy and fact dependencies. Ensure no duplicates and all required IDs are included exactly once.

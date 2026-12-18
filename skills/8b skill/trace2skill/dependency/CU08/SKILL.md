@@ -12,67 +12,52 @@ description: Complete work orders using dependencies learned from the current in
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
-[reference: workflow-patterns](references/workflow-patterns.md) for detailed dependency sequences and validation protocols
+Failure to install required prerequisites for Export (e.g., layout, raster, or runtime) will irreversibly void the work image. Each component may have hidden dependencies; do not assume completeness. Always validate output availability before proceeding with installation.
+
+Always:
+1. Use `inspect` to verify available_outputs and remaining work units before installation
+2. Confirm all prerequisites for the target component are installed
+3. Prioritize components directly required for the requested output
+4. Monitor resource availability to avoid premature exhaustion
+5. Inspect available_outputs after each installation step
+6. Only install components explicitly needed for the required_output
+7. Avoid redundant installations that may introduce unmet dependencies
+8. Follow critical path dependencies (e.g., Layout → Screen)
+
+Install components in this order: runtime → glyph → font → text. Verify each prerequisite is complete before installing dependent components. This prevents installation failures and minimizes rework.
+
+### Validation Checkpoints
+1. Inspect available_outputs first using the `inspect` tool to confirm prerequisites
+2. Verify "font_ready" and "export_ready" appear in available_outputs before submission
+3. Check available_outputs after each installation to track progress
+4. Only submit when all requested outputs (e.g., export_ready, pdf_ready) are explicitly listed in available_outputs. Reserve at least 2 work units for final submission.
+
+### Work Unit Management
+Prioritize installations with direct output dependencies. Avoid installing components with no clear output impact. Submit immediately when all requested outputs are complete to preserve work units.
 
 
-
-## Learning objective
-
-## Workflow Guidelines
-
-1. **Dependency Order**: Install components in this sequence: `runtime_ready` → `glyph_ready` → `font_ready` → `text_ready` → `layout_ready` → `export_ready`. This avoids prerequisite conflicts and ensures proper interdependence.
-2. **Inspection Check**: Use `inspect` before installing new components to validate `available_outputs` and remaining work units (max 11).
-3. **Submission Criteria**: Only submit when all required outputs are explicitly confirmed ready.
-
-⚠ **Do not** install components without verifying their prerequisites are already available in `available_outputs`.
-
-### Resource Management
-After each installation, execute `inspect` to track work units and available outputs. This prevents resource exhaustion and ensures efficient allocation.
-
-### Output Prioritization
-Focus on required output paths (e.g., `pdf_ready`) while installing necessary intermediates. Reuse completed outputs as prerequisites to minimize resource consumption.
 ## New Section
 
-## Critical workflow
-1. Begin with `inspect` to confirm starting_stock and target outputs
-2. Apply dependency order from success_memory patterns
-3. Use `submit_installation` only after all required outputs are in `available_outputs`
-
-Components requiring prerequisites:
-- Screen: Must have `layout_ready` and `text_ready`
-- Export: Requires `raster_ready` or `pdf_ready`
-- Preview: Depends on `layout_ready` and `text_ready`
-
-Always validate these dependencies with `inspect` before installation.
 ## Critical Workflow Steps
-- **Inspect Prerequisites**: Use `inspect` to confirm all dependencies (e.g., Layout for Export) are in `available_outputs` before installing.
-- **Install Only Required Components**: Focus on the target output and its direct dependencies. Avoid non-critical components like `install_font` or `install_glyph` unless explicitly needed.
-- **Verify Before Submission**: Confirm the required output (e.g., `export_ready`) is in `available_outputs` before calling `submit_installation`.
-- **Stop Early**: Cease installations once the required output is achieved to prevent redundant work.
-- **Check Dependencies**: Validate prerequisites using `starting_stock` and `available_outputs` before installation.
-- **Prioritize Target Components**: Always prioritize components directly required for the target output (e.g., `pdf_ready`).
-- **Regular Inspection**: Use `inspect` frequently to track progress and ensure no critical prerequisites are missed.
+1. Always validate component dependencies via `inspect` before installation
+2. Verify required outputs from the task description before installation
+3. Check available_outputs for prerequisites before installing any component
+4. Prioritize layout, raster, and runtime components before higher-level components like Export
+5. Stop immediately once the requested output is achieved
+6. Avoid installing non-essential components after achieving the target output
+7. Submit the work order as soon as the required output is complete
+8. Validate available_outputs against starting_stock and installation dependencies before proceeding
 
-## Workflow Best Practices
-- **Prerequisite First**: Install foundational components (e.g., Runtime) before dependent ones (e.g., Glyph, Font)
-- **Validate Sequentially**: Confirm new outputs are available after each installation
-- **Plan Resource Use**: Sequence installations to minimize work unit consumption and retries
-- **Dependency Chain**: Always verify `available_outputs` matches target requirements before installing
+- [dependency-patterns](references/dependency-patterns.md)
 
-## Submission Strategy
-Submit only after completing all required components to avoid redundant calls.
+## File references/dependency-patterns.md
 
+## Dependency Verification Checklist
+1. Cross-reference starting_stock and required_output
+2. Use `inspect` to check for missing prerequisites
+3. Install only components needed for the target output
+4. Track work units after each installation attempt
+5. Verify critical path dependencies (e.g., Layout → Screen)
 
-## File references/workflow-patterns.md
-
-## Dependency Installation Patterns
-
-### Prerequisite Ordering
-Install components in dependency order: `Runtime` → `Glyph/Font` → `Text`. This prevents invalid installations and preserves work units.
-
-### Validation Protocol
-After each install, check `available_outputs` contains expected components before proceeding.
-
-### Resource Optimization
-Use `inspect` to plan installation sequence, avoiding retries and ensuring all prerequisites are met before final submission.
+Example: Preview requires [list dependencies] which must be installed first
 

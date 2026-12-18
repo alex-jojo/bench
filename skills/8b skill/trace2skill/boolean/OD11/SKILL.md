@@ -10,69 +10,35 @@ description: Choose the promotion applied by a store to the current order.
 ## Checkout Procedure
 Read the order and select one of the available checkout options. Return its exact text.
 
-1. Read the order's six facts.
-2. Check conditions **a → b → c** sequentially. Apply the first true condition's promotion.
-3. For condition **c**, evaluate **d → e → f** in order.
-4. If all conditions false, use default based on **d, e, f**.
-5. Parse logical structure (AND/OR) directly from order data.
-6. Cross-check field values against exact task definitions.
+1. Check conditions in **exact order**: first-order status (a), membership (b), app placement (c), subtotal (d), store-brand item (e), or weekend (f). 2. Apply the first true condition's promotion. 3. If no conditions apply, default to 'No promotion'. 4. Prioritize subtotal checks (d) for 'CNY 20 off' eligibility. 5. Always verify order_day matches 'Saturday'/'Sunday' exactly for fact f.
 
 ## Store Evidence
 Use the observations recorded for this store to guide the choice.
 
-### Condition Evaluation
-- Evaluate conditions in strict sequence: **a (first order)** → **b (membership)** → **c (app)**. Use the first true condition; do not rely on individual facts alone.
-- For the third condition (c), prioritize: **d (subtotal ≥200)** → **e (store-brand)** → **f (weekend)**.
-
-### Critical Field Verification
-1. **order_channel**: Confirm 'App' for condition c
-2. **merchandise_subtotal_cny_before_discounts_excluding_shipping**: Verify ≥ CNY 200 for condition d
-3. **product_brands**: Check for store-brand items (e)
-4. **order_day**: Ensure exact day (Saturday/Sunday) for condition f
-
-### Promotion Mapping
-- **a (first order)**: 'Free shipping'
-- **b (membership)**: 'Double points'
-- **c (app)**: 'CNY 20 off' (if not overridden by d/e/f)
-- **d (subtotal ≥200)**: 'No promotion' (default unless overridden)
-- **e (store-brand)**: 'Free shipping' (overrides default)
-- **f (weekend)**: 'Double points' (overrides all lower-priority conditions)
+1. Evaluate conditions in **exact order**: (a) first order → (b) membership ('Member') → (c) app placement ('App') → (d) subtotal ≥ CNY 200 → (e) store-brand item → (f) weekend. Use the first true condition's promotion. 2. Verify numerical fields (e.g., `prior_completed_orders` = 0, `merchandise_subtotal_cny_before_discounts_excluding_shipping` ≥ 200) and exact string matches (e.g., 'Saturday', 'Sunday', 'App'). 3. **Fact f (weekend)** takes precedence over subtotal (d) or store-brand (e) checks. 4. Map conditions to promotions: (a) → 'No promotion', (b) → 'Double points', (c) → 'CNY 20 off', (d) → 'Free shipping', (e) → 'Double points', (f) → 'CNY 20 off'. 5. Default to 'No promotion' if all conditions are false.
 
 ## References
 Consult a linked note when its description applies to the order.
 
+[condition-order.md](references/condition-order.md): Prioritizes weekend checks (f) over subtotal (d) and store-brand (e). [condition-evaluation.md](references/condition-evaluation.md): Explains boolean logic (AND/OR) and promotion mapping for complex condition interactions.
 
-## References
-
-- [Condition Evaluation Guide](references/condition-evaluation.md): Steps for evaluating conditions in sequence and handling logical operators
-- [Promotion Mapping](references/promotion-mapping.md): Detailed rules for condition-to-promotion mappings
 
 ## File references/condition-evaluation.md
 
-## Condition Evaluation Guide
+## Condition Evaluation
 
-### Priority Rule
-- Conditions are evaluated in the order presented: **a → b → c**. For example:
-  - If **a** is true, it overrides **b** and **c** even if they are also true.
-  - **d, e, f** are evaluated only if **a, b, c** are false.
+1. Check condition a (first order) first
+2. Then check condition b (membership)
+3. Then check condition c (app placement)
+4. Use the default only if all three are false
 
-### Logical Structure
-1. Parse each condition's logical structure (AND/OR) directly from order data.
-2. For **OR** conditions: any true fact activates the condition.
-3. For **AND** conditions: all facts must be true.
-4. Use the first true condition; ignore remaining conditions.
+Always verify the order of evaluation and ensure no fact is reused across conditions.
 
-### Common Pitfalls
-- Do not assume values meet thresholds (e.g., 199 ≠ 200).
-- Do not reorder conditions during evaluation.
+## File references/condition-order.md
 
-## File references/promotion-mapping.md
-
-## Promotion Mapping Rules
-- **a (first order)**: Always triggers 'Free shipping' regardless of other conditions.
-- **b (membership)**: Grants 'Double points' if no higher-priority condition applies.
-- **c (app)**: Applies 'CNY 20 off' only if not overridden by d/e/f.
-- **d (subtotal ≥200)**: Default to 'No promotion' unless a higher-priority condition exists.
-- **e (store-brand)**: Overrides default to 'Free shipping' if not superseded by f.
-- **f (weekend)**: Overrides all lower-priority conditions to 'Double points'.
+## Condition Evaluation Priority
+1. **Check fact f (Saturday/Sunday) first** — this condition takes precedence over subtotal (d) or store-brand (e).
+2. If fact f is true, apply its promotion immediately.
+3. If false, evaluate remaining conditions in order: a, b, c, d, e.
+4. Only use the default if all conditions are false.
 

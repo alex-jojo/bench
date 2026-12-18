@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: workflow-dependency
 description: Complete work orders using dependencies learned from the current instance's recorded experience.
@@ -12,50 +8,25 @@ description: Complete work orders using dependencies learned from the current in
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
-Before applying any tool:
-- Inspect available outputs to confirm prerequisites (e.g., `account_index` for `expand_account`)
-- Verify outputs like `account_expanded` exist in starting_stock or prior processing
-- Avoid reapplying operations already performed by supplier or during this order
-Always inspect available_outputs before processing. Verify dictionary attachment status before calling `load_dictionary`. Ensure `map_lines` and `index_accounts` are executed before generating `source_rows`.
 
-Failure penalty: Any invalid tool call (e.g., `map_lines` without `source_rows`) terminates the order. Success requires strict adherence to output dependency chains: load_dictionary → index_accounts → expand groups → map_lines → aggregate → publish.
+### Critical Workflow Principles
+- **Targeted Tool Application**: Use specific tools (e.g., `expand_period` for `period_expanded`) that directly produce required outputs.
+- **Prerequisite Verification**: Confirm all inputs for a tool are available before execution; expand outermost groups first to fulfill dependencies.
+- **Output Completeness**: Validate critical outputs (e.g., `store_expanded`) exist in `available_outputs` before publishing.
+- **Minimize Operations**: Perform only missing steps needed for deliverables; prioritize single-step processing (e.g., `index_accounts` without redundant expansions).
+- **Early Publishing**: Submit work immediately when requirements are met to avoid unnecessary processing.
 
-Prioritize required outputs: Identify deliverable-specific tools (e.g., `index_accounts` for `account_index`) and apply them first. Avoid unrelated expansions. Confirm `store_expanded` exists before publishing. Expand groups in this order: period → account → store. Perform exactly 4 calls for minimal delivery. Publish immediately when target output (e.g., `mapped_rows`) is complete. Never submit without confirming required outputs.
+### Validation Checkpoints
+1. After expansions, inspect `available_outputs` to confirm expected states (e.g., `account_expanded`, `period_expanded`).
+2. Before publishing, ensure all required outputs (e.g., `store_totals`) are present and correctly formed.
+3. Track completed steps to avoid repeating processing.
 
+### Critical Workflow Steps
+1. **Inspect Initial State**: Use `inspect` to validate starting outputs and resources before processing.
+2. **Verify Prerequisites**: Ensure `dictionary_attached` and `account_index` exist before mapping; check for required outputs like `source_rows`.
+3. **Process in Dependency Order**: Load dictionary → index accounts → map lines → aggregate.
+4. **Expand Groups Sequentially**: Open period → account → store groups to unlock data layers.
+5. **Reuse Pre-Existing Outputs**: Leverage `account_index` and `dictionary_attached` from starting_stock.
+6. **Publish Promptly**: Submit worksheet immediately when deliverable outputs are ready.
 
-## New Section
-
-## Critical Dependency Checks
-1. Load `dictionary_attached` before `index_accounts`
-2. Inspect available outputs before executing operations
-3. Complete `load_dictionary` → `index_accounts` before expansions
-4. Verify group exposure status with `inspect` before expansion
-5. Confirm `account_index`/`mapped_rows` before mapping operations
-6. Validate all required output pathways exist before final processing
-
-## Workflow Steps
-1. Inspect `starting_stock` and `available_outputs`.
-2. Apply only missing processing tools.
-3. Check output generation with `inspect` before aggregation.
-4. Publish only when all required outputs are explicitly produced.
-
-## Best Practices
-- Always verify prerequisites with `inspect` before operations
-- Expand groups in this order: period → account → store
-- Check for pre-attached dictionaries before loading new ones
-- Publish only when all required outputs are present
-- Never perform redundant operations (e.g., expanding already-open groups)
-
-- [dependency-checks](references/dependency-checks.md)
-
-## File references/dependency-checks.md
-
-### Dependency Validation
-Always verify:
-- Required outputs exist via `inspect`
-- Prerequisite chains are complete
-- Tools match target deliverables
-
-### Tool Usage
-Use `map_lines` for `mapped_rows`, `aggregate` only after `mapped_rows` is confirmed
-
+*Always follow the public task/tool interface strictly for current work orders*
