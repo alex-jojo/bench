@@ -1,14 +1,14 @@
 # Qwen3-8B SkillState L2 skills
 
-This run froze 189 instance skills across 16 environments on 17 December 2026. Each `SKILL.md` preserves the exact model output, including whitespace. The counts below measure generation coverage. This run did not evaluate held-out cases.
+Qwen3-8B produced 192 frozen skills across 16 environments. Each `SKILL.md` preserves the exact model output, including whitespace. These counts measure generation coverage.
 
-| Family | Frozen skills | L2 groups | L1 sets from snapshot | Later L1 sets |
-| --- | ---: | ---: | ---: | ---: |
-| Boolean | 48 | 48 | 36 | 12 |
-| Dependency | 47 | 451 | 45 | 2 |
-| Multi-select | 48 | 360 | 48 | 0 |
-| State prediction | 46 | 204 | 46 | 0 |
-| **Total** | **189** | **1,063** | **175** | **14** |
+| Family | Frozen skills | L2 groups | L1 sets from snapshot | Later L1 sets | New L1 sets from rerun |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Boolean | 48 | 48 | 36 | 12 | 0 |
+| Dependency | 48 | 462 | 45 | 2 | 1 |
+| Multi-select | 48 | 360 | 48 | 0 | 0 |
+| State prediction | 48 | 216 | 46 | 0 | 2 |
+| **Total** | **192** | **1,086** | **175** | **14** | **3** |
 
 ## Browse by instance
 
@@ -27,7 +27,7 @@ Each link opens the frozen skill for one instance. Ledger and rail junction both
 
 | Environment | Instances |
 | --- | --- |
-| Component upgrade | [CU01](dependency/CU01/SKILL.md) · [CU02](dependency/CU02/SKILL.md) · [CU03](dependency/CU03/SKILL.md) · [CU04](dependency/CU04/SKILL.md) · [CU05](dependency/CU05/SKILL.md) · [CU06](dependency/CU06/SKILL.md) · [CU08](dependency/CU08/SKILL.md) · [CU09](dependency/CU09/SKILL.md) · [CU10](dependency/CU10/SKILL.md) · [CU11](dependency/CU11/SKILL.md) · [CU12](dependency/CU12/SKILL.md) |
+| Component upgrade | [CU01](dependency/CU01/SKILL.md) · [CU02](dependency/CU02/SKILL.md) · [CU03](dependency/CU03/SKILL.md) · [CU04](dependency/CU04/SKILL.md) · [CU05](dependency/CU05/SKILL.md) · [CU06](dependency/CU06/SKILL.md) · [CU07](dependency/CU07/SKILL.md) · [CU08](dependency/CU08/SKILL.md) · [CU09](dependency/CU09/SKILL.md) · [CU10](dependency/CU10/SKILL.md) · [CU11](dependency/CU11/SKILL.md) · [CU12](dependency/CU12/SKILL.md) |
 | Floor plan | [FP01](dependency/FP01/SKILL.md) · [FP02](dependency/FP02/SKILL.md) · [FP03](dependency/FP03/SKILL.md) · [FP04](dependency/FP04/SKILL.md) · [FP05](dependency/FP05/SKILL.md) · [FP06](dependency/FP06/SKILL.md) · [FP07](dependency/FP07/SKILL.md) · [FP08](dependency/FP08/SKILL.md) · [FP09](dependency/FP09/SKILL.md) · [FP10](dependency/FP10/SKILL.md) · [FP11](dependency/FP11/SKILL.md) · [FP12](dependency/FP12/SKILL.md) |
 | Ledger | [R01](dependency/R01/SKILL.md) · [R02](dependency/R02/SKILL.md) · [R03](dependency/R03/SKILL.md) · [R04](dependency/R04/SKILL.md) · [R05](dependency/R05/SKILL.md) · [R06](dependency/R06/SKILL.md) · [R07](dependency/R07/SKILL.md) · [R08](dependency/R08/SKILL.md) · [R09](dependency/R09/SKILL.md) · [R10](dependency/R10/SKILL.md) · [R11](dependency/R11/SKILL.md) · [R12](dependency/R12/SKILL.md) |
 | Workshop | [W01](dependency/W01/SKILL.md) · [W02](dependency/W02/SKILL.md) · [W03](dependency/W03/SKILL.md) · [W04](dependency/W04/SKILL.md) · [W05](dependency/W05/SKILL.md) · [W06](dependency/W06/SKILL.md) · [W07](dependency/W07/SKILL.md) · [W08](dependency/W08/SKILL.md) · [W09](dependency/W09/SKILL.md) · [W10](dependency/W10/SKILL.md) · [W11](dependency/W11/SKILL.md) · [W12](dependency/W12/SKILL.md) |
@@ -45,15 +45,15 @@ Each link opens the frozen skill for one instance. Ledger and rail junction both
 
 | Environment | Instances |
 | --- | --- |
-| Board | [P02](state_prediction/P02/SKILL.md) · [P03](state_prediction/P03/SKILL.md) · [P04](state_prediction/P04/SKILL.md) · [P05](state_prediction/P05/SKILL.md) · [P06](state_prediction/P06/SKILL.md) · [P07](state_prediction/P07/SKILL.md) · [P08](state_prediction/P08/SKILL.md) · [P09](state_prediction/P09/SKILL.md) · [P10](state_prediction/P10/SKILL.md) · [P11](state_prediction/P11/SKILL.md) · [P12](state_prediction/P12/SKILL.md) |
+| Board | [P01](state_prediction/P01/SKILL.md) · [P02](state_prediction/P02/SKILL.md) · [P03](state_prediction/P03/SKILL.md) · [P04](state_prediction/P04/SKILL.md) · [P05](state_prediction/P05/SKILL.md) · [P06](state_prediction/P06/SKILL.md) · [P07](state_prediction/P07/SKILL.md) · [P08](state_prediction/P08/SKILL.md) · [P09](state_prediction/P09/SKILL.md) · [P10](state_prediction/P10/SKILL.md) · [P11](state_prediction/P11/SKILL.md) · [P12](state_prediction/P12/SKILL.md) |
 | Queue editor | [Q01](state_prediction/Q01/SKILL.md) · [Q02](state_prediction/Q02/SKILL.md) · [Q03](state_prediction/Q03/SKILL.md) · [Q04](state_prediction/Q04/SKILL.md) · [Q05](state_prediction/Q05/SKILL.md) · [Q06](state_prediction/Q06/SKILL.md) · [Q07](state_prediction/Q07/SKILL.md) · [Q08](state_prediction/Q08/SKILL.md) · [Q09](state_prediction/Q09/SKILL.md) · [Q10](state_prediction/Q10/SKILL.md) · [Q11](state_prediction/Q11/SKILL.md) · [Q12](state_prediction/Q12/SKILL.md) |
-| Rail junction | [R02](state_prediction/R02/SKILL.md) · [R03](state_prediction/R03/SKILL.md) · [R04](state_prediction/R04/SKILL.md) · [R05](state_prediction/R05/SKILL.md) · [R06](state_prediction/R06/SKILL.md) · [R07](state_prediction/R07/SKILL.md) · [R08](state_prediction/R08/SKILL.md) · [R09](state_prediction/R09/SKILL.md) · [R10](state_prediction/R10/SKILL.md) · [R11](state_prediction/R11/SKILL.md) · [R12](state_prediction/R12/SKILL.md) |
+| Rail junction | [R01](state_prediction/R01/SKILL.md) · [R02](state_prediction/R02/SKILL.md) · [R03](state_prediction/R03/SKILL.md) · [R04](state_prediction/R04/SKILL.md) · [R05](state_prediction/R05/SKILL.md) · [R06](state_prediction/R06/SKILL.md) · [R07](state_prediction/R07/SKILL.md) · [R08](state_prediction/R08/SKILL.md) · [R09](state_prediction/R09/SKILL.md) · [R10](state_prediction/R10/SKILL.md) · [R11](state_prediction/R11/SKILL.md) · [R12](state_prediction/R12/SKILL.md) |
 | Tank | [TK01](state_prediction/TK01/SKILL.md) · [TK02](state_prediction/TK02/SKILL.md) · [TK03](state_prediction/TK03/SKILL.md) · [TK04](state_prediction/TK04/SKILL.md) · [TK05](state_prediction/TK05/SKILL.md) · [TK06](state_prediction/TK06/SKILL.md) · [TK07](state_prediction/TK07/SKILL.md) · [TK08](state_prediction/TK08/SKILL.md) · [TK09](state_prediction/TK09/SKILL.md) · [TK10](state_prediction/TK10/SKILL.md) · [TK11](state_prediction/TK11/SKILL.md) · [TK12](state_prediction/TK12/SKILL.md) |
 
 ## Inputs and generation
 
-The writer reused 175 [selected L1 sets](../L1-verified/) from `d23a531c` and 14 sets that finished Predict Cross verification later. It used the selected cards and 20 public training histories per instance. The [current L1 collection](../coverage.json) includes all 189 selections. CU07 had only a draft, and the available state prediction sets for P01 and R01 used older prompts. These three instances were excluded.
+On December 17, 2026, the writer at revision `e592fb9b` used 175 [selected L1 sets](../L1-verified/) from `d23a531c` and 14 sets that finished Predict Cross verification later. On December 19, revision `a0a3b7bc` generated fresh L1 drafts, checked them with Predict Cross and synthesized L2 for [component upgrade CU07](dependency/CU07/SKILL.md), [board P01](state_prediction/P01/SKILL.md) and [rail junction R01](state_prediction/R01/SKILL.md). Both runs used 20 public training histories per instance. The [L1 collection](../coverage.json) includes all 192 selections.
 
-The [system prompt](SYSTEM.txt) asks the writer to check for conflicting L1 claims and resolve them using observed training triples. The [prompt code](../../../../algorithm/skillstate/llm_replay/l2_prompts.py) supplies the environment reference separately. Qwen3-8B used writer revision `e592fb9b` at temperature 0.6 with replay disabled.
+The [system prompt](SYSTEM.txt) asks the writer to check for conflicting L1 claims and resolve them using observed training triples. The [prompt code](../../../../algorithm/skillstate/llm_replay/l2_prompts.py) supplies the environment reference separately. Both runs used the same system prompt at temperature 0.6 with replay disabled.
 
-The [coverage record](coverage.json) lists each skill, its group count, the source run and the SHA-256 digests of the selected L1 `skills.json` and frozen L2 text. To verify the files, run `sha256sum -c SHA256SUMS` from the [SkillState directory](../).
+The [coverage record](coverage.json) lists each skill, its group count, the source run and the SHA-256 digests of the selected L1 `skills.json` and frozen L2 text. The top-level run ID and writer revision describe the December 17 run. The three December 19 entries specify their own run ID and writer revision. To verify the files, run `sha256sum -c SHA256SUMS` from the [SkillState directory](../).

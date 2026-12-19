@@ -3,6 +3,8 @@
 Qwen3-8B generated these skills for 192 instances in 16 benchmark environments.
 Files are grouped by method, family and instance.
 
+[SkillState](skillstate/README.md) covers all 192 instances with L1 drafts, Predict Cross selections and [frozen L2 skills](skillstate/L2/README.md). The [SkillState checksums](skillstate/SHA256SUMS) cover these files separately from the methods below.
+
 The original snapshot dates to December 3, 2026. On December 17, 2026 (UTC+8), Qwen3-8B regenerated all 192 [qwen_one](qwen_one/) skills at benchmark revision [`d23a531c`](https://github.com/alex-jojo/bench/commit/d23a531cb75c146d7e9a55ea48075216de2a8bcd). Each skill comes from a single prompt containing 20 public training trajectories for that instance.
 
 On December 17, 2026 (UTC+8), Qwen3-8B completed all 192 [qwen_twenty](qwen_twenty/) instance sets at revision [`d23a531c`](https://github.com/alex-jojo/bench/commit/d23a531cb75c146d7e9a55ea48075216de2a8bcd). Each set contains 20 individual trajectory skills and their ordered concatenation, for a total of 3,840 individual skills. For W02, the model regenerated R15 and reused the other 19 skills.
@@ -36,4 +38,4 @@ The family directories are `boolean`, `multi_select`, `dependency` and `state_pr
 
 For SkillPyramid, `pyramid/` contains the frozen instance tree. `cases/<case>/TASK_SKILL.md` contains the skill generated using that case's public opening. For the twenty-trajectory method, `individual_skills/` holds the individual texts and `SKILL.md` holds their frozen concatenation when available.
 
-[Coverage and source runs](coverage.json) record every planned group, including missing outputs, and the SkillRefiner format status separately from scoring. [SHA-256 checksums](SHA256SUMS) cover every published file except the checksum list itself.
+[Coverage and source runs](coverage.json) record every planned group, including missing outputs, and the SkillRefiner format status separately from scoring. [SHA-256 checksums](SHA256SUMS) cover this index, the coverage record and the eight methods in the table.

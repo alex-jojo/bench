@@ -1,24 +1,26 @@
 # SkillState skills from Qwen3-8B
 
-Browse the [189 frozen L2 skills](L2/README.md) by family and instance. The [L2 coverage record](L2/coverage.json) identifies the L1 inputs used for each skill, including 14 selections added after the initial L1 snapshot.
+Browse the [192 frozen L2 skills](L2/README.md) by family and instance. The [L2 coverage record](L2/coverage.json) identifies the L1 inputs used for each skill, including the three sets regenerated on December 19.
 
 ## L1 cards
 
-This snapshot covers the public training histories of 16 environments. Each instance has 20 histories. The [draft prompt versions](../../../algorithm/skillstate/README.md#predict-cross-prompts) match revision `e592fb9b`. The source runs used several writer revisions. On December 18, 2026, we added 14 verified selections and seven missing draft sets. All 189 selected sets now match the L2 input checksums. For the 14 updated instances, the per-instance sample time supersedes the initial source sample time.
+Qwen3-8B used 20 public training histories per instance across 16 environments. The [draft prompts](../../../algorithm/skillstate/README.md#predict-cross-prompts) match revision `e592fb9b`. Each of the 192 selected sets matches the L1 input checksum of its frozen L2 skill.
+
+On December 18, 2026, we added 14 verified selections and seven missing draft sets. On December 19, the writer regenerated both L1 stages and L2 for component upgrade CU07, board P01 and rail junction R01 at revision `a0a3b7bc`. The new CU07 draft replaces the earlier draft. Per-instance sample times take precedence over the original source sample times.
 
 | Family | Planned | Draft sets | Selected sets | Draft cards | Selected cards | Passed | Unresolved |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Boolean | 48 | 48 | 48 | 350 | 350 | 3 | 347 |
-| Dependency | 48 | 48 | 47 | 690 | 674 | 322 | 352 |
-| State prediction | 48 | 46 | 46 | 644 | 644 | 179 | 465 |
+| Dependency | 48 | 48 | 48 | 690 | 690 | 332 | 358 |
+| State prediction | 48 | 48 | 48 | 675 | 675 | 192 | 483 |
 | Multi-select | 48 | 48 | 48 | 582 | 582 | 264 | 318 |
-| Total | 192 | 190 | 189 | 2266 | 2250 | 768 | 1482 |
+| Total | 192 | 192 | 192 | 2297 | 2297 | 791 | 1506 |
 
 ## Reading the snapshot
 
 - [L1](L1/) contains every complete set of initial drafts. [L1-verified](L1-verified/) contains the selections from completed Predict Cross checks. A selected card can still be unresolved. See the selected manifest for its round and outcome.
 - Each instance directory includes the original `skills.json` and `manifest.json` plus a readable `L1_LIBRARY.md`. The Markdown previews normalize spacing and use backslashes for hard line breaks. Use the JSON for exact text. Attempt and review paths refer to the original run. The L1 snapshot omits request logs, individual reports and held-out evaluations.
-- [Coverage](coverage.json) records the source revision, sample time and writer status for every planned instance. For retries, both stages come from the same attempt. An unfinished or failed writer can still have a complete set of initial drafts. Older prompts and partial sets are excluded.
+- [Coverage](coverage.json) records the source revision, sample time and writer status for every planned instance. For retries, both stages come from the same attempt. The source records distinguish the original runs from the December 19 rerun.
 - [SHA256SUMS](SHA256SUMS) covers all other files in this directory. Run `sha256sum -c SHA256SUMS` here to verify the snapshot.
 
 ## Finding and reusing a set
@@ -92,7 +94,7 @@ Draft prompt version `dependency_inventory_predict_v3`.
 | CU04 | [16 cards](L1/dependency/CU04/L1_LIBRARY.md) | [16 cards](L1-verified/dependency/CU04/L1_LIBRARY.md) | 10 / 16 | Selection complete |
 | CU05 | [15 cards](L1/dependency/CU05/L1_LIBRARY.md) | [15 cards](L1-verified/dependency/CU05/L1_LIBRARY.md) | 8 / 15 | Selection complete |
 | CU06 | [16 cards](L1/dependency/CU06/L1_LIBRARY.md) | [16 cards](L1-verified/dependency/CU06/L1_LIBRARY.md) | 7 / 16 | Selection complete |
-| CU07 | [16 cards](L1/dependency/CU07/L1_LIBRARY.md) | — | — | Draft only, writer failed |
+| CU07 | [16 cards](L1/dependency/CU07/L1_LIBRARY.md) | [16 cards](L1-verified/dependency/CU07/L1_LIBRARY.md) | 10 / 16 | Selection complete |
 | CU08 | [17 cards](L1/dependency/CU08/L1_LIBRARY.md) | [17 cards](L1-verified/dependency/CU08/L1_LIBRARY.md) | 5 / 17 | Selection complete |
 | CU09 | [17 cards](L1/dependency/CU09/L1_LIBRARY.md) | [17 cards](L1-verified/dependency/CU09/L1_LIBRARY.md) | 10 / 17 | Selection complete |
 | CU10 | [16 cards](L1/dependency/CU10/L1_LIBRARY.md) | [16 cards](L1-verified/dependency/CU10/L1_LIBRARY.md) | 7 / 16 | Selection complete |
@@ -141,7 +143,7 @@ Draft prompt version `state_transition_predict_v4`.
 
 | Instance | Draft | Selected | Passed / checked | Status at collection |
 | --- | --- | --- | ---: | --- |
-| P01 | — | — | — | Older prompt excluded |
+| P01 | [22 cards](L1/state_prediction/P01/L1_LIBRARY.md) | [22 cards](L1-verified/state_prediction/P01/L1_LIBRARY.md) | 13 / 22 | Selection complete |
 | P02 | [22 cards](L1/state_prediction/P02/L1_LIBRARY.md) | [22 cards](L1-verified/state_prediction/P02/L1_LIBRARY.md) | 14 / 22 | Selection complete |
 | P03 | [26 cards](L1/state_prediction/P03/L1_LIBRARY.md) | [26 cards](L1-verified/state_prediction/P03/L1_LIBRARY.md) | 14 / 26 | Selection complete |
 | P04 | [25 cards](L1/state_prediction/P04/L1_LIBRARY.md) | [25 cards](L1-verified/state_prediction/P04/L1_LIBRARY.md) | 13 / 25 | Selection complete |
@@ -165,7 +167,7 @@ Draft prompt version `state_transition_predict_v4`.
 | Q10 | [9 cards](L1/state_prediction/Q10/L1_LIBRARY.md) | [9 cards](L1-verified/state_prediction/Q10/L1_LIBRARY.md) | 0 / 9 | Selection complete |
 | Q11 | [9 cards](L1/state_prediction/Q11/L1_LIBRARY.md) | [9 cards](L1-verified/state_prediction/Q11/L1_LIBRARY.md) | 3 / 9 | Selection complete |
 | Q12 | [9 cards](L1/state_prediction/Q12/L1_LIBRARY.md) | [9 cards](L1-verified/state_prediction/Q12/L1_LIBRARY.md) | 1 / 9 | Selection complete |
-| R01 | — | — | — | Older prompt excluded |
+| R01 | [9 cards](L1/state_prediction/R01/L1_LIBRARY.md) | [9 cards](L1-verified/state_prediction/R01/L1_LIBRARY.md) | 0 / 9 | Selection complete |
 | R02 | [9 cards](L1/state_prediction/R02/L1_LIBRARY.md) | [9 cards](L1-verified/state_prediction/R02/L1_LIBRARY.md) | 0 / 9 | Selection complete |
 | R03 | [9 cards](L1/state_prediction/R03/L1_LIBRARY.md) | [9 cards](L1-verified/state_prediction/R03/L1_LIBRARY.md) | 0 / 9 | Selection complete |
 | R04 | [9 cards](L1/state_prediction/R04/L1_LIBRARY.md) | [9 cards](L1-verified/state_prediction/R04/L1_LIBRARY.md) | 1 / 9 | Selection complete |

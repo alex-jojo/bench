@@ -10,7 +10,7 @@ The Qwen collections cover 192 planned instances across 16 environments. The Sol
 
 ## Qwen3-8B SkillState
 
-Browse the [189 frozen L2 skills](8b%20skill/skillstate/L2/README.md) by environment and instance. The [L2 coverage record](8b%20skill/skillstate/L2/coverage.json) links each output to its source L1 selection.
+Browse the [192 frozen L2 skills](8b%20skill/skillstate/L2/README.md) by environment and instance. The [L2 coverage record](8b%20skill/skillstate/L2/coverage.json) links each output to its source L1 selection.
 
 See the [L1 card index](8b%20skill/skillstate/README.md) for original drafts, selections after cross-verification and unresolved counts by instance. These intermediate cards have their own [coverage record](8b%20skill/skillstate/coverage.json) and [checksums](8b%20skill/skillstate/SHA256SUMS), separate from the frozen model collections.
 
