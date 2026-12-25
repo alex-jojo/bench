@@ -8,6 +8,16 @@ The Qwen collections cover 192 planned instances across 16 environments. The Sol
 | --- | --- | --- | --- | --- |
 | [4b skill](4b%20skill/) | [8b skill](8b%20skill/) | [14b skill](14b%20skill/) | [sol high](sol%20high/) | [Astra xhigh](Astra%20xhigh/) |
 
+## Frozen skills from the December 25–26 retries
+
+| Writer | Method | Frozen instances |
+| --- | --- | --- |
+| Qwen3-8B | [Trace2Skill with success evidence](8b%20skill/trace2skill_success_evidence/coverage.json) | [CU02](8b%20skill/trace2skill_success_evidence/dependency/CU02/SKILL.md), [GB12](8b%20skill/trace2skill_success_evidence/multi_select/GB12/SKILL.md), [OL11](8b%20skill/trace2skill_success_evidence/multi_select/OL11/SKILL.md) |
+| Qwen3-14B | [SkillRefiner v5 with instance_rules_v2](14b%20skill/skillrefiner_v5_instance_rules_v2/coverage.json) | [R12](14b%20skill/skillrefiner_v5_instance_rules_v2/state_prediction/R12/SKILL.md) |
+| Qwen3-14B | [SkillState L2](14b%20skill/skillstate/coverage.json) | [CU04](14b%20skill/skillstate/L2/dependency/CU04/SKILL.md), [OL03](14b%20skill/skillstate/L2/multi_select/OL03/SKILL.md) |
+
+Each method links to the generation record for these retries. The original collections retain their own version and coverage records.
+
 ## Qwen3-8B SkillState
 
 Browse the [192 frozen L2 skills](8b%20skill/skillstate/L2/README.md) by environment and instance. The [L2 coverage record](8b%20skill/skillstate/L2/coverage.json) links each output to its source L1 selection.
