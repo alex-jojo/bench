@@ -4,6 +4,7 @@ from pathlib import Path
 import unittest
 
 from .protocol import OFFICES, ProtocolOrder, cases_for
+from .training import recipes
 
 
 def send(ep, name):
@@ -42,6 +43,30 @@ def shortest_deliveries(ep, tools):
 
 
 class ProtocolTest(unittest.TestCase):
+    def test_public_training_feedback(self):
+        data = Path(__file__).parent / "data" / "public" / "instances"
+        for office in OFFICES:
+            with self.subTest(office=office):
+                path = data / office / "TRAINING20.jsonl"
+                rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+                self.assertEqual(len(rows), 20)
+                for row, (generated, ep, _) in zip(rows, recipes(office), strict=True):
+                    self.assertEqual(row, generated)
+                    self.assertNotIn("author_only", json.dumps(row))
+                    points = 0
+                    for step in row["steps"]:
+                        name = step["action"]["name"]
+                        _, receipt = send(ep, name)
+                        self.assertEqual(step["observation"], receipt)
+                        status = receipt["operation"]["status"]
+                        credit = status == "publication_accepted" or (
+                            status == "processing_completed" and name in ep.needed)
+                        self.assertEqual(step["reward"], int(credit))
+                        points += int(credit)
+                        self.assertEqual(receipt["process_score"], points / (len(ep.needed) + 1))
+                    self.assertEqual(receipt["process_score"], ep.grade()["necessary_output_process_score"])
+                    self.assertEqual(row["outcome"]["task_success"], ep.success)
+
     def test_evaluation_orders(self):
         data = Path(__file__).parent / "data"
         ids = [f"T{number:02d}" for number in range(1, 13)]
@@ -69,7 +94,9 @@ class ProtocolTest(unittest.TestCase):
                 self.assertEqual(shortest_deliveries(ep, tools),
                                  (key["minimum_total_calls"], key["optimal_order_count"]))
                 for name in key["one_optimal_plan"]:
-                    send(ep, name)
+                    _, receipt = send(ep, name)
+                    self.assertNotIn("process_score", receipt)
+                    self.assertNotIn("reward", receipt)
                 grade = ep.grade()
                 self.assertTrue(grade["success_and_optimal"])
                 self.assertEqual(grade["actual_calls"], key["minimum_total_calls"])

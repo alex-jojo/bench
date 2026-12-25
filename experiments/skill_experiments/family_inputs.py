@@ -24,6 +24,13 @@ FAMILIES = {
 
 # Both the ledger and the railway use R01-R12. Route by family as well as prefix.
 INDUCTION_CONTEXT = {
+    ("dependency", "FP"): (
+        "Infer the processing dependencies and publication requirements from the work orders. "
+        "A step earns reward 1 for completing a required operation or an accepted publication. "
+        "Other actions earn 0, even if processing succeeded. The cumulative process_score divides "
+        "earned points by the number of initially missing required operations plus one. "
+        "Use outcome.task_success to check whether the final delivery was accepted."
+    ),
     ("dependency", "R"): (
         "Use the work order and tool descriptions in the public interface to infer processing "
         "dependencies and publication requirements. Read each action with its receipt and step reward. "
@@ -76,6 +83,8 @@ class FamilyInputs:
             self.skill_schema = bool_protocol.SKILL_SCHEMA
             return
         self.skill_schema = f"{family}/{self.prefix}/qwen-trajectories-v1"
+        if family == "dependency" and self.prefix == "FP":
+            self.skill_schema += "/process-feedback-v2"
         if family == "multi_select" and self.prefix == "OL":
             from onboarding_letter_env.transcript import HISTORY_VERSION
             self.skill_schema += "/section-ids-v3/" + HISTORY_VERSION

@@ -91,8 +91,10 @@ def recipes(office):
         steps = []
         for turn, name in enumerate(probe.actions, 1):
             action = {"name": name, "arguments": {"work_order_id": ep.order["work_order_id"]}}
-            receipt = ep.step(json.dumps({"action": action}))["observation"]
-            steps.append({"step": turn, "action": action, "observation": receipt})
+            transition = ep.step(json.dumps({"action": action}))
+            # Match the grouped ledger history schema without exposing private diagnostics.
+            steps.append({"step": turn, "action": action, "observation": transition["observation"],
+                          "reward": transition["backend_transition_author_only"]["reward"]})
         if not ep.done or ep.grade()["task_success"] != probe.success:
             raise ValueError(f"Floor-plan training replay failed in {office}/{ident}")
         record = {"id": ident, "instance_id": office, "initial": ep.order, "steps": steps,

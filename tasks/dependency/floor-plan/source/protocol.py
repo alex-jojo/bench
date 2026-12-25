@@ -120,10 +120,11 @@ class ProtocolOrder(GroupedOrder):
     @classmethod
     def training_order(cls, office, ident, target, supplied):
         episode = cls.__new__(cls)
-        episode._initialize(office, f"floor-plan-{office}-training-{ident}", target, supplied)
+        episode._initialize(office, f"floor-plan-{office}-training-{ident}", target, supplied,
+                            show_process_score=True)
         return episode
 
-    def _initialize(self, office, order_id, target, supplied):
+    def _initialize(self, office, order_id, target, supplied, *, show_process_score=False):
         self.rules = processing_rules(office)
         self.required_output = target
         self.targets = ("floor_slabs", "walls_with_openings") if target == "complete_model" else (target,)
@@ -147,7 +148,7 @@ class ProtocolOrder(GroupedOrder):
         self.completed = []
         self.needed = set().union(*(required_operations(self.rules, self.available, t) for t in self.targets))
         self.minimum_calls = len(self.needed) + 1
-        self._start_scoring()
+        self._start_scoring(show_process_score=show_process_score)
 
     def reference(self):
         return json.dumps({

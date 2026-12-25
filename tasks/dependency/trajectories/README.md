@@ -29,7 +29,7 @@ Open a case under its instance directory. For example, `CU01/CU01-R01/turns.json
 
 ## Reproduce the evidence check
 
-Workshop, grouped ledger and component installation expose cumulative `process_score` in every public action receipt, including the terminal receipt. The score starts at zero. Each newly completed required operation and the accepted submission earn one share of the total (the number of initially missing required operations plus one). Other actions retain the previous score, including actions that end the order in failure. Each subsequent request includes the preceding receipt with its score. The final receipt agrees with `necessary_output_process_score` in the grade.
+All four environments expose cumulative `process_score` in every public training receipt, including the terminal receipt. The score starts at zero. Each newly completed required operation and the accepted submission earn one share of the total (the number of initially missing required operations plus one). Other actions retain the previous score, including actions that end the order in failure. Each subsequent request includes the preceding receipt with its score. The final receipt agrees with `necessary_output_process_score` in the grade.
 
 From the repository root, run the following commands with Python 3.10 or later.
 
