@@ -1,30 +1,35 @@
-# Create Walls with Openings Workflow
+# Wall Openings Preparation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate walls_with_openings by extruding wall footprints, resolving door positions, and cutting openings using calibrated plan data.
+Prepare walls with scheduled openings by executing the validated wall preparation sequence to generate `walls_with_openings`.
 
 ## Possible Strategies
-1. Confirm wall_solids existence via inspect (required for cut_openings)
-2. Resolve door positions using existing axes data
-3. Execute cut_openings with wall_solids and door_positions
+1. Reuse the validated `wall-preparation-sequence` to generate required intermediate outputs.
+2. Confirm prerequisites (`assembled_plan`, `metric_mosaic`) are present.
+3. Execute sequential processing to produce `walls_with_openings`.
 
 ## Retrieved Lessons
-- **Extrusion dependency**: wall_solids must exist before cut_openings (from dependency-fp06-r04)
-- **Position resolution**: door_positions require wall_axes and split_axes (from dependency-fp06-r05)
-- **Calibration foundation**: metric_mosaic provides necessary alignment for openings (from dependency-fp06-r16)
+- **wall-preparation-sequence**: Provides full wall preparation pipeline including door position resolution and opening cuts.
+- **dependency-fp06-r05**: Confirms `cut_openings` depends on `wall_solids` and `door_positions` from prior steps.
+- **dependency-fp06-r08**: Validates reuse of foundational sequence for openings workflow.
 
 ## Execution Checklist
-- [ ] **Inspect inventory** to confirm wall_solids availability
-- [ ] **Resolve door positions** using wall_axes and split_axes
-- [ ] **Cut openings** in wall_solids with resolved door positions
-- [ ] **Verify** walls_with_openings is in inventory before publishing
+- **Check Prerequisites**: Confirm `assembled_plan` and `metric_mosaic` are in inventory.
+- **Execute Wall Preparation**: Run `wall-preparation-sequence` to generate:
+  - `wall_network` (from `extract_wall_axes` → `split_intersections` → `weld_endpoints`)
+  - `wall_footprints` (from `build_wall_footprints`)
+  - `wall_solids` (from `extrude_walls`)
+  - `door_positions` (from `resolve_door_positions`)
+  - `walls_with_openings` (from `cut_openings`)
+- **Verify Output**: Confirm `walls_with_openings` is in inventory.
+- **Submit Deliverable**: Use `publish` to export the final output.
 
 ## Cautions
-- Requires wall_solids input not explicitly listed in starting_stock
-- Depends on correct axis calibration from metric_mosaic
-- Cannot proceed without door_positions or wall_solids
-- Submission requires all artifacts (walls_with_openings, room_boundaries, floor_slabs) per complete-model-sequence
+- **Resource Limits**: Monitor work units (12 available) and remaining calls (14).
+- **Single-Use Rule**: Avoid repeating completed operations like `cut_openings`.
+- **Dependency Chain**: Ensure `door_positions` and `wall_solids` are available before `cut_openings`.
+- **Inventory Validation**: Always check `available_outputs` after each step to avoid missing prerequisites.
 
 Current observations and environment feedback always override this skill.

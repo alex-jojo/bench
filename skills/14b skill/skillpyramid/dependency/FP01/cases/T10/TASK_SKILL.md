@@ -1,29 +1,36 @@
-# Resolve Door Positions Workflow  
+# Door Position Resolution Workflow  
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
 ## Purpose  
-Coordinate-resolution task to generate `door_positions` from a supplied drawing with source sheets.  
+Resolve door positions in model coordinates (`door_positions`) by assembling drawing fragments, calibrating metrics, and processing wall networks  
 
 ## Possible Strategies  
-1. **Direct Resolution**: If `door_positions` is already in inventory, submit directly.  
-2. **Full Workflow**: If `door_positions` is missing, assemble the drawing, process wall axes, and resolve door positions in sequence.  
+1. Assemble source_sheets into a unified plan  
+2. Calibrate fragments for metric alignment  
+3. Process wall axes into a connected network  
+4. Resolve door positions using scheduled openings  
 
 ## Retrieved Lessons  
-- **dependency-fp01-r07**: `resolve_door_positions` must be executed after wall axes (`split_axes`) or assembled plan (`assembled_plan`) are available.  
-- **dependency-fp01-r13**: `resolve_door_positions` depends on a completed `wall_network`, which requires `extract_wall_axes`, `split_intersections`, and `weld_endpoints`.  
+- **dependency-fp01-r16** confirms that `resolve_door_positions` must follow plan preparation to use the resulting `wall_network`  
+- **dependency-fp01-r13** validates that wall footprints and network formation are prerequisites for door positioning  
+- **dependency-fp01-r08** emphasizes inventory checks for `door_positions` and resource constraints  
 
 ## Execution Checklist  
-1. **Verify Inventory**: Use `inspect` to confirm if `door_positions` is already in `available_outputs`.  
-2. **Assemble Drawing**: If missing, run `stitch_sheets` to combine source sheets into `assembled_plan`.  
-3. **Process Wall Axes**:  
-   - Run `extract_wall_axes` → `split_intersections` → `weld_endpoints` to generate `wall_network`.  
-4. **Resolve Door Positions**: Execute `resolve_door_positions` to produce `door_positions`.  
-5. **Confirm Output**: Ensure `door_positions` is in inventory before calling `publish`.  
+1. **Inspect** available_outputs to confirm starting_stock contains source_sheets  
+2. **Stitch_sheets** to produce assembled_plan (if not already present)  
+3. **Calibrate_east_sheet** and **calibrate_west_sheet** to generate east_metric/west_metric  
+4. **Extract_wall_axes** to produce wall_axes  
+5. **Split_intersections** to produce split_axes  
+6. **Weld_endpoints** to form wall_network  
+7. **Trace_rooms** to generate room_boundaries  
+8. **Resolve_door_positions** to produce door_positions  
+9. **Publish** only when door_positions is confirmed in inventory  
 
 ## Cautions  
-- **Prerequisites Required**: `resolve_door_positions` cannot be called without a completed `wall_network` or `assembled_plan`.  
-- **Single Use**: Repeating `resolve_door_positions` or using incomplete inputs voids the order.  
-- **Inventory Checks**: Always confirm `door_positions` is present before submission to avoid publication rejection.  
+- Avoid repeating operations like stitch_sheets if assembled_plan already exists  
+- Verify wall_network validity before resolving door positions  
+- Ensure work_units and remaining_calls suffice for all steps  
+- Do not skip plan-preparation steps even if partial outputs exist  
 
 Current observations and environment feedback always override this skill.

@@ -3,32 +3,34 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Architectural modeling to deliver `floor_slabs` for enclosed rooms using pre-assembled plan data.
+Architectural-modeling task to deliver floor slabs (`floor_slabs`) for all enclosed rooms identified in the assembled plan.
 
 ## Possible Strategies
-1. Extract wall axes from `assembled_plan` and process them through splitting, welding, and room boundary tracing to enable slab generation
-2. Leverage pre-calibrated metrics (`east_metric`, `west_metric`) without re-calibrating fragments
-3. Use direct slab generation from room boundaries without unnecessary intermediate steps
+1. Ensure wall axes are extracted from the assembled plan
+2. Process wall axes through splitting intersections and welding endpoints to form a complete wall network
+3. Trace room boundaries from the wall network
+4. Generate floor slabs for each identified room
+5. Submit via `publish` when all required outputs are confirmed
 
 ## Retrieved Lessons
-- Room boundary identification (via `trace_rooms`) is prerequisite for slab generation (dependency-fp11-r13)
-- Workflow requires sequential processing: `split_intersections` → `weld_endpoints` → `trace_rooms` → `build_floor_slabs` (dependency-fp11-r20)
-- Assembled plan data enables direct wall axis extraction without fragment recalibration (dependency-fp11-r11)
+- **floor-plan-model-assembly-workflow**: Confirms sequential dependencies for wall-axis processing and room boundary identification
+- **dependency-fp11-r11**: Validates that `trace_rooms` must precede `build_floor_slabs` and that door-related operations are irrelevant for this deliverable
+- **dependency-fp11-r13**: Establishes the critical sequence `weld_endpoints → trace_rooms → build_floor_slabs` when starting with `assembled_plan`
 
 ## Execution Checklist
-1. [Inspect] Confirm presence of `assembled_plan` and pre-calibrated metrics (`east_metric`, `west_metric`) in starting_stock
-2. [Extract Wall Axes] If `wall_axes` not in inventory, execute `extract_wall_axes` on `assembled_plan`
-3. [Split Axes] If `split_axes` not in inventory, execute `split_intersections` on `wall_axes`
-4. [Weld Endpoints] If `wall_network` not in inventory, execute `weld_endpoints` on `split_axes`
-5. [Trace Rooms] If `room_boundaries` not in inventory, execute `trace_rooms` on `wall_network`
-6. [Build Slabs] Execute `build_floor_slabs` using `room_boundaries` as input
-7. [Verify] Confirm `floor_slabs` exists in inventory
-8. [Publish] Use `publish` tool when all required outputs are confirmed
+1. **Verify assembled_plan is complete** (already in starting_stock)
+2. **Extract wall axes** (via `extract_wall_axes`) if not already present in inventory
+3. **Split wall axes intersections** (via `split_intersections`) to create `split_axes`
+4. **Weld wall endpoints** (via `weld_endpoints`) to form `wall_network`
+5. **Trace enclosed rooms** (via `trace_rooms`) to generate `room_boundaries`
+6. **Build floor slabs** (via `build_floor_slabs`) using room boundaries
+7. **Confirm inventory contains `floor_slabs`** before submission
+8. **Publish deliverable** using `publish` tool when all requirements are met
 
 ## Cautions
-- Avoid recalibrating fragments (`calibrate_east_sheet`, `calibrate_west_sheet`) as metrics are already present in starting_stock
-- Ensure wall network topology is complete and non-intersecting before tracing rooms
-- Do not execute `resolve_door_positions` or `cut_openings` as they are unnecessary for `floor_slabs` delivery
-- Verify all intermediate outputs (`split_axes`, `wall_network`, `room_boundaries`) before proceeding to slab generation
+- Never execute `resolve_door_positions` or `cut_openings` as they are irrelevant to floor slab delivery
+- Ensure `split_intersections` and `weld_endpoints` complete successfully before tracing rooms
+- Publication fails if `floor_slabs` is not confirmed in inventory
+- Avoid redundant processing of already completed operations (e.g., `stitch_sheets` is already in starting_stock)
 
 Current observations and environment feedback always override this skill.

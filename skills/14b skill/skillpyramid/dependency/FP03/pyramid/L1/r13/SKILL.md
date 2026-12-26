@@ -1,35 +1,32 @@
 ---
 name: dependency-fp03-r13
 description: |
-  Wall Model Preparation Pipeline with Reused Floor Slab Workflow
+  Provisional Skill: **Wall Opening Delivery Workflow**
 ---
 
-# Wall Model Preparation Pipeline with Reused Floor Slab Workflow
+### Provisional Skill: **Wall Opening Delivery Workflow**
 
-## Purpose
-Provide a pipeline for generating walls_with_openings by reusing a shared floor slab workflow and adding door resolution and wall cutting steps.
+**Supported Rules:**  
+- To deliver `walls_with_openings`, **extrude_walls** and **cut_openings** must be executed in sequence.  
+- **Stitch_sheets** and **calibrate_*_sheet** operations alone are insufficient for publication, as observed in trajectory R13 (publication rejected despite assembled_plan, east_metric, and west_metric).  
 
-## When to Use
-When starting with uncalibrated drawing fragments and needing to generate walls_with_openings as output, building on the shared floor slab workflow.
+**Applicability:**  
+- This rule applies when the target is `walls_with_openings` and the starting_stock includes `source_sheets`.  
+- Trajectory R13 confirms that missing **extrude_walls** and **cut_openings** voids the candidate for publication.  
 
-## Inputs / Expected Context
-- Uncalibrated east/west drawing fragments (source_sheets)
-- Starting_stock containing west_metric/east_metric calibration data
-- Available_outputs including assembled_plan, wall_axes, split_axes, wall_network, room_boundaries
+**Unresolved Cases:**  
+- Alternative dependencies (e.g., [reuse skill: trace-rooms-for-room-boundaries | when: wall_network available | provides: room_boundaries]) are not tested in this trajectory and cannot be ruled out.  
+- The role of `resolve_door_positions` or `weld_endpoints` in enabling `cut_openings` remains unverified.  
 
-## Workflow
-1. [reuse skill: calibrate-stitch-process-axes-trace-build | when: floor slab generation needed | provides: floor_slabs and room_boundaries]
-2. Generate wall_solids via extrude_walls (untested in this trajectory)
-3. Resolve door positions via resolve_door_positions (untested)
-4. Cut openings in wall_solids via cut_openings
+**Observations from R13:**  
+- After calibrating sheets and stitching, the inventory lacked `wall_solids` (required for `cut_openings`).  
+- Publication failed because `walls_with_openings` was not in the confirmed inventory.  
 
-## Verification
-Confirm presence of walls_with_openings in inventory after execution
+**Evidence-Ruled-Out Possibility:**  
+- Publishing without completing `extrude_walls` and `cut_openings` is invalid (trajectory R13 outcome).  
 
-## Constraints / Guardrails
-- Requires execution of extrude_walls and resolve_door_positions after reusing the shared workflow
-- Cannot be used if wall_solids or door_positions are already pre-processed
-- Reuse only when starting_stock lacks pre-processed wall_network or room_boundaries
+**Untested Possibility:**  
+- Whether [reuse skill: trace-rooms-for-room-boundaries | when: wall_network available | provides: room_boundaries] or `build_wall_footprints` could generate intermediate outputs to enable `extrude_walls` (not addressed in R13).  
 
-## Output
-- walls_with_openings (wall solids with openings)
+---  
+This skill prioritizes completing the wall-solid pipeline (`extrude_walls` → `cut_openings`) for publication, while preserving alternative pathways not confirmed by this trajectory.

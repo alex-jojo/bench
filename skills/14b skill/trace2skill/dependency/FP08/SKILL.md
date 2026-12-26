@@ -1,7 +1,3 @@
-# Complete skill directory
-
-## File SKILL.md
-
 ---
 name: workflow-dependency
 description: Complete work orders using dependencies learned from the current instance's recorded experience.
@@ -13,72 +9,51 @@ description: Complete work orders using dependencies learned from the current in
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
 
-- Explicitly cross-reference work order targets with tool-produced outputs
-- Confirm all required artifacts are present in inventory before submission
-- Verify prerequisites before downstream steps (e.g., `cut_openings` requires `wall_solids` and `door_positions`)
-- Follow explicit tool sequences (e.g., `extrude_walls` → `resolve_door_positions` → `cut_openings`)
-- Map deliverables to required tools (e.g., `resolve_door_positions` produces `door_positions`)
-- Use `inspect` after major steps to validate inventory completeness
-- Prioritize operations based on deliverable dependencies
-- Calibrate foundational artifacts first (`calibrate_mosaic`, `calibrate_east_sheet`, `calibrate_west_sheet`)
-- Process structural dependencies sequentially: `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `trace_rooms` → `build_floor_slabs`
-- Reuse pre-assembled components from starting_stock (e.g., `assembled_plan`, `wall_footprints`)
-- Validate dependencies for final steps (e.g., `cut_openings` requires `door_positions` and `wall_solids`)
+## Submission Validation Checklist
+Before calling `publish`, verify: (1) All required deliverables (e.g., `floor_slabs`, `walls_with_openings`) are in available_outputs; (2) Prerequisites like `wall_network`, `split_axes`, and `room_boundaries` are confirmed via `inspect`. Avoid submissions with missing dependencies.
 
 
-## Reference: Workflow Patterns
-Read [references/workflow-patterns.md](references/workflow-patterns.md) for detailed operation sequences and dependency maps.
+## Deliverable Component Mapping
+
+Map each deliverable requirement to its dependencies:
+| Deliverable Component | Required Processing |
+|----------------------|---------------------|
+| complete_model       | floor_slabs, walls_with_openings |
+| walls_with_openings  | resolve_door_positions → cut_openings |
+| room_boundaries      | trace_rooms (if required by deliverable) |
 
 
-## Inventory Verification Protocol
-Before publishing, use the 'inspect' tool to confirm all required artifacts are in the confirmed inventory. Never assume outputs are present without explicit verification.
+## Critical Validation Steps
+### Use inspect before critical operations
+1. Before `cut_openings`: Confirm `wall_solids` and `door_positions` exist in available_outputs via `inspect`
+2. Before `publish`: Verify `walls_with_openings` is present and all deliverables are complete
+
+### Dependency Mapping Checklist
+- `walls_with_openings` requires: `extrude_walls` → `resolve_door_positions` → `cut_openings`
+- `metric_mosaic` requires: `calibrate_east_sheet` → `calibrate_west_sheet` → `stitch_sheets` → `calibrate_mosaic`
+- `floor_slabs` requires: `trace_rooms` → `build_floor_slabs`
+- Avoid unrelated operations like `trace_rooms` unless required for room boundary analysis.
 
 
-## New Section
+## Dependency Chaining Protocol
+Process operations in this sequence: axes preparation → wall footprints → extrusion → room analysis → door positioning → opening cuts. Ensure inputs are available before initiating dependent operations (e.g., `resolve_door_positions` must precede `cut_openings`).
 
-## Critical Workflow Steps
 
-1. **Verify required outputs** using the `inspect` tool before calling `publish`.
-2. **Map target requirements** to specific tool outputs (e.g., 'room floors' → `floor_slabs`).
-3. **Prioritize critical dependencies** like `build_floor_slabs` when they directly contribute to the target deliverable.
-4. **Validate prerequisites** for dependent steps (e.g., `cut_openings` requires `wall_solids` from `extrude_walls` and `door_positions` from `resolve_door_positions`).
-5. **Follow processing order** (e.g., `build_wall_footprints` → `weld_endpoints` → `extrude_walls` → `resolve_door_positions` → `cut_openings`).
-6. **Avoid unrelated operations** like `trace_rooms` when targeting `walls_with_openings`.
-7. **Check inventory** after each step using `inspect` to confirm required inputs are present.
+## Key Workflow Principles
 
-## Workflow Validation Checkpoints
+### Prioritize Calibration for Geometric Consistency
+Always execute `calibrate_mosaic` before geometric operations (e.g., `extract_wall_axes`, `split_intersections`) to ensure a unified coordinate system.
 
-1. After completing structural elements (floor_slabs, wall_solids), verify they appear in available_outputs
-2. Before publishing, confirm all required deliverable components are present in confirmed inventory
-3. Use the inspect tool to audit progress and resource availability at key workflow stages
-4. Prioritize structural integrity: Ensure `wall_network` is complete before building floors or openings
-5. Leverage existing components: Reuse `assembled_plan` for calibrating mosaics and `split_axes` for wall network construction
+### Structural Preparation First
+Begin with foundational operations: `split_intersections` → `weld_endpoints` → `build_wall_footprints` → `trace_rooms` → `build_floor_slabs`. This creates a stable framework for subsequent steps.
 
-## Reusing Pre-Existing Data
+### Reuse Existing Inventory Outputs
+Inspect starting_stock first. Use pre-existing artifacts like `assembled_plan`, `wall_axes`, or `wall_network` without reprocessing to save work units.
 
-Leverage these stock components when available:
-- wall_footprints (from starting_stock)
-- wall_network (if present in inventory)
-- assembled_plan (when stitching sheets is already complete)
-Always check available_outputs before repeating processing operations
 
-## File references/workflow-patterns.md
+## Deliverable-Tool Mapping
+Explicitly map each deliverable component to its required production tool. For example, 'room floors' require the build_floor_slabs tool. Use starting_stock analysis to infer which tools must be executed based on missing outputs.
 
----
-name: workflow-patterns
-description: Detailed operation sequences for common deliverables
----
 
-# Workflow Patterns Reference
-
-## Producing walls_with_openings
-**Required sequence:**
-1. `build_wall_footprints` → `weld_endpoints` → `extrude_walls` (produces wall_solids)
-2. `resolve_door_positions` (produces door_positions)
-3. `cut_openings` (requires both wall_solids and door_positions)
-
-**Critical warnings:**
-- Never execute `trace_rooms` or `split_intersections` when targeting walls_with_openings
-- Always use `inspect` after `weld_endpoints` to confirm wall_network is available before extruding
-- If calibrating sheets, complete `stitch_sheets` → `calibrate_mosaic` before final submission
-
+## Inventory Verification
+Always use the inspect tool to confirm all required artifacts are present in the confirmed inventory before submission. The submission tool must only be used when every component of the target deliverable is explicitly listed in available_outputs.

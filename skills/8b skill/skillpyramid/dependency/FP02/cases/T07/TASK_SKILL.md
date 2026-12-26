@@ -1,29 +1,36 @@
-# Create Walls with Openings
+# Wall Openings Preparation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `walls_with_openings` by resolving door positions and cutting openings into wall solids, using available plan fragments and structural data.
+Standardize the creation of walls with openings through a validated sequence of operations to achieve the required deliverable `walls_with_openings`.
 
 ## Possible Strategies
-1. **Resolve Door Positions**: Use `resolve_door_positions` to determine opening locations from the `assembled_plan` and `source_sheets`.
-2. **Cut Openings**: Apply `cut_openings` to `wall_solids` (derived from `assembled_plan`) using resolved door positions.
-3. **Verify Dependencies**: Ensure `assembled_plan` and `source_sheets` are present to avoid recalculating foundational data.
+1. Construct wall footprints using `build_wall_footprints`
+2. Extrude footprints to create full-height wall solids with `extrude_walls`
+3. Resolve door positions using `resolve_door_positions` with `assembled_plan` coordinates
+4. Cut openings from wall solids with `cut_openings` to produce `walls_with_openings`
+5. Verify inventory completeness before publication
 
 ## Retrieved Lessons
-- **Standardized Workflow**: Follow the sequence `resolve_door_positions` → `cut_openings` to ensure openings align with structural data (from `create-walls-with-openings`).
-- **Axis Splitting Dependency**: While `split_intersections` and `weld_endpoints` are typically required for wall networks, `assembled_plan` may already provide sufficient structural context to bypass these steps (from `dependency-fp02-r10`).
-- **Critical Failure Mode**: Missing `door_positions` or `wall_solids` will invalidate `walls_with_openings` (from `dependency-fp02-r03`).
+- **Mandatory Sequence**: `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` (from wall-openings-preparation)
+- **Dependency Requirements**: `assembled_plan` is required for door position resolution (from dependency-fp02-r04)
+- **Publication Constraints**: `walls_with_openings` must be confirmed in `available_outputs` before using `publish` (from wall-openings-preparation)
 
 ## Execution Checklist
-- **Confirm Inputs**: Ensure `assembled_plan` and `source_sheets` are in the inventory.  
-- **Resolve Door Positions**: Execute `resolve_door_positions` to generate `door_positions`.  
-- **Cut Openings**: Run `cut_openings` using `wall_solids` (derived from `assembled_plan`) and `door_positions`.  
-- **Verify Output**: Confirm `walls_with_openings` is produced before using `publish`.
+- Confirm `assembled_plan` is in inventory (starting stock includes this)
+- Execute `build_wall_footprints` to create wall footprints
+- Run `extrude_walls` to generate wall solids from footprints
+- Use `resolve_door_positions` to determine opening locations
+- Apply `cut_openings` to walls_with_openings using door_positions
+- Inspect inventory with `inspect` to verify `walls_with_openings` is present
+- Use `publish` only when `walls_with_openings` is confirmed in `available_outputs`
 
 ## Cautions
-- **Do Not Skip Axis Splitting**: If `assembled_plan` lacks structural detail, `split_intersections` and `weld_endpoints` may be required (from `dependency-fp02-r10`).  
-- **Avoid Redundant Steps**: Skip `build_wall_footprints` and `extrude_walls` if `assembled_plan` already contains `wall_solids`.  
-- **Resource Limits**: Monitor work units (12 available) and calls (14 remaining) to avoid exceeding limits during sequential operations.  
+- Requires sequential execution of all four core operations
+- `build_floor_slabs` is not required for this specific deliverable (target is `walls_with_openings`)
+- Work units must be sufficient for all operations (12 units available)
+- Cannot repeat completed processing steps
+- Submission requires confirmed inventory of `walls_with_openings`
 
 Current observations and environment feedback always override this skill.

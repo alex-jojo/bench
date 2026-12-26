@@ -1,53 +1,35 @@
 
 
-### Reusable Skill: Floor-Plan Workflow Execution
+### Reusable Skill for Floor-Plan Work Orders
 
-**Rules and Applicability**  
-This skill identifies the required processing steps to generate specific deliverables in a floor-plan modeling task. The key rules are derived from successful trajectories (R01, R02, R06, R12, R14, R16, R18, R20) and validated against failures (e.g., R03, R04, R07, R09).  
+**Supported Rules**  
+1. **Door Position Table (`door_positions`)**:  
+   - **Required Chain**:  
+     `calibrate_east/west_sheet` → `stitch_sheets` → `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `resolve_door_positions` → `publish`.  
+   - **Prerequisites**: Ensure `assembled_plan`, `split_axes`, and `wall_network` are in inventory before resolving door positions.  
+   - **Counterexample**: R05 failed because `resolve_door_positions` was called without `wall_network` (missing `weld_endpoints`).  
 
-1. **Door Position Table (`door_positions`)**  
-   - **Required Steps**:  
-     - `stitch_sheets` (if not in starting_stock)  
-     - `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `resolve_door_positions`  
-   - **Prerequisites**:  
-     - `assembled_plan` (via `stitch_sheets`)  
-     - `wall_network` (via `weld_endpoints`)  
-   - **Counterexample**:  
-     - R05 failed because `weld_endpoints` was skipped before `resolve_door_positions`.  
-     - R11 succeeded by completing all prerequisites.  
+2. **Room Floors (`floor_slabs`)**:  
+   - **Required Chain**:  
+     `stitch_sheets` → `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `build_wall_footprints` → `trace_rooms` → `build_floor_slabs` → `publish`.  
+   - **Prerequisites**: `wall_footprints` and `room_boundaries` must be completed before `build_floor_slabs`.  
+   - **Counterexample**: R07 failed by skipping `build_wall_footprints` and `trace_rooms`, leaving `floor_slabs` unprepared.  
 
-2. **Room Floor Slabs (`floor_slabs`)**  
-   - **Required Steps**:  
-     - `stitch_sheets` (if not in starting_stock) → `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `build_wall_footprints` → `trace_rooms` → `build_floor_slabs`  
-   - **Prerequisites**:  
-     - `wall_footprints` (via `build_wall_footprints`)  
-     - `room_boundaries` (via `trace_rooms`)  
-   - **Counterexample**:  
-     - R07 failed by skipping `build_wall_footprints` and `trace_rooms`.  
-     - R12 succeeded by completing all steps.  
-
-3. **Walls with Openings (`walls_with_openings`)**  
-   - **Required Steps**:  
-     - `stitch_sheets` (if not in starting_stock) → `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings`  
-   - **Prerequisites**:  
-     - `wall_solids` (via `extrude_walls`)  
-     - `door_positions` (via `resolve_door_positions`)  
-   - **Counterexample**:  
-     - R03 failed by skipping `extrude_walls` and `cut_openings`.  
-     - R06 succeeded by completing all steps.  
-
-4. **Complete Model (`complete_model`)**  
-   - **Required Steps**:  
-     - Combine rules for `floor_slabs` and `walls_with_openings` (both must be present in `available_outputs`).  
-   - **Counterexample**:  
-     - R08 failed by skipping `build_floor_slabs` after `walls_with_openings` was generated.  
+3. **Wall Model with Openings (`walls_with_openings`)**:  
+   - **Required Chain**:  
+     `stitch_sheets` → `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` → `publish`.  
+   - **Prerequisites**: `wall_solids` (from `extrude_walls`) and `door_positions` must precede `cut_openings`.  
+   - **Counterexample**: R03 failed by omitting `extrude_walls`, leaving `wall_solids` incomplete for `cut_openings`.  
 
 **Unresolved Alternatives**  
-- Some steps (e.g., `calibrate_east_sheet`, `calibrate_west_sheet`) are optional if `assembled_plan` is already in `starting_stock`.  
-- Reordering steps like `trace_rooms` before `build_floor_slabs` may be valid but not tested in the data.  
+- **`complete_model`**: Requires both `floor_slabs` and `walls_with_openings`. Trajectories (e.g., R08, R09) show that combining the two chains works, but the exact order of `trace_rooms` and `cut_openings` may vary.  
+- **Inventory Checks**: Always confirm `required_output` is in `available_outputs` before `publish` (e.g., R04 failed due to missing `walls_with_openings`).  
 
 **Action Plan**  
-For any task, first determine the target deliverable (`door_positions`, `floor_slabs`, `walls_with_openings`, or `complete_model`). Execute the required steps in order, ensuring all prerequisites are met. Use `inspect` to confirm inventory before `publish`. Avoid repeating steps already in `starting_stock`.  
+- Use `inspect` to validate inventory and prerequisites before critical steps (e.g., `weld_endpoints`, `cut_openings`).  
+- Prioritize processing dependencies in the order:  
+  `calibrate_sheets` → `stitch` → `axes/split/weld` → `footprints/extrude` → `resolve/cut` → `publish`.  
 
-**Example**:  
-If `assembled_plan` is in `starting_stock` for `door_positions`, skip `stitch_sheets` and proceed to `extract_wall_axes`. If `wall_network` is missing, execute `split_intersections` and `weld_endpoints` before `resolve_door_positions`.
+**Citations**  
+- Successful examples: R01 (door), R02 (floor), R06 (walls), R12 (floor), R14 (walls).  
+- Failed cases: R03 (missing `extrude_walls`), R04 (incomplete `walls_with_openings`), R05 (missing `wall_network`).

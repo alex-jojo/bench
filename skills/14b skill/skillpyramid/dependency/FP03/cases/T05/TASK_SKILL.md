@@ -3,33 +3,32 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Model-assembly task to produce `walls_with_openings` by extruding walls and cutting scheduled openings, reusing available processed axes and calibration data.
+Construction-modeling task to deliver walls_with_openings using existing plan axes and calibrated metrics.
 
 ## Possible Strategies
-1. Confirm wall_network exists via welding split_axes
-2. Extrude walls to create solids
-3. Resolve door positions using room boundaries
-4. Cut openings into wall solids
-5. Publish when walls_with_openings is confirmed
+1. Derive wall network from existing axes and split axes
+2. Extrude network into full-height wall solids
+3. Cut openings using door position data
+4. Verify all required outputs are available before submission
 
 ## Retrieved Lessons
-- **dependency-fp03-r17** confirms cut_openings must follow extrude_walls and uses shared floor slab workflows
-- **dependency-fp03-r04** establishes extrusion precedes cutting and relies on shared calibration/processing steps
-- **calibrate-stitch-process-axes-trace-build** validates axes processing is prerequisite for wall network generation
+- From dependency-fp03-r04: Cut openings requires wall_solids and door_positions as prerequisites
+- From dependency-fp03-r16: Build wall footprints first if not in starting_stock
+- From dependency-fp03-r09: Resolve door positions must precede cut_openings
 
 ## Execution Checklist
-1. Check if `wall_network` exists in inventory (from weld_endpoints on split_axes)
-2. If missing, execute `weld_endpoints` using available `split_axes`
-3. Generate `wall_solids` via `extrude_walls` (requires wall_network)
-4. Resolve door positions using `resolve_door_positions` (requires room_boundaries)
-5. Cut openings in wall_solids using `cut_openings` (requires door_positions)
-6. Confirm `walls_with_openings` is in inventory before using `publish`
+1. Confirm wall_axes and split_axes are available in starting_stock
+2. Execute weld_endpoints to generate wall_network from axes
+3. Execute extrude_walls to create wall_solids from wall_network
+4. Execute resolve_door_positions to locate openings in model coordinates
+5. Execute cut_openings using wall_solids and door_positions to produce walls_with_openings
+6. Verify walls_with_openings is in available_outputs
+7. Use publish tool when all required outputs are confirmed
 
 ## Cautions
-- Never reuse completed operations (check episode_completed_operations)
-- Ensure wall_network is generated before extrusion
-- Verify door_positions are resolved before cutting
-- Do not attempt to reprocess already-completed steps like calibrate_east_sheet or stitch_sheets
-- If wall_solids or door_positions are already present, validate they match current workflow requirements
+- Avoid reprocessing already calibrated metrics (east_metric/west_metric)
+- Ensure wall_network is fully connected before extrusion
+- Verify resolve_door_positions is executed before cut_openings
+- Do not repeat operations already in starting_stock (e.g., split_axes)
 
 Current observations and environment feedback always override this skill.

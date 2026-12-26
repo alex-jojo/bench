@@ -1,32 +1,34 @@
 ---
 name: dependency-fp03-r18
 description: |
-  Provisional Skill: Floor-Plan Model Completion with Reused Floor-Slab Workflow
+  Provisional Skill: Floor-Plan Model Assembly
 ---
 
-### Provisional Skill: Floor-Plan Model Completion with Reused Floor-Slab Workflow
+### Provisional Skill: Floor-Plan Model Assembly
 
-**Supported Rules**  
-1. **Sequence Dependency**: To deliver `complete_model` (room floors + walls with door openings), the following steps are required in this order:  
-   - [reuse skill: calibrate-stitch-process-axes-trace-build | when: uncalibrated fragments + calibration data | provides: floor_slabs + room_boundaries]  
-   - `build_wall_footprints` (produces `wall_footprints`)  
-   - `extrude_walls` (requires `wall_footprints` to generate `wall_solids`)  
-   - `resolve_door_positions` (produces `door_positions` for `cut_openings`)  
-   - `cut_openings` (requires `wall_solids` and `door_positions` to produce `walls_with_openings`)  
-   - `publish` (only valid when `floor_slabs` and `walls_with_openings` are in inventory).  
+**Established Rules from Observations (Trajectory R18):**  
+1. **Required Sequence for `complete_model`:**  
+   - `build_floor_slabs` (creates `floor_slabs`) must precede `publish`.  
+   - `build_wall_footprints` → `extrude_walls` (produces `wall_solids`) → `resolve_door_positions` → `cut_openings` (produces `walls_with_openings`) are required for wall construction with openings.  
+   - All artifacts (`floor_slabs`, `walls_with_openings`) must be in `available_outputs` before `publish` is valid.  
 
-2. **Inventory Validation**: The `inspect` tool could confirm inventory completeness before `publish`, but trajectory R18 proceeded directly.  
+2. **Starting Stock Utilization:**  
+   - Pre-existing outputs like `assembled_plan`, `wall_network` are reused without reprocessing.  
+   - `room_boundaries` is generated via [reuse skill: trace-rooms-for-room-boundaries | when: wall_network available | provides: room_boundaries].  
+   - No need to repeat operations already in `starting_stock` (e.g., `split_axes`, `east_metric`).  
 
-**Applicability**  
-- This sequence applies to work orders requiring `complete_model` with the same starting_stock (e.g., `assembled_plan`, `wall_network`, `split_axes`).  
-- Assumes `wall_footprints` and `door_positions` are not pre-existing in `starting_stock`.  
+3. **Dependency Order:**  
+   - `extrude_walls` depends on `build_wall_footprints`.  
+   - `cut_openings` depends on `resolve_door_positions` and `wall_solids`.  
+   - `trace-rooms-for-room-boundaries` must execute before `build_floor_slabs`.  
 
-**Unresolved Cases**  
-- **Untested Possibilities**: Alternative orders (e.g., `extrude_walls` before `build_wall_footprints`) or reuse of pre-existing `wall_solids` from other operations.  
-- **Ruled Out**: No evidence supports skipping `resolve_door_positions` or `cut_openings` (trajectory R18 failed if these steps were omitted).  
+**Untested Possibilities vs. Ruled-Out Cases:**  
+- **Untested:** Whether `calibrate_mosaic` or `stitch_sheets` are required if `assembled_plan` were missing (not applicable here, as it was in `starting_stock`).  
+- **Ruled Out:** Repeating operations like `build_wall_footprints` (already in `starting_stock`) would void the candidate.  
 
-**Citations**  
-- Trajectory R18 (success): Steps 1–5 confirmed the sequence, with `publish` triggered after all required outputs were present.  
-- Starting_stock included `wall_network` and `split_axes`, but no `wall_solids` or `walls_with_openings`—indicating these steps were missing and required.  
+**Alternative Explanations:**  
+- If `wall_solids` were missing, `extrude_walls` would be required.  
+- `resolve_door_positions` might be reordered after `cut_openings` in some configurations, but this trajectory confirms the observed sequence.  
 
-**Note**: A single trajectory cannot confirm universal rules. Alternative paths (e.g., using `inspect` to validate inventory) remain plausible.
+**Applicability:**  
+This skill applies to tasks requiring `complete_model` with floors and walls with openings, given a `starting_stock` containing `assembled_plan` and `wall_network`.

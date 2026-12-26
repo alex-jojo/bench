@@ -3,42 +3,36 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in architectural drawings by sequentially processing wall structures, calibrating coordinate systems, and ensuring prerequisite outputs are available.
+Resolve door positions in architectural plans using calibrated source sheets and wall data processing
 
 ## Possible Strategies
-1. Calibrate east and west fragments to create aligned coordinate systems
-2. Stitch sheets to form a unified plan view
-3. Extract and split wall axes for spatial analysis
-4. Form wall network and trace rooms for boundary definitions
-5. Extrude walls to create full-height solids
-6. Cut openings using resolved door positions
-7. Finalize door positions in model coordinates
-8. Publish deliverable once all requirements are met
+1. Calibrate east and west fragments to create a metric reference
+2. Stitch fragments into an assembled plan
+3. Extract and process wall axes across the plan
+4. Resolve door positions using calibrated wall data
+5. Verify all dependencies are met before final publication
 
 ## Retrieved Lessons
-- **Calibration Requirement**: Both east and west fragments must be calibrated (`calibrate_east_sheet`, `calibrate_west_sheet`) before stitching (`stitch_sheets`) to ensure coordinate alignment.
-- **Sequential Dependencies**: Wall processing must follow this order: extract axes → split intersections → weld endpoints → trace rooms. Missing any step voids the workflow.
-- **Opening Precedence**: `cut_openings` must execute before `resolve_door_positions` to provide `walls_with_openings` as input.
-- **Publication Constraints**: `publish` requires all structural elements (`floor_slabs`, `walls_with_openings`) to be present in inventory.
+- **Calibration dependency**: Door positions require calibrated fragments (dependency-fp11-r19)
+- **Sequential processing**: Wall data must be fully processed before door resolution (dependency-fp11-r14)
+- **Network formation**: Wall endpoints must be welded and rooms traced before door positioning (dependency-fp11-r03)
 
 ## Execution Checklist
-- [ ] Confirm `source_sheets` are available in starting stock
-- [ ] Execute `calibrate_east_sheet` and `calibrate_west_sheet` if east_metric/west_metric are missing
-- [ ] Run `stitch_sheets` to produce `assembled_plan`
-- [ ] Perform `extract_wall_axes` → `split_intersections` → `weld_endpoints` for wall network
-- [ ] Trace rooms with `trace_rooms` to generate `room_boundaries`
-- [ ] Extrude walls using `extrude_walls` to create `wall_solids`
-- [ ] Cut openings with `cut_openings` to produce `walls_with_openings`
-- [ ] Resolve door positions using `resolve_door_positions` (requires `wall_network` and `room_boundaries`)
-- [ ] Verify `door_positions` is in available_outputs
-- [ ] Use `publish` only when all required artifacts are confirmed
+- [ ] Calibrate east fragment (`calibrate_east_sheet`)  
+- [ ] Calibrate west fragment (`calibrate_west_sheet`)  
+- [ ] Stitch calibrated sheets into assembled plan (`stitch_sheets`)  
+- [ ] Extract wall axes across the plan (`extract_wall_axes`)  
+- [ ] Split axes at intersections (`split_intersections`)  
+- [ ] Weld coincident endpoints into network (`weld_endpoints`)  
+- [ ] Trace enclosed rooms and boundaries (`trace_rooms`)  
+- [ ] Resolve door positions using calibrated coordinates (`resolve_door_positions`)  
+- [ ] Verify all required outputs are in inventory  
+- [ ] Publish door_positions when all dependencies are satisfied (`publish`)
 
 ## Cautions
-- Missing wall axes or room boundaries will block door position calculation
-- Coordinate calibration must precede position resolution
-- Requires complete source sheet assembly before processing
-- Publication fails if any structural component is missing
-- Do not skip `cut_openings` even if door positions seem derivable
-- Starting stock may already contain some fragments (e.g., `east_metric`)
+- Missing any calibration step will invalidate door position accuracy
+- Wall data processing must be complete before door resolution
+- Requires both east and west fragments for full metric calibration
+- Final publication depends on having `walls_with_openings` and `floor_slabs` from starting stock
 
 Current observations and environment feedback always override this skill.

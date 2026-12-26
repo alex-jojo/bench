@@ -1,35 +1,40 @@
-# Room Floor Slab Generation
+# Room Floor Slab Delivery
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `floor_slabs` for enclosed rooms using an `assembled_plan` as input, adhering to inventory constraints and processing dependencies.
+Generate `floor_slabs` for enclosed rooms by leveraging the `assembled_plan` and ensuring room boundaries are available for slab construction.
 
 ## Possible Strategies
-1. Confirm `assembled_plan` is available in starting_stock.
-2. Use `trace_rooms` to generate `room_boundaries` if not already present.
-3. Execute `build_floor_slabs` using `room_boundaries` as input.
-4. Verify `floor_slabs` are in inventory before final submission.
+1. Confirm `assembled_plan` contains room boundary data or derive it via `trace_rooms` after preparing wall network
+2. Execute `build_floor_slabs` with room boundaries as input
+3. Submit via `publish` when `floor_slabs` are confirmed
 
 ## Retrieved Lessons
-- Room boundaries (`room_boundaries`) are mandatory prerequisites for `build_floor_slabs` (confirmed in trajectories R03, R06, R11, R15).
-- `assembled_plan` is a foundational input for room-based outputs (trajectory R14).
-- Reusing existing `room_boundaries` avoids redundant processing (trajectory R19).
-- `trace_rooms` must execute before `build_floor_slabs` to ensure room definitions are complete (trajectory R06).
+- dependency-fp10-r06: Highlights room floor delivery workflow with reused wall network preparation
+- dependency-fp10-r14: Emphasizes sequential processing for wall network and room boundary preparation
+- dependency-fp10-r15: Confirms `trace_rooms` must precede `build_floor_slabs` to define room boundaries
 
 ## Execution Checklist
-1. **Inspect inventory** to confirm `assembled_plan` is available (starting_stock).
-2. **Check for `room_boundaries`** in available_outputs:
-   - If absent, execute `trace_rooms` to generate them.
-   - If present, skip this step.
-3. **Execute `build_floor_slabs`** using `room_boundaries` as input.
-4. **Verify `floor_slabs`** are in inventory via inspection.
-5. **Use `publish`** only when `floor_slabs` are confirmed in inventory.
+1. **Confirm assembled_plan availability**: Verify `assembled_plan` is present in starting_stock
+2. **Prepare wall network** (if not already available):
+   - Run `extract_wall_axes` on `assembled_plan` to generate `wall_axes`
+   - Execute `split_intersections` on `wall_axes` to create `split_axes`
+   - Use `weld_endpoints` on `split_axes` to produce `wall_network`
+3. **Derive room boundaries**:
+   - Use `trace_rooms` with `wall_network` to generate `room_boundaries`
+4. **Build floor slabs**:
+   - Execute `build_floor_slabs` using `room_boundaries` as input
+5. **Verify completion**:
+   - Confirm `floor_slabs` are present in confirmed inventory
+6. **Submit deliverable**:
+   - Use `publish` only when `floor_slabs` are confirmed
 
 ## Cautions
-- Do not repeat `trace_rooms` if `room_boundaries` already exist in inventory.
-- Avoid assuming dependencies like `wall_footprints` or `extrude_walls` are required unless explicitly needed.
-- Repeating `build_floor_slabs` or using it without `room_boundaries` will void the candidate.
-- Always confirm `floor_slabs` are in inventory before attempting to publish.
+- Avoid redundant processing of wall network steps (extract/split/weld) if already completed
+- Ensure `wall_network` is fully prepared before executing `trace_rooms`
+- Do not repeat `build_floor_slabs` - single-use operations void the candidate
+- Verify `assembled_plan` is properly calibrated before tracing rooms
+- Respect single-use processing constraints: repeating any step ends the order
 
 Current observations and environment feedback always override this skill.

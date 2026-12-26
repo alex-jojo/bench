@@ -1,31 +1,31 @@
 ---
 name: dependency-fp04-r12
 description: |
-  Provisional Skill: Floor-Plan Assembly Workflow
+  Provisional Skill: Floor-Plan Model Assembly Sequence
 ---
 
-### Provisional Skill: Floor-Plan Assembly Workflow
+### Provisional Skill: Floor-Plan Model Assembly Sequence
 
-**Supported Rules:**  
-- **Sequential Dependency:** `build_wall_footprints` → `extrude_walls` → `trace_rooms` → `build_floor_slabs` → `resolve_door_positions` → `cut_openings` → `publish`  
-  *Observations (R12):* Each step in this sequence was executed in order, with outputs (`wall_footprints`, `wall_solids`, `room_boundaries`, etc.) incrementally added to the inventory. The workflow succeeded only after all intermediate artifacts were confirmed.  
-
-- **Reuse of Starting Stock:** Pre-existing `assembled_plan`, `split_axes`, and `wall_network` were reused without reprocessing.  
-  *Observations (R12):* Starting stock included these items, and no tools were repeated, adhering to the "single-use" constraint.  
-
-- **Submission Condition:** `publish` requires `floor_slabs` and `walls_with_openings` in inventory.  
-  *Observations (R12):* Final `publish` succeeded after `build_floor_slabs` and `cut_openings` completed, confirming these as required deliverables.  
+**Supported Rule:**  
+In this instance, the successful completion of the floor-plan model required the sequential execution of **`build_wall_footprints` → `extrude_walls` → `trace_rooms` → `build_floor_slabs` → `resolve_door_positions` → `cut_openings`** followed by `publish`. This sequence ensured the availability of intermediate outputs (e.g., `wall_solids`, `door_positions`) necessary for final publication of `complete_model`.
 
 **Applicability:**  
-- This sequence applies to floor-plan models requiring room boundaries, slabs, and openings.  
-- Independent steps (e.g., `calibrate_east_sheet`, `stitch_sheets`) may be reordered if not part of the core workflow.  
+- **Confirmed Dependencies:**  
+  - `build_wall_footprints` and `extrude_walls` generate `wall_solids`, required for `cut_openings`.  
+  - `resolve_door_positions` provides `door_positions`, a prerequisite for `cut_openings`.  
+  - `trace_rooms` and `build_floor_slabs` produce `room_boundaries` and `floor_slabs`, which are part of the `complete_model` deliverable.  
+- **Starting Stock Utilization:**  
+  The initial inventory included `assembled_plan`, `split_axes`, and `wall_network`, bypassing earlier calibration or stitching steps (e.g., `stitch_sheets`, `calibrate_east_sheet`).  
 
 **Unresolved Cases:**  
-- *Untested Possibility:* Could `trace_rooms` be deferred until after `cut_openings`? (Evidence does not rule this out.)  
-- *Evidence-Ruled Out:* Repeating `extrude_walls` or `build_wall_footprints` would void the candidate (per R12’s irreversible failure policy).  
+- **Untested Alternatives:**  
+  The trajectory does not rule out reordering independent operations (e.g., `inspect` earlier or `weld_endpoints` before `extrude_walls`).  
+- **Missing Generalization:**  
+  This sequence assumes `wall_network` and `split_axes` are preprocessed. If these were absent, calibration or axis-splitting steps might be required.  
 
-**Alternative Explanations:**  
-- The order of `resolve_door_positions` and `cut_openings` might vary if door data is precomputed.  
-- `metric_mosaic` and `split_axes` were unused in R12 but may be required for other deliverables.  
+**Evidence from Trajectory R12:**  
+- Observations confirm that all required outputs (`floor_slabs`, `walls_with_openings`) were generated before `publish`.  
+- Repeating steps (e.g., recalibrating sheets) was unnecessary, as `metric_mosaic` and `assembled_plan` were already in `starting_stock`.  
 
-**Cited Trajectory:** R12 (task_success: true).
+**Limitation:**  
+A single trajectory cannot establish universal dependencies. For example, `calibrate_mosaic` was unused here but might be required if `metric_mosaic` were missing.

@@ -1,41 +1,31 @@
-# Room Floor Slab Generation  
+# Room Floor Delivery Workflow
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Generate floor slabs (`floor_slabs`) for enclosed rooms by leveraging a pre-prepared wall network and room boundary tracing.  
+## Purpose
+Deliver floor slabs (`floor_slabs`) for enclosed rooms by leveraging pre-existing wall network data and plan analysis.
 
-## Possible Strategies  
-1. Confirm `wall_network` is present in starting_stock (already available).  
-2. Use `trace_rooms` to derive `room_boundaries` from the assembled plan.  
-3. Execute `build_floor_slabs` using room boundaries as input.  
-4. Submit via `publish` only when `floor_slabs` is confirmed in inventory.  
+## Possible Strategies
+1. Reuse pre-constructed wall network (`wall_network`) to trace room boundaries
+2. Generate floor slabs using validated room boundaries
+3. Confirm deliverable completeness and publish
 
-## Retrieved Lessons  
-- **wall-network-preparation**: Ensures wall geometry is connected and aligned for accurate room boundary tracing.  
-- **dependency-fp05-r02**: Highlights that `trace_rooms` must precede `build_floor_slabs` to ensure room boundaries are available.  
-- **dependency-fp05-r12**: Confirms that `trace_rooms` is a prerequisite for generating slabs, even if wall network is preprocessed.  
+## Retrieved Lessons
+- **dependency-fp05-r13**: Emphasizes wall network reuse for slab delivery. Requires `trace_rooms` to generate `room_boundaries` from `wall_network`.
+- **wall-network-construction**: Highlights importance of connected wall networks for spatial accuracy. Confirms `wall_network` is available in starting_stock.
+- **dependency-fp05-r07**: Shows workflow pattern of tracing rooms before slab construction. Validates `room_boundaries` as prerequisite for `build_floor_slabs`.
 
-## Execution Checklist  
-1. **Confirm `wall_network` availability**  
-   - Verify `wall_network` exists in starting_stock (assembled_plan + calibrated fragments).  
+## Execution Checklist
+1. Confirm `wall_network` is present in starting_stock (already available)
+2. Execute `trace_rooms` to generate `room_boundaries` (prerequisite for floor slabs)
+3. Execute `build_floor_slabs` using `room_boundaries` to produce required output
+4. Verify `floor_slabs` is in confirmed inventory
+5. Use `publish` to submit deliverable when all requirements are met
 
-2. **Trace enclosed rooms**  
-   - Execute `trace_rooms` to produce `room_boundaries` (required for floor slab generation).  
-
-3. **Build floor slabs**  
-   - Use `build_floor_slabs` with `room_boundaries` as input to generate `floor_slabs`.  
-
-4. **Verify deliverable**  
-   - Confirm `floor_slabs` is present in available_outputs.  
-
-5. **Submit deliverable**  
-   - Use `publish` only when all required outputs (`floor_slabs`) are confirmed.  
-
-## Cautions  
-- Ensure `room_boundaries` are generated before executing `build_floor_slabs` (no bypass allowed).  
-- Do not rerun `wall-network-preparation` after completion (single-use processing).  
-- Verify sufficient work_units remain for `trace_rooms` and `build_floor_slabs` (12 total available).  
-- If `room_boundaries` are missing, trace_rooms must be executed explicitly.  
+## Cautions
+- Ensure `trace_rooms` is executed if `room_boundaries` are not in starting_stock
+- Verify `wall_network` integrity before slab construction
+- Avoid redundant processing of already completed operations
+- Do not assume `room_boundaries` are pre-existing; explicitly generate them
 
 Current observations and environment feedback always override this skill.

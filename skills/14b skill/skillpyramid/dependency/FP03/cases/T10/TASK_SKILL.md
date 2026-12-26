@@ -1,39 +1,41 @@
-# Door Position Calibration Workflow
+# Resolve Door Positions for Model Coordinates  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Generate `door_positions` by calibrating drawing fragments, stitching them into a unified plan, and resolving door positions using the calibrated model.
+## Purpose  
+Generate `door_positions` artifact required for publication by resolving scheduled openings in a calibrated floor-plan model.  
 
-## Possible Strategies
-1. Calibrate east and west drawing fragments using `calibrate_east_sheet` and `calibrate_west_sheet`.
-2. Stitch the calibrated fragments into an assembled plan using `stitch_sheets`.
-3. Resolve door positions in model coordinates using `resolve_door_positions`.
+## Possible Strategies  
+1. Calibrate source drawing fragments (east/west sheets) to establish metric references.  
+2. Stitch fragments into a unified plan.  
+3. Process wall axes and network geometry to define room boundaries.  
+4. Resolve door positions using model-coordinate-aware operations.  
 
-## Retrieved Lessons
-- **dependency-fp03-r06**: Generate door positions by reusing the shared calibration-stitching workflow (calibrate fragments, stitch, resolve positions).
-- **dependency-fp03-r11**: When `assembled_plan` is available, reuse the shared workflow to generate `room_boundaries` for resolving door positions.
+## Retrieved Lessons  
+- **dependency-fp03-r15**: `resolve_door_positions` is the **only producer** of `door_positions` and must be executed before publication.  
+- **dependency-fp03-r11**: Requires `wall_network` and `room_boundaries` as prerequisites for accurate positioning.  
+- **dependency-fp03-r14**: Confirms that `assembled_plan` and `split_axes` must be pre-existing in starting_stock.  
 
-## Execution Checklist
-1. **Calibrate Drawing Fragments**  
-   - Use `calibrate_east_sheet` and `calibrate_west_sheet` to generate `east_metric` and `west_metric` from `source_sheets` in starting_stock.  
-   - Confirm these outputs are in the inventory.
+## Execution Checklist  
+1. **Calibrate source fragments**:  
+   - Use `calibrate_east_sheet` and `calibrate_west_sheet` to produce `east_metric` and `west_metric`.  
+2. **Assemble plan**:  
+   - Use `stitch_sheets` to combine fragments into `assembled_plan`.  
+3. **Extract and process axes**:  
+   - Run `extract_wall_axes` → `split_intersections` → `weld_endpoints` to generate `wall_network`.  
+4. **Trace room boundaries**:  
+   - Use [reuse skill: trace-rooms-for-room-boundaries] to produce `room_boundaries`.  
+5. **Resolve door positions**:  
+   - Execute `resolve_door_positions` to generate `door_positions`.  
+6. **Verify inventory**:  
+   - Confirm `door_positions` is present in available_outputs.  
+7. **Publish**:  
+   - Use `publish` only when `door_positions` is confirmed.  
 
-2. **Stitch Fragments into Unified Plan**  
-   - Use `stitch_sheets` to produce `assembled_plan` from `east_metric` and `west_metric`.  
-   - Confirm `assembled_plan` is in the inventory.
-
-3. **Resolve Door Positions**  
-   - Use `resolve_door_positions` to locate scheduled openings in model coordinates.  
-   - Confirm `door_positions` is in the inventory.
-
-4. **Submit Deliverable**  
-   - Use `publish` only when `door_positions` is confirmed in the inventory.
-
-## Cautions
-- Ensure `source_sheets` are properly calibrated before stitching.  
-- Avoid repeating calibration steps if `east_metric` and `west_metric` are already in starting_stock.  
-- If `resolve_door_positions` fails, verify that `assembled_plan` is fully calibrated and contains room boundaries.  
-- Do not use this skill if `door_positions` is not explicitly required as the deliverable.
+## Cautions  
+- Avoid repeating calibration steps (`calibrate_east_sheet`, `calibrate_west_sheet`) as they void the candidate.  
+- Ensure `wall_network` is complete before tracing rooms.  
+- Respect work unit limits (12 available); prioritize steps that directly contribute to `door_positions`.  
+- Do not assume `assembled_plan` or `split_axes` are pre-existing unless explicitly stated in starting_stock.  
 
 Current observations and environment feedback always override this skill.

@@ -3,31 +3,32 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate floor slabs for every enclosed room using existing wall network data and room boundary detection.
+Construct floor slabs for every enclosed room using existing wall network data and room boundaries, ensuring compliance with the required deliverable.
 
 ## Possible Strategies
-1. Confirm room boundaries exist via `trace_rooms` (required for floor slab construction)
-2. Execute `build_floor_slabs` using room boundaries
-3. Verify completion before submission
+1. Verify prerequisite outputs (`wall_network`, `room_boundaries`) are available
+2. Execute `build_floor_slabs` to generate required output
+3. Validate completion before submission
 
 ## Retrieved Lessons
-- **Room Boundaries Requirement**: `build_floor_slabs` depends on `room_boundaries` (dependency-fp03-r12)
-- **Sequential Dependency**: `trace_rooms` must precede `build_floor_slabs` (dependency-fp03-r01)
-- **Inventory Validation**: Ensure `floor_slabs` is present before using `publish` (dependency-fp03-r19)
+- **complete-architectural-model-assembly**: Floor slabs must follow wall network creation and precede final publication
+- **dependency-fp03-r10**: `build_floor_slabs` is mandatory for successful delivery
+- **dependency-fp03-r02**: Missing floor slabs directly causes publication rejection
+- **dependency-fp03-r19**: Room boundaries are critical for defining enclosed spaces
 
 ## Execution Checklist
-1. **Check Inventory**:  
-   - If `room_boundaries` is missing:  
-     - Execute `trace_rooms` to generate room boundaries  
-2. **Build Floor Slabs**:  
-   - Use `build_floor_slabs` with `room_boundaries` as input  
-3. **Final Verification**:  
-   - Confirm `floor_slabs` is in inventory  
-   - Use `publish` to submit deliverable  
+- [ ] **Confirm prerequisites**:  
+  - `wall_network` must be present (already in starting_stock)  
+  - `room_boundaries` must be generated via `trace_rooms` if missing  
+- [ ] **Execute `trace_rooms`** if `room_boundaries` not in inventory  
+- [ ] **Run `build_floor_slabs`** to produce `floor_slabs`  
+- [ ] **Verify `floor_slabs`** is in `available_outputs` via `inspect`  
+- [ ] **Publish deliverable** using `publish` tool when all requirements are met  
 
 ## Cautions
-- Do not skip `trace_rooms` if `room_boundaries` is absent from starting stock  
-- Ensure `build_floor_slabs` is only executed once with valid input  
-- Verify all required outputs are present before using `publish`  
+- Do not skip `trace_rooms` if `room_boundaries` are not present in starting_stock
+- Ensure `wall_network` is complete before constructing floor slabs
+- Avoid redundant processing of completed operations
+- Publication fails if `floor_slabs` are missing from inventory
 
 Current observations and environment feedback always override this skill.

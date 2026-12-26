@@ -1,20 +1,23 @@
 ---
 name: dependency-fp03-r08
 description: |
-  Skill: Wall Solid Extrusion and Opening Cuts for Complete Model
+  Provisional Skill: Floor-Plan Assembly Workflow
 ---
 
-### Skill: Wall Solid Extrusion and Opening Cuts for Complete Model  
+### Provisional Skill: Floor-Plan Assembly Workflow  
 **Supported Rules**:  
-1. **Extrude Walls Before Openings**: To generate `walls_with_openings`, wall solids (`wall_solids`) must first be created via `extrude_walls`. This is required because `cut_openings` depends on solid wall geometry.  
-2. **Door Position Resolution**: `resolve_door_positions` produces `door_positions`, but this alone does not suffice for openings; it must be paired with `cut_openings` on `wall_solids`.  
+1. **Sequential Processing**: Extract wall axes (`extract_wall_axes`), split intersections (`split_intersections`), weld endpoints (`weld_endpoints`), trace rooms (`trace_rooms`), build floor slabs (`build_floor_slabs`), and resolve door positions (`resolve_door_positions`) are required in this order to prepare foundational elements of the model.  
+2. **Missing Dependencies**: The workflow omits critical steps (`extrude_walls`, `cut_openings`) to generate `wall_solids` and `walls_with_openings`, which are necessary for the `complete_model` deliverable.  
+3. **Publication Condition**: The `publish` tool requires all artifacts in the `starting_stock` plus `walls_with_openings` (derived from `wall_solids` and `door_positions`).  
 
-**Applicability**:  
-- **Required for**: Achieving the `complete_model` deliverable.  
-- **Untested Possibility**: Could `cut_openings` operate on `wall_network` instead of `wall_solids`? The evidence rules this out, as `wall_network` lacks 3D solid geometry needed for cutting.  
+**Observations**:  
+- The trajectory successfully generated `wall_network`, `room_boundaries`, `floor_slabs`, and `door_positions` but lacked `wall_solids` and `walls_with_openings`.  
+- The final `publish` action failed, confirming that `walls_with_openings` is a mandatory output for acceptance.  
 
 **Unresolved Cases**:  
-- **Missing Steps**: The trajectory omitted `extrude_walls` and `cut_openings`, leading to the absence of `walls_with_openings` at submission. This highlights a dependency chain not fully addressed.  
-- **Alternative Explanation**: Could `assembled_plan` implicitly include openings? No, as `assembled_plan` is a 2D registration of fragments, not a 3D model.  
+- **Untested Possibility**: Could `walls_with_openings` be derived indirectly from existing outputs (e.g., `door_positions` and `wall_network`)?  
+- **Evidence Rules Out**: The absence of `wall_solids` (from `extrude_walls`) and `walls_with_openings` (from `cut_openings`) directly caused the publication rejection, indicating these steps are non-optional.  
 
-**Citation**: Trajectory R08’s failed publication confirms `walls_with_openings` is mandatory, while `door_positions` alone is insufficient.
+**Applicability**: This skill applies to workflows where floor slabs, room boundaries, and door positions are prioritized but wall extrusion and opening cuts are omitted, leading to incomplete deliverables.  
+
+**Trajectory Reference**: `R08` (FP03) highlights the necessity of `extrude_walls` and `cut_openings` for successful publication.

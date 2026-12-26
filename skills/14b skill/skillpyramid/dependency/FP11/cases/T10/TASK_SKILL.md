@@ -1,38 +1,46 @@
-# Door Position Resolution Workflow
+# Door Position Modeling Strategy
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates by assembling drawing fragments, calibrating metrics, extracting structural axes, and identifying room boundaries.
+Generate model coordinates for scheduled door openings from source drawing fragments with minimal processing calls.
 
 ## Possible Strategies
-1. Calibrate east/west fragments to align metrics
-2. Stitch source sheets into a common frame
-3. Extract and process wall axes through intersection splitting
-4. Identify room boundaries using wall networks
-5. Locate scheduled openings in model coordinates via resolve_door_positions
+1. Calibrate and stitch source drawing fragments
+2. Extract and process wall axes
+3. Construct wall network
+4. Resolve door positions in model coordinates
 
 ## Retrieved Lessons
-- **dependency-fp11-r12**: Requires wall axes extraction, intersection splitting, and room boundary generation before resolving door positions
-- **dependency-fp11-r03**: Confirmed that calibrating fragments (east/west), stitching sheets, and generating room boundaries are prerequisites for door position resolution
-- **dependency-fp11-r18**: Highlights that wall network completeness is critical before resolving door positions
+- From *floor-plan-model-assembly-workflow*: The sequence of calibration, stitching, axis extraction, and wall network construction is critical for accurate door position resolution.
+- From *dependency-fp11-r17*: Door position resolution depends on wall solids generated through extrusion and requires sequential processing.
+- From *dependency-fp11-r05*: Wall footprint construction and extrusion are prerequisites for resolving door positions in model coordinates.
 
 ## Execution Checklist
-1. **Inspect** to confirm source_sheets availability in inventory
-2. **Calibrate east_sheet** (if east_metric not already present)
-3. **Calibrate west_sheet** (if west_metric not already present)
-4. **Stitch_sheets** to produce assembled_plan (requires source_sheets, east_metric, west_metric)
-5. **Extract_wall_axes** from assembled_plan
-6. **Split_intersections** to process wall axes
-7. **Trace_rooms** to generate room_boundaries
-8. **Resolve_door_positions** to map openings to model coordinates
-9. **Publish** when door_positions is confirmed in inventory
+1. **Calibration & Stitching**  
+   - If `east_metric` or `west_metric` not in inventory, run `calibrate_east_sheet` and `calibrate_west_sheet`  
+   - Run `stitch_sheets` to create `assembled_plan`  
+   - Run `calibrate_mosaic` to produce `metric_mosaic`  
+
+2. **Wall Axis Processing**  
+   - Run `extract_wall_axes` to produce `wall_axes`  
+   - Run `split_intersections` to create `split_axes`  
+   - Run `weld_endpoints` to form `wall_network`  
+
+3. **Wall Network Construction**  
+   - Run `trace_rooms` to identify `room_boundaries`  
+   - Run `build_wall_footprints` to generate `wall_footprints`  
+   - Run `extrude_walls` to produce `wall_solids`  
+
+4. **Door Position Resolution**  
+   - Run `resolve_door_positions` to generate `door_positions`  
+   - Confirm `door_positions` is in inventory  
+   - Run `publish` to complete the work order  
 
 ## Cautions
-- Avoid re-running calibration steps if east_metric/west_metric already exist in inventory
-- Ensure wall network completeness before resolving door positions (check for self-intersections or gaps)
-- Verify all required outputs (assembled_plan, room_boundaries) are present before executing resolve_door_positions
-- Do not proceed with resolve_door_positions without confirmed split_axes output
-- Final submission requires door_positions in inventory; inspect before publishing
+- Avoid repeating operations already in starting_stock (e.g., pre-assembled plans or calibrated fragments)  
+- Ensure `wall_solids` is confirmed before calling `resolve_door_positions`  
+- Publication fails if `door_positions` is not in inventory  
+- Environment feedback may reveal redundant steps (e.g., pre-existing `wall_network`)  
 
 Current observations and environment feedback always override this skill.

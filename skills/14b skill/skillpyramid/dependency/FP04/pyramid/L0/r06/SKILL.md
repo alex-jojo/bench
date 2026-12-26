@@ -1,20 +1,20 @@
 ---
 name: dependency-fp04-r06
 description: |
-  Provisional Skill: Resolve Door Positions After Wall Network Construction
+  Provisional Skill: **Resolve Door Positions Dependency**
 ---
 
-### Provisional Skill: Resolve Door Positions After Wall Network Construction
+### Provisional Skill: **Resolve Door Positions Dependency**
 
-**Supported Rules:**
-- The `resolve_door_positions` tool is required to generate the `door_positions` output, which is necessary for publication. This was not executed in trajectory R06, leading to publication rejection despite completing wall-related operations.
+**Observations:**  
+In trajectory `R06`, the required output `door_positions` was absent from the inventory when the `publish` tool was invoked. The available outputs at submission included `assembled_plan`, `metric_mosaic`, `split_axes`, `wall_axes`, `wall_network`, and `wall_footprints`, but **not** `door_positions`. The `resolve_door_positions` tool, which produces `door_positions`, was never executed in this trajectory.
 
-**Applicability:**
-- When the target deliverable requires `door_positions`, ensure `resolve_door_positions` is called **after** constructing the `wall_network` (via `weld_endpoints`) and having `assembled_plan`/`wall_axes` available. These prerequisites were met in R06 but failed to trigger the critical `resolve_door_positions` step.
+**Supported Rule:**  
+To fulfill a work order requiring `door_positions`, the `resolve_door_positions` tool must be explicitly invoked **after** wall axes and network data (e.g., `split_axes`, `wall_network`) are available. The failure to execute this step directly caused the publication rejection, as the required artifact was missing.
 
-**Unresolved Cases:**
-- **Untested possibility:** Does `resolve_door_positions` require additional inputs (e.g., `wall_solids` or `room_boundaries`) not present in R06’s starting stock?  
-- **Evidence rules out:** The failure in R06 confirms that `build_wall_footprints` and `weld_endpoints` alone are insufficient to satisfy the `door_positions` dependency.  
+**Untested Possibility vs. Ruled-Out Case:**  
+- **Untested:** Could `resolve_door_positions` be bypassed if `door_positions` were already present in `starting_stock`? (Not applicable here, as `door_positions` was not in the initial inventory.)  
+- **Ruled Out:** The assumption that `build_wall_footprints` or `weld_endpoints` would indirectly generate `door_positions` is invalid. These tools produce structural data (`wall_footprints`, `wall_network`) but not door coordinates.
 
-**Cited Trajectory:**  
-- R06: `split_intersections` → `weld_endpoints` → `build_wall_footprints` → `publish` (rejected). Missing `resolve_door_positions` step.
+**Alternative Explanations Preserved:**  
+The trajectory does not rule out the possibility that `resolve_door_positions` might depend on additional untested prerequisites (e.g., calibrated metrics or room boundaries). However, the evidence confirms that `resolve_door_positions` is a required, standalone step for this deliverable.

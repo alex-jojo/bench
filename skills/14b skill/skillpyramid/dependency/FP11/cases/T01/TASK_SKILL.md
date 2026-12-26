@@ -1,49 +1,59 @@
-# Floor-Plan Assembly with Door Openings  
+# Floor-Plan Model Assembly
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Model Assembly with Door Integration: Deliver a complete floor-plan model containing room floors (`floor_slabs`) and walls with scheduled door openings (`walls_with_openings`), derived from source sheets in starting_stock.  
+## Purpose
+Assemble a complete floor-plan model (`complete_model`) containing room floor slabs (`floor_slabs`) and walls with scheduled openings (`walls_with_openings`) from source sheets.
 
-## Possible Strategies  
-1. **Assemble source sheets** into a unified plan using `stitch_sheets` (requires `east_metric` and `west_metric` from starting_stock).  
-2. **Generate room boundaries** via `split_intersections` → `weld_endpoints` → `trace_rooms`.  
-3. **Build floor slabs** using `build_floor_slabs` (requires `room_boundaries`).  
-4. **Process wall geometry**:  
-   - Extract wall axes (`extract_wall_axes`) → split intersections (`split_intersections`) → weld endpoints (`weld_endpoints`).  
-   - Extrude walls into solids (`extrude_walls`).  
-5. **Resolve door positions** (`resolve_door_positions`) using the assembled plan.  
-6. **Cut openings** in wall solids (`cut_openings`) to produce `walls_with_openings`.  
-7. **Verify inventory** for `floor_slabs` and `walls_with_openings` before final `publish`.  
+## Possible Strategies
+1. Calibrate and stitch drawing fragments into a unified plan
+2. Process wall axes and construct wall network
+3. Build room boundaries and floor slabs
+4. Construct walls, resolve door positions, and cut openings
+5. Verify all required outputs before publication
 
-## Retrieved Lessons  
-- **dependency-fp11-r18**: Room boundaries must be derived before floor/wall construction.  
-- **dependency-fp11-r08**: `extrude_walls` → `resolve_door_positions` → `cut_openings` is the valid sequence for wall openings.  
-- **dependency-fp11-r03**: `stitch_sheets` requires `east_metric` and `west_metric` from starting_stock.  
-- **generate-room-boundaries**: `split_intersections` and `weld_endpoints` are prerequisites for `trace_rooms`.  
-- **dependency-fp11-r04**: `cut_openings` requires `wall_solids` (output of `extrude_walls`).  
-- **dependency-fp11-r14**: Final `publish` depends on confirmed `floor_slabs` and `walls_with_openings`.  
+## Retrieved Lessons
+- **floor-plan-model-assembly-workflow** establishes the core sequence: calibrate fragments → stitch → extract axes → process walls → resolve doors → publish
+- **dependency-fp11-r09** confirms that `extrude_walls` → `cut_openings` is mandatory for `walls_with_openings`
+- **dependency-fp11-r17** emphasizes that `resolve_door_positions` must precede `cut_openings` and that redundant steps like `build_floor_slabs` should be avoided unless required
+- **dependency-fp11-r14** validates that `trace_rooms` must precede `build_floor_slabs` to define room boundaries
 
-## Execution Checklist  
-1. **Inspect starting_stock** to confirm `source_sheets`, `east_metric`, and `west_metric` are available.  
-2. **Stitch sheets** using `stitch_sheets` to produce `assembled_plan`.  
-3. **Extract wall axes** via `extract_wall_axes`.  
-4. **Split intersections** using `split_intersections` (output: `split_axes`).  
-5. **Weld endpoints** with `weld_endpoints` (output: `wall_network`).  
-6. **Trace rooms** using `trace_rooms` (requires `assembled_plan` and `split_axes`).  
-7. **Build floor slabs** via `build_floor_slabs` (requires `room_boundaries`).  
-8. **Extrude walls** into solids using `extrude_walls` (requires `wall_axes` and `wall_network`).  
-9. **Resolve door positions** with `resolve_door_positions` (output: `door_positions`).  
-10. **Cut openings** in `wall_solids` using `cut_openings` (requires `door_positions`).  
-11. **Confirm inventory** contains `floor_slabs` and `walls_with_openings`.  
-12. **Publish** the complete model using `publish` tool.  
+## Execution Checklist
+1. **Verify Starting Stock**  
+   Confirm `source_sheets` is available. If fragments need calibration, execute `calibrate_east_sheet` and `calibrate_west_sheet` first.
 
-## Cautions  
-- **Do not reuse** `build_wall_footprints` (it does not contribute to `walls_with_openings`).  
-- **Verify `split_axes`** exists before `trace_rooms` or `weld_endpoints`.  
-- **Ensure `door_positions`** are resolved before `cut_openings`.  
-- **Avoid repeating** operations that produce listed outputs (e.g., `stitch_sheets` cannot be rerun).  
-- **Monitor work_units** to prevent premature completion (12 units available).  
-- **Fail-safe**: If `assembled_plan` is missing, calibrate fragments via `calibrate_east_sheet`/`calibrate_west_sheet` first.  
+2. **Stitch Drawing Fragments**  
+   Use `stitch_sheets` to produce `assembled_plan` (required for downstream operations).
+
+3. **Extract and Process Wall Axes**  
+   - Run `extract_wall_axes`  
+   - Split intersections with `split_intersections`  
+   - Weld endpoints using `weld_endpoints` to form `wall_network`
+
+4. **Identify Room Boundaries**  
+   Execute `trace_rooms` to generate `room_boundaries` (required input for `build_floor_slabs`).
+
+5. **Construct Floor Slabs**  
+   Use `build_floor_slabs` (requires `room_boundaries` from step 4).
+
+6. **Build Wall Structures with Openings**  
+   - Run `build_wall_footprints`  
+   - Extrude to full height with `extrude_walls` (produces `wall_solids`)  
+   - Resolve door positions using `resolve_door_positions` (requires `wall_solids`)  
+   - Cut openings with `cut_openings` (requires both `wall_solids` and `door_positions`)
+
+7. **Final Verification**  
+   Use `inspect` to confirm presence of:  
+   - `floor_slabs` (from step 5)  
+   - `walls_with_openings` (from step 6)  
+
+8. **Publish Complete Model**  
+   Execute `publish` only when all required outputs are confirmed in inventory.
+
+## Cautions
+- **Strict Ordering Required**: Repeating operations or skipping steps (e.g., omitting `split_intersections` or `trace_rooms`) voids the candidate.
+- **Resource Constraints**: With only 12 work units and 14 calls available, avoid redundant steps like unnecessary inspections or recalibrations.
+- **Publication Dependency**: `publish` fails if `walls_with_openings` is missing (common failure in R09/R17 trajectories).
+- **Input Validation**: Ensure `wall_solids` is available before `resolve_door_positions` and `cut_openings`.
 
 Current observations and environment feedback always override this skill.

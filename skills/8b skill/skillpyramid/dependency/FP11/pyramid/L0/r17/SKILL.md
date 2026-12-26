@@ -1,21 +1,22 @@
 ---
 name: dependency-fp11-r17
 description: |
-  Skill: Wall Openings Require Extrusion and Positioning
+  Provisional Skill: **Wall Openings Require Explicit Cutting**
 ---
 
-### Skill: Wall Openings Require Extrusion and Positioning  
-**Supported Rules:**  
-1. **Extrusion Precedes Openings:** To produce `walls_with_openings`, walls must first be extruded into solids (`wall_solids`). The trajectory omitted `extrude_walls`, which is a prerequisite for `cut_openings`.  
-2. **Door Positioning is Mandatory:** The `resolve_door_positions` tool must be used to determine opening locations. The trajectory skipped this step, leaving no positional data for openings.  
-3. **Cutting Requires Valid Inputs:** The `cut_openings` tool depends on both `wall_solids` and `door_positions`. Without these, the output `walls_with_openings` cannot be generated.  
+### Provisional Skill: **Wall Openings Require Explicit Cutting**
+**Applicability**: When the target deliverable is *walls_with_openings*, the sequence must include the `cut_openings` tool after establishing wall solids and door positions.  
+**Observations**:  
+- The trajectory (R17) completes steps up to `trace_rooms` and `build_floor_slabs` but never invokes `cut_openings`, which produces the required output.  
+- The final `publish` fails because `walls_with_openings` is missing from the inventory.  
+- Earlier steps like `weld_endpoints` and `trace_rooms` are unnecessary for the target, suggesting redundant processing.  
 
-**Applicability:**  
-This sequence applies to workflows requiring scheduled openings in walls. The trajectory (R17) failed because it omitted critical steps, proving that `extrude_walls` and `resolve_door_positions` are necessary.  
+**Untested Possibility**:  
+- The absence of `cut_openings` in the trajectory does not confirm it is always required (e.g., if openings are inferred from door positions).  
+- The `build_floor_slabs` step may be irrelevant to the target, but its inclusion here does not invalidate its potential use in other contexts.  
 
-**Unresolved Cases:**  
-- **Alternative Path:** Could `cut_openings` be applied to unextruded walls? The evidence rules this out, as `wall_solids` is a required input.  
-- **Tool Order Ambiguity:** Could `resolve_door_positions` be executed earlier? The trajectory’s order suggests it was not needed, but this does not invalidate the necessity of the step.  
+**Rule**:  
+If `walls_with_openings` is the required output, the missing step `cut_openings` must be executed after `resolve_door_positions` and `extrude_walls`.  
+**Caveat**: This rule is provisional and untested in cases where openings are implicitly defined by other steps (e.g., `resolve_door_positions` alone).  
 
-**Citation:**  
-Trajectory R17’s failure to produce `walls_with_openings` confirms the dependency chain. The absence of `wall_solids` and `door_positions` in the final inventory validates the rules.
+**Cited Trajectory**: R17 (publication rejected due to missing `walls_with_openings`).

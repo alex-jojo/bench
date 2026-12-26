@@ -3,48 +3,45 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct a complete floor-plan model with walls, door openings, and room floors from source drawings, ensuring all required outputs are available before final publication.
+Assemble a complete architectural model with room floors, walls, and scheduled door openings by reusing standardized wall preparation workflows and finalizing with calibration and publication.
 
 ## Possible Strategies
-1. Calibrate source sheets into metric format (if required)
-2. Build wall footprints and extrude to 3D solids
-3. Resolve door opening positions in model coordinates
-4. Cut openings into wall solids
-5. Trace room boundaries and build floor slabs
-6. Verify all components are in inventory before publication
+1. Stitch source sheets into an assembled plan for alignment
+2. Reuse wall preparation sequence to generate walls_with_openings
+3. Trace room boundaries and build floor slabs
+4. Validate all required outputs before final publication
 
 ## Retrieved Lessons
-- **Mandatory sequence**: `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` → `trace_rooms` → `build_floor_slabs` → `publish` (from `complete-model-sequence`)
-- **Floor slabs dependency**: `build_floor_slabs` must occur after `trace_rooms` and before `publish` (from `dependency-fp06-r03`)
-- **Opening resolution**: `resolve_door_positions` must precede `cut_openings` to ensure accurate openings (from `dependency-fp06-r10`)
-- **Resource constraints**: Limited work units (12) require efficient processing order to avoid premature exhaustion
+- **Wall Preparation**: Use `build_wall_footprints` → `extrude_walls` → `split_intersections` → `resolve_door_positions` → `cut_openings` for structured wall creation with openings
+- **Room Integration**: `trace_rooms` identifies boundaries needed for floor slab placement
+- **Calibration Requirement**: `calibrate_east_sheet`, `calibrate_west_sheet`, and `calibrate_mosaic` ensure metric consistency across fragments
+- **Resource Management**: 12 work units limit parallel operations; prioritize critical path steps
 
 ## Execution Checklist
-1. **Calibrate source sheets** (if `assembled_plan` not in inventory):
-   - Use `calibrate_east_sheet` and `calibrate_west_sheet` to create `east_metric`/`west_metric`
-   - Run `stitch_sheets` to produce `assembled_plan`
-2. **Build wall footprints**:
-   - Execute `build_wall_footprints` to generate `wall_footprints`
-3. **Extrude walls to 3D solids**:
-   - Run `extrude_walls` to create `wall_solids`
-4. **Resolve door positions**:
-   - Use `resolve_door_positions` to produce `door_positions`
-5. **Cut openings into walls**:
-   - Execute `cut_openings` with `wall_solids` and `door_positions` to generate `walls_with_openings`
-6. **Trace room boundaries**:
-   - Run `trace_rooms` to create `room_boundaries`
-7. **Build floor slabs**:
-   - Execute `build_floor_slabs` using `room_boundaries` to produce `floor_slabs`
-8. **Final verification**:
-   - Use `inspect` to confirm inventory contains: `walls_with_openings`, `room_boundaries`, `floor_slabs`
-9. **Publish complete model**:
-   - Execute `publish` when all required outputs are confirmed
+- **Confirm Starting Stock**: Ensure `source_sheets` is available (initial observation)
+- **Stitch Sheets**: Execute `stitch_sheets` to produce `assembled_plan`
+- **Calibrate Fragments**: 
+  - Run `calibrate_east_sheet` → produces `east_metric`
+  - Run `calibrate_west_sheet` → produces `west_metric`
+  - Execute `calibrate_mosaic` using `assembled_plan` for final metric alignment
+- **Wall Preparation Sequence**:
+  - `build_wall_footprints` → produces `wall_footprints`
+  - `extrude_walls` → produces `wall_solids`
+  - `split_intersections` → produces `split_axes`
+  - `resolve_door_positions` → produces `door_positions`
+  - `cut_openings` → produces `walls_with_openings`
+- **Room Boundaries**: Use `trace_rooms` with `assembled_plan` to get `room_boundaries`
+- **Floor Slabs**: Execute `build_floor_slabs` after wall preparation completes
+- **Final Validation**: 
+  - Call `inspect` to confirm `floor_slabs`, `walls_with_openings`, `room_boundaries`, `metric_mosaic`, and `assembled_plan` are present
+  - Verify work units (12 total) are sufficient for remaining steps
+- **Submission**: Use `publish` only when all required outputs are confirmed in inventory
 
 ## Cautions
-- **Resource limits**: 12 work units available - prioritize critical steps (extrusion, calibration) early
-- **Missing calibration**: If `assembled_plan` is missing, calibration steps (`calibrate_east_sheet`, `calibrate_west_sheet`, `stitch_sheets`) are mandatory
-- **Order dependency**: Cannot reorder critical steps (e.g., `extrude_walls` before `cut_openings`)
-- **Redundant operations**: Avoid repeating steps - each tool is single-use
-- **Submission requirement**: `publish` only valid when all required outputs (`walls_with_openings`, `room_boundaries`, `floor_slabs`) are confirmed
+- **Resource Limits**: 12 work units restrict parallel processing; prioritize critical path steps
+- **Single-Use Constraints**: Cannot repeat completed operations like `cut_openings` or `build_floor_slabs`
+- **Calibration Dependency**: Missing `east_metric`/`west_metric` prevents proper mosaic calibration
+- **Submission Requirements**: All five core outputs (`floor_slabs`, `walls_with_openings`, `room_boundaries`, `metric_mosaic`, `assembled_plan`) must be present before `publish`
+- **Order Sensitivity**: Reordering `trace_rooms` before `cut_openings` may fail due to missing wall solids
 
 Current observations and environment feedback always override this skill.

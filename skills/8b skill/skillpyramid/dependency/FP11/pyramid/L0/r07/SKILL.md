@@ -1,20 +1,24 @@
 ---
 name: dependency-fp11-r07
 description: |
-  Provisional Skill:
+  Skill: **Floor Slab Construction Dependency**
 ---
 
-### Provisional Skill:  
-**Sequence of Calibration and Assembly Precedes Floor Slab Construction**  
-- **Supported Rule**: Calibration of fragments (`calibrate_east_sheet`, `calibrate_west_sheet`) and stitching sheets (`stitch_sheets`) are prerequisites for extracting wall axes (`extract_wall_axes`), which is a prerequisite for generating floor slabs (`build_floor_slabs`).  
-- **Observations**:  
-  - In trajectory R07, `calibrate_east_sheet` and `stitch_sheets` were executed, producing `east_metric`, `assembled_plan`, and `wall_axes`. However, `build_floor_slabs` was never invoked, leading to the rejection of the final `publish` step.  
-  - The absence of `floor_slabs` in the final inventory confirms that the required output was not generated, despite completing earlier steps.  
-- **Untested Possibility**:  
-  - Whether `extrude_walls` or `resolve_door_positions` must precede `build_floor_slabs` remains unverified. The trajectory does not include these steps, so their necessity cannot be confirmed.  
-- **Ruled Out Case**:  
-  - The `publish` step cannot succeed without `floor_slabs`, as demonstrated by the rejection in R07. This establishes that `floor_slabs` is a mandatory output for the deliverable.  
-- **Alternative Explanations**:  
-  - The failure could stem from missing steps (e.g., `extrude_walls`), resource constraints, or incorrect ordering of operations. However, the trajectory’s incomplete sequence does not confirm or deny these possibilities.  
+### Skill: **Floor Slab Construction Dependency**
 
-**Applicability**: This skill applies to workflows requiring calibration, assembly, and wall-axis extraction before floor slab generation. It does not generalize to cases where additional steps (e.g., door positioning) are required.
+**Supported Rule:**  
+To satisfy the target deliverable "floor_slabs," the `build_floor_slabs` tool must be executed **after** all prerequisite operations that establish room boundaries and wall solids. This step is critical for generating the required output and cannot be inferred from earlier steps.
+
+**Applicability:**  
+This rule applies when the `floor_slabs` output is explicitly required (as in this instance) and the trajectory lacks this step. The evidence confirms that the final publication was rejected due to missing `floor_slabs`, even though other steps (e.g., `stitch_sheets`, `extract_wall_axes`) were completed.
+
+**Unresolved Cases:**  
+- **Untested Possibility:** Could `floor_slabs` be derived indirectly from other outputs (e.g., `wall_solids` or `room_boundaries`)? The tools list explicitly ties `floor_slabs` to `build_floor_slabs`, ruling out alternative derivations.  
+- **Evidence-Ruled Out:** The trajectory’s rejection of publication confirms `floor_slabs` was absent, invalidating any assumption that it could be generated without explicitly calling `build_floor_slabs`.
+
+**Citation:**  
+Trajectory `R07` (FP11) shows the final `publish` step failed due to missing `floor_slabs`, despite completing 3/4 required operations. This validates that `build_floor_slabs` is a mandatory step absent in the sequence.  
+
+**Alternative Explanations:**  
+- The `floor_slabs` requirement might depend on additional unlisted tools or outputs not observed in this instance.  
+- The order of operations (e.g., `build_floor_slabs` before or after `trace_rooms`) could vary without affecting the necessity of the step.

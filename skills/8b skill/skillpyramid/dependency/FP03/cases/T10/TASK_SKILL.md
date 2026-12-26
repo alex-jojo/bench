@@ -1,34 +1,49 @@
-# Resolve Door Positions in Floor Plan
+# Door Position Resolution Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates by assembling plan fragments, establishing spatial relationships, and tracing room boundaries.
+Generate door positions in model coordinates from architectural source sheets through sequential processing of wall networks and openings.
 
 ## Possible Strategies
-1. **Assemble Plan Fragments**: Use `stitch_sheets` to combine source sheets into an assembled plan.
-2. **Create Wall Network**: Extract wall axes, split intersections, and weld endpoints to form a spatial network.
-3. **Trace Room Boundaries**: Identify enclosed rooms to define spatial constraints.
-4. **Resolve Door Positions**: Use spatial data from previous steps to calculate door placements.
+1. Assemble source sheets into a coherent plan
+2. Calibrate fragments for metric alignment
+3. Extract and process wall axes
+4. Create wall network and solids
+5. Resolve door positions using wall geometry
 
 ## Retrieved Lessons
-- **Dependency Chain**: `door_positions` requires `assembled_plan`, `wall_network`, and `room_boundaries` (from dependency-fp03-r03).
-- **Order of Operations**: Calibration (`calibrate_east_sheet`, `calibrate_west_sheet`) and sheet assembly (`stitch_sheets`) are prerequisites for `assembled_plan` (from dependency-fp03-r03).
-- **Critical Sequence**: `resolve_door_positions` must precede `publish` to ensure deliverable validity (from dependency-fp03-r15).
+- **Sequential Processing**: Must follow wall network creation → wall solids → door resolution (from dependency-fp03-r09)
+- **Calibration Dependency**: Requires east/west sheet calibration and mosaic registration (from complete-architectural-model-assembly)
+- **Critical Path**: Wall extrusion precedes door position resolution (from dependency-fp03-r14)
 
 ## Execution Checklist
-- **Confirm Starting Stock**: Ensure `source_sheets` is available (initial observation).
-- **Assemble Plan**: Execute `stitch_sheets` to produce `assembled_plan`.
-- **Extract Wall Axes**: Run `extract_wall_axes` to generate `wall_axes`.
-- **Split Intersections**: Use `split_intersections` to create `split_axes`.
-- **Weld Endpoints**: Call `weld_endpoints` to form `wall_network`.
-- **Trace Rooms**: Execute `trace_rooms` to produce `room_boundaries`.
-- **Resolve Door Positions**: Invoke `resolve_door_positions` to generate `door_positions` (requires all prior outputs).
-- **Finalize Output**: Use `publish` only when `door_positions` is confirmed in inventory.
+1. **Assemble Plan**: Use `stitch_sheets` to register source_sheets into `assembled_plan`  
+   - Required input: source_sheets  
+   - Output: assembled_plan  
+
+2. **Calibrate Fragments**:  
+   - Calibrate east/west sheets: `calibrate_east_sheet` → `east_metric`, `calibrate_west_sheet` → `west_metric`  
+   - Register calibrated fragments: `calibrate_mosaic` → `metric_mosaic`  
+
+3. **Extract Wall Axes**:  
+   - Use `extract_wall_axes` → `wall_axes`  
+   - Split intersections: `split_intersections` → `split_axes`  
+   - Weld endpoints: `weld_endpoints` → `wall_network`  
+
+4. **Extrude Walls**:  
+   - Generate wall solids: `extrude_walls` → `wall_solids`  
+
+5. **Resolve Door Positions**:  
+   - Locate openings: `resolve_door_positions` → `door_positions`  
+   - Required input: `wall_solids` from step 4  
+
+6. **Final Publication**:  
+   - Use `publish` to deliver `door_positions`  
+   - Required input: `door_positions` from step 5  
 
 ## Cautions
-- Missing intermediate outputs (e.g., `assembled_plan`, `wall_network`) will block door resolution.
-- Repeating `resolve_door_positions` after `door_positions` is already generated voids the candidate.
-- Incorrect processing order (e.g., tracing rooms before walls) causes irreversible failure.
-
-Current observations and environment feedback always override this skill.
+- Missing any prerequisite output (e.g., `wall_network`, `wall_solids`) will block door resolution
+- Cannot repeat completed processing or use missing inputs
+- Requires 12 work units (12 available) and 14 calls (14 available)
+- Publication only succeeds when all required outputs are in `available_outputs`

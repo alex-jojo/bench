@@ -13,96 +13,93 @@ description: Complete work orders using dependencies learned from the current in
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
 
-## Reference Materials
-For detailed geometric processing patterns, see: [Geometric Processing Patterns](references/geometry-workflow.md). For common processing sequences, see: [Dependency Patterns](references/dependency-patterns.md).
+## Critical Validation Checkpoints
+- After `weld_endpoints`, verify `wall_network` exists before proceeding to `trace_rooms`.
+- Before `build_floor_slabs`, confirm `room_boundaries` are finalized.
+- Use `inspect` to cross-check `episode_completed_operations` against required deliverables before submission.
 
 
-## Pre-Submission Validation Checkpoints
-Before `publish`, verify:
-- All required deliverables (e.g., `floor_slabs`, `walls_with_openings`, `metric_mosaic`) are in available_outputs
-- Use `inspect` to cross-check `episode_completed_operations` against required deliverables
-- Confirm `walls_with_openings` is produced after `cut_openings` completes
-- Ensure door positions are resolved after wall_network formation
+## Operational Sequencing
+Chain boundary-defining operations: Sequence operations to first define spatial boundaries (e.g., `extract_wall_axes` → `split_intersections` → `weld_endpoints`) before generating dependent outputs like `room_boundaries` or `floor_slabs`. Resolve positional data (e.g., `resolve_door_positions`) before modifying structural elements (e.g., `cut_openings`) to ensure accurate placement and avoid wasted work units.
 
 
-## Structural Processing Sequence
-Follow this processing order: `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `trace_rooms` → `build_floor_slabs` → `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings`. This ensures foundational elements are complete before adding details and maintains geometric consistency.
+## Inventory Management
+Reuse completed outputs from starting_stock or confirmed inventory without reprocessing. Avoid redundant steps like recalibrating fragments or restitching sheets if `assembled_plan`, `east_metric`, and `west_metric` are already present. Check `starting_stock` and `available_outputs` before processing to prevent resource waste.
 
 
-## Critical Dependency Rules
-1. Always validate tool prerequisites using `inspect` before execution
-2. Prioritize the minimal path to the target output (e.g., `extrude_walls` → `cut_openings` for `walls_with_openings`)
-3. Avoid unrelated operations that do not contribute to the final deliverable
-4. Use `inspect` to confirm inventory state before irreversible operations
-
-### Dependency Validation Checklist
-- [ ] Confirm input requirements for each tool
-- [ ] Verify prerequisite outputs exist in inventory
-- [ ] Ensure operation sequence aligns with target deliverable
-- [ ] Use `inspect` to audit inventory before irreversible actions
+## Processing Order and Structural Foundations
+Prioritize foundational operations before dependent tasks. Build wall axes (`extract_wall_axes`), split intersections (`split_intersections`), and weld endpoints (`weld_endpoints`) first to ensure structural data is available for downstream operations like resolving door positions (`resolve_door_positions`). Complete foundational elements (wall_network, room_boundaries) before adding details like floor_slabs and openings. Structural integrity must be established before detailing operations. Execute `build_floor_slabs` and `build_wall_footprints` first to establish stable geometry for subsequent operations.
 
 
-## Processing Dependency Rules
+## Required Deliverable Mapping
+- "room floors" → `build_floor_slabs`
+- "walls with door openings" → `cut_openings` after `extrude_walls`
+- "complete_model" requires both `floor_slabs` and `walls_with_openings`
 
-1. **Map deliverables to toolchains**: For "room floors and walls with door openings", execute: `build_floor_slabs` + (`build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings`)
-2. **Verify inventory completeness**: Use `inspect` tool before `publish` to confirm all required artifacts (e.g., `floor_slabs`, `walls_with_openings`) exist in inventory
-3. **Submission protocol**: Only invoke `publish` when all target components are confirmed in inventory via `inspect`
+## Wall Processing Workflow
+1. **Extrude Walls**: `extrude_walls` → wall_solids
+2. **Resolve Openings**: `resolve_door_positions` → door_positions
+3. **Cut Openings**: `cut_openings` → walls_with_openings
+
+## Submission Validation Protocol
+- Only call `publish` when all required outputs are confirmed in available_outputs via `inspect`
+- Never assume outputs are present; explicitly verify using the inspect tool before final submission
+- Repeated failed attempts to publish without verification will void the work order
 
 
-## Geometric & Structural Processing Sequences
-Follow these ordered workflows:
-1. **Geometric Processing**: `extract_wall_axes` → `split_intersections` → `weld_endpoints` (creates wall_network for door positioning)
-2. **Structural Assembly**: `build_floor_slabs` → `build_wall_footprints` → `extrude_walls` → `cut_openings` (maintains dependency order to prevent conflicts)
+## Critical Workflow Checks
+1. Always cross-check generated outputs against explicit deliverable requirements
+2. Use `inspect` to validate inventory completeness before submission
+3. Refer to [deliverable mappings](references/deliverable-mappings.md) for required components
+
+## Critical Processing Sequence
+1. **stitch_sheets** → assemble_plan
+2. **extract_wall_axes** → wall_axes
+3. **resolve_door_positions** → door_positions
+4. **publish** (only after all deliverable outputs are present)
+
+DO NOT skip resolve_door_positions; it is required for door_positions which enables deliverable acceptance.
 
 
-## Inventory Inspection First
-Always use the `inspect` tool first to identify available_outputs and episode_completed_operations. Prioritize reusing existing artifacts before initiating new processing steps. Check starting_stock for pre-existing components like assembled_plan, split_axes, or wall_axes to avoid redundant processing.
+## Pre-Submission Verification
 
+Before calling 'publish', confirm:
+1. All required deliverables are explicitly listed in available_outputs
+2. No critical processing steps are missing by cross-referencing tool-output dependencies
+3. Use 'inspect' to audit inventory completeness if uncertain
 
-## File references/dependency-patterns.md
+- [processing-pipeline](references/processing-pipeline.md)
 
----
-name: dependency-patterns
-description: Common processing sequences for critical deliverables
----
-
-# Processing Dependency Patterns
-
-## Minimal Path Examples
-
-### For `walls_with_openings`:
-1. `extrude_walls` → produces `wall_solids`
-2. `cut_openings` → requires `wall_solids` → produces `walls_with_openings`
-
-### For `metric_mosaic`:
-1. `stitch_sheets` → produces `assembled_plan`
-2. `calibrate_mosaic` → requires `assembled_plan` → produces `metric_mosaic`
-
-## Red Flags
-- ❌ `build_wall_footprints` without `walls_with_openings` target
-- ❌ `cut_openings` without prior `extrude_walls`
-- ❌ Submitting before `inspect` confirms inventory completeness
-
-## File references/geometry-workflow.md
+## File references/deliverable-mappings.md
 
 ---
-name: geometry-workflow
-description: Detailed workflow for spatial data processing
+name: deliverable-mappings
+description: Mapping between deliverables and required processing steps
 ---
 
-# Geometric Processing Patterns
+# Deliverable Production Requirements
 
-## Core Sequence
-1. **Extract Wall Axes** (`extract_wall_axes`): Identify base wall lines across the plan
-2. **Split Intersections** (`split_intersections`): Break axes at crossings/junctions
-3. **Weld Endpoints** (`weld_endpoints`): Join coincident endpoints into continuous walls
+- **room floors**: Requires `build_floor_slabs`
+- **walls with door openings**: Requires `extrude_walls` → `cut_openings`
+- **complete_model**: Requires both `floor_slabs` and `walls_with_openings`
+- **metric_mosaic**: Requires `calibrate_east_sheet` → `calibrate_west_sheet` → `stitch_sheets` → `calibrate_mosaic`
 
-## Why This Order Matters
-- Creates topological continuity for accurate door positioning
-- Ensures stable geometry for wall extrusion and opening cuts
-- Prevents fragmented wall networks that cause processing failures
+## File references/processing-pipeline.md
 
-## Edge Case Handling
-- If `split_axes` exists in inventory, skip `extract_wall_axes`
-- Always validate `wall_network` output before proceeding to `extrude_walls`
+---
+name: processing-pipeline
+description: Correct workflow for generating walls_with_openings
+---
+
+# Processing Pipeline for walls_with_openings
+
+## Required Steps
+1. **Extrude Walls**: Run `extrude_walls` to generate `wall_solids` from `wall_footprints`
+2. **Cut Openings**: Execute `cut_openings` on `wall_solids` to produce `walls_with_openings`
+3. **Validation**: Use `inspect` to confirm `walls_with_openings` is in available_outputs before calling `publish`
+
+## Common Mistakes
+- Skipping `extrude_walls` or `cut_openings`
+- Submitting before verifying output existence
+- Performing unrelated operations like `build_floor_slabs`
 

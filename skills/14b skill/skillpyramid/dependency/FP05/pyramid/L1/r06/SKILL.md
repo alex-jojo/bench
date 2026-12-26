@@ -4,33 +4,28 @@ description: |
   Provisional Skill: Wall Model Construction Workflow
 ---
 
-# Wall Model Construction Workflow  
+### Provisional Skill: Wall Model Construction Workflow
 
-## Purpose  
-Construct wall solids with openings by reusing a pre-prepared wall network and executing downstream operations.  
+**Supported Rules:**
+- To deliver `walls_with_openings`, the sequence **extract_wall_axes → [reuse skill: wall-network-construction | when: wall axes extracted | provides: connected wall network] → build_wall_footprints → extrude_walls → resolve_door_positions → cut_openings** is required.  
+- `cut_openings` depends on `door_positions` (from `resolve_door_positions`) and `wall_solids` (from `extrude_walls`).  
+- `extrude_walls` requires `wall_footprints` (from `build_wall_footprints`), which depends on `wall_network` (from `wall-network-construction`).  
 
-## When to Use  
-When the deliverable is `walls_with_openings` and starting stock includes `assembled_plan` + calibrated fragments (`east_metric`, `west_metric`).  
+**Applicability:**  
+This workflow applies when starting with `assembled_plan`, `east_metric`, `west_metric`, and `source_sheets` (as in trajectory R06). It assumes no need for `stitch_sheets` or `calibrate_mosaic` since the required fragments are already calibrated.  
 
-## Inputs / Expected Context  
-- `assembled_plan` (from `stitch_sheets`)  
-- `east_metric` and `west_metric` (from calibration)  
-- Available tools: `build_wall_footprints`, `extrude_walls`, `resolve_door_positions`, `cut_openings`  
+**Unresolved Cases:**  
+- Untested: Could `resolve_door_positions` or `build_wall_footprints` be reordered? The evidence does not rule this out.  
+- Untested: Are intermediate outputs like `wall_network` or `split_axes` reusable in alternative workflows? Not confirmed here.  
 
-## Workflow  
-1. [reuse skill: wall-network-preparation | when: wall geometry requires connectivity | provides: wall_network]  
-2. Build wall footprints using `build_wall_footprints`  
-3. Extrude walls to full height with `extrude_walls`  
-4. Locate door positions in model coordinates via `resolve_door_positions`  
-5. Cut openings in wall solids using `cut_openings`  
+**Observations from R06:**  
+- All steps in the sequence completed successfully, confirming dependency order.  
+- `publish` was valid after `walls_with_openings` was confirmed in inventory.  
 
-## Verification  
-Confirm presence of `walls_with_openings` in available_outputs and validate `wall_network` is already confirmed.  
+**Evidence-Ruled-Out Possibilities:**  
+- Repeating completed steps (e.g., re-running `extract_wall_axes`) would void the candidate.  
+- Skipping steps like `split_intersections` or `weld_endpoints` would leave dependencies unmet for `extrude_walls`.  
 
-## Constraints / Guardrails  
-- `wall-network-preparation` must succeed before this workflow begins (single-use processing)  
-- Cannot rerun prior steps (e.g., `extract_wall_axes`) after completion  
-- Assumes `assembled_plan` is already validated and aligned  
-
-## Output  
-`walls_with_openings` (wall solids with scheduled openings ready for publication)
+**Alternative Explanations:**  
+- If `assembled_plan` were missing, `stitch_sheets` might be required first.  
+- If `door_positions` were precomputed, `resolve_door_positions` could be skipped.

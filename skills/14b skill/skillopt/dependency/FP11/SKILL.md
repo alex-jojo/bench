@@ -1,24 +1,21 @@
 
 
-## Core Workflow Principles
+**Processing Order Rules**:
+| Required Sequence | Dependency | Support |
+|------------------|------------|--------|
+| `extrude_walls` → `cut_openings` | `walls_with_openings` production | 16 |
+| `resolve_door_positions` → `cut_openings` | `door_positions` input | 12 |
+| `wall_network` → `resolve_door_positions` | `wall_network` prerequisite | 8 |
+| `stitch_sheets` → `calibrate_mosaic` | metric validation | 6 |
 
-1. **Submission Discipline**: Only use the `publish` tool when all required deliverables are explicitly listed in `available_outputs`.
+**Core Submission Rule**: `publish` is only valid when `required_output` is explicitly in `available_outputs` (supported by 14 failures/successes). For `complete_model`, both `floor_slabs` and `walls_with_openings` must be present. For `walls_with_openings`, only `walls_with_openings` is required.
 
-2. **Plan Preparation Sequence**: Always complete plan structure operations (stitch_sheets, calibrate_*sheets, extract_wall_axes, split_intersections, weld_endpoints) before proceeding to geometric construction.
+**Conditional Execution Rules**:
+- `resolve_door_positions` only required when deliverable includes door openings (e.g., `complete_model`) AND requires `assembled_plan`, `split_axes`, `wall_network`, and `room_boundaries`
+- `build_floor_slabs` requires `room_boundaries` and `wall_solids` (from `extrude_walls`)
+- `stitch_sheets` required if `assembled_plan` is missing, needing `east_metric` and `west_metric` as inputs
 
-3. **Room Boundary Dependency**: `trace_rooms` must be completed before `build_floor_slabs` to ensure accurate room-specific floor slab generation.
-
-4. **Wall Construction Order**: Follow `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` for wall model construction to maintain geometric coherence.
-
-## Critical Output Generation Rule
-Always execute the processing tool that directly produces the required_output specified in the work order **before** using the publish tool. For example:
-- If required_output is `door_positions`, run `resolve_door_positions` first.
-- If required_output is `floor_slabs`, run `build_floor_slabs` first.
-- If required_output is `walls_with_openings`, run `cut_openings` first.
-This ensures the deliverable is in the confirmed inventory when submitting.
-
-## Structural Foundation Priority
-Always process foundational elements (split_intersections, weld_endpoints, build_wall_footprints) before detailed operations to ensure geometric integrity.
-
-## Output Verification Protocol
-Before using `publish`, confirm inventory contains all required deliverable components (e.g., `walls_with_openings`, `floor_slabs`, `room_boundaries`) as specified in the work order target.
+**Inventory Validation Rules**:
+1. Missing required inputs (e.g., `wall_solids` for `cut_openings`) permanently voids the candidate.
+2. `build_wall_footprints` produces `wall_footprints`, not `walls_with_openings`.
+3. `resolve_door_positions` is unnecessary for floor_slabs-only targets.

@@ -1,32 +1,35 @@
 ---
 name: dependency-fp03-r07
 description: |
-  Provisional Skill for Instance FP03 with shared workflow reuse
+  Skill: **Build Floor Slabs for Enclosed Rooms**
 ---
 
-# Provisional Skill for Instance FP03  
+### Skill: **Build Floor Slabs for Enclosed Rooms**
 
-## Purpose  
-Delegate floor_slabs and room_boundaries generation to the atomic workflow `calibrate-stitch-process-axes-trace-build`  
+**Supported Rule**:  
+To deliver floor slabs for enclosed rooms, the `build_floor_slabs` operation must be executed **after** the room boundaries are defined via the `trace-rooms-for-room-boundaries` skill. This is inferred from the failure in trajectory **R07**, where the agent attempted to publish without having generated `floor_slabs`, despite completing `extract_wall_axes` and `stitch_sheets`.
 
-## When to Use  
-When starting with uncalibrated drawing fragments and needing floor_slabs for enclosed rooms as a core output  
+**Applicability**:  
+- **Required Dependency**: `build_floor_slabs` depends on `room_boundaries`, which are produced by the reusable `trace-rooms-for-room-boundaries` skill. The trajectory shows `trace_rooms` was not executed, leaving room boundaries undefined.  
+- **Observations**: In R07, the agent skipped `trace_rooms` and `build_floor_slabs`, instead proceeding to `publish` with incomplete inventory. The system rejected publication because `floor_slabs` were missing.  
 
-## Inputs / Expected Context  
-- Uncalibrated east/west drawing fragments (source_sheets)  
-- Starting_stock containing west_metric/east_metric calibration data  
+**Unresolved Cases**:  
+- The trajectory does not confirm whether `trace_rooms` is strictly required for `build_floor_slabs` (alternative: `wall_network` or `wall_solids` might suffice).  
+- No evidence rules out using `floor_slabs` directly from `assembled_plan` without explicit `build_floor_slabs` processing.  
 
-## Workflow  
-1. [reuse skill: calibrate-stitch-process-axes-trace-build | when: starting with uncalibrated fragments and needing floor_slabs | provides: floor_slabs and room_boundaries]  
+**Actionable Insight**:  
+For future tasks, prioritize executing `trace-rooms-for-room-boundaries` → `build_floor_slabs` to ensure `floor_slabs` are present before publishing. Reuse `assembled_plan` (from `stitch_sheets`) as input where applicable.
 
-## Verification  
-Confirm presence of both floor_slabs and room_boundaries in inventory after execution  
+## Workflow
+1. [reuse skill: trace-rooms-for-room-boundaries | when: wall_network available | provides: room_boundaries]
+2. Execute `build_floor_slabs` using the generated `room_boundaries` to produce `floor_slabs`.
 
-## Constraints / Guardrails  
-- Strictly narrower than skills requiring additional steps like door position resolution or wall extrusion  
-- Cannot be used if wall_solids or door_positions are already required in the workflow  
-- Reuse only when starting_stock lacks pre-processed wall_network or room_boundaries  
+## Verification
+Confirm `floor_slabs` is present in the inventory after execution.
 
-## Output  
-- floor_slabs (room floor geometry)  
-- room_boundaries (enclosed space definitions)
+## Constraints / Guardrails
+- Repeating `trace-rooms-for-room-boundaries` on the same `wall_network` voids the candidate.
+- Requires a valid `wall_network` input for the reused skill; invalid geometry may produce incomplete or incorrect boundaries.
+
+## Output
+`floor_slabs` artifact required for publication.

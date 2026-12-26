@@ -1,34 +1,33 @@
-# Wall Openings Assembly Sequence  
+# Wall Model with Scheduled Openings
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Generate walls with scheduled openings (`walls_with_openings`) from an assembled floor plan (`assembled_plan`) by following a validated sequence of operations.  
+## Purpose
+Generate `walls_with_openings` by cutting openings in wall solids, with prerequisite wall network and door position preparation.
 
-## Possible Strategies  
-1. Construct wall footprints from the assembled plan.  
-2. Extrude wall footprints into full-height solids.  
-3. Resolve door positions in model coordinates.  
-4. Cut openings in the wall solids to produce `walls_with_openings`.  
-5. Confirm output completeness and publish.  
+## Possible Strategies
+1. Extract wall axes from the assembled plan.
+2. Process wall axes to create a network and resolve door positions.
+3. Extrude walls into solids.
+4. Cut openings in the wall solids.
 
-## Retrieved Lessons  
-- **wall-component-assembly-sequence**: Confirms the critical sequence `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` for generating `walls_with_openings`.  
-- **dependency-fp10-r17**: Validates that `cut_openings` must be executed after `extrude_walls` and `resolve_door_positions` to ensure proper alignment of openings.  
+## Retrieved Lessons
+- **dependency-fp10-r02**: Wall network preparation is required before cutting openings.
+- **dependency-fp10-r16**: Extrude walls before cutting openings to ensure structural integrity.
+- **dependency-fp10-r19**: Reuse wall network preparation steps to avoid redundant work.
 
-## Execution Checklist  
-1. **Inspect inventory** to confirm presence of `assembled_plan` and absence of `walls_with_openings`.  
-2. **Build wall footprints** (`build_wall_footprints`) if `wall_footprints` is not already in inventory.  
-3. **Extrude walls** (`extrude_walls`) to generate `wall_solids`.  
-4. **Resolve door positions** (`resolve_door_positions`) to obtain `door_positions`.  
-5. **Cut openings** (`cut_openings`) using `wall_solids` and `door_positions` to produce `walls_with_openings`.  
-6. **Inspect inventory** to confirm `walls_with_openings` is present.  
-7. **Publish** (`publish`) when all required outputs are confirmed.  
+## Execution Checklist
+1. **Extract Wall Axes**: Use `extract_wall_axes` on `assembled_plan` to generate `wall_axes`.
+2. **Split Intersections**: Use `split_intersections` on `wall_axes` to produce `split_axes`.
+3. **Weld Endpoints**: Use `weld_endpoints` on `split_axes` to create `wall_network`.
+4. **Resolve Door Positions**: Use `resolve_door_positions` to generate `door_positions`.
+5. **Extrude Walls**: Use `extrude_walls` on `wall_network` to produce `wall_solids`.
+6. **Cut Openings**: Use `cut_openings` on `wall_solids` to generate `walls_with_openings`.
+7. **Publish**: Use `publish` only when `walls_with_openings` is confirmed in inventory.
 
-## Cautions  
-- Avoid repeating operations like `build_wall_footprints` if `wall_footprints` is already in inventory.  
-- Ensure `extrude_walls` completes successfully before calling `cut_openings`.  
-- Verify `door_positions` are resolved before cutting openings to prevent misalignment.  
-- If `wall_network` or `wall_axes` are required for `extrude_walls` but missing, use `inspect` to identify gaps.  
+## Cautions
+- Repeating completed operations voids the candidate. Ensure each step is executed only once.
+- Wall network must be fully resolved before extrusion. Door position resolution is critical for accurate opening placement.
+- Verify `walls_with_openings` is present in inventory before using `publish`.
 
 Current observations and environment feedback always override this skill.

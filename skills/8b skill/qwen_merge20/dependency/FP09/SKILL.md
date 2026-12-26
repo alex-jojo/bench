@@ -1,75 +1,38 @@
 
 
 ```markdown
-# Floor-Plan Model Construction Skill (FP09)
+# Floor Plan Construction Skill (FP09)
 
 ## Application Procedure
-1. **Calibrate Fragments**  
-   - Execute `calibrate_east_sheet` and `calibrate_west_sheet` to produce `east_metric` and `west_metric`.  
-   - Use `stitch_sheets` to create `assembled_plan` from the calibrated fragments.  
-
-2. **Construct Wall Network**  
-   - Run `extract_wall_axes` → `split_intersections` → `weld_endpoints` to generate `wall_network`.  
-   - This ensures aligned wall axes and resolved intersections for subsequent steps.  
-
-3. **Resolve Door Positions**  
-   - Use `resolve_door_positions` with `wall_network` to produce `door_positions`.  
-   - This step is **mandatory** for `cut_openings` and publication.  
-
-4. **Trace Rooms and Build Floor Slabs**  
-   - Execute `trace_rooms` using `wall_network` to generate `room_boundaries`.  
-   - Use `build_floor_slabs` with `room_boundaries` to create `floor_slabs`.  
-   - **Note**: `floor_slabs` must be completed **before** `publish`.  
-
-5. **Extrude Walls and Cut Openings**  
-   - Run `extrude_walls` to produce `wall_solids`.  
-   - Use `cut_openings` with `wall_solids` and `door_positions` to generate `walls_with_openings`.  
-   - **Order is critical**: `extrude_walls` must precede `cut_openings`.  
-
-6. **Finalize and Publish**  
-   - Confirm inventory includes `floor_slabs`, `walls_with_openings`, and `assembled_plan`.  
-   - Use `publish` only when all required outputs are present.  
-
----
+1. **Calibrate Fragments**: Execute `calibrate_east_sheet` and `calibrate_west_sheet` to produce `east_metric` and `west_metric`.
+2. **Stitch Sheets**: Use `stitch_sheets` with `east_metric` and `west_metric` to generate `assembled_plan`.
+3. **Extract Wall Axes**: Run `extract_wall_axes` to produce `wall_axes`.
+4. **Split Intersections**: Use `split_intersections` on `wall_axes` to create `split_axes`.
+5. **Weld Endpoints**: Execute `weld_endpoints` on `split_axes` to form `wall_network`.
+6. **Resolve Door Positions**: Apply `resolve_door_positions` using `wall_network` to generate `door_positions`.
+7. **Build Wall Footprints**: Run `build_wall_footprints` to produce `wall_footprints`.
+8. **Extrude Walls**: Use `extrude_walls` on `wall_footprints` to create `wall_solids`.
+9. **Cut Openings**: Execute `cut_openings` with `wall_solids` and `door_positions` to generate `walls_with_openings`.
+10. **Trace Rooms**: Run `trace_rooms` to produce `room_boundaries`.
+11. **Build Floor Slabs**: Use `build_floor_slabs` with `room_boundaries` to create `floor_slabs`.
+12. **Publish**: Call `publish` only when all required outputs (`floor_slabs`, `walls_with_openings`, `assembled_plan`, `wall_network`, `door_positions`) are present.
 
 ## Conditional Rules
-- **Dependency Chain**:  
-  - `resolve_door_positions` → `cut_openings` → `walls_with_openings`  
-  - `trace_rooms` → `build_floor_slabs` → `floor_slabs`  
-  - `weld_endpoints` → `resolve_door_positions` (wall_network is prerequisite)  
-
-- **Single-Use Constraints**:  
-  - Repeating any tool (e.g., `extrude_walls`) voids the workflow.  
-  - Missing inputs (e.g., `wall_solids` for `cut_openings`) block subsequent steps.  
-
-- **Inventory Requirements**:  
-  - `floor_slabs` and `walls_with_openings` are **mandatory** for `publish`.  
-  - `wall_network` is required for `resolve_door_positions` and `trace_rooms`.  
-
----
+- **Calibration Prerequisite**: `assembled_plan` requires both `east_metric` and `west_metric` from calibration steps.
+- **Wall Network Dependency**: `resolve_door_positions` and `build_floor_slabs` depend on `wall_network` (derived from `split_axes` and `weld_endpoints`).
+- **Extrusion Before Openings**: `cut_openings` requires `wall_solids` (produced by `extrude_walls`) and `door_positions`.
+- **Room Boundaries Requirement**: `build_floor_slabs` necessitates `room_boundaries` from `trace_rooms`.
+- **Publication Validity**: `publish` is valid only when all deliverables (`floor_slabs`, `walls_with_openings`, `assembled_plan`) are in inventory.
+- **Tool Reuse**: Reuse outputs like `wall_network` and `door_positions` across steps to avoid redundant processing.
 
 ## Unresolved Cases
-- **Alternative Inputs for Door Positions**:  
-  - Could `resolve_door_positions` accept `wall_solids` or `room_boundaries` instead of `wall_network`?  
-  - **Uncertain**: Trajectories only validate `wall_network` pathway.  
-
-- **Optional Calibration Steps**:  
-  - If starting stock includes pre-calibrated fragments (`east_metric`, `west_metric`), `calibrate_east_sheet`/`calibrate_west_sheet` may be skipped.  
-  - **Note**: This is untested but plausible.  
-
-- **Direct Floor Slab Construction**:  
-  - Could `floor_slabs` be generated without `trace_rooms` (e.g., from `wall_solids`)?  
-  - **Uncertain**: Evidence only supports `trace_rooms` pathway.  
-
-- **Tool Redundancy**:  
-  - Are `split_intersections` or `extract_wall_axes` strictly required for `wall_network`?  
-  - **Uncertain**: Trajectories assume `wall_network` is pre-existing in starting stock.  
-
----
+- **Alternative Ordering**: Could `trace_rooms` precede `split_intersections`? Evidence from R01 and R11 rules this out; `split_intersections` must occur before `weld_endpoints` for `wall_network`.
+- **Calibration Necessity**: Is `calibrate_mosaic` required for publication? R03 and R19 show rejection without `floor_slabs`, but `calibrate_mosaic` is untested in this instance.
+- **Floor Slabs Dependency**: Could `floor_slabs` be derived from `wall_solids` instead of `room_boundaries`? R03 and R20 confirm `room_boundaries` are explicitly required in this workflow.
+- **Door Position Alternatives**: Could `door_positions` be inferred from `wall_solids` without `resolve_door_positions`? R07 and R15 confirm this tool is the sole producer of `door_positions`.
 
 ## Notes
-- This skill applies to workflows requiring `complete_model` or `floor_slabs` deliverables.  
-- Conflicts between rules (e.g., `wall_network` vs. `wall_solids`) are resolved by inventory dependencies.  
-- A single trajectory cannot establish universal rules; exceptions may exist.  
-- Always verify inventory completeness before `publish`.  
+- This skill applies to work orders requiring `floor_slabs` and `walls_with_openings` as deliverables, with starting_stock including `assembled_plan` and calibrated fragments.
+- Single-instance evidence (e.g., FP09) does not establish universal rules; this skill is context-specific to the observed trajectory.
+- Failed submissions (e.g., R03, R17) confirm missing steps directly correlate with publication rejection, but do not generalize to all scenarios.
 ```

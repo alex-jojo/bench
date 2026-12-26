@@ -1,26 +1,36 @@
-# Resolve Door Positions from Assembled Plan
+# Door Position Resolution Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve `door_positions` using an assembled plan and metric mosaic, ensuring geometric consistency through wall network integration and extrusion workflow dependencies.
+Generate door positions in model coordinates from an assembled plan and metric mosaic, ensuring compliance with required output specifications.
 
 ## Possible Strategies
-1. Verify `assembled_plan` and `metric_mosaic` are available for coordinate alignment.
-2. Execute `resolve_door_positions` with wall network data derived from `assembled_plan`.
-3. Confirm `door_positions` output meets requirements before submission.
+1. Extract wall axes from the assembled plan
+2. Split axes at intersections to form a structured network
+3. Weld endpoints to create a cohesive wall network
+4. Resolve door positions using the metrically calibrated wall network
+5. Verify output availability before final submission
 
 ## Retrieved Lessons
-- **dependency-fp10-r07**: Requires explicit `resolve_door_positions` invocation after wall extrusion/cutting workflow.
-- **extrude-walls-before-cut-openings**: Ensures wall solids are generated before cutting openings, with door position resolution as a prerequisite.
-- **dependency-fp10-r01**: Integrates wall network data for geometric consistency.
+- **dependency-fp10-r07**: `resolve_door_positions` must precede `publish` to ensure valid output
+- **dependency-fp10-r01**: Requires wall network formation through `split_intersections` and `weld_endpoints`
+- **dependency-fp10-r18**: Wall processing sequence validates door position dependency chain
 
 ## Execution Checklist
-- **Check Inventory**: Ensure `assembled_plan` and `metric_mosaic` are in `available_outputs`.
-- **Execute Tool**: Call `resolve_door_positions` with `assembled_plan` and `metric_mosaic` as inputs.
-- **Validate Output**: Confirm `door_positions` appears in `available_outputs` before submission.
+1. **Verify Inputs**: Confirm `assembled_plan` and `metric_mosaic` are available in inventory
+2. **Extract Wall Axes**: Execute `extract_wall_axes` using `assembled_plan` to produce `wall_axes`
+3. **Split Axes**: Run `split_intersections` on `wall_axes` to generate `split_axes`
+4. **Form Network**: Apply `weld_endpoints` to `split_axes` for `wall_network`
+5. **Resolve Positions**: Call `resolve_door_positions` with `wall_network` to create `door_positions`
+6. **Inspect Output**: Use `inspect` to confirm `door_positions` is in inventory
+7. **Submit Work**: Execute `publish` when all required outputs are confirmed
 
 ## Cautions
-- Assumes `assembled_plan` is properly calibrated with `metric_mosaic`.
-- Requires `wall_network` for accurate coordinate alignment; verify its presence.
-- If `door_positions` appears inconsistent, recheck wall extrusion/cutting workflow prerequisites.
+- Ensure all intermediate outputs are available before proceeding
+- Avoid redundant processing of completed operations
+- Verify metric alignment through `metric_mosaic` before final submission
+- Monitor remaining calls and work units to avoid exceeding limits
+- Do not omit wall network formation steps required by `resolve_door_positions`
+
+Current observations and environment feedback always override this skill.

@@ -5,14 +5,17 @@ description: |
 ---
 
 ### Provisional Skill: Sequential Processing for Wall Openings  
-**Supported Rule**: To produce `walls_with_openings`, the sequence `extrude_walls → resolve_door_positions → cut_openings` is required.  
-- **Applicability**: This order ensures wall solids (`wall_solids`) are generated first, enabling door positions (`door_positions`) to be resolved against them. Subsequently, `cut_openings` uses both `wall_solids` and `door_positions` to create the final output.  
-- **Observations**:  
-  - Trajectory R05 successfully completes the task by following this sequence, with no irreversible failures.  
-  - `walls_with_openings` is only generated after `cut_openings` (Step 4), which depends on prior steps.  
-- **Unresolved Cases**:  
-  - Alternative paths (e.g., using `trace_rooms` or `split_intersections` earlier) may exist but are not tested here.  
-  - The dependency of `resolve_door_positions` on `wall_solids` is implicit but not explicitly ruled out by the evidence.  
-- **Excluded Possibility**: Directly using `wall_footprints` or `wall_network` without `wall_solids` would fail, as `cut_openings` requires fully extruded walls.  
+**Rule**: To produce `walls_with_openings`, first extrude walls (`extrude_walls`) to generate `wall_solids`, then resolve door positions (`resolve_door_positions`) to obtain `door_positions`, and finally cut openings (`cut_openings`).  
 
-**Citation**: Trajectory R05 (Steps 1–4) validates this sequence as functional under the recorded conditions.
+**Applicability**:  
+- **Required Inputs**: `wall_solids` (from `extrude_walls`) and `door_positions` (from `resolve_door_positions`) are mandatory for `cut_openings`.  
+- **Dependencies**: The trajectory demonstrates that `resolve_door_positions` must precede `cut_openings`, as `door_positions` is a prerequisite.  
+- **Unresolved Case**: The inclusion of `trace_rooms` (producing `room_boundaries`) in the trajectory is untested as a necessity. While it may aid in defining room boundaries, the successful outcome does not confirm or refute its requirement for the final deliverable.  
+
+**Excluded Possibility**:  
+- The evidence rules out skipping `resolve_door_positions` before `cut_openings`, as the trajectory’s success relies on this sequence.  
+
+**Alternative Explanation**:  
+- `trace_rooms` might be an optional step in other workflows, but this instance’s success does not establish its universal necessity.  
+
+**Citation**: Trajectory `R05` (FP03) confirms the sequence `extrude_walls → resolve_door_positions → cut_openings` as valid, with `trace_rooms` as an additional, untested step.

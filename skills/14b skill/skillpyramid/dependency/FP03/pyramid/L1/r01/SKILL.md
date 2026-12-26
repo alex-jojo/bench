@@ -1,33 +1,32 @@
 ---
 name: dependency-fp03-r01
 description: |
-  Assemble Floor Slabs via Reused Calibration-Processing Workflow
+  Provisional Skill: Floor Slab Fabrication Workflow
 ---
 
-# Assemble Floor Slabs via Reused Calibration-Processing Workflow
+### Provisional Skill: Floor Slab Fabrication Workflow
 
-## Purpose
-Delegate floor slab assembly to the standardized `calibrate-stitch-process-axes-trace-build` workflow, which handles calibration, stitching, axis processing, and room tracing as prerequisites.
+**Supported Rule:**  
+To deliver room floor slabs (`floor_slabs`), **calibrate both drawing fragments** (east/west sheets), **stitch them into an assembled plan**, then **process wall geometry** (extract axes → split intersections → weld endpoints), and finally **reuse the shared room boundary tracing operation**. Submission requires confirming `floor_slabs` in inventory.
 
-## When to Use
-When generating `floor_slabs` from uncalibrated drawing fragments and requiring `room_boundaries` as prerequisites, but without needing additional steps like door positioning or wall extrusion.
+**Applicability:**  
+- **Required dependencies** (observed in trajectory R01):  
+  `calibrate_west_sheet` → `stitch_sheets` → `extract_wall_axes` → `split_intersections` → `weld_endpoints` → [reuse skill: trace-rooms-for-room-boundaries | when: wall_network available | provides: room_boundaries] → `build_floor_slabs` → `publish`.  
+  Starting stock must include `east_metric` and `source_sheets` (as in R01).  
 
-## Inputs / Expected Context
-- Uncalibrated east/west drawing fragments (source_sheets)
-- Starting_stock containing west_metric/east_metric calibration data
-- Requirement for floor_slabs and room_boundaries as core outputs
+- **Inventory checks**:  
+  `assembled_plan` (from stitching) is required for wall-axis extraction. `wall_network` (from welding) enables room boundary tracing via the shared operation.  
 
-## Workflow
-1. [reuse skill: calibrate-stitch-process-axes-trace-build | when: generating floor_slabs from uncalibrated fragments | provides: floor_slabs and room_boundaries]
+**Unresolved Cases:**  
+- **Untested possibility**: Could `calibrate_east_sheet` be skipped if `east_metric` is already in starting stock? (Not ruled out here; R01 assumed `east_metric` was pre-existing.)  
+- **Alternative paths**: Could `split_intersections` and `weld_endpoints` be reordered? (Evidence does not test this; R01 followed the observed sequence.)  
 
-## Verification
-Confirm presence of both floor_slabs and room_boundaries in inventory after execution
+**Constraints:**  
+- Repeating operations (e.g., re-calibrating sheets) voids the candidate.  
+- Submission must wait until `floor_slabs` is confirmed (as in step 8 of R01).  
 
-## Constraints / Guardrails
-- This capability is strictly narrower than skills requiring additional steps like door position resolution or wall extrusion
-- Cannot be used if wall_solids or door_positions are already required in the workflow
-- Reuse only when starting_stock lacks pre-processed wall_network or room_boundaries
+**Observations from R01:**  
+- All steps earned reward 1, confirming the sequence's validity for this instance.  
+- Work units decreased incrementally with each operation, aligning with single-use processing rules.  
 
-## Output
-- floor_slabs (room floor geometry)
-- room_boundaries (enclosed space definitions)
+**Note:** This rule applies to the specific deliverable `floor_slabs` and may not generalize to other tasks (e.g., calibrating mosaics or cutting openings).

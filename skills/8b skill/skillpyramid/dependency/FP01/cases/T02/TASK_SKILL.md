@@ -1,30 +1,30 @@
-# Resolve Door Positions from Wall Network
+# Door Position Resolution Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate door positions in model coordinates using an existing wall network and assembled plan, ensuring alignment with calibrated fragments.
+Generate and publish door positions in model coordinates using existing wall network and axis data.
 
 ## Possible Strategies
-1. Verify wall_network and assembled_plan are available in the inventory
-2. Execute resolve_door_positions tool with assembled_plan and wall_network inputs
-3. Confirm door_positions is generated before final publication
+1. Verify availability of required spatial data (split_axes, wall_network)
+2. Execute door position resolution using calibrated plan data
+3. Finalize deliverable through publication
 
 ## Retrieved Lessons
-- **Wall Network Prerequisite**: The resolve_door_positions tool requires wall_network (from weld_endpoints and split_intersections) as confirmed by dependency-fp01-r01 and R16 trajectories
-- **Coordinate Alignment**: Requires assembled_plan for spatial referencing, as shown in hierarchical-model-completion-workflow
-- **Critical Dependency**: Missing wall_network invalidates door position calculation (as seen in dependency-fp01-r13 failure case)
+- **dependency-fp01-r01**: Assembled_plan calibration and wall network creation are prerequisites for door position resolution
+- **complete-model-assembly-workflow**: Sequential processing ensures all required outputs are available before publication
+- **dependency-fp01-r19**: Wall network assembly is critical but requires additional steps for complete model validation
+- **dependency-fp01-r07**: Door position resolution depends on calibrated fragments and spatial data processing
 
 ## Execution Checklist
-- [ ] Inspect inventory to confirm wall_network and assembled_plan are present
-- [ ] Execute `resolve_door_positions` with assembled_plan and wall_network inputs
-- [ ] Verify door_positions is in the confirmed inventory
-- [ ] Use `publish` when door_positions is available and all required outputs are complete
+1. **Inspect inventory** to confirm split_axes and wall_network are available
+2. **Resolve door positions** using the wall_network and split_axes data
+3. **Publish** the door_positions output when all required deliverables are confirmed
 
 ## Cautions
-- Assumes wall_network is fully formed and calibrated
-- Requires assembled_plan for spatial reference
-- Missing wall_network or assembled_plan will prevent successful execution
-- Do not reuse resolve_door_positions if wall_network is incomplete
+- Requires split_axes and wall_network to be present in inventory
+- Avoid redundant processing of calibrated outputs (east_metric, west_metric)
+- Publication is invalid without complete deliverables (door_positions)
+- Ensure no missing dependencies from starting stock (assembled_plan, source_sheets)
 
 Current observations and environment feedback always override this skill.

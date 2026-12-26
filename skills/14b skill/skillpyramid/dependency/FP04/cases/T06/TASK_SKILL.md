@@ -1,27 +1,45 @@
-# Resolve Door Position Workflow
+# Resolve Door Positions in Model Coordinates
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates using existing calibrated plan data, avoiding unnecessary wall network construction
+Generate `door_positions` output for a floor-plan model by resolving scheduled openings in model coordinates, using assembled plan data and metric calibration.
 
 ## Possible Strategies
-Direct resolution using pre-calibrated plan data (assembled_plan, metric_mosaic) when available, following the sequence: inspect → resolve_door_positions → publish
+1. **Dependency Chain**: Ensure `wall_solids` (from `extrude_walls`) and `room_boundaries` (from `trace_rooms`) are available before calling `resolve_door_positions`.
+2. **Inventory Check**: Use `inspect` to confirm presence of `assembled_plan`, `metric_mosaic`, and required intermediate outputs like `wall_solids`.
+3. **Optimized Workflow**: Execute only missing steps from the structural assembly path to generate prerequisites for door positioning.
 
 ## Retrieved Lessons
-- building-complete-model-workflow: Sequential phase approach shows resolve_door_positions requires wall network data but this workflow avoids redundant steps when calibration data is pre-present
-- dependency-fp04-r01: Confirms resolve_door_positions depends on calibrated plan and wall axes data
-- dependency-fp04-r06: Highlights resolve_door_positions must be executed explicitly even when wall network construction is complete
+- **dependency-fp04-r13**: `resolve_door_positions` is mandatory for `door_positions` and must follow `extrude_walls` and `trace_rooms`.
+- **floor-plan-model-assembly-schema**: Structural path (`extract_wall_axes` → `split_intersections` → `weld_endpoints` → `trace_rooms`) must complete before functional path (`extrude_walls` → `resolve_door_positions` → `cut_openings`).
+- **dependency-fp04-r16**: `build_floor_slabs` and `build_wall_footprints` are prerequisites for `extrude_walls` to generate `wall_solids`.
 
 ## Execution Checklist
-1. Inspect to confirm assembled_plan and metric_mosaic are in available_outputs
-2. Execute resolve_door_positions to generate door_positions output
-3. Verify door_positions is present in confirmed inventory
-4. Use publish tool when all required outputs are complete
+1. **Verify Starting Stock**:
+   - Confirm `assembled_plan` and `metric_mosaic` are available (already in starting_stock).
+   - Use `inspect` to check for existing `wall_solids` or `room_boundaries`.
+
+2. **Generate Structural Dependencies** (if missing):
+   - **Extract Wall Axes**: Run `extract_wall_axes` to get `wall_axes`.
+   - **Split Intersections**: Use `split_intersections` to produce `split_axes`.
+   - **Weld Endpoints**: Execute `weld_endpoints` to create `wall_network`.
+   - **Trace Rooms**: Call `trace_rooms` to generate `room_boundaries`.
+
+3. **Build Wall Solids**:
+   - **Construct Wall Footprints**: Run `build_wall_footprints` to get `wall_footprints`.
+   - **Extrude Walls**: Execute `extrude_walls` to produce `wall_solids`.
+
+4. **Resolve Door Positions**:
+   - Call `resolve_door_positions` using `wall_solids` and `room_boundaries` as inputs to generate `door_positions`.
+
+5. **Publish Deliverable**:
+   - Confirm `door_positions` is in inventory.
+   - Use `publish` to submit the work order.
 
 ## Cautions
-- Avoid unnecessary wall network construction if resolve_door_positions can use existing calibration data
-- Verify resolve_door_positions doesn't require unlisted prerequisites (e.g., wall_solids or room_boundaries)
-- Ensure metric_mosaic is properly calibrated before execution (assembled_plan must be present)
+- **Redundant Processing**: Avoid re-running steps like `stitch_sheets` or `calibrate_mosaic` if `assembled_plan` and `metric_mosaic` are already in starting_stock.
+- **Order Constraints**: `resolve_door_positions` must follow `extrude_walls` and `trace_rooms`; reordering may invalidate dependencies.
+- **Resource Limits**: Prioritize steps with high work-unit cost (e.g., `extrude_walls`) to stay within 12 work_units and 14 remaining calls.
 
 Current observations and environment feedback always override this skill.

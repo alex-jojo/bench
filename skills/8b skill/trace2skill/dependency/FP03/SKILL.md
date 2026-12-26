@@ -8,46 +8,62 @@ description: Complete work orders using dependencies learned from the current in
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
-Always verify inventory completeness with `inspect` before `publish`. Follow the full processing chain: execute all required steps even if indirect, validate output existence explicitly, and confirm all deliverable components are present.
+## Core Workflow Principles
+- **Dependency sequencing**: Always execute foundational operations (e.g., `extract_wall_axes` → `weld_endpoints` → `split_intersections`) before specialized tasks.
+- **Output reuse**: Check `available_outputs` before processing; avoid redundant operations like rebuilding `wall_solids`.
+- **Target focus**: Directly invoke deliverable-specific tools (e.g., `resolve_door_positions`) after ensuring all prerequisites are in inventory.
 
-Before using the publish tool, verify that:
-1. All required deliverable outputs are in available_outputs
-2. The complete processing sequence has been executed
-3. No prerequisite operations were skipped
+## Avoid Common Pitfalls
+- ❌ Do not skip foundational steps (e.g., `calibrate_mosaic` before `stitch_sheets`).
+- ❌ Do not reprocess existing outputs (e.g., `extrude_walls` if `wall_solids` already exists).
+- ❌ Do not attempt submission without confirming all deliverable requirements are met.
 
-Failure to meet these conditions will result in invalid submissions.
+## Submission Validation Checklist
+Use `publish` only when all required outputs (e.g., `walls_with_openings`) are confirmed in the inventory. Always verify input availability for critical operations like `cut_openings` by checking dependencies such as `wall_solids` and `door_positions` before execution.
 
-### Critical Workflow Checks
-- **Verify required outputs**: Confirm all deliverables (`floor_slabs`, `walls_with_openings`, `door_positions`, etc.) are in `available_outputs` before `publish`. Use `inspect` to validate inventory completeness.
-- **Follow processing sequences**: Execute tools in correct order (e.g., `extrude_walls` → `cut_openings` for openings). Never assume dependencies are implicitly handled.
-- **Validate prerequisites**: Check for required inputs (e.g., `walls_with_openings`) before steps like `resolve_door_positions`.
-- **Avoid premature submission**: Complete full processing chains and explicitly generate critical outputs through valid steps.
+## Artifact Reuse Policy
+Reuse starting stock artifacts like `assembled_plan` and `wall_network` directly. Never reprocess outputs already in inventory.
 
-Calibrate both fragments using `calibrate_east_sheet` and `calibrate_west_sheet` before assembling. Check existing outputs like `east_metric` and `west_metric` before calibrating to avoid redundancy. Verify east/west metric fragments exist before stitching sheets.
+## Required Output Verification
+Always check `available_outputs` contains all required artifacts (e.g., `door_positions`, `walls_with_openings`) before using `publish`. Confirm prerequisite tools like `resolve_door_positions` execute before submission.
 
-Process spatial data in sequence: register sheets → extract wall axes → split intersections → weld endpoints → extrude walls → trace rooms → resolve door positions → cut openings. This ensures progressive refinement from global to local features.
+## Door Opening Workflow
+When door openings are required:
+1. Use `resolve_door_positions` to determine opening locations.
+2. Apply `cut_openings` to wall solids to create openings.
+3. Ensure `walls_with_openings` is present before proceeding to final steps.
 
-Before each operation, verify all required inputs are in inventory. Confirm previous operations in the sequence have completed. Use `inspect` regularly to validate inventory completeness and avoid redundant processing.
+## Sequential Dependency Management
+Always process operations in strict output dependency order. Verify each step's output is available before proceeding to the next.
 
-Reuse pre-existing outputs from starting_stock like `assembled_plan` and `wall_network` whenever possible. Prioritize operations that create foundational elements (e.g., walls, door positions) over non-essential steps. Inspect inventory thoroughly before submission to confirm all deliverable dependencies are present.
+## Inventory Tracking with Inspection
+Use the `inspect` tool implicitly by tracking `available_outputs` through each step. Confirm all required artifacts are present before initiating new processing.
+
+## Validation Checkpoints
+
+- Always verify `available_outputs` contains all required deliverables before submission
+- Confirm `door_positions` is present before using `publish`
+- Cross-check output dependencies against tool descriptions
+
+## Processing Order
+
+1. Create foundational outputs first (`wall_solids`, `wall_axes`)
+2. Resolve dependencies sequentially
+3. Validate outputs at each stage
+4. Only submit when all required outputs are confirmed
+
+> ⚠️ **Critical Workflow**: Always validate output dependencies explicitly. Repeated failures occur when processing steps are omitted or executed out of order. Follow the complete processing sequence: `build_floor_slabs` → `cut_openings` → `trace_rooms` → `split_intersections`. Missing artifacts cause submission rejection.
 
 
 ## Learning objective
 
-## Core Workflow Patterns
+## Critical Workflow Steps
+1. Always extrude walls (`extrude_walls`) before cutting openings
+2. Resolve door positions (`resolve_door_positions`) to determine openings
+3. Cut openings into wall solids (`cut_openings`) using door positions
+4. Verify `walls_with_openings` exists in inventory before submission
 
-- **Dependency Validation**: Check that all required inputs exist in available_outputs before executing a tool.
-- **Execution Order**: Process in this sequence: `weld_endpoints` → `trace_rooms` → `build_floor_slabs` → `publish`.
-- **Submission Check**: Use `inspect` to confirm all deliverable components are present before calling `publish`.
-
-### Critical Workflow Steps
-1. **Spatial Foundation First**: Process wall axes and network before room tracing to ensure accurate spatial relationships.
-2. **Reuse Starting Stock**: Build directly on provided assets like `assembled_plan` and `wall_axes` to minimize redundant operations.
-3. **Validation Checkpoints**: Confirm all required inputs (e.g., `room_boundaries`) are present before calling construction tools like `build_floor_slabs`.
-
-## Workflow Dependency Guidelines
-
-1. **Foundation First**: Build floor slabs (`build_floor_slabs`) and wall footprints (`build_wall_footprints`) before any specialized operations.
-2. **Integrate Functionality Early**: Resolve door positions (`resolve_door_positions`) before cutting openings to ensure alignment.
-3. **Sequential Dependencies**: Verify each operation's output is available before proceeding (e.g., `extrude_walls` → `cut_openings`).
-4. **Validation Check**: Use `inspect` after critical steps to confirm inventory state before proceeding.
+## Pre-Submission Checklist
+- Use `inspect` to confirm all required outputs are present
+- Ensure `walls_with_openings` is in inventory before calling `publish`
+- Validate processing order follows prerequisite dependencies

@@ -1,0 +1,57 @@
+# L1 Skill Library
+
+## FP11-001
+
+The action `build_wall_footprints` was attempted but resulted in `candidate_void` due to missing prerequisites or invalid state. The immediate effect removed `wall_footprints` from the inventory (if present) and consumed 1 work unit, ending the work order. The required output `walls_with_openings` was not achieved, and the operation status was marked as irreversible failure. The available outputs before the call included `assembled_plan`, `east_metric`, `source_sheets`, `split_axes`, `wall_axes`, `wall_network`, and `west_metric`, but none of these directly enabled `build_wall_footprints`. The failure likely stemmed from missing inputs like unprocessed wall data or an incomplete workflow state.
+
+## FP11-002
+
+The action **resolve_door_positions** was executed with the argument `work_order_id: floor-plan-FP11-training-R11`, but it resulted in **candidate_void** due to missing prerequisites. The immediate effect included marking the work order as ended (`work_order_ended: true`), depleting one work unit (`work_units: 7`), and reducing remaining calls (`remaining_calls: 9`). The pre-call inventory lacked `door_positions`, a required input for this operation, and the action’s irreversible failure status confirms the void. The `available_outputs` snapshot before the call did not include `door_positions`, ruling out completion. This outcome aligns with the rule that repeating or invalid operations void the candidate. No outputs were added or removed directly by this action, but the work order’s termination implies the deliverable `floor_slabs` could not be submitted.
+
+## FP11-003
+
+The action 'stitch_sheets' requires 'east_metric', 'source_sheets', and 'west_metric' in the inventory to produce 'assembled_plan'. This operation consumes one work unit and one remaining call. The immediate effect adds 'assembled_plan' to available_outputs, reducing remaining_calls and work_units by 1. Subsequent submissions failed in some cases due to missing required outputs (e.g., 'floor_slabs', 'door_positions') rather than the stitch_sheets action itself. The hypothesis is that 'stitch_sheets' succeeds when its prerequisites are met, enabling downstream processing but not guaranteeing final deliverable acceptance without additional steps.
+
+## FP11-004
+
+The action `resolve_door_positions` adds `door_positions` to inventory but submission acceptance depends on the required_output being fully present. When deliverables like `complete_model` or `walls_with_openings` are requested, `door_positions` alone is insufficient; additional outputs such as `walls_with_openings` or `floor_slabs` must also be present. Prerequisites like `assembled_plan`, `wall_axes`, and `east_metric` are necessary but not sufficient for publication. Submission fails if required_output components are missing, even if prerequisites are met. The counterexample shows that `resolve_door_positions` execution can void candidates if `door_positions` is not in available_outputs, highlighting inventory completeness as a critical factor. Uncertainty remains about indirect dependencies not explicitly tested.
+
+## FP11-005
+
+The action `calibrate_east_sheet` successfully produced `east_metric` in all cases, adding it to `available_outputs` while consuming 1 work unit and 1 remaining call. This operation was irreversible and completed without failure. However, submission outcomes varied: `publish` succeeded in **R03** (delivering `door_positions`) due to presence of the required output, but failed in **R07**, **R08**, and **R19** due to missing required outputs (`floor_slabs`, `walls_with_openings`, `complete_model`). The hypothesis is that submission acceptance depends on the presence of the `required_output` in `available_outputs` at the time of `publish`, independent of intermediate processing steps. Resource costs were consistent (−1 work unit, −1 call), and `east_metric` was a shared candidate output across cases.
+
+## FP11-006
+
+The action `build_floor_slabs` was executed with the argument `work_order_id` set to the respective work order (e.g., `floor-plan-FP11-training-R01`). Prerequisites included existing outputs like `assembled_plan`, `east_metric`, `room_boundaries`, `source_sheets`, `split_axes`, `wall_axes`, `wall_network`, and `west_metric`. The immediate effect was adding `floor_slabs` to the inventory, consuming 1 work unit and 1 remaining call. Submissions were accepted when `floor_slabs` was the required output (e.g., R01, R13, R20) but rejected when additional outputs like `walls_with_openings` or `complete_model` were needed (e.g., R04, R09, R17). Resource costs were consistent: `-1 work_units` and `-1 remaining_calls` per call, with no inventory removals.
+
+## FP11-007
+
+The action `trace_rooms` successfully generated `room_boundaries` in all cases, adding this output to the inventory while consuming 1 work unit and 1 remaining call. Submissions succeeded only when the required_output (e.g., `floor_slabs`, `door_positions`) was fully present in the inventory. For example, `floor_slabs` required `room_boundaries` and `floor_slabs` itself for acceptance, while `complete_model` needed `walls_with_openings` and `door_positions`. Failed submissions often lacked indirect dependencies like `walls_with_openings` or `door_positions`, even if `room_boundaries` was present. The hypothesis: `trace_rooms` completes successfully if `assembled_plan`, `wall_network`, and `split_axes` are in the inventory, but submission acceptance depends on the required_output being fully realized with all its prerequisites.
+
+## FP11-008
+
+The action `split_intersections` was executed with the argument binding `work_order_id` set to the respective work order IDs (e.g., `floor-plan-FP11-training-R01`). This action required the presence of `wall_axes` in the available outputs, which was confirmed in all cases. The immediate effect was adding `split_axes` to the inventory, reducing `work_units` by 1 and `remaining_calls` by 1. No outputs were removed. The operation status was `processing_completed` in all instances. Resource costs included 1 work unit and 1 remaining call. The hypothesis is that `split_intersections` succeeds when `wall_axes` is present and unprocessed, as evidenced by the consistent addition of `split_axes` and the absence of failures. Submissions using `publish` later depended on additional outputs like `door_positions` or `floor_slabs`, which were not yet generated at the time of this action.
+
+## FP11-009
+
+The action `extract_wall_axes` was executed with inputs from the confirmed inventory containing `assembled_plan`, `east_metric`, `source_sheets`, and `west_metric`. It added `wall_axes` to the available outputs, consuming 1 remaining_call and 1 work_unit. Submission success for deliverables like `floor_slabs` or `door_positions` depends on subsequent steps (e.g., `trace_rooms`, `resolve_door_positions`) completing their required outputs, as seen in cases where `publish` succeeded only when prerequisites like `floor_slabs` or `door_positions` were present. Immediate_effect: `operation_status` = `processing_completed`, `added` = [`wall_axes`], `removed` = [], `resource_cost` = {`remaining_calls`: -1, `work_units`: -1}.
+
+## FP11-010
+
+The action `build_wall_footprints` with argument `work_order_id` adds `wall_footprints` to available outputs, consuming 1 remaining call and 1 work unit. Prerequisites include starting_stock containing `assembled_plan`, `east_metric`, `room_boundaries`, `source_sheets`, `split_axes`, `wall_axes`, `wall_network`, and `west_metric`. Immediate effect: `wall_footprints` is confirmed in inventory. This step is a prerequisite for later operations like `cut_openings` or `publish`, but submission failures (e.g., R02) occurred when required outputs like `walls_with_openings` or `floor_slabs` were absent, despite `wall_footprints` being completed.
+
+## FP11-011
+
+The action `weld_endpoints` successfully generates `wall_network` by joining coincident wall endpoints, requiring `wall_axes` and `split_axes` as prerequisites. This consumes 1 work unit and adds `wall_network` to the inventory. Submissions are accepted only when the exact `required_output` (e.g., `floor_slabs`, `complete_model`) is confirmed in the inventory. For example, `floor_slabs` requires `room_boundaries`, while `complete_model` needs both `floor_slabs` and `walls_with_openings`. Failures occur when required outputs are missing despite `wall_network` being present. The hypothesis holds: `weld_endpoints` succeeds if `wall_axes` and `split_axes` are available, and submissions depend on the required output being confirmed. One unknown case remains, leaving uncertainty about unobserved dependencies or inventory states not explicitly tested.
+
+## FP11-012
+
+The action 'extrude_walls' was executed with the argument binding {"work_order_id": "floor-plan-FP11-training-xxx"}, producing the output 'wall_solids' and consuming 1 work unit and 1 remaining call. Immediate effect: 'wall_solids' was added to available_outputs. Processing status: 'processing_completed'. Submission acceptance varied by required_output: 'walls_with_openings' was accepted when 'walls_with_openings' was present, while 'complete_model' required additional steps like 'cut_openings' and 'build_floor_slabs'. Prerequisites included 'wall_network' and 'wall_axes' in the inventory. Resource costs: -1 work unit, -1 remaining call. Hypothesis: 'extrude_walls' succeeds if 'wall_network' and 'wall_axes' are present; submission acceptance depends on the required_output being fully realized (e.g., 'walls_with_openings' requires 'walls_with_openings' in inventory, while 'complete_model' requires 'floor_slabs' and 'walls_with_openings').
+
+## FP11-013
+
+The action `cut_openings` successfully generates `walls_with_openings` by processing wall solids with scheduled openings, confirmed across all cases (R02–R18). This adds `walls_with_openings` to available_outputs, consumes 1 work unit, and reduces remaining_calls by 1. However, submission via `publish` depends on the required_output: when `walls_with_openings` is the target (e.g., R05, R16), acceptance is immediate. For `complete_model` (e.g., R02, R10), rejection occurs if required artifacts like `floor_slabs` are absent, despite `walls_with_openings` being present. The hypothesis is that submission success hinges on the full inventory of required outputs (e.g., `floor_slabs` for `complete_model`) being confirmed in available_outputs before invoking `publish`.
+
+## FP11-014
+
+The action `calibrate_west_sheet` was executed across four cases (R01, R06, R08, R17), each with distinct required outputs (`floor_slabs`, `door_positions`, `walls_with_openings`). The immediate effect was the addition of `west_metric` to `available_outputs`, with a cost of 1 work unit and 1 remaining call. Submissions varied: R01 succeeded (`publication_accepted`) due to complete inventory (`floor_slabs` present), while R06 and R17 failed (`publication_rejected`) due to missing required outputs (`door_positions`, `walls_with_openings`). R08’s submission status is unrecorded. The hypothesis: `calibrate_west_sheet` succeeds when `west_metric` and prerequisites (e.g., `source_sheets`, `east_metric`) are present, but publication depends on the required output’s completion (e.g., `floor_slabs` for R01). Resource costs (work_units, calls) were consistently deducted, but no inventory conflicts or voids occurred.

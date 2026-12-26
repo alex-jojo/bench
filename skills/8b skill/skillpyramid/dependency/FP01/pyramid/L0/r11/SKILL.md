@@ -1,22 +1,21 @@
 ---
 name: dependency-fp01-r11
 description: |
-  Provisional Skill: **Wall Openings Require Extruded Wall Solids**
+  Provisional Skill: Wall Openings Require Calibration and Extrusion
 ---
 
-### Provisional Skill: **Wall Openings Require Extruded Wall Solids**
+### Provisional Skill: Wall Openings Require Calibration and Extrusion  
+**Supported Rules**:  
+1. **Calibration is prerequisite**: Calibrating fragments (`calibrate_east_sheet`, `calibrate_west_sheet`) and stitching them (`stitch_sheets`) establishes a unified coordinate system necessary for subsequent operations.  
+2. **Extrusion precedes openings**: To produce `walls_with_openings`, wall solids (`wall_solids`) must first be generated via `extrude_walls`. This step is missing in the trajectory.  
+3. **Door positioning is critical**: `resolve_door_positions` must be executed before `cut_openings` to define openings in model coordinates.  
 
-**Supported Rules:**  
-1. **Extrusion Precedes Openings:** To produce `walls_with_openings`, the intermediate output `wall_solids` (from `extrude_walls`) must exist. This is evidenced by the trajectory's failure to include `extrude_walls` or `cut_openings` in the workflow, resulting in the absence of `walls_with_openings` at submission.  
-2. **Calibration and Stitching Alone Insufficient:** Calibrating fragments (`calibrate_east_sheet`, `calibrate_west_sheet`) and stitching them (`stitch_sheets`) generate `assembled_plan` but do not address wall geometry. This aligns with the rejection of the final `publish` step, as the required output `walls_with_openings` was never created.  
+**Applicability**:  
+- **Valid in this case**: The trajectory successfully calibrates and stitches sheets but skips extrusion and door resolution, directly causing the publication rejection.  
+- **Untested possibility**: Could `cut_openings` operate without explicit door positions? The evidence rules this out here, as the missing `door_positions` (required input for `cut_openings`) invalidates the step.  
 
-**Unresolved Cases:**  
-- **Alternative Pathways:** It remains untested whether `walls_with_openings` could be generated without `wall_solids` (e.g., via direct modeling). However, the tool `cut_openings` explicitly requires `wall_solids` as input, ruling out this possibility in this instance.  
-- **Dependency Order:** The trajectory does not confirm whether `extract_wall_axes` or `resolve_door_positions` are prerequisites for `cut_openings`, but their absence here does not invalidate the core rule about `wall_solids`.  
+**Unresolved Cases**:  
+- If `wall_solids` are already present from prior steps (not observed here), `cut_openings` might proceed without extrusion. However, this scenario is not validated in the trajectory.  
+- The role of `trace_rooms` or `extract_wall_axes` in enabling openings is untested.  
 
-**Citation:**  
-- **Trajectory R11** (FP01): The missing `extrude_walls` and `cut_openings` steps directly caused the publication rejection, confirming the necessity of `wall_solids` for `walls_with_openings`.  
-- **Tool Constraints:** The `cut_openings` tool’s dependency on `wall_solids` (as per its description) invalidates alternative explanations for the failure.  
-
-**Applicability:**  
-This rule applies to workflows requiring `walls_with_openings` as a deliverable. It does not preclude other scenarios where `wall_solids` might be bypassed, but in this instance, the evidence definitively rules out such alternatives.
+**Citation**: Trajectory R11 (FP01) demonstrates failure due to absence of `extrude_walls` and `resolve_door_positions`, confirming that calibration alone is insufficient.

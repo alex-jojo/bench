@@ -1,32 +1,34 @@
 ---
 name: dependency-fp05-r15
 description: |
-  Resolve Door Positions Using Prepped Wall Network
+  Resolve Door Positions with Reused Wall Network Construction
 ---
 
-# Resolve Door Positions Using Prepped Wall Network
+# Resolving Door Positions with Reused Wall Network
 
 ## Purpose
-Generate model coordinates for scheduled openings by leveraging a pre-established wall network (`wall_network`) to ensure geometric accuracy.
+Generate `door_positions` by ensuring wall geometry is first processed through a validated wall network construction workflow.
 
 ## When to Use
-After wall-network-preparation has completed successfully, and before submitting deliverables requiring door position data.
+When resolving door positions in a plan that requires a coherent wall structure. Must follow wall network construction and wall extrusion.
 
 ## Inputs / Expected Context
-- `assembled_plan` (from stitch_sheets)
-- `metric_mosaic` (from calibrate_mosaic if required for alignment)
+- `wall_axes` (from extract_wall_axes)
+- `assembled_plan` (from stitch_sheets, if needed)
+- `door_schedule` (implicit in context or provided separately)
 
 ## Workflow
-1. [reuse skill: wall-network-preparation | when: wall geometry assembly | provides: connected wall network]
-2. Execute `resolve_door_positions` to map openings to model coordinates using the prepped wall network as reference
+1. [reuse skill: wall-network-construction | when: preparing wall geometry | provides: wall_network]
+2. Generate full-height wall solids using `extrude_walls` → produces `wall_solids`
+3. Locate each scheduled opening in model coordinates using `resolve_door_positions` → produces `door_positions`
 
 ## Verification
-Confirm `door_positions` is present in available_outputs after execution
+Confirm `door_positions` is present in available_outputs and matches the `door_schedule`. Ensure `wall_solids` were successfully generated before resolving door positions.
 
 ## Constraints / Guardrails
-- Must be executed after wall-network-preparation completes successfully
-- Requires valid `wall_network` with resolved endpoints
-- Cannot be rerun after completion (single-use processing)
+- Wall network construction must complete before extruding walls.
+- `door_schedule` must be available in context or explicitly provided.
+- Failed `resolve_door_positions` will leave `door_positions` missing, blocking publication.
 
 ## Output
-`door_positions` (model coordinates for all scheduled openings)
+`door_positions` - Coordinates of all scheduled openings in the wall structure.

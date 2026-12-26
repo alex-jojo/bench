@@ -1,13 +1,17 @@
 ---
 name: dependency-fp03-r07
 description: |
-  Skill: **Floor Slab Construction Dependency**
+  Provisional Skill: Floor Slab Construction Dependency
 ---
 
-### Skill: **Floor Slab Construction Dependency**
-**Supported Rule**: To fulfill the target of delivering floor slabs for enclosed rooms, the `build_floor_slabs` tool must be executed **after** wall-related operations (e.g., `extract_wall_axes`, `extrude_walls`, or `trace_rooms`) to ensure room boundaries are defined.  
-**Applicability**: This rule applies when the inventory lacks `floor_slabs` and the target requires them, as seen in trajectory `R07` (FP03). The failure in `R07` directly correlates to omitting `build_floor_slabs`, which was not executed in the steps.  
-**Unresolved Cases**:  
-- **Untested Possibility**: Could `trace_rooms` or `weld_endpoints` precede `build_floor_slabs`? The evidence does not confirm or deny this ordering.  
-- **Ruled Out**: The absence of `floor_slabs` in the final inventory (step 4 of `R07`) definitively rules out completing the task without explicitly invoking `build_floor_slabs`.  
-**Preserved Alternative**: The workflow might require additional steps (e.g., `resolve_door_positions` or `cut_openings`) before `build_floor_slabs`, but this is not validated by the provided trajectory.
+### Provisional Skill: Floor Slab Construction Dependency  
+**Supported Rule**: To deliver floor slabs (`floor_slabs`), the `build_floor_slabs` tool must be executed **after** `stitch_sheets` and `extract_wall_axes` to ensure wall axes and assembled plans are available.  
+**Applicability**: This rule applies when the required output `floor_slabs` is missing from the inventory, and the trajectory includes `stitch_sheets` and `extract_wall_axes` but not `build_floor_slabs`.  
+**Unresolved Case**: The trajectory (R07) failed to produce `floor_slabs`, rejecting publication. While `build_floor_slabs` is logically necessary, its dependency on prior steps (e.g., `extrude_walls` or `resolve_door_positions`) remains untested here.  
+**Observations**:  
+- Trajectory R07 completed `stitch_sheets` (step 2) and `extract_wall_axes` (step 3) but skipped `build_floor_slabs`.  
+- The final `publish` action failed due to absence of `floor_slabs` (confirmed by `available_outputs` in step 4).  
+**Alternative Explanations**:  
+1. Missing intermediate steps (e.g., `extrude_walls` to generate wall solids).  
+2. Incorrect ordering of operations (e.g., `build_floor_slabs` might require `weld_endpoints` or `split_intersections` first).  
+**Citation**: Trajectory R07 (FP03) demonstrates that `build_floor_slabs` is required but untested for dependency on other tools.

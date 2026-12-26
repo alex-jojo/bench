@@ -1,36 +1,32 @@
-# Resolve Scheduled Door Positions  
+# Door Position Resolution
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Deliver scheduled door positions in model coordinates (`door_positions`) by calibrating drawing fragments, processing wall geometry, and resolving openings.  
+## Purpose
+Resolve door positions in model coordinates (`door_positions`) by generating prerequisite wall network and room boundary data
 
-## Possible Strategies  
-1. **Assemble and calibrate** the drawing fragments (`stitch_sheets` → `calibrate_mosaic`) to establish a metric-aligned plan.  
-2. **Extract and process wall geometry** (`extract_wall_axes` → `split_intersections` → `weld_endpoints`) to form a connected wall network.  
-3. **Generate wall solids** (`extrude_walls`) to provide geometry for door positioning.  
-4. **Resolve door positions** (`resolve_door_positions`) using model coordinates.  
-5. **Publish** the deliverable once `door_positions` is confirmed in inventory.  
+## Possible Strategies
+1. Generate wall network topology through axis extraction and endpoint welding
+2. Identify room boundaries using trace operations
+3. Execute resolve_door_positions after prerequisites are complete
 
-## Retrieved Lessons  
-- **assemble-complete-floor-plan-model**: Confirms the sequence of wall geometry processing (axes, splits, welding) must precede door resolution.  
-- **dependency-fp08-r14**: Emphasizes that `resolve_door_positions` must occur before `cut_openings` (though not required here, as the target is only `door_positions`).  
-- **dependency-fp08-r04**: Links `resolve_door_positions` to `extrude_walls` (wall_solids must be present).  
+## Retrieved Lessons
+- dependency-fp08-r07: Requires wall network generation before door position resolution
+- dependency-fp08-r11: Door position resolution depends on completed room boundary identification
+- dependency-fp08-r14: Wall network processing is prerequisite for door position calculation
 
-## Execution Checklist  
-1. **Inspect** starting_stock to confirm `source_sheets` are available.  
-2. **Stitch sheets** (`stitch_sheets`) to produce `assembled_plan`.  
-3. **Calibrate mosaic** (`calibrate_mosaic`) to align the plan and generate `metric_mosaic`.  
-4. **Extract wall axes** (`extract_wall_axes`) → **Split intersections** (`split_intersections`) → **Weld endpoints** (`weld_endpoints`) to form `wall_network`.  
-5. **Build wall footprints** (`build_wall_footprints`) to define wall boundaries.  
-6. **Extrude walls** (`extrude_walls`) to generate `wall_solids` (required for door positioning).  
-7. **Resolve door positions** (`resolve_door_positions`) to produce `door_positions`.  
-8. **Publish** (`publish`) when `door_positions` is confirmed in inventory.  
+## Execution Checklist
+1. [Check] Confirm wall_axes and split_axes are available (via extract_wall_axes and split_intersections if needed)
+2. [Check] Generate wall_network using weld_endpoints
+3. [Check] Generate room_boundaries using trace_rooms
+4. [Execute] resolve_door_positions to produce door_positions
+5. [Verify] Confirm door_positions in confirmed inventory
+6. [Execute] publish when all required outputs are complete
 
-## Cautions  
-- Ensure `wall_solids` are generated before calling `resolve_door_positions`.  
-- Avoid repeating operations (e.g., re-running `stitch_sheets` if `assembled_plan` is already present).  
-- Verify that `metric_mosaic` is calibrated before processing wall geometry.  
-- If `assembled_plan` or `metric_mosaic` are missing, the workflow may fail irreversibly.  
+## Cautions
+- Must verify wall_network completeness before resolving door positions
+- Requires wall_axes and split_axes as prerequisites for wall_network generation
+- Cannot proceed without valid room_boundaries for spatial context
+- Publication requires confirmed presence of door_positions in inventory
 
 Current observations and environment feedback always override this skill.

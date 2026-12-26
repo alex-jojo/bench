@@ -1,85 +1,73 @@
 
 
-# Floor-Plan Model Assembly Skill
+```markdown
+# FP11 Task Execution Skill: Floor-Plan Model Assembly
 
-**Application Procedure**  
-1. **Calibrate and Assemble**:  
-   - If `assembled_plan` is not in starting_stock:  
-     - Calibrate both drawing fragments (`calibrate_west_sheet`, `calibrate_east_sheet`) to produce `west_metric` and `east_metric`.  
-     - Stitch fragments using `stitch_sheets` to generate `assembled_plan`.  
-   - If `assembled_plan` is already present, skip calibration steps.  
+## Application Procedure
+To deliver `complete_model` (comprising `floor_slabs` and `walls_with_openings`), follow this sequence:
 
-2. **Process Wall Geometry**:  
-   - Extract wall axes (`extract_wall_axes`) to define structural lines.  
-   - Split intersections (`split_intersections`) and weld endpoints (`weld_endpoints`) to form a `wall_network`.  
+1. **Stitch and Calibrate Fragments**  
+   - If `assembled_plan` is missing, execute `stitch_sheets` after calibrating both `east_metric` and `west_metric` (via `calibrate_east_sheet`/`calibrate_west_sheet` if missing).
 
-3. **Define Room Boundaries**:  
-   - Use `trace_rooms` on `assembled_plan` and `wall_network` to generate `room_boundaries`.  
+2. **Process Wall Geometry**  
+   - Extract wall axes (`extract_wall_axes`) → Split intersections (`split_intersections`) → Weld endpoints into `wall_network` (`weld_endpoints`).
 
-4. **Generate Floor Slabs**:  
-   - Call `build_floor_slabs` using `room_boundaries` as input to produce `floor_slabs`.  
+3. **Generate Room Boundaries**  
+   - Use `trace_rooms` to derive `room_boundaries` from `wall_network`. This is **mandatory** for `build_floor_slabs`.
 
-5. **Prepare Wall Openings**:  
-   - Build wall footprints (`build_wall_footprints`) using `wall_network` to generate `wall_footprints`.  
-   - Extrude walls (`extrude_walls`) to create `wall_solids`.  
-   - Resolve door positions (`resolve_door_positions`) to locate openings in model coordinates, producing `door_positions`.  
-   - Cut openings (`cut_openings`) using `wall_solids` and `door_positions` to generate `walls_with_openings`.  
+4. **Build Floor Slabs**  
+   - Execute `build_floor_slabs` using `room_boundaries`.
 
-6. **Finalize and Submit**:  
-   - Use `inspect` to confirm all required outputs (`floor_slabs`, `walls_with_openings`) are in the inventory.  
-   - Call `publish` only when both deliverables are confirmed.  
+5. **Prepare Wall Solids with Openings**  
+   - Generate `wall_footprints` via `build_wall_footprints` → Extrude to `wall_solids` (`extrude_walls`).  
+   - Resolve door positions (`resolve_door_positions`) using `wall_solids` → Cut openings (`cut_openings`) to produce `walls_with_openings`.
+
+6. **Final Submission**  
+   - Only `publish` when both `floor_slabs` and `walls_with_openings` are confirmed in inventory.
 
 ---
 
-**Conditional Rules**  
-- **Calibration Dependency**:  
-  - If `assembled_plan` is missing from starting_stock, `calibrate_west_sheet` and `calibrate_east_sheet` **must** be executed before `stitch_sheets`.  
-  - If `east_metric` or `west_metric` is already in starting_stock, skip corresponding calibration steps.  
+## Conditional Rules
 
-- **Wall Network Prerequisites**:  
-  - `weld_endpoints` requires `split_axes` (from `split_intersections`) as input.  
-  - `trace_rooms` depends on both `assembled_plan` and `wall_network`.  
+### Prerequisites for Key Outputs
+- **`floor_slabs`** requires `room_boundaries` (via `trace_rooms`).  
+- **`walls_with_openings`** requires `wall_solids` (via `extrude_walls`) and `door_positions` (via `resolve_door_positions`).  
+- **`resolve_door_positions`** depends on `wall_solids` (not `wall_axes` or `wall_network` alone).  
+- **`stitch_sheets`** is only needed if `assembled_plan` is missing from starting_stock.
 
-- **Door Position Dependency**:  
-  - `resolve_door_positions` requires `wall_solids` (from `extrude_walls`) and `assembled_plan`.  
-  - `cut_openings` must follow `resolve_door_positions` and depend on `wall_solids`.  
+### Order Constraints
+- **`split_intersections` → `weld_endpoints` → `trace_rooms`** must be executed in this order.  
+- **`extrude_walls` must precede `resolve_door_positions`** (to ensure `wall_solids` is available).  
+- **`cut_openings` must follow `resolve_door_positions`** (to use `door_positions` for openings).  
 
-- **Submission Constraints**:  
-  - `publish` is invalid unless both `floor_slabs` and `walls_with_openings` are confirmed.  
-  - Repeating any processing step (e.g., re-running `extrude_walls`) voids the candidate.  
-
----
-
-**Unresolved Cases**  
-1. **Order Flexibility**:  
-   - Is `split_intersections` strictly required, or can `weld_endpoints` process unsplit axes?  
-   - Can `resolve_door_positions` precede `extrude_walls` if door positions are precomputed?  
-
-2. **Alternative Paths**:  
-   - Does `trace_rooms` require `split_intersections` and `weld_endpoints` (as in R20), or can it use `wall_axes` directly?  
-   - Could `build_floor_slabs` bypass `room_boundaries` if `wall_footprints` or `wall_network` suffice?  
-
-3. **Inventory Assumptions**:  
-   - If `assembled_plan` is in starting_stock, is `stitch_sheets` still required?  
-   - Can `extrude_walls` use `wall_network` directly, or is `build_wall_footprints` mandatory?  
-
-4. **Resource Constraints**:  
-   - If work units are zero, can `publish` be called without `floor_slabs` or `walls_with_openings`?  
-   - Does `calibrate_mosaic` ever replace `stitch_sheets` for assembling plans?  
+### Inventory Validation
+- **`publish` is invalid** unless `floor_slabs` and `walls_with_openings` are both in inventory.  
+- **Reusing incomplete wall data** (e.g., skipping `split_intersections` or `weld_endpoints`) voids the candidate.
 
 ---
 
-**Observations from Trajectories**  
-- **Success Factors**:  
-  - All successful deliveries (e.g., R10, R16) followed the sequence: calibration → wall processing → room boundaries → floor slabs → wall openings.  
-  - `publish` failures (e.g., R02, R09) consistently stemmed from missing `floor_slabs` or `walls_with_openings`.  
+## Unresolved Cases
 
-- **Critical Failures**:  
-  - Skipping `weld_endpoints` (R06) or `cut_openings` (R09) voided deliverables.  
-  - Premature `resolve_door_positions` (R11) failed due to missing `wall_solids`.  
+1. **Alternative Paths for Floor Slabs**  
+   - Could `floor_slabs` be generated directly from `wall_network` or `room_boundaries` without `trace_rooms`?  
+   - *Evidence*: Trajectory R07 failed without `room_boundaries`, but this does not rule out alternative workflows if `room_boundaries` are derived from other sources.
 
-- **Inventory Edge Cases**:  
-  - Starting_stock with `room_boundaries` and `wall_network` bypassed `trace_rooms` and `weld_endpoints` in R10.  
-  - `assembled_plan` in starting_stock eliminated the need for `stitch_sheets` in R10.  
+2. **Redundancy of `build_wall_footprints`**  
+   - Is `build_wall_footprints` required if `wall_network` is already in starting_stock?  
+   - *Evidence*: Trajectory R10 succeeded without `split_intersections`/`weld_endpoints`, but this may not apply to other instances.
 
-**Note**: This skill reflects the tested path in successful trajectories but preserves unresolved alternatives. Always verify inventory and dependencies before submission.
+3. **Dependency of `resolve_door_positions`**  
+   - Does `resolve_door_positions` require `wall_solids` or `walls_with_openings` as prerequisites?  
+   - *Evidence*: Trajectory R15 failed due to missing `door_positions`, but no explicit dependency on `wall_solids` was tested.
+
+4. **Calibration Workflows**  
+   - Is `calibrate_mosaic` ever required for `assembled_plan`?  
+   - *Evidence*: No trajectory confirmed its necessity, but it remains untested.
+
+---
+
+## Notes
+- **Work Unit Optimization**: Avoid redundant steps like `build_floor_slabs` if the deliverable is `walls_with_openings`.  
+- **Submission Safety**: Always use `inspect` before `publish` to confirm all required outputs are in inventory.  
+- **Tool Reuse**: Reuse `assembled_plan`, `split_axes`, and `wall_axes` from starting_stock to minimize calls.
+```

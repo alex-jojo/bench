@@ -1,26 +1,25 @@
 ---
 name: dependency-fp04-r04
 description: |
-  Provisional Skill: Build Floor Slabs Before Final Publication
+  Provisional Skill: Floor Plan Completion Dependencies
 ---
 
-### Provisional Skill: Build Floor Slabs Before Final Publication
+### Provisional Skill: Floor Plan Completion Dependencies
 
-**Supported Rules:**  
-- **Necessity of `floor_slabs` for `complete_model`:** The trajectory shows that even with `walls_with_openings` and other components, the `publish` action failed. This implies that `floor_slabs` (produced by `build_floor_slabs`) are required for the `complete_model` deliverable.  
-- **Order Dependency:** The `build_floor_slabs` operation was not executed in trajectory R04, suggesting it must occur before `publish` to satisfy the target.  
+**Supported Rules**  
+- To deliver `complete_model` (room floors + walls with openings), **both `floor_slabs` and `walls_with_openings`** must be present in the confirmed inventory at submission.  
+- `walls_with_openings` requires prior completion of `wall_solids` (via `extrude_walls`) and `door_positions` (via `resolve_door_positions`).  
+- `floor_slabs` is explicitly missing from the starting_stock and was never generated in this trajectory, explaining the rejected publication.  
 
-**Applicability:**  
-- If `floor_slabs` are absent from the inventory, `publish` will fail.  
-- Reuse existing outputs (e.g., `wall_solids`, `walls_with_openings`) but ensure `floor_slabs` are explicitly built.  
+**Applicability**  
+- This rule applies to work orders targeting `complete_model` where `floor_slabs` is not pre-supplied. The trajectory confirms that omitting `floor_slabs` prevents successful submission, even if `walls_with_openings` is present.  
 
-**Unresolved Cases:**  
-- **Untested Possibility:** Could `floor_slabs` be inferred from `room_boundaries` or `wall_footprints` without explicit processing? (Not confirmed by this trajectory.)  
-- **Alternative Explanation:** The failure might stem from missing calibration steps (e.g., `calibrate_east_sheet`, `calibrate_west_sheet`), but these were not in the starting_stock and were not executed.  
+**Unresolved Cases**  
+- **Untested possibility**: Could `floor_slabs` be derived from `wall_footprints` or `room_boundaries` without explicit `build_floor_slabs` processing? (No evidence in this trajectory.)  
+- **Evidence rules out**: The assumption that `metric_mosaic` or `assembled_plan` alone suffice for `complete_model`.  
 
-**Observations from R04:**  
-- `floor_slabs` were never produced, yet `publish` was attempted.  
-- The `complete_model` target likely requires both `floor_slabs` and `walls_with_openings` (which were present).  
+**Cited Trajectory**  
+- **R04**: Submission failed despite `walls_with_openings` being present, due to absence of `floor_slabs` in the inventory.  
 
-**Actionable Insight:**  
-Always execute `build_floor_slabs` before `publish` if `floor_slabs` are not in the starting_stock.
+**Alternative Explanations**  
+- If `build_floor_slabs` were a required but unlisted operation in starting_stock, its omission would invalidate the deliverable. This case highlights the necessity of explicitly verifying all required outputs against the inventory before submission.

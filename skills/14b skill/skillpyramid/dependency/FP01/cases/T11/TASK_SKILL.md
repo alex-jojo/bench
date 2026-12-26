@@ -1,32 +1,45 @@
-# Room Floor Slab Assembly Skill
+# Room Floor Slab Delivery
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Architectural floor plan processing to deliver room-specific floor slabs from a calibrated plan
+Generate floor slabs for all enclosed rooms by leveraging preprocessed plan data (room boundaries) from the Plan Preparation Workflow.
 
 ## Possible Strategies
-1. Trace enclosed rooms from the assembled plan to define boundaries
-2. Generate floor slabs using room-specific parameters
-3. Confirm output completeness before final publication
+1. Reuse plan preparation workflow to obtain room boundaries
+2. Build floor slabs using traced room boundaries
+3. Submit via `publish` when floor_slabs are confirmed
 
 ## Retrieved Lessons
-- From *floor-plan-assembly-publication-workflow*: Room boundary tracing must precede floor slab generation
-- From *dependency-fp01-r10*: Resource constraints require minimal processing sequence
-- From *dependency-fp01-r12*: Sequential processing ensures spatial coherence between plan data and output
+- Plan preparation workflow (plan-preparation-workflow) must be completed first to generate room boundaries
+- Room boundaries are required prerequisite for `build_floor_slabs`
+- Avoid repeating processing operations already completed in starting_stock
+- Verify inventory state before submission to ensure all required outputs are present
 
 ## Execution Checklist
-1. **Confirm assembled_plan integrity** through inspection if needed
-2. **Trace enclosed rooms** using `trace_rooms` to produce `room_boundaries`
-3. **Build floor slabs** with `build_floor_slabs` using room boundaries
-4. **Verify inventory** contains `floor_slabs` before submission
-5. **Publish deliverable** only when all required outputs are confirmed
+1. [inspect] Confirm current inventory contains:
+   - assembled_plan (already present in starting_stock)
+   - east_metric (already present in starting_stock)
+   - west_metric (already present in starting_stock)
+   - source_sheets (already present in starting_stock)
+
+2. If room_boundaries are not present in inventory:
+   a. [extract_wall_axes] to generate wall_axes
+   b. [split_intersections] to generate split_axes
+   c. [weld_endpoints] to generate wall_network
+   d. [trace_rooms] to generate room_boundaries
+
+3. [build_floor_slabs] to generate floor_slabs (required_output)
+
+4. [inspect] Verify floor_slabs are present in inventory
+
+5. [publish] Export deliverable and end work order
 
 ## Cautions
-- Never skip `trace_rooms` - room boundaries are prerequisite for slab generation
-- Ensure work_units availability before executing processing steps
-- Avoid redundant processing of already completed operations
-- Publication requires explicit confirmation of `floor_slabs` in inventory
-- Do not assume `room_boundaries` are present in starting_stock
+- Do not repeat processing operations already completed in starting_stock
+- Ensure all room boundaries are traced before slab generation
+- Verify inventory state before submission to avoid incomplete deliverables
+- If any plan preparation steps fail, the entire workflow must be restarted
+- Resource constraints (work_units and remaining_calls) may limit processing steps
 
 Current observations and environment feedback always override this skill.

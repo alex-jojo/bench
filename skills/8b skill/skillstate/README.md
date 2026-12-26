@@ -1,26 +1,26 @@
 # SkillState skills from Qwen3-8B
 
-Browse the [192 frozen L2 skills](L2/README.md) by family and instance. The [L2 coverage record](L2/coverage.json) identifies the L1 inputs used for each skill, including the three sets regenerated on December 19.
+Browse the [192 frozen L2 skills](L2/README.md) by family and instance. The [L2 coverage record](L2/coverage.json) identifies the L1 inputs used for each skill, including the three sets regenerated on December 19 and the 12 Floor Plan sets regenerated on December 25–26.
 
 ## L1 cards
 
 Qwen3-8B used 20 public training histories per instance across 16 environments. The [draft prompts](../../../algorithm/skillstate/README.md#predict-cross-prompts) match revision `e592fb9b`. Each of the 192 selected sets matches the L1 input checksum of its frozen L2 skill.
 
-On December 18, 2026, we added 14 verified selections and seven missing draft sets. On December 19, the writer regenerated both L1 stages and L2 for component upgrade CU07, board P01 and rail junction R01 at revision `a0a3b7bc`. The new CU07 draft replaces the earlier draft. Per-instance sample times take precedence over the original source sample times.
+On December 18, 2026, we added 14 verified selections and seven missing draft sets. On December 19, the writer regenerated both L1 stages and L2 for component upgrade CU07, board P01 and rail junction R01 at revision `a0a3b7bc`. The new CU07 draft replaces the earlier draft. Revision `8803b996` regenerated the FP01–FP12 drafts, Predict Cross selections and L2 libraries using training histories with process feedback. Per-instance sample times take precedence over the original source sample times.
 
 | Family | Planned | Draft sets | Selected sets | Draft cards | Selected cards | Passed | Unresolved |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Boolean | 48 | 48 | 48 | 350 | 350 | 3 | 347 |
-| Dependency | 48 | 48 | 48 | 690 | 690 | 332 | 358 |
+| Dependency | 48 | 48 | 48 | 690 | 690 | 335 | 355 |
 | State prediction | 48 | 48 | 48 | 675 | 675 | 192 | 483 |
 | Multi-select | 48 | 48 | 48 | 582 | 582 | 264 | 318 |
-| Total | 192 | 192 | 192 | 2297 | 2297 | 791 | 1506 |
+| Total | 192 | 192 | 192 | 2297 | 2297 | 794 | 1503 |
 
 ## Reading the snapshot
 
 - [L1](L1/) contains every complete set of initial drafts. [L1-verified](L1-verified/) contains the selections from completed Predict Cross checks. A selected card can still be unresolved. See the selected manifest for its round and outcome.
 - Each instance directory includes the original `skills.json` and `manifest.json` plus a readable `L1_LIBRARY.md`. The Markdown previews normalize spacing and use backslashes for hard line breaks. Use the JSON for exact text. Attempt and review paths refer to the original run. The L1 snapshot omits request logs, individual reports and held-out evaluations.
-- [Coverage](coverage.json) records the source revision, sample time and writer status for every planned instance. For retries, both stages come from the same attempt. The source records distinguish the original runs from the December 19 rerun.
+- [Coverage](coverage.json) records the source revision, sample time and writer status for every planned instance. For retries, both stages come from the same attempt. The source records identify the original runs and the December 19 and December 25–26 reruns.
 - [SHA256SUMS](SHA256SUMS) covers all other files in this directory. Run `sha256sum -c SHA256SUMS` here to verify the snapshot.
 
 ## Finding and reusing a set
@@ -101,17 +101,17 @@ Draft prompt version `dependency_inventory_predict_v3`.
 | CU11 | [16 cards](L1/dependency/CU11/L1_LIBRARY.md) | [16 cards](L1-verified/dependency/CU11/L1_LIBRARY.md) | 9 / 16 | Selection complete |
 | CU12 | [16 cards](L1/dependency/CU12/L1_LIBRARY.md) | [16 cards](L1-verified/dependency/CU12/L1_LIBRARY.md) | 7 / 16 | Selection complete |
 | FP01 | [12 cards](L1/dependency/FP01/L1_LIBRARY.md) | [12 cards](L1-verified/dependency/FP01/L1_LIBRARY.md) | 11 / 12 | Selection complete |
-| FP02 | [11 cards](L1/dependency/FP02/L1_LIBRARY.md) | [11 cards](L1-verified/dependency/FP02/L1_LIBRARY.md) | 10 / 11 | Selection complete |
-| FP03 | [13 cards](L1/dependency/FP03/L1_LIBRARY.md) | [13 cards](L1-verified/dependency/FP03/L1_LIBRARY.md) | 11 / 13 | Selection complete |
+| FP02 | [11 cards](L1/dependency/FP02/L1_LIBRARY.md) | [11 cards](L1-verified/dependency/FP02/L1_LIBRARY.md) | 11 / 11 | Selection complete |
+| FP03 | [13 cards](L1/dependency/FP03/L1_LIBRARY.md) | [13 cards](L1-verified/dependency/FP03/L1_LIBRARY.md) | 12 / 13 | Selection complete |
 | FP04 | [12 cards](L1/dependency/FP04/L1_LIBRARY.md) | [12 cards](L1-verified/dependency/FP04/L1_LIBRARY.md) | 9 / 12 | Selection complete |
 | FP05 | [13 cards](L1/dependency/FP05/L1_LIBRARY.md) | [13 cards](L1-verified/dependency/FP05/L1_LIBRARY.md) | 11 / 13 | Selection complete |
 | FP06 | [12 cards](L1/dependency/FP06/L1_LIBRARY.md) | [12 cards](L1-verified/dependency/FP06/L1_LIBRARY.md) | 10 / 12 | Selection complete |
 | FP07 | [14 cards](L1/dependency/FP07/L1_LIBRARY.md) | [14 cards](L1-verified/dependency/FP07/L1_LIBRARY.md) | 10 / 14 | Selection complete |
-| FP08 | [13 cards](L1/dependency/FP08/L1_LIBRARY.md) | [13 cards](L1-verified/dependency/FP08/L1_LIBRARY.md) | 9 / 13 | Selection complete |
-| FP09 | [13 cards](L1/dependency/FP09/L1_LIBRARY.md) | [13 cards](L1-verified/dependency/FP09/L1_LIBRARY.md) | 10 / 13 | Selection complete |
-| FP10 | [12 cards](L1/dependency/FP10/L1_LIBRARY.md) | [12 cards](L1-verified/dependency/FP10/L1_LIBRARY.md) | 9 / 12 | Selection complete |
-| FP11 | [14 cards](L1/dependency/FP11/L1_LIBRARY.md) | [14 cards](L1-verified/dependency/FP11/L1_LIBRARY.md) | 11 / 14 | Selection complete |
-| FP12 | [13 cards](L1/dependency/FP12/L1_LIBRARY.md) | [13 cards](L1-verified/dependency/FP12/L1_LIBRARY.md) | 9 / 13 | Selection complete |
+| FP08 | [13 cards](L1/dependency/FP08/L1_LIBRARY.md) | [13 cards](L1-verified/dependency/FP08/L1_LIBRARY.md) | 8 / 13 | Selection complete |
+| FP09 | [13 cards](L1/dependency/FP09/L1_LIBRARY.md) | [13 cards](L1-verified/dependency/FP09/L1_LIBRARY.md) | 11 / 13 | Selection complete |
+| FP10 | [12 cards](L1/dependency/FP10/L1_LIBRARY.md) | [12 cards](L1-verified/dependency/FP10/L1_LIBRARY.md) | 8 / 12 | Selection complete |
+| FP11 | [14 cards](L1/dependency/FP11/L1_LIBRARY.md) | [14 cards](L1-verified/dependency/FP11/L1_LIBRARY.md) | 12 / 14 | Selection complete |
+| FP12 | [13 cards](L1/dependency/FP12/L1_LIBRARY.md) | [13 cards](L1-verified/dependency/FP12/L1_LIBRARY.md) | 10 / 13 | Selection complete |
 | R01 | [11 cards](L1/dependency/R01/L1_LIBRARY.md) | [11 cards](L1-verified/dependency/R01/L1_LIBRARY.md) | 3 / 11 | Selection complete |
 | R02 | [11 cards](L1/dependency/R02/L1_LIBRARY.md) | [11 cards](L1-verified/dependency/R02/L1_LIBRARY.md) | 3 / 11 | Selection complete |
 | R03 | [11 cards](L1/dependency/R03/L1_LIBRARY.md) | [11 cards](L1-verified/dependency/R03/L1_LIBRARY.md) | 4 / 11 | Selection complete |

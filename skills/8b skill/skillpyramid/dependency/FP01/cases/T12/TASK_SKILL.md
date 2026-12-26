@@ -1,34 +1,37 @@
-# Complete Floor-Plan Model
+# Complete Model Assembly Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Complete an architectural model by sequentially processing calibration, wall extrusion, opening cuts, floor slabs, and final publication using available fragments and structural definitions.
+Assemble a complete architectural model with calibrated walls, floors, and door openings using existing fragmented drawings and metric calibrations.
 
 ## Possible Strategies
-1. **Verify Starting Stock**: Confirm presence of `assembled_plan`, `door_positions`, `wall_footprints`, `wall_network`, and `split_axes` from starting_stock.
-2. **Extrude Walls**: Generate full-height wall solids (`wall_solids`) from existing wall footprints using `extrude_walls`.
-3. **Cut Openings**: Use resolved door positions (`door_positions`) to create walls with openings (`walls_with_openings`) via `cut_openings`.
-4. **Build Floor Slabs**: Construct room floors (`floor_slabs`) after all structural elements are defined.
-5. **Finalize Model**: Publish the complete model once all required outputs are available.
+1. Validate starting stock contains all required outputs: `assembled_plan`, `door_positions`, `east_metric`, `west_metric`, `wall_network`, `split_axes`, `wall_axes`, `room_boundaries`
+2. Extrude wall footprints to create full-height wall solids
+3. Cut door openings in wall solids using resolved door positions
+4. Build room floor slabs based on room boundaries
+5. Calibrate assembled drawing for metric consistency
+6. Publish final model when all deliverables are complete
 
 ## Retrieved Lessons
-- **Extrusion Before Openings**: `extrude_walls` must precede `cut_openings` to ensure wall solids exist for openings (dependency-fp01-r08).
-- **Sequential Dependencies**: Follow `assembled_plan` → `wall_solids` → `walls_with_openings` → `floor_slabs` (hierarchical-model-completion-workflow).
-- **Room Boundaries**: `room_boundaries` from starting_stock validates room tracing is already complete (dependency-fp01-r10).
+- **Wall Network Calibration**: Use `split_intersections` and `weld_endpoints` on existing `wall_axes` to maintain network integrity
+- **Door Opening Workflow**: `cut_openings` requires both `wall_solids` and `door_positions` (both present in starting stock)
+- **Floor Slab Construction**: `build_floor_slabs` depends on `room_boundaries` (already available)
+- **Metric Calibration**: `calibrate_mosaic` ensures coordinate system consistency across fragments
 
 ## Execution Checklist
-- **Check Inventory**: Confirm `wall_footprints` and `door_positions` are present (starting_stock includes both).  
-- **Extrude Walls**: Use `extrude_walls` to produce `wall_solids` (required for `cut_openings`).  
-- **Cut Openings**: Execute `cut_openings` to generate `walls_with_openings` using existing `door_positions`.  
-- **Build Floors**: Run `build_floor_slabs` to create `floor_slabs` after structural elements are finalized.  
-- **Verify Outputs**: Ensure `assembled_plan`, `walls_with_openings`, `room_boundaries`, and `floor_slabs` are in inventory.  
-- **Publish**: Use `publish` only when all required outputs (`complete_model`) are confirmed.
+- **Confirm starting stock**: `assembled_plan`, `door_positions`, `wall_network`, `room_boundaries` must be present
+- **Extrude walls**: Use `extrude_walls` to generate `wall_solids` from `wall_network`
+- **Cut openings**: Execute `cut_openings` with existing `door_positions` to produce `walls_with_openings`
+- **Build floors**: Run `build_floor_slabs` based on `room_boundaries`
+- **Calibrate mosaic**: Apply `calibrate_mosaic` to ensure metric consistency
+- **Final validation**: Confirm `floor_slabs`, `walls_with_openings`, `room_boundaries`, and `assembled_plan` are available
+- **Publish**: Use `publish` when all required outputs are in inventory
 
 ## Cautions
-- **Resource Limits**: Monitor work_units (12 available) and remaining_calls (14) to avoid exceeding limits.  
-- **No Repeats**: Do not re-execute completed tools (e.g., `extrude_walls` cannot be reused).  
-- **Dependency Chain**: Skipping `extrude_walls` invalidates `walls_with_openings` and `complete_model`.  
-- **Inventory Checks**: Always verify `available_outputs` before proceeding to avoid invalid_action_format errors.  
+- Do not re-execute completed operations like `stitch_sheets` or `calibrate_east_sheet`
+- Verify `metric_mosaic` calibration before final submission
+- Monitor work_units: this workflow requires 12 units (100% of available resources)
+- Ensure `walls_with_openings` is created before publication
 
 Current observations and environment feedback always override this skill.

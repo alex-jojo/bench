@@ -1,30 +1,26 @@
-# Resolve Door Position Model  
+# Resolve Door Positions from Wall Network  
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
 ## Purpose  
-Generate `door_positions` for a floor-plan model by leveraging preprocessed wall network and split axes data.  
+Resolve door positions in model coordinates for a floor-plan task using an already-generated wall network  
 
 ## Possible Strategies  
-1. Confirm `wall_network` and `split_axes` are available in starting_stock.  
-2. Execute `resolve_door_positions` to map scheduled openings to model coordinates.  
-3. Verify `door_positions` is in inventory.  
-4. Submit via `publish` tool once deliverable is confirmed.  
+Leverage pre-existing wall network and split axes to map door positions through coordinate alignment with the assembled plan. Prioritize direct execution of `resolve_door_positions` after confirming wall network integrity.  
 
 ## Retrieved Lessons  
-- **assemble-complete-floor-plan-model**: Workflow context shows `resolve_door_positions` is a critical step for door-coordinate alignment, typically preceded by wall-network processing.  
-- **dependency-fp08-r01**: Confirms `resolve_door_positions` requires calibrated geometry (via `calibrate_mosaic`) and structural axes (`split_axes`, `wall_axes`).  
-- **dependency-fp08-r14**: Emphasizes that `resolve_door_positions` must precede `cut_openings`, though this step is not needed here.  
+- **dependency-fp08-r07** confirms `resolve_door_positions` must follow wall network generation and is the only method to produce `door_positions`.  
+- **dependency-fp08-r14** emphasizes that door positioning depends on valid wall network and split axes data.  
+- **dependency-fp08-r03** shows coordinate-based output patterns require validated wall network prerequisites.  
 
 ## Execution Checklist  
-- [ ] Confirm `wall_network` and `split_axes` are in starting_stock (already present per task context).  
-- [ ] Execute `resolve_door_positions` (available in action_space) to generate `door_positions`.  
-- [ ] Verify `door_positions` appears in `available_outputs` via `inspect` (if needed).  
-- [ ] Use `publish` (available in action_space) to submit deliverable once `door_positions` is confirmed.  
+1. **Confirm prerequisites**: Ensure `wall_network` and `split_axes` are in confirmed inventory (from starting_stock).  
+2. **Execute resolve_door_positions**: Call `resolve_door_positions` to generate `door_positions` (no other tool produces this output).  
+3. **Verify completion**: Confirm `door_positions` appears in available_outputs before using `publish`.  
 
 ## Cautions  
-- Ensure `wall_network` and `split_axes` are fully processed before running `resolve_door_positions`.  
-- Avoid redundant steps like `extrude_walls` or `cut_openings` if not required for the final deliverable.  
-- If `door_positions` is already in inventory, skip `resolve_door_positions` to conserve work units and calls.  
+- Requires valid `wall_network` (already in starting_stock for this task).  
+- Avoid redundant calls if `door_positions` already exists in inventory.  
+- Do not skip `resolve_door_positions`—no alternative tool generates this output.  
 
 Current observations and environment feedback always override this skill.

@@ -1,39 +1,50 @@
-# Resolve Door Positions in Model Coordinates
+# Door Position Resolution Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve `door_positions` by assembling drawing fragments, calibrating, extracting wall axes, forming a wall network, and explicitly invoking the `resolve_door_positions` tool with required inputs.
+Generate door positions in model coordinates from source sheets through calibration, assembly, and resolution steps.
 
 ## Possible Strategies
-1. Assemble source sheets into a coherent plan
-2. Calibrate the plan for metric alignment
-3. Extract and split wall axes
-4. Weld wall endpoints into network
-5. Resolve door positions using the integrated wall network
+1. Calibrate east and west fragments to establish metric alignment
+2. Stitch calibrated fragments into an assembled plan
+3. Create wall network through axis extraction, splitting, and endpoint welding
+4. Resolve door positions using the assembled plan's coordinate system
+5. Publish the final door positions output
 
 ## Retrieved Lessons
-- **dependency-fp10-r07**: Requires explicit tool invocation for door resolution after wall processing
-- **extrude-and-cut**: Establishes dependency chain for wall solids and openings
-- **dependency-fp10-r01**: Integrates wall network data for geometric consistency
+- **Calibration First**: `calibrate_east_sheet` and `calibrate_west_sheet` must precede `stitch_sheets` to establish metric alignment (dependency-fp10-r01)
+- **Wall Network Dependency**: `resolve_door_positions` requires `wall_network` as input, which depends on `extract_wall_axes`, `split_intersections`, and `weld_endpoints` (dependency-fp10-r01)
+- **Publication Sequence**: `resolve_door_positions` must execute before `publish` to ensure valid output (dependency-fp10-r07)
 
 ## Execution Checklist
-1. **Stitch Sheets**: Use `stitch_sheets` to assemble `source_sheets` into `assembled_plan`  
-2. **Calibrate Mosaic**: Apply `calibrate_mosaic` to `assembled_plan` for metric alignment  
-3. **Extract Wall Axes**: Execute `extract_wall_axes` to define wall structural lines  
-4. **Split Axes**: Run `split_intersections` to divide axes at junctions  
-5. **Weld Endpoints**: Join coincident endpoints with `weld_endpoints` to form wall network  
-6. **Resolve Door Positions**: Explicitly invoke `resolve_door_positions` with:  
-   - `assembled_plan` (from stitching)  
-   - `metric_mosaic` (from calibration)  
-   - `wall_axes` (from extraction)  
-7. **Verify Output**: Confirm `door_positions` appears in `available_outputs`  
-8. **Publish**: Use `publish` once all artifacts are validated  
+1. **Calibrate Fragments**: 
+   - Use `calibrate_east_sheet` and `calibrate_west_sheet` to create `east_metric` and `west_metric`
+   - Confirm outputs are in inventory before proceeding
+
+2. **Assemble Plan**: 
+   - Execute `stitch_sheets` with available fragments to produce `assembled_plan`
+   - Verify assembled plan is in inventory
+
+3. **Create Wall Network**: 
+   - Run `extract_wall_axes` to generate `wall_axes`
+   - Execute `split_intersections` to produce `split_axes`
+   - Use `weld_endpoints` to create `wall_network`
+   - Ensure all intermediate outputs are available
+
+4. **Resolve Door Positions**: 
+   - Call `resolve_door_positions` with `assembled_plan` and `wall_network` as inputs
+   - Confirm `door_positions` is generated
+
+5. **Publish Output**: 
+   - Use `publish` only when `door_positions` is confirmed in inventory
+   - Ensure all required resources (work units, calls) are available
 
 ## Cautions
-- **Mandatory Order**: Wall processing steps must precede door resolution  
-- **Dependency Chain**: `resolve_door_positions` requires `assembled_plan`, `metric_mosaic`, and `wall_axes`  
-- **No Redundancy**: Excludes non-essential steps like `build_wall_footprints` unless explicitly needed  
-- **Tool Enforcement**: `resolve_door_positions` must be called explicitly; no implicit derivation allowed  
+- Missing calibration steps will invalidate coordinate systems
+- Omitting wall network creation will block door position resolution
+- Premature publishing without `door_positions` will fail
+- Verify all intermediate outputs are available before proceeding to next steps
+- Resource limits (12 work units, 14 calls) must be respected throughout the workflow
 
 Current observations and environment feedback always override this skill.

@@ -1,31 +1,18 @@
 
 
 ## Dependencies
-- `cut_openings`: Requires `wall_solids` and `door_positions` to produce `walls_with_openings`
-- `build_floor_slabs`: Requires `wall_footprints` and `room_boundaries`
-- `resolve_door_positions`: Requires `wall_network` or `wall_solids` and `wall_footprints`, `room_boundaries`, `split_axes`
-- `publish`: Requires `floor_slabs` and `walls_with_openings` for `complete_model` deliverable; requires `door_positions` for other deliverables
-- `floor_slabs`: Requires `build_floor_slabs`
-- `walls_with_openings`: Requires `cut_openings`
-- `door_positions`: Requires `resolve_door_positions`
-
-## State Transitions
-- When `door_positions` and `wall_solids` are available, `cut_openings` produces `walls_with_openings`
-- When `floor_slabs` and `walls_with_openings` are confirmed, `publish` accepts `complete_model` deliverable
-- If `walls_with_openings` is missing, `resolve_door_positions` causes irreversible failure
-- If `walls_with_openings` is missing, `publish` voids the candidate
-- If `wall_solids` is missing, `extrude_walls` produces `wall_solids`
+- `build_floor_slabs`: Requires `room_boundaries` (from `trace_rooms` or external source) and `wall_footprints` (from `build_wall_footprints`), produces `floor_slabs`.
+- `extrude_walls`: Requires `wall_footprints` and `wall_network` (from `weld_endpoints`), produces `wall_solids`.
+- `resolve_door_positions`: Requires `wall_network` and `wall_solids`, produces `door_positions`.
+- `cut_openings`: Requires `door_positions` and `wall_solids`, produces `walls_with_openings`.
+- `publish`: Requires `floor_slabs`, `wall_solids`, `walls_with_openings`, and `door_positions` in inventory.
 
 ## Ordered Decisions
-- **resolve_door_positions**: Irreversible failure if `walls_with_openings` not in `available_outputs`
-- **publish (floor_slabs)**: Requires `build_floor_slabs` in `episode_completed_operations` for `floor_slabs` delivery
-- **publish (door_positions)**: Requires `door_positions` in `available_outputs` for other deliverables
-- **wall_solids**: If missing, call `extrude_walls`
-- **door_positions**: If missing, call `resolve_door_positions`
-- **walls_with_openings**: If missing, call `cut_openings`
+- If required_output == 'floor_slabs': Execute `weld_endpoints` → `build_wall_footprints` → `trace_rooms` (if `room_boundaries` not present) → `build_floor_slabs` → `publish`.
+- If required_output == 'door_positions': Execute `calibrate_mosaic` (if `metric_mosaic` not in `starting_stock`) → `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `build_wall_footprints` → `trace_rooms` (if `room_boundaries` not present) → `resolve_door_positions` → `publish`.
 
-## Conditional Dependencies
-- If `wall_solids` not in `available_outputs`, call `extrude_walls`
-- If `floor_slabs` not in `available_outputs`, call `build_floor_slabs`
-- If `door_positions` not in `available_outputs`, call `resolve_door_positions`
-- If `walls_with_openings` not in `available_outputs`, call `cut_openings`
+## State Transitions
+- `cut_openings` adds `walls_with_openings` to inventory after `door_positions` and `wall_solids` are present.
+- `split_intersections` adds `split_axes` to inventory when `wall_axes` is present.
+- `weld_endpoints` adds `wall_network` to inventory after `split_axes` and `wall_axes` are present.
+- `publish` ends the order when all required outputs are in inventory. If `room_boundaries` exist, `trace_rooms` is skipped.

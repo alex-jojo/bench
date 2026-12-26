@@ -1,39 +1,35 @@
 ---
 name: dependency-fp05-r20
 description: |
-  Wall Opening Production Sequence with Wall Network Reuse
+  Wall Model Construction with Openings (delegates to wall-network-construction)
 ---
 
-# Wall Opening Production Sequence with Wall Network Reuse
+# Wall Model Construction with Openings
 
 ## Purpose
-Produce `walls_with_openings` by generating wall footprints, extruding walls, and cutting openings while reusing the shared wall network preparation workflow.
+Generate `walls_with_openings` by extruding walls and cutting openings, relying on a validated wall network generated via `wall-network-construction`.
 
 ## When to Use
-When `walls_with_openings` is the target and `wall_footprints` is not already present in the inventory. This sequence relies on `wall_network` generated via the shared preparation workflow.
+When constructing wall geometry with scheduled openings, ensuring `wall_network` is available (either pre-existing or generated via `wall-network-construction`).
 
 ## Inputs / Expected Context
-- `assembled_plan` (from `stitch_sheets`)
-- `east_metric` and `west_metric` (from calibration)
-- Available tools: `build_wall_footprints`, `extrude_walls`, `cut_openings`
+- `door_positions` (from resolve_door_positions or similar)
+- `wall_network` (from wall-network-construction or stitch_sheets, if not in starting_stock)
+- `wall_footprints` (from build_wall_footprints, if `wall_network` is not used)
 
 ## Workflow
-1. [reuse skill: wall-network-preparation | when: wall_network not available | provides: wall_network]
-2. Build wall footprints using `build_wall_footprints`
-3. Generate full-height wall solids with `extrude_walls`
-4. Cut scheduled openings in the wall solids using `cut_openings`
+1. [reuse skill: wall-network-construction | when: wall_network missing | provides: coherent wall network]
+2. Build wall footprints using `build_wall_footprints` → produces `wall_footprints`
+3. Extrude walls using `extrude_walls` (requires `wall_footprints`) → produces `wall_solids`
+4. Cut openings using `cut_openings` (requires `wall_solids` and `door_positions`) → produces `walls_with_openings`
 
 ## Verification
-Confirm `walls_with_openings` is present in available_outputs after execution
+Confirm `walls_with_openings` is present in available_outputs and validated as a complete wall model with openings.
 
 ## Constraints / Guardrails
-- Requires `wall_network` (generated via reuse or pre-existing)
-- Cannot bypass `build_wall_footprints` without testing alternate paths
-- `cut_openings` depends on `wall_solids` from `extrude_walls`
+- If `wall_network` is missing, explicitly invoke `wall-network-construction` before proceeding.
+- `wall_network` must be validated as a continuous structural framework before downstream operations.
+- Cannot reuse incomplete or unvalidated `wall_footprints` or `door_positions`.
 
 ## Output
-`walls_with_openings` (wall geometry with openings ready for final delivery)
-
-## Unresolved Cases
-- **Untested Possibility:** Could `wall_network` (from `weld_endpoints`) be repurposed to bypass `build_wall_footprints`? The evidence does not rule this out, as the starting_stock in R20 included `wall_network` but the successful path still used `build_wall_footprints`.  
-- **Alternative Explanations:** The need for `build_wall_footprints` might stem from dependencies in the toolchain (e.g., `extrude_walls` requiring explicit footprints). This remains unverified without testing alternate paths.
+`walls_with_openings` - A complete wall model with openings positioned according to `door_positions`.

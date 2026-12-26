@@ -1,27 +1,15 @@
 ---
 name: dependency-fp03-r16
 description: |
-  Skill: **Sequential Processing for Walls with Openings**
+  Provisional Skill: Wall Openings Workflow
 ---
 
-### Skill: **Sequential Processing for Walls with Openings**  
-**Supported Rules**:  
-1. **Dependency Chain**: To produce `walls_with_openings`, the following steps must occur in order:  
-   - **`resolve_door_positions`** (to determine opening locations) must precede **`cut_openings`** (to apply openings to wall solids).  
-   - **`extrude_walls`** (to generate `wall_solids`) must occur before **`cut_openings`** (since openings are cut from wall solids).  
-   - **`build_wall_footprints`** (to create `wall_footprints`) must precede **`extrude_walls`** (as footprints are prerequisites for extrusion).  
+### Provisional Skill: Wall Openings Workflow  
+**Rule:** To produce `walls_with_openings`, first build wall footprints (`build_wall_footprints`), extrude walls into solids (`extrude_walls`), resolve door positions (`resolve_door_positions`), then cut openings (`cut_openings`). This sequence is required when the starting inventory lacks `wall_solids` or `door_positions`.  
 
-2. **Inventory Utilization**: Starting outputs like `assembled_plan`, `wall_network`, and `split_axes` are prerequisites but do not replace required steps (e.g., `build_wall_footprints` and `extrude_walls`).  
+**Applicability:**  
+- **Established by observations:** In trajectory R16, the workflow succeeded because intermediate outputs (`wall_footprints`, `wall_solids`, `door_positions`) were generated in order, enabling `cut_openings` to complete.  
+- **Untested possibility:** Could `resolve_door_positions` be skipped if openings are defined elsewhere? The evidence rules this out here, as `door_positions` was a required input for `cut_openings`.  
+- **Alternative explanation:** If `wall_solids` were already present, `build_wall_footprints` might be redundant. However, the starting stock in R16 included `wall_network` but not `wall_footprints`, necessitating its inclusion.  
 
-**Applicability**:  
-This sequence applies when the target output is `walls_with_openings` and the starting inventory includes `assembled_plan`, `wall_network`, and `split_axes` (as in trajectory R16).  
-
-**Unresolved Cases**:  
-- **Alternative Path**: Could `cut_openings` be applied directly to `wall_network` without `wall_solids`? Trajectory R16 rules this out by explicitly using `wall_solids` as input.  
-- **Redundancy**: Steps like `trace_rooms` or `stitch_sheets` (present in starting_stock) are not required here, but their absence does not invalidate the skill.  
-
-**Citations**:  
-- Trajectory R16 demonstrates success via `resolve_door_positions → cut_openings` and `build_wall_footprints → extrude_walls`.  
-- Failure to resolve door positions or extrude walls would void the `walls_with_openings` output (as seen in invalid action formats).  
-
-**Note**: This skill does not generalize to all instances (e.g., if `wall_solids` are preexisting).
+**Resolution:** This skill applies when `walls_with_openings` is the target and the inventory lacks critical intermediates. Reordering steps or omitting tools risks failure, as seen in R16’s dependency chain.

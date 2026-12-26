@@ -3,31 +3,30 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `walls_with_openings` by extruding walls from the wall network and cutting scheduled openings, leveraging pre-calibrated metrics and assembled plans.
+Generate walls with all scheduled openings cut (`walls_with_openings`) using pre-existing plan data and wall network information.
 
 ## Possible Strategies
-1. Confirm `wall_network` availability from starting_stock
-2. Generate `wall_solids` via `extrude_walls`
-3. Cut openings in solids using `cut_openings`
-4. Verify `walls_with_openings` in inventory
-5. Submit via `publish` when requirements are met
+1. Confirm `wall_solids` existence through extrusion if not in starting_stock
+2. Resolve door positions in model coordinates
+3. Execute `cut_openings` operation to create final wall artifact
 
 ## Retrieved Lessons
-- **dependency-fp03-r17** validates the sequence: extrude walls first, then cut openings
-- **dependency-fp03-r04** confirms extrusion must precede opening cuts
-- **calibrate-stitch-process-axes-trace-build** establishes that wall_network is already available in starting_stock
+- From dependency-fp03-r04: `cut_openings` requires `wall_solids` (from `extrude_walls`) and `door_positions` (from `resolve_door_positions`)
+- From dependency-fp03-r16: Valid sequence is `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings`
+- From dependency-fp03-r09: `resolve_door_positions` must precede `cut_openings` to ensure coordinate alignment
 
 ## Execution Checklist
-1. Confirm `wall_network` is in starting_stock (present)
-2. Execute `extrude_walls` to generate `wall_solids` (requires wall_network)
-3. Execute `cut_openings` on resulting `wall_solids` to produce `walls_with_openings`
-4. Verify `walls_with_openings` appears in available_outputs
-5. Use `publish` only when `walls_with_openings` is confirmed
+1. [Check] Confirm `wall_solids` is present in inventory:
+   - If missing, execute `extrude_walls` using available `wall_axes` from starting_stock
+2. [Action] Execute `resolve_door_positions` to generate `door_positions` (required input for `cut_openings`)
+3. [Action] Execute `cut_openings` using `wall_solids` and `door_positions` to produce `walls_with_openings`
+4. [Verify] Ensure `walls_with_openings` is in confirmed inventory before submission
+5. [Action] Use `publish` tool to submit final deliverable
 
 ## Cautions
-- Do not repeat `extrude_walls` if `wall_solids` already exists
-- Ensure `cut_openings` is executed only after `wall_solids` is confirmed
-- Verify work_units availability before executing processing steps
-- Do not assume `door_positions` are required unless explicitly needed
+- Do not reprocess existing `wall_network` data from starting_stock
+- Ensure `door_positions` are resolved before executing `cut_openings`
+- Verify `wall_solids` existence before cutting operations (repeating `extrude_walls` voids the candidate)
+- Submission requires both `walls_with_openings` and confirmation of all prerequisite steps
 
 Current observations and environment feedback always override this skill.

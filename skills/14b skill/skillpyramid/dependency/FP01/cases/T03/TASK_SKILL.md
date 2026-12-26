@@ -1,32 +1,31 @@
-# Room Floor Slab Delivery Workflow
+# Room Floor Slab Delivery
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Deliver floor slabs (`floor_slabs`) for every enclosed room by ensuring room boundaries are defined and required outputs are confirmed before submission.
+Generate floor slabs for enclosed rooms by leveraging pre-prepared plan data (assembled_plan, split_axes, wall_network) and executing task-specific final steps.
 
 ## Possible Strategies
-1. Verify room boundaries exist using `trace_rooms` (requires `wall_network` from starting_stock)
-2. Generate floor slabs via `build_floor_slabs` (requires `room_boundaries`)
-3. Confirm `floor_slabs` is in inventory
-4. Submit via `publish` only when deliverable is complete
+1. Verify plan data completeness by checking for room_boundaries (required for floor slab generation)
+2. Execute floor slab generation using build_floor_slabs
+3. Confirm output readiness before submission
+4. Submit deliverable via publish tool
 
 ## Retrieved Lessons
-- **floor-plan-assembly-publication-workflow**: Confirms `publish` requires `floor_slabs` and `walls_with_openings` in inventory (though latter is not needed here)
-- **dependency-fp01-r10**: Highlights need to avoid redundant processing (e.g., `split_axes` already in starting_stock)
-- **dependency-fp01-r12**: Emphasizes room boundary definition precedes slab generation
+- **dependency-fp01-r02**: Room Floor Slab Workflow requires room_boundaries as prerequisite for floor_slabs generation
+- **plan-preparation-workflow**: Foundational plan data (assembled_plan, split_axes, wall_network) must be validated before proceeding
+- **dependency-fp01-r20**: Room Floor Slab Delivery Workflow confirms need to verify room_boundaries before executing build_floor_slabs
 
 ## Execution Checklist
-1. **Inspect inventory** to confirm `wall_network` is present (from starting_stock)
-2. **Run `trace_rooms`** if `room_boundaries` is missing (requires `wall_network`)
-3. **Execute `build_floor_slabs`** when `room_boundaries` is confirmed
-4. **Verify `floor_slabs`** appears in inventory (inspect again if needed)
-5. **Use `publish`** only when `floor_slabs` is confirmed in inventory
+1. [Inspect] Confirm presence of room_boundaries in inventory (if missing, execute plan-preparation-workflow to generate them)
+2. Execute `build_floor_slabs` using room_boundaries as input
+3. Verify `floor_slabs` appears in confirmed inventory
+4. Use `publish` tool only when all required artifacts (floor_slabs) are present
 
 ## Cautions
-- Do not re-run `weld_endpoints` or `split_intersections` as `wall_network` is already in starting_stock
-- Ensure `room_boundaries` exists before calling `build_floor_slabs`
-- Monitor work_units (12 available) to avoid exhaustion during processing
-- Do not submit until `floor_slabs` is explicitly in inventory
+- Ensure no prior processing attempts have voided the order (check for repeated operations)
+- Verify work units (12 available) can cover operations (build_floor_slabs costs 1 work unit)
+- Confirm room_boundaries are valid before executing floor slab generation
+- Do not reuse plan-preparation-workflow if all required outputs (assembled_plan, split_axes, wall_network, room_boundaries) already exist
 
 Current observations and environment feedback always override this skill.

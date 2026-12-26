@@ -1,29 +1,32 @@
-# Deliver Floor Slabs for Enclosed Rooms
+# Floor Slab Construction with Wall Network Reuse
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct floor slabs for every enclosed room using existing wall network data and room boundary identification.
+Generate floor slabs for all enclosed rooms using an existing wall network, avoiding redundant wall processing.
 
 ## Possible Strategies
-1. Validate wall network completeness using `inspect`  
-2. Trace room boundaries from wall network  
-3. Generate floor slabs based on room boundaries  
+1. Leverage the pre-existing `wall_network` from starting stock to directly construct floor slabs
+2. Execute `build_floor_slabs` operation with available wall network data
+3. Validate output meets delivery requirements through inspection
+4. Finalize with publication when all requirements are satisfied
 
 ## Retrieved Lessons
-- **floor-plan-model-assembly**: Wall network must precede room tracing and slab construction  
-- **dependency-fp05-r18**: Directly build floor slabs from traced room boundaries without requiring wall extrusion  
-- **dependency-fp05-r12**: Room boundaries require wall footprints as input  
+- **construct-wall-network**: Provides foundation for using wall network data
+- **dependency-fp05-r07**: Demonstrates floor slab construction with network reuse
+- **dependency-fp05-r02**: Establishes network-based slab construction dependency chain
+- **dependency-fp05-r12**: Highlights sequential processing with network reuse
 
 ## Execution Checklist
-- **Confirm wall network availability**: Use `inspect` to verify `wall_network` is in inventory  
-- **Trace room boundaries**: Execute `trace_rooms` to identify `room_boundaries`  
-- **Build floor slabs**: Run `build_floor_slabs` using `room_boundaries` as input  
-- **Verify completion**: Ensure `floor_slabs` is in inventory before using `publish`  
+- [ ] Confirm `wall_network` is present in starting stock (already available)
+- [ ] Execute `build_floor_slabs` to generate `floor_slabs`
+- [ ] Use `inspect` to verify `floor_slabs` is in inventory
+- [ ] Call `publish` when `floor_slabs` is confirmed
 
 ## Cautions
-- Requires `wall_network` to be fully formed before tracing rooms  
-- Cannot proceed if `room_boundaries` are missing  
-- Final submission depends on complete `floor_slabs` inventory  
+- Assumes `wall_network` fully represents room boundaries
+- Requires direct slab construction without additional room tracing
+- Ensure `floor_slabs` is the only required output before publication
+- Monitor work units (12 available) and remaining calls (14)
 
 Current observations and environment feedback always override this skill.

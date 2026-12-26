@@ -1,26 +1,21 @@
 ---
 name: dependency-fp02-r04
 description: |
-  Skill: Completing the Floor-Plan Model
+  Provisional Skill: **Wall Extrusion and Opening Cuts are Required for Complete Model Publication**
 ---
 
-### Skill: Completing the Floor-Plan Model  
-**Supported Rules:**  
-1. **Extrude Walls Before Openings:** To create walls_with_openings, the wall_solids (produced by `extrude_walls`) must exist. This step is missing in the trajectory.  
-2. **Cut Openings After Extrusion:** The `cut_openings` tool requires wall_solids as input, which were not generated in the recorded steps.  
-3. **Dependency on Wall Network:** The `weld_endpoints` output (`wall_network`) is used but does not replace the need for `extrude_walls` to form solid walls.  
+### Provisional Skill: **Wall Extrusion and Opening Cuts are Required for Complete Model Publication**
 
-**Applicability:**  
-- The trajectory fails to produce `wall_solids` or `walls_with_openings`, which are critical for the `complete_model` deliverable.  
-- The `resolve_door_positions` step generates `door_positions`, but without `walls_with_openings`, the openings cannot be applied to the walls.  
+**Supported Rules:**  
+1. **Sequence Dependency**: After welding wall endpoints (`weld_endpoints`), resolving door positions (`resolve_door_positions`), tracing rooms (`trace_rooms`), and building floor slabs (`build_floor_slabs`), **extruding walls** (`extrude_walls`) and **cutting openings** (`cut_openings`) are mandatory to satisfy the `complete_model` requirement.  
+   - *Applicability*: This rule applies when `assembled_plan`, `metric_mosaic`, `source_sheets`, `split_axes`, and `wall_axes` are in the inventory, and the target deliverable includes walls with scheduled door openings.  
+   - *Evidence*: In trajectory R04, the `publish` step failed despite completing the listed steps, indicating missing wall solids (`wall_solids`) and unapplied door openings (`walls_with_openings`).  
+
+2. **Publication Validation**: The `publish` tool requires **all artifacts** listed in the `required_output` (e.g., `complete_model`) to be present.  
+   - *Applicability*: This rule applies universally, as the terminal outcome (`task_success: false`) in R04 confirms rejection due to incomplete artifacts.  
 
 **Unresolved Cases:**  
-- **Untested Possibility:** The `extrude_walls` and `cut_openings` steps might be required to satisfy the `complete_model` requirement.  
-- **Evidence Rules Out:** The existing steps (e.g., `weld_endpoints`, `trace_rooms`, `build_floor_slabs`) are insufficient alone, as the publication was rejected.  
+- **Alternative Explanation**: The failure in R04 might stem from missing intermediate steps (e.g., `build_wall_footprints` or `stitch_sheets`) rather than just `extrude_walls` and `cut_openings`. However, the trajectory does not include these steps, so their absence cannot be ruled out.  
+- **Untested Possibility**: If `wall_solids` and `walls_with_openings` are already present, could `publish` succeed without explicitly calling `extrude_walls` or `cut_openings`? The evidence does not confirm this, as R04’s failure suggests these steps were unexecuted.  
 
-**Trajectory Reference:**  
-- **R04 (FP02):** The missing `extrude_walls` and `cut_openings` steps are inferred as critical for the deliverable, despite the trajectory’s failure.  
-
-**Preserved Alternatives:**  
-- The `assembled_plan` and `metric_mosaic` might not require additional steps, but their integration with walls and openings remains unverified.  
-- The `source_sheets` and `split_axes` are already present, but their role in the final model is not explicitly tied to the rejection.
+**Caveat**: This skill is derived from a single trajectory and does not establish an "always" rule. Additional evidence is needed to confirm whether `extrude_walls` and `cut_openings` are universally required or context-dependent.

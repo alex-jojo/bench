@@ -1,43 +1,55 @@
 
 
-### Reusable Skill for Floor-Plan Tasks (Instance FP09)
+### Reusable Skill: Floor-Plan Processing Dependencies
 
-**Rule 1: Assemble Plan First**  
-- **When**: Starting stock lacks `assembled_plan`.  
-- **Do**: Calibrate both east/west sheets (if missing), then stitch them.  
-- **Observation**: Trajectories R01, R02, R05, R09, R16, R18, R19, R20 all calibrate and stitch sheets first when `assembled_plan` is missing.  
-- **Counterexample**: R10 (failed) attempted to build wall footprints without assembling sheets, but this was invalid.
+**Rule 1: Door Position Table (door_positions)**  
+- **Required Steps**:  
+  1. Calibrate fragments (east/west) if missing.  
+  2. Stitch sheets → `assembled_plan`.  
+  3. Extract wall axes → `wall_axes`.  
+  4. Split intersections → `split_axes`.  
+  5. Weld endpoints → `wall_network`.  
+  6. Resolve door positions → `door_positions`.  
+- **Submission**: Publish only when `door_positions` is confirmed.  
 
-**Rule 2: Process Wall Geometry Before Door Positions**  
-- **When**: Target requires `door_positions` or `walls_with_openings`.  
-- **Do**:  
-  1. Extract wall axes → split intersections → weld endpoints → resolve door positions.  
-  2. For walls_with_openings: build wall footprints → extrude walls → cut openings.  
-- **Observation**:  
-  - Success: R01 (door positions), R05, R14, R16 (walls_with_openings).  
-  - Failure: R03 (published without cutting openings), R04 (published without wall footprints).  
+**Rule 2: Room Floor Slabs (floor_slabs)**  
+- **Required Steps**:  
+  1. Calibrate fragments (east/west) if missing.  
+  2. Stitch sheets → `assembled_plan`.  
+  3. Extract wall axes → `wall_axes`.  
+  4. Split intersections → `split_axes`.  
+  5. Weld endpoints → `wall_network`.  
+  6. Trace rooms → `room_boundaries`.  
+  7. Build floor slabs → `floor_slabs`.  
+- **Submission**: Publish only when `floor_slabs` is confirmed.  
 
-**Rule 3: Floor Slabs Require Room Boundaries**  
-- **When**: Target is `floor_slabs`.  
-- **Do**: Trace rooms after wall network is built (via split/weld steps).  
-- **Observation**:  
-  - Success: R02, R11, R20 (used `trace_rooms` → `build_floor_slabs`).  
-  - Failure: R06, R13 (published without tracing rooms).  
+**Rule 3: Wall Model with Openings (walls_with_openings)**  
+- **Required Steps**:  
+  1. Calibrate fragments (east/west) if missing.  
+  2. Stitch sheets → `assembled_plan`.  
+  3. Extract wall axes → `wall_axes`.  
+  4. Split intersections → `split_axes`.  
+  5. Weld endpoints → `wall_network`.  
+  6. Build wall footprints → `wall_footprints`.  
+  7. Extrude walls → `wall_solids`.  
+  8. Resolve door positions → `door_positions`.  
+  9. Cut openings → `walls_with_openings`.  
+- **Submission**: Publish only when `walls_with_openings` is confirmed.  
 
-**Rule 4: Submission Depends on Required Output**  
-- **When**: All artifacts for the target are in inventory.  
-- **Do**: Publish.  
-- **Observation**:  
-  - Success: R01 (door_positions), R02 (floor_slabs), R05, R09, R14, R16, R18, R20 (complete_model).  
-  - Failure: R03, R04, R06, R07, R08, R10, R13, R15, R17, R19 (published prematurely).  
+**Rule 4: Complete Floor-Plan Model (complete_model)**  
+- **Required Steps**:  
+  Combine dependencies from **Rule 2** (floor_slabs) and **Rule 3** (walls_with_openings).  
+- **Submission**: Publish only when both `floor_slabs` and `walls_with_openings` are confirmed.  
 
-**Unresolved Cases**:  
-- **`complete_model`**: Requires both `floor_slabs` and `walls_with_openings`. Trajectories R03, R08, R18 show this dependency, but R08 failed due to missing `walls_with_openings`.  
-- **Order of `trace_rooms` vs. `build_floor_slabs`**: R02 and R20 executed `trace_rooms` before `build_floor_slabs`, but R15 (failed) did the reverse. No evidence to prioritize one order over the other.  
+**Counterexamples & Notes**:  
+- **Failed Cases**:  
+  - R03/R04/R08/R13/R15: Published prematurely without required outputs (e.g., missing `floor_slabs` or `walls_with_openings`).  
+  - R10: Invalid action (build_wall_footprints) attempted without `wall_network` (weld_endpoints missing).  
+- **Unresolved Alternatives**:  
+  - `stitch_sheets` is optional if `assembled_plan` is already in starting_stock.  
+  - `trace_rooms` and `build_floor_slabs` are only needed for `floor_slabs` deliverables.  
 
 **Action Plan**:  
-1. Check starting stock for `assembled_plan` (calibrate/stitch if missing).  
-2. For door positions: Process wall geometry (split/weld) → resolve door positions.  
-3. For floor slabs: Trace rooms → build floor slabs.  
-4. For walls_with_openings: Build footprints → extrude → resolve doors → cut openings.  
-5. Only submit when all required outputs are confirmed in inventory.
+1. Use `inspect` to confirm starting_stock and identify missing prerequisites.  
+2. Execute required steps in order, reusing existing outputs.  
+3. Submit only when all required deliverables (e.g., `door_positions`, `floor_slabs`, `walls_with_openings`) are confirmed in available_outputs.

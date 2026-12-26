@@ -1,30 +1,35 @@
-# Cut Scheduled Wall Openings
+# Wall Model with Openings Assembly  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Deliver walls with scheduled openings cut (`walls_with_openings`) by generating wall solids and resolving door positions.
+## Purpose  
+Generate a wall model with all scheduled openings cut (`walls_with_openings`) using pre-assembled plan data and metric calibration.  
 
-## Possible Strategies
-Generate wall solids from existing axes data, resolve door positions, and cut openings in sequence. Leverage pre-existing plan data to minimize redundant operations.
+## Possible Strategies  
+1. Reuse wall network and room boundary generation to establish structural foundations.  
+2. Extrude walls to full height if `wall_solids` is not in starting_stock.  
+3. Resolve door positions in model coordinates before cutting openings.  
+4. Cut openings in wall solids using calibrated metrics.  
+5. Submit only when `walls_with_openings` is confirmed in inventory.  
 
-## Retrieved Lessons
-- **assemble-complete-floor-plan-model**: Workflow for sequential processing of wall geometry (split_intersections → weld_endpoints → build_wall_footprints → extrude_walls → resolve_door_positions → cut_openings).
-- **dependency-fp08-r05**: Wall openings construction requires resolving door positions after wall geometry is defined.
-- **dependency-fp08-r04**: Direct sequence: extrude_walls (to generate wall_solids) → resolve_door_positions → cut_openings.
+## Retrieved Lessons  
+- **dependency-fp08-r05**: Confirms `resolve_door_positions` must precede `cut_openings` to align openings with model coordinates.  
+- **dependency-fp08-r14**: Emphasizes wall network generation as a prerequisite for door positioning and opening operations.  
+- **dependency-fp08-r03**: Highlights `extrude_walls` as required to generate `wall_solids` before cutting openings.  
 
-## Execution Checklist
-1. **Ensure Wall Network**: If `wall_network` is not in `available_outputs`, execute `weld_endpoints` using `wall_axes` and `split_axes` to create a connected wall network.
-2. **Build Wall Footprints**: Use `build_wall_footprints` to define wall boundaries from the wall network.
-3. **Generate Wall Solids**: Execute `extrude_walls` to create `wall_solids` from `wall_footprints`.
-4. **Resolve Door Positions**: Run `resolve_door_positions` to locate scheduled openings in model coordinates.
-5. **Cut Openings**: Apply `cut_openings` to `wall_solids` using `door_positions` to produce `walls_with_openings`.
-6. **Verify and Publish**: Confirm `walls_with_openings` is in inventory, then use `publish` to complete the work order.
+## Execution Checklist  
+1. **Reuse wall network generation**: Execute [reuse skill: wall-network-and-room-boundary-generation] to ensure `wall_network` and `room_boundaries` are available.  
+2. **Confirm wall_solids**:  
+   - If `wall_solids` is not in inventory, run `extrude_walls` (requires `wall_footprints` or `wall_network`).  
+   - If `wall_footprints` is missing, consider `build_wall_footprints` as an alternative input.  
+3. **Resolve door positions**: Execute `resolve_door_positions` to generate `door_positions` (required for `cut_openings`).  
+4. **Cut wall openings**: Execute `cut_openings` on `wall_solids` with `door_positions` to produce `walls_with_openings`.  
+5. **Verify inventory**: Ensure `walls_with_openings` is in confirmed inventory before using `publish`.  
 
-## Cautions
-- **Order Dependency**: `extrude_walls` must precede `resolve_door_positions` and `cut_openings`. Repeating completed operations or skipping steps permanently voids the candidate.
-- **Inventory Checks**: Ensure `wall_network` is generated before `build_wall_footprints` and `extrude_walls`.
-- **Resource Constraints**: Monitor work units and calls to avoid exceeding limits (12 work units, 14 calls remaining).
-- **Submission Rule**: `publish` is only valid when `walls_with_openings` is confirmed in `available_outputs`.
+## Cautions  
+- **Wall solids dependency**: `cut_openings` requires `wall_solids` (generated via `extrude_walls` or starting_stock). Skip `extrude_walls` only if `wall_solids` is already confirmed.  
+- **Ordering constraints**: `resolve_door_positions` must precede `cut_openings`; violating this voids the candidate.  
+- **Work unit limits**: Monitor remaining work units (12 allocated) to avoid exhausting resources during extrusion or cutting.  
+- **Inventory checks**: Use `inspect` to verify intermediate outputs (e.g., `wall_network`, `door_positions`) before proceeding.  
 
 Current observations and environment feedback always override this skill.

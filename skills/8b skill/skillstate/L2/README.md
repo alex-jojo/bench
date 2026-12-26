@@ -5,10 +5,10 @@ Qwen3-8B produced 192 frozen skills across 16 environments. Each `SKILL.md` pres
 | Family | Frozen skills | L2 groups | L1 sets from snapshot | Later L1 sets | New L1 sets from rerun |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Boolean | 48 | 48 | 36 | 12 | 0 |
-| Dependency | 48 | 462 | 45 | 2 | 1 |
+| Dependency | 48 | 462 | 33 | 2 | 13 |
 | Multi-select | 48 | 360 | 48 | 0 | 0 |
 | State prediction | 48 | 216 | 46 | 0 | 2 |
-| **Total** | **192** | **1,086** | **175** | **14** | **3** |
+| **Total** | **192** | **1,086** | **163** | **14** | **15** |
 
 ## Browse by instance
 
@@ -52,8 +52,8 @@ Each link opens the frozen skill for one instance. Ledger and rail junction both
 
 ## Inputs and generation
 
-On December 17, 2026, the writer at revision `e592fb9b` used 175 [selected L1 sets](../L1-verified/) from `d23a531c` and 14 sets that finished Predict Cross verification later. On December 19, revision `a0a3b7bc` generated fresh L1 drafts, checked them with Predict Cross and synthesized L2 for [component upgrade CU07](dependency/CU07/SKILL.md), [board P01](state_prediction/P01/SKILL.md) and [rail junction R01](state_prediction/R01/SKILL.md). Both runs used 20 public training histories per instance. The [L1 collection](../coverage.json) includes all 192 selections.
+On December 17, 2026, the writer at revision `e592fb9b` used 175 [selected L1 sets](../L1-verified/) from `d23a531c` and 14 sets that finished Predict Cross verification later. On December 19, revision `a0a3b7bc` generated fresh L1 drafts, checked them with Predict Cross and synthesized L2 for [component upgrade CU07](dependency/CU07/SKILL.md), [board P01](state_prediction/P01/SKILL.md) and [rail junction R01](state_prediction/R01/SKILL.md). On December 25–26, revision `8803b996` regenerated L1 and L2 for FP01–FP12 with process feedback. Each run used 20 public training histories per instance. The [L1 collection](../coverage.json) includes all 192 selections.
 
-The [system prompt](SYSTEM.txt) asks the writer to check for conflicting L1 claims and resolve them using observed training triples. The [prompt code](../../../../algorithm/skillstate/llm_replay/l2_prompts.py) supplies the environment reference separately. Both runs used the same system prompt at temperature 0.6 with replay disabled.
+The [system prompt](SYSTEM.txt) asks the writer to check for conflicting L1 claims and resolve them using observed training triples. The [prompt code](../../../../algorithm/skillstate/llm_replay/l2_prompts.py) supplies the environment reference separately. All runs used the same system prompt at temperature 0.6 with replay disabled.
 
-The [coverage record](coverage.json) lists each skill, its group count, the source run and the SHA-256 digests of the selected L1 `skills.json` and frozen L2 text. The top-level run ID and writer revision describe the December 17 run. The three December 19 entries specify their own run ID and writer revision. To verify the files, run `sha256sum -c SHA256SUMS` from the [SkillState directory](../).
+The [coverage record](coverage.json) lists each skill, its group count, the source run and the SHA-256 digests of the selected L1 `skills.json` and frozen L2 text. The top-level run ID and writer revision describe the December 17 run. The three December 19 entries and the 12 updated Floor Plan entries specify their own run ID and writer revision. To verify the files, run `sha256sum -c SHA256SUMS` from the [SkillState directory](../).

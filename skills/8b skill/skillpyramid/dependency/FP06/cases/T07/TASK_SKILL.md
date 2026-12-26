@@ -1,33 +1,32 @@
-# Create Walls with Openings
+# Wall Openings Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate walls_with_openings by extruding wall footprints, resolving door positions, and cutting openings in wall solids.
+Produce `walls_with_openings` by executing a validated wall preparation sequence that includes footprints, extrusion, door positioning, and cutting.
 
 ## Possible Strategies
-1. Confirm wall_footprints are available from starting_stock
-2. Extrude wall footprints to create full-height wall solids
-3. Resolve door positions from assembled_plan
-4. Cut openings in wall solids using resolved door positions
+1. Reuse the `wall-preparation-sequence` to generate `walls_with_openings`, `wall_network`, `wall_solids`, and `door_positions`.
+2. Ensure prerequisites like `assembled_plan` and `metric_mosaic` are available before initiating the sequence.
 
 ## Retrieved Lessons
-- **Extrusion prerequisite**: `extrude_walls` must execute before `cut_openings` (dependency-fp06-r04)
-- **Position resolution**: `resolve_door_positions` requires assembled_plan (dependency-fp06-r05)
-- **Sequential dependency**: Wall solids must exist before openings can be cut (complete-model-sequence)
+- **dependency-fp06-r04**: Standardized wall preparation sequence includes `build_wall_footprints`, `extrude_walls`, `resolve_door_positions`, and `cut_openings`.
+- **dependency-fp06-r05**: `cut_openings` requires `wall_solids` and `door_positions` as inputs.
+- **dependency-fp06-r08**: Validated workflow replaces manual steps with a reusable sequence for efficiency.
 
 ## Execution Checklist
-- [ ] Confirm `assembled_plan` is in available_outputs
-- [ ] Execute `extrude_walls` if `wall_solids` is missing
-- [ ] Run `resolve_door_positions` to generate `door_positions`
-- [ ] Perform `cut_openings` with `wall_solids` and `door_positions`
-- [ ] Verify `walls_with_openings` is in available_outputs
-- [ ] Use `publish` when all requirements are met
+- **Check Inventory**: Confirm `assembled_plan` and `source_sheets` are available (starting_stock).  
+- **Build Wall Footprints**: Use `build_wall_footprints` if `wall_footprints` is missing.  
+- **Extrude Walls**: Execute `extrude_walls` to generate `wall_solids` from `wall_footprints`.  
+- **Resolve Door Positions**: Run `resolve_door_positions` to determine opening coordinates.  
+- **Cut Openings**: Apply `cut_openings` to `wall_solids` using `door_positions`.  
+- **Verify Output**: Confirm `walls_with_openings` is in the inventory.  
+- **Publish**: Use `publish` to finalize the deliverable once all requirements are met.
 
 ## Cautions
-- Requires `assembled_plan` from starting_stock
-- Ensure `wall_solids` exist before attempting to cut openings
-- Do not skip `resolve_door_positions` as it provides critical opening coordinates
-- Monitor work_units: this workflow consumes 3 work units (extrude_walls, resolve_door_positions, cut_openings)
+- **Prerequisites**: Missing `assembled_plan` or `metric_mosaic` will block the sequence.  
+- **Single-Use Rules**: Cannot repeat steps after completion; ensure all operations are executed once.  
+- **Dependency Chain**: `cut_openings` depends on both `wall_solids` and `door_positions`; incomplete inputs will fail.  
+- **Resource Limits**: Monitor remaining calls and work units to avoid exceeding the 14 calls and 12 work units.  
 
 Current observations and environment feedback always override this skill.

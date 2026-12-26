@@ -1,109 +1,131 @@
-<trajectory_skill id="R01">
-
-
-### Provisional Skill: Floor Slab Construction Workflow  
-**Supported Rule**: To deliver floor slabs for all enclosed rooms, the sequence `calibrate_west_sheet → stitch_sheets → extract_wall_axes → split_intersections → weld_endpoints → trace_rooms → build_floor_slabs` is required.  
-**Applicability**: Valid when starting stock includes `east_metric` and `source_sheets`, and the target is `floor_slabs`.  
-**Observations**:  
-- The trajectory (R01) confirms that calibrating both fragments (`east_metric`, `west_metric`) and stitching them into `assembled_plan` is foundational.  
-- Wall axis extraction (`wall_axes`) and splitting intersections (`split_axes`) precede welding endpoints (`wall_network`), which is necessary for room boundary tracing (`room_boundaries`).  
-- `trace_rooms` directly enables `build_floor_slabs`, as evidenced by the successful output.  
-**Unresolved Cases**:  
-- Alternative orderings (e.g., `split_intersections` before `extract_wall_axes`) may exist but are untested.  
-- The role of `source_sheets` beyond initial calibration is unspecified.  
-**Rule Scope**: This sequence works for the recorded conditions but does not establish an absolute rule for all instances.
-</trajectory_skill>
-
-<trajectory_skill id="R09">
-
-
-### Provisional Skill: Sequential Processing for Complete Model Assembly  
-**Supported Rules**:  
-1. **Extrude Walls → Trace Rooms → Build Floor Slabs → Resolve Door Positions → Cut Openings → Publish**  
-   - The trajectory demonstrates that these steps are required in this order to produce the final deliverable (`complete_model`).  
-   - **Observations**:  
-     - `extrude_walls` (step 1) generates `wall_solids`, a prerequisite for `cut_openings` (step 5).  
-     - `trace_rooms` (step 2) produces `room_boundaries`, a necessary output for defining enclosed spaces.  
-     - `resolve_door_positions` (step 4) and `cut_openings` (step 5) are interdependent: door positions guide openings in wall solids.  
-     - `build_floor_slabs` (step 3) is executed after wall and room structures are defined.  
-     - `publish` (step 6) is the terminal action, validated by the presence of all required outputs (`floor_slabs`, `walls_with_openings`, `room_boundaries`).  
-
-2. **Avoid Unnecessary Calibration Steps**  
-   - **Ruled Out**: The trajectory does not use `calibrate_east_sheet`, `calibrate_west_sheet`, or `calibrate_mosaic`, despite the starting stock including `east_metric`, `west_metric`, and `source_sheets`.  
-   - **Untested Possibility**: Calibration might be optional in this instance, but its absence does not invalidate the workflow. Alternative explanations (e.g., pre-calibrated inputs) are preserved.  
-
-**Unresolved Cases**:  
-- **Alternative Path**: Could `stitch_sheets` or `split_intersections` be required in other scenarios? The trajectory’s success without these tools does not rule out their necessity in different contexts.  
-- **Order Flexibility**: Could `trace_rooms` or `build_floor_slabs` be reordered? The trajectory’s sequence suggests dependencies (e.g., walls must exist before floor slabs), but this requires further validation.  
-
-**Applicability**: This skill applies to instances where the target deliverable includes walls with openings, room boundaries, and floor slabs, and where starting stock includes `assembled_plan`, `wall_network`, and `split_axes`.
-</trajectory_skill>
-
 <trajectory_skill id="R12">
 
 
-### Provisional Skill: Building Floor Slabs Requires Room Boundaries  
-**Supported Rule**: To produce `floor_slabs`, the intermediate output `room_boundaries` must first be generated via `trace_rooms`. This requires prior steps:  
-1. **Split axes** (`split_intersections`) to prepare wall axes.  
-2. **Weld endpoints** (`weld_endpoints`) to form a coherent wall network.  
-3. **Trace rooms** (`trace_rooms`) to identify enclosed spaces.  
+### Provisional Skill:  
+**Sequence of Operations for Floor Slab Generation**  
+To produce `floor_slabs` for the required deliverable, the following steps must be executed in sequence:  
+1. **Split intersections** (`split_intersections`) to generate `split_axes`.  
+2. **Weld endpoints** (`weld_endpoints`) using `split_axes` to form `wall_network`.  
+3. **Trace rooms** (`trace_rooms`) with `wall_network` to derive `room_boundaries`.  
+4. **Build floor slabs** (`build_floor_slabs`) using `room_boundaries` to create `floor_slabs`.  
+5. **Publish** (`publish`) the final output.  
 
-**Observations**:  
-- In trajectory `R12`, `room_boundaries` was generated after `split_intersections`, `weld_endpoints`, and `trace_rooms`, enabling `build_floor_slabs` to complete successfully.  
-- The sequence is irreversible: omitting `trace_rooms` (or prior steps) would leave `room_boundaries` missing, blocking `floor_slabs` production.  
+**Observations Establishing Applicability**:  
+- The trajectory confirms that each step’s output (`split_axes`, `wall_network`, `room_boundaries`) is a prerequisite for the subsequent step.  
+- The `floor_slabs` output is only generated after `room_boundaries` is available, validating the dependency chain.  
+- The publication of `floor_slabs` is accepted (`task_success: true`), confirming the sequence meets the deliverable requirements.  
 
-**Unresolved Cases**:  
-- Alternative workflows might exist if `room_boundaries` is derived differently (e.g., from `wall_solids` or `wall_footprints`), but this trajectory rules out such paths.  
-- The necessity of `split_intersections` and `weld_endpoints` depends on the initial `wall_axes` availability, which may vary across instances.  
+**Untested Possibility vs. Evidence-Ruled Out Cases**:  
+- **Untested**: Alternative ordering of `split_intersections` and `weld_endpoints` might work in other contexts (e.g., if `wall_axes` from starting stock suffices for `weld_endpoints`).  
+- **Ruled Out**: Replacing `trace_rooms` with direct slab construction is invalid, as `room_boundaries` is explicitly required for `build_floor_slabs` (observed in the trajectory).  
 
-**Applicability**: Valid only when `assembled_plan`, `wall_axes`, and `source_sheets` are present in starting_stock, as in this case.
+**Alternative Explanations**:  
+- The reliance on `split_intersections` could vary if starting stock included pre-split axes, but the trajectory’s starting stock includes `wall_axes` (not `split_axes`), necessitating the split step.  
+- The sequence assumes no missing intermediate outputs (e.g., `wall_network` is explicitly generated, not inferred from starting stock).  
+
+This skill is applicable when `assembled_plan`, `east_metric`, `west_metric`, and `wall_axes` are present, but requires validation in cases where starting stock differs.
+</trajectory_skill>
+
+<trajectory_skill id="R14">
+
+
+### Skill: Sequential Processing for Complete Model Assembly  
+**Supported Rules**:  
+1. **Wall Foundation First**: `build_wall_footprints` → `extrude_walls` → `cut_openings` (walls_with_openings) is required to create structurally valid walls with openings.  
+2. **Room Boundaries and Floors**: `trace_rooms` → `build_floor_slabs` ensures rooms are defined before floors are constructed.  
+3. **Door Integration**: `resolve_door_positions` must precede `cut_openings` to align openings with door placements.  
+4. **Final Publication**: `publish` depends on all artifacts (`walls_with_openings`, `floor_slabs`, `room_boundaries`, `assembled_plan`) being present.  
+
+**Observations Establish**:  
+- The trajectory validates that the sequence of operations in R14 (steps 1–7) satisfies the required output `complete_model` for the target deliverable.  
+- `cut_openings` (step 6) depends on `resolve_door_positions` (step 5) and `wall_solids` (step 2), confirming dependency chains.  
+- `publish` (step 7) is only valid when all required artifacts are in `available_outputs`, as evidenced by the terminal `publication_accepted` status.  
+
+**Untested Possibilities**:  
+- Alternative ordering of `trace_rooms` and `build_floor_slabs` might still yield valid results, though this trajectory confirms their current sequence.  
+- Replacing `cut_openings` with direct wall modification tools (not in the toolset) could be viable but is untested here.  
+
+**Ruled Out**:  
+- Skipping `resolve_door_positions` would prevent `cut_openings` from functioning, as evidenced by the dependency in step 6.  
+- Reusing incomplete outputs (e.g., `wall_footprints` without `extrude_walls`) would void the candidate, as seen in the irreversible failure rule.  
+
+**Applicability**: This skill applies to instances with similar starting_stock (e.g., `assembled_plan`, `split_axes`, `wall_network`) and target deliverables requiring walls, rooms, and openings. Alternative explanations (e.g., different calibration steps) are preserved but untested.  
+
+**Citation**: Trajectory R14 (FP03) demonstrates the validated sequence, with `process_score` reaching 1.0 upon successful publication.
+</trajectory_skill>
+
+<trajectory_skill id="R18">
+
+
+### Provisional Skill: Floor-Plan Completion Sequence  
+**Applicability:** When starting_stock includes `assembled_plan`, `east_metric`, `room_boundaries`, `source_sheets`, `split_axes`, `wall_axes`, `wall_network`, and `west_metric`, and the target is to deliver a `complete_model` with scheduled door openings.  
+
+**Supported Rules:**  
+1. **Sequential Dependency:**  
+   - `build_floor_slabs` → `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` → `publish` is a validated sequence for achieving the required output.  
+   - Each step’s output is a prerequisite for the next (e.g., `wall_solids` from `extrude_walls` is needed for `cut_openings`).  
+
+2. **Critical Path:**  
+   - The workflow prioritizes structural elements (`floor_slabs`, `wall_solids`) before addressing openings (`door_positions`, `walls_with_openings`).  
+
+**Untested Possibilities:**  
+- Alternative orderings (e.g., resolving door positions before extruding walls) may work in different contexts but are not validated here.  
+- The role of `calibrate_mosaic` or `stitch_sheets` in this instance was bypassed, leaving their necessity unresolved.  
+
+**Evidence-Ruled Out:**  
+- Repeating steps (e.g., `build_wall_footprints` after `wall_solids` is created) would void the candidate, as confirmed by the irreversible failure mechanism.  
+- Skipping `resolve_door_positions` would leave `cut_openings` incomplete, as observed in the trajectory’s step 4.  
+
+**Reservations:**  
+- This sequence assumes the starting_stock includes all non-processed artifacts (e.g., `assembled_plan`). Variations with missing inputs may require adjustments.  
+- The `publish` tool’s acceptance depends on all required outputs being present, as demonstrated in the terminal step.  
+
+**Citation:** Trajectory R18 (FP03) confirms the sequence’s validity under the given conditions.
 </trajectory_skill>
 
 <trajectory_skill id="R19">
 
 
-### Provisional Skill: Completing a Floor-Plan Model  
+### Provisional Skill: **Wall Network Completion and Floor Slab Integration**
+
 **Supported Rules:**  
-1. **Wall Extrusion and Door Integration**: To achieve a complete model, wall footprints must be extruded into full-height wall solids (`extrude_walls` → `wall_solids`), and door openings must be resolved via `resolve_door_positions` and `cut_openings` to produce `walls_with_openings`.  
-2. **Floor Slabs Requirement**: The `build_floor_slabs` tool is mandatory to fulfill the target deliverable of "room floors and walls."  
-3. **Sequence Dependency**: The `publish` tool requires all intermediate outputs (`assembled_plan`, `wall_network`, `wall_solids`, `walls_with_openings`, `floor_slabs`) to be present in the inventory.  
+1. **Sequential Dependency:** After assembling the plan (`assembled_plan`) and creating the wall network (`wall_network`), **`build_floor_slabs`** must be executed to generate `floor_slabs` before final publication.  
+2. **Door Opening Integration:** The `cut_openings` tool (producing `walls_with_openings`) and `resolve_door_positions` (producing `door_positions`) are required to satisfy the target deliverable of "walls with all scheduled door openings."  
+3. **Room Boundaries:** The `trace_rooms` tool (producing `room_boundaries`) is necessary to fully define the complete model, as it identifies enclosed rooms.  
 
-**Observations from Trajectory R19:**  
-- The trajectory failed at `publish` due to missing outputs: `wall_solids`, `walls_with_openings`, and `floor_slabs`.  
-- Steps completed included `stitch_sheets`, `extract_wall_axes`, `split_intersections`, `weld_endpoints`, and `build_wall_footprints`, but critical steps like `extrude_walls`, `resolve_door_positions`, and `build_floor_slabs` were omitted.  
+**Applicability:**  
+This sequence applies to work orders requiring a complete model with floors, walls, and door openings. The trajectory **R19** failed because these steps were omitted, leaving critical outputs missing.  
 
-**Untested Possibility vs. Evidence-Ruled Out Cases:**  
-- **Untested**: Could `build_wall_footprints` implicitly generate wall solids? The evidence rules this out, as `wall_solids` was not produced.  
-- **Ruled Out**: The `publish` tool cannot accept partial outputs. The failure confirms that all required artifacts (e.g., `walls_with_openings`, `floor_slabs`) must be explicitly generated.  
+**Unresolved Cases:**  
+- **Alternative Explanation:** If the target deliverable explicitly excludes door openings (e.g., a "walls-only" model), `cut_openings` and `resolve_door_positions` might be unnecessary. However, the task explicitly mandates "walls with all scheduled door openings," ruling this out in this instance.  
+- **Untested Possibility:** The `calibrate_mosaic` tool (producing `metric_mosaic`) could theoretically replace `calibrate_east_sheet` and `calibrate_west_sheet`, but the trajectory’s success depends on the existing calibration steps.  
 
-**Alternative Explanations:**  
-- The order of operations might allow parallel processing (e.g., calibrating sheets before extruding walls), but the trajectory’s linear approach omitted critical steps.  
-- Missing `calibrate_mosaic` could affect alignment, but the `assembled_plan` was already created, suggesting calibration was sufficient.  
+**Observations:**  
+- **Confirmed:** The trajectory’s failure (publication rejection) directly correlates with missing outputs (`floor_slabs`, `walls_with_openings`, `door_positions`, `room_boundaries`).  
+- **Ruled Out:** The absence of `build_floor_slabs` and related tools invalidates the complete model, confirming their necessity for the target deliverable.  
 
-**Applicability**: This skill applies to instances where the starting stock includes `source_sheets` and `west_metric`, and the target requires integrated walls, floors, and door openings.
+**Citation:** Trajectory `R19` (FP03) demonstrates that omitting these steps leads to rejection, establishing their critical role in the workflow.
 </trajectory_skill>
 
 <trajectory_skill id="R20">
 
 
 ### Provisional Skill:  
-**Sequence for Generating Floor Slabs**  
-To produce `floor_slabs`, the following steps are required in this order:  
-1. **`weld_endpoints`** to create `wall_network` (joining wall endpoints into a network).  
-2. **`trace_rooms`** to derive `room_boundaries` (identifying enclosed rooms).  
-3. **`build_floor_slabs`** using `room_boundaries` to generate the final output.  
+**Sequence for Floor Slab Generation**  
+To produce `floor_slabs`, first execute `weld_endpoints` to create `wall_network`, then `trace_rooms` to derive `room_boundaries`, and finally invoke `build_floor_slabs`. Publication is valid once `floor_slabs` is in the inventory.  
 
-**Observations Establish:**  
-- The trajectory confirms that this sequence successfully produces `floor_slabs` (step 3) when `room_boundaries` (step 2) and `wall_network` (step 1) are available.  
-- The starting_stock included `wall_axes` and `split_axes`, which may inform earlier steps (e.g., `split_intersections` or `extract_wall_axes`), but these were not explicitly used in this instance.  
+### Observations & Applicability:  
+- **Supported by Trajectory R20**: The steps `weld_endpoints` → `trace_rooms` → `build_floor_slabs` → `publish` directly produced the required output `floor_slabs` with a successful task outcome (`task_success`: true).  
+- **Dependencies Established**:  
+  - `weld_endpoints` (produces `wall_network`) and `trace_rooms` (produces `room_boundaries`) are prerequisites for `build_floor_slabs`.  
+  - `floor_slabs` is only generated after these intermediate steps.  
+- **Rules Out Alternatives**:  
+  - No other tool in the inventory (e.g., `calibrate_mosaic`, `cut_openings`, etc.) produces `floor_slabs` directly.  
+  - Reordering steps (e.g., skipping `trace_rooms`) would leave `room_boundaries` missing, invalidating `build_floor_slabs`.  
 
-**Untested Possibility vs. Ruled-Out Cases:**  
-- **Untested possibility:** Could `trace_rooms` be performed before `weld_endpoints`? The evidence does not rule this out, as `room_boundaries` might theoretically be derived from `wall_axes` or other inputs.  
-- **Ruled out:** Repeating `weld_endpoints` after `floor_slabs` is built would void the candidate (per the "single-use" rule), but this was not attempted in the trajectory.  
+### Unresolved Cases:  
+- **Alternative Path**: If `room_boundaries` were derived from a different tool (e.g., `extract_wall_axes`), could `build_floor_slabs` still succeed? The evidence does not address this, so it remains untested.  
+- **Edge Case**: If `wall_network` is missing, `build_floor_slabs` would fail, but this is already ruled out by the trajectory’s success.  
 
-**Alternative Explanations Preserved:**  
-- The reliance on `room_boundaries` might depend on prior steps like `extract_wall_axes` or `split_intersections`, which were not executed here.  
-- The success of this sequence does not preclude other valid workflows (e.g., using `calibrate_mosaic` or `stitch_sheets` if the target required assembled_plan adjustments).  
-
-**Citation:** Trajectory `R20` (FP03) confirms the sequence works under the recorded conditions.
+This skill applies to instances where `floor_slabs` is the target output and the starting inventory includes `assembled_plan`, `split_axes`, `wall_axes`, and calibrated fragments (`east_metric`, `west_metric`).
 </trajectory_skill>

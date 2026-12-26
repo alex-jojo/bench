@@ -1,35 +1,32 @@
-# Complete Floor-Wall Model Assembly
+# Complete Model Assembly Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a complete architectural model with calibrated floor slabs, extruded walls, and resolved door openings using available fragments and network data.
+Assemble a complete architectural model with calibrated walls, floors, and door openings by integrating existing wall network data, door positions, and metric calibrations.
 
 ## Possible Strategies
-1. **Sequential Construction**: Build floor slabs from room boundaries, extrude wall footprints into solids, cut door openings using resolved positions, and validate all components for final publication.
-2. **Dependency Management**: Ensure wall_network and door_positions are available from starting_stock to avoid redundant operations.
-3. **Validation Check**: Confirm all required outputs (`floor_slabs`, `wall_solids`, `walls_with_openings`, `assembled_plan`) are present before finalizing.
+1. Verify wall network integrity and door position accuracy using existing `wall_network` and `door_positions`
+2. Generate floor slabs from room boundaries using `build_floor_slabs`
+3. Extrude wall footprints into full-height solids with `extrude_walls`
+4. Apply door openings to wall solids using `cut_openings`
+5. Ensure all components meet metric calibration standards through `calibrate_mosaic`
 
 ## Retrieved Lessons
-- **Wall Network Workflow**: Use `extract_wall_axes`, `split_intersections`, and `weld_endpoints` to form a wall network (already in starting_stock).  
-- **Sequential Processing**: `build_floor_slabs` must precede `extrude_walls`, and `cut_openings` requires `wall_solids` and `door_positions`.  
-- **Door Position Dependency**: `resolve_door_positions` is skipped since `door_positions` are already in starting_stock.  
+- **Wall Network Calibration**: Use `wall-network-calibration-and-construction` to ensure proper fragment registration and geometric processing
+- **Ordered Extrusion**: `build_wall_footprints` → `extrude_walls` → `cut_openings` for proper wall solid creation and opening application
+- **Metric Calibration**: `calibrate_mosaic` is required for final metric alignment of the complete model
 
 ## Execution Checklist
-- **Confirm Floor Slabs**:  
-  - Check if `floor_slabs` is in inventory. If not, execute `build_floor_slabs` (requires `room_boundaries` from starting_stock).  
-- **Extrude Walls**:  
-  - Verify `wall_solids` is available. If not, run `extrude_walls` (requires `wall_footprints` from starting_stock).  
-- **Cut Door Openings**:  
-  - Ensure `walls_with_openings` is present. If missing, perform `cut_openings` (requires `wall_solids` and `door_positions` from starting_stock).  
-- **Final Validation**:  
-  - Confirm `assembled_plan` (from starting_stock) and all components (`floor_slabs`, `walls_with_openings`) are in inventory.  
-  - Execute `publish` only if all required outputs are confirmed.  
+1. **Verify Wall Network**: Confirm `wall_network` is present (from starting_stock)
+2. **Build Floor Slabs**: Execute `build_floor_slabs` to create room floor surfaces
+3. **Extrude Walls**: Run `extrude_walls` to generate full-height wall solids (`wall_solids`)
+4. **Cut Openings**: Apply `cut_openings` using `door_positions` and `wall_solids` to produce `walls_with_openings`
+5. **Calibrate Mosaic**: Use `calibrate_mosaic` to align all components metrically
+6. **Final Submission**: When all required outputs (`floor_slabs`, `wall_solids`, `walls_with_openings`, `metric_mosaic`) are present, use `publish` to export the complete_model
 
 ## Cautions
-- **Avoid Redundancy**: Do not repeat `build_floor_slabs` or `extrude_walls` if their outputs are already present.  
-- **Dependency Risks**: If `wall_solids` or `door_positions` are missing, the workflow will fail at `cut_openings`.  
-- **Calibration Exclusion**: `calibrate_mosaic` is not required since `assembled_plan` is already in starting_stock.  
-- **Resource Limits**: Use 3 work units (for `build_floor_slabs`, `extrude_walls`, `cut_openings`) and 1 call for `publish`, leaving 8 work units and 13 calls remaining.  
-
-Current observations and environment feedback always override this skill.
+- Ensure all prerequisites are met before each step (e.g., wall_solids required for cut_openings)
+- Monitor work units (12 available) to optimize processing order
+- Do not skip metric calibration steps as they are critical for final output validity
+- If any output is missing, the submission will fail - address missing components before final step

@@ -1,33 +1,32 @@
 
 
-## Publication Rule
-`publish` can only be used when `required_output` is in `available_outputs` and no prior processing steps are missing.
+## Core Dependencies
+- `build_floor_slabs` requires `room_boundaries` from `trace_rooms`
+- `resolve_door_positions` requires `wall_network` from `weld_endpoints`
+- `walls_with_openings` requires `cut_openings` after `resolve_door_positions` with `door_positions` present
+- `floor_slabs` requires `wall_solids` as input
+- `door_positions` requires `wall_axes` or `wall_network` as input
+- `complete_model` requires `floor_slabs` and `walls_with_openings` as inputs
 
-## Required Output Dependency
-For `walls_with_openings`: must execute `cut_openings` after `extrude_walls` and `resolve_door_positions`.
-For `door_positions`: must execute `resolve_door_positions` after `extract_wall_axes`.
-For `floor_slabs`: must execute `build_floor_slabs` after `trace_rooms`.
-For `complete_model`: must execute `build_floor_slabs` and `cut_openings` before final publish.
+## Ordered Operations
+1. `extract_wall_axes` → 2. `split_intersections` → 3. `weld_endpoints`
+4. `trace_rooms` (for floor_slabs) or `resolve_door_positions` (for door_positions)
+5. `build_floor_slabs` or `resolve_door_positions` respectively
+6. `cut_openings` after door_positions and wall_solids
+7. `publish` when final output is available
 
-## Dependency Rules
-| Operation | Inputs | Output | Acceptance |
-|----------|--------|--------|------------|
-| build_floor_slabs | room_boundaries | floor_slabs | Must be present in available_outputs before publish |
-| resolve_door_positions | wall_axes | door_positions | Must be present in available_outputs before publish |
-| cut_openings | wall_solids, door_positions | walls_with_openings | Must be present in available_outputs before publish |
-| calibrate_mosaic | None | metric_mosaic | Required if missing before extract_wall_axes |
+### walls_with_openings dependency
+- **build_wall_footprints** must be called first if wall_footprints is not in starting_stock
+- **extrude_walls** requires wall_footprints to produce wall_solids
+- **resolve_door_positions** needs wall_solids to determine openings
+- **cut_openings** requires wall_solids and door_positions to create walls_with_openings
+- **publish** is valid only when walls_with_openings is in available_outputs
 
-## Conditional Sequence
-If `door_positions` is target and `metric_mosaic` is missing: execute `calibrate_mosaic` → `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `resolve_door_positions`.
+### floor_slabs dependency
+- **weld_endpoints** must be called if wall_network is not in starting_stock
+- **trace_rooms** requires wall_network to produce room_boundaries
+- **build_floor_slabs** needs room_boundaries to generate floor_slabs
+- **publish** is valid only when floor_slabs is in available_outputs
 
-## Ordered Decisions
-- If `walls_with_openings` is target: execute `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings`.
-- If `floor_slabs` is target: execute `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `trace_rooms` → `build_floor_slabs`.
-- If `wall_footprints` is missing: execute `build_wall_footprints`.
-- If `room_boundaries` is missing: execute `trace_rooms`.
-
-## State Transitions
-- `publish` is triggered when `required_output` exists in `available_outputs`.
-- `walls_with_openings` requires `cut_openings` as final step.
-- `floor_slabs` requires `build_floor_slabs` as final step.
-- All dependencies must be validated through inventory checks before execution.
+## Submission Rule
+- `publish` requires the task-specific output (`floor_slabs` or `walls_with_openings`) to be in `available_outputs`, all prerequisite operations to have executed successfully, and `work_units` ≥ 0.

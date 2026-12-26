@@ -1,35 +1,46 @@
-# Complete Model Assembly Strategy  
+# Floor-Plan Model Assembly
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Assemble a complete building model with room boundaries, walls containing scheduled openings, and floor slabs.  
+## Purpose
+Floor-Plan Model Assembly: Generate a complete model containing structurally defined rooms with floor slabs and walls with scheduled openings in correct model positions.
 
-## Possible Strategies  
-Follow a structured workflow:  
-1. **Verify calibration**: Confirm `assembled_plan` and `metric_mosaic` are present (already in starting_stock).  
-2. **Generate wall solids**: Use `extrude_walls` on `wall_footprints` (from starting_stock) to produce `wall_solids`.  
-3. **Cut openings**: Apply `cut_openings` to `wall_solids` using `door_positions` (from starting_stock) to create `walls_with_openings`.  
-4. **Construct floor slabs**: Use `build_floor_slabs` with `room_boundaries` (from starting_stock) to generate `floor_slabs`.  
-5. **Publish**: Confirm all required outputs (`floor_slabs`, `walls_with_openings`, `room_boundaries`) are present before calling `publish`.  
+## Possible Strategies
+1. Structural Assembly Path:
+   - Use `build_floor_slabs` to create floor slabs from room boundaries
+   - Use `extrude_walls` to generate full-height wall solids from existing wall footprints
+   - Use `cut_openings` to integrate door openings into wall solids
 
-## Retrieved Lessons  
-- **building-complete-model-workflow**: Sequential phases of calibration, network generation, room tracing, door positioning, and floor construction.  
-- **complete-model-assembly-workflow**: High-level model assembly with rooms, walls, and slabs.  
-- **dependency-fp04-r16**: `build_floor_slabs` and `cut_openings` are necessary for `complete_model`.  
-- **dependency-fp04-r06**: Ensure `resolve_door_positions` is executed (already in starting_stock as `door_positions`).  
+2. Verification Path:
+   - Confirm presence of `floor_slabs` and `walls_with_openings` in inventory
+   - Use `publish` only when both required outputs are confirmed
 
-## Execution Checklist  
-1. **Check wall_solids**: If missing, run `extrude_walls` using `wall_footprints` (from starting_stock).  
-2. **Cut openings**: Use `cut_openings` with `wall_solids` and `door_positions` (both must be present).  
-3. **Build floor slabs**: Run `build_floor_slabs` using `room_boundaries` (from starting_stock).  
-4. **Verify outputs**: Confirm presence of `floor_slabs`, `walls_with_openings`, and `room_boundaries` in inventory.  
-5. **Publish**: Use `publish` only when all required outputs are confirmed and remaining calls are sufficient.  
+## Retrieved Lessons
+- From *floor-plan-model-assembly-schema*: Structural and functional paths must be completed sequentially, with structural elements (floors, walls) preceding functional elements (openings).
+- From *dependency-fp04-r16*: `build_floor_slabs` must precede wall operations, and `resolve_door_positions` must precede `cut_openings` (though `door_positions` may already be in starting_stock).
+- From *dependency-fp04-r12*: `extrude_walls` requires `wall_footprints` (already in starting_stock), and `cut_openings` requires both `wall_solids` and `door_positions`.
 
-## Cautions  
-- Avoid reprocessing steps like `stitch_sheets` or `trace_rooms` (already completed in starting_stock).  
-- Ensure `extrude_walls` precedes `cut_openings` to generate required `wall_solids`.  
-- Validate `door_positions` align with `wall_network` (from starting_stock) before final publication.  
-- Do not repeat operations like `build_floor_slabs` (single-use and voids the candidate).  
+## Execution Checklist
+1. **Inventory Check**:
+   - Use `inspect` to confirm current available_outputs
+   - Verify presence of `floor_slabs` and `walls_with_openings` in confirmed inventory
+
+2. **Structural Completion**:
+   - If `floor_slabs` is missing:
+     - Execute `build_floor_slabs` (requires `room_boundaries` from starting_stock)
+   - If `walls_with_openings` is missing:
+     - Execute `extrude_walls` (requires `wall_footprints` from starting_stock) to generate `wall_solids`
+     - Execute `cut_openings` (requires `wall_solids` and `door_positions` from starting_stock)
+
+3. **Final Validation**:
+   - Confirm both `floor_slabs` and `walls_with_openings` are present
+   - Use `publish` to submit the complete_model
+
+## Cautions
+- Avoid reprocessing operations already listed in starting_stock (e.g., `wall_footprints`, `door_positions`)
+- Ensure `cut_openings` is only executed after `extrude_walls` completes
+- Verify `metric_mosaic` calibration is already satisfied (present in starting_stock)
+- Maintain processing order to prevent voiding work order (no repeated operations)
+- Use `inspect` before each operation to confirm prerequisites are met
 
 Current observations and environment feedback always override this skill.

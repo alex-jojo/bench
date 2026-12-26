@@ -1,45 +1,45 @@
-# Floor-Plan Model Assembly  
+# Floor-Plan Model Assembly Workflow  
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
 ## Purpose  
-Assemble a complete floor-plan model (`complete_model`) by composing room boundaries, wall solids with door openings, and calibrated drawing fragments.  
+Assemble a `complete_model` deliverable requiring both `floor_slabs` and `walls_with_openings` from starting_stock containing `east_metric` and `source_sheets`.  
 
 ## Possible Strategies  
-1. **Calibrate drawing fragments**: Ensure both `east_metric` and `west_metric` are available to assemble the plan.  
-2. **Generate room boundaries**: Process wall networks via `split_intersections`, `weld_endpoints`, and `trace_rooms`.  
-3. **Construct walls**: Use `build_wall_footprints` → `extrude_walls` to generate `wall_solids`, then resolve door positions and cut openings.  
-4. **Build floors**: Use `build_floor_slabs` with confirmed `room_boundaries`.  
-5. **Final calibration**: Stitch sheets and calibrate the assembled plan to produce `metric_mosaic`.  
-6. **Publish**: Confirm presence of `floor_slabs`, `walls_with_openings`, and `metric_mosaic` before submission.  
+1. Calibrate missing fragments (e.g., `calibrate_west_sheet`)  
+2. Stitch sheets (`stitch_sheets`) to assemble a unified plan (`assembled_plan`)  
+3. Process wall axes, split intersections, and weld endpoints to form a wall network  
+4. Trace rooms to define boundaries before constructing floor slabs  
+5. Build wall footprints, extrude walls, resolve door positions, and cut openings  
+6. Verify all required outputs are confirmed before final submission  
 
 ## Retrieved Lessons  
-- **generate-room-boundaries**: Requires `split_intersections`, `weld_endpoints`, and `trace_rooms` to derive `room_boundaries` from wall networks.  
-- **dependency-fp11-r18**: Confirms the sequence `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` for `walls_with_openings`.  
-- **dependency-fp11-r08**: Validates that `extrude_walls` and `cut_openings` are required for final wall geometry.  
-- **dependency-fp11-r14**: Highlights the necessity of `room_boundaries` before floor or wall construction.  
+- **floor-plan-model-assembly-workflow**: Core sequence for complete models with doors and walls. Requires `floor_slabs` and `walls_with_openings` for publication.  
+- **dependency-fp11-r09**: `walls_with_openings` depends on `extrude_walls` → `cut_openings`, and `resolve_door_positions` must precede `cut_openings`.  
+- **dependency-fp11-r17**: `walls_with_openings` cannot be produced without `extrude_walls` and `resolve_door_positions`. Avoid redundant steps like `build_floor_slabs` unless required.  
 
 ## Execution Checklist  
-1. **Calibrate west fragment**: If `west_metric` is missing, run `calibrate_west_sheet` (requires `source_sheets`).  
-2. **Stitch drawing fragments**: Use `stitch_sheets` with `east_metric`, `west_metric`, and `source_sheets` to produce `assembled_plan`.  
-3. **Generate room boundaries**:  
-   - Run `split_intersections` on `wall_axes` (requires `extract_wall_axes` output).  
-   - Execute `weld_endpoints` to form continuous wall segments.  
-   - Use `trace_rooms` to identify enclosed rooms and produce `room_boundaries`.  
-4. **Construct walls with openings**:  
-   - Build wall footprints via `build_wall_footprints` (requires `wall_network`).  
-   - Extrude walls into solids using `extrude_walls`.  
-   - Resolve door positions with `resolve_door_positions` (requires `assembled_plan`).  
-   - Cut openings in `wall_solids` using `cut_openings` to produce `walls_with_openings`.  
-5. **Build floor slabs**: Run `build_floor_slabs` using `room_boundaries`.  
-6. **Calibrate final model**: Use `calibrate_mosaic` on `assembled_plan` to produce `metric_mosaic`.  
-7. **Publish**: Confirm `floor_slabs`, `walls_with_openings`, and `metric_mosaic` are in inventory. Use `publish` to submit the `complete_model`.  
+1. **Inventory Check**: Confirm `east_metric` and `source_sheets` are in starting_stock.  
+2. **Calibrate Fragments**: If `west_metric` is missing, run `calibrate_west_sheet`.  
+3. **Stitch Sheets**: Use `stitch_sheets` to produce `assembled_plan` (if not already present).  
+4. **Wall-Axis Processing**:  
+   - Run `extract_wall_axes` → `split_intersections` → `weld_endpoints` to generate `wall_network`.  
+5. **Room Boundaries**: Execute `trace_rooms` to produce `room_boundaries` (required for `build_floor_slabs`).  
+6. **Floor Slabs**: Run `build_floor_slabs` to generate `floor_slabs`.  
+7. **Wall Construction**:  
+   - Run `build_wall_footprints` → `extrude_walls` to produce `wall_solids`.  
+   - Execute `resolve_door_positions` to map openings to model coordinates.  
+   - Run `cut_openings` to generate `walls_with_openings`.  
+8. **Final Verification**:  
+   - Confirm `floor_slabs` and `walls_with_openings` are in inventory.  
+   - Use `inspect` to validate all required outputs.  
+9. **Submission**: Call `publish` only when all deliverables are confirmed.  
 
 ## Cautions  
-- Avoid repeating operations listed in `episode_completed_operations` (e.g., `build_wall_footprints` if already executed).  
-- Ensure `west_metric` is generated before `stitch_sheets` if missing from starting_stock.  
-- Do not cut openings (`cut_openings`) before `extrude_walls` completes.  
-- Verify `room_boundaries` exist before building floors or walls.  
-- If `wall_network` is incomplete, `trace_rooms` may fail; ensure `split_axes` and `weld_endpoints` are completed.  
+- Repeating operations (e.g., re-running `extrude_walls`) voids the candidate.  
+- `resolve_door_positions` must precede `cut_openings` to avoid failed openings.  
+- `build_floor_slabs` depends on `room_boundaries`—skip if not required by deliverable.  
+- Monitor work_units to prevent premature exhaustion (12 units available).  
+- Publication fails if `walls_with_openings` is missing, even if `floor_slabs` is present.  
 
 Current observations and environment feedback always override this skill.

@@ -1,35 +1,26 @@
 ---
 name: dependency-fp03-r05
 description: |
-  Wall Model Assembly with Openings using shared calibration workflow
+  Provisional Skill: Wall Opening Preparation Workflow
 ---
 
-# Wall Model Assembly with Openings
+### Provisional Skill: Wall Opening Preparation Workflow
 
-## Purpose
-Assemble wall models with openings by reusing a shared calibration workflow and adding door position resolution and cutting logic
+**Supported Rule:**  
+To deliver `walls_with_openings`, **extrude_walls** must be executed first to generate `wall_solids` from `wall_footprints` (observed in trajectory R05). This is followed by **resolve_door_positions** to locate openings, then **cut_openings** to finalize the output. Submission via **publish** is valid only when `walls_with_openings` is confirmed in inventory.
 
-## When to Use
-When starting with wall_footprints and uncalibrated drawing fragments (source_sheets), and needing to produce walls_with_openings through extrusion and cutting
+**Applicability:**  
+- **Required dependencies**: `wall_footprints` (starting_stock) → `extrude_walls` → `wall_solids` → `resolve_door_positions` → `cut_openings` → `walls_with_openings`.  
+- **Irrelevant steps**: `trace_rooms` and `split_intersections` (not required for this deliverable, though they may be used in other workflows).  
 
-## Inputs / Expected Context
-- wall_footprints (from starting_stock)
-- Uncalibrated east/west drawing fragments (source_sheets)
-- Calibration data (west_metric/east_metric) for fragments
+**Unresolved Cases:**  
+- **Untested possibility**: Could `wall_network` (from starting_stock) bypass `extrude_walls`? Evidence does not rule this out, but trajectory R05 explicitly used `extrude_walls`, implying it may be mandatory for this task.  
+- **Evidence rules out**: Reusing `wall_footprints` directly without `extrude_walls` (as `walls_with_openings` requires 3D solids, not 2D footprints).  
 
-## Workflow
-1. [reuse skill: calibrate-stitch-process-axes-trace-build | when: need floor slabs and room boundaries | provides: floor_slabs, room_boundaries, split_axes]
-2. extrude_walls (generate wall_solids from wall_footprints)
-3. resolve_door_positions (locate openings using room_boundaries from shared workflow)
-4. cut_openings (create openings in wall_solids using door_positions)
+**Trajectory Reference:**  
+- R05: `extrude_walls` (step 1) → `resolve_door_positions` (step 3) → `cut_openings` (step 4) successfully produced `walls_with_openings`.  
 
-## Verification
-Confirm presence of walls_with_openings in inventory after execution
+**Alternative Explanations Preserved:**  
+- Other workflows may use `stitch_sheets` or `calibrate_mosaic` if deliverables require metric alignment, but these were not needed here.
 
-## Constraints / Guardrails
-- Requires uncalibrated drawing fragments and calibration data in starting_stock
-- Cannot be used if wall_solids or door_positions are already precomputed
-- Depends on shared workflow's room_boundaries for door position resolution
-
-## Output
-- walls_with_openings (wall geometry with openings)
+[reuse skill: trace-rooms-for-room-boundaries | when: room boundary generation | provides: room_boundaries]

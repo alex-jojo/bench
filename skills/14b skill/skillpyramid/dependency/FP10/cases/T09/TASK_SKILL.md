@@ -1,34 +1,42 @@
-# Complete-Floor-Plan-Model
+# Floor-Plan Model Assembly  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Model-assembly task to deliver `complete_model` containing room floors and walls with all scheduled door openings.
+## Purpose  
+Architectural modeling to deliver `complete_model` containing room floors and walls with all scheduled door openings, leveraging pre-assembled plans and source sheets.  
 
-## Possible Strategies
-Follow a structured workflow to generate required components in sequence: trace rooms → build floors → construct walls → resolve door positions → cut openings → publish when complete.
+## Possible Strategies  
+1. Reuse wall network and door position preparation to establish foundational geometry  
+2. Sequence wall operations (extrusion → cutting) after resolving door placements  
+3. Construct floor slabs after confirming room boundaries  
+4. Finalize with publication only when all required artifacts are confirmed  
 
-## Retrieved Lessons
-- **wall-component-assembly-sequence**: Walls require `extrude_walls` → `resolve_door_positions` → `cut_openings` to generate `walls_with_openings`.
-- **dependency-fp10-r09**: `walls_with_openings` is mandatory for `complete_model` and requires wall solids.
-- **dependency-fp10-r14**: `trace_rooms` must precede floor/wall construction to define room boundaries.
+## Retrieved Lessons  
+- **wall-network-and-door-position-preparation**: Establishes connected wall structures and model-coordinate door placements as prerequisites for subsequent operations  
+- **dependency-fp10-r17**: Demonstrates integration of wall openings with prepared network (extrude → cut sequence)  
+- **dependency-fp10-r19**: Shows model assembly workflow using pre-prepared wall networks and door positions  
 
-## Execution Checklist
-1. Confirm `assembled_plan` is in starting_stock (provided)
-2. Execute `trace_rooms` to generate `room_boundaries` (required for floor slabs)
-3. Execute `build_floor_slabs` using `room_boundaries` to produce `floor_slabs`
-4. Execute `build_wall_footprints` to establish wall foundations
-5. Execute `extrude_walls` to convert 2D walls to 3D `wall_solids`
-6. Execute `resolve_door_positions` to locate openings in model coordinates
-7. Execute `cut_openings` using `wall_solids` and `door_positions` to produce `walls_with_openings`
-8. Verify inventory contains both `floor_slabs` and `walls_with_openings`
-9. Execute `publish` when all required outputs are confirmed
+## Execution Checklist  
+1. **Verify prerequisites**: Confirm `assembled_plan` and `wall_axes` are available from starting_stock  
+2. **Prepare wall network**:  
+   - [reuse skill: wall-network-and-door-position-preparation]  
+   - Ensure `wall_network` and `door_positions` are in confirmed inventory  
+3. **Generate wall geometry**:  
+   - Use `extrude_walls` to create full-height wall solids from `wall_network`  
+4. **Cut scheduled openings**:  
+   - Use `cut_openings` with `door_positions` to produce `walls_with_openings`  
+5. **Construct floor slabs**:  
+   - Use `build_floor_slabs` after confirming room boundaries (via `trace_rooms` if needed)  
+6. **Final verification**:  
+   - Use `inspect` to confirm presence of `floor_slabs` and `walls_with_openings` in inventory  
+7. **Publish model**:  
+   - Use `publish` only when all required outputs are confirmed  
 
-## Cautions
-- Never repeat processing operations (e.g., `extrude_walls` must be executed only once)
-- Ensure `door_positions` are resolved before `cut_openings`
-- Verify `room_boundaries` exist before building floors
-- Respect work_units limit (12 available) by avoiding redundant steps
-- Confirm `walls_with_openings` and `floor_slabs` are both present before final submission
+## Cautions  
+- Avoid redundant calibration steps if `assembled_plan` is already validated  
+- Ensure `door_positions` are resolved before cutting wall openings  
+- Do not repeat single-use operations (e.g., re-running `build_floor_slabs`)  
+- Confirm sufficient work_units (12 available) for all required operations  
+- Publication fails if either `floor_slabs` or `walls_with_openings` is missing  
 
 Current observations and environment feedback always override this skill.

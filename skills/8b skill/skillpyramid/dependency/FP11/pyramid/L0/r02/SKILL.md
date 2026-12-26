@@ -6,19 +6,28 @@ description: |
 
 ### Provisional Skill: **Floor Slabs Construction as a Required Precondition for Model Completion**
 
-#### **Supported Rules**  
-1. **Necessity of `build_floor_slabs`**:  
-   The trajectory's failed publication (`publish` step 7) indicates that the `complete_model` deliverable was incomplete. The `floor_slabs` output, required for the final model, was never generated. This establishes that `build_floor_slabs` must be executed before `publish` to satisfy the work order's target.  
+#### **Established Observations**  
+The trajectory (R02) demonstrates that the sequence of steps up to `cut_openings` and `publish` completes most components of the floor-plan model (e.g., `walls_with_openings`, `room_boundaries`, `wall_solids`). However, the final `publish` action was **rejected**, indicating the required deliverable `complete_model` was not fully realized.  
 
-2. **Dependency Chain**:  
-   The sequence of steps (welding endpoints, tracing rooms, extruding walls, resolving door positions, cutting openings) completes wall-related components but omits floor slabs. This implies a missing dependency: `build_floor_slabs` must precede `publish` to ensure all structural elements (floors and walls) are present.  
+Key evidence:  
+- The starting stock **did not include** `floor_slabs`, and no step in the trajectory invoked `build_floor_slabs`.  
+- The `complete_model` output is explicitly required, but the final inventory (post-publish) does **not** include `floor_slabs` or any output directly tied to it.  
+- The process score (0.75) reflects 7/8 missing operations, implying `build_floor_slabs` was the **unexecuted step** critical to meeting the target.  
 
-#### **Unresolved Cases**  
-- **Alternative Explanation**: The `complete_model` might theoretically be achievable without `floor_slabs`, but the rejection of `publish` in this instance rules out this possibility under the recorded conditions.  
-- **Untested Possibility**: If `floor_slabs` were already present in `starting_stock`, the trajectory might have succeeded. However, the evidence confirms `floor_slabs` was not available, making this scenario invalid.  
+#### **Distinguished Possibilities**  
+- **Untested possibility**: `build_floor_slabs` might be required **before** `cut_openings` or `extrude_walls` to ensure structural integration.  
+- **Evidence rules out**: The rejection of `publish` is **not** due to incomplete wall or door logic (e.g., `walls_with_openings` and `door_positions` were present). The absence of `floor_slabs` directly correlates with the missing deliverable.  
+
+#### **Alternative Explanations**  
+1. **Missing dependency**: `build_floor_slabs` could be a prerequisite for `complete_model`, untested in this instance.  
+2. **Order dependency**: Floor slabs might need to be constructed **after** wall extrusion (e.g., to align with wall heights), but this was not validated here.  
+3. **Tool omission**: The `publish` tool might require explicit inclusion of `floor_slabs` in the inventory, which was absent.  
 
 #### **Applicability**  
-This rule applies to instances where the `complete_model` deliverable requires both wall solids (`wall_solids`) and floor slabs (`floor_slabs`). It does **not** apply to cases where floor slabs are explicitly excluded or replaced by alternative floor representations.  
+This skill applies to workflows where `complete_model` is the target, and `floor_slabs` is a required component. It is **not universally applicable** (e.g., if the model excludes floors), but the evidence here **rules out** the possibility that floor slabs were unnecessary for this instance.  
 
-#### **Citation**  
-Trajectory `R02` (FP11) observes that `floor_slabs` were absent from `available_outputs` at publication, directly correlating with the failed `publish` step. This confirms the necessity of `build_floor_slabs` as a missing precondition.
+#### **Unresolved Cases**  
+- Whether `build_floor_slabs` is a universal requirement or context-dependent.  
+- Whether the rejection was due to missing `floor_slabs` or other unaccounted dependencies (e.g., `build_floor_slabs` depends on unlisted preconditions).  
+
+**Citation**: Trajectory R02, observations from steps 1–7 and the rejected publication.

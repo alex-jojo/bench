@@ -3,29 +3,26 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates from an assembled plan with validated wall networks and split axes.
+Resolve door positions in model coordinates for a floor-plan model with pre-assembled plan data and wall axes
 
 ## Possible Strategies
-1. Confirm availability of wall_network and split_axes from starting_stock
-2. Execute resolve_door_positions operation directly (no prior processing needed)
-3. Verify door_positions output is generated
-4. Submit via publish tool when requirements are met
+Leverage pre-processed wall axes and network data to resolve door positions through direct coordinate mapping, following dependencies established in prior plan assembly workflows
 
 ## Retrieved Lessons
-- dependency-fp11-r12: Workflow for door position resolution using assembled axes and metric data
-- dependency-fp11-r18: Reuse of wall network and split axes from floor-plan assembly
-- dependency-fp11-r03: Direct delivery of door positions from model coordinate resolution
+- floor-plan-model-assembly-workflow: Confirms wall_axes and wall_network are prerequisites for door position resolution
+- dependency-fp11-r06: Demonstrates that resolve_door_positions must be executed after wall axes extraction or plan assembly
+- dependency-fp11-r16: Shows that door position resolution is a critical step before cut_openings in wall model workflows
 
 ## Execution Checklist
-1. [Inspect] Confirm wall_network and split_axes are in starting_stock
-2. [Resolve Door Positions] Execute resolve_door_positions (requires wall_network and split_axes)
-3. [Verify Output] Confirm door_positions appears in available_outputs
-4. [Publish] Use publish tool when door_positions is confirmed
+1. Confirm availability of wall_axes in starting_stock (already present)
+2. Execute resolve_door_positions to generate door_positions artifact
+3. Verify door_positions appears in available_outputs inventory
+4. Use publish tool to submit deliverable when all required outputs are confirmed
 
 ## Cautions
-- Ensure wall_network and split_axes are fully validated before resolving positions
-- Avoid redundant processing of wall footprints or floor slabs
-- Confirm no missing inputs for resolve_door_positions
-- Do not repeat prior processing steps that have already executed
+- Do not reprocess wall_axes or wall_network as they are already in starting_stock
+- Avoid redundant calibration steps since east_metric/west_metric are already present
+- Ensure resolve_door_positions is executed before any publication attempt
+- Publication fails if door_positions is not confirmed in inventory
 
 Current observations and environment feedback always override this skill.

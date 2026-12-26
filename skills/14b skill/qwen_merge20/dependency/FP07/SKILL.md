@@ -1,72 +1,68 @@
 
 
 ```markdown
-# FP07: Complete Model Assembly Workflow
+# FP07 Floor-Plan Assembly Skill
 
 ## Application Procedure
 
-To deliver a complete model (`complete_model`) requiring both `floor_slabs` and `walls_with_openings`, follow this sequence:
+1. **Calibration & Assembly**  
+   - If `east_metric`/`west_metric` are in starting_stock, execute `stitch_sheets` to produce `assembled_plan` (required for wall-axis extraction).
 
-1. **Stitch Fragments**  
-   - Use `stitch_sheets` to assemble the plan (`assembled_plan`) if not present in `starting_stock`.
+2. **Wall Network Preparation**  
+   - Run `extract_wall_axes` → `split_intersections` → `weld_endpoints` to generate `wall_network`.  
+   - Use `wall_network` to build `wall_footprints` via `build_wall_footprints`.
 
-2. **Process Wall Axes**  
-   - Run `extract_wall_axes` → `split_intersections` → `weld_endpoints` to produce `wall_network`.
+3. **Room & Floor Dependencies**  
+   - Execute `trace_rooms` on `wall_footprints` to obtain `room_boundaries`.  
+   - Call `build_floor_slabs` using `room_boundaries` to generate `floor_slabs`.
 
-3. **Generate Room Boundaries**  
-   - Use `trace_rooms` on `assembled_plan` and `wall_network` to produce `room_boundaries`.
+4. **Door Positioning & Openings**  
+   - If `wall_solids` are not in starting_stock:  
+     - Run `extrude_walls` on `wall_footprints` to produce `wall_solids`.  
+   - Execute `resolve_door_positions` to locate openings and generate `door_positions`.  
+   - Call `cut_openings` using `wall_solids` and `door_positions` to produce `walls_with_openings`.
 
-4. **Build Floor Slabs**  
-   - Execute `build_floor_slabs` using `room_boundaries` to produce `floor_slabs`.
-
-5. **Prepare Wall Openings**  
-   - Run `build_wall_footprints` to produce `wall_footprints` (prerequisite for `extrude_walls`).  
-   - Use `extrude_walls` to generate `wall_solids` from `wall_footprints`.  
-   - Execute `resolve_door_positions` to produce `door_positions`.  
-   - Run `cut_openings` on `wall_solids` using `door_positions` to produce `walls_with_openings`.
-
-6. **Publish**  
-   - Use `publish` only when both `floor_slabs` and `walls_with_openings` are confirmed in `available_outputs`.
+5. **Final Submission**  
+   - Use `publish` only when `floor_slabs` and `walls_with_openings` are confirmed in inventory.
 
 ---
 
 ## Conditional Rules
 
-### Floor Slab Requirements
-- `build_floor_slabs` **requires** `room_boundaries` (produced by `trace_rooms`).
-- If `assembled_plan` is missing, `stitch_sheets` must be executed first.
+### Mandatory Sequences
+- **`stitch_sheets`** must precede `extract_wall_axes` (unless `assembled_plan` is already in starting_stock).  
+- **`split_intersections` → `weld_endpoints` → `build_wall_footprints`** is required for `room_boundaries` (needed for `build_floor_slabs`).  
+- **`extrude_walls` → `resolve_door_positions` → `cut_openings`** is mandatory for `walls_with_openings` (unless `wall_solids` are pre-existing in starting_stock).  
 
-### Wall Opening Requirements
-- `cut_openings` **requires**:
-  - `wall_solids` (produced by `extrude_walls`).
-  - `door_positions` (produced by `resolve_door_positions`).
-- `extrude_walls` **requires** `wall_footprints` (produced by `build_wall_footprints`).
+### Inventory Checks
+- `publish` fails if:  
+  - `floor_slabs` is missing (no `room_boundaries` or unexecuted `build_floor_slabs`).  
+  - `walls_with_openings` is missing (no `wall_solids` or unexecuted `cut_openings`).  
 
-### Deliverable Conditions
-- `publish` **fails** if either `floor_slabs` or `walls_with_openings` is missing.
-- `complete_model` is only valid when both components are present in the confirmed inventory.
+### Starting Stock Assumptions
+- If `assembled_plan`, `wall_solids`, or `room_boundaries` are pre-existing, skip prior steps (e.g., `stitch_sheets`, `extrude_walls`, `trace_rooms`).  
+- Reusing `assembled_plan` bypasses `calibrate_east_sheet`/`calibrate_west_sheet` (if already in starting_stock).  
 
 ---
 
 ## Unresolved Cases
 
-1. **Optional Steps**  
-   - Could `trace_rooms` be skipped if `room_boundaries` are pre-existing in `starting_stock`?  
-   - Could `stitch_sheets` be omitted if `assembled_plan` is already available?
+1. **Room Boundary Alternatives**  
+   - Unconfirmed: Can `trace_rooms` operate on `wall_network` directly instead of `wall_footprints`?  
+   - Unconfirmed: Does `build_floor_slabs` require `room_boundaries` or can it use `wall_network` topology?
 
-2. **Alternative Sequences**  
-   - Is `resolve_door_positions` strictly required before `cut_openings`, or could door positions be inferred from `wall_network` alone?  
-   - Could `extrude_walls` be bypassed if `wall_solids` are pre-existing in `starting_stock`?
+2. **Door Positioning Dependencies**  
+   - Unconfirmed: Is `resolve_door_positions` dependent on `walls_with_openings` (via `cut_openings`) or can it use `wall_network` alone?
 
-3. **Dependency Conflicts**  
-   - Does `trace_rooms` interfere with `cut_openings` if executed after wall solidification? (No evidence confirms or denies this.)
+3. **Order Flexibility**  
+   - Unconfirmed: Could `resolve_door_positions` and `cut_openings` be reordered?  
+   - Unconfirmed: Can `weld_endpoints` be skipped if `wall_axes` are already split?
 
 ---
 
-## Evidence-Ruled-Out Cases
+## Constraints
 
-- **Skipping `trace_rooms`**: Trajectory R08 failed when `floor_slabs` were absent, confirming `room_boundaries` are mandatory.  
-- **Reusing `wall_network` for `cut_openings`**: Trajectory R11 failed when `wall_solids` were missing, confirming `extrude_walls` is required.  
-- **Publishing without `walls_with_openings`**: Trajectory R02 rejected submission when this output was missing.  
-- **Calibration steps**: `calibrate_east_sheet`, `calibrate_west_sheet`, and `calibrate_mosaic` are unnecessary if `assembled_plan`, `east_metric`, and `west_metric` are already in `starting_stock`.
+- **Single-use Processing**: Repeating any step (e.g., `extrude_walls`, `stitch_sheets`) voids the candidate.  
+- **Resource Limits**: Trajectories using 7+ calls may fail under low work-unit constraints.  
+- **Submission Timing**: `publish` must occur **after** all required outputs (`floor_slabs`, `walls_with_openings`) are confirmed in `available_outputs`.
 ```

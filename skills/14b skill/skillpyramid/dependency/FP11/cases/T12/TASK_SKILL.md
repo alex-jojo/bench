@@ -1,36 +1,35 @@
-# Assemble Complete Floor-Plan Model
+# Floor-Plan Model Assembly  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Architectural model assembly for delivering complete floor-plan models with room floors and walls containing scheduled door openings, leveraging preprocessed room boundaries and wall network topology.
+## Purpose  
+Assemble a complete architectural model with room floors, wall structures, and scheduled door openings from preprocessed components  
 
-## Possible Strategies
-1. Use pre-existing room boundaries from starting_stock to generate floor slabs
-2. Extrude wall footprints into full-height solids using wall network data
-3. Position door openings using pre-registered door_positions
-4. Cut openings into wall solids following sequential processing
-5. Verify all required components before final publication
+## Possible Strategies  
+1. Use existing `assembled_plan` and `room_boundaries` to build floor slabs  
+2. Extrude `wall_network` into full-height solids  
+3. Apply `door_positions` to cut openings in walls  
+4. Verify all components through inspection  
+5. Publish when all required outputs are complete  
 
-## Retrieved Lessons
-- Room boundary generation from wall network topology (generate-room-boundaries)
-- Model assembly with boundary reuse patterns (dependency-fp11-r18)
-- Wall opening workflow integration (dependency-fp11-r16)
+## Retrieved Lessons  
+- **floor-plan-model-assembly-workflow**: Demonstrates sequential assembly of architectural components using preprocessed metrics and network data  
+- **dependency-fp11-r09**: Shows integration of door positions with wall footprints during model construction  
+- **dependency-fp11-r18**: Emphasizes validation of room boundaries and wall network connectivity before final output  
 
-## Execution Checklist
-1. Confirm `room_boundaries` exists in starting_stock
-2. Execute `build_floor_slabs` using room boundaries to create floor slabs
-3. Execute `extrude_walls` to generate full-height wall solids from wall footprints
-4. Use pre-registered `door_positions` to position openings
-5. Execute `cut_openings` to finalize wall solids with door cutouts
-6. Verify presence of `floor_slabs` and `walls_with_openings` in inventory
-7. Execute `publish` to deliver complete_model
+## Execution Checklist  
+1. [Inspect] Confirm starting_stock contains `assembled_plan`, `door_positions`, `room_boundaries`, `wall_network`  
+2. [Build] Execute `build_floor_slabs` using `room_boundaries`  
+3. [Extrude] Run `extrude_walls` on `wall_network` to create `wall_solids`  
+4. [Cut] Apply `cut_openings` using `door_positions` on `wall_solids`  
+5. [Verify] Use `inspect` to confirm presence of `floor_slabs` and `walls_with_openings`  
+6. [Publish] Execute `publish` when all required outputs are confirmed  
 
-## Cautions
-- Do not reprocess already-validated room boundaries or wall network topology
-- Ensure door_positions align with wall_network geometry before cutting openings
-- Verify wall_footprints are correctly extruded before modifying with openings
-- Confirm all required outputs are present in inventory before final submission
-- Avoid recalibrating already-processed fragments (east_metric/west_metric)
+## Cautions  
+- Do not reprocess completed operations listed in `episode_completed_operations`  
+- Ensure `wall_network` is fully connected before extrusion  
+- Verify `door_positions` align with `wall_solids` geometry  
+- Maintain work_units budget while processing  
+- Only publish when `complete_model` requirements are fully satisfied  
 
 Current observations and environment feedback always override this skill.

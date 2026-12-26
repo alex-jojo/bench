@@ -1,20 +1,22 @@
 ---
 name: dependency-fp01-r16
 description: |
-  Skill: **Door Position Resolution Depends on Wall Network Formation**
+  Provisional Skill: Door Position Resolution Dependency
 ---
 
-### Skill: **Door Position Resolution Depends on Wall Network Formation**
+### Provisional Skill: Door Position Resolution Dependency  
+**Rule:** To produce `door_positions`, the steps `split_intersections` and `weld_endpoints` must precede `resolve_door_positions`. This sequence ensures the wall network (`wall_network`) is available as a prerequisite for locating openings.  
 
-**Supported Rules:**  
-In the context of resolving door positions (`resolve_door_positions`), the trajectory demonstrates that **splitting intersections** (`split_intersections`) and **welding endpoints** (`weld_endpoints`) must precede this step. These actions generate `split_axes` and `wall_network`, respectively, which are inferred as prerequisites for locating door positions in model coordinates. The successful completion of the work order (R16) confirms that this sequence is valid for the recorded conditions.
-
-**Applicability:**  
-This rule applies when the target deliverable is `door_positions` and the starting inventory includes `wall_axes` (from `split_intersections`) and other foundational outputs like `assembled_plan` or `wall_solids`. It is specific to the instance where `resolve_door_positions` was executed after `split_intersections` and `weld_endpoints`.
+**Observations:**  
+- In trajectory **R16**, `split_intersections` (step 1) and `weld_endpoints` (step 2) were executed before `resolve_door_positions` (step 3), resulting in successful generation of `door_positions`.  
+- The `resolve_door_positions` tool requires a wall network (`wall_network`) derived from `wall_axes` and `split_axes`, which were produced in earlier steps.  
+- The process score increased incrementally (0.25 → 0.5 → 0.75 → 1.0), confirming each step contributed to the final deliverable.  
 
 **Unresolved Cases:**  
-- **Alternative Explanation:** The `resolve_door_positions` tool might not strictly require `wall_network` in all scenarios. This trajectory’s success does not rule out the possibility of resolving door positions independently in other contexts.  
-- **Untested Possibility:** If `wall_network` is absent, could `resolve_door_positions` still succeed via alternative dependencies (e.g., `wall_axes` alone)? The evidence here does not address this, as the trajectory assumes `wall_network` was necessary.  
+- The exact dependencies of `resolve_door_positions` (e.g., whether `assembled_plan` or `wall_network` is critical) are not explicitly tested here.  
+- Alternative sequences (e.g., resolving door positions before welding endpoints) may or may not work, but this instance does not rule them out.  
 
-**Citation:**  
-Trajectory R16 (FP01) shows `resolve_door_positions` was executed after `split_intersections` and `weld_endpoints`, producing `door_positions` as the final deliverable. This sequence is critical for the instance’s success.
+**Applicability:**  
+This rule applies to workflows where `door_positions` depend on wall network geometry. It is **not universally applicable** but is supported by the success of trajectory R16.  
+
+**Citation:** Trajectory R16 (FP01) demonstrates the validity of this sequence, but further testing is required to confirm broader applicability.

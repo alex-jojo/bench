@@ -1,33 +1,38 @@
 
 
-### Skill: Floor-Plan Construction Workflow  
-**Supported Rules and Applicability:**  
-1. **Wall Network Formation**  
-   - **Rule:** `split_intersections` → `weld_endpoints` → `build_wall_footprints` → `extrude_walls`  
-   - **Applicability:** Required for generating `wall_solids` and `walls_with_openings`.  
-   - **Counterexample:** R06 failed due to missing `stitch_sheets` before `calibrate_mosaic`, highlighting dependency on initial sheet alignment.  
+### Reusable Skill for Floor-Plan Processing
 
-2. **Room and Door Integration**  
-   - **Rule:** `trace_rooms` → `resolve_door_positions` → `cut_openings`  
-   - **Applicability:** Mandatory for `walls_with_openings` and `complete_model`.  
-   - **Unresolved Case:** R03 failed to publish due to missing `trace_rooms` before `cut_openings` (step 5).  
+**Supported Rules and Applicability:**
 
-3. **Floor Slab Generation**  
-   - **Rule:** `build_floor_slabs` after `trace_rooms`  
-   - **Applicability:** Required for `floor_slabs` deliverables.  
-   - **Counterexample:** R08 failed to publish without `build_floor_slabs` (step 4).  
+1. **Core Workflow for Door Positions (R01, R05, R10):**
+   - **Sequence:**  
+     `extract_wall_axes → split_intersections → weld_endpoints → build_wall_footprints → trace_rooms → resolve_door_positions → publish`  
+   - **Applicability:** Required when the target is `door_positions`.  
+   - **Counterexamples:** Trajectory R07 failed due to missing `extrude_walls` before resolving door positions, leading to invalid coordinates.  
 
-4. **Publication Dependency**  
-   - **Rule:** `publish` only if `required_output` is in `available_outputs`.  
-   - **Applicability:** All trajectories.  
-   - **Unresolved Case:** R07 failed due to premature `publish` without `resolve_door_positions`.  
+2. **Core Workflow for Floor Slabs (R02, R12, R16):**  
+   - **Sequence:**  
+     `split_intersections → weld_endpoints → build_wall_footprints → trace_rooms → build_floor_slabs → publish`  
+   - **Applicability:** Required when the target is `floor_slabs`.  
+   - **Counterexamples:** Trajectory R08 failed because `build_floor_slabs` was published prematurely without completing `trace_rooms`.  
+
+3. **Core Workflow for Walls with Openings (R03, R05, R10, R14, R19):**  
+   - **Sequence:**  
+     `split_intersections → weld_endpoints → build_wall_footprints → extrude_walls → trace_rooms → resolve_door_positions → cut_openings → publish`  
+   - **Applicability:** Required when the target is `walls_with_openings`.  
+   - **Counterexamples:** Trajectory R03 failed due to missing `extrude_walls` before `cut_openings`, resulting in incomplete wall solids.  
+
+4. **Unresolved Cases:**  
+   - **Starting Stock Variations:** Trajectories with minimal starting stock (e.g., R05, R06) required additional steps like `stitch_sheets` or `calibrate_mosaic` to unlock subsequent operations.  
+   - **Order Flexibility:** Some workflows (e.g., R01) skipped `extrude_walls` for door positions, but this was valid only when walls were already solid.  
+
+**Key Observations:**  
+- **Dependency Chains:** Most workflows rely on a chain of geometric preprocessing (`extract_wall_axes → split_intersections → weld_endpoints → build_wall_footprints → trace_rooms`).  
+- **Critical Steps:** `resolve_door_positions` and `cut_openings` are only valid after fully defining walls and rooms.  
+- **Submission Condition:** `publish` requires all target outputs (e.g., `walls_with_openings`, `floor_slabs`, `door_positions`) to be in the inventory.  
 
 **Unresolved Alternatives:**  
-- **Variability in Starting Stock:** Trajectories like R06 (missing `assembled_plan`) require prior steps (e.g., `stitch_sheets`) not universally applicable.  
-- **Order of `calibrate_mosaic` vs. `extract_wall_axes`:** R01 and R05 used `calibrate_mosaic` early, while R05 required it later, suggesting context-dependent placement.  
+- Trajectories like R06 and R07 failed due to missing intermediate steps (e.g., `trace_rooms`), but the root cause was incomplete preprocessing rather than the sequence itself.  
+- Some workflows (e.g., R04) attempted to publish prematurely, highlighting the need to verify all required outputs before submission.  
 
-**Citations:**  
-- **Success:** R01 (door positions), R05 (walls_with_openings), R10 (complete_model).  
-- **Failure:** R03 (missing `trace_rooms`), R04 (premature `publish`), R06 (missing `stitch_sheets`).  
-
-**Reusability:** This workflow ensures prerequisite outputs are generated in sequence, avoiding irreversible failures. Adjustments for unique starting stocks (e.g., `assembled_plan`) may be needed.
+This skill ensures minimal calls by reusing validated sequences while avoiding irreversible errors from missing dependencies.

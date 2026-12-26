@@ -1,31 +1,39 @@
-# Deliver Room Floors
+# Floor Slab Preparation for Enclosed Rooms
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Deliver floor slabs for every enclosed room by tracing room boundaries and constructing slabs.
+Generate floor slabs for all enclosed rooms by first identifying room boundaries from the assembled plan and then constructing slabs using those boundaries.
 
 ## Possible Strategies
-1. Trace room boundaries from the assembled plan to define room extents.
-2. Build floor slabs using the identified room boundaries.
-3. Verify the completion of floor slabs before final submission.
+1. Reuse the wall-preparation-sequence to establish wall network and footprints.
+2. Trace rooms to identify boundaries from the wall network.
+3. Build floor slabs using the room boundaries as input.
+4. Publish the final deliverable once floor slabs are confirmed.
 
 ## Retrieved Lessons
-- **Mandatory Floor Slab Construction** (dependency-fp06-r03): `build_floor_slabs` must be executed after wall preparation (e.g., `extrude_walls`, `cut_openings`) and before publication. However, this task focuses solely on floor slabs, so wall preparation steps may be omitted unless required by the environment.
-- **Floor Slab Construction Workflow** (dependency-fp06-r12): `build_floor_slabs` requires `room_boundaries` as a prerequisite. This confirms that tracing rooms is essential.
-- **Floor Slab Dependency** (dependency-fp06-r15): Floor slabs must be constructed after wall solids and openings are prepared. However, this task may not require full wall preparation, so this step may be adjusted based on inventory.
-- **Room Boundaries Requirement** (dependency-fp06-r19): `room_boundaries` is a prerequisite for `build_floor_slabs`. This confirms that tracing rooms is critical.
+- **dependency-fp06-r10**: Reuse wall-preparation-sequence to obtain walls_with_openings and wall_network, which are prerequisites for room boundary tracing.
+- **dependency-fp06-r19**: Ensure room boundaries exist before building floor slabs to meet publication requirements.
+- **dependency-fp06-r03**: Execute build_floor_slabs after completing foundational wall preparation steps.
 
 ## Execution Checklist
-- **Check for room_boundaries**: If not present, execute `trace_rooms` to identify enclosed rooms.
-- **Build floor slabs**: Use `build_floor_slabs` once room boundaries are confirmed.
-- **Verify output**: Use `inspect` to ensure `floor_slabs` is in the inventory.
-- **Submit deliverable**: Use `publish` only when `floor_slabs` is confirmed and all required steps are completed.
+1. **Check Inventory**: Confirm `assembled_plan` is available (starting_stock).  
+2. **Reuse Wall Preparation**:  
+   - Execute `wall-preparation-sequence` (via `extract_wall_axes`, `split_intersections`, `extrude_walls`, `cut_openings`).  
+   - Verify outputs: `wall_network`, `wall_footprints`, `walls_with_openings`.  
+3. **Trace Rooms**:  
+   - Run `trace_rooms` to generate `room_boundaries` from wall footprints.  
+4. **Build Floor Slabs**:  
+   - Execute `build_floor_slabs` using `room_boundaries` as input.  
+   - Confirm `floor_slabs` appears in `available_outputs`.  
+5. **Publish**:  
+   - Use `publish` to finalize deliverable only if `floor_slabs` is confirmed.  
 
 ## Cautions
-- Assumes `assembled_plan` contains spatial data for room tracing.
-- If `room_boundaries` is missing, `trace_rooms` must be executed before `build_floor_slabs`.
-- Avoid redundant steps like `extrude_walls` or `cut_openings` unless explicitly required by the environment.
-- Ensure `floor_slabs` is the only required output; omit steps unrelated to floor construction.
+- Requires `assembled_plan` and `metric_mosaic` (implied by starting_stock).  
+- Cannot repeat wall preparation steps after completion.  
+- Ensure `room_boundaries` are present before `build_floor_slabs`.  
+- Work units must suffice for all steps (12 units available).  
+- Submission via `publish` is final and irreversible.  
 
 Current observations and environment feedback always override this skill.

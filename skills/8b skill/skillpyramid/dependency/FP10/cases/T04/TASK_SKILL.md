@@ -1,38 +1,34 @@
-# Extrude Walls and Cut Openings
+# Wall Openings Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `walls_with_openings` by extruding walls from networked footprints and cutting openings based on resolved door positions.
+Deliver walls with scheduled openings by extruding wall networks into solids, resolving door positions, and cutting openings.
 
 ## Possible Strategies
-1. Verify `wall_network` and `split_axes` are available for door position calculation
-2. Execute `extrude_walls` to create solid wall structures
-3. Resolve door positions using metric calibration and axis splits
-4. Cut openings in wall solids based on resolved door positions
+1. **Build Wall Footprints**: Generate `wall_footprints` from existing `wall_network` to define wall bases.
+2. **Extrude Walls**: Convert `wall_footprints` into full-height `wall_solids`.
+3. **Resolve Door Positions**: Use `split_axes` and `wall_network` to determine opening coordinates.
+4. **Cut Openings**: Apply `door_positions` to `wall_solids` to produce `walls_with_openings`.
+5. **Publish**: Finalize the deliverable once all prerequisites are met.
 
 ## Retrieved Lessons
-- **Mandatory sequencing**: `extrude_walls` must precede `cut_openings` (from `extrude-walls-before-cut-openings`)
-- **Core operation pattern**: Use `extrude_and_cut` for wall extrusion and opening cuts (from `extrude-and-cut`)
-- **Door position resolution**: Integrate wall network data for accurate positioning (from `dependency-fp10-r01`)
+- **dependency-fp10-r18**: `cut_openings` requires `wall_solids` and `door_positions`, validated by trajectory R18.
+- **dependency-fp10-r05**: `build_wall_footprints` → `extrude_walls` → `cut_openings` is critical when `wall_network` is present.
+- **dependency-fp10-r01**: `resolve_door_positions` depends on `split_axes` and `wall_network` for metric alignment.
 
 ## Execution Checklist
-1. **Verify prerequisites**: Confirm `wall_network` and `split_axes` are in `available_outputs`  
-2. **Resolve door positions**:  
-   - Use `resolve_door_positions` with `wall_network` and `split_axes`  
-3. **Extrude walls**:  
-   - Execute `extrude_walls` to generate `wall_solids` from `wall_network`  
-4. **Cut openings**:  
-   - Apply `cut_openings` with `wall_solids` and `door_positions` to produce `walls_with_openings`  
-5. **Final validation**:  
-   - Confirm `walls_with_openings` appears in `available_outputs`  
-   - Use `inspect` to verify resource availability  
-   - Execute `publish` when all requirements are met  
+1. **Check Inventory**: Confirm `wall_network`, `split_axes`, and `assembled_plan` are available (starting_stock includes these).
+2. **Build Wall Footprints**: Use `build_wall_footprints` to generate `wall_footprints` (cost: 1 work unit).
+3. **Extrude Walls**: Execute `extrude_walls` with `wall_footprints` to create `wall_solids` (cost: 1 work unit).
+4. **Resolve Door Positions**: Run `resolve_door_positions` using `split_axes` and `wall_network` to derive `door_positions` (cost: 1 work unit).
+5. **Cut Openings**: Apply `cut_openings` to `wall_solids` and `door_positions` to produce `walls_with_openings` (cost: 1 work unit).
+6. **Publish**: Use `publish` only when `walls_with_openings` is confirmed (cost: 0 work units).
 
 ## Cautions
-- **Dependency chain**: Requires `wall_network` and `split_axes` from starting stock  
-- **Single-use constraint**: Repeating `cut_openings` or using it with missing inputs voids the candidate  
-- **Metric calibration**: Ensure `metric_mosaic` is validated before door position resolution  
-- **Resource limits**: Monitor `work_units` (12 available) and `remaining_calls` (14)  
+- **Order Sensitivity**: Repeating steps or skipping `resolve_door_positions` invalidates the workflow (observed in trajectory R18).
+- **Resource Limits**: Ensure `remaining_calls` ≥ 1 before submission; this workflow uses 4 calls.
+- **Dependency Checks**: Verify `wall_footprints` and `door_positions` are generated before `cut_openings`.
+- **No Calibration Needed**: `metric_mosaic` and `assembled_plan` are reused from starting_stock, avoiding redundant calibration steps.
 
 Current observations and environment feedback always override this skill.

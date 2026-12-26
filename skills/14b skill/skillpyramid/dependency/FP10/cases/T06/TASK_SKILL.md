@@ -1,28 +1,34 @@
-# Door Position Assembly Skill
+# Resolve Door Positions for Model Coordinates  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Extract door positions from a calibrated floor-plan model when starting stock includes assembled_plan and metric_mosaic
+## Purpose  
+Resolve door positions in model coordinates for a floor-plan deliverable, leveraging an assembled plan and calibrated metrics.  
 
-## Possible Strategies
-Leverage pre-assembled plan data and metric calibration outputs to directly resolve door positions through the resolve_door_positions operation
+## Possible Strategies  
+1. Confirm `assembled_plan` and `metric_mosaic` are available in starting_stock.  
+2. Generate a connected wall network via axis extraction, intersection splitting, and endpoint welding.  
+3. Execute `resolve_door_positions` to produce `door_positions` using the finalized wall network.  
+4. Verify `door_positions` is present in the confirmed inventory before submission.  
 
-## Retrieved Lessons
-- dependency-fp10-r10: Confirmed that resolve_door_positions must be executed after plan assembly and calibration are complete
-- wall-component-assembly-sequence: Shows that door position resolution depends on finalized wall geometry (though not required here)
-- dependency-fp10-r09: Highlights that door positions must be resolved before wall openings can be cut, but this is not required for this specific deliverable
+## Retrieved Lessons  
+- **wall-network-and-door-position-preparation**: Wall network preparation is prerequisite for accurate door position resolution.  
+- **dependency-fp10-r13**: Coordinate resolution requires calibrated metric outputs (`metric_mosaic`).  
+- **dependency-fp10-r17**: Door positions depend on complete wall network topology (`wall_network`).  
 
-## Execution Checklist
-1. Inspect available_outputs to confirm presence of assembled_plan and metric_mosaic
-2. Execute resolve_door_positions to generate door_positions
-3. Verify door_positions appears in confirmed inventory
-4. Use publish tool to submit deliverable when all requirements are met
+## Execution Checklist  
+1. **Inspect inventory** to confirm `assembled_plan` and `metric_mosaic` are available (from starting_stock).  
+2. **Extract wall axes** (`extract_wall_axes`) from `assembled_plan` to define structural boundaries.  
+3. **Split axes at intersections** (`split_intersections`) to refine geometry.  
+4. **Weld endpoints into a wall network** (`weld_endpoints`) to form continuous walls.  
+5. **Resolve door positions** (`resolve_door_positions`) using the finalized `wall_network`.  
+6. **Verify** `door_positions` is in confirmed inventory.  
+7. **Publish** only when `door_positions` is confirmed.  
 
-## Cautions
-- Ensure assembled_plan is properly calibrated (metric_mosaic confirms this)
-- Do not execute resolve_door_positions before plan calibration is complete
-- This skill assumes no additional wall processing is required beyond position resolution
-- If wall_network or split_axes are missing, consider if additional preprocessing is needed
+## Cautions  
+- Avoid recalibrating `metric_mosaic` unless coordinate discrepancies are detected.  
+- Do not re-execute `resolve_door_positions` if `door_positions` already exists in inventory.  
+- Ensure `wall_network` is fully prepared before resolving door positions.  
+- Repeating prior steps (e.g., `extract_wall_axes`) voids the candidate.  
 
 Current observations and environment feedback always override this skill.

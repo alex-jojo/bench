@@ -1,38 +1,36 @@
-# Complete Floor-Plan Model Assembly
+# Complete Floor-Wall Model Assembly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a complete floor-plan model with resolved door openings by integrating floor slabs, walls with openings, and assembled plan artifacts.
+Assemble a complete architectural model with room floors and walls, including all scheduled door openings, using an existing assembled plan.
 
 ## Possible Strategies
-1. Resolve door positions from assembled_plan using resolve-door-positions
-2. Extrude walls to full height (wall_solids)
-3. Cut openings in walls using resolved door positions
-4. Build room floor slabs from room boundaries
-5. Verify all required outputs are available before publication
+1. Construct floor slabs from plan data using `build_floor_slabs`
+2. Extrude wall footprints into 3D solids with `extrude_walls`
+3. Resolve door positions in model coordinates via `resolve_door_positions`
+4. Cut openings in wall solids using `cut_openings`
+5. Verify all required components are in inventory before final submission
 
 ## Retrieved Lessons
-- Use resolve-door-positions as prerequisite for openings (dependency-fp12-r12)
-- Extrude walls and cut openings with resolved positions (dependency-fp12-r09)
-- Reuse door position resolution across operations (dependency-fp12-r20)
-- Ensure wall network completeness before room boundary tracing (dependency-fp12-r03)
-- Mandatory step for door openings requires cut_openings after resolve_door_positions (dependency-fp12-r17)
+- **Floor Slabs Requirement**: `build_floor_slabs` must precede `publish` (dependency-fp12-r04)
+- **Wall Construction Hierarchy**: `build_wall_footprints` → `extrude_walls` → `cut_openings` is critical (dependency-fp12-r20)
+- **Door Position Dependency**: `resolve_door_positions` must precede `cut_openings` (dependency-fp12-r07)
+- **Publication Requirements**: `complete_model` needs `floor_slabs`, `walls_with_openings`, `door_positions`, and `metric_mosaic` (dependency-fp12-r10)
 
 ## Execution Checklist
-1. **Inspect** available_outputs to confirm assembled_plan and source_sheets are present
-2. **Resolve door positions** using resolve-door-positions (requires wall_network)
-3. **Extrude walls** to generate wall_solids from wall_footprints
-4. **Cut openings** in wall_solids using door_positions to produce walls_with_openings
-5. **Build floor slabs** using room_boundaries from traced rooms
-6. **Verify** all required outputs (floor_slabs, walls_with_openings, assembled_plan) are in available_outputs
-7. **Publish** complete_model when all prerequisites are met
+1. **Build Floor Slabs** - Use `build_floor_slabs` to create floor_slabs (required for publication)
+2. **Extrude Walls** - Execute `extrude_walls` to generate wall_solids from wall footprints
+3. **Resolve Door Positions** - Run `resolve_door_positions` to determine opening locations
+4. **Cut Openings** - Apply `cut_openings` to create walls_with_openings using door_positions
+5. **Inspect Inventory** - Use `inspect` to confirm all required outputs are present
+6. **Publish Model** - Execute `publish` only when floor_slabs, walls_with_openings, door_positions, and metric_mosaic are confirmed
 
 ## Cautions
-- Do not repeat completed operations (e.g., recalibrating sheets)
-- Ensure wall_network is complete before resolving door positions
-- Verify all required outputs are present before final publication
-- Avoid missing inputs like door_positions or wall_solids which would prevent openings
-- The assembled_plan and metric_mosaic in starting_stock are prerequisites, not modified outputs
+- Limited work units (12) require efficient processing sequence
+- Cannot repeat completed operations or use missing inputs
+- Verify all required outputs are present before submission
+- Starting stock includes assembled_plan but may lack critical components like wall_solids
+- Work order requires 14 calls - prioritize essential operations first
 
 Current observations and environment feedback always override this skill.

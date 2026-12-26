@@ -1,34 +1,36 @@
-# Wall Model Assembly with Scheduled Openings
+# Wall Model with Openings Assembly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Model-assembly task to deliver walls_with_openings by cutting scheduled openings in wall solids derived from an assembled plan.
+Structural-model-assembly: Deliver walls with all scheduled openings cut from an assembled plan
 
 ## Possible Strategies
-Follow the proven sequence from dependency-fp04-r20: 
-1. Build wall footprints from the assembled plan
-2. Extrude walls to create full-height solids
-3. Resolve door positions using model coordinates
-4. Cut openings in the wall solids
+Follow the high-level sequence: 
+1. Build wall footprints from plan data
+2. Extrude walls to create solids
+3. Resolve door positions in model coordinates
+4. Cut openings into wall solids
+5. Confirm deliverable is complete and publish
 
 ## Retrieved Lessons
-- **dependency-fp04-r20** confirms the critical sequence: `extrude_walls → resolve_door_positions → cut_openings` when wall_solids are available
-- **complete-model-assembly-workflow** establishes that wall_solids require prior wall footprint construction
-- **dependency-fp04-r05** confirms that `cut_openings` requires `wall_solids` as a prerequisite
+- **dependency-fp04-r02**: Cut openings must occur after resolving door positions and extruding walls. Publication fails without `walls_with_openings`.
+- **floor-plan-model-assembly-schema**: Structural path (wall network, room boundaries) and functional path (wall solids, door positions) must be completed separately before final integration.
+- **dependency-fp04-r19**: Wall model construction requires `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` sequence when starting_stock lacks precomputed wall footprints.
 
 ## Execution Checklist
-1. **Verify starting_stock** contains `assembled_plan` (confirmed)
-2. **Build wall footprints** using `build_wall_footprints` (creates `wall_footprints`)
-3. **Generate wall solids** with `extrude_walls` (produces `wall_solids`)
-4. **Resolve door positions** via `resolve_door_positions` (creates `door_positions`)
-5. **Cut openings** using `cut_openings` (produces `walls_with_openings`)
-6. **Publish** when `walls_with_openings` is confirmed in inventory
+1. **Verify starting_stock**: Confirm `assembled_plan` and `source_sheets` are available (as specified in task instruction).
+2. **Build wall footprints**: If `wall_footprints` is missing from inventory, execute `build_wall_footprints` (no inputs required).
+3. **Generate wall solids**: Execute `extrude_walls` (requires `wall_footprints` from step 2) to produce `wall_solids`.
+4. **Resolve door positions**: Execute `resolve_door_positions` (requires `wall_solids` from step 3) to produce `door_positions`.
+5. **Cut openings**: Execute `cut_openings` (requires both `wall_solids` from step 3 and `door_positions` from step 4) to produce `walls_with_openings`.
+6. **Final verification**: Use `inspect` to confirm `walls_with_openings` is in confirmed inventory.
+7. **Publish deliverable**: Execute `publish` only when `walls_with_openings` is confirmed.
 
 ## Cautions
-- Do not repeat completed operations (single-use constraint)
-- Ensure `wall_solids` are fully generated before cutting openings
-- Use only current action_space commands (no calibration or stitching steps needed)
-- If `build_wall_footprints` fails, investigate whether `assembled_plan` contains pre-existing wall footprint data
+- **Order dependency**: Repeating `extrude_walls` or `cut_openings` after completion will void the work order.
+- **Inventory checks**: Never assume `wall_footprints` or `door_positions` are precomputed; verify with `inspect` before proceeding.
+- **Resource constraints**: With only 12 work_units available, avoid redundant operations like `build_floor_slabs` unless explicitly required by the deliverable.
+- **Submission requirement**: `publish` must be called only when `walls_with_openings` is confirmed in inventory; premature submission will fail.
 
 Current observations and environment feedback always override this skill.

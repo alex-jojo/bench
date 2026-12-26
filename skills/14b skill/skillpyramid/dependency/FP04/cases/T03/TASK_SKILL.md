@@ -3,39 +3,31 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate floor slabs (`floor_slabs`) for enclosed rooms using existing wall network data and room boundary definitions.
+Structural modeling to deliver floor slabs for enclosed rooms using pre-assembled plan data and existing wall network
 
 ## Possible Strategies
-1. Confirm room boundaries are defined through tracing operations
-2. Execute floor slab construction using room boundaries
-3. Verify output completeness before submission
+Follow the structural assembly path from high-level schema: 
+1. Confirm wall_network from starting_stock
+2. Trace rooms to get room_boundaries
+3. Build floor slabs using assembled_plan and room_boundaries
+4. Submit via publish when floor_slabs is confirmed
 
 ## Retrieved Lessons
-- **building-complete-model-workflow**: Sequential phase approach including room tracing and slab construction
-- **dependency-fp04-r03**: Room floor slab generation workflow requires wall network processing before room boundary identification
-- **dependency-fp04-r15**: Floor slab construction requires explicit execution of `build_floor_slabs` after `trace_rooms` produces `room_boundaries`
+- From dependency-fp04-r11: Floor slabs require confirmed wall_network and room_boundaries as prerequisites
+- From floor-plan-model-assembly-schema: Structural path requires trace_rooms before build_floor_slabs
+- From dependency-fp04-r10: Wall network must be established before room boundary tracing
 
 ## Execution Checklist
-1. **Verify prerequisites**:
-   - Confirm `wall_network` exists in starting_stock (already present)
-   - Ensure `trace_rooms` has not been executed previously (check inventory)
-
-2. **Generate room boundaries**:
-   - Execute `trace_rooms` to produce `room_boundaries` if not already present
-
-3. **Construct floor slabs**:
-   - Execute `build_floor_slabs` using `room_boundaries` as input
-
-4. **Final verification**:
-   - Confirm `floor_slabs` is in confirmed inventory
-   - Ensure no redundant processing operations were executed
-
-5. **Submission**:
-   - Use `publish` only when `floor_slabs` is confirmed in inventory
+1. [Check] Confirm wall_network is in starting_stock (already present)
+2. [Action] Run trace_rooms to generate room_boundaries (required input for build_floor_slabs)
+3. [Action] Execute build_floor_slabs using assembled_plan and room_boundaries
+4. [Check] Verify floor_slabs appears in confirmed inventory
+5. [Action] Use publish tool when all required outputs are confirmed
 
 ## Cautions
-- Ensure `room_boundaries` are available before executing `build_floor_slabs`
-- Avoid re-running completed operations (e.g., `trace_rooms` if already in inventory)
-- Verify metric calibration completeness through `metric_mosaic` in starting_stock before final submission
+- Do not repeat weld_endpoints as wall_network is already in starting_stock
+- Avoid processing steps that produce outputs already in starting_stock (split_axes, wall_axes)
+- Only submit via publish when floor_slabs is confirmed in inventory
+- Ensure room_boundaries are generated before attempting slab construction
 
 Current observations and environment feedback always override this skill.

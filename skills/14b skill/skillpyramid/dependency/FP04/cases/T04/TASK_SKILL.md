@@ -1,34 +1,30 @@
-# Wall Model with Openings Assembly
+# Wall Model with Openings Assembly  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Model-assembly task to deliver `walls_with_openings` by generating solid walls from network data, resolving door positions, and cutting openings while reusing pre-calibrated metrics and assembled plans.
+## Purpose  
+Generate a structural wall model with scheduled openings (doors/windows) by assembling wall solids and integrating plan data.  
 
-## Possible Strategies
-1. Verify availability of wall_solids (generate via extrude_walls if missing)
-2. Confirm door_positions are resolved
-3. Execute cut_openings operation
-4. Validate walls_with_openings in inventory
+## Possible Strategies  
+1. **Structural Assembly**: Use `extrude_walls` to generate full-height wall solids from existing wall network data.  
+2. **Functional Integration**: Resolve door positions in model coordinates using `resolve_door_positions`, then cut openings in wall solids via `cut_openings`.  
+3. **Verification**: Confirm `walls_with_openings` is in inventory before final submission.  
 
-## Retrieved Lessons
-- **dependency-fp04-r20** confirms the sequence `extrude_walls → resolve_door_positions → cut_openings` is required to produce `walls_with_openings` when wall_solids are not pre-existing.
-- **building-complete-model-workflow** emphasizes sequential phases: calibration → network generation → openings.
-- **dependency-fp04-r05** shows that if wall_solids are already present (via starting_stock or prior extrude_walls), `resolve_door_positions → cut_openings` suffices.
+## Retrieved Lessons  
+- **floor-plan-model-assembly-schema** confirms `cut_openings` requires both `wall_solids` (from `extrude_walls`) and `door_positions` (from `resolve_door_positions`).  
+- **dependency-fp04-r02** emphasizes that `cut_openings` must be executed *after* `resolve_door_positions` and `extrude_walls`.  
+- **dependency-fp04-r10** validates the sequence: `extrude_walls` → `resolve_door_positions` → `cut_openings` ensures correct output generation.  
 
-## Execution Checklist
-1. **Inspect** to confirm starting_stock contains `assembled_plan`, `metric_mosaic`, `split_axes`, `wall_axes`, and `wall_network`.
-2. If `wall_footprints` are missing:
-   - Run `build_wall_footprints` to generate wall footprints (required input for extrude_walls).
-3. Run `extrude_walls` to generate `wall_solids` (necessary for resolve_door_positions and cut_openings).
-4. Run `resolve_door_positions` to determine door coordinates in model space.
-5. Execute `cut_openings` using `wall_solids` and `door_positions` to produce `walls_with_openings`.
-6. **Publish** only when `walls_with_openings` is confirmed in the inventory.
+## Execution Checklist  
+1. **Generate Wall Solids**: Use `extrude_walls` to create `wall_solids` from existing wall network data (already in starting_stock).  
+2. **Resolve Door Positions**: Execute `resolve_door_positions` to map openings to model coordinates (requires `assembled_plan` and `metric_mosaic` from starting_stock).  
+3. **Cut Openings**: Run `cut_openings` with inputs `wall_solids` (from step 1) and `door_positions` (from step 2) to produce `walls_with_openings`.  
+4. **Verify Inventory**: Use `inspect` to confirm `walls_with_openings` is present in confirmed inventory.  
+5. **Submit**: Call `publish` only when all prerequisites are satisfied.  
 
-## Cautions
-- Avoid reprocessing `calibrate_mosaic` or `stitch_sheets` as `metric_mosaic` and `assembled_plan` are already present.
-- Ensure `extrude_walls` completes before `resolve_door_positions` and `cut_openings`.
-- Monitor work_units to stay within the 12 allocated (each processing step costs 1 unit).
-- Repeating any processing step (e.g., `extrude_walls`) after completion will void the candidate.
+## Cautions  
+- Do not repeat completed operations (e.g., `weld_endpoints` or `trace_rooms` are not needed here as `wall_network` is in starting_stock).  
+- Ensure `extrude_walls` completes before `resolve_door_positions` (door positioning depends on wall solids).  
+- Avoid publishing without confirming `walls_with_openings` in inventory (submission will fail otherwise).  
 
 Current observations and environment feedback always override this skill.

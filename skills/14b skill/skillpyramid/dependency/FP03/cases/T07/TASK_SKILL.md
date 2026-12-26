@@ -1,39 +1,32 @@
-# Wall Model with Scheduled Openings
+# Wall Model with Openings
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Structural modeling to deliver `walls_with_openings` by calibrating drawing fragments, assembling plans, processing axes, and cutting openings in sequence.
+Construction-modeling task to deliver walls_with_openings by extruding walls, resolving door positions, and cutting openings
 
 ## Possible Strategies
-1. Calibrate missing drawing fragments
-2. Assemble plan from fragments
-3. Process wall axes and room boundaries
-4. Extrude walls from footprints
-5. Resolve door positions
-6. Cut openings in wall solids
+Follow the validated workflow from dependency-fp03-r16: build_wall_footprints → extrude_walls → resolve_door_positions → cut_openings → publish, reusing room boundary tracing when wall_network is available
 
 ## Retrieved Lessons
-- Workflow requires both east and west calibration data (dependency-fp03-r04)
-- Must cut openings after wall extrusion (dependency-fp03-r17)
-- Final deliverable requires both floor slabs and opened walls (dependency-fp03-r19)
+- dependency-fp03-r04: Cut Openings in Wall Solids (provides direct path to required output)
+- dependency-fp03-r16: Wall Model with Openings (shows workflow with reused room boundary tracing)
+- dependency-fp03-r05: Wall Opening Preparation Workflow (emphasizes metric calibration and opening resolution)
 
 ## Execution Checklist
-1. Check inventory for east_metric (if missing, calibrate_east_sheet)
-2. Stitch source_sheets into assembled_plan (stitch_sheets)
-3. Extract wall_axes from assembled_plan (extract_wall_axes)
-4. Split axes at intersections (split_intersections)
-5. Trace rooms to get room_boundaries (trace_rooms)
-6. Build wall_footprints from room_boundaries (build_wall_footprints)
-7. Extrude walls to create wall_solids (extrude_walls)
-8. Resolve door positions using room_boundaries (resolve_door_positions)
-9. Cut openings in wall_solids (cut_openings)
-10. Verify walls_with_openings in inventory before publishing
+1. Confirm source_sheets are available in starting_stock (provided)
+2. Execute `build_wall_footprints` to generate wall_footprints from source_sheets
+3. Execute `extrude_walls` to generate wall_solids from wall_footprints
+4. Execute `resolve_door_positions` to locate openings in model coordinates (produces door_positions)
+5. Execute `cut_openings` using wall_solids and door_positions to produce walls_with_openings
+6. Use `inspect` to confirm walls_with_openings is in inventory
+7. Execute `publish` when all required artifacts are confirmed
 
 ## Cautions
-- Do not repeat completed operations (check inventory first)
-- Ensure both east and west calibration data are available
-- Verify door positions align with openings after cutting
-- Publishing requires walls_with_openings in confirmed inventory
+- Avoid recalibrating already-processed metrics (west_metric is already available)
+- Ensure wall_solids are generated before cut_openings
+- Verify door_positions are resolved before cutting
+- Respect single-use processing constraints to prevent order voiding
+- Do not assume east_metric is available unless explicitly stated in starting_stock
 
 Current observations and environment feedback always override this skill.

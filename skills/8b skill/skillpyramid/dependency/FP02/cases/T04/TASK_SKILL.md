@@ -1,33 +1,37 @@
-# Create Walls with Openings
+# Wall Openings Preparation
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Produce `walls_with_openings` through a validated sequence of wall construction and opening integration.
+Standardize the creation of walls with openings through a validated sequence of operations.
 
 ## Possible Strategies
-1. **Build wall footprints** (`build_wall_footprints`) to generate `wall_footprints`.  
-2. **Extrude walls** (`extrude_walls`) using `wall_footprints` to create `wall_solids`.  
-3. **Resolve door positions** (`resolve_door_positions`) using `split_axes` and `wall_network` from starting stock to determine `door_positions`.  
-4. **Cut openings** (`cut_openings`) using `wall_solids` and `door_positions` to produce `walls_with_openings`.  
+1. Use split_axes to resolve door positions
+2. Extrude wall_network into full-height wall_solids
+3. Cut openings in wall_solids using resolved door positions
+4. Validate all outputs before publication
 
 ## Retrieved Lessons
-- **Dependency on axis splitting**: `split_axes` (from starting stock) is critical for resolving door positions.  
-- **Wall network requirement**: `wall_network` (from starting stock) is mandatory for door position calculations.  
-- **Sequential execution**: Steps must follow order to avoid irreversible failures (e.g., missing `wall_solids` voids `cut_openings`).  
+- **resolve_door_positions**: Requires split_axes for coordinate alignment
+- **extrude_walls**: Needs wall_network as input for solid generation
+- **cut_openings**: Depends on both wall_solids and door_positions
+- **publish**: Only valid when walls_with_openings is confirmed
 
 ## Execution Checklist
-- **Confirm inputs**: Ensure `split_axes`, `wall_network`, and `wall_footprints` (generated via `build_wall_footprints`) are available.  
-- **Execute `build_wall_footprints`**: Generate `wall_footprints` if not present.  
-- **Run `extrude_walls`**: Use `wall_footprints` to create `wall_solids`.  
-- **Validate `resolve_door_positions`**: Confirm `split_axes` and `wall_network` are in inventory.  
-- **Perform `cut_openings`**: Use `wall_solids` and `door_positions` to produce `walls_with_openings`.  
-- **Submit via `publish`**: Only when `walls_with_openings` is confirmed in inventory.  
+- Confirm split_axes is available for door positioning
+- Execute resolve_door_positions to get door_positions
+- Verify wall_network is present for extrusion
+- Run extrude_walls to create wall_solids
+- Check wall_solids and door_positions are valid
+- Perform cut_openings to produce walls_with_openings
+- Inspect available_outputs to confirm walls_with_openings
+- Use publish when all required outputs are confirmed
 
 ## Cautions
-- **Irreversible failure**: Missing `wall_solids` or `door_positions` invalidates the sequence.  
-- **No shortcuts**: Skipping `build_wall_footprints` or `extrude_walls` prevents `cut_openings`.  
-- **Input dependency**: `split_axes` and `wall_network` from starting stock are non-negotiable.  
-- **No parallel steps**: Reordering (e.g., cutting before extrusion) causes voids.  
+- Ensure wall_network is properly formed before extrusion
+- Monitor work_units for extrusion (costs 1 unit) and cutting (costs 1 unit)
+- Verify split_axes is present for accurate door positioning
+- Do not skip door position resolution - it's prerequisite for cutting
+- Confirm all intermediate outputs (wall_solids, door_positions) are valid before final step
 
 Current observations and environment feedback always override this skill.

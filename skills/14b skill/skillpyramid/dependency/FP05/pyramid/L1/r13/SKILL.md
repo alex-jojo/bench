@@ -1,36 +1,38 @@
 ---
 name: dependency-fp05-r13
 description: |
-  Floor Slab Generation Workflow with Wall Network Reuse
+  Floor Slab Delivery Workflow with Wall Network Reuse
 ---
 
-# Floor Slab Generation Workflow with Wall Network Reuse
+# Floor Slab Delivery Workflow with Wall Network Reuse
 
 ## Purpose
-Generate floor slabs by leveraging a pre-prepared wall network to ensure room boundary accuracy.
+Deliver floor slabs (`floor_slabs`) by reusing a preconstructed wall network to trace room boundaries as a prerequisite.
 
 ## When to Use
-When producing `floor_slabs` after ensuring wall geometry is assembled and calibrated.
+When calibrating drawing fragments, stitching them, extracting wall axes, and requiring room boundaries for floor slab generation. Fails if `trace_rooms` is omitted or `room_boundaries` are missing.
 
 ## Inputs / Expected Context
 - `east_metric` and `west_metric` (from `calibrate_east_sheet` and `calibrate_west_sheet`)
-- `assembled_plan` (from `stitch_sheets`, implicitly handled by `wall-network-preparation`)
-- Available tools: `trace_rooms`, `build_floor_slabs`, `publish`
+- `assembled_plan` (from `stitch_sheets`)
+- `wall_axes` (from `extract_wall_axes`)
+- `wall_network` (from `wall-network-construction`)
 
 ## Workflow
-1. Calibrate both drawing fragments using `calibrate_east_sheet` and `calibrate_west_sheet`
-2. [reuse skill: wall-network-preparation | when: wall geometry assembly | provides: wall_network]
-3. Trace enclosed rooms to generate `room_boundaries` using `trace_rooms`
-4. Build floor slabs using room boundaries via `build_floor_slabs`
-5. Submit via `publish` only when `floor_slabs` is in the inventory
+1. Calibrate both drawing fragments (`calibrate_east_sheet`, `calibrate_west_sheet`) to produce `east_metric` and `west_metric`.
+2. Stitch fragments into `assembled_plan` using `stitch_sheets`.
+3. Extract wall axes (`extract_wall_axes`) to generate `wall_axes`.
+4. [reuse skill: wall-network-construction | when: wall_axes available | provides: wall_network]
+5. **Trace enclosed rooms** (`trace_rooms`) using `wall_network` to obtain `room_boundaries`, which is a prerequisite for building floor slabs.
+6. Use `build_floor_slabs` with `room_boundaries` to produce the required `floor_slabs`.
 
 ## Verification
-Confirm `floor_slabs` is present in available_outputs before executing `publish`
+Confirm `floor_slabs` are in available_outputs and `room_boundaries` were successfully generated via `trace_rooms`.
 
 ## Constraints / Guardrails
-- `wall_network` must be fully generated before `trace_rooms` is executed
-- Cannot rerun `wall-network-preparation` after completion (single-use processing)
-- Requires valid `assembled_plan` with aligned fragments (handled by `wall-network-preparation`)
+- `room_boundaries` must be explicitly generated via `trace_rooms`; cannot assume presence in `starting_stock`.
+- `wall_network` must be constructed via `wall-network-construction` before `trace_rooms` is invoked.
+- Failure to execute `trace_rooms` results in missing `room_boundaries`, preventing `build_floor_slabs`.
 
 ## Output
-`floor_slabs` (generated using room boundaries derived from a connected wall network)
+`floor_slabs` - Final deliverable for room floor slabs, dependent on validated `room_boundaries`.

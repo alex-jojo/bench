@@ -1,31 +1,31 @@
-# Deliver Room Floor Slabs  
+# Room Floor Slab Delivery Workflow
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Generate floor slabs (`floor_slabs`) for enclosed rooms using pre-assembled structural metrics and plans, ensuring minimal processing steps and adherence to inventory constraints.  
+## Purpose
+Deliver floor slabs (`floor_slabs`) for enclosed rooms using pre-assembled structural data (`assembled_plan`, `wall_network`).
 
-## Possible Strategies  
-1. Reuse pre-calibrated metrics (`assembled_plan`, `split_axes`, `wall_network`) from starting stock.  
-2. Confirm `room_boundaries` via `trace_rooms` if not already present in inventory.  
-3. Directly invoke `build_floor_slabs` to produce the required deliverable.  
+## Possible Strategies
+1. Confirm availability of `assembled_plan` and `wall_network` from starting_stock.
+2. Use `trace_rooms` to identify room boundaries (`room_boundaries`) from the wall network.
+3. Generate `floor_slabs` using `build_floor_slabs` with `room_boundaries` as input.
+4. Submit via `publish` once `floor_slabs` is confirmed in inventory.
 
-## Retrieved Lessons  
-- **process-structural-axes**: Ensures `assembled_plan` and `split_axes` are validated as prerequisites for room boundary tracing.  
-- **dependency-fp09-r06**: Highlights that `trace_rooms` is critical for generating `room_boundaries`, which are required for `build_floor_slabs`.  
-- **dependency-fp09-r20**: Confirms the sequence: `process-structural-axes` → `weld_endpoints` → `trace_rooms` → `build_floor_slabs`.  
+## Retrieved Lessons
+- **dependency-fp09-r11**: Confirmed that `trace_rooms` is required before `build_floor_slabs` to obtain `room_boundaries` (step 4 → 5 in trajectory R11).
+- **dependency-fp09-r20**: Validated that `trace_rooms` must follow `wall_network` to identify room boundaries (step 2 → 3 in trajectory R20).
+- **model-assembly-structural-workflow**: Emphasized sequential dependencies: `wall_network` → `trace_rooms` → `build_floor_slabs`.
 
-## Execution Checklist  
-1. **Verify Inventory**: Confirm `assembled_plan`, `split_axes`, and `wall_network` are in `starting_stock`.  
-2. **Check Room Boundaries**: Use `inspect` to confirm `room_boundaries` exists in inventory. If missing:  
-   - Run `trace_rooms` to generate `room_boundaries` using `wall_network`.  
-3. **Build Floor Slabs**: Execute `build_floor_slabs` to produce `floor_slabs`.  
-4. **Publish Deliverable**: Use `publish` only when `floor_slabs` is confirmed in inventory.  
+## Execution Checklist
+1. **Inspect** to confirm `assembled_plan` and `wall_network` are in inventory (from starting_stock).
+2. **Execute `trace_rooms`** to generate `room_boundaries` (required input for `build_floor_slabs`).
+3. **Execute `build_floor_slabs`** using `room_boundaries` to produce `floor_slabs`.
+4. **Verify** `floor_slabs` is in confirmed inventory.
+5. **Publish** when all required artifacts (`floor_slabs`, `assembled_plan`, `room_boundaries`) are present.
 
-## Cautions  
-- Avoid reprocessing `calibrate_east_sheet`/`calibrate_west_sheet` as `east_metric`/`west_metric` are already in `starting_stock`.  
-- Ensure `wall_network` is fully resolved before invoking `trace_rooms`.  
-- Do not repeat `split_intersections` as `split_axes` is already present.  
-- Submission via `publish` is invalid unless `floor_slabs` is explicitly confirmed in inventory.  
+## Cautions
+- Do not skip `trace_rooms` even if `wall_network` exists; room boundaries must be explicitly derived.
+- Ensure `work_units` are sufficient for `build_floor_slabs` (requires 1 unit per room).
+- Avoid repeating completed operations (e.g., `stitch_sheets` is redundant if `assembled_plan` is already present).
 
 Current observations and environment feedback always override this skill.

@@ -1,39 +1,39 @@
-# Wall Openings Assembly Skill
+# Deliver Walls with Openings
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Prepare architectural walls with scheduled openings by assembling drawings, resolving door positions, extruding walls, and cutting openings.
+Deliver walls with all scheduled openings cut by sequentially extruding walls from footprints, resolving door positions, and cutting openings using calibrated metrics.
 
 ## Possible Strategies
-1. Assemble plan fragments into a unified coordinate system using `stitch_sheets`
-2. Extract wall axes and split intersections to form a wall network
-3. Trace rooms to define boundaries for door positioning
-4. Resolve door positions using assembled plan, wall network, and room boundaries
-5. Build wall footprints and extrude them into 3D solids
-6. Cut openings in wall solids using resolved door positions
+1. **Build Wall Footprints**: Construct wall footprints from source_sheets to establish structural base.
+2. **Extrude Walls**: Generate full-height wall solids from footprints.
+3. **Resolve Door Positions**: Locate openings using scheduled door data.
+4. **Cut Openings**: Execute openings in wall solids based on resolved positions.
+5. **Submit**: Finalize delivery once all prerequisites are met.
 
 ## Retrieved Lessons
-- **Dependency Chain**: `resolve_door_positions` requires `assembled_plan`, `wall_network`, and `room_boundaries` (from dependency-fp03-r03)
-- **Wall Construction**: `extrude_walls` depends on `build_wall_footprints` (from dependency-fp03-r17)
-- **Cutting Requirements**: `cut_openings` needs both `wall_solids` and `door_positions` (from dependency-fp03-r17)
-- **Assembly Sequence**: `stitch_sheets → extract_wall_axes → split_intersections → weld_endpoints → trace_rooms` (from dependency-fp03-r11)
+- **Cut Openings After Extruding Walls** (dependency-fp03-r17): `cut_openings` requires `wall_solids` from `extrude_walls`.
+- **Sequential Processing** (dependency-fp03-r18): Validated workflow prioritizes wall structure before openings.
+- **Integrated Workflow** (complete-architectural-model-assembly): Ensures all dependencies (walls, doors, metrics) are systematically addressed.
 
 ## Execution Checklist
-- Confirm `assembled_plan` is available (from `stitch_sheets`)
-- Verify `wall_network` exists (from `weld_endpoints`)
-- Ensure `room_boundaries` is present (from `trace_rooms`)
-- Check `wall_footprints` availability (from `build_wall_footprints`)
-- Validate `wall_solids` exists (from `extrude_walls`)
-- Confirm `door_positions` is in inventory (from `resolve_door_positions`)
-- Execute `cut_openings` with `walls_with_openings` as output
-- Use `publish` when all required outputs are confirmed
+1. **Confirm Inputs**: Ensure `source_sheets` and `west_metric` are in `available_outputs`.  
+2. **Build Wall Footprints**:  
+   - Use `build_wall_footprints` to create `wall_footprints` from `source_sheets`.  
+3. **Extrude Walls**:  
+   - Execute `extrude_walls` to produce `wall_solids` from `wall_footprints`.  
+4. **Resolve Door Positions**:  
+   - Run `resolve_door_positions` to generate `door_positions` for openings.  
+5. **Cut Openings**:  
+   - Apply `cut_openings` using `wall_solids` and `door_positions` to create `walls_with_openings`.  
+6. **Submit**:  
+   - Use `publish` only if `walls_with_openings` is confirmed in inventory.  
 
 ## Cautions
-- Missing `east_metric` may prevent plan assembly; check inventory before `stitch_sheets`
-- Repeating any step after success voids the candidate (per common_instructions)
-- Ensure `wall_solids` and `door_positions` are both present before `cut_openings`
-- Monitor work units: 12 available for this task
-- Submission requires all deliverable artifacts in inventory
+- **Prerequisite Dependencies**: Missing `wall_solids` or `door_positions` voids the candidate.  
+- **Work Unit Limits**: Ensure sufficient work units (12 available) for all operations.  
+- **No Repeats**: Avoid redundant steps like recalibrating fragments or rebuilding footprints.  
+- **Order Sensitivity**: Skipping `extrude_walls` before `cut_openings` or `resolve_door_positions` fails the task.  
 
 Current observations and environment feedback always override this skill.

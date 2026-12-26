@@ -3,43 +3,40 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Architectural modeling to deliver `complete_model` containing `floor_slabs` and `walls_with_openings` from calibrated drawing fragments.
+Construction-modeling task to deliver a `complete_model` containing room floors, walls with door openings, and calibrated geometry from drawing fragments.
 
 ## Possible Strategies
-Combine calibrated drawing fragments, extract and process wall networks, construct floors/walls with openings, then finalize the model using the sequence:
-1. Calibrate west fragment
-2. Stitch fragments into unified plan
-3. Calibrate unified plan
-4. Process wall axes into network
-5. Extrude walls and cut openings
-6. Trace rooms and build floors
-7. Finalize with publication
+1. Calibrate west fragment to complete metric data
+2. Stitch drawing fragments into a common frame
+3. Extract wall axes and construct connected wall network
+4. Extrude walls into solids and cut scheduled openings
+5. Build room floor slabs
+6. Calibrate assembled plan for final delivery
+7. Verify all required outputs before publishing
 
 ## Retrieved Lessons
-- **dependency-fp05-r09** confirms the critical sequence: wall-network-preparation → extrude_walls → resolve_door_positions → cut_openings → trace_rooms → build_floor_slabs → publish
-- **dependency-fp05-r03** emphasizes that `floor_slabs` must be generated before final publication
-- **dependency-fp05-r10** validates the wall extrusion and opening-cutting workflow requiring confirmed `wall_network`
+- Walls with openings require extrude_walls and cut_openings after wall network construction (dependency-fp05-r04)
+- Floor slabs must be built before final publication (dependency-fp05-r03)
+- Model completion requires coordinated calibration of fragments (dependency-fp05-r19)
 
 ## Execution Checklist
-1. **Calibrate west fragment** using `calibrate_west_sheet` (if west_metric not in starting_stock)
-2. **Stitch fragments** with `stitch_sheets` (requires east_metric + west_metric)
-3. **Calibrate unified plan** with `calibrate_mosaic`
-4. **Extract wall geometry** via:
-   - `extract_wall_axes` → `split_intersections` → `weld_endpoints` (produces wall_network)
-5. **Build wall footprints** with `build_wall_footprints`
-6. **Extrude walls** using `extrude_walls` (produces wall_solids)
-7. **Resolve door positions** with `resolve_door_positions` (produces door_positions)
-8. **Cut openings** in wall_solids using `cut_openings` (produces walls_with_openings)
-9. **Trace rooms** with `trace_rooms` (requires walls_with_openings)
-10. **Build floor slabs** with `build_floor_slabs` (requires room_boundaries)
-11. **Publish** only when all required artifacts (`floor_slabs`, `walls_with_openings`) are confirmed in available_outputs
+1. Check if `west_metric` exists in inventory. If missing, run `calibrate_west_sheet`
+2. Use `stitch_sheets` to combine `east_metric` and `west_metric` into `assembled_plan`
+3. Run `extract_wall_axes` on `assembled_plan` to get `wall_axes`
+4. Use `weld_endpoints` and `split_intersections` to create validated `wall_network`
+5. Generate `wall_solids` via `extrude_walls` using `wall_network`
+6. Resolve door positions with `resolve_door_positions` to get `door_positions`
+7. Cut openings in walls using `cut_openings` (requires `wall_solids` and `door_positions`) to produce `walls_with_openings`
+8. Build floor slabs using `build_floor_slabs` to get `floor_slabs`
+9. Calibrate assembled plan with `calibrate_mosaic` (requires `assembled_plan`)
+10. Confirm presence of `floor_slabs`, `walls_with_openings`, and `metric_mosaic` in inventory
+11. Use `publish` to export final deliverable
 
 ## Cautions
-- Ensure `west_metric` is generated before stitching fragments
-- Resolve `door_positions` before executing `cut_openings` (single-use operation)
-- Avoid reusing completed operations (voids candidate)
-- Verify `wall_network` is confirmed before extruding walls
-- Resource constraints: 12 work units available (each processing step consumes 1)
-- Starting_stock contains `east_metric` and `source_sheets` (assume source_sheets = west fragment)
+- Avoid repeating completed operations (single-use processing)
+- Ensure door_positions are resolved before cutting openings
+- Calibrate_mosaic requires assembled_plan as prerequisite
+- Cannot reuse incomplete or unvalidated wall_network inputs
+- Output is irreversibly consumed by downstream operations
 
 Current observations and environment feedback always override this skill.

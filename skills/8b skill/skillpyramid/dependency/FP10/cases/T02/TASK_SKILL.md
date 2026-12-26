@@ -1,29 +1,28 @@
-# Resolve Door Positions from Wall Network
+# Door Position Resolution Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve `door_positions` by leveraging pre-existing wall network and split axes to determine door locations in model coordinates.
+Generate door positions in model coordinates using available wall network and split axes data, then submit the deliverable.
 
 ## Possible Strategies
-1. Verify availability of `wall_network` and `split_axes` from starting stock
-2. Execute `resolve_door_positions` with required inputs
-3. Confirm `door_positions` output meets delivery requirements
+1. Confirm availability of required inputs (wall_network, split_axes)
+2. Execute door position resolution using `resolve_door_positions`
+3. Publish final deliverable via `publish` tool
 
 ## Retrieved Lessons
-- **dependency-fp10-r07**: Resolving door positions requires explicit tool invocation with reused extrusion workflow
-- **dependency-fp10-r01**: Wall network integration with extrusion and cutting sequence for door positioning
-- **dependency-fp10-r10**: Model assembly sequence with reused wall operations for coordinate alignment
+- From dependency-fp10-r07: `resolve_door_positions` must precede `publish` to avoid publication rejection
+- From dependency-fp10-r18: Wall openings workflow requires door position resolution before cutting openings
+- From dependency-fp10-r19: Door positioning depends on wall network and split axes for geometric alignment
 
 ## Execution Checklist
-- **Confirm Inputs**: Ensure `wall_network` and `split_axes` are available in inventory
-- **Execute Tool**: Use `resolve_door_positions` to generate door positions
-- **Verify Output**: Check `door_positions` appears in `available_outputs`
-- **Submit Result**: Use `publish` when all required outputs are confirmed
+- [ ] **Inspect inventory** to confirm wall_network and split_axes are available
+- [ ] **Execute `resolve_door_positions`** to generate door_positions output
+- [ ] **Publish deliverable** using `publish` tool when door_positions is confirmed
 
 ## Cautions
-- Ensure `wall_network` and `split_axes` are available before tool invocation
+- Do not omit `resolve_door_positions` step - it is the only tool producing door_positions
+- Ensure wall_network and split_axes are present before attempting resolution
 - Avoid redundant processing of completed operations
-- Do not repeat `resolve_door_positions` once completed
 
 Current observations and environment feedback always override this skill.

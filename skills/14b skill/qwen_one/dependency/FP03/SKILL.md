@@ -2,43 +2,41 @@
 
 ### Reusable Skill for Floor-Plan Work Orders
 
-#### **Rules for Deliverables**
-1. **Floor Slabs (`floor_slabs`)**  
-   - **Required Steps**:  
-     - Ensure `assembled_plan` exists (via `stitch_sheets` if needed).  
-     - Process `extract_wall_axes`, `split_intersections`, `weld_endpoints`, and `trace_rooms` to define room boundaries.  
-     - Execute `build_floor_slabs` to generate floor slabs.  
-     - **Publish only when `floor_slabs` is confirmed in inventory**.  
-   - **Counterexample**: R07 failed by skipping `trace_rooms` and `build_floor_slabs`, attempting to publish prematurely.  
+#### **Supported Rules**
+1. **Assemble Drawing Fragments**  
+   - If `assembled_plan` is missing, **calibrate both east and west sheets**, then **stitch_sheets** to combine fragments.  
+   - *Observation*: Trajectories R01, R03, R07, R17 required this for `assembled_plan` before proceeding.
 
-2. **Door Positions (`door_positions`)**  
-   - **Required Steps**:  
-     - Ensure `assembled_plan` exists.  
-     - Process `extract_wall_axes`, `split_intersections`, `weld_endpoints`, and `trace_rooms` to identify room boundaries.  
-     - Execute `resolve_door_positions` to locate openings.  
-     - **Publish only when `door_positions` is confirmed**.  
-   - **Counterexample**: R06 failed by skipping `trace_rooms` and `resolve_door_positions`, leading to incomplete output.  
+2. **Process Wall Geometry**  
+   - **Extract wall axes** → **Split intersections** → **Weld endpoints** to form a connected wall network (`wall_network`).  
+   - *Observation*: All successful cases (e.g., R01, R03, R05) followed this sequence to prepare walls.
 
-3. **Walls with Openings (`walls_with_openings`)**  
-   - **Required Steps**:  
-     - Ensure `wall_solids` exists (via `extrude_walls` after `build_wall_footprints` if not in starting stock).  
-     - Process `trace_rooms` and `resolve_door_positions` to identify openings.  
-     - Execute `cut_openings` to finalize wall geometry.  
-     - **Publish only when `walls_with_openings` is confirmed**.  
-   - **Counterexample**: R02 failed by omitting `cut_openings` (though steps were incomplete, the rejection likely stemmed from missing `floor_slabs` for `complete_model`).  
+3. **Identify Rooms**  
+   - Use **trace_rooms** to generate `room_boundaries` before building floor slabs or resolving door positions.  
+   - *Observation*: Failed attempts (e.g., R07, R19) skipped `trace_rooms`, leading to rejected submissions.
 
-4. **Complete Model (`complete_model`)**  
-   - **Required Steps**:  
-     - Combine rules for `floor_slabs` and `walls_with_openings`.  
-     - Ensure both outputs are confirmed before publishing.  
-   - **Counterexample**: R02 failed due to missing `floor_slabs` (no `build_floor_slabs` step) and incomplete wall processing.  
+4. **Deliver Floor Slabs**  
+   - After `room_boundaries`, execute **build_floor_slabs**.  
+   - *Observation*: R01, R12, R20 succeeded by completing this step before publishing.
 
-#### **Unresolved Cases**  
-- **Order of `extrude_walls` vs. `trace_rooms`**:  
-  - Trajectory R05 succeeded by executing `extrude_walls` before `trace_rooms`, while R02 (failed) did the same. However, R02’s failure might have been due to missing `floor_slabs` rather than wall processing. Further analysis is needed to confirm if `trace_rooms` depends on `extrude_walls`.  
+5. **Prepare Walls with Openings**  
+   - **Extrude walls** to create `wall_solids`, then **resolve_door_positions** → **cut_openings** to produce `walls_with_openings`.  
+   - *Observation*: R05, R09, R16 succeeded by following this chain; failures (R02, R04) omitted `cut_openings`.
 
-- **Reusability of `wall_footprints`**:  
-  - If `wall_footprints` is already in the starting stock (as in R05), `build_wall_footprints` is unnecessary. This depends on the initial inventory.  
+6. **Submission Requirements**  
+   - **Publish only when all required outputs are confirmed**:  
+     - For `floor_slabs`: Ensure `floor_slabs` is in inventory.  
+     - For `door_positions`: Ensure `door_positions` is confirmed.  
+     - For `complete_model`: Require both `floor_slabs` and `walls_with_openings`.  
+   - *Observation*: Rejected submissions (e.g., R02, R04, R06) lacked required outputs at publish time.
 
-#### **Key Principle**  
-Always verify the **required output’s dependencies** (e.g., `floor_slabs` requires `room_boundaries`, `walls_with_openings` requires `wall_solids`) and ensure all intermediate steps are executed in the correct order. Use `inspect` to confirm inventory before publishing.
+#### **Unresolved Alternatives**  
+- **Order of `extrude_walls` vs. `trace_rooms`**: Some trajectories (e.g., R05, R09) extruded walls before tracing rooms, while others (e.g., R18) traced rooms first. Both succeeded, suggesting flexibility if `wall_solids` is not required.  
+- **Redundant Steps**: Trajectory R04 attempted `build_floor_slabs` unnecessarily, but the system did not penalize it. Future tasks should verify if steps are already completed.
+
+#### **Application Guidelines**  
+- Always check `starting_stock` to skip completed steps (e.g., avoid recalibrating sheets if `assembled_plan` is already present).  
+- Prioritize dependencies: `assembled_plan` → wall geometry → room tracing → output-specific steps (floor slabs, door positions, or wall openings).  
+- Validate inventory before publishing to avoid rejected submissions.  
+
+This skill ensures minimal calls by reusing existing outputs and adhering to task-specific dependencies.

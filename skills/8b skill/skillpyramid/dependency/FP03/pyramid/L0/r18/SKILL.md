@@ -1,30 +1,30 @@
 ---
 name: dependency-fp03-r18
 description: |
-  Provisional Skill: **Sequential Processing for Complete Model Assembly**
+  Provisional Skill: Floor-Plan Completion Sequence
 ---
 
-### Provisional Skill: **Sequential Processing for Complete Model Assembly**
+### Provisional Skill: Floor-Plan Completion Sequence  
+**Applicability:** When starting_stock includes `assembled_plan`, `east_metric`, `room_boundaries`, `source_sheets`, `split_axes`, `wall_axes`, `wall_network`, and `west_metric`, and the target is to deliver a `complete_model` with scheduled door openings.  
 
 **Supported Rules:**  
-1. **Floor and Wall Construction Order**:  
-   - `build_floor_slabs` must precede `extrude_walls` and `cut_openings` to ensure floor slabs are available for wall integration.  
-   - `extrude_walls` (generating `wall_solids`) must occur before `cut_openings` to provide the solid walls needed for door openings.  
-   *Observation (R18, Step 3-5):* The trajectory confirms this order, as `wall_solids` is produced before `walls_with_openings`.  
+1. **Sequential Dependency:**  
+   - `build_floor_slabs` → `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` → `publish` is a validated sequence for achieving the required output.  
+   - Each step’s output is a prerequisite for the next (e.g., `wall_solids` from `extrude_walls` is needed for `cut_openings`).  
 
-2. **Door Positioning Dependency**:  
-   - `resolve_door_positions` (producing `door_positions`) must precede `cut_openings` to define openings in wall solids.  
-   *Observation (R18, Step 4-5):* The sequence aligns with this rule, as `door_positions` is present before `walls_with_openings`.  
+2. **Critical Path:**  
+   - The workflow prioritizes structural elements (`floor_slabs`, `wall_solids`) before addressing openings (`door_positions`, `walls_with_openings`).  
 
-3. **Publishing Condition**:  
-   - `publish` requires all outputs in the `starting_stock` plus `floor_slabs`, `wall_solids`, and `walls_with_openings`.  
-   *Observation (R18, Step 6):* The final inventory includes all required artifacts, enabling successful publication.  
+**Untested Possibilities:**  
+- Alternative orderings (e.g., resolving door positions before extruding walls) may work in different contexts but are not validated here.  
+- The role of `calibrate_mosaic` or `stitch_sheets` in this instance was bypassed, leaving their necessity unresolved.  
 
-**Unresolved Cases:**  
-- **Alternative Order for Wall Footprints**: The trajectory includes `build_wall_footprints` (Step 2), but its placement after `build_floor_slabs` (Step 1) is not explicitly justified. While the evidence does not rule out placing it earlier, the observed sequence works.  
-- **Redundancy of Wall Axes**: `wall_axes` and `split_intersections` (producing `split_axes`) are in the starting stock, but their use is not directly tied to the final deliverable. The evidence does not confirm or deny their necessity.  
+**Evidence-Ruled Out:**  
+- Repeating steps (e.g., `build_wall_footprints` after `wall_solids` is created) would void the candidate, as confirmed by the irreversible failure mechanism.  
+- Skipping `resolve_door_positions` would leave `cut_openings` incomplete, as observed in the trajectory’s step 4.  
 
-**Testable Hypothesis:**  
-If `build_wall_footprints` were executed before `build_floor_slabs`, would the model still complete? The current trajectory does not test this, so the rule remains provisional.  
+**Reservations:**  
+- This sequence assumes the starting_stock includes all non-processed artifacts (e.g., `assembled_plan`). Variations with missing inputs may require adjustments.  
+- The `publish` tool’s acceptance depends on all required outputs being present, as demonstrated in the terminal step.  
 
-**Citation:** Trajectory R18 demonstrates a valid path, but alternative sequences may exist. The evidence supports the observed order but does not exclude others.
+**Citation:** Trajectory R18 (FP03) confirms the sequence’s validity under the given conditions.

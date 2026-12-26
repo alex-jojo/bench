@@ -1,36 +1,59 @@
-# Room Floor Slab Delivery Workflow
+# Room Floor Slab Delivery
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Architectural modeling task to deliver floor slabs for enclosed rooms by processing drawing fragments through calibration, stitching, axis extraction, and room boundary tracing.
+Construction-delivery of floor slabs (`floor_slabs`) for every enclosed room in a drawing with source_sheets as starting stock.
 
 ## Possible Strategies
-Process source_sheets through calibration and stitching to create an assembled plan, extract and process wall axes to form a wall network, then generate floor slabs based on identified room enclosures.
+1. Calibrate drawing fragments (east/west sheets) and stitch into a common frame.
+2. Extract and process wall geometry to form a wall network.
+3. Trace room boundaries from the wall network.
+4. Generate floor slabs using room boundaries.
+5. Submit via publish once output is confirmed.
 
 ## Retrieved Lessons
-- **dependency-fp03-r20**: Establishes that floor_slabs require room_boundaries as prerequisites
-- **calibrate-stitch-process-axes-trace-build**: Defines the core sequence of calibration, stitching, axis processing, and room tracing
-- **dependency-fp03-r01**: Emphasizes that calibration of drawing fragments is a mandatory prerequisite
+- **trace-rooms-for-room-boundaries**: Room boundaries (`room_boundaries`) are required for `build_floor_slabs` and must be derived from a valid `wall_network`.
+- **dependency-fp03-r07**: `build_floor_slabs` must be executed after `room_boundaries` are confirmed, and `room_boundaries` depend on prior wall processing.
+- **dependency-fp03-r20**: When starting_stock contains source_sheets, calibration and stitching steps are required to produce `assembled_plan` before wall-axis extraction.
 
 ## Execution Checklist
-1. Verify source_sheets are available in starting_stock
-2. Calibrate east fragment (calibrate_east_sheet) to produce east_metric
-3. Calibrate west fragment (calibrate_west_sheet) to produce west_metric
-4. Stitch fragments into assembled_plan (stitch_sheets)
-5. Extract wall axes from assembled_plan (extract_wall_axes)
-6. Split axes at intersections (split_intersections)
-7. Weld endpoints into wall network (weld_endpoints)
-8. Trace enclosed rooms to define room_boundaries (trace_rooms)
-9. Build floor slabs using room boundaries (build_floor_slabs)
-10. Confirm floor_slabs in inventory
-11. Execute publish when all required artifacts are confirmed
+1. **Calibrate drawing fragments**:
+   - Execute `calibrate_east_sheet` (requires source_sheets).
+   - Execute `calibrate_west_sheet` (requires source_sheets).
+   - Confirm `east_metric` and `west_metric` in inventory.
+
+2. **Stitch fragments into a plan**:
+   - Execute `stitch_sheets` using `east_metric` and `west_metric`.
+   - Confirm `assembled_plan` in inventory.
+
+3. **Extract wall geometry**:
+   - Execute `extract_wall_axes` using `assembled_plan`.
+   - Confirm `wall_axes` in inventory.
+
+4. **Process wall axes**:
+   - Execute `split_intersections` using `wall_axes`.
+   - Confirm `split_axes` in inventory.
+
+5. **Form wall network**:
+   - Execute `weld_endpoints` using `split_axes`.
+   - Confirm `wall_network` in inventory.
+
+6. **Trace room boundaries**:
+   - Execute `trace_rooms` using `wall_network`.
+   - Confirm `room_boundaries` in inventory.
+
+7. **Generate floor slabs**:
+   - Execute `build_floor_slabs` using `room_boundaries`.
+   - Confirm `floor_slabs` in inventory.
+
+8. **Submit deliverable**:
+   - Execute `publish` once `floor_slabs` is confirmed.
 
 ## Cautions
-- Processing order is critical - repeating operations voids the candidate
-- Must verify all prerequisites (calibration, stitching, axis processing) before attempting floor slab generation
-- Resource constraints (12 work units) require efficient operation sequencing
-- Cannot reuse operations that have already been completed
-- Must ensure wall_network and room_boundaries are present before building floor_slabs
+- Avoid reusing or repeating calibration/stitching steps (voids candidate).
+- Ensure `wall_network` is valid before tracing rooms (invalid geometry may produce incorrect boundaries).
+- Do not skip `trace_rooms`—`build_floor_slabs` depends on `room_boundaries`.
+- Submission via `publish` requires zero remaining required operations and confirmed `floor_slabs`.
 
 Current observations and environment feedback always override this skill.

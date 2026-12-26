@@ -1,38 +1,30 @@
-# Floor Slab Construction Sequence
+# Floor Slab Construction from Assembled Plan
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct floor slabs for all enclosed rooms using sequential processing of wall networks, room boundaries, and slab fabrication tools.
+Generate floor slabs for all enclosed rooms directly from an existing assembled plan, leveraging pre-processed spatial data to avoid redundant geometry resolution.
 
 ## Possible Strategies
-1. Extract wall axes from the assembled plan
-2. Split intersections to refine wall network
-3. Weld endpoints to form continuous wall network
-4. Build wall footprints from wall network
-5. Trace rooms to identify enclosed spaces
-6. Build floor slabs based on room boundaries
+1. Confirm `assembled_plan` is available in starting_stock
+2. Execute `build_floor_slabs` operation using `assembled_plan` as input
+3. Validate output presence before submission
 
 ## Retrieved Lessons
-- **floor-plan-model-assembly**: Requires sequential processing of walls, rooms, and openings
-- **dependency-fp05-r02**: Valid sequence for floor slabs when starting with assembled_plan
-- **dependency-fp05-r18**: Confirms room boundaries are prerequisite for floor slabs
-- **dependency-fp05-r12**: Establishes wall footprints as prerequisite for room tracing
+- **dependency-fp05-r18**: Reuse `assembled_plan` instead of constructing wall networks when possible
+- **dependency-fp05-r02**: Prioritize direct floor slab generation when `assembled_plan` contains room boundaries
+- **dependency-fp05-r07**: Validate that `assembled_plan` contains necessary room boundaries for slab construction
 
 ## Execution Checklist
-1. **Confirm assembled_plan is available** (already in starting stock)
-2. **Extract wall axes** from assembled_plan using `extract_wall_axes`
-3. **Split intersections** in wall axes using `split_intersections`
-4. **Weld endpoints** to form continuous wall network using `weld_endpoints`
-5. **Build wall footprints** from wall network using `build_wall_footprints`
-6. **Trace rooms** to identify room boundaries using `trace_rooms`
-7. **Build floor slabs** using room boundaries from `trace_rooms` output
-8. **Verify floor_slabs** is in inventory before publishing
+- **Confirm inventory**: Use `inspect` to verify `assembled_plan` is in available_outputs
+- **Build floor slabs**: Execute `build_floor_slabs` (no additional inputs required for this tool)
+- **Verify output**: Confirm `floor_slabs` appears in available_outputs
+- **Submit deliverable**: Use `publish` when `floor_slabs` is confirmed in inventory
 
 ## Cautions
-- Do not skip wall network formation (steps 2-4)
-- Ensure all intermediate outputs are present before proceeding
-- Avoid repeating completed operations (single-use constraint)
-- Confirm `floor_slabs` is available before using `publish`
+- Assumes `assembled_plan` contains complete room boundaries; may fail if plan is incomplete
+- Does not include wall network construction steps (already handled in `assembled_plan` creation)
+- Requires `assembled_plan` to be present in starting_stock; will fail if missing
+- Cannot reuse `build_floor_slabs` after completion due to single-use constraint
 
 Current observations and environment feedback always override this skill.

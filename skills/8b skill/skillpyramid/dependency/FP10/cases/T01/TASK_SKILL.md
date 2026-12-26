@@ -1,39 +1,38 @@
-# Complete Floor-Wall Model Assembly
+# Floor-Wall-Door Completion Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a complete architectural model with floors and walls that include all scheduled door openings, ensuring all required outputs are available for submission.
+Construct a complete architectural model with floor slabs, extruded walls, and scheduled door openings using calibrated drawing fragments.
 
 ## Possible Strategies
-1. Generate wall footprints from source sheets
-2. Extrude footprints into wall solids
-3. Resolve door positions in model coordinates
-4. Cut openings in wall solids using door positions
-5. Construct floor slabs for all rooms
-6. Calibrate assembled drawing fragments
-7. Submit complete model with all components
+1. **Assemble and Calibrate**: Use `stitch_sheets` to combine source_sheets into an assembled_plan, then calibrate with `calibrate_mosaic` to align fragments.
+2. **Foundation First**: Build floor slabs (`build_floor_slabs`) and wall footprints (`build_wall_footprints`) before extruding walls.
+3. **Door Integration**: Resolve door positions (`resolve_door_positions`) using room boundaries, then cut openings (`cut_openings`) in wall solids.
+4. **Final Validation**: Confirm all required outputs (`floor_slabs`, `wall_solids`, `walls_with_openings`, `assembled_plan`) are present before publishing.
 
 ## Retrieved Lessons
-- **Extrude-and-Cut Sequence**: Walls must be extruded before openings are cut (from `extrude-and-cut`)
-- **Prerequisite Ordering**: Wall extrusion must precede opening cuts (from `extrude-walls-before-cut-openings`)
-- **Floor Slab Dependency**: Floor slabs require wall solids as input (from `dependency-fp10-r04`)
-- **Calibration Requirement**: Assembled plan fragments need calibration for geometric consistency (from `dependency-fp10-r10`)
+- **Sequential Dependencies**: `build_floor_slabs` and `build_wall_footprints` must precede `extrude_walls` (dependency-fp10-r19).  
+- **Door Position Criticality**: `resolve_door_positions` is required before `cut_openings` (dependency-fp10-r07).  
+- **Assembled Plan Requirement**: `stitch_sheets` and `calibrate_mosaic` ensure alignment of source_sheets (dependency-fp10-r19).  
+- **Publication Conditions**: `publish` requires all artifacts (`floor_slabs`, `walls_with_openings`, `assembled_plan`) to be confirmed (dependency-fp10-r20).  
 
 ## Execution Checklist
-1. **Verify Starting Stock**: Confirm `source_sheets` is available (from task instruction)
-2. **Build Wall Footprints**: Use `build_wall_footprints` to create `wall_footprints`
-3. **Resolve Door Positions**: Execute `resolve_door_positions` to get `door_positions`
-4. **Extrude Walls**: Apply `extrude_walls` with `wall_footprints` to produce `wall_solids`
-5. **Cut Openings**: Use `cut_openings` with `wall_solids` and `door_positions` for `walls_with_openings`
-6. **Build Floor Slabs**: Run `build_floor_slabs` with `room_boundaries` (derived from `trace_rooms`)
-7. **Calibrate Assembled Plan**: Use `calibrate_mosaic` with `assembled_plan` and `metric_mosaic`
-8. **Final Inspection**: Check for `floor_slabs`, `walls_with_openings`, and `assembled_plan` in `available_outputs`
-9. **Submit Model**: Use `publish` when all required outputs are confirmed
+- **Step 1**: Use `stitch_sheets` to assemble source_sheets into `assembled_plan` (required for calibration).  
+- **Step 2**: Calibrate the assembled plan with `calibrate_mosaic` to create `metric_mosaic`.  
+- **Step 3**: Build floor slabs via `build_floor_slabs` to produce `floor_slabs`.  
+- **Step 4**: Construct wall footprints using `build_wall_footprints` to generate `wall_footprints`.  
+- **Step 5**: Extrude walls into solids with `extrude_walls` to create `wall_solids`.  
+- **Step 6**: Resolve door positions with `resolve_door_positions` to determine `door_positions`.  
+- **Step 7**: Cut openings in wall solids using `cut_openings` to form `walls_with_openings`.  
+- **Step 8**: Verify inventory contains `floor_slabs`, `wall_solids`, `walls_with_openings`, and `assembled_plan`.  
+- **Step 9**: Use `publish` to deliver the complete_model only when all required outputs are confirmed.  
 
 ## Cautions
-- **Order Dependency**: Wall extrusion (`extrude_walls`) must precede opening cuts (`cut_openings`)
-- **Prerequisite Checks**: Ensure `wall_footprints` and `door_positions` exist before extrusion/cutting
-- **Calibration Requirement**: `metric_mosaic` must be validated before final submission
-- **Submission Condition**: `publish` only valid when all components (floors, walls, plan) are complete
-- **Resource Limits**: Monitor work units (12 available) and remaining calls (14)
+- **No Skipping Steps**: Omitting `resolve_door_positions` or `stitch_sheets` invalidates the model (dependency-fp10-r07).  
+- **Work Unit Limits**: Monitor remaining work units (initially 12) to avoid exceeding resource limits.  
+- **Call Constraints**: Ensure remaining calls (initially 14) are sufficient for all operations.  
+- **Inventory Validation**: Always inspect (`inspect`) the inventory before critical steps like `publish` to confirm all prerequisites.  
+- **Avoid Redundancy**: Do not repeat completed operations (e.g., recalibrating already assembled sheets).  
+
+Current observations and environment feedback always override this skill.

@@ -3,36 +3,31 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate walls_with_openings by extruding walls, resolving door positions from split axes and wall axes, and cutting openings in sequence.
+Deliver walls with all scheduled openings cut by sequentially extruding walls, resolving door positions, and cutting openings.
 
 ## Possible Strategies
-1. Extrude wall footprints into full-height solids using `extrude_walls`
-2. Resolve door positions using `resolve_door_positions` with wall_solids and assembled_plan
-3. Cut openings in wall solids using `cut_openings` with resolved door positions
+1. **Extrude Walls**: Generate full-height wall solids from wall footprints.
+2. **Resolve Door Positions**: Locate openings using the assembled plan.
+3. **Cut Openings**: Integrate door positions into wall solids to produce `walls_with_openings`.
+4. **Publish**: Export the final deliverable once all prerequisites are met.
 
 ## Retrieved Lessons
-- **resolve-door-positions-cut-openings-workflow**: Requires sequential execution of extrude_walls → resolve_door_positions → cut_openings
-- **split_axes and wall_axes availability**: Must be present for door position resolution
-- **wall_solids dependency**: Required as input for both door position resolution and opening cuts
+- **Dependency Chain**: `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` (validated in dependency-fp04-r19).
+- **Critical Prerequisites**: `assembled_plan` (from starting_stock) is required for `resolve_door_positions`; `wall_solids` (from `extrude_walls`) is required for `cut_openings`.
+- **Failure Mode**: Missing `wall_solids` or `door_positions` prevents successful `cut_openings` (dependency-fp04-r08).
 
 ## Execution Checklist
-1. **Check wall_solids availability**:
-   - If not present, execute `extrude_walls` (requires wall_footprints from starting_stock)
-2. **Validate door positions**:
-   - If door_positions missing, run `resolve_door_positions` with wall_solids and assembled_plan
-3. **Execute cut_openings**:
-   - Apply `cut_openings` to wall_solids using door_positions to produce walls_with_openings
-4. **Confirm output**:
-   - Verify walls_with_openings is in available_outputs
-   - Ensure all intermediate outputs (wall_solids, door_positions) are present
-5. **Finalize**:
-   - Use `publish` to submit deliverable when all requirements are met
+- **Check Inventory**: Confirm `wall_axes` (from starting_stock) and `assembled_plan` (from starting_stock) are available.
+- **Build Wall Footprints**: Execute `build_wall_footprints` to produce `wall_footprints` (required for `extrude_walls`).
+- **Extrude Walls**: Use `extrude_walls` with `wall_footprints` to generate `wall_solids` (required for `cut_openings`).
+- **Resolve Door Positions**: Run `resolve_door_positions` with `assembled_plan` to obtain `door_positions` (required for `cut_openings`).
+- **Cut Openings**: Perform `cut_openings` using `wall_solids` and `door_positions` to produce `walls_with_openings`.
+- **Publish**: Use `publish` only if `walls_with_openings` is confirmed in inventory and work units/calls remain sufficient.
 
 ## Cautions
-- Requires wall_footprints as prerequisite for extrude_walls (not listed in starting_stock)
-- Split_axes and wall_axes must be available for door position resolution
-- Cannot omit door position resolution between extrusion and opening cuts
-- Failure to include wall_solids voids the candidate
-- Ensure remaining work_units (12) and calls (14) are sufficient for all operations
+- **Missing Inputs**: If `wall_solids` or `door_positions` are absent, `cut_openings` will fail. Verify all prerequisites before proceeding.
+- **Work Units**: Monitor remaining work units (initially 12). Each tool call consumes 1 work unit; ensure sufficient units for all steps.
+- **Call Limits**: 14 calls are available. Avoid redundant steps (e.g., reusing completed tools) to preserve call limits.
+- **Inventory Checks**: Always inspect (`inspect`) to confirm outputs are present before dependent steps.
 
 Current observations and environment feedback always override this skill.

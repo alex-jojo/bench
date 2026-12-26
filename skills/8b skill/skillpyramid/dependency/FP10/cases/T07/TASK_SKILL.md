@@ -1,34 +1,38 @@
-# Create Walls with Openings
+# Wall Openings Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `walls_with_openings` by extruding wall footprints into full-height solids and cutting openings based on resolved door positions.
+Deliver walls with scheduled openings cut by sequentially processing wall data, resolving door positions, and executing openings on wall solids.
 
 ## Possible Strategies
-1. Ensure wall footprints are established from the supplied `assembled_plan`
-2. Resolve door positions from scheduled openings
-3. Extrude walls to create full-height solids
-4. Cut openings using resolved door positions
+1. Extract wall axes from the assembled_plan to establish structural framework.
+2. Split axes at intersections and weld endpoints to form a coherent wall network.
+3. Build wall footprints and extrude them into full-height wall solids.
+4. Resolve door positions from the schedule to determine opening locations.
+5. Cut openings in wall solids using resolved door positions to produce walls_with_openings.
+6. Publish the final output once all requirements are met.
 
 ## Retrieved Lessons
-- **Mandatory Order**: `extrude_walls` must precede `cut_openings` (from `extrude-walls-before-cut-openings`)
-- **Dependency Chain**: `resolve_door_positions` is required for accurate opening placement (from `extrude-and-cut`)
-- **Wall Footprints Requirement**: `build_wall_footprints` is needed if footprints aren't already available (from `dependency-fp10-r05`)
-- **No Redundancy**: Avoid unnecessary steps like `split_intersections` or `weld_endpoints`
+- **dependency-fp10-r18**: Requires `build_wall_footprints → extrude_walls → resolve_door_positions → cut_openings` sequence with wall_solids and door_positions as prerequisites.
+- **dependency-fp10-r05**: Confirms `resolve_door_positions` must precede `cut_openings` and validates the necessity of `wall_solids` for openings.
+- **dependency-fp10-r19**: Emphasizes sequential construction of floor/wall components, ensuring intermediate outputs like `wall_solids` are available before openings are cut.
 
 ## Execution Checklist
-- **Check Inventory**: Confirm `assembled_plan` and `source_sheets` are available from starting stock
-- **Build Wall Footprints**: If `wall_footprints` missing, execute `build_wall_footprints`
-- **Resolve Door Positions**: Execute `resolve_door_positions` to locate openings in model coordinates
-- **Extrude Walls**: Apply `extrude_walls` to generate `wall_solids` from `wall_footprints`
-- **Cut Openings**: Use `cut_openings` with `wall_solids` and `door_positions` to produce `walls_with_openings`
-- **Verify Output**: Confirm `walls_with_openings` appears in `available_outputs` before submission
+- **Check**: Confirm `assembled_plan` and `source_sheets` are in starting_stock.  
+- **Action**: `extract_wall_axes` → Verify `wall_axes` is available.  
+- **Action**: `split_intersections` → Confirm `split_axes` produced.  
+- **Action**: `weld_endpoints` → Ensure `wall_network` is generated.  
+- **Action**: `build_wall_footprints` → Check `wall_footprints` output.  
+- **Action**: `extrude_walls` → Validate `wall_solids` created.  
+- **Action**: `resolve_door_positions` → Confirm `door_positions` available.  
+- **Action**: `cut_openings` → Produce `walls_with_openings` as required output.  
+- **Action**: `publish` → Execute only when `walls_with_openings` is confirmed in inventory.
 
 ## Cautions
-- **Single-Use Constraint**: Repeating any processing step voids the candidate
-- **Prerequisite Check**: Cannot proceed without valid `wall_solids` or `door_positions`
-- **Work Unit Limit**: Monitor remaining work units (12 available)
-- **Submission Only**: Use `publish` when all artifacts are validated in `available_outputs`
+- **Resource Limits**: Ensure remaining_calls ≥ 5 and work_units ≥ 8 to avoid premature termination.  
+- **Order Sensitivity**: Skipping `extrude_walls` or `resolve_door_positions` will void the candidate.  
+- **Inventory Checks**: Reuse `assembled_plan` and `source_sheets` without reprocessing.  
+- **Failure Mode**: If `walls_with_openings` is missing, restart from `extract_wall_axes` with updated inputs.  
 
 Current observations and environment feedback always override this skill.

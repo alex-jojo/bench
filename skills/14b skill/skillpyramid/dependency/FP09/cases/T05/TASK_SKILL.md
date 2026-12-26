@@ -1,37 +1,31 @@
-# Cut Scheduled Wall Openings
+# Wall Model with Openings Assembly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `walls_with_openings` by extruding walls, resolving door positions, and cutting openings, assuming structural base preparation is already completed.
+Deliver structural wall models with all scheduled openings cut (`walls_with_openings`) from calibrated plan data.
 
 ## Possible Strategies
-1. Confirm `assembled_plan` and `split_axes` are available from starting_stock.
-2. Generate `wall_network` by welding wall axes endpoints.
-3. Build wall footprints if missing.
-4. Extrude walls to create `wall_solids`.
-5. Resolve door positions to map openings.
-6. Cut openings in wall solids to produce `walls_with_openings`.
-7. Submit deliverable via `publish`.
+Follow a dependency chain to ensure wall geometry is defined, openings are positioned, and then cut into the solids. Key steps include building wall footprints, extruding walls, resolving door positions, and cutting openings.
 
 ## Retrieved Lessons
-- **process-structural-axes**: Ensures calibration of drawing fragments and processing of wall axes as a foundational step.
-- **dependency-fp09-r04**: Emphasizes extruding walls before cutting openings to maintain workflow integrity.
-- **dependency-fp09-r05**: Highlights the necessity of resolving door positions prior to cutting openings for accurate mapping.
+- **model-assembly-structural-workflow**: Confirms the need to calibrate fragments, extract axes, weld endpoints, and resolve door positions before cutting openings.
+- **dependency-fp09-r05**: Validates the sequence `build_wall_footprints → extrude_walls → resolve_door_positions → cut_openings` as required for `walls_with_openings`.
+- **dependency-fp09-r14**: Highlights that `resolve_door_positions` must precede `cut_openings` and that `split_intersections` must precede `weld_endpoints`.
 
 ## Execution Checklist
-1. Verify `assembled_plan` and `split_axes` are in inventory (already present in starting_stock).
-2. Use `weld_endpoints` on `wall_axes` to generate `wall_network` if missing.
-3. If `wall_footprints` is not in inventory, call `build_wall_footprints`.
-4. Run `extrude_walls` using `wall_footprints` to produce `wall_solids`.
-5. Execute `resolve_door_positions` to generate `door_positions`.
-6. Call `cut_openings` with `wall_solids` and `door_positions` to produce `walls_with_openings`.
-7. Confirm `walls_with_openings` is in inventory and use `publish` to submit the deliverable.
+1. **Verify prerequisites**: Use `inspect` to confirm `assembled_plan`, `split_axes`, and `wall_axes` are in inventory (already present in starting_stock).
+2. **Build wall footprints**: Execute `build_wall_footprints` to generate `wall_footprints` (required input for `extrude_walls`).
+3. **Generate wall solids**: Run `extrude_walls` to create `wall_solids` (required input for `cut_openings`).
+4. **Resolve door positions**: Execute `resolve_door_positions` to generate `door_positions` (required input for `cut_openings`).
+5. **Cut openings**: Run `cut_openings` to produce `walls_with_openings` (the required deliverable).
+6. **Final verification**: Confirm `walls_with_openings` is in inventory and all steps completed without error.
+7. **Publish deliverable**: Use `publish` only when `walls_with_openings` is confirmed.
 
 ## Cautions
-- Do not repeat `extrude_walls` or `cut_openings` after outputs are confirmed, as this voids the candidate.
-- Ensure `door_positions` is available before calling `cut_openings`.
-- Structural base preparation (via `process-structural-axes`) must be completed before proceeding.
-- Verify `wall_network` is available for wall extrusion; if missing, generate it via `weld_endpoints`.
+- Repeating completed operations (e.g., `extrude_walls` if `wall_solids` already exists) voids the workflow.
+- `resolve_door_positions` must precede `cut_openings`; reversing this order will fail.
+- Work unit limits (12 available) must be respected across all operations.
+- `publish` is invalid unless `walls_with_openings` is explicitly in inventory.
 
 Current observations and environment feedback always override this skill.

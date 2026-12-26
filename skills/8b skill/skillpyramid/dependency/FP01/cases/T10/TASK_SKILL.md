@@ -1,36 +1,38 @@
-# Deliver Door Positions in Model Coordinates
+# Deliver Door Positions from Source Sheets
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate door positions in model coordinates from architectural drawings by constructing a wall network and resolving door placements.
+Generate door positions in model coordinates from fragmented source sheets through sequential calibration, assembly, and wall network processing.
 
 ## Possible Strategies
-1. **Stitch Fragments**: Register source sheets into an assembled plan using `stitch_sheets`.
-2. **Extract Wall Axes**: Derive wall axes from the assembled plan via `extract_wall_axes`.
-3. **Split Intersections**: Break axes at crossings with `split_intersections`.
-4. **Form Wall Network**: Join endpoints into a network using `weld_endpoints`.
-5. **Resolve Positions**: Locate door openings in model coordinates with `resolve_door_positions`.
-6. **Publish Output**: Export the final `door_positions` artifact.
+1. Calibrate east and west fragments to create a unified coordinate system
+2. Stitch calibrated fragments into an assembled plan
+3. Extract and split wall axes to create a structured network
+4. Weld endpoints to form continuous wall networks
+5. Resolve door positions using the wall network
 
 ## Retrieved Lessons
-- **Wall Network Dependency**: `resolve_door_positions` requires `wall_network` (from `weld_endpoints`) as a prerequisite (dependency-fp01-r01).
-- **Sequential Processing**: Wall axes must be split and welded before resolving door positions (dependency-fp01-r13).
-- **Fragment Alignment**: Source sheets must be stitched into an assembled plan before wall processing (hierarchical-model-completion-workflow).
+- **Calibration First**: Must calibrate both fragments (`calibrate_east_sheet`, `calibrate_west_sheet`) before stitching
+- **Sequential Dependencies**: Wall axes extraction (`extract_wall_axes`) and intersection splitting (`split_intersections`) are prerequisites for endpoint welding
+- **Network Required**: Door position resolution (`resolve_door_positions`) requires a valid wall network (`weld_endpoints` output)
+- **Publication Guardrail**: `publish` is only valid when `door_positions` is available in inventory
 
 ## Execution Checklist
-- **Confirm Input**: Ensure `source_sheets` is available in starting_stock.
-- **Stitch Sheets**: Use `stitch_sheets` to create `assembled_plan` (required for wall axis extraction).
-- **Extract Axes**: Run `extract_wall_axes` on `assembled_plan` to generate `wall_axes`.
-- **Split Axes**: Apply `split_intersections` to `wall_axes` for `split_axes`.
-- **Weld Endpoints**: Use `weld_endpoints` on `split_axes` to produce `wall_network`.
-- **Resolve Doors**: Execute `resolve_door_positions` with `wall_network` to obtain `door_positions`.
-- **Publish Output**: Call `publish` only when `door_positions` is confirmed in inventory.
+- Confirm `source_sheets` is in starting_stock
+- Execute `calibrate_east_sheet` and `calibrate_west_sheet` to produce `east_metric` and `west_metric`
+- Run `stitch_sheets` to create `assembled_plan`
+- Perform `extract_wall_axes` to generate `wall_axes`
+- Execute `split_intersections` to produce `split_axes`
+- Run `weld_endpoints` to create `wall_network`
+- Call `resolve_door_positions` using `wall_network` to generate `door_positions`
+- Use `publish` when `door_positions` is confirmed in inventory
 
 ## Cautions
-- **Missing Fragments**: If `source_sheets` are incomplete, stitching will fail, halting subsequent steps.
-- **Invalid Order**: Skipping `stitch_sheets` or `weld_endpoints` will prevent `resolve_door_positions` from succeeding.
-- **Resource Limits**: Monitor remaining calls (14 available) and work units (12) to avoid exceeding limits during sequential steps.
-- **No Reuse**: All steps must be executed from scratch; prior outputs cannot be reused due to single-use processing rules.
+- Missing any intermediate output (e.g., `assembled_plan`, `wall_network`) will block door position resolution
+- Single-use operations cannot be repeated - ensure all steps are executed once
+- Publication fails if `door_positions` is not available in inventory
+- Work units are limited (12 available) - optimize step order to avoid overuse
+- Do not skip calibration or network creation steps even if door positions appear directly available
 
 Current observations and environment feedback always override this skill.

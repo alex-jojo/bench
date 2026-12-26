@@ -1,22 +1,24 @@
 ---
 name: dependency-fp11-r13
 description: |
-  Skill: Floor Slab Construction Sequence
+  Skill: Sequential Processing for Floor Slabs
 ---
 
-### Skill: Floor Slab Construction Sequence  
-**Supported Rule**: To produce `floor_slabs`, the sequence `weld_endpoints → trace_rooms → build_floor_slabs` is required.  
-**Applicability**: Valid when `wall_network`, `room_boundaries`, and `floor_slabs` are the target outputs, and the starting inventory includes `assembled_plan`, `split_axes`, `wall_axes`, and calibration metrics (`east_metric`, `west_metric`).  
+### Skill: Sequential Processing for Floor Slabs  
+**Supported Rules**:  
+1. **Wall Network Prerequisite**: `weld_endpoints` must be executed before `trace_rooms` to ensure wall connectivity for room boundary identification.  
+2. **Room Boundaries Dependency**: `trace_rooms` must precede `build_floor_slabs` to define enclosed spaces for slab generation.  
+3. **Publish Condition**: `publish` requires all outputs (`floor_slabs`, `room_boundaries`, `wall_network`) to be present in the inventory.  
+
+**Applicability**:  
+Valid for work orders requiring `floor_slabs` as the deliverable, provided starting_stock includes `assembled_plan`, `split_axes`, `wall_axes`, and calibrated fragments (`east_metric`, `west_metric`).  
+
 **Unresolved Cases**:  
-- Alternative orderings (e.g., `trace_rooms` before `weld_endpoints`) may fail if `wall_network` is missing.  
-- If `room_boundaries` are already available externally, `trace_rooms` might be skipped, but this is untested.  
-**Cited Evidence**: Trajectory `R13` confirms success with the stated sequence, but does not rule out other valid workflows.  
+- **Alternative Path**: Could `trace_rooms` bypass `weld_endpoints` if wall connectivity is already implied by `wall_axes` or `split_axes`?  
+- **Tool Redundancy**: Is `weld_endpoints` strictly necessary, or could `wall_solids` or `wall_footprints` suffice for room tracing?  
 
-**Observations**:  
-- `weld_endpoints` (step 1) generates `wall_network`, enabling `trace_rooms` (step 2) to produce `room_boundaries`.  
-- `build_floor_slabs` (step 3) requires `room_boundaries` as input, validated by the final `floor_slabs` output.  
-- The sequence avoids redundant steps (e.g., no need to re-calibrate fragments or extrude walls).  
+**Cited Evidence**:  
+- Trajectory R13 successfully used `weld_endpoints → trace_rooms → build_floor_slabs` to achieve `task_success`.  
+- Evidence rules out skipping `weld_endpoints`, as its absence would void the wall network required for room boundary extraction.  
 
-**Excluded Possibility**:  
-- The trajectory rules out building `floor_slabs` without `room_boundaries` or `wall_network`, as those outputs are prerequisites.  
-- Reusing unprocessed outputs (e.g., `assembled_plan` directly) is invalid, as shown by the step-by-step dependency chain.
+**Limitation**: This sequence is provisional; other workflows (e.g., using `wall_solids` directly) may also work but were untested in this instance.

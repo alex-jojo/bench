@@ -1,27 +1,36 @@
 ---
 name: dependency-fp05-r07
 description: |
-  Provisional Skill: **Room Floor Slab Workflow**
+  Floor Slab Construction Workflow with Wall Network Prerequisite
 ---
 
-### Provisional Skill: **Room Floor Slab Workflow**
+# Floor Slab Construction Workflow with Wall Network Prerequisite
 
-**Supported Rules:**  
-- To deliver `floor_slabs`, the workflow must include:  
-  1. Calibrating both east and west fragments (`calibrate_east_sheet`, `calibrate_west_sheet`) to produce `east_metric` and `west_metric`.  
-  2. [reuse skill: wall-network-preparation | when: assembled_plan available | provides: wall_network]  
-  3. Tracing enclosed rooms (`trace_rooms`) to produce `room_boundaries`.  
-  4. Building floor slabs (`build_floor_slabs`) using `room_boundaries` as input.  
+## Purpose
+Generate structurally accurate floor slabs by calibrating drawing fragments, extracting wall axes, and reusing a validated wall network construction process as a prerequisite for room boundary tracing.
 
-**Applicability:**  
-- Observed in **trajectory R07**: Calibration completed, but `floor_slabs` were not generated before submission. The attempt to `publish` failed because `floor_slabs` were missing from the inventory. The required output `floor_slabs` depends on `room_boundaries`, which requires `trace_rooms` (not executed in R07).  
+## When to Use
+When delivering `floor_slabs` after calibrating drawing fragments and extracting wall axes. Requires a connected wall network for room boundary derivation.
 
-**Unresolved Cases:**  
-- **Untested possibility**: Whether `trace_rooms` is strictly required for `room_boundaries` (trajectory R07 skipped this step).  
-- **Evidence rules out**: Publishing without `floor_slabs` in inventory (R07’s failed submission confirms this).  
+## Inputs / Expected Context
+- `calibrate_east_sheet` and `calibrate_west_sheet` outputs (east_metric, west_metric)
+- `stitch_sheets` output (assembled_plan)
+- `extract_wall_axes` output (wall_axes)
 
-**Alternative Explanations:**  
-- If `trace_rooms` or `build_floor_slabs` were omitted due to missing inputs (e.g., incomplete wall network), the task would still fail.  
+## Workflow
+1. Calibrate east/west fragments (`calibrate_east_sheet`, `calibrate_west_sheet`) and stitch into an assembled plan (`stitch_sheets`)
+2. Extract wall axes (`extract_wall_axes`) to define structural boundaries
+3. [reuse skill: wall-network-construction | when: wall axes extracted | provides: connected wall network] to derive `wall_network` as a prerequisite for room boundary tracing
+4. Trace rooms using `trace_rooms` to generate `room_boundaries`
+5. Build floor slabs using `build_floor_slabs`
 
-**Cited Trajectory:**  
-- **R07**: Calibration completed but `floor_slabs` missing; `publish` rejected.
+## Verification
+Confirm `floor_slabs` is present in available_outputs and `wall_network` is validated as a continuous structural framework before room boundary tracing.
+
+## Constraints / Guardrails
+- Must follow `extract_wall_axes` → [reuse wall-network-construction] → `trace_rooms` → `build_floor_slabs` order
+- Cannot reuse incomplete `wall_axes` inputs for wall network construction
+- Output `floor_slabs` is irreversibly consumed by downstream operations
+
+## Output
+`floor_slabs` - Structurally accurate floor slabs derived from validated room boundaries

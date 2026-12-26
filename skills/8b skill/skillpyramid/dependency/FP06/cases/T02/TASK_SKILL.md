@@ -1,30 +1,25 @@
-# Door Position Resolution Workflow
+# Door Position Resolution Skill
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate precise door positions in model coordinates using available wall network and axis data, then finalize the deliverable.
+Resolve door positions in model coordinates using wall network data and metric calibration to fulfill the target deliverable.
 
 ## Possible Strategies
-1. Verify door_positions is not already available in the inventory
-2. Execute resolve_door_positions using wall_network and split_axes from starting_stock
-3. Confirm door_positions is successfully generated
-4. Submit final deliverable via publish
+Leverage the wall-preparation-sequence to generate door_positions, as it encapsulates the necessary steps for coordinate alignment with existing wall network and metric calibration artifacts.
 
 ## Retrieved Lessons
-- **Dependency-fp06-r01** confirms resolve_door_positions requires wall_network and split_axes as inputs
-- **Complete-model-sequence** shows door position resolution as a critical final step before publication
-- **Dependency-fp06-r16** validates that wall_network is foundational for accurate door placement
+- **wall-preparation-sequence**: Provides a validated workflow to generate door_positions using wall_network and metric_mosaic.
+- **dependency-fp06-r13**: Requires door_positions to be resolved before publication, ensuring the output is available for final submission.
+- **dependency-fp06-r01**: Confirms that wall-preparation-sequence must be executed after metric_mosaic calibration and before publication.
 
 ## Execution Checklist
-- [ ] Inspect inventory to confirm door_positions is not already present
-- [ ] Execute `resolve_door_positions` using available wall_network and split_axes
-- [ ] Verify door_positions is in confirmed inventory
-- [ ] Use `publish` when door_positions is the sole required output
+1. **Confirm Prerequisites**: Verify `assembled_plan` and `metric_mosaic` are available in the inventory.
+2. **Execute Wall Preparation**: Run `wall-preparation-sequence` to generate `door_positions` (this includes resolving door positions via coordinate alignment).
+3. **Validate Output**: Confirm `door_positions` is present in the inventory after execution.
+4. **Publish Deliverable**: Use `publish` to export the deliverable once all required outputs are confirmed.
 
 ## Cautions
-- Ensure wall_network and split_axes are available before attempting resolution
-- Do not execute if door_positions already exists in inventory
-- Verify no prior calibration steps (like calibrate_mosaic) are required, as starting_stock already includes necessary fragments
-
-Current observations and environment feedback always override this skill.
+- Ensure `assembled_plan` and `metric_mosaic` are available before initiating the sequence.
+- Do not repeat processing steps after completion due to single-use rules.
+- Verify `door_positions` is in the inventory before calling `publish` to avoid invalid action formats.

@@ -1,34 +1,49 @@
-# Wall Openings Processing Workflow
+# Wall Preparation with Openings
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate walls_with_openings by sequentially extruding walls from footprints, resolving door positions using axis data, and cutting openings in wall solids.
+Prepare walls with scheduled openings by constructing a wall network from fragmented drawings, resolving door positions, extruding walls into solids, and cutting openings based on resolved positions.
 
 ## Possible Strategies
-1. Use split_intersections and weld_endpoints to form wall_network from available split_axes and wall_axes
-2. Build wall footprints and extrude them to create wall_solids
-3. Resolve door positions using wall_solids and metric calibration
-4. Cut openings in wall_solids using resolved door positions
+1. **Construct Wall Network**: Use existing `split_axes` and `wall_axes` to weld endpoints and form a coherent `wall_network`.
+2. **Resolve Door Positions**: Leverage calibrated fragments (`east_metric`, `west_metric`) and the resolved `wall_network` to determine door placements.
+3. **Extrude Walls**: Generate full-height wall solids from footprints derived from the wall network.
+4. **Cut Openings**: Apply resolved door positions to wall solids to produce `walls_with_openings`.
 
 ## Retrieved Lessons
-- **floor-plan-model-assembly**: Sequential processing of walls and openings is critical
-- **dependency-fp05-r14**: Split_intersections → weld_endpoints → build_wall_footprints → extrude_walls → resolve_door_positions → cut_openings is the required sequence
-- **dependency-fp05-r19**: Extrude_walls must precede cut_openings; wall_solids are mandatory for door positioning
+- **Wall Network Construction**: Requires `split_axes` and `wall_axes` as inputs. Use `weld_endpoints` to create `wall_network` (from `dependency-fp05-r14`).
+- **Door Position Dependency**: `resolve_door_positions` depends on `wall_network` (from `dependency-fp05-r11`).
+- **Sequential Workflow**: `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` (from `dependency-fp05-r14`).
 
 ## Execution Checklist
-1. **Split Intersections**: Use `split_intersections` with `split_axes` (available in starting stock)
-2. **Weld Endpoints**: Apply `weld_endpoints` to `wall_axes` (available in starting stock) to create wall_network
-3. **Build Wall Footprints**: Execute `build_wall_footprints` using wall_network output
-4. **Extrude Walls**: Run `extrude_walls` on wall_footprints output to produce wall_solids
-5. **Resolve Door Positions**: Use `resolve_door_positions` with wall_solids and east/west metric data
-6. **Cut Openings**: Apply `cut_openings` to wall_solids and door_positions outputs
+1. **Verify Wall Network**:  
+   - If `wall_network` is missing, execute `weld_endpoints` on `split_axes` to create it.  
+   - Confirm `wall_network` is in `available_outputs`.
+
+2. **Build Wall Footprints**:  
+   - Execute `build_wall_footprints` using `wall_network` as input.  
+   - Ensure `wall_footprints` is generated.
+
+3. **Extrude Walls**:  
+   - Run `extrude_walls` with `wall_footprints` to produce `wall_solids`.  
+   - Confirm `wall_solids` is in `available_outputs`.
+
+4. **Resolve Door Positions**:  
+   - Use `resolve_door_positions` with `wall_network` and calibrated fragments (`east_metric`, `west_metric`) to generate `door_positions`.  
+   - Verify `door_positions` is available.
+
+5. **Cut Openings**:  
+   - Apply `cut_openings` to `wall_solids` using `door_positions` to produce `walls_with_openings`.  
+   - Confirm `walls_with_openings` is in `available_outputs`.
+
+6. **Publish Deliverable**:  
+   - Use `publish` to export `walls_with_openings` once all prerequisites are met.  
+   - Ensure no missing inputs or repeated operations.
 
 ## Cautions
-- Requires all prerequisite outputs (split_axes, wall_axes) from starting stock
-- Missing any intermediate output (e.g., wall_network) will block subsequent steps
-- Cannot repeat processing steps - each tool is single-use
-- Ensure wall_solids are available before resolving door positions
-- Verify all required outputs are present before using `publish`
-
+- **No Repeats**: Avoid rerunning completed steps (e.g., `weld_endpoints` or `resolve_door_positions`).  
+- **Metric Calibration**: Ensure `east_metric` and `west_metric` are available for accurate door positioning.  
+- **Inventory Checks**: Always verify intermediate outputs (`wall_network`, `wall_solids`, `door_positions`) before proceeding.  
+- **Submission Readiness**: `publish` requires `walls_with_openings` to be fully confirmed in `available_outputs`.  
 Current observations and environment feedback always override this skill.

@@ -1,30 +1,59 @@
-# Wall Openings Workflow
+# Wall Preparation with Openings
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate walls_with_openings by sequentially extruding walls, resolving door positions using axis data, and cutting openings in wall solids.
+Prepare walls with scheduled openings by sequentially extruding wall footprints, resolving door positions, and cutting openings using available axes and calibration data.
 
 ## Possible Strategies
-1. Extrude wall footprints to create full-height wall solids (`wall_solids`)
-2. Resolve door positions using split axes and metric calibration
-3. Cut scheduled openings in wall solids using resolved door positions
+1. Use `build_wall_footprints` to establish foundational wall structures
+2. Extrude walls into full-height solids using `extrude_walls`
+3. Resolve door positions with `resolve_door_positions` using split axes and metric calibration
+4. Cut openings in wall solids with `cut_openings`
 
 ## Retrieved Lessons
-- **Wall Extrusion**: `extrude_walls` requires `wall_footprints` from starting stock (implicit in workflow)
-- **Door Positioning**: `resolve_door_positions` uses `split_axes` and `metric_mosaic` for coordinate alignment
-- **Opening Cut**: `cut_openings` needs both `wall_solids` and `door_positions` as prerequisites
+- **dependency-fp12-r13**: Requires `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` sequence
+- **dependency-fp12-r18**: Emphasizes axis splitting before opening cuts
+- **dependency-fp12-r09**: Confirms wall extrusion must precede opening operations
+- **dependency-fp12-r17**: Highlights publication requirements for wall solids and door positions
 
 ## Execution Checklist
-- [ ] Confirm `wall_solids` is available (from `extrude_walls` using `wall_footprints`)
-- [ ] Execute `resolve_door_positions` with `split_axes` and `metric_mosaic` to get `door_positions`
-- [ ] Run `cut_openings` on `wall_solids` with `door_positions` to produce `walls_with_openings`
-- [ ] Verify `walls_with_openings` appears in `available_outputs` via `inspect`
-- [ ] Use `publish` when all required outputs (`walls_with_openings`, `assembled_plan`, `metric_mosaic`) are confirmed
+1. **Verify Prerequisites**: Confirm `assembled_plan`, `metric_mosaic`, `split_axes`, and `wall_axes` are available (starting stock)
+2. **Build Wall Footprints**: 
+   - Action: `build_wall_footprints`
+   - Input: None (automatically derived from starting stock)
+   - Output: `wall_footprints`
+   - Check: Confirm `wall_footprints` appears in available_outputs
+3. **Extrude Walls**: 
+   - Action: `extrude_walls`
+   - Input: `wall_footprints` (from previous step)
+   - Output: `wall_solids`
+   - Check: Confirm `wall_solids` appears in available_outputs
+4. **Resolve Door Positions**: 
+   - Action: `resolve_door_positions`
+   - Input: `split_axes` (from starting stock) + `metric_mosaic` (from starting stock)
+   - Output: `door_positions`
+   - Check: Confirm `door_positions` appears in available_outputs
+5. **Cut Openings**: 
+   - Action: `cut_openings`
+   - Input: `wall_solids` (from step 3) + `door_positions` (from step 4)
+   - Output: `walls_with_openings`
+   - Check: Confirm `walls_with_openings` appears in available_outputs
+6. **Final Inspection**: 
+   - Action: `inspect`
+   - Input: None
+   - Output: Available_outputs list
+   - Check: Confirm `walls_with_openings` is present and no errors
+7. **Publish Deliverable**: 
+   - Action: `publish`
+   - Input: `walls_with_openings` (from step 5)
+   - Output: Task completion
 
 ## Cautions
-- Requires `wall_solids` as input for `cut_openings`; missing inputs void workflow
-- Must execute `resolve_door_positions` before `cut_openings` for accurate openings
-- Starting stock includes `split_axes` and `metric_mosaic` for calibration
-- Final `publish` requires all artifacts in inventory with remaining calls ≥ 1
+- Avoid repeating `extrude_walls` if `wall_solids` already exists
+- Verify `split_axes` compatibility with `metric_mosaic` calibration
+- Monitor work unit consumption (12 units available)
+- If `walls_with_openings` is missing, recheck door position resolution
+- Do not skip `resolve_door_positions` even if door data appears implicit
+
 Current observations and environment feedback always override this skill.

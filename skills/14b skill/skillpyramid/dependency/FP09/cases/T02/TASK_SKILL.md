@@ -1,27 +1,28 @@
-# Resolve Door Positions in Structural Plan
+# Resolve Door Positions in Model Coordinates
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve scheduled door positions in model coordinates using an already-prepared structural base (assembled_plan, split_axes, wall_network).
+Resolve door positions in model coordinates from a pre-assembled floor plan with existing wall network data
 
 ## Possible Strategies
-Leverage existing structural plan elements to directly resolve door positions without recalibrating fragments or reprocessing axes.
+Leverage pre-assembled plan components to directly resolve door positions without recalibrating fragments or rebuilding wall networks
 
 ## Retrieved Lessons
-- process-structural-axes: Structural calibration and axis processing are foundational for coordinate resolution
-- dependency-fp09-r01: Door position resolution depends on a structured wall network
-- dependency-fp09-r17: Wall network assembly is prerequisite for model coordinate calculations
+- "model-assembly-structural-workflow" establishes that wall_network is prerequisite for door positioning
+- "dependency-fp09-r15" confirms resolve_door_positions must be called after wall_network is confirmed
+- "dependency-fp09-r01" shows assembled_plan enables direct door position resolution without recalibrating fragments
 
 ## Execution Checklist
-1. Confirm assembled_plan, split_axes, and wall_network are present in starting_stock
-2. Execute resolve_door_positions tool to produce door_positions
-3. Verify door_positions is in confirmed inventory
-4. Use publish tool to submit deliverable
+1. Confirm wall_network is in inventory (already present in starting_stock)
+2. Execute resolve_door_positions to generate door_positions
+3. Verify door_positions appears in available_outputs
+4. Use publish tool when door_positions is confirmed
 
 ## Cautions
-- Ensure wall_network is fully formed before resolving positions
-- Verify split_axes integrity for accurate coordinate mapping
-- Avoid redundant processing of already-calibrated fragments
+- Do not attempt to rebuild wall_network - it's already confirmed in starting_stock
+- Skip calibration steps as east_metric/west_metric are already available
+- Avoid redundant processing of assembled_plan or split_axes
+- Ensure resolve_door_positions is called before attempting submission
 
 Current observations and environment feedback always override this skill.

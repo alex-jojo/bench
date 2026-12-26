@@ -1,31 +1,31 @@
-# Generate Room Floor Slabs  
+# Floor Slab Generation from Assembled Plan  
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
 ## Purpose  
-Deliver `floor_slabs` for all enclosed rooms by tracing room boundaries from the `assembled_plan` and executing slab generation.  
+Generate floor slabs for enclosed rooms using an assembled plan with pre-defined room boundaries.  
 
 ## Possible Strategies  
-1. **Trace room boundaries** using `trace_rooms` to define enclosed spaces.  
-2. **Generate floor slabs** via `build_floor_slabs` after confirming room boundaries.  
-3. **Verify inventory** for `floor_slabs` before submission.  
+1. Confirm the assembled_plan is available and contains room boundary data.  
+2. If room boundaries are not explicitly defined, generate them via `trace_rooms` using the assembled_plan.  
+3. Execute `build_floor_slabs` to produce the required output.  
+4. Submit via `publish` once `floor_slabs` is confirmed in inventory.  
 
 ## Retrieved Lessons  
-- **assemble-complete-floor-plan-model**: Confirms that wall geometry processing (e.g., `trace_rooms`) must precede floor slab generation.  
-- **dependency-fp08-r15**: Highlights that `build_floor_slabs` requires `room_boundaries` as a prerequisite.  
-- **dependency-fp08-r08**: Validates that `build_floor_slabs` is the sole tool for producing `floor_slabs`.  
+- **dependency-fp08-r02**: Assumes `assembled_plan` includes metric calibration and room boundaries; avoids redundant fragment calibration.  
+- **dependency-fp08-r12**: Highlights the need for `room_boundaries` before `build_floor_slabs`, even if `assembled_plan` is present.  
+- **dependency-fp08-r09**: Confirms `trace_rooms` may be required if room boundaries are not explicitly in starting_stock.  
 
 ## Execution Checklist  
-1. **Inspect inventory** to confirm `assembled_plan` and check for existing `room_boundaries`.  
-   - If missing, execute `trace_rooms` to generate `room_boundaries`.  
-2. **Execute `build_floor_slabs`** to produce `floor_slabs` for all enclosed rooms.  
-3. **Verify `floor_slabs`** is in `available_outputs` via `inspect`.  
-4. **Use `publish`** only when `floor_slabs` is confirmed and no further processing is required.  
+1. **Inspect** available_outputs to confirm presence of `room_boundaries`.  
+   - If missing, execute `trace_rooms` to derive room boundaries from `assembled_plan`.  
+2. **Execute `build_floor_slabs`** to generate floor slabs for enclosed rooms.  
+3. **Verify** `floor_slabs` is in confirmed inventory.  
+4. **Publish** the deliverable using the `publish` tool.  
 
 ## Cautions  
-- **Room boundaries must be traced** before slab generation; skipping this voids the candidate.  
-- **Avoid redundant processing** (e.g., re-running `trace_rooms` if `room_boundaries` already exist).  
-- **Do not assume `floor_slabs` is generated** without explicitly calling `build_floor_slabs`.  
-- **Submission requires `floor_slabs`** in inventory; verify via `inspect` before using `publish`.  
+- Assumes `assembled_plan` contains sufficient room boundary data; if not, `trace_rooms` may be required first.  
+- Avoid redundant operations if room boundaries are already defined in starting_stock.  
+- Ensure `floor_slabs` is the only output in inventory before submission to prevent voiding the order.  
 
 Current observations and environment feedback always override this skill.

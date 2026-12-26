@@ -1,38 +1,39 @@
-# Complete Floor-Plan Model Assembly
+# Complete Floor-Wall Model Assembly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a complete architectural model with walls, openings, rooms, and floor slabs using calibrated drawing fragments and spatial relationships.
+Assemble a complete architectural model with floors, walls, and door openings using pre-existing structural data and sequential processing.
 
 ## Possible Strategies
-1. Calibrate assembled fragments to create metric alignment
-2. Extrude wall footprints to create full-height wall solids
-3. Cut openings in walls using resolved door positions
-4. Build floor slabs based on room boundaries
-5. Validate all required outputs before final publication
+1. Construct wall network from existing footprints and axes
+2. Extrude walls into full-height solids
+3. Resolve door positions using network geometry
+4. Cut openings in walls based on door positions
+5. Trace room boundaries for floor slab alignment
+6. Build floor slabs within defined room spaces
+7. Verify all components before final publication
 
 ## Retrieved Lessons
-- **Wall Network Dependency**: Door positioning requires wall network formation (dependency-fp05-r01)
-- **Extrusion Priority**: Wall solids must be created before openings (dependency-fp05-r19)
-- **Sequential Processing**: Wall footprints → extrusion → openings → floor slabs (dependency-fp05-r09)
-- **Calibration Requirement**: Assembled plan must be metrically aligned (floor-plan-model-assembly)
+- **Wall Network Dependency**: Door positioning requires a fully constructed wall network (dependency-fp05-r11)
+- **Sequential Processing**: Wall preparation must follow this order: footprints → extrusion → network → openings (dependency-fp05-r16)
+- **Component Reuse**: Avoid redundant operations by leveraging existing outputs like assembled_plan and split_axes (dependency-fp05-r06)
+- **Publication Requirements**: Final publish action depends on presence of walls_with_openings and floor_slabs (dependency-fp05-r09)
 
 ## Execution Checklist
-- **Verify Inventory**: Confirm `assembled_plan`, `wall_network`, `door_positions`, `room_boundaries`, and `wall_footprints` are present
-- **Calibrate Mosaic**: Use `calibrate_mosaic` with `assembled_plan` to create `metric_mosaic` (1 work unit)
-- **Extrude Walls**: Execute `extrude_walls` with `wall_footprints` to generate `wall_solids` (1 work unit)
-- **Cut Openings**: Run `cut_openings` with `wall_solids` and `door_positions` to produce `walls_with_openings` (1 work unit)
-- **Build Floors**: Use `build_floor_slabs` with `room_boundaries` to create `floor_slabs` (1 work unit)
-- **Final Inspection**: Check for `walls_with_openings`, `floor_slabs`, and `metric_mosaic` before publishing
-- **Submit Model**: Use `publish` when all required outputs are confirmed (0 work units)
+- [ ] Confirm `wall_network` exists (required for door positioning)
+- [ ] Verify `wall_solids` are available (prerequisite for cutting openings)
+- [ ] Check `room_boundaries` are defined (needed for floor slab placement)
+- [ ] Ensure `door_positions` are resolved (critical for opening creation)
+- [ ] Execute `build_floor_slabs` using room boundaries
+- [ ] Final verify all required outputs: `walls_with_openings`, `floor_slabs`, `room_boundaries`
+- [ ] Call `publish` only when complete_model components are confirmed
 
 ## Cautions
-- Do not repeat steps - redundant processing voids the candidate
-- Ensure `wall_solids` are created before `cut_openings`
-- Validate all outputs are present before submission
-- Calibrate fragments before metric alignment operations
-- Avoid processing missing inputs (e.g., missing `wall_solids` will block openings)
-- Monitor remaining calls (14 available) and work units (12 available)
+- Do not attempt door positioning without a valid wall network
+- Wall extrusion must complete before any opening operations
+- Floor slabs require defined room boundaries
+- Avoid repeating completed steps (e.g., cannot re-extrude walls)
+- Publish action fails if any component is missing
 
 Current observations and environment feedback always override this skill.

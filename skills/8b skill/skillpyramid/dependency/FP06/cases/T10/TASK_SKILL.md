@@ -1,37 +1,37 @@
-# Deliver Door Positions in Model Coordinates
+# Door Position Resolution from Source Sheets
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `door_positions` by sequentially processing source sheets, calibrating fragments, and resolving door placements in model coordinates.
+Resolve door positions in model coordinates from fragmented source sheets through calibrated wall preparation and sequential processing.
 
 ## Possible Strategies
-1. Stitch source sheets into an assembled plan for unified metric alignment.
-2. Calibrate east and west fragments to establish consistent measurements.
-3. Extract and split wall axes to define structural relationships.
-4. Extrude walls into solids to create a 3D framework.
-5. Resolve door positions using the calibrated wall network.
+1. Assemble fragmented source sheets into a unified plan
+2. Calibrate spatial relationships across the plan
+3. Extract and process wall geometry
+4. Generate full-height wall solids
+5. Cut scheduled openings in walls
+6. Resolve door positions in model coordinates
 
 ## Retrieved Lessons
-- **Explicit Tool Invocation**: `resolve_door_positions` must be called directly to produce `door_positions` (dependency-fp06-r06).
-- **Sequential Dependencies**: Calibration, axis extraction, and wall extrusion are prerequisites for accurate door placement (dependency-fp06-r01).
-- **Metric Alignment**: Calibrating fragments ensures consistent coordinates across the plan (calibrate_east_sheet, calibrate_west_sheet).
+- **Wall Preparation Integration**: Door position resolution is encapsulated in the wall-preparation-sequence (dependency-fp06-r13), which requires assembled_plan and metric_mosaic as prerequisites
+- **Calibration Dependency**: Metric calibration (calibrate_mosaic) must precede wall preparation (dependency-fp06-r01)
+- **Sequential Processing**: Wall preparation must follow source sheet assembly and calibration (dependency-fp06-r10)
 
 ## Execution Checklist
-1. **Stitch Sheets**: Use `stitch_sheets` to combine source_sheets into an assembled_plan.  
-2. **Calibrate Fragments**: Run `calibrate_east_sheet` and `calibrate_west_sheet` to produce east_metric and west_metric.  
-3. **Calibrate Mosaic**: Use `calibrate_mosaic` with east_metric and west_metric to align the assembled_plan.  
-4. **Extract Axes**: Call `extract_wall_axes` on the calibrated plan to get wall_axes.  
-5. **Split Intersections**: Use `split_intersections` to create split_axes for junction handling.  
-6. **Weld Endpoints**: Run `weld_endpoints` to form a cohesive wall_network.  
-7. **Extrude Walls**: Generate wall_solids from the wall_network via `extrude_walls`.  
-8. **Resolve Positions**: Execute `resolve_door_positions` on the wall_solids to produce door_positions.  
-9. **Publish**: Use `publish` to deliver door_positions once confirmed in inventory.
+1. **Stitch Sheets**: Execute `stitch_sheets` to assemble source_sheets into assembled_plan
+2. **Calibrate Mosaic**: Run `calibrate_mosaic` to produce metric_mosaic
+3. **Wall Preparation**: [reuse skill: wall-preparation-sequence | when: assembled_plan and metric_mosaic are available | provides: walls_with_openings, door_positions]
+4. **Verify Inventory**: Confirm door_positions is in inventory using `inspect`
+5. **Publish**: Execute `publish` to export the deliverable
 
 ## Cautions
-- **Missing Prerequisites**: Skipping calibration or axis extraction invalidates wall_network, causing `resolve_door_positions` to fail.  
-- **Single Use**: `resolve_door_positions` must be called exactly once; retries waste calls.  
-- **Inventory Check**: Verify `door_positions` is in available_outputs before publishing.  
-- **Resource Limits**: Monitor work_units (max 12) and remaining_calls (max 14) to avoid premature exhaustion.  
+- Requires sequential execution of stitching, calibration, and wall preparation
+- Missing inputs (e.g., missing calibration outputs) will block door position resolution
+- Cannot repeat processing after completion due to single-use rules
+- Ensure all prerequisite outputs (assembled_plan, metric_mosaic) are present before wall preparation
 
 Current observations and environment feedback always override this skill.
+
+## Reuse Plan
+[reuse skill: wall-preparation-sequence | when: the workflow needs wall-preparation-sequence | provides: Execute the foundational sequence of wall preparation steps to generate wall network, footprints, and openings.]

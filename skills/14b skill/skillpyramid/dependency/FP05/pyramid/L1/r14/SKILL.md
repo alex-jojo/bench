@@ -1,36 +1,31 @@
 ---
 name: dependency-fp05-r14
 description: |
-  Provisional Skill: Wall Opening Fabrication Workflow
+  Provisional Skill: Wall Model Construction Workflow
 ---
 
-# Wall Opening Fabrication Workflow
+### Provisional Skill: Wall Model Construction Workflow
 
-## Purpose
-Produce `walls_with_openings` by fabricating wall geometry with openings using a connected wall network as foundational input.
-
-## When to Use
-When starting with `assembled_plan`, `wall_axes`, and calibration metrics (`east_metric`, `west_metric`), and requiring wall openings for final output.
-
-## Inputs / Expected Context
-- `assembled_plan` (from `stitch_sheets`)
-- `east_metric` and `west_metric` (from `calibrate_east_sheet` and `calibrate_west_sheet`)
-- Available tools: `build_wall_footprints`, `extrude_walls`, `resolve_door_positions`, `cut_openings`
-
-## Workflow
-1. [reuse skill: wall-network-preparation | when: assembled_plan available | provides: wall_network]  
-2. **Build wall footprints** (`build_wall_footprints`) to define base geometry.  
+**Supported Rule**:  
+To deliver `walls_with_openings`, the following sequence is required:  
+1. **[reuse skill: wall-network-construction | when: preparing wall geometry | provides: wall_network]**  
+2. **Build wall footprints** (`build_wall_footprints`) to define structural boundaries.  
 3. **Extrude walls** (`extrude_walls`) to create full-height solids.  
-4. **Resolve door positions** (`resolve_door_positions`) to map openings to model coordinates.  
-5. **Cut openings** (`cut_openings`) using `wall_solids` and `door_positions`.  
+4. **Resolve door positions** (`resolve_door_positions`) to locate openings in model coordinates.  
+5. **Cut openings** (`cut_openings`) to finalize the wall geometry.  
 
-## Verification
-Confirm `walls_with_openings` is present in available_outputs after execution.
+**Applicability**:  
+- Confirmed by trajectory **R14**, where these steps succeeded with no irreversible failures.  
+- All intermediate outputs (`wall_network`, `wall_solids`, `door_positions`) were prerequisites for `cut_openings`.  
+- Submission via `publish` was valid only after `walls_with_openings` was confirmed in `available_outputs`.  
 
-## Constraints / Guardrails
-- Requires valid `assembled_plan` with aligned fragments
-- Cannot reuse incomplete outputs (e.g., `wall_axes` without `split_axes`)
-- Must execute `weld_endpoints` to ensure connected wall segments
+**Unresolved Cases**:  
+- **Untested possibility**: Could `split_intersections` and `weld_endpoints` be skipped if `wall_axes` already form a network? (Not ruled out; trajectory R14 did not test this.)  
+- **Evidence rules out**: Reusing incomplete `wall_axes` (e.g., unsplit or unwelded) to extrude walls, as this would fail `cut_openings` dependency.  
 
-## Output
-`walls_with_openings` (wall geometry with scheduled openings ready for final output)
+**Alternative Explanations**:  
+- Other sequences (e.g., reordering `resolve_door_positions` before `extrude_walls`) might work if `door_positions` depend only on `assembled_plan` (not tested here).  
+- The role of `stitch_sheets` or `calibrate_mosaic` is unclear in this instance, as they were not used in R14.  
+
+**Trajectory Reference**:  
+- R14 steps 1–6 demonstrate the validated path to `walls_with_openings`.

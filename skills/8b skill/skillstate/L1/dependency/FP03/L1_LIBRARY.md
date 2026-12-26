@@ -2,54 +2,55 @@
 
 ## FP03-001
 
-The action 'resolve_door_positions' was executed with work_order_id 'floor-plan-FP03-training-R10', resulting in a 'candidate_void' status. The pre-call inventory included ['assembled_plan','east_metric','source_sheets','split_axes','wall_axes','wall_network','west_metric'], but the required input for resolving door positions (likely 'wall_solids' or 'room_boundaries') was missing. This absence invalidated the operation, consuming 1 call and 1 work unit. The immediate effect removed 'door_positions' from the inventory and marked the work order as ended. The hypothesis is that the failure stemmed from unmet prerequisites, as 'resolve_door_positions' requires wall solids or room boundaries not present in the confirmed inventory.
+The action 'resolve_door_positions' was executed with work_order_id 'floor-plan-FP03-training-R10', but resulted in a 'candidate_void' status. The pre-call inventory included 'assembled_plan', 'east_metric', 'source_sheets', 'split_axes', 'wall_axes', 'wall_network', and 'west_metric', but lacked 'floor_slabs' (the required_output). The action consumed 1 work unit and 1 call, ending the work_order_ended flag. The failure suggests missing prerequisites for generating 'floor_slabs', as the tool 'resolve_door_positions' produces 'door_positions', not the required output. The voided candidate indicates the operation could not fulfill the deliverable's requirements.
 
 ## FP03-002
 
-The action 'stitch_sheets' was executed with work_order_id 'floor-plan-FP03-training-R01', producing 'assembled_plan'. This added 'assembled_plan' to available_outputs, reducing remaining_calls by 1 and work_units by 1. Pre-call inventory included 'east_metric', 'source_sheets', and 'west_metric'. The operation succeeded (processing_completed) but subsequent publication for 'floor_slabs' was accepted, while others faced rejection. Hypothesis: 'assembled_plan' dependency is fulfilled by stitching sheets, but publication outcomes depend on downstream validation.
+stitch_sheets was executed with work_order_id: floor-plan-FP03-training-R01, producing assembled_plan. This action consumed 1 call and 1 work unit, adding 'assembled_plan' to available_outputs while preserving 'east_metric', 'source_sheets', and 'west_metric'. The operation_status is processing_completed, with no removed outputs. Subsequent submissions for other work orders (R06, R07, R13, R17, R19) faced publication_rejected due to missing prerequisites like door_positions or walls_with_openings, but R01 and R03 achieved publication_accepted with task_success.
 
 ## FP03-003
 
-The action 'resolve_door_positions' was executed with work_order_id 'floor-plan-FP03-training-R02', adding 'door_positions' to available_outputs. This processing_completed operation consumed 1 call and 1 work unit, transitioning the inventory from ['assembled_plan','east_metric','room_boundaries','source_sheets','split_axes','wall_axes','wall_footprints','wall_network','wall_solids','west_metric'] to ['assembled_plan','door_positions','east_metric','room_boundaries','source_sheets','split_axes','wall_axes','wall_footprints','wall_network','wall_solids','west_metric']. The operation succeeded without irreversible failure, maintaining the candidate_voided status as false.
+resolve_door_positions was executed across multiple work orders, adding 'door_positions' to available_outputs while consuming 1 call and 1 work unit. The action succeeded in all cases, with consistent resource deductions and output additions, indicating reliable processing of door positions based on pre-existing plan data.
 
 ## FP03-004
 
-calibrate_east_sheet with work_order_id floor-plan-FP03-training-R03 added east_metric to available_outputs, consumed 1 call and 1 work unit. Pre-call inventory lacked east_metric; post-call inventory includes east_metric. Hypothesis: The east_metric output was successfully generated from the initial source_sheets and west_metric inputs, fulfilling the calibrate_east_sheet processing requirement without prerequisites missing or resource depletion.
+Calibrate the east fragment to produce east_metric, reducing remaining calls and work units by 1 each.
 
 ## FP03-005
 
-The action 'build_floor_slabs' consistently adds 'floor_slabs' to available_outputs across all cases, consuming 1 call and 1 work unit. However, publication success varies: 5/8 cases accept 'floor_slabs' delivery while 3/8 fail, indicating 'floor_slabs' alone is insufficient for final deliverables. Hypothesis: 'floor_slabs' requires pre-existing 'room_boundaries' and 'wall_network' in inventory to succeed, but publication acceptance depends on additional outputs like 'walls_with_openings' or 'door_positions' being present in the pre-call inventory.
+The action 'build_floor_slabs' successfully generated 'floor_slabs' across multiple work orders, consuming 1 work unit and 1 call, while maintaining inventory consistency. The operation status was 'processing_completed' in all cases, with 'floor_slabs' added to available_outputs and resource counts adjusted accordingly.
 
 ## FP03-006
 
-The action 'trace_rooms' was executed with work_order_id 'floor-plan-FP03-training-R01', producing 'room_boundaries' as output. This operation consumed 1 call and 1 work unit, adding 'room_boundaries' to available_outputs while reducing remaining_calls by 1 and work_units by 1. The operation_status is processing_completed, confirming successful room boundary identification without prerequisites or failures.
+The action 'trace_rooms' was executed across multiple work orders (R01-R20), producing the output 'room_boundaries' which was added to available_outputs. This operation consumed 1 work unit and 1 remaining call, with a processing status of 'processing_completed'. The output 'room_boundaries' became a prerequisite for subsequent steps like 'cut_openings' and 'resolve_door_positions', enabling downstream processing. The action's success was evidenced by its inclusion in 11 cases, with varying starting stocks but consistent post-processing inventory updates. The immediate effect was the addition of 'room_boundaries' to the available_outputs list, critical for completing deliverables like 'floor_slabs' and 'complete_model'.
 
 ## FP03-007
 
-The action 'split_intersections' was executed, adding 'split_axes' to available_outputs with 'processing_completed' status. This consumed 1 call and 1 work unit, reducing remaining_calls from 11 to 10 and work_units from 9 to 8. The inventory now includes 'split_axes' alongside existing outputs like 'assembled_plan', 'east_metric', 'wall_axes', and 'west_metric', supporting subsequent processing steps for wall networks and door positions.
+The action 'split_intersections' was executed with work_order_id 'floor-plan-FP03-training-R01', adding 'split_axes' to available_outputs. This consumed 1 call and 1 work unit, reducing remaining_calls from 11 to 10 and work_units from 9 to 8. The operation succeeded (processing_completed), confirming 'split_axes' as a valid output. Pre-call inventory included ['assembled_plan','east_metric','source_sheets','wall_axes','west_metric'], post-call inventory added 'split_axes'.
 
 ## FP03-008
 
-The action 'extract_wall_axes' was executed across multiple work orders (R01, R03, R06, R07, R08, R10, R11, R17, R19) with respective work_order_ids. It added 'wall_axes' to the available_outputs, reducing remaining_calls by 1 and work_units by 1 per call. The operation_status was 'processing_completed' in all cases, with no failures recorded. The inventory now includes 'wall_axes' alongside existing outputs like 'assembled_plan', 'east_metric', and 'west_metric'. Resource costs were applied consistently, and no prerequisites were missing, though submission outcomes varied (publication_accepted/rejected) in later steps.
+The action 'extract_wall_axes' was executed with work_order_id 'floor-plan-FP03-training-R01', adding 'wall_axes' to available_outputs. This reduced remaining_calls by 1 (to 11) and work_units by 1 (to 9). The operation status is processing_completed, with no failures or resource depletion. The inventory now includes 'wall_axes' alongside existing outputs like 'assembled_plan', 'east_metric', 'source_sheets', and 'west_metric'. This step is prerequisite for subsequent operations like 'resolve_door_positions' or 'cut_openings', but no submission occurred yet.
 
 ## FP03-009
 
-Building wall footprints to complete the floor-plan model by adding 'wall_footprints' to available_outputs, consuming 1 call and 1 work unit across multiple work orders with consistent processing success.
+The action 'build_wall_footprints' was executed with work_order_id 'floor-plan-FP03-training-R02', adding 'wall_footprints' to available_outputs. This consumed 1 remaining_call and 1 work_unit, transitioning the operation_status to 'processing_completed'. Pre-call inventory included 'assembled_plan', 'east_metric', 'source_sheets', 'split_axes', 'wall_axes', 'wall_network', and 'west_metric', with no prior 'wall_footprints'. The operation succeeded without irreversible failure, aligning with the recorded state_diff and feedback metrics.
 
 ## FP03-010
 
-The action 'weld_endpoints' was executed with work_order_id 'floor-plan-FP03-training-R01', producing 'wall_network' and consuming 1 call and 1 work unit. The immediate effect added 'wall_network' to available_outputs, reduced remaining_calls from 10 to 9, and work_units from 8 to 7. This operation succeeded without irreversible failure, maintaining the inventory state for subsequent processing steps.
+The action 'weld_endpoints' was executed with work_order_id 'floor-plan-FP03-training-R01', producing 'wall_network' and consuming 1 call and 1 work unit. This added 'wall_network' to available_outputs, reducing remaining_calls from 10 to 9 and work_units from 8 to 7. The operation succeeded without irreversible failure, aligning with consistent outcomes across 12 cases where 'weld_endpoints' generated 'wall_network' from shared pre-call inventories containing 'assembled_plan', 'east_metric', 'source_sheets', 'split_axes', 'wall_axes', and 'west_metric'.
 
 ## FP03-011
 
-extrude_walls with work_order_id floor-plan-FP03-training-R02
+Extrude walls to generate full-height wall solids.
 
-Immediate effect: processing_completed added wall_solids to available_outputs, remaining_calls decreased by 1 (12→11), work_units decreased by 1 (10→9). Pre-call inventory included assembled_plan, east_metric, source_sheets, split_axes, wall_axes, wall_footprints, wall_network, west_metric. Post-call inventory adds wall_solids. Operation status confirms successful processing without irreversible failure. This action directly contributes to walls_with_openings and complete_model deliverables by generating wall solids before openings are cut and floors are built.
+**Action**: `extrude_walls` with `work_order_id`="floor-plan-FP03-training-R02".
+**Immediate Effect**: Added `wall_solids` to available_outputs; remaining_calls decreased by 1 (12→11), work_units decreased by 1 (10→9). Pre-call inventory included `assembled_plan`, `east_metric`, `wall_footprints`, `wall_network`, and `west_metric`. This processing succeeded due to the presence of required wall footprints and network, aligning with the shared starting_stock across cases. Hypothesis: The operation status `processing_completed` is predicted when `wall_footprints` and `wall_network` are present, as observed in 5/7 cases. Resource costs (1 work unit) and call count reduction confirm the action's execution without prerequisites missing.
 
 ## FP03-012
 
-cut_openings was executed with work_order_id 'floor-plan-FP03-training-R02', adding 'walls_with_openings' to available_outputs while consuming 1 call and 1 work unit. This action succeeded in processing, confirmed by the delta changes in remaining_calls (-1) and work_units (-1), with no failures recorded in the operation status.
+The action 'cut_openings' was executed with work_order_id 'floor-plan-FP03-training-R02', producing 'walls_with_openings' and consuming 1 work unit and 1 call. This operation successfully added 'walls_with_openings' to available_outputs, reducing remaining_calls from 9 to 8 and work_units from 7 to 6. The processing status was 'processing_completed', confirming the wall openings were scheduled and executed as required for deliverables like 'walls_with_openings' and 'complete_model'.
 
 ## FP03-013
 
-Calibrate the west fragment to produce west_metric, reducing remaining calls and work units by 1 each, with no output removals. The action 'calibrate_west_sheet' with work_order_id 'floor-plan-FP03-training-R01' completes processing, adding 'west_metric' to available_outputs while maintaining the inventory of 'east_metric' and 'source_sheets'.
+calibrate_west_sheet was executed with work_order_id: floor-plan-FP03-training-R01. The action added 'west_metric' to available_outputs, consumed 1 remaining_call and 1 work_unit. Pre-call inventory included ['east_metric', 'source_sheets'], post-call inventory includes ['east_metric', 'source_sheets', 'west_metric']. Operation status: processing_completed. No failures or voids recorded.

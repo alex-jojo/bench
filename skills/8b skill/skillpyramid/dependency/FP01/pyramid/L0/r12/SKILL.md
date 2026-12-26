@@ -1,21 +1,25 @@
 ---
 name: dependency-fp01-r12
 description: |
-  Provisional Skill:
+  Provisional Skill: Sequential Processing for Floor Slab Generation
 ---
 
-### Provisional Skill:  
-**"To generate floor slabs, trace rooms to establish room boundaries as a prerequisite."**  
+### Provisional Skill: Sequential Processing for Floor Slab Generation  
+**Supported Rules:**  
+1. **Dependent Ordering:** To generate `floor_slabs`, the following sequence is required:  
+   `stitch_sheets` → `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `trace_rooms` → `build_floor_slabs`.  
+   Each step’s output is a prerequisite for the next (e.g., `wall_axes` → `split_axes` → `wall_network` → `room_boundaries`).  
+2. **Publication Trigger:** `publish` is valid only when `floor_slabs` is in the inventory and all prior steps are completed.  
 
-#### Observations:  
-1. **Established Rule**: The trajectory successfully built `floor_slabs` after tracing rooms via `trace_rooms`, producing `room_boundaries`. This sequence is critical for the deliverable, as `floor_slabs` requires room boundaries to define enclosed spaces.  
-2. **Applicability**: The workflow assumes that `trace_rooms` is necessary to derive room boundaries, which are then used by `build_floor_slabs`. This aligns with the observed success in trajectory R12.  
-3. **Untested Possibility**: Alternative methods to derive room boundaries (e.g., using `split_axes` or `wall_network` directly) might exist but are not explored here. The evidence does not confirm or refute their validity.  
-4. **Ruled Out**: The trajectory explicitly uses `trace_rooms` and does not attempt other pathways (e.g., bypassing room boundaries). Repeating `trace_rooms` or skipping it would violate single-use constraints, invalidating the workflow.  
+**Applicability:**  
+This sequence is applicable for work orders requiring `floor_slabs` as the deliverable, provided starting_stock includes `east_metric`, `west_metric`, and `source_sheets`.  
 
-#### Reservations:  
-- **Alternative Explanations**: While `trace_rooms` is the only method tested, other tools like `split_intersections` or `weld_endpoints` could theoretically contribute to room boundaries. However, the observed success in R12 does not validate these alternatives.  
-- **Generalization Caution**: This skill applies to the recorded conditions (e.g., the specific drawing fragments and tools available in R12). It cannot be assumed to work universally without further testing.  
+**Unresolved Cases:**  
+- **Alternative Paths:** The trajectory assumes a linear workflow; deviations (e.g., parallel processing of `calibrate_mosaic` or `extrude_walls`) may yield different outcomes.  
+- **Missing Inputs:** If any intermediate output (e.g., `wall_solids` or `door_positions`) is absent, `build_floor_slabs` may fail, but this is not tested here.  
 
-#### Citation:  
-- Trajectory R12 demonstrates that `trace_rooms` → `build_floor_slabs` is a valid sequence. Observations from steps 5–7 confirm this dependency.
+**Evidence:**  
+Trajectory R12 (FP01) confirms success via incremental process_score increases and a publication_accepted terminal state. No irreversible failures occurred, validating the sequence.  
+
+**Caveats:**  
+A single successful instance does not confirm this sequence is universally optimal. Other workflows (e.g., calibrating fragments before stitching) may also work but are untested.

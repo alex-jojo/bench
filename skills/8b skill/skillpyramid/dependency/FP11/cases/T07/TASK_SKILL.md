@@ -3,38 +3,32 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Deliver walls with scheduled openings by resolving dependencies between structural elements, room boundaries, and door placements.
+Deliver walls with scheduled openings cut by sequentially extruding walls from footprints, resolving door positions using metric calibration, and cutting openings.
 
 ## Possible Strategies
-1. Calibrate both fragments (east and west) to align the plan
-2. Assemble the plan from source sheets using calibrated fragments
-3. Extract and process wall axes to form a network
-4. Extrude walls into full-height solids
-5. Resolve door positions using wall network data
-6. Cut openings in wall solids to create final output
+1. **Build wall footprints** to establish foundational wall geometry.
+2. **Extrude walls** into full-height solids using the footprints.
+3. **Resolve door positions** using the available west metric calibration.
+4. **Cut openings** in wall solids using resolved door positions.
+5. **Publish** the final `walls_with_openings` output once all prerequisites are met.
 
 ## Retrieved Lessons
-- **Mandatory Wall Construction**: Walls must be fully constructed (extruded) before openings can be cut (dependency-fp11-r19)
-- **Sequential Processing**: Door positions must be resolved before openings are cut (dependency-fp11-r11)
-- **Fragment Calibration**: Both east and west fragments need calibration for plan assembly (sequential-model-assembly)
+- **Dependency-fp11-r19**: Door openings require resolving positions and cutting walls. This skill follows the critical sequence: `trace_rooms → resolve_door_positions → cut_openings`, though `trace_rooms` is omitted here due to missing `room_boundaries` in starting stock.
+- **Dependency-fp11-r10**: Wall construction hierarchy mandates `build_wall_footprints → extrude_walls` before door processing. This ensures wall solids are available for opening cuts.
+- **Dependency-fp11-r02**: While floor slabs are a precondition for full model completion, this task focuses solely on walls with openings, so `build_floor_slabs` is skipped.
 
 ## Execution Checklist
-- **Calibrate East Fragment**: Run `calibrate_east_sheet` to produce `east_metric` (required for stitching)
-- **Assemble Plan**: Use `stitch_sheets` with `east_metric` and existing `west_metric` to create `assembled_plan`
-- **Extract Wall Axes**: Execute `extract_wall_axes` on `assembled_plan` to get `wall_axes`
-- **Split Intersections**: Run `split_intersections` on `wall_axes` to produce `split_axes`
-- **Weld Endpoints**: Use `weld_endpoints` on `split_axes` to form `wall_network`
-- **Trace Rooms**: Execute `trace_rooms` on `wall_network` to get `room_boundaries`
-- **Extrude Walls**: Run `extrude_walls` to create `wall_solids` from `wall_network`
-- **Resolve Door Positions**: Use `resolve_door_positions` with `wall_network` to produce `door_positions`
-- **Cut Openings**: Execute `cut_openings` with `wall_solids` and `door_positions` to deliver `walls_with_openings`
-- **Publish**: Use `publish` when `walls_with_openings` is confirmed in inventory
+1. **Confirm starting inventory**: Ensure `source_sheets` and `west_metric` are available (already in starting stock).  
+2. **Build wall footprints**: Use `build_wall_footprints` to generate `wall_footprints`.  
+3. **Extrude walls**: Apply `extrude_walls` to create `wall_solids` from `wall_footprints`.  
+4. **Resolve door positions**: Use `resolve_door_positions` with `west_metric` to produce `door_positions`.  
+5. **Cut openings**: Execute `cut_openings` with `wall_solids` and `door_positions` to generate `walls_with_openings`.  
+6. **Publish**: Use `publish` only when `walls_with_openings` is confirmed in inventory and work units remain sufficient (initially 12 units; 1 call for `publish`).  
 
 ## Cautions
-- Requires both east and west fragments to be calibrated for plan assembly
-- Work units are limited (12 available), prioritize critical steps
-- Missing `east_metric` will block plan assembly
-- Cannot repeat completed processing steps
-- Final publication requires all structural elements to be explicitly generated
+- **Missing dependencies**: If `wall_footprints` or `west_metric` are absent, backtrack to build them.  
+- **Work unit limits**: Monitor remaining work units (initially 12). `cut_openings` and `publish` consume 1 unit each.  
+- **Inventory validation**: Ensure `wall_solids` and `door_positions` are present before cutting openings.  
+- **No floor slabs**: This workflow excludes `build_floor_slabs` as the target is limited to walls with openings, not a full model.  
 
 Current observations and environment feedback always override this skill.

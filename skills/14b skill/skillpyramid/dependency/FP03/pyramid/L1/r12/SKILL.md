@@ -1,32 +1,24 @@
 ---
 name: dependency-fp03-r12
 description: |
-  Generate floor slabs from room boundaries using shared calibration-stitching workflow
+  Provisional Skill: Floor Slab Fabrication Workflow
 ---
 
-# Room Floor Slab Generation from Traced Boundaries
+### Provisional Skill: Floor Slab Fabrication Workflow
 
-## Purpose
-Produce room floor slabs (`floor_slabs`) by reusing the standardized `calibrate-stitch-process-axes-trace-build` workflow to derive room boundaries.
+**Supported Rules**  
+When tasked with delivering floor slabs for enclosed rooms (target: `floor_slabs`), the following sequence is supported by observations from trajectory **R12**:  
+1. **Process wall axes**: Use `split_intersections` (produces `split_axes`) and `weld_endpoints` (produces `wall_network`) to refine wall geometry from initial `wall_axes`.  
+2. **Identify rooms**: [reuse skill: trace-rooms-for-room-boundaries | when: wall_network available | provides: room_boundaries]  
+3. **Generate floor slabs**: Execute `build_floor_slabs` once `room_boundaries` are available.  
+4. **Publish**: Submit via `publish` only when `floor_slabs` is confirmed in inventory.  
 
-## When to Use
-When starting stock includes `wall_axes` and `assembled_plan` from prior processing, and no calibration or extrusion steps are needed.
+**Applicability**  
+This workflow applies when starting with `wall_axes` and requiring `floor_slabs`, as in trajectory R12. The sequence ensures dependencies (e.g., `wall_network` for room boundary generation) are met before final output.  
 
-## Inputs / Expected Context
-- `wall_axes` (from prior extraction)
-- `assembled_plan` (already stitched fragments)
-- No need for pre-calibration or wall extrusion
+**Unresolved Cases**  
+- **Untested possibilities**: Could `split_intersections` and `weld_endpoints` be reordered? Could `trace_rooms` bypass `wall_network` if `room_boundaries` already exist?  
+- **Evidence rules out**: No alternative path to `floor_slabs` is confirmed here. For example, skipping `split_intersections` or `weld_endpoints` would leave `wall_network` incomplete, blocking room boundary generation.  
 
-## Workflow
-[reuse skill: calibrate-stitch-process-axes-trace-build | when: wall_axes + assembled_plan | provides: floor_slabs + room_boundaries]
-
-## Verification
-Confirm `floor_slabs` is in inventory before submitting via **publish**
-
-## Constraints / Guardrails
-- Requires `wall_axes` and `assembled_plan` to be already available
-- Cannot be used if wall_solids or door_positions are required
-- Assumes room boundaries are implicitly derived through the reused workflow
-
-## Output
-- `floor_slabs` (room floor geometry)
+**Notes**  
+This skill is provisional; a single trajectory cannot confirm universal rules. Alternative workflows (e.g., using `stitch_sheets` or `calibrate_mosaic`) are untested in this context.

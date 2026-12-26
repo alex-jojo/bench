@@ -19,6 +19,14 @@ On December 18, 2026 (UTC+8), Qwen3-8B generated all 192 [Trace2Skill](trace2ski
 
 On December 17 and 18, 2026 (UTC+8), Qwen3-8B generated all 192 [SkillRefiner](skillrefiner/) skills using 20 training trajectories per instance. The v5 runs retained 12 skills from `instance_rules_v1` and produced 180 using `instance_rules_v2`. The [coverage file](coverage.json) lists the source batch and prompt version for each instance. All final merges passed validation. PR05 and R08 each had one rejected proposal, and TK09 had one rejected audit response. Their format receipts record `partial`. These counts describe generation only.
 
+## Floor Plan process feedback
+
+The December 25–26 run at [revision 8803b996](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142) used the 20 public training trajectories per instance with step rewards and cumulative progress. It published 92 method and instance pairs, including 12 [SkillState](skillstate/L2/coverage.json) libraries. The [coverage record](coverage.json) identifies updated groups by `source_run`. These files record generation only.
+
+The update covers FP01–FP12 for Qwen One, Qwen Twenty, SkillOpt and Top-5. Merge20 excludes FP08, SkillPyramid excludes FP07 and FP08, and Trace2Skill excludes FP11. SkillRefiner and all excluded groups retain their previous publication status.
+
+The frozen FP08 Qwen Twenty set preserves the original R14 output, including a mixed-language phrase. The subsequent Merge20 and SkillPyramid retries use a regenerated R14 input.
+
 | Method | What it contains | Complete groups | Partial groups | Unavailable groups |
 | --- | --- | ---: | ---: | ---: |
 | [qwen_one](qwen_one/) | One instance skill induced from twenty pooled training trajectories. | 192 | 0 | 0 |

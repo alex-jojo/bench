@@ -1,35 +1,25 @@
 ---
 name: dependency-fp05-r18
 description: |
-  Provisional Skill: Room Floor Slab Generation Workflow
+  Provisional Skill: Floor Slab Production Workflow
 ---
 
-# Room Floor Slab Generation Workflow
+### Provisional Skill: Floor Slab Production Workflow
 
-## Purpose
-Generate floor slabs for enclosed rooms by reusing a pre-prepared wall network and executing room boundary tracing.
+**Supported Rule:**  
+To deliver floor slabs for enclosed rooms, the sequence **[reuse skill: wall-network-construction | when: wall_network needed | provides: connected wall network] → build_wall_footprints → trace_rooms → build_floor_slabs** is effective when:  
+- `wall_axes` and `split_axes` are already available (from starting_stock).  
+- `assembled_plan` and metric calibrations (`east_metric`, `west_metric`) are preprocessed.  
 
-## When to Use
-When producing floor slabs for rooms after wall network preparation is complete.
+**Applicability:**  
+This workflow was successful in trajectory **R18** (task_success: true). The required output `floor_slabs` was generated after creating `room_boundaries` via `trace_rooms`, which depends on `wall_footprints` (from `build_wall_footprints`) and a connected wall network (from `wall-network-construction`).  
 
-## Inputs / Expected Context
-- `assembled_plan` (from `stitch_sheets`)
-- `split_axes` and `wall_axes` (from prior processing)
-- `east_metric` and `west_metric` (from calibration)
+**Unresolved Cases:**  
+- **Untested Possibility:** Could `trace_rooms` bypass `build_wall_footprints` if `wall_network` alone suffices?  
+- **Evidence-Ruled Out:** Repeating prior steps (e.g., re-running `wall-network-construction`) would void the candidate, as confirmed by the irreversible_failure=false status and inventory tracking.  
 
-## Workflow
-1. [reuse skill: wall-network-preparation | when: assembled_plan is available | provides: wall_network]
-2. Generate wall footprints using `build_wall_footprints`
-3. Identify room boundaries with `trace_rooms`
-4. Construct floor slabs via `build_floor_slabs`
+**Alternative Explanations Preserved:**  
+- The order of `wall-network-construction` and `build_wall_footprints` might be flexible if `wall_network` and `wall_footprints` are independent.  
+- `split_axes` and `wall_axes` in starting_stock may have been sufficient for `trace_rooms`, but this was not tested.  
 
-## Verification
-Confirm `floor_slabs` is present in available_outputs after execution
-
-## Constraints / Guardrails
-- Must be executed after wall-network-preparation completes successfully
-- Cannot be rerun after completion (single-use processing)
-- Requires valid `assembled_plan` with aligned fragments
-
-## Output
-`floor_slabs` (floor geometry for enclosed rooms)
+**Cited Trajectory:** R18 (steps 1–5).

@@ -1,41 +1,51 @@
 
 
-### Skill: Wall Processing and Output Generation for Floor-Plan Tasks
+### Reusable Skill: Floor-Plan Processing Pipeline
 
-**Supported Rules**  
-1. **Wall Structure Preparation**:  
-   - **Extract Wall Axes**: Use `extract_wall_axes` to define wall boundaries.  
-   - **Split Intersections**: Use `split_intersections` to handle axis crossings.  
-   - **Weld Endpoints**: Use `weld_endpoints` to join wall segments into a network.  
-   - **Trace Rooms**: Use `trace_rooms` to identify room boundaries.  
-   These steps are prerequisites for most outputs (e.g., `door_positions`, `floor_slabs`, `walls_with_openings`).  
+**Supported Rules:**
+1. **Wall Network Formation**  
+   - *Applicability:* Required for all wall-related tasks (walls_with_openings, wall_model).  
+   - *Steps:*  
+     - Extract wall axes (`extract_wall_axes`).  
+     - Split intersections (`split_intersections`).  
+     - Weld endpoints (`weld_endpoints`).  
+   - *Counterexample:* Trajectory R02 failed due to missing wall_network, leading to invalid wall_solids.  
 
-2. **Output-Specific Processing**:  
-   - **Door Positions**: After tracing rooms, use `resolve_door_positions` to locate openings.  
-   - **Floor Slabs**: After tracing rooms, use `build_floor_slabs` to create room floors.  
-   - **Walls with Openings**: After resolving door positions, use `cut_openings` to cut openings in walls.  
-   - **Complete Model**: Combine wall processing (e.g., `build_wall_footprints`, `extrude_walls`) with floor slabs and openings.  
+2. **Room Boundaries and Floor Slabs**  
+   - *Applicability:* Required for room floors (`floor_slabs`).  
+   - *Steps:*  
+     - Trace rooms (`trace_rooms`).  
+     - Build floor slabs (`build_floor_slabs`).  
+   - *Counterexample:* Trajectory R07 failed to trace rooms, skipping `build_floor_slabs` and rejecting publication.  
 
-3. **Conditional Steps**:  
-   - **Wall Footprints/Extrusion**: Required for `walls_with_openings` or `complete_model` (e.g., `build_wall_footprints`, `extrude_walls`).  
-   - **Calibration**: `calibrate_mosaic` may be needed for alignment (e.g., in `door_positions` tasks).  
+3. **Door Positioning and Openings**  
+   - *Applicability:* Required for door tables (`door_positions`) and walls_with_openings.  
+   - *Steps:*  
+     - Resolve door positions (`resolve_door_positions`).  
+     - Cut openings (`cut_openings`).  
+   - *Counterexample:* Trajectory R04 failed to resolve door positions before cutting openings, leading to rejected publication.  
 
-**Applicability**  
-- **Required Output**: `door_positions`, `floor_slabs`, `walls_with_openings`, or `complete_model`.  
-- **Starting Stock**: Must include `assembled_plan`, `metric_mosaic`, and `source_sheets` (or derived outputs like `wall_axes`).  
+4. **Wall Construction**  
+   - *Applicability:* Required for wall_model and complete_floor-plan.  
+   - *Steps:*  
+     - Build wall footprints (`build_wall_footprints`).  
+     - Extrude walls (`extrude_walls`).  
+   - *Counterexample:* Trajectory R06 skipped wall footprints, leading to invalid wall_solids.  
 
-**Unresolved Cases**  
-- **Order of `trace_rooms` and `resolve_door_positions`**: Some trajectories (e.g., R05) trace rooms before resolving door positions, while others (e.g., R01) do the reverse. This may depend on prior outputs or tool dependencies.  
-- **Variations in Wall Preparation**: Some tasks (e.g., R10, R12) require additional steps like `build_wall_footprints` and `extrude_walls`, which are not universally needed.  
+5. **Assembled Plan Calibration**  
+   - *Applicability:* Required if initial stock lacks `assembled_plan`.  
+   - *Steps:*  
+     - Stitch sheets (`stitch_sheets`).  
+     - Calibrate mosaic (`calibrate_mosaic`).  
+   - *Counterexample:* Trajectory R08 failed due to missing `assembled_plan`, causing `resolve_door_positions` to fail.  
 
-**Example Workflow**  
-1. `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `trace_rooms` →  
-2. Depending on output:  
-   - `resolve_door_positions` → `cut_openings` (for `walls_with_openings`).  
-   - `build_floor_slabs` (for `floor_slabs`).  
-   - `build_wall_footprints` → `extrude_walls` → `cut_openings` (for `complete_model`).  
+**Unresolved Cases:**  
+- **Variability in Starting Stock:** Trajectories with missing `assembled_plan` (e.g., R08) require calibration steps, while others assume it is pre-existing.  
+- **Order of Wall vs. Floor Tasks:** Conflicting dependencies arise when prioritizing walls (`extrude_walls`) vs. floors (`build_floor_slabs`). Trajectory R10 resolved this by building floors after walls.  
 
-**Notes**  
-- Avoid redundant steps (e.g., repeating `weld_endpoints` or `trace_rooms`).  
-- Use `inspect` to validate inventory before critical steps like `publish`.  
-- Ensure `publish` is called only when all required outputs (e.g., `door_positions`, `walls_with_openings`) are available.
+**Publication Rule:**  
+- Only publish when all required outputs (e.g., `walls_with_openings`, `floor_slabs`, `door_positions`) are in inventory.  
+- *Counterexample:* Trajectory R02 published prematurely, leading to rejection.  
+
+**Skill Summary:**  
+This skill ensures robust processing by prioritizing wall network formation, room tracing, and sequential door/opening resolution. It adapts to starting stock variations and avoids premature publication. Unresolved cases involve balancing wall/floor construction order and handling missing calibration steps.

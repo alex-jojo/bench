@@ -1,31 +1,32 @@
-# Room Floor Slab Generation  
+# Room Floor Slab Delivery  
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
 ## Purpose  
-Generate floor slabs for enclosed rooms using preprocessed wall networks and plan data.  
+Generate `floor_slabs` for enclosed rooms by leveraging precomputed wall network data and room boundary detection.  
 
 ## Possible Strategies  
-1. Derive room boundaries from wall network data via `trace_rooms`.  
-2. Use `build_floor_slabs` with `room_boundaries` and `wall_network` as prerequisites.  
-3. Verify output completeness before submission.  
+1. Reuse precomputed wall network data from starting_stock.  
+2. Trace enclosed rooms using `assembled_plan` and `wall_axes` to generate `room_boundaries`.  
+3. Use `room_boundaries` as input for `build_floor_slabs`.  
+4. Submit via `publish` once `floor_slabs` is confirmed in inventory.  
 
 ## Retrieved Lessons  
-- **dependency-fp10-r03**: Workflow for room floor slabs requires `split_intersections` → `weld_endpoints` → `trace_rooms` to generate `room_boundaries` and `wall_network` as prerequisites for `build_floor_slabs`.  
-- **dependency-fp10-r11**: Confirmed that `weld_endpoints` and `trace_rooms` are mandatory for structuring walls and rooms when `wall_network` is not pre-present.  
-- **dependency-fp10-r10**: `trace_rooms` must precede floor slab construction to define room boundaries, which are required for `build_floor_slabs`.  
+- **wall-network-and-door-position-preparation**: Ensures wall network and door positions are available for room boundary detection.  
+- **dependency-fp10-r15**: Demonstrates the sequence: trace rooms → build floor slabs.  
+- **dependency-fp10-r06**: Confirms that `build_floor_slabs` requires `room_boundaries` and reuses precomputed wall network data.  
 
 ## Execution Checklist  
-1. **Inspect** current inventory to confirm availability of `wall_network` and `split_axes` (from starting_stock).  
-2. If `room_boundaries` is missing, execute `trace_rooms` to derive room enclosures.  
-3. Execute `build_floor_slabs` using `room_boundaries` and `wall_network` as inputs.  
-4. Confirm `floor_slabs` is in confirmed inventory.  
-5. Use `publish` only when `floor_slabs` matches `required_output`.  
+1. Confirm `assembled_plan` and `wall_axes` are in starting_stock.  
+2. Run `trace_rooms` to generate `room_boundaries`.  
+3. Execute `build_floor_slabs` using `room_boundaries` as input.  
+4. Verify `floor_slabs` is present in confirmed inventory.  
+5. Use `publish` to submit deliverable.  
 
 ## Cautions  
-- Do not repeat `split_intersections` or `weld_endpoints` if `wall_network` is already in starting_stock.  
-- Verify sufficient `work_units` (12 available) before executing `build_floor_slabs` (costs 1 work unit).  
-- Ensure `room_boundaries` is generated before `build_floor_slabs`—skipping this step voids the candidate.  
-- Confirm `floor_slabs` is the sole required output; avoid unnecessary steps like `cut_openings` or `extrude_walls`.  
+- Ensure `room_boundaries` are generated before invoking `build_floor_slabs`.  
+- Avoid redundant processing of wall network data already in starting_stock.  
+- Single-use operations; repeating steps voids the only candidate.  
+- If `room_boundaries` are missing, trace_rooms must be executed first.  
 
 Current observations and environment feedback always override this skill.

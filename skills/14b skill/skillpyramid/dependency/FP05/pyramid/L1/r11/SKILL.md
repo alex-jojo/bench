@@ -1,22 +1,27 @@
 ---
 name: dependency-fp05-r11
 description: |
-  Provisional Skill: Door Position Resolution Workflow
+  Provisional Skill: Door Position Workflow with Reused Wall Network
 ---
 
-### Provisional Skill: Door Position Resolution Workflow
+### Provisional Skill: Door Position Workflow with Reused Wall Network
 
-**Supported Rule**:  
-When the target is to deliver `door_positions` and the starting inventory includes `assembled_plan`, `east_metric`, and `west_metric`, the required processing sequence is:  
-1. [reuse skill: wall-network-preparation | when: assembled_plan available | provides: wall_network]  
-2. `resolve_door_positions` → produces `door_positions`  
+**Supported Rule:**  
+To deliver scheduled door positions in model coordinates (target `door_positions`), the following processing sequence is required:  
+1. **Extract wall axes** (`extract_wall_axes`) from the assembled plan to define structural boundaries.  
+2. [reuse skill: wall-network-construction | when: preparing wall network for door positioning | provides: wall_network]  
+3. **Resolve door positions** (`resolve_door_positions`) using the finalized wall network.  
 
-**Applicability**:  
-This sequence was confirmed in trajectory **R11** (observed steps 1–4). The `assembled_plan` in starting_stock bypasses the need for `stitch_sheets`, and the presence of `east_metric`/`west_metric` avoids recalibration steps.  
+**Applicability:**  
+This sequence was validated in trajectory **R11** where `assembled_plan` was already present in `starting_stock`. The steps were executed in order, producing `door_positions` and enabling successful publication.  
 
-**Unresolved Cases**:  
-- Untested: Could `split_intersections` be skipped if `wall_axes` are already non-intersecting?  
-- Evidence rules out: No need to run `calibrate_mosaic` or `build_wall_footprints` when `assembled_plan` is already present.  
+**Unresolved Cases:**  
+- No evidence confirms whether alternative sequences (e.g., reordering `split_intersections` and `weld_endpoints`) would also work.  
+- The rule does not exclude dependencies on untested tools like `trace_rooms` or `cut_openings` in this specific context.  
 
-**Alternative Explanations**:  
-Other paths (e.g., using `trace_rooms` first) are not invalidated but untested here. This skill assumes the observed sequence is optimal for this configuration.
+**Observations from R11:**  
+- `extract_wall_axes` → `split_axes` → `wall_network` → `door_positions` was confirmed.  
+- `assembled_plan` (from `starting_stock`) was sufficient to initiate the workflow.  
+
+**Alternative Explanations:**  
+- If `wall_network` could be derived via other means (e.g., `build_wall_footprints` + `extrude_walls`), this might bypass `split_intersections`/`weld_endpoints`. However, this remains untested.

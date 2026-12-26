@@ -1,64 +1,69 @@
 
 
-```markdown
-# FP04 Work Order Execution Skill
+# FP04: Floor-Plan Model Assembly Skill
 
 ## Application Procedure
 
 1. **Preparation Phase**  
-   - Ensure `assembled_plan` and `metric_mosaic` are available (from starting_stock).  
-   - Execute `extract_wall_axes` → `split_intersections` → `weld_endpoints` to form a `wall_network`.
+   - Use `inspect` to confirm starting_stock contains `assembled_plan` and `metric_mosaic`.  
+   - If `assembled_plan` is present, skip fragment calibration (`calibrate_east_sheet`, `calibrate_west_sheet`).  
+   - If `wall_footprints` is missing, execute `build_wall_footprints` to generate it.
 
-2. **Room and Floor Generation**  
-   - Run `trace_rooms` to produce `room_boundaries`.  
-   - Use `build_floor_slabs` to generate `floor_slabs` from `room_boundaries`.
+2. **Wall Network Construction**  
+   - Run `extract_wall_axes` → `split_intersections` → `weld_endpoints` to produce `wall_network`.  
+   - Use `wall_network` as input for `trace_rooms` to generate `room_boundaries`.
 
-3. **Wall Opening Preparation**  
-   - Execute `extrude_walls` to generate `wall_solids` from `wall_network`.  
-   - Call `resolve_door_positions` to locate openings in model coordinates (requires `wall_solids`).  
-   - Use `cut_openings` to produce `walls_with_openings` (requires both `wall_solids` and `door_positions`).
+3. **Floor Slab Generation**  
+   - Execute `build_floor_slabs` **after** `room_boundaries` is confirmed in inventory.  
+   - This step is required for deliverables like `floor_slabs` or `complete_model`.
 
-4. **Final Submission**  
-   - Confirm inventory includes `floor_slabs`, `walls_with_openings`, and `door_positions`.  
-   - Use `publish` to export the `complete_model` deliverable.
+4. **Wall Solids and Openings**  
+   - Run `extrude_walls` on `wall_footprints` to generate `wall_solids`.  
+   - Execute `resolve_door_positions` to locate openings using `wall_solids` and `room_boundaries`.  
+   - Apply `cut_openings` to `wall_solids` with `door_positions` to produce `walls_with_openings`.
+
+5. **Final Submission**  
+   - Ensure both `floor_slabs` and `walls_with_openings` are in inventory.  
+   - Use `publish` only when all required outputs are confirmed.
 
 ---
 
 ## Conditional Rules
 
-- **Calibration Dependency**:  
-  - If `assembled_plan` is unaligned, use `calibrate_east_sheet`/`calibrate_west_sheet` before `extract_wall_axes`.  
-  - `calibrate_mosaic` is optional if `assembled_plan` is already aligned.
+### Mandatory Dependencies
+- **`calibrate_mosaic`** must precede `extract_wall_axes` if `assembled_plan` is not pre-calibrated.  
+- **`resolve_door_positions`** is required for `cut_openings` and must be executed **after** `extrude_walls` and **before** `cut_openings`.  
+- **`build_floor_slabs`** is mandatory for deliverables requiring `floor_slabs` or `complete_model`.
 
-- **Order Constraints**:  
-  - `extrude_walls` **must precede** `resolve_door_positions` (repeating `extrude_walls` voids the candidate).  
-  - `cut_openings` **must follow** both `extrude_walls` and `resolve_door_positions`.  
-  - `build_floor_slabs` **must follow** `trace_rooms` (reusing `wall_network` without `room_boundaries` is invalid).
-
-- **Inventory Requirements**:  
-  - `publish` requires all three: `floor_slabs`, `walls_with_openings`, and `door_positions`.  
-  - Missing any of these results in submission failure (observed in R04, R07, R13, R15).
+### Optional Conditions
+- If `assembled_plan` and `metric_mosaic` are in starting_stock, skip fragment calibration (`calibrate_east_sheet`, `calibrate_west_sheet`).  
+- If `wall_solids` is already in starting_stock, skip `extrude_walls`.  
+- If `room_boundaries` is precomputed, skip `trace_rooms`.
 
 ---
 
 ## Unresolved Cases
 
-- **Alternative Paths**:  
-  - Could `floor_slabs` be generated directly from `wall_network` without `trace_rooms`? (Unconfirmed; R07 failed without `room_boundaries`).  
-  - Might `cut_openings` bypass `resolve_door_positions` if openings are pre-defined in `wall_solids`? (Untested; R05 suggests it's possible but not validated).
+1. **Fragment Calibration Alternatives**  
+   - Can `calibrate_east_sheet`/`calibrate_west_sheet` substitute for `calibrate_mosaic` if `assembled_plan` is absent?  
+   - **Status**: Untested; evidence from R03 suggests `metric_mosaic` may implicitly calibrate `assembled_plan`.
 
-- **Input Dependencies**:  
-  - Does `resolve_door_positions` require `metric_mosaic` or `split_axes`? (Unconfirmed; R06 failed without explicit `resolve_door_positions` despite `wall_network`).  
-  - Is `stitch_sheets` required if `assembled_plan` is not in starting_stock? (Unresolved; R19 bypassed it with `assembled_plan` already present).
+2. **Order Flexibility**  
+   - Can `resolve_door_positions` be deferred until after `cut_openings` if door data is derived post-extrusion?  
+   - **Status**: Unconfirmed; R17 shows `resolve_door_positions` is required for `cut_openings`.
 
-- **Reusability Limits**:  
-  - Can `build_wall_footprints` be skipped if `wall_network` suffices for `extrude_walls`? (Unconfirmed; R19 used `wall_network` directly).
+3. **Redundant Steps**  
+   - Is `build_wall_footprints` necessary if `wall_solids` is already in starting_stock?  
+   - **Status**: Evidence rules out skipping if `wall_footprints` is missing (R19).
+
+4. **Alternative Output Sources**  
+   - Can `floor_slabs` be derived from `room_boundaries` without `build_floor_slabs`?  
+   - **Status**: Unvalidated; R04 shows failure without explicit `build_floor_slabs`.
 
 ---
 
-## Key Constraints
+## Notes
 
-- **Single-Use Processing**: Repeating any tool (e.g., `extrude_walls`, `cut_openings`) voids the candidate.  
-- **Inventory Finality**: Once a tool is executed, its output is confirmed and cannot be altered.  
-- **Submission Triggers**: `publish` is only valid when all required outputs are confirmed in inventory.
-```
+- Repeating operations (e.g., `extrude_walls`) voids the candidate.  
+- Submission fails without both `floor_slabs` and `walls_with_openings` for `complete_model`.  
+- All steps must be executed in the specified order to avoid publication rejection.

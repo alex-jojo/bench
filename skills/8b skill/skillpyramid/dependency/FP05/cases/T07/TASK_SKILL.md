@@ -1,44 +1,46 @@
-# Wall Openings Assembly Workflow
+# Wall Preparation with Openings
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate walls_with_openings by sequentially resolving door positions, extruding walls from footprints, and cutting openings using calibrated metrics.
+Prepare walls with scheduled openings by sequentially building wall structures, resolving door positions, and cutting openings using available calibrations and sheet fragments.
 
 ## Possible Strategies
-1. **Stitch Sheets**: Combine source_sheets into an assembled_plan using `stitch_sheets`  
-2. **Extract Wall Axes**: Derive wall_axes from the assembled_plan via `extract_wall_axes`  
-3. **Split Intersections**: Refine axes into split_axes using `split_intersections`  
-4. **Weld Endpoints**: Form wall_network from split_axes via `weld_endpoints`  
-5. **Build Wall Footprints**: Create wall_footprints from wall_network via `build_wall_footprints`  
-6. **Extrude Walls**: Generate wall_solids from wall_footprints via `extrude_walls`  
-7. **Resolve Door Positions**: Locate openings in wall_network via `resolve_door_positions`  
-8. **Cut Openings**: Finalize walls_with_openings using resolved door positions via `cut_openings`  
-9. **Verify Inventory**: Confirm all required outputs are available before submission  
+1. Validate starting materials (source_sheets, west_metric)
+2. Calibrate east_sheet to create east_metric (if not already present)
+3. Stitch sheets to form assembled_plan
+4. Construct wall network using assembled_plan
+5. Build wall footprints from network
+6. Extrude footprints to create wall_solids
+7. Resolve door positions using calibration data
+8. Cut openings in wall solids using resolved positions
+9. Submit deliverable once all required outputs are confirmed
 
 ## Retrieved Lessons
-- **Dependency Chain**: `extrude_walls` must precede `cut_openings` (wall_solids → walls_with_openings)  
-- **Door Resolution**: `resolve_door_positions` requires wall_network as input  
-- **Sequential Processing**: Wall network formation (split_intersections → weld_endpoints) is foundational  
+- **Wall Network Dependency**: Requires wall_network construction before openings (dependency-fp05-r06, dependency-fp05-r14, dependency-fp05-r20)
+- **Sequential Processing**: Must follow build_wall_footprints → extrude_walls → resolve_door_positions → cut_openings workflow
+- **Calibration Requirement**: Needs east_metric for full sheet assembly (dependency-fp05-r19)
 
 ## Execution Checklist
-- **Confirm Inputs**: Ensure `source_sheets` and `west_metric` are in inventory  
-- **Stitch Sheets**: Execute `stitch_sheets` to create `assembled_plan`  
-- **Extract Axes**: Run `extract_wall_axes` on `assembled_plan`  
-- **Split Axes**: Use `split_intersections` on `wall_axes`  
-- **Weld Network**: Apply `weld_endpoints` to `split_axes`  
-- **Build Footprints**: Execute `build_wall_footprints` on `wall_network`  
-- **Extrude Walls**: Run `extrude_walls` on `wall_footprints`  
-- **Resolve Doors**: Use `resolve_door_positions` on `wall_network`  
-- **Cut Openings**: Finalize with `cut_openings` using `door_positions`  
-- **Inspect Inventory**: Verify `walls_with_openings` is available  
-- **Publish Output**: Use `publish` to deliver `walls_with_openings`  
+- **Validate Stock**: Confirm source_sheets and west_metric are available in inventory
+- **Calibrate East Sheet**: If east_metric not present, execute `calibrate_east_sheet` to produce east_metric
+- **Stitch Sheets**: Run `stitch_sheets` with source_sheets and west_metric to create assembled_plan
+- **Construct Wall Network**: [reuse skill: construct-wall-network | when: wall_network needed | provides: wall_network]
+- **Build Wall Footprints**: Execute `build_wall_footprints` using wall_network
+- **Extrude Walls**: Run `extrude_walls` to generate wall_solids
+- **Resolve Door Positions**: Use `resolve_door_positions` with calibration data to determine openings
+- **Cut Openings**: Execute `cut_openings` with door_positions and wall_solids to produce walls_with_openings
+- **Submit Deliverable**: When walls_with_openings is confirmed in inventory, use `publish` to finalize
 
 ## Cautions
-- **Resource Limits**: 12 work units available for processing  
-- **Single-Use Constraints**: Repeating steps voids the workflow  
-- **Prerequisite Order**: Wall network must form before door resolution  
-- **Inventory Checks**: Ensure all intermediate outputs (wall_solids, door_positions) are present before final step  
-- **Calibration Note**: West_metric is available but east_metric may be required for full alignment  
+- Requires west_metric calibration; may need east_metric if sheets are fragmented
+- Cannot reuse completed steps (e.g., stitch_sheets or extrude_walls cannot be rerun)
+- Fails if any prerequisite output (wall_network, wall_solids, door_positions) is missing
+- Verify all required outputs are present before submission
+- Resource constraints: 12 work units available for processing
+- 14 calls remaining for completing the workflow
 
 Current observations and environment feedback always override this skill.
+
+## Reuse Plan
+[reuse skill: construct-wall-network | when: the workflow needs construct-wall-network | provides: Builds a wall network by extracting wall axes, splitting intersections, and welding endpoints.]

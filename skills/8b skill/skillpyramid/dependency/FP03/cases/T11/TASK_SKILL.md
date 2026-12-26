@@ -1,30 +1,36 @@
-# Floor Slab Construction Workflow
+# Deliver Floor Slabs for Enclosed Rooms
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate floor slabs for all enclosed rooms using an assembled plan and metric calibrations.
+Construct floor slabs for every enclosed room using available plan data and required processing steps to meet the deliverable target.
 
 ## Possible Strategies
-1. Use the assembled_plan to trace room boundaries
-2. Build floor slabs using the traced room boundaries
-3. Publish the completed floor slabs as the deliverable
+1. **Extract Wall Axes**: Use `extract_wall_axes` on `assembled_plan` to derive wall axes.
+2. **Split Intersections**: Apply `split_intersections` to wall axes to create split axes.
+3. **Weld Endpoints**: Use `weld_endpoints` to form a unified wall network.
+4. **Trace Rooms**: Identify room boundaries via `trace_rooms` using the wall network.
+5. **Build Floor Slabs**: Execute `build_floor_slabs` based on room boundaries.
+6. **Publish**: Finalize with `publish` once all outputs are confirmed.
 
 ## Retrieved Lessons
-- **Room Boundaries Requirement**: Floor slabs require room boundaries (dependency-fp03-r12)
-- **Assembled Plan Foundation**: The assembled_plan is foundational for room tracing (dependency-fp03-r03)
-- **Metric Calibration**: Metric fragments (east_metric, west_metric) are prerequisites for final output (dependency-fp03-r19)
+- **Critical Dependency**: `build_floor_slabs` must follow wall network creation and room boundary tracing (from `dependency-fp03-r10` and `complete-architectural-model-assembly`).
+- **Sequential Workflow**: Wall axes extraction, splitting, and welding are prerequisites for room tracing (from `dependency-fp03-r01`).
+- **Validation Check**: Ensure `floor_slabs` is in `available_outputs` before submission (from `dependency-fp03-r02`).
 
 ## Execution Checklist
-1. **Inspect Inventory**: Confirm assembled_plan is available in available_outputs
-2. **Trace Rooms**: Execute `trace_rooms` to generate room_boundaries
-3. **Build Floor Slabs**: Use `build_floor_slabs` with room_boundaries as input
-4. **Publish**: Use `publish` when floor_slabs is in inventory
+- **Step 1**: Confirm `assembled_plan` is available (starting_stock).  
+- **Step 2**: Execute `extract_wall_axes` → Check `wall_axes` in `available_outputs`.  
+- **Step 3**: Run `split_intersections` → Verify `split_axes` is present.  
+- **Step 4**: Apply `weld_endpoints` → Confirm `wall_network` is generated.  
+- **Step 5**: Trace rooms via `trace_rooms` → Ensure `room_boundaries` is available.  
+- **Step 6**: Build floor slabs with `build_floor_slabs` → Validate `floor_slabs` in inventory.  
+- **Step 7**: Use `publish` only if `floor_slabs` is confirmed and all prior steps succeeded.
 
 ## Cautions
-- Ensure room_boundaries is generated before building floor slabs
-- Verify assembled_plan is available for room tracing
-- Avoid redundant processing of completed operations
-- Do not attempt to build floor slabs without room_boundaries
+- **Missing Prerequisites**: Skipping wall network creation or room tracing will void the candidate.  
+- **Resource Limits**: 12 work units are allocated; ensure steps do not exceed this.  
+- **Submission Condition**: `publish` is irreversible—only execute when `floor_slabs` is confirmed.  
+- **Inventory State**: Always verify `available_outputs` before proceeding to avoid invalid actions.  
 
 Current observations and environment feedback always override this skill.

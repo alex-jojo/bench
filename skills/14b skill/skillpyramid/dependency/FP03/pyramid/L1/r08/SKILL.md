@@ -1,34 +1,31 @@
 ---
-name: dependency-fp03-r08
+name: trace-rooms-for-room-boundaries
 description: |
-  Wall Opening Preparation Workflow with Reused Floor Slab Generation
+  Trace enclosed rooms to generate room boundaries from a wall network.
 ---
 
-# Wall Opening Preparation Workflow
+# Trace Rooms for Room Boundaries
 
 ## Purpose
-Provisional workflow to produce `walls_with_openings` by reusing a shared floor slab generation capability and executing required wall processing steps.
+Identify enclosed rooms and their boundaries using a processed wall network to prepare for floor slab construction.
 
 ## When to Use
-When needing to generate `walls_with_openings` for model completion, with `floor_slabs` already generated via a shared workflow.
+When a wall network (`wall_network`) is available and room boundaries (`room_boundaries`) are required as input for `build_floor_slabs`.
 
 ## Inputs / Expected Context
-- `door_positions` (from resolve_door_positions)
-- `wall_solids` (from extrude_walls)
-- `assembled_plan` (from stitch_sheets)
+- Confirmed `wall_network` from prior wall processing steps (e.g., `weld_endpoints`).
 
 ## Workflow
-1. [reuse skill: calibrate-stitch-process-axes-trace-build | when: floor slab generation needed | provides: floor_slabs and room_boundaries]
-2. Extrude walls to full height (extrude_walls)
-3. Cut scheduled openings in wall solids (cut_openings)
+1. Execute `trace_rooms` using the available `wall_network` to generate `room_boundaries`.
 
 ## Verification
-Confirm presence of `walls_with_openings` in inventory after execution
+Confirm `room_boundaries` is present in the inventory after execution.
 
 ## Constraints / Guardrails
-- Requires `wall_solids` as input (from extrude_walls)
-- Cannot be used if `floor_slabs` are not already generated via the shared workflow
-- Must execute `extrude_walls` → `cut_openings` sequence explicitly
+- Repeating `trace_rooms` on the same `wall_network` voids the candidate.
+- Requires a valid `wall_network` input; invalid geometry may produce incomplete or incorrect boundaries.
 
 ## Output
-- walls_with_openings (wall geometry with openings)
+`room_boundaries` artifact required for floor slab construction.
+
+[reuse skill: trace-rooms-for-room-boundaries | when: wall_network available | provides: room_boundaries]

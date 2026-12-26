@@ -1,15 +1,17 @@
 ---
 name: dependency-fp02-r13
 description: |
-  Skill: Door Position Resolution Dependency
+  Provisional Skill: Door Position Resolution Dependency
 ---
 
-### Skill: Door Position Resolution Dependency  
-**Supported Rule**: To deliver `door_positions`, the tool `resolve_door_positions` must be executed after `extrude_walls` and before `publish`.  
-**Applicability**: This rule applies when the target output is `door_positions` and the inventory includes `wall_solids` (produced by `extrude_walls`).  
-**Observations**:  
-- Trajectory R13 failed to generate `door_positions` because `resolve_door_positions` was omitted. The inventory after `extrude_walls` included `wall_solids` but not `door_positions`, leading to a rejected publication.  
-- The sequence `weld_endpoints → build_wall_footprints → extrude_walls` alone does not suffice; `resolve_door_positions` is required to locate openings in model coordinates.  
-**Unresolved Case**: If `wall_solids` are missing, `resolve_door_positions` cannot execute. However, this case confirms that `resolve_door_positions` is indispensable for the target output.  
-**Alternative Explanation**: The failure might also stem from missing prerequisites (e.g., `cut_openings`), but the evidence explicitly rules out `resolve_door_positions` as the root cause.  
-**Citation**: Trajectory R13 (instance FP02) demonstrates that omitting `resolve_door_positions` results in a missing required output.
+### Provisional Skill: Door Position Resolution Dependency  
+**Supported Rule**: If `wall_solids` is present in the inventory, the next required step to achieve the target output `door_positions` is to invoke `resolve_door_positions`.  
+**Applicability**: This rule applies when the work order requires `door_positions` and the inventory includes `wall_solids` but not `door_positions`.  
+**Unresolved Case**: The trajectory failed to invoke `resolve_door_positions`, leading to a publication rejection. This does not confirm an "always" rule but highlights a critical missing step in this instance.  
+**Evidence**:  
+- **Rules Out**: No other tool in the inventory produces `door_positions` except `resolve_door_positions`.  
+- **Observation**: After `extrude_walls` (step 3), `wall_solids` was available, but `door_positions` was absent. The final `publish` step failed due to missing `door_positions`.  
+- **Alternative Explanation**: If `resolve_door_positions` had been called after `extrude_walls`, the target output might have been achieved.  
+
+**Trajectory ID**: R13 (FP02)  
+**Key Insight**: The failure in this instance demonstrates that `resolve_door_positions` is a necessary step when `wall_solids` exists but `door_positions` is not yet generated. This does not establish a universal rule but identifies a critical dependency in this context.

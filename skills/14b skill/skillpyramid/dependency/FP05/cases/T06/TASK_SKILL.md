@@ -1,34 +1,35 @@
-# Resolve Door Positions Workflow
+# Door Position Calibration Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions (`door_positions`) by assembling drawing fragments, processing wall axes into a connected network, and locating openings within that network.
+Coordinate-resolution task to generate door_positions by assembling drawing fragments and constructing a wall network for spatial context.
 
 ## Possible Strategies
-1. Assemble drawing fragments into a unified plan
-2. Process wall axes into a connected wall network
-3. Resolve door positions within the model coordinates using the network
+1. Stitch drawing fragments into a unified plan
+2. Extract and process wall axes
+3. Construct wall network
+4. Resolve door positions using the network
 
 ## Retrieved Lessons
-- **dependency-fp05-r05**: Door position resolution depends on wall network data preparation
-- **dependency-fp05-r15**: Requires prepped wall network for accurate position resolution
-- **dependency-fp05-r11**: Starting stock includes calibrated east/west metrics as foundation
+- Coordinates door position calibration with wall network reuse (dependency-fp05-r01)
+- Emphasizes wall network construction as prerequisite (dependency-fp05-r11)
+- Directly references resolve_door_positions with wall network context (dependency-fp05-r15)
 
 ## Execution Checklist
-1. **Stitch drawing fragments**: Use `stitch_sheets` to register east/west fragments into `assembled_plan` (required if not in starting_stock)
-2. **Extract wall axes**: Run `extract_wall_axes` on `assembled_plan` to generate `wall_axes`
-3. **Split intersections**: Execute `split_intersections` to process `wall_axes` into `split_axes`
-4. **Weld endpoints**: Use `weld_endpoints` to join `split_axes` into a connected `wall_network`
-5. **Resolve door positions**: Execute `resolve_door_positions` using the prepared `wall_network` to generate `door_positions`
-6. **Verify output**: Confirm `door_positions` is present in available_outputs
-7. **Publish deliverable**: Use `publish` tool when all required artifacts are confirmed
+1. Confirm starting_stock contains east_metric, west_metric, and source_sheets
+2. Stitch fragments into unified plan using stitch_sheets
+3. Extract wall axes across the plan using extract_wall_axes
+4. Split axes at crossings using split_intersections
+5. Join endpoints into wall network using weld_endpoints
+6. Locate scheduled openings in model coordinates using resolve_door_positions
+7. Verify door_positions is in available_outputs
+8. Use publish tool when door_positions is confirmed
 
 ## Cautions
-- Must avoid repeating processing steps already completed in starting_stock
-- Wall network preparation requires sequential axis extraction and endpoint welding
-- Direct resolution requires validated wall network topology
-- Cannot rerun prior steps after completion (single-use processing)
-- Ensure `assembled_plan` is validated before proceeding
+- Ensure wall network is fully constructed before resolving positions
+- Avoid redundant calibration steps as east/west metrics are already provided
+- Verify assembled_plan is correctly formed from source_sheets
+- Cannot proceed to publication without confirmed door_positions in inventory
 
 Current observations and environment feedback always override this skill.

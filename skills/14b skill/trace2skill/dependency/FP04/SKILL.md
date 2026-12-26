@@ -9,62 +9,29 @@ description: Complete work orders using dependencies learned from the current in
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
 
-## New Section
+## Key Strategies
+- **Prioritize Direct Dependencies**: Focus on processing steps that directly contribute to the target output.
+- **Leverage Starting Stock Outputs**: Always check starting_stock first. Never reprocess completed outputs (e.g., `wall_footprints`, `wall_network`).
+- **Chain Operations Logically**: Execute operations in an order that satisfies input dependencies for downstream tools.
 
-## Workflow Principles
 
-Follow these core strategies derived from successful execution patterns:
+## Dependency Validation and Logical Chaining
+- Process operations in an order that satisfies input dependencies for downstream tools (e.g., generate `wall_solids` before resolving door positions).
+- Focus only on processing steps that directly contribute to the target output. Avoid unnecessary operations like `trace_rooms` if not required.
+- Chain operations logically to match physical construction logic: base geometry (`extrude_walls`) before modifications (`cut_openings`).
 
-### Sequential Structural Assembly
-Prioritize foundational elements (wall footprints, wall networks) before specialized components (floors, openings). Mirror construction workflows by completing structural frameworks before adding finishing touches.
 
-### Inventory-Driven Workflow
-Verify required outputs are present in inventory before submission. Use the `inspect` tool to confirm all prerequisites for `publish` are met, avoiding premature submission.
+## Submission Validation
+Before publishing, explicitly confirm all deliverable components (e.g., `floor_slabs`, `walls_with_openings`, `room_boundaries`, `wall_network`) are present in the final inventory. Use `inspect` to validate completeness. Only use `publish` when all required artifacts are confirmed in available_outputs.
 
-### Leverage Existing Networks
-Check starting_stock for precomputed structural relationships (e.g., wall_network). Reuse these elements when possible to avoid redundant processing and improve efficiency.
 
-## New Section
+## Inventory Reuse and Management
+Prioritize using outputs already present in starting_stock. Inspect available_outputs first to avoid redundant processing. Reuse `wall_axes`, `split_axes`, and `wall_network` when available. Always check starting_stock for pre-existing structural data (e.g., `wall_network`) before initiating new processing.
 
-## Geometric Dependencies
 
-Sequence operations to maintain spatial integrity:
-1. **Extrude walls** (`extrude_walls`) to create `wall_solids`
-2. **Resolve door positions** (`resolve_door_positions`) using `wall_solids`
-3. **Cut openings** (`cut_openings`) in `wall_solids`
+## Structural Assembly Sequence
+Follow this order: 1) `extract_wall_axes` → 2) `split_intersections` → 3) `weld_endpoints` → 4) `extrude_walls` → 5) `trace_rooms` → 6) `build_floor_slabs` → 7) `resolve_door_positions` → 8) `cut_openings`. Build foundational elements (floors, walls) first, then add details like openings. Generate `wall_solids` via `extrude_walls` before resolving door positions for `cut_openings`.
 
-> Example: Always run `resolve_door_positions` before `cut_openings` to ensure accurate spatial alignment.
 
-## New Section
-
-## Submission Verification
-
-Before using `publish`, confirm all required deliverable components exist in available_outputs. For a complete_model, verify `floor_slabs` and `walls_with_openings` are both present. Use `inspect` to validate inventory status if uncertain.
-
-> Tip: Avoid redundant calls by skipping tools like `build_floor_slabs` or `trace_rooms` if unrelated to the target output.
-
-## New Section
-
-## Dependency Mapping
-
-Map required outputs to their producing tools explicitly:
-- `door_positions` → `resolve_door_positions`
-- `floor_slabs` → `build_floor_slabs`
-- `walls_with_openings` → `cut_openings` (requires `wall_solids` + `door_positions`)
-- `assembled_plan` → `stitch_sheets`
-- `metric_mosaic` → `calibrate_mosaic`
-- `wall_solids` → `extrude_walls` (required before `cut_openings`)
-
-Always verify deliverables are explicitly produced by their target tool.
-
-## New Section
-
-## Backward-Chaining Strategy
-
-Start with the target deliverable and identify prerequisites by working backward through the processing graph. For example, to resolve door positions (`door_positions`), first ensure `wall_network` and `room_boundaries` are completed. Align processing steps with final output requirements to skip non-essential operations.
-
-## New Section
-
-## Inventory Reuse Rules
-
-Always check `starting_stock` and `available_outputs` first. Reuse confirmed outputs like `assembled_plan`, `wall_network`, and `room_boundaries` before initiating new processing. Avoid reprocessing operations listed in `episode_completed_operations`.
+## Prioritize Calibration
+Always execute `calibrate_mosaic` first to establish a consistent coordinate system. Reuse pre-calibrated assets like `assembled_plan`, `metric_mosaic`, and `split_axes` from starting_stock when available to avoid redundant calibration steps.

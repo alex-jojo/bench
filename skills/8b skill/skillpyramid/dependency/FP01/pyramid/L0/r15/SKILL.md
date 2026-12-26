@@ -1,25 +1,14 @@
 ---
 name: dependency-fp01-r15
 description: |
-  Skill: **Floor Slabs Require Wall Solids as a Prerequisite**
+  Skill: **Mandatory Floor Slab Construction for Room Deliverables**
 ---
 
-### Skill: **Floor Slabs Require Wall Solids as a Prerequisite**  
-**Supported Rules:**  
-- **`build_floor_slabs` must be executed after `wall_solids` is produced** to generate the required `floor_slabs` output.  
-- **`floor_slabs` is a mandatory deliverable** for the task, and its absence in the final inventory directly caused the publication rejection.  
+### Skill: **Mandatory Floor Slab Construction for Room Deliverables**
+- **Rule**: When the target requires `floor_slabs`, the `build_floor_slabs` tool must be executed **before** publication.  
+- **Applicability**: Valid for work orders where `floor_slabs` is the required output and starting_stock lacks this artifact.  
+- **Evidence**: Trajectory R15 failed publication despite completing steps like `extrude_walls` and `resolve_door_positions` because `floor_slabs` was absent. The missing `build_floor_slabs` step directly violated the requirement.  
+- **Unresolved Case**: If `floor_slabs` could theoretically be derived from other tools (e.g., `wall_solids`), this rule might not apply. However, the tool list explicitly ties `floor_slabs` to `build_floor_slabs`, ruling out alternative pathways in this context.  
+- **Caveat**: A single failure does not confirm an "always" rule; other workflows might succeed if `floor_slabs` is pre-existing or derivable.  
 
-**Applicability:**  
-This rule applies when the target deliverable is `floor_slabs` and the inventory includes `wall_solids` but not `floor_slabs`. The trajectory (R15) demonstrates that omitting `build_floor_slabs` leads to task failure.  
-
-**Unresolved Cases:**  
-- **Alternative pathway:** Could `floor_slabs` be generated without `wall_solids` in other contexts? The evidence does not rule this out, as this instance only tests one workflow.  
-- **Dependency ambiguity:** If `wall_solids` is not present, is `build_floor_slabs` still required? The trajectory does not address this scenario.  
-
-**Observations:**  
-- Step 4 produces `wall_solids`, but `build_floor_slabs` is never invoked.  
-- The final inventory lacks `floor_slabs`, confirming it as a required output.  
-- The publication rejection explicitly ties to missing `floor_slabs`.  
-
-**Caveat:**  
-A single trajectory cannot confirm an "always" rule. Other workflows might bypass `build_floor_slabs` if alternative tools (e.g., `calibrate_mosaic`) indirectly enable floor slab generation.
+**Trajectory Reference**: R15 (FP01) explicitly demonstrates that omitting `build_floor_slabs` leads to publication rejection, confirming its necessity.

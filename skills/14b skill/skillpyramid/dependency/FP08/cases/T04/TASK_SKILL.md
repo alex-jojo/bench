@@ -1,29 +1,36 @@
-# Cut Scheduled Wall Openings
+# Wall Model with Openings Construction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Wall-assembly task to deliver walls_with_openings by extruding wall networks, resolving door positions, and cutting openings.
+Generate walls with scheduled openings by reusing precomputed wall networks and room boundaries
 
 ## Possible Strategies
-Follow the verified sequence: extrude wall network into solids → resolve door positions using calibrated plan data → cut openings in wall solids.
+1. Use pre-existing wall network to build wall footprints
+2. Extrude walls to full height
+3. Resolve door positions in model coordinates
+4. Cut openings in wall solids
+5. Finalize with publication when all outputs are confirmed
 
 ## Retrieved Lessons
-- **assemble-complete-floor-plan-model**: Confirms extrude_walls must precede cut_openings, and wall_network is prerequisite for extrusion.
-- **dependency-fp08-r05**: Validates resolve_door_positions must occur before cut_openings to ensure accurate positioning.
-- **dependency-fp08-r06**: Highlights extrude_walls is mandatory to generate wall_solids required for opening cuts.
+- dependency-fp08-r14: Resolve door positions before cutting wall openings with prerequisite wall network processing
+- dependency-fp08-r05: Wall Model Assembly with Openings (emphasizes ordered processing of network -> positions -> cuts)
+- dependency-fp08-r16: Floor-Plan Completion Workflow with Reused Wall Network Generation (highlights reuse of existing network structures)
 
 ## Execution Checklist
-1. **Verify Prerequisites**: Confirm wall_network (from starting_stock) and metric_mosaic (from starting_stock) are available.
-2. **Extrude Walls**: Use `extrude_walls` on wall_network to generate wall_solids (consumes 1 work unit).
-3. **Resolve Door Positions**: Use `resolve_door_positions` with assembled_plan and metric_mosaic to produce door_positions (consumes 1 work unit).
-4. **Cut Openings**: Use `cut_openings` with wall_solids and door_positions to produce walls_with_openings (consumes 1 work unit).
-5. **Publish**: Only when walls_with_openings is confirmed in inventory, use `publish` to finalize delivery.
+1. Confirm wall_network is available in inventory
+2. Execute `build_wall_footprints` to generate wall_footprints
+3. Execute `extrude_walls` to produce wall_solids
+4. Execute `resolve_door_positions` to locate openings in model coordinates
+5. Execute `cut_openings` using wall_solids and door_positions to create walls_with_openings
+6. Use `inspect` to verify all required outputs are confirmed
+7. Execute `publish` when walls_with_openings is confirmed in inventory
 
 ## Cautions
-- Do not reprocess wall_network (already present in starting_stock).
-- Ensure sufficient work_units (3 required for this sequence; 12 available).
-- Door position resolution depends on accurate metric_mosaic calibration.
-- Skipping extrude_walls or resolve_door_positions will permanently void the candidate.
+- Ensure wall_solids is generated before attempting cuts
+- Verify door_positions are resolved in the correct coordinate system
+- Avoid repeating operations already present in starting_stock
+- Do not skip wall_network validation before building footprints
+- Confirm all intermediate outputs are confirmed before final publication
 
 Current observations and environment feedback always override this skill.

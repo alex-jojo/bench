@@ -1,38 +1,50 @@
 ---
 name: dependency-fp03-r15
 description: |
-  Provisional Skill for Instance FP03 with shared workflow reuse
+  Provisional Skill: Resolve Door Positions for Publication
 ---
 
-# Provisional Skill for Instance FP03
+### Provisional Skill: Resolve Door Positions for Publication
+
+**Supported Rule**:  
+To deliver the scheduled door positions in model coordinates (`door_positions`), the `resolve_door_positions` tool **must be executed** before publication. This step is required to generate the target output, as confirmed by the rejected publication attempt in trajectory **R15** (step 4), which occurred despite completing `split_intersections`, `weld_endpoints`, and `build_wall_footprints`.
+
+**Applicability**:  
+- The `resolve_door_positions` tool is the **only producer** of `door_positions`, which is the required output for this work order.  
+- The trajectory shows that publication failed because `door_positions` was not in the confirmed inventory (available_outputs did not include it after step 3).  
+
+**Unresolved Cases**:  
+- Whether `resolve_door_positions` depends on prior steps (e.g., `wall_network` or `wall_footprints`) is untested in this trajectory.  
+- Alternative paths (e.g., skipping `split_intersections` or `weld_endpoints`) are not ruled out but remain unvalidated.  
+
+**Observations from R15**:  
+- `resolve_door_positions` was **not executed**, leading to missing `door_positions` in the inventory.  
+- Publication was rejected, confirming that the required output was absent.  
+
+**Actionable Insight**:  
+Future tasks in this instance should prioritize `resolve_door_positions` immediately after generating `wall_network` or `wall_footprints` to ensure `door_positions` is available for publication.
+
+# Trace Rooms for Room Boundaries
 
 ## Purpose
-Provide door position resolution workflow requiring wall_solids and walls_with_openings, building on shared calibration and room boundary generation
+Identify enclosed rooms and their boundaries using a processed wall network to prepare for floor slab construction.
 
 ## When to Use
-When starting with wall_axes, assembled_plan, and source_sheets but needing door_positions for submission, after completing shared calibration and room boundary generation
+When a wall network (`wall_network`) is available and room boundaries (`room_boundaries`) are required as input for `build_floor_slabs`.
 
 ## Inputs / Expected Context
-- Wall axes (wall_axes) from shared workflow
-- Assembled plan (assembled_plan) from shared workflow
-- Source sheets (source_sheets) for calibration
-- Starting_stock containing west_metric/east_metric calibration data
+- Confirmed `wall_network` from prior wall processing steps (e.g., `weld_endpoints`).
 
 ## Workflow
-[reuse skill: calibrate-stitch-process-axes-trace-build | when: uncalibrated fragments + wall_axes | provides: floor_slabs + room_boundaries]
-1. Generate wall_solids via extrude_walls (requires wall_footprints)
-2. Cut openings via cut_openings (requires wall_solids)
-3. Resolve door positions via resolve_door_positions (requires walls_with_openings)
-4. Submit using publish once door_positions is confirmed
+1. [reuse skill: trace-rooms-for-room-boundaries | when: wall_network is confirmed | provides: room_boundaries]
+2. Execute `resolve_door_positions` using the available `wall_network` or `wall_footprints` to generate `door_positions`.
 
 ## Verification
-Confirm presence of door_positions in inventory before final submission
+Confirm `door_positions` is present in the inventory after execution.
 
 ## Constraints / Guardrails
-- Requires shared workflow completion before execution
-- Cannot be used if wall_solids or door_positions are already pre-generated
-- Must follow shared workflow's output constraints
+- Repeating `resolve_door_positions` on the same input voids the candidate.
+- Requires a valid `wall_network` or `wall_footprints` input; invalid geometry may produce incorrect positions.
 
 ## Output
-- door_positions (model coordinates of openings)
-- Published deliverable with complete inventory validation
+`door_positions` artifact required for publication.

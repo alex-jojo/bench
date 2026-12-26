@@ -1,34 +1,27 @@
 ---
 name: dependency-fp03-r04
 description: |
-  Extrude walls and cut openings after generating floor slabs via shared workflow
+  Provisional Skill: Cut Openings in Wall Solids
 ---
 
-# Extrude Walls Before Cutting Openings (Revised)
+### Provisional Skill: Cut Openings in Wall Solids
 
-## Purpose
-Ensure `walls_with_openings` is produced by first generating floor slabs through shared calibration/processing steps, then extruding walls and cutting openings.
+**Supported Rules:**
+- To deliver `walls_with_openings`, the **`cut_openings`** tool must be executed **after** generating `wall_solids` via **`extrude_walls`**.
+- **`resolve_door_positions`** (producing `door_positions`) is a prerequisite for `cut_openings`, as seen in trajectory R04 (step 5).
+- **`build_floor_slabs`** is not required for `walls_with_openings` (observed in R04 step 4, where it contributed no value to the final deliverable).
 
-## When to Use
-When starting with uncalibrated drawing fragments and needing both `floor_slabs` (from shared workflow) and `walls_with_openings` (from extrusion/cutting sequence).
+**Applicability:**
+- This rule applies when the required output is `walls_with_openings` and the inventory includes `wall_solids` and `door_positions`.
+- Trajectory R04 failed because `cut_openings` was never executed, despite `door_positions` being available.
 
-## Inputs / Expected Context
-- Uncalibrated east/west drawing fragments
-- Starting_stock containing west_metric/east_metric calibration data
-- Available_outputs including assembled_plan, wall_axes, split_axes, wall_network, room_boundaries
+**Unresolved Cases:**
+- Whether **`extrude_walls`** (required to produce `wall_solids`) is implicitly included in the starting_stock or must be explicitly called. The starting_stock in R04 listed `wall_axes` but not `wall_solids`, suggesting **`extrude_walls`** may need to be invoked.
+
+**Evidence:**
+- Trajectory R04 (steps 1–6) confirmed that `split_intersections`, `weld_endpoints`, and `resolve_door_positions` are valid preparatory steps but **did not include `extrude_walls` or `cut_openings`**, leading to publication failure.
 
 ## Workflow
-1. [reuse skill: calibrate-stitch-process-axes-trace-build | when: uncalibrated fragments need floor slabs | provides: floor_slabs, room_boundaries, wall_network]
-2. Generate wall_solids via extrude_walls (requires wall_network from shared workflow)
-3. Cut scheduled openings in wall_solids using cut_openings
-
-## Verification
-Confirm presence of `walls_with_openings` in inventory after execution
-
-## Constraints / Guardrails
-- Requires shared workflow to have already produced wall_network
-- Cannot be used if wall_solids or floor_slabs are already precomputed
-- Must follow shared workflow before extrusion/cutting steps
-
-## Output
-- walls_with_openings (wall geometry with openings)
+1. [reuse skill: trace-rooms-for-room-boundaries | when: wall_network available | provides: room_boundaries]
+2. Execute `extrude_walls` to generate `wall_solids` from `wall_axes` (if not already in starting_stock).
+3. Execute `cut_openings` using `wall_solids` and `door_positions` to produce `walls_with_openings`.

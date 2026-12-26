@@ -1,32 +1,30 @@
 ---
 name: dependency-fp05-r01
 description: |
-  Provisional Skill: Door Position Resolution Workflow
+  Door Position Calibration Workflow with Reused Wall Network Construction
 ---
 
-# Door Position Resolution Workflow
+### Door Position Calibration Workflow
 
-## Purpose
-Resolve door positions in model coordinates (`door_positions`) by leveraging a pre-prepared wall network.
+**Established Rules**  
+1. **Calibration Prerequisite**: If `east_metric` is not in starting_stock, calibrate the east sheet (`calibrate_east_sheet`) before stitching. This trajectory confirmed `west_metric` was needed but `east_metric` was already present.  
+2. **Sheet Assembly**: Stitch fragments (`stitch_sheets`) to produce `assembled_plan` as a prerequisite for wall-axis extraction.  
+3. **Wall Network Construction**:  
+   - [reuse skill: wall-network-construction | when: preparing wall geometry | provides: connected wall network]  
+   - This sequence is required to resolve door positions in model coordinates.  
+4. **Door Position Resolution**: Use `resolve_door_positions` on the completed `wall_network` to generate `door_positions`, the target output.  
 
-## When to Use
-When resolving door positions after wall network preparation is complete.
+**Observations from Trajectory R01**  
+- `east_metric` was available in starting_stock, so `calibrate_east_sheet` was unneeded here.  
+- The sequence `stitch_sheets → extract_wall_axes → [reuse wall-network-construction] → resolve_door_positions` was valid and sufficient for publication.  
 
-## Inputs / Expected Context
-- `assembled_plan` (from `stitch_sheets`)
-- `east_metric` and `west_metric` (from calibration steps)
-- [reuse skill: wall-network-preparation | when: wall geometry assembly | provides: connected wall network]
+**Untested Possibilities**  
+- Could `split_intersections` and `weld_endpoints` be reordered? (Not ruled out; dependency order is inferred but not strictly enforced by the system.)  
+- Could `resolve_door_positions` bypass wall-network steps if door data is directly derivable from `assembled_plan`? (Ruled out by this trajectory’s success; wall-network steps were required.)  
 
-## Workflow
-1. Resolve door positions using the processed wall network with `resolve_door_positions`
+**Submission Requirement**  
+Publish only when `door_positions` is confirmed in available_outputs, as it was in step 7 of R01.  
 
-## Verification
-Confirm `door_positions` is present in available_outputs after execution
-
-## Constraints / Guardrails
-- Requires successful completion of `wall-network-preparation` before execution
-- Cannot be rerun after completion (single-use processing)
-- Depends on valid `assembled_plan` and calibrated fragments (`east_metric`, `west_metric`)
-
-## Output
-`door_positions` (model coordinates for scheduled openings)
+**Alternative Explanations**  
+- If `east_metric` were missing, calibration would be mandatory.  
+- Other paths (e.g., skipping `split_intersections`) might fail silently unless tested.

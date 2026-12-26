@@ -1,32 +1,31 @@
-# Assemble Complete Model with Door Openings
+# Complete Floor-Wall Model Assembly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a complete architectural model with resolved door openings using existing construction outputs and required processing steps.
+Assemble a complete architectural model with floors, walls, and door openings using calibrated spatial data and available drawing fragments.
 
 ## Possible Strategies
-1. Verify existing outputs in starting_stock: assembled_plan, door_positions, wall_network, room_boundaries, wall_footprints, split_axes
-2. Extrude wall footprints to create full-height wall solids (wall_solids)
-3. Cut openings in walls using existing door_positions to produce walls_with_openings
-4. Build room floor slabs (floor_slabs)
-5. Confirm all required outputs are available before publishing
+1. Build room floor slabs from existing boundaries
+2. Extrude wall footprints into 3D solids
+3. Apply door positions to create openings
+4. Validate spatial coherence through calibration
 
 ## Retrieved Lessons
-- **Extrusion Dependency**: Wall solids must be generated before cutting openings (dependency-fp12-r09)
-- **Door Position Integration**: Existing door_positions from starting_stock eliminate need for separate resolution (dependency-fp12-r18)
-- **Final Verification**: Publish requires floor_slabs, walls_with_openings, and assembled_plan (dependency-fp12-r20)
+- **Wall Extrusion and Openings**: `extrude_walls` must precede `cut_openings` to generate `wall_solids` required for openings (dependency-fp12-r09)
+- **Completion Sequence**: `build_floor_slabs` → `extrude_walls` → `cut_openings` → `publish` (dependency-fp12-r20)
+- **Floor/Wall Construction**: `build_floor_slabs` and `extrude_walls` are mandatory when `wall_footprints` and `door_positions` are available (dependency-fp12-r17)
 
 ## Execution Checklist
-- **Check Inventory**: Confirm wall_footprints and door_positions are present (starting_stock)
-- **Extrude Walls**: Execute `extrude_walls` to produce `wall_solids` if missing
-- **Cut Openings**: Run `cut_openings` with existing `door_positions` to generate `walls_with_openings`
-- **Build Floors**: Use `build_floor_slabs` to create `floor_slabs`
-- **Final Verification**: Ensure `floor_slabs`, `walls_with_openings`, and `assembled_plan` are in inventory
-- **Publish**: Execute `publish` when all required outputs are confirmed
+- Confirm `floor_slabs` is created using `build_floor_slabs` (required for base structure)
+- Generate `wall_solids` via `extrude_walls` (using existing `wall_footprints` from starting stock)
+- Execute `cut_openings` with `door_positions` (already in starting stock) to produce `walls_with_openings`
+- Verify `metric_mosaic` and `room_boundaries` are present from starting stock
+- Use `publish` when all required outputs (`floor_slabs`, `walls_with_openings`, `room_boundaries`, `metric_mosaic`) are confirmed
 
 ## Cautions
-- Avoid redundant processing of existing outputs (e.g., don't re-extrude walls if wall_solids are already present)
-- Verify door_positions are correctly aligned with wall_solids before cutting openings
-- Monitor work units (12 available) and remaining calls (14) to optimize operation order
-- Ensure all required outputs are in inventory before submission to prevent workflow voidance
+- Assumes `wall_footprints` and `door_positions` are already available in starting stock
+- Requires proper ordering of wall extrusion before opening cuts
+- Verify all required outputs are present before submission
+- Starting stock must contain `metric_mosaic` and `room_boundaries` for calibration
+- No evidence confirms alternative sequences for wall construction or axis processing

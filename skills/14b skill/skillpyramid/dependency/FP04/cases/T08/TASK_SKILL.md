@@ -1,41 +1,36 @@
-# Room Floor Slab Construction
+# Room Floor Slab Delivery  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Generate floor slabs (`floor_slabs`) for enclosed rooms using calibrated drawing fragments and wall network data.
+## Purpose  
+Generate floor slabs (`floor_slabs`) for every enclosed room in a floor plan, using source sheets as input.  
 
-## Possible Strategies
-Follow a structured workflow: calibrate drawing fragments, assemble a plan, process wall axes into a network, trace room boundaries, then generate floor slabs. This sequence ensures dependencies are met before executing `build_floor_slabs`.
+## Possible Strategies  
+1. **Assemble the plan**: Stitch source sheets into an `assembled_plan`.  
+2. **Process wall geometry**: Extract and split wall axes, then weld endpoints to form a `wall_network`.  
+3. **Identify room boundaries**: Use `trace_rooms` to detect enclosed spaces.  
+4. **Construct slabs**: Execute `build_floor_slabs` after confirming room boundaries.  
+5. **Submit deliverable**: Use `publish` only when `floor_slabs` is confirmed in inventory.  
 
-## Retrieved Lessons
-- **dependency-fp04-r15**: Confirmed that `build_floor_slabs` must be executed after `trace_rooms` produces `room_boundaries`. Failed publication in R15 showed `floor_slabs` were missing despite completing earlier steps.
-- **building-complete-model-workflow**: Highlights sequential phases including calibration, wall network generation, and room tracing as prerequisites for floor slab construction.
-- **dependency-fp04-r18**: Emphasizes that post-room tracing, `build_floor_slabs` must be executed to satisfy deliverables, even if wall openings are not required.
+## Retrieved Lessons  
+- **dependency-fp04-r03**: Assembled plans are prerequisites for slab generation.  
+- **dependency-fp04-r11**: Room enclosure detection must precede slab fabrication.  
+- **dependency-fp04-r15**: Slab construction requires complete wall network topology.  
+- **floor-plan-model-assembly-schema**: Structural components (e.g., `wall_network`, `room_boundaries`) must be calibrated before functional output.  
 
-## Execution Checklist
-1. **Calibrate drawing fragments**:
-   - Use `calibrate_east_sheet` and `calibrate_west_sheet` to produce `east_metric` and `west_metric`.
-   - Use `stitch_sheets` to register fragments into `assembled_plan`.
+## Execution Checklist  
+1. **Stitch source sheets**: Use `stitch_sheets` to combine `source_sheets` into `assembled_plan`.  
+2. **Extract wall axes**: Run `extract_wall_axes` to generate `wall_axes`.  
+3. **Split intersections**: Execute `split_intersections` to produce `split_axes`.  
+4. **Weld endpoints**: Use `weld_endpoints` to create `wall_network`.  
+5. **Trace rooms**: Run `trace_rooms` to identify `room_boundaries`.  
+6. **Build floor slabs**: Execute `build_floor_slabs` to generate `floor_slabs`.  
+7. **Publish deliverable**: Confirm `floor_slabs` is in inventory, then use `publish`.  
 
-2. **Extract and process wall axes**:
-   - Use `extract_wall_axes` to get `wall_axes`.
-   - Use `split_intersections` to produce `split_axes`.
-   - Use `weld_endpoints` to join endpoints into `wall_network`.
-
-3. **Trace enclosed rooms**:
-   - Use `trace_rooms` to identify `room_boundaries` from the wall network.
-
-4. **Generate floor slabs**:
-   - Use `build_floor_slabs` to create `floor_slabs` using `room_boundaries`.
-
-5. **Verify inventory**:
-   - Confirm `floor_slabs` is present before using `publish`.
-
-## Cautions
-- All processing steps are single-use. Repeating operations with missing inputs voids the candidate.
-- Ensure `room_boundaries` are available before invoking `build_floor_slabs`.
-- Avoid assuming `floor_slabs` can be derived from intermediate steps like `wall_network` without explicit tool use.
-- Do not skip calibration or wall network steps, as they are prerequisites for room boundary identification.
+## Cautions  
+- Avoid recalibrating already-processed sheets (e.g., `calibrate_east_sheet`, `calibrate_west_sheet`) if `assembled_plan` is already in starting_stock.  
+- Ensure `wall_network` is complete before `trace_rooms` to avoid invalid room boundaries.  
+- Verify sufficient work units are available for `build_floor_slabs` (requires 1 work unit).  
+- Conflicting dependencies (e.g., `extrude_walls` prerequisites) may vary by environment; prioritize observed success paths.  
 
 Current observations and environment feedback always override this skill.

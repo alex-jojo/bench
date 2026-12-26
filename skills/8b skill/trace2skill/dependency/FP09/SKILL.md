@@ -1,3 +1,7 @@
+# Complete skill directory
+
+## File SKILL.md
+
 ---
 name: workflow-dependency
 description: Complete work orders using dependencies learned from the current instance's recorded experience.
@@ -8,21 +12,45 @@ description: Complete work orders using dependencies learned from the current in
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
-### Critical Workflow Checks
-- Always verify deliverable requirements against available tools(outputs)
-- Use `inspect` to confirm inventory completeness before `publish`
-- Floor slabs, door_positions, walls_with_openings, and metric_mosaic are mandatory components
-- Follow sequence: calibrate_east_sheet → calibrate_west_sheet → stitch_sheets → extract_wall_axes → split_intersections → weld_endpoints → extrude_walls → cut_openings → resolve_door_positions → walls_with_openings
-- Pre-submission checklist: validate floor_slabs, walls_with_openings, door_positions, and metric_mosaic exist
-- Avoid irrelevant steps; trace explicit tool dependencies
-- Confirm processing chains are complete before executing `publish`
+Always verify required outputs like floor_slabs, door_positions, and walls_with_openings exist in inventory before submission. Follow construction sequences: trace_rooms → extrude_walls → build_floor_slabs and extrude_walls → cut_openings → walls_with_openings. Implement validation checkpoints after each major processing step. Use inspect tool periodically to validate inventory state, especially before critical steps like publication. Confirm all artifacts are in inventory before submission. Failure penalty: Premature publication with missing artifacts will void the work order.
 
-### Dependency Chains
-The required output sequence is: `source_sheets` → `assembled_plan` → `wall_axes` → `wall_network` → `extrude_walls` → `wall_solids` → `cut_openings` → `walls_with_openings`. Always verify prerequisites exist before executing tools.
+## Key Workflow Principles
+- Process structural foundations first: resolve wall axes, networks, and solids before door positions or openings. Follow dependency order: build_floor_slabs → extrude_walls → cut_openings → resolve_door_positions → publish.
+- Prioritize direct prerequisites: execute steps that directly produce required outputs (e.g., walls_with_openings for door positions). Minimize intermediate operations.
+- Leverage preassemblies: reuse assembled_plan, wall_axes, and other starting stock outputs to avoid redundant processing.
 
-### Best Practices
-- **Calibration First**: Calibrate east (`calibrate_east_sheet`) and west (`calibrate_west_sheet`) fragments separately before stitching (`stitch_sheets`) to ensure metric consistency
-- **Core-First Processing**: Complete foundational elements first (e.g., `split_intersections` → `weld_endpoints` → `extrude_walls`) before specialized operations
-- **Leverage Starting Stock**: Use pre-existing outputs like `assembled_plan` and `wall_network` directly; avoid redundant processing
-- **Validation Checkpoints**: Run `inspect` after critical operations like `cut_openings` and before `publish` to confirm all required outputs (e.g., `walls_with_openings`, `door_positions`) are present
-- **Deferred Submission**: Only use `publish` when the exact deliverable (e.g., `floor_slabs`, `door_positions`) is confirmed in the inventory via `inspect`
+### Validation Checklist
+Always inspect available_outputs before actions. Verify starting_stock availability and prerequisite outputs (e.g., floor_slabs, wall_network) exist. Confirm all deliverable dependencies (e.g., walls_with_openings) are complete before using publish.
+
+
+## New Section
+
+## Dependency Handling
+1. Always check available_outputs contains exactly the required_output
+2. Execute missing processing steps in correct order
+3. Use inspect to validate intermediate outputs
+4. Never submit without confirming all prerequisites
+5. Track tool-output dependencies explicitly
+6. Follow output chain to ensure all artifacts for deliverables are generated
+
+See [references/workflow-dependencies.md](references/workflow-dependencies.md) for detailed dependency patterns
+
+## File references/workflow-dependencies.md
+
+## Dependency Handling Patterns
+### Required Output Verification
+Before publishing, ensure inventory contains:
+- All outputs specified in task target
+- Outputs produced by required processing steps
+
+### Prerequisite Tracking
+Use inspect tool to:
+1. Identify missing outputs
+2. Execute needed processing in correct order
+3. Avoid redundant operations
+
+### Common Pitfalls
+- Premature submission
+- Irrelevant output generation
+- Missing critical processing steps
+

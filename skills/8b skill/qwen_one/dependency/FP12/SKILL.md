@@ -1,31 +1,43 @@
 
 
-### Reusable Skill: Floor-Plan Processing Pipeline
+### Reusable Skill: Floor-Plan Processing Workflow
 
-**Supported Rules:**  
-1. **Core Sequence for Wall/Room Processing**  
-   - Always execute: `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `trace_rooms`  
-   - These steps create a coherent wall network and room boundaries, enabling downstream operations like floor slabs or door positioning.  
+**Supported Rules and Applicability:**
 
-2. **Target-Specific Branching**  
-   - **Door Positions**: After `trace_rooms`, use `resolve_door_positions` → `publish`.  
-   - **Floor Slabs**: After `trace_rooms`, use `build_floor_slabs` → `publish`.  
-   - **Walls with Openings**: After `trace_rooms`, use `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` → `publish`.  
+1. **Core Sequence for Door Positioning (Target: `door_positions`):**
+   - **Prerequisites:** `assembled_plan`, `metric_mosaic`, `source_sheets`, `wall_axes`.
+   - **Steps:**
+     - `split_intersections` → `weld_endpoints` → `trace_rooms` → `resolve_door_positions` → `publish`.
+   - **Outcome:** Successful in **R01**, **R03**, **R05**, **R07**, **R15**.  
+     - **R07** failed due to missing `room_boundaries` (tracing rooms was incomplete).
+     - **R01** and **R03** succeeded by ensuring `room_boundaries` via `trace_rooms`.
 
-3. **Preprocessing Requirements**  
-   - If `assembled_plan` is missing, first use `stitch_sheets` → `calibrate_mosaic` to assemble and calibrate the plan.  
-   - If `wall_footprints` are missing, use `build_wall_footprints` before extruding walls.  
+2. **Core Sequence for Wall Model (Target: `walls_with_openings`):**
+   - **Prerequisites:** `assembled_plan`, `metric_mosaic`, `room_boundaries`, `source_sheets`, `wall_axes`, `wall_network`.
+   - **Steps:**
+     - `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` → `publish`.
+   - **Outcome:** Successful in **R05**, **R13**, **R18**, **R19**, **R20**.  
+     - **R02** failed due to missing `wall_footprints` (skipped `build_wall_footprints`).
+     - **R04** failed due to missing `walls_with_openings` (published prematurely).
 
-**Unresolved Cases:**  
-- **Missing Initial Artifacts**: Trajectories like R06 failed due to missing `wall_footprints` in starting stock, requiring additional steps (`stitch_sheets`, `calibrate_mosaic`).  
-- **Order of Operations**: R02 failed because `cut_openings` was omitted, while R05 succeeded by including it. This highlights the necessity of `cut_openings` for walls_with_openings.  
+3. **Core Sequence for Room Floors (Target: `floor_slabs`):**
+   - **Prerequisites:** `assembled_plan`, `metric_mosaic`, `source_sheets`, `wall_axes`.
+   - **Steps:**
+     - `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `trace_rooms` → `build_floor_slabs` → `publish`.
+   - **Outcome:** Successful in **R03**, **R09**, **R15**.  
+     - **R08** failed due to missing `floor_slabs` (published before `build_floor_slabs`).
 
-**Applicability:**  
-This pipeline works for all targets (door positions, floor slabs, walls_with_openings) when the starting stock includes `assembled_plan` or can be assembled via `stitch_sheets`. Always validate intermediate outputs (e.g., `wall_network`, `room_boundaries`) before branching.  
+4. **General Workflow for `complete_model`:**
+   - **Prerequisites:** `assembled_plan`, `metric_mosaic`, `source_sheets`, `split_axes`, `wall_axes`, `wall_network`.
+   - **Steps:**
+     - `trace_rooms` → `build_floor_slabs` → `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` → `publish`.
+   - **Outcome:** Successful in **R10**, **R12**, **R19**, **R20**.  
+     - **R14** failed due to missing `walls_with_openings` (skipped `cut_openings`).
 
-**Counterexamples:**  
-- R07 failed to publish door positions because `trace_rooms` was skipped, bypassing room boundary detection.  
-- R11 failed due to missing `resolve_door_positions` in the workflow, showing dependency on prior steps.  
+**Unresolved Cases:**
+- **Missing Prerequisites:** Trajectories like **R06** (starting with only `source_sheets`) required additional steps (`stitch_sheets`, `calibrate_mosaic`) before proceeding.
+- **Order Sensitivity:** Publishing before completing all required outputs (e.g., **R02**, **R04**, **R08**) led to rejections.
+- **Conditional Steps:** Some steps (e.g., `build_floor_slabs`) are only needed for specific targets, while others (e.g., `cut_openings`) are required for `walls_with_openings`.
 
-**Key Insight:**  
-The pipeline prioritizes structural coherence (`wall_network`, `room_boundaries`) as prerequisites for all deliverables, ensuring robustness across varying starting conditions.
+**Skill Summary:**  
+This skill identifies a modular sequence of steps based on the target deliverable, ensuring prerequisite outputs are generated in the correct order. It accounts for variations in starting stock and highlights critical dependencies (e.g., `room_boundaries`, `wall_network`) while avoiding premature publication. Unresolved cases involve missing prerequisites or incorrect step ordering, which require inspection to validate inventory completeness.

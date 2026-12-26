@@ -1,23 +1,23 @@
 ---
 name: dependency-fp04-r07
 description: |
-  Provisional Skill: **Trace Rooms Before Building Floor Slabs**
+  Provisional Skill for Room Floor Delivery (Instance FP04)
 ---
 
-### Provisional Skill: **Trace Rooms Before Building Floor Slabs**
+### Provisional Skill for Room Floor Delivery (Instance FP04)
 
 **Supported Rule:**  
-To generate `floor_slabs`, the system must first execute `trace_rooms` to obtain `room_boundaries`. This is inferred from the failure to publish in trajectory **R07**, where `floor_slabs` were never produced despite completing wall-related operations (`wall_solids`). The absence of `room_boundaries` in the starting stock and the lack of a `trace_rooms` call indicate that room boundary data is a prerequisite for floor slab generation.
+To deliver floor slabs for enclosed rooms (`floor_slabs`), the `build_floor_slabs` operation must be executed **after** generating `wall_solids` via `extrude_walls`. This step is required to satisfy the publication condition for the target deliverable.
 
 **Applicability:**  
-This rule applies when the deliverable requires `floor_slabs` and the starting inventory lacks `room_boundaries`. The trajectory confirms that `trace_rooms` is a missing dependency in this case, as the system proceeded to `build_wall_footprints` and `extrude_walls` without first identifying room boundaries.
+- Observed in trajectory **R07**: The attempt to publish failed because `floor_slabs` were not present in the inventory. The trajectory included `extrude_walls` (producing `wall_solids`) but omitted `build_floor_slabs`, which is the direct predecessor of `floor_slabs`.  
+- The starting inventory included `assembled_plan` and `metric_mosaic`, but these alone are insufficient for floor slab generation without `wall_solids` and the explicit `build_floor_slabs` step.
 
 **Unresolved Cases:**  
-- **Untested Possibility:** Could `floor_slabs` be generated directly from `wall_network` or `wall_solids` without `room_boundaries`? The evidence does not rule this out, but the failure in R07 suggests it is not sufficient.  
-- **Evidence-Ruled-Out Possibility:** The trajectory explicitly shows that `publish` failed due to missing `floor_slabs`, confirming that `trace_rooms` (and thus `room_boundaries`) is required for this task.  
+- **Untested Possibility:** Could `build_floor_slabs` be bypassed if `floor_slabs` are already in the starting_stock? (Not ruled out by this evidence.)  
+- **Evidence-Ruled-Out Possibility:** Publishing without `floor_slabs` in the inventory is invalid, as shown by the rejected publication in R07.
 
-**Cited Trajectory:**  
-- **R07** (Outcome: `task_success = false`). Observations: `floor_slabs` absent; `room_boundaries` never produced.  
+**Action Dependency Chain:**  
+`assembled_plan` → `split_intersections` → `weld_endpoints` → `build_wall_footprints` → `extrude_walls` → `build_floor_slabs` → `publish`.  
 
-**Alternative Explanations Preserved:**  
-Other dependencies (e.g., calibration steps or sheet registration) might also influence `floor_slabs`, but the trajectory does not provide evidence to confirm or refute these.
+**Note:** A single failure (R07) does not confirm that `build_floor_slabs` is universally required, but it is necessary in this case to meet the deliverable's publication criteria. Alternative paths (e.g., reusing pre-existing `floor_slabs`) remain untested.

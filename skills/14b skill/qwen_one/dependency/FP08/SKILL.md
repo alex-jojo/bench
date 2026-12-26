@@ -1,46 +1,25 @@
 
 
-### Reusable Skill for Floor-Plan Work Orders
+### Reusable Skill for Floor-Plan Processing
 
-#### **Supported Rules**
-1. **Deliverable-Specific Prerequisites**  
-   - **Door positions (`door_positions`)**: Requires `room_boundaries` (from `trace_rooms`) and `wall_network` (from `weld_endpoints`).  
-     *Steps*: Process wall axes → split intersections → weld endpoints → trace rooms → resolve door positions.  
-     *Example*: Trajectory R01, R12, R13.  
+**Rule:**  
+To deliver a target output, execute prerequisite processing steps in a specific order, ensuring all required artifacts are generated before submission. The required sequence depends on the deliverable:
 
-   - **Floor slabs (`floor_slabs`)**: Requires `room_boundaries` (from `trace_rooms`).  
-     *Steps*: Process wall axes → split intersections → weld endpoints → trace rooms → build floor slabs.  
-     *Example*: Trajectory R02, R12, R16.  
+1. **Door-position table (`door_positions`)**:  
+   - Process wall axes (`extract_wall_axes`, `split_intersections`, `weld_endpoints`) → build wall footprints (`build_wall_footprints`) → trace rooms (`trace_rooms`) → resolve door positions (`resolve_door_positions`).  
+   - *Example*: Trajectory R01, R07 (successful); R03 (failed due to missing `resolve_door_positions`).
 
-   - **Walls with openings (`walls_with_openings`)**: Requires `wall_solids` (from `extrude_walls`) and `door_positions` (from `resolve_door_positions`).  
-     *Steps*: Process wall axes → split intersections → weld endpoints → build wall footprints → extrude walls → trace rooms → resolve door positions → cut openings.  
-     *Example*: Trajectory R05, R10, R14, R19.  
+2. **Room floors (`floor_slabs`)**:  
+   - Same as above up to `trace_rooms`, then build floor slabs (`build_floor_slabs`).  
+   - *Example*: Trajectory R02, R12 (successful); R08 (failed due to missing `build_floor_slabs`).
 
-2. **Submission Timing**  
-   - Submit only when all required outputs for the deliverable are confirmed in `available_outputs`.  
-   - *Failure Case*: Trajectory R03 (published without `walls_with_openings`) and R04 (published without `walls_with_openings`).  
+3. **Complete model (`complete_model`)**:  
+   - Extrude walls (`extrude_walls`) → resolve door positions (`resolve_door_positions`) → cut openings (`cut_openings`).  
+   - *Example*: Trajectory R05, R10, R13, R16, R19, R20 (successful); R03, R04 (failed due to missing `cut_openings` or `extrude_walls`).
 
-3. **Order Independence**  
-   - Steps like `calibrate_mosaic` or `stitch_sheets` (for assembling plans) are optional if `assembled_plan` is already in `starting_stock`.  
-   - *Example*: Trajectory R02 skipped `calibrate_mosaic` as `assembled_plan` was preloaded.  
+**Unresolved Alternatives:**  
+- `calibrate_mosaic` is optional if `metric_mosaic` is already in starting_stock (e.g., R02 vs. R06).  
+- `stitch_sheets` is only needed if `assembled_plan` is missing (e.g., R06).  
 
-4. **Dependency Resolution**  
-   - Always complete `weld_endpoints` and `trace_rooms` before generating room-specific outputs (e.g., `floor_slabs`, `door_positions`).  
-   - *Failure Case*: Trajectory R07 (published without `room_boundaries`).  
-
----
-
-#### **Unresolved Alternatives**  
-- **`extrude_walls` vs. `build_wall_footprints`**:  
-  - Some trajectories (e.g., R05) use `build_wall_footprints` → `extrude_walls`, while others (e.g., R17) skip `build_wall_footprints` if `wall_solids` is already present.  
-  - *Rule*: Use `build_wall_footprints` only if `wall_solids` is not in `starting_stock`.  
-
-- **`split_intersections` vs. `extract_wall_axes`**:  
-  - Trajectory R06 failed at `trace_rooms` due to missing `wall_network`, but `split_intersections` was executed.  
-  - *Rule*: Ensure `split_intersections` and `weld_endpoints` are completed before `trace_rooms`.  
-
----
-
-#### **Summary**  
-For any work order, identify the deliverable’s required outputs, execute prerequisite steps in the order:  
-`extract_wall_axes` → `split_intersections` → `weld_endpoints` → `trace_rooms` → task-specific steps (e.g., `build_floor_slabs`, `resolve_door_positions`, `cut_openings`). Submit only when all required artifacts are confirmed.
+**Validation:**  
+Before `publish`, confirm the target output is in `available_outputs`. Failed submissions (e.g., R03, R04) often lack required artifacts like `walls_with_openings` or `floor_slabs`.

@@ -1,33 +1,33 @@
-# Wall Openings Delivery Workflow
+# Walls with Openings Assembly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate walls_with_openings by extruding wall network into solids, resolving door positions, and cutting openings with precise coordinates.
+Generate walls_with_openings by extruding wall footprints, resolving door positions from the assembled plan, and cutting openings using calibrated metrics.
 
 ## Possible Strategies
-1. Verify wall_network completeness from starting stock
-2. Extrude walls to create wall_solids (requires wall_footprints)
-3. Resolve door positions using wall_solids and existing axes data
-4. Execute cut_openings with door_positions and wall_solids
+1. Build wall footprints from source sheets to create foundational wall outlines.
+2. Extrude walls to generate full-height wall solids (`wall_solids`).
+3. Resolve door positions using the assembled plan and existing wall network.
+4. Cut openings in wall solids using resolved door positions.
 
 ## Retrieved Lessons
-- **wall-network-dependency-workflow**: Axis extraction and endpoint welding form the foundation for door resolution and room tracing
-- **dependency-fp09-r05**: Validated sequence for wall model construction (build_wall_footprints → extrude_walls → resolve_door_positions → cut_openings)
-- **dependency-fp09-r07**: Door position resolution requires wall_solids or openings data
+- **wall-network-calibration-and-construction**: Wall network (`wall_network`) is prerequisite for door positioning and must be validated before proceeding.
+- **dependency-fp09-r04**: Requires `build_wall_footprints` → `extrude_walls` → `cut_openings` sequence for valid openings.
+- **dependency-fp09-r18**: Confirms `resolve_door_positions` must precede `cut_openings` to ensure accurate opening placement.
 
 ## Execution Checklist
-- **Verify wall_network**: Confirm presence in inventory (already in starting_stock)
-- **Build wall_footprints**: Execute `build_wall_footprints` to generate required input for extrusion
-- **Extrude walls**: Run `extrude_walls` to create wall_solids from footprints
-- **Resolve door positions**: Use `resolve_door_positions` with wall_solids and available axes data (split_axes/wall_axes)
-- **Cut openings**: Perform `cut_openings` with wall_solids and generated door_positions
-- **Submit deliverable**: Call `publish` only when walls_with_openings is confirmed in inventory
+- **Confirm Inputs**: Ensure `source_sheets` (for `build_wall_footprints`), `assembled_plan` (for `resolve_door_positions`), and `wall_network` (from starting stock) are available.
+- **Build Wall Footprints**: Execute `build_wall_footprints` to create `wall_footprints` from `source_sheets`.
+- **Extrude Walls**: Run `extrude_walls` with `wall_footprints` to produce `wall_solids`.
+- **Resolve Door Positions**: Call `resolve_door_positions` using `assembled_plan` and `wall_network` to determine opening locations.
+- **Cut Openings**: Apply `cut_openings` with `wall_solids` and `door_positions` to generate `walls_with_openings`.
+- **Finalize**: Use `publish` only when `walls_with_openings` is confirmed in inventory.
 
 ## Cautions
-- Ensure wall_footprints are created before extrusion (starting_stock lacks this output)
-- Monitor work unit consumption (4 units required for core operations)
-- Validate sequential execution: extrusion must precede door resolution/opening cuts
-- Do not repeat completed operations (single-use processing rule)
+- **Prerequisite Validation**: Skip steps if `wall_network` or `source_sheets` are missing; these are critical for accurate openings.
+- **Work Unit Limits**: `extrude_walls` (1 unit) and `cut_openings` (1 unit) consume resources; ensure remaining work units (≥2) before execution.
+- **Order Sensitivity**: Do not reorder `resolve_door_positions` before `extrude_walls`; door positions depend on wall solids.
+- **Inventory Checks**: Verify `wall_solids` and `door_positions` exist before `cut_openings` to avoid invalid actions.
 
 Current observations and environment feedback always override this skill.

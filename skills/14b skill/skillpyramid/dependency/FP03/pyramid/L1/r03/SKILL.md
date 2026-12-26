@@ -1,33 +1,26 @@
 ---
 name: dependency-fp03-r03
 description: |
-  Door Position Resolution Workflow with Shared Calibration Pipeline
+  Provisional Skill: Door Position Resolution Workflow
 ---
 
-# Door Position Resolution Workflow
+### Provisional Skill: Door Position Resolution Workflow
 
-## Purpose
-Resolve door positions by reusing a pre-established calibration and wall processing pipeline, then locating openings in model coordinates.
+**Observed Dependencies (from trajectory R03):**
+- **Calibration prerequisites**: `calibrate_east_sheet` and `calibrate_west_sheet` must complete before `stitch_sheets` to assemble a unified plan (`assembled_plan`).  
+- **Wall network pipeline**: `extract_wall_axes` → `split_intersections` → `weld_endpoints` → [reuse skill: trace-rooms-for-room-boundaries | when: wall_network available | provides: room_boundaries] generates `wall_network` and `room_boundaries`, which are required for accurate door positioning.  
+- **Door resolution dependency**: `resolve_door_positions` requires `assembled_plan`, `wall_network`, and `room_boundaries` to compute `door_positions`.  
 
-## When to Use
-When door_positions are required as output and the calibration/stitching/axis-processing pipeline has already been executed.
+**Evidence-Based Rules:**  
+- ✅ `door_positions` can only be generated after `assembled_plan`, `wall_network`, and `room_boundaries` are confirmed in inventory.  
+- ❌ Repeating prior operations (e.g., re-running `calibrate_east_sheet`) voids the candidate, as seen in the irreversible failure rule.  
 
-## Inputs / Expected Context
-- door_schedule (list of openings to locate)
-- assembled_plan (from stitch_sheets)
-- wall_network (from weld_endpoints)
+**Unresolved Alternatives:**  
+- The trajectory assumes `stitch_sheets` requires both `east_metric` and `west_metric` (from starting_stock). It is unclear if partial calibration (e.g., only `west_metric`) could suffice.  
+- The order of wall processing steps (`split_intersections` vs. `weld_endpoints`) may be reorderable if dependencies are met, but this was not tested.  
 
-## Workflow
-[reuse skill: calibrate-stitch-process-axes-trace-build | when: generating door positions | provides: floor_slabs and room_boundaries]
-Resolve door positions using the pre-processed wall network and room boundaries (resolve_door_positions)
+**Submission Triggers:**  
+- `publish` is valid only when `door_positions` is in inventory, alongside all intermediate artifacts.  
 
-## Verification
-Confirm presence of door_positions in inventory after execution
-
-## Constraints / Guardrails
-- Requires prior execution of calibrate-stitch-process-axes-trace-build
-- Cannot be used if wall_solids or metric_mosaic are required in the workflow
-- Only applicable when door_schedule is explicitly provided as input
-
-## Output
-- door_positions (coordinates of scheduled openings)
+**Caveat:**  
+A single trajectory cannot confirm universal rules (e.g., "always calibrate both fragments first"). Alternative paths (e.g., skipping `trace_rooms`) remain untested.

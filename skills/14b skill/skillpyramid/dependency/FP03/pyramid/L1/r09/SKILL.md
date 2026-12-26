@@ -1,38 +1,27 @@
 ---
 name: dependency-fp03-r09
 description: |
-  Construct Room Floors and Wall Openings in Sequence with Reuse
+  Provisional Skill: Floor-Plan Model Assembly
 ---
 
-# Construct Room Floors and Wall Openings in Sequence with Reuse
+### Provisional Skill: Floor-Plan Model Assembly
 
-## Purpose
-Provide a workflow for constructing room floors and wall openings, reusing a shared atomic capability for floor slab generation and room boundary tracing.
+**Supported Rules**  
+1. **Extrude Walls First**: `extrude_walls` must precede operations requiring wall solids (e.g., `cut_openings`). Observed in trajectory R09, where `extrude_walls` generated `wall_solids` (needed for later door-cutting).  
+2. **Room Boundaries Dependency**: [reuse skill: trace-rooms-for-room-boundaries | when: wall_network available | provides: room_boundaries] must occur before `build_floor_slabs` to define room boundaries for slab creation. Trajectory R09 confirmed this sequence: [reuse skill: trace-rooms-for-room-boundaries] → `build_floor_slabs`.  
+3. **Door Positioning Precedence**: `resolve_door_positions` must precede `cut_openings` to locate openings in model coordinates. Trajectory R09 executed this order, enabling `cut_openings` to produce `walls_with_openings`.  
 
-## When to Use
-When starting with wall_footprints, split_axes, and assembled_plan, and needing to generate floor_slabs and walls_with_openings for model completion.
+**Applicability**  
+- **Required for `complete_model`**: All steps (`extrude_walls`, [reuse skill: trace-rooms-for-room-boundaries], `build_floor_slabs`, `resolve_door_positions`, `cut_openings`) are necessary to fulfill the deliverable.  
+- **Inventory Check**: If `wall_solids`, `room_boundaries`, `door_positions`, and `walls_with_openings` are confirmed in inventory, `publish` is valid.  
 
-## Inputs / Expected Context
-- Wall footprints (wall_footprints)
-- Split wall axes (split_axes)
-- Assembled plan (assembled_plan)
-- Starting_stock containing west_metric/east_metric calibration data
+**Unresolved Cases**  
+- **Alternative Sequences**: Could `trace_rooms` be deferred until after `extrude_walls`? Uncertain; trajectory R09 used [reuse skill: trace-rooms-for-room-boundaries] before `extrude_walls`, but dependencies may vary.  
+- **Unused Tools**: Tools like `weld_endpoints` or `split_intersections` were not required here (starting_stock already included `wall_network` and `split_axes`).  
 
-## Workflow
-1. Extrude walls to generate wall_solids (extrude_walls)
-2. [reuse skill: calibrate-stitch-process-axes-trace-build | when: trace_rooms and build_floor_slabs needed | provides: floor_slabs and room_boundaries]
-3. Resolve door positions in model coordinates (resolve_door_positions)
-4. Cut openings in wall_solids (cut_openings)
-5. Publish when floor_slabs and walls_with_openings are confirmed in inventory
+**Evidence**  
+- Trajectory R09 confirmed the sequence:  
+  `extrude_walls` → [reuse skill: trace-rooms-for-room-boundaries] → `build_floor_slabs` → `resolve_door_positions` → `cut_openings` → `publish`.  
+- Observations ruled out reusing `stitch_sheets` or recalibrating fragments (starting_stock already included `assembled_plan`, `east_metric`, `west_metric`).  
 
-## Verification
-Confirm presence of both floor_slabs and walls_with_openings in inventory after execution
-
-## Constraints / Guardrails
-- Requires wall_solids from extrude_walls before resolving door positions
-- Cannot be used if wall_network or room_boundaries are already required in workflow
-- Assumes assembled_plan is available in starting_stock (no calibration steps needed)
-
-## Output
-- floor_slabs (room floor geometry)
-- walls_with_openings (wall solids with cut openings)
+**Note**: A single trajectory cannot confirm universal rules. Reordering steps (e.g., [reuse skill: trace-rooms-for-room-boundaries] after `extrude_walls`) may be valid in other contexts.

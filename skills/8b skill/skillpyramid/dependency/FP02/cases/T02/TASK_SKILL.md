@@ -3,36 +3,28 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates using existing plan components to fulfill floor-plan deliverables
+Resolve scheduled door positions in model coordinates using existing spatial data and calibration artifacts.
 
 ## Possible Strategies
-1. Verify availability of required plan components (assembled_plan, split_axes, metric_mosaic)
-2. Execute door position resolution using resolve_door_positions tool
-3. Validate completion of door_positions output
-4. Submit deliverable using publish tool when all requirements are met
+1. Validate prerequisite artifacts (assembled_plan, metric_mosaic, wall_network)
+2. Execute coordinate-based door position resolution
+3. Confirm output completeness before submission
 
 ## Retrieved Lessons
-- **dependency-fp02-r10**: Door position resolution requires split_axes as input and is a prerequisite for walls_with_openings
-- **create-walls-with-openings**: Door positions must be resolved before cutting openings in walls
-- **dependency-fp02-r09**: Resolve door positions before cut_openings to provide necessary coordinates
+- **wall-openings-preparation**: Requires sequential execution of core operations, but door position resolution is a standalone prerequisite for publication
+- **dependency-fp02-r07**: Explicitly mandates execution of `resolve_door_positions` before `publish` for valid output
+- **dependency-fp02-r09**: Confirms `wall_network` and `metric_mosaic` are critical inputs for coordinate alignment
 
 ## Execution Checklist
-1. **Confirm prerequisites**: 
-   - Check available_outputs contains split_axes (from starting stock)
-   - Verify metric_mosaic and assembled_plan are present for calibration
-2. **Execute resolution**: 
-   - Use `resolve_door_positions` tool with available plan components
-   - This produces the required `door_positions` output
-3. **Validate output**: 
-   - Inspect to confirm `door_positions` is in available_outputs
-   - Ensure no processing errors occurred
-4. **Submit deliverable**: 
-   - Use `publish` tool when all required outputs (specifically door_positions) are confirmed
+- [ ] Confirm `assembled_plan`, `metric_mosaic`, and `wall_network` are in available_outputs
+- [ ] Execute `resolve_door_positions` to generate door_positions
+- [ ] Use `inspect` to verify `door_positions` appears in available_outputs
+- [ ] When all required outputs confirmed, use `publish` to finalize deliverable
 
 ## Cautions
-- Do not execute resolve_door_positions if split_axes is missing (already in starting stock)
+- Ensure all spatial calibration artifacts are available before execution
 - Avoid redundant processing of completed operations
-- Ensure all prerequisite plan components are available before initiating resolution
-- Submission requires explicit call to publish tool with confirmed door_positions
+- Verify coordinate system alignment through `metric_mosaic` before final output
+- Do not attempt `publish` without confirmed `door_positions` in inventory
 
 Current observations and environment feedback always override this skill.

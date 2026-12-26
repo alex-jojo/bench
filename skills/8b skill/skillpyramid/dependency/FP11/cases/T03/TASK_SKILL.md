@@ -1,36 +1,32 @@
-# Deliver Floor Slabs for Enclosed Rooms
+# Floor Slab Construction Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct floor slabs for every enclosed room using existing wall network data and room boundaries.
+Generate floor slabs for every enclosed room using calibrated wall networks and assembled plans.
 
 ## Possible Strategies
-1. Verify room_boundaries exists via `inspect`  
-2. Execute `trace_rooms` to create room_boundaries if missing  
-3. Use `build_floor_slabs` with room_boundaries and wall_network  
-4. Confirm floor_slabs availability before `publish`
+1. Verify existing room boundaries via `inspect`
+2. Execute `trace_rooms` to identify boundaries if missing
+3. Confirm metric alignment with calibrated fragments
+4. Construct floor slabs using `build_floor_slabs`
 
 ## Retrieved Lessons
-- **floor_slabs require room_boundaries** (dependency-fp11-r01)  
-- **floor slab sequence: weld_endpoints → trace_rooms → build_floor_slabs** (dependency-fp11-r13)  
-- **floor_slabs as model completion precondition** (dependency-fp11-r02)  
+- **dependency-fp11-r01**: Requires axis splitting and metric calibration as prerequisites
+- **dependency-fp11-r20**: Floor slabs depend on networked wall structures and plan assembly
+- **dependency-fp11-r02**: Floor slabs are a required precondition for model completion
 
 ## Execution Checklist
-1. **Check inventory**:  
-   - Use `inspect` to confirm `room_boundaries` and `wall_network` are present  
-   - If `room_boundaries` missing, execute `trace_rooms`  
-2. **Build floor slabs**:  
-   - Run `build_floor_slabs` with `room_boundaries` and `wall_network` as inputs  
-3. **Verify completion**:  
-   - Use `inspect` to confirm `floor_slabs` is in available_outputs  
-4. **Finalize**:  
-   - Execute `publish` when all required outputs are confirmed  
+1. **Verify inventory**: Use `inspect` to confirm `assembled_plan`, `wall_network`, `east_metric`, and `west_metric` are present
+2. **Trace rooms**: If `room_boundaries` is missing, execute `trace_rooms` to generate it
+3. **Build slabs**: Run `build_floor_slabs` using `room_boundaries` as input
+4. **Final verification**: Inspect again to confirm `floor_slabs` is in inventory
+5. **Submit deliverable**: Use `publish` when all requirements are met
 
 ## Cautions
-- Missing `room_boundaries` or `wall_network` will fail `build_floor_slabs`  
-- Do not skip `trace_rooms` if `room_boundaries` are absent  
-- Ensure `floor_slabs` is confirmed in inventory before `publish`  
-- Starting stock includes `wall_network` but requires explicit `room_boundaries` for slab construction  
+- Assumes `wall_network` and `assembled_plan` are already calibrated
+- Requires `inspect` after each operation to verify outputs
+- If `room_boundaries` is missing, `trace_rooms` must execute before `build_floor_slabs`
+- Ensure all metric calibrations (`east_metric`, `west_metric`) are available before proceeding
 
 Current observations and environment feedback always override this skill.

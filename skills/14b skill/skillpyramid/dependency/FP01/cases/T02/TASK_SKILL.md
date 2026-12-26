@@ -1,27 +1,27 @@
-# Door-Position Resolution Workflow  
+# Door Position Resolution
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Resolve door positions in model coordinates (`door_positions`) for floor-plan deliverables using pre-calibrated metrics and assembled geometry.  
+## Purpose
+Resolve door positions in model coordinates using pre-assembled plan data artifacts
 
-## Possible Strategies  
-Leverage existing wall network and axes data to locate openings through calibration and spatial analysis. Prioritize reuse of pre-validated artifacts from `starting_stock` to minimize processing calls.  
+## Possible Strategies
+Leverage existing plan preparation outputs (split_axes, wall_network) to directly resolve door positions without reprocessing plan calibration steps
 
-## Retrieved Lessons  
-- **floor-plan-assembly-publication-workflow**: Coordinate resolution depends on assembled plan integrity and metric calibration.  
-- **dependency-fp01-r10**: Requires validated wall network and split axes as prerequisites.  
-- **dependency-fp01-r01**: Door position resolution needs metric calibration of east/west fragments.  
+## Retrieved Lessons
+- plan-preparation-workflow provides essential split_axes and wall_network artifacts required for door position resolution
+- dependency-fp01-r10 demonstrates successful door position delivery using pre-assembled plan components
+- dependency-fp01-r17 confirms that wall network data is prerequisite for door position resolution
 
-## Execution Checklist  
-1. **Verify Input Availability**: Confirm `assembled_plan`, `split_axes`, and `wall_network` are in `starting_stock` (already present per task context).  
-2. **Check Metric Calibration**: Ensure `east_metric` and `west_metric` are validated (already present per task context).  
-3. **Execute resolve_door_positions**: Call `resolve_door_positions` with `assembled_plan` and `wall_network` as inputs to generate `door_positions`.  
-4. **Publish Output**: Use `publish` only after confirming `door_positions` is in `available_outputs`.  
+## Execution Checklist
+1. Confirm presence of split_axes and wall_network in starting_stock
+2. Execute resolve_door_positions to generate door_positions
+3. Verify door_positions is in confirmed inventory
+4. Submit via publish when door_positions is confirmed
 
-## Cautions  
-- Avoid reprocessing calibrated metrics (`east_metric`, `west_metric`) as they are already in `starting_stock`.  
-- Ensure `resolve_door_positions` is called only after `assembled_plan` and `wall_network` are confirmed.  
-- Publication requires explicit confirmation of `door_positions` in inventory.  
+## Cautions
+- Do not reprocess plan calibration steps (stitch_sheets, calibrate_east/west_sheet) as they are already in starting_stock
+- Ensure resolve_door_positions is called only after confirming all required plan data is present
+- Verify door_positions is the sole required output before final submission
 
 Current observations and environment feedback always override this skill.

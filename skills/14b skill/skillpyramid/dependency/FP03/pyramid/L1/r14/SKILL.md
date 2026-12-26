@@ -1,34 +1,39 @@
 ---
 name: dependency-fp03-r14
 description: |
-  Provisional Skill: Floor-Plan Model Assembly with Reused Floor-Slab Workflow
+  Assemble floor-plan model with room boundaries and wall openings
 ---
 
-### Provisional Skill: Floor-Plan Model Assembly with Reused Floor-Slab Workflow
+# Floor-Plan Model Assembly  
 
-**Supported Rules**  
-- **Sequence Requirement**: To deliver `complete_model` (room floors + walls with door openings), the following steps are required in this order:  
-  1. `build_wall_footprints` → `extrude_walls` (to generate `wall_solids`).  
-  2. [reuse skill: calibrate-stitch-process-axes-trace-build | when: generating room boundaries and floor slabs | provides: room_boundaries and floor_slabs]  
-  3. `resolve_door_positions` → `cut_openings` (requires `wall_solids` and `door_positions`).  
-  4. `publish` (only valid when `floor_slabs`, `walls_with_openings`, and all required inputs are confirmed).  
+## Purpose  
+Generate a complete floor-plan model with room boundaries, floor slabs, and walls-with-openings using pre-assembled plans and metrics.  
 
-- **Inventory Dependency**:  
-  - `extrude_walls` depends on `wall_footprints` (produced by `build_wall_footprints`).  
-  - `cut_openings` depends on `wall_solids` (from `extrude_walls`) and `door_positions` (from `resolve_door_positions`).  
-  - `publish` requires `floor_slabs` and `walls_with_openings` in inventory.  
+## When to Use  
+When a wall network (`wall_network`) is available and room boundaries (`room_boundaries`) are required as input for `build_floor_slabs`, alongside pre-existing `assembled_plan` and `split_axes` from starting_stock.  
 
-**Unresolved Cases**  
-- **Alternative Paths**: The trajectory does not test whether `trace_rooms` could be skipped if `room_boundaries` are already present in `starting_stock`.  
-- **Reordering**: It is untested whether `resolve_door_positions` could precede `extrude_walls` (e.g., if door positions are known before wall solids are generated).  
+## Inputs / Expected Context  
+- Confirmed `wall_network` from prior wall processing (e.g., `weld_endpoints`)  
+- Pre-existing `assembled_plan` and `split_axes` in starting_stock  
+- Valid `east_metric`/`west_metric` from starting_stock  
 
-**Evidence**  
-- Trajectory **R14** confirms the above sequence succeeded with `task_success: true`.  
-- Repeating steps (e.g., re-running `build_wall_footprints`) would void the candidate, as per `processing is single-use`.  
-- `inspect` could infer prior steps from `starting_stock` (e.g., `wall_network` and `split_axes` were already present).  
+## Workflow  
+1. Execute `build_wall_footprints` to generate wall footprints.  
+2. Use `extrude_walls` to create `wall_solids` from footprints.  
+3. [reuse skill: trace-rooms-for-room-boundaries | when: wall-network-available | provides: room-boundaries] to produce `room_boundaries`.  
+4. Run `build_floor_slabs` using `room_boundaries` as input.  
+5. Execute `resolve_door_positions` to locate openings in model coordinates.  
+6. Apply `cut_openings` to `wall_solids` to generate `walls_with_openings`.  
+7. Submit via `publish` when `floor_slabs` and `walls_with_openings` are confirmed.  
 
-**Constraints**  
-- Do not repeat operations (e.g., `extrude_walls` cannot be rerun).  
-- Ensure `work_units` ≥ 1 for processing steps; `inspect`/`publish` cost 0.  
-- The reuse reference assumes `assembled_plan`, `wall_axes`, `split_axes`, and `wall_network` are already available in `starting_stock`.  
-- Cannot be used if wall_solids or door_positions are already required in the workflow.
+## Verification  
+- Confirm `room_boundaries` is present after step 3.  
+- Ensure `floor_slabs` and `walls_with_openings` are available before submission.  
+
+## Constraints / Guardrails  
+- Repeating `trace_rooms` on the same `wall_network` voids the candidate.  
+- Requires valid `wall_network` input; invalid geometry may produce incorrect boundaries.  
+- `assembled_plan` and `split_axes` must be pre-existing in starting_stock.  
+
+## Output  
+Complete `complete_model` with `floor_slabs` and `walls_with_openings`, ready for submission.

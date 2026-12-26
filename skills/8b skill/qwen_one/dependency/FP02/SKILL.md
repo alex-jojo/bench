@@ -1,39 +1,36 @@
 
 
-### Reusable Skill: Wall-Structure Preparation and Door Positioning Workflow
+### Reusable Skill: Wall and Room Model Construction Workflow
 
-**Supported Rules:**
-1. **Wall Network Formation**  
-   - **Applicability:** Required for all tasks involving walls (e.g., `walls_with_openings`, `floor_slabs`).  
-   - **Steps:**  
-     - `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `build_wall_footprints` (if needed) → `extrude_walls` (if needed).  
-   - **Rationale:** These steps create a coherent wall network (`wall_network`) by aligning axes, splitting at intersections, and joining endpoints. This is foundational for subsequent operations like door positioning and extrusion.  
-   - **Counterexamples:** Trajectories like **R03** failed to build `floor_slabs` without first tracing rooms, highlighting the need for room boundaries (`room_boundaries`) as a prerequisite.
+**Supported Rules and Applicability:**
 
-2. **Door Position Resolution**  
-   - **Applicability:** Required for tasks needing door coordinates (e.g., `door_positions`, `walls_with_openings`).  
-   - **Steps:**  
-     - `resolve_door_positions` (after wall network formation).  
-   - **Rationale:** Door positions depend on accurate wall geometry. This step maps openings to model coordinates, enabling precise cuts.  
-   - **Counterexamples:** **R07** failed to publish `door_positions` without first building wall footprints, showing missing dependencies.
+1. **Wall Network Preparation**  
+   - **Steps**: `split_intersections` → `weld_endpoints`  
+   - **Applicability**: Required for all wall-related tasks (e.g., `walls_with_openings`, `wall_model`).  
+   - **Unresolved Case**: If `wall_network` is already present in `starting_stock`, skip `split_intersections` and `weld_endpoints`.  
 
-3. **Room Boundary Tracing**  
-   - **Applicability:** Required for floor slab generation (`floor_slabs`).  
-   - **Steps:**  
-     - `trace_rooms` (after wall network formation).  
-   - **Rationale:** Identifies enclosed areas to define floor slab boundaries.  
-   - **Counterexamples:** **R02** failed to publish `floor_slabs` without tracing rooms, emphasizing the necessity of this step.
+2. **Wall Footprint and Solid Generation**  
+   - **Steps**: `build_wall_footprints` → `extrude_walls`  
+   - **Applicability**: Necessary for creating walls (`wall_solids`) before cutting openings.  
+   - **Counterexample**: R02 failed to publish due to missing `wall_solids`, indicating this step is critical.  
 
-4. **Final Assembly and Publication**  
-   - **Applicability:** Required for all deliverables.  
-   - **Steps:**  
-     - Ensure all intermediate outputs (e.g., `wall_network`, `door_positions`, `room_boundaries`) are present before `publish`.  
-   - **Rationale:** Publication fails if prerequisites are missing (e.g., **R04** rejected due to incomplete outputs).  
-   - **Unresolved Cases:** Trajectories like **R15** failed during publication despite completing steps, suggesting potential tool-specific constraints or resource limits.
+3. **Door Positioning and Openings**  
+   - **Steps**: `resolve_door_positions` → `cut_openings`  
+   - **Applicability**: Required for `walls_with_openings` and `complete_model`.  
+   - **Unresolved Case**: R03 failed to publish because `cut_openings` was skipped, but `resolve_door_positions` was completed.  
 
-**Unresolved Alternatives:**  
-- **Order of Wall Extrusion vs. Door Cutting:** Some workflows (e.g., **R06**) extrude walls before cutting openings, while others (e.g., **R18**) cut openings first. This ambiguity requires context-specific rules.  
-- **Dependency on Room Boundaries:** Tasks like **R05** succeed without explicit room tracing, implying alternate pathways for floor slab generation.  
+4. **Room Boundaries and Floor Slabs**  
+   - **Steps**: `trace_rooms` → `build_floor_slabs`  
+   - **Applicability**: Needed for `floor_slabs` and `complete_model`.  
+   - **Counterexample**: R02 attempted `build_wall_footprints` before `trace_rooms`, leading to rejection.  
 
-**Skill Summary:**  
-This skill combines wall preparation (`extract_wall_axes`, `split_intersections`, `weld_endpoints`), door positioning, and room tracing to generate required outputs. It ensures dependencies are met before publication, with flexibility for task-specific variations. Trajectories failing due to missing steps (e.g., **R02**, **R07**) underscore the importance of strict adherence to this workflow.
+5. **Final Publication**  
+   - **Condition**: Ensure all required outputs (e.g., `walls_with_openings`, `floor_slabs`, `door_positions`) are in `available_outputs` before using `publish`.  
+   - **Unresolved Case**: R04 and R08 failed due to missing dependencies, highlighting strict validation.  
+
+**Unresolved Cases:**  
+- **Order of Steps**: Some trajectories (e.g., R06) include `build_wall_footprints` before `extrude_walls`, while others (R02) attempt `build_wall_footprints` prematurely. The skill must infer whether `extrude_walls` is mandatory or optional based on `starting_stock`.  
+- **Redundant Steps**: R03 and R07 included unnecessary steps (e.g., `build_floor_slabs` without `trace_rooms`), suggesting ambiguity in dependencies.  
+
+**Key Takeaway:**  
+This skill emphasizes sequential processing of wall preparation, door positioning, and room delineation, with strict validation of prerequisites. Success depends on aligning steps with the target output and avoiding premature or redundant operations.

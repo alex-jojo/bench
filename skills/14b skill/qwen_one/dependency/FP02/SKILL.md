@@ -1,56 +1,43 @@
 
 
-### Reusable Skill for FP02 Instance
+### Reusable Skill for Floor-Plan Work Orders
 
-**Rule: Required Deliverable Dependency Chain**  
-To succeed, **always generate all artifacts explicitly required by the deliverable** before publishing. The required outputs depend on the work order target:  
+**Rule 1: Door Position Table (door_positions)**  
+- **Required Steps**:  
+  1. `calibrate_mosaic` (if not already in starting_stock)  
+  2. `extract_wall_axes` → `split_intersections` → `weld_endpoints` (to form wall_network)  
+  3. `resolve_door_positions` (finalizes door_positions)  
+- **Submission**: Publish only after `door_positions` is confirmed in inventory.  
+- **Counterexample**: R07 failed because `resolve_door_positions` was called without completing wall_network (missing `weld_endpoints`).  
 
-1. **Door Positions (`door_positions`)**  
-   - Required: `resolve_door_positions`  
-   - Prerequisites:  
-     - `split_intersections` → `weld_endpoints` → `wall_network`  
-     - `calibrate_mosaic` (if `assembled_plan` needs calibration)  
-   - **Example**: R01 (success) used `calibrate_mosaic`, `split_intersections`, `weld_endpoints`, then `resolve_door_positions`.  
-   - **Failure Case**: R07 (failed) skipped `resolve_door_positions` and published prematurely.  
+**Rule 2: Room Floors (floor_slabs)**  
+- **Required Steps**:  
+  1. `split_intersections` → `weld_endpoints` (to form wall_network)  
+  2. `trace_rooms` (identifies room_boundaries)  
+  3. `build_floor_slabs` (generates floor_slabs)  
+- **Submission**: Publish only after `floor_slabs` is confirmed.  
+- **Counterexample**: R02 failed by skipping `build_floor_slabs` after tracing rooms.  
 
-2. **Room Floors (`floor_slabs`)**  
-   - Required: `build_floor_slabs`  
-   - Prerequisites:  
-     - `trace_rooms` → `room_boundaries`  
-     - `weld_endpoints` → `wall_network`  
-   - **Example**: R05 (success) used `weld_endpoints`, `trace_rooms`, then `build_floor_slabs`.  
-   - **Failure Case**: R03 (failed) published without `room_boundaries` or `floor_slabs`.  
+**Rule 3: Wall Model (walls_with_openings)**  
+- **Required Steps**:  
+  1. `split_intersections` → `weld_endpoints` (wall_network)  
+  2. `build_wall_footprints` → `extrude_walls` (creates wall_solids)  
+  3. `resolve_door_positions` → `cut_openings` (generates walls_with_openings)  
+- **Submission**: Publish only after `walls_with_openings` is confirmed.  
+- **Counterexample**: R03 failed by skipping `extrude_walls` and `cut_openings`.  
 
-3. **Walls with Openings (`walls_with_openings`)**  
-   - Required: `cut_openings`  
-   - Prerequisites:  
-     - `build_wall_footprints` → `extrude_walls` → `wall_solids`  
-     - `resolve_door_positions` → `door_positions`  
-   - **Example**: R06 (success) used `build_wall_footprints`, `extrude_walls`, `resolve_door_positions`, then `cut_openings`.  
-   - **Failure Case**: R02 (failed) published without `walls_with_openings`.  
+**Rule 4: Complete Model (complete_model)**  
+- **Required Steps**:  
+  Combine dependencies for **both** `floor_slabs` (Rule 2) and `walls_with_openings` (Rule 3).  
+- **Submission**: Publish only when both `floor_slabs` and `walls_with_openings` are confirmed.  
+- **Counterexample**: R04 failed by omitting `extrude_walls` and `cut_openings` (Rule 3 steps).  
 
-4. **Complete Model (`complete_model`)**  
-   - Required: `floor_slabs` **and** `walls_with_openings`  
-   - Prerequisites:  
-     - All steps for `floor_slabs` and `walls_with_openings`  
-   - **Example**: R09 (success) completed both `floor_slabs` and `walls_with_openings` before publishing.  
-   - **Failure Case**: R08 (failed) published without `floor_slabs`.  
-
----
-
-**Unresolved Alternatives**:  
-- If `assembled_plan` requires calibration (`metric_mosaic`), prioritize `calibrate_mosaic` early (R01 vs. R10).  
-- `split_intersections` and `weld_endpoints` are often prerequisites but may be skipped if `wall_network` is already in starting_stock (e.g., R17).  
-
-**Counterexample Check**:  
-- R19 failed because it published without `floor_slabs` (required for `complete_model`).  
-- R12 succeeded by completing both `floor_slabs` and `walls_with_openings` explicitly.  
+**Unresolved Cases**:  
+- `calibrate_mosaic` is optional if `assembled_plan` is already in starting_stock (e.g., R05 succeeded without it).  
+- `trace_rooms` is not required for wall models (Rule 3) but is critical for floor slabs (Rule 2).  
 
 **Action Plan**:  
-1. Parse the target deliverable.  
-2. Validate starting_stock for required prerequisites.  
-3. Execute missing steps in dependency order (e.g., `split_intersections` → `weld_endpoints` → `trace_rooms`/`build_wall_footprints`).  
-4. Only publish when all required outputs (e.g., `door_positions`, `floor_slabs`, `walls_with_openings`) are confirmed in available_outputs.  
-
-**Key Constraint**:  
-- **Never publish without verifying the deliverable’s required output is explicitly in available_outputs** (e.g., R02, R03, R07, R08, R19 failed due to missing final artifacts).
+1. Identify the target deliverable (door_positions, floor_slabs, walls_with_openings, or complete_model).  
+2. Validate starting_stock for pre-existing artifacts (e.g., assembled_plan, wall_axes).  
+3. Execute required steps in dependency order, avoiding redundant operations.  
+4. Confirm all required outputs are in inventory before calling `publish`.

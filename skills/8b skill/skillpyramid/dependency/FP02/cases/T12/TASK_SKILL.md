@@ -1,36 +1,35 @@
-# Create Complete Floor-Plan Model
+# Complete Floor-Plan Model
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct a complete floor-plan model with walls and door openings using standardized wall preparation, door positioning, and floor slab creation.
+Generate a complete floor-plan model with walls, floors, and all scheduled door openings integrated, using pre-existing plan fragments and derived geometries.
 
 ## Possible Strategies
-1. Validate starting stock includes `assembled_plan`, `door_positions`, `metric_mosaic`, `split_axes`, `wall_network`, and `wall_footprints`
-2. Extrude wall footprints into full-height solids
-3. Resolve door positions using existing `door_positions` and `wall_network`
-4. Cut openings in walls based on door positions
-5. Build room floor slabs aligned with room boundaries
-6. Verify all required outputs are available before submission
+1. Validate starting inventory contains all required inputs
+2. Extrude wall footprints to create full-height walls
+3. Cut openings in walls using resolved door positions
+4. Combine with existing plan elements for final output
 
 ## Retrieved Lessons
-- **create-walls-with-openings**: Requires sequential wall preparation (build_wall_footprints → extrude_walls) and door integration (resolve_door_positions → cut_openings)
-- **dependency-fp02-r12**: Confirms `extrude_walls` must precede `resolve_door_positions` and `cut_openings` to ensure wall solids exist for openings
-- **dependency-fp02-r20**: Validates complete_model requires walls, floors, and openings in this order
+- **Wall Extrusion Sequence**: Must extrude walls (`extrude_walls`) before cutting openings (`cut_openings`) to create required wall solids
+- **Dependency Chain**: Requires sequential execution of wall preparation, door positioning, and opening cuts
+- **Inventory Validation**: Final publication requires explicit creation of floor slabs and walls with openings
 
 ## Execution Checklist
-- **Check starting stock**: Confirm `assembled_plan`, `door_positions`, `split_axes`, `wall_network`, and `wall_footprints` are present
-- **Extrude walls**: Use `extrude_walls` with `wall_footprints` to create `wall_solids` (requires 1 work unit)
-- **Resolve door positions**: Execute `resolve_door_positions` with `wall_network` to confirm `door_positions` (costs 0 work units)
-- **Cut openings**: Run `cut_openings` with `wall_solids` and `door_positions` to produce `walls_with_openings` (requires 1 work unit)
-- **Build floor slabs**: Use `build_floor_slabs` with `room_boundaries` (derived from `assembled_plan`) to create `floor_slabs` (requires 1 work unit)
-- **Inspect inventory**: Verify `floor_slabs`, `walls_with_openings`, `assembled_plan`, `door_positions`, `metric_mosaic`, and `room_boundaries` are present
-- **Submit model**: Use `publish` when all required outputs are confirmed (costs 0 work units)
+- [ ] Confirm `assembled_plan`, `door_positions`, `metric_mosaic`, `room_boundaries`, `split_axes`, `wall_axes`, `wall_network` are available
+- [ ] Execute `extrude_walls` to generate `wall_solids` (required for openings)
+- [ ] Verify `wall_solids` appears in `available_outputs`
+- [ ] Run `cut_openings` to produce `walls_with_openings` using existing door positions
+- [ ] Confirm `walls_with_openings` is in `available_outputs`
+- [ ] Execute `build_floor_slabs` to create floor elements
+- [ ] Validate `floor_slabs` appears in `available_outputs`
+- [ ] Use `inspect` to verify all required outputs (floor_slabs, walls_with_openings, room_boundaries, metric_mosaic) are present
+- [ ] Call `publish` when all artifacts are confirmed
 
 ## Cautions
-- Do not skip `extrude_walls` - wall_solids are required for door openings
-- Validate `door_positions` exists before `cut_openings`
-- Ensure `room_boundaries` are available for floor slab alignment
-- Cannot repeat completed processing steps
-- Submission fails if any required output is missing
-- Work units are limited (12 available), use judiciously
+- Ensure 12 work units are sufficient for all operations
+- Do not skip `extrude_walls` even if `wall_solids` appears in starting_stock
+- Verify `wall_network` and `split_axes` are available before wall extrusion
+- Final publication requires explicit creation of floor slabs and walls with openings
+- Work order will end after successful publication

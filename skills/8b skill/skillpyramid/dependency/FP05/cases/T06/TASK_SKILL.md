@@ -1,34 +1,41 @@
-# Door Position Resolution Skill
+# Resolve Door Positions from Fragmented Sheets
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates using metric-calibrated drawing fragments and wall network data.
+Generate precise `door_positions` by aligning fragmented sheets, constructing a wall network, and resolving door openings in model coordinates.
 
 ## Possible Strategies
-1. Assemble east/west fragments into coordinated plan using `stitch_sheets`
-2. Extract and split wall axes with `extract_wall_axes` and `split_intersections`
-3. Weld endpoints into continuous network with `weld_endpoints`
-4. Resolve door positions from wall openings with `resolve_door_positions`
+1. **Sheet Calibration and Stitching**: Use `calibrate_east_sheet` and `calibrate_west_sheet` to align fragments, then stitch into `assembled_plan`.
+2. **Wall Network Construction**: Build wall footprints, extrude walls, and resolve axes to create a coherent wall network.
+3. **Door Position Resolution**: Use the wall network to locate openings and produce `door_positions`.
 
 ## Retrieved Lessons
-- **Wall Network Prerequisite**: `resolve_door_positions` requires `wall_network` (dependency-fp05-r01)
-- **Explicit Tool Use**: `resolve_door_positions` is the sole producer of `door_positions` (dependency-fp05-r05)
-- **Sequential Processing**: Wall network formation must precede door resolution (dependency-fp05-r16)
+- **Calibration First**: `calibrate_east_sheet` and `calibrate_west_sheet` ensure metric consistency before stitching.
+- **Wall Network Dependency**: `resolve_door_positions` requires a fully constructed `wall_network` (via `weld_endpoints`).
+- **Sequential Processing**: Steps must follow `stitch_sheets` → `build_wall_footprints` → `extrude_walls` → `extract_wall_axes` → `split_intersections` → `weld_endpoints`.
 
 ## Execution Checklist
-1. **Assemble Plan**: Use `stitch_sheets` to combine east/west fragments (starting_stock includes `source_sheets`, `east_metric`, `west_metric`)
-2. **Extract Axes**: Run `extract_wall_axes` on assembled plan
-3. **Split Intersections**: Apply `split_intersections` to refine axes
-4. **Weld Network**: Execute `weld_endpoints` to create continuous wall network
-5. **Resolve Positions**: Call `resolve_door_positions` to locate openings in model coordinates
-6. **Verify Output**: Use `inspect` to confirm `door_positions` is in inventory
-7. **Submit Result**: Use `publish` when all required outputs are available
+1. **Stitch Sheets**: Execute `stitch_sheets` using `east_metric` and `west_metric` to produce `assembled_plan`.  
+   - Check: `assembled_plan` in inventory.
+2. **Build Wall Footprints**: Run `build_wall_footprints` on `source_sheets` to generate `wall_footprints`.  
+   - Check: `wall_footprints` available.
+3. **Extrude Walls**: Use `extrude_walls` on `wall_footprints` to create `wall_solids`.  
+   - Check: `wall_solids` in inventory.
+4. **Extract Axes**: Run `extract_wall_axes` on `wall_solids` to produce `wall_axes`.  
+   - Check: `wall_axes` available.
+5. **Split Intersections**: Execute `split_intersections` on `wall_axes` to get `split_axes`.  
+   - Check: `split_axes` in inventory.
+6. **Weld Endpoints**: Use `weld_endpoints` on `split_axes` to form `wall_network`.  
+   - Check: `wall_network` available.
+7. **Resolve Door Positions**: Run `resolve_door_positions` on `wall_network` to generate `door_positions`.  
+   - Check: `door_positions` in inventory.
+8. **Publish**: Use `publish` to deliver `door_positions` if all steps succeed.  
+   - Check: `door_positions` exists and `remaining_calls` > 0.
 
 ## Cautions
-- Requires complete metric calibration of east/west fragments
-- Missing wall network will block door resolution
-- Do not repeat processing steps - each is single-use
-- Ensure all prerequisites (assembled_plan, split_axes) are available before welding
-
+- **Missing Prerequisites**: Fails if any prior step (e.g., `wall_network`) is missing.
+- **No Repeats**: Cannot rerun completed steps (e.g., `stitch_sheets`).
+- **Resource Limits**: Ensure `work_units` suffice for all operations (max 12 units).
+- **Order Sensitivity**: Steps must follow the sequence to avoid dependency errors.
 Current observations and environment feedback always override this skill.

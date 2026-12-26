@@ -1,37 +1,37 @@
 
 
-## Required Output Generation
+## Dependency Rules
+- **cut_openings**: Requires `door_positions` (produced by `resolve_door_positions`) + `wall_solids` (produced by `extrude_walls`), produces `walls_with_openings` (required for `complete_model`)
+- **resolve_door_positions**: Requires `wall_solids` (produced by `extrude_walls`), produces `door_positions`
+- **build_floor_slabs**: Requires `room_boundaries` (produced by `trace_rooms`) + `wall_solids`
 
-- **floor_slabs** must be produced by `build_floor_slabs` before `publish`
-- **door_positions** must be produced by `resolve_door_positions` before `publish`
-- **walls_with_openings** must be produced by `cut_openings` before `publish`
-- **metric_mosaic** must be produced by `calibrate_mosaic` before `publish`
+## Execution Priority
+1. weld_endpoints → produces wall_network
+2. trace_rooms → requires wall_network, produces room_boundaries
+3. build_floor_slabs → requires room_boundaries
+4. build_wall_footprints → produces wall_footprints
+5. extrude_walls → requires wall_footprints, produces wall_solids
+6. resolve_door_positions → requires wall_solids
+7. cut_openings → requires door_positions and wall_solids
+8. publish → requires final output in available_outputs
 
-## Dependencies
-- **cut_openings**: Requires `door_positions` (from `resolve_door_positions`) and `wall_solids` (from `extrude_walls`) as inputs. Produces `walls_with_openings`. Acceptance condition: both inputs must exist in inventory.
-- **build_floor_slabs**: Requires `room_boundaries` (from `trace_rooms`) as input. Produces `floor_slabs`. Acceptance condition: input must exist in inventory.
-- **resolve_door_positions**: Requires `door_positions` and `wall_network` (from `weld_endpoints`) as inputs. Produces `door_positions`. Acceptance condition: both inputs must exist in inventory.
-- **calibrate_mosaic**: Required for `door_positions` if `wall_axes` not in starting_stock.
+## Conditional Paths
+- If required_output == 'walls_with_openings': execute [extrude_walls, resolve_door_positions, cut_openings, publish]
+- If required_output == 'complete_model': execute [build_floor_slabs, build_wall_footprints, extrude_walls, trace_rooms, resolve_door_positions, cut_openings, publish]
 
-## Processing Order
-- **walls_with_openings**: `extrude_walls` (wall_footprints) → `resolve_door_positions` (wall_solids) → `cut_openings` (door_positions, wall_solids) → `publish`
-- **floor_slabs path**: `weld_endpoints` → `trace_rooms` → `build_floor_slabs`
-- **door_positions path**: `calibrate_mosaic` → `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `trace_rooms` → `resolve_door_positions`
-- **complete_model**: `build_floor_slabs` (floor_slabs) → `build_wall_footprints` (if wall_footprints not available) → `extrude_walls` (wall_solids) → `resolve_door_positions` (wall_solids) → `cut_openings` (door_positions, wall_solids) → `publish`
+## Core Dependencies
+- cut_openings: door_positions + wall_solids
+- resolve_door_positions: wall_solids
+- extrude_walls: wall_footprints
+- trace_rooms: wall_network
+- publish: required_output ∈ available_outputs
+
+## Publication Rules
+- **Condition**: `required_output` must be in `available_outputs`
+- **Effect**: `publish` tool only valid when `required_output` is present
 
 ## State Transitions
-- `weld_endpoints` adds wall_network
-- `trace_rooms` adds room_boundaries
-- `build_floor_slabs` adds floor_slabs
-- `resolve_door_positions` adds door_positions
-- `publish` ends the order when required_output is confirmed
-
-## Submission Rule
-- `publish` is valid only when:
-  1. All required outputs (`walls_with_openings`, `floor_slabs`, `metric_mosaic`) are in available_outputs
-  2. Required_output is explicitly specified before submission
-  3. Submission_tool matches the required_output's production tool
-  4. All tool-specific input prerequisites are satisfied
-
-## Optional Step
-- `build_wall_footprints` is skipped if wall_footprints is in starting_stock
+- `publish` requires:
+  - `complete_model` → `walls_with_openings` present
+  - `door_positions` → `door_positions` present
+  - `walls_with_openings` → `walls_with_openings` present

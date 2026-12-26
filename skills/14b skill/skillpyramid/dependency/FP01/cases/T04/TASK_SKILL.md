@@ -1,33 +1,33 @@
-# Wall Opening Fabrication Workflow
+# Wall Model with Openings Construction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate walls with scheduled openings (`walls_with_openings`) by resolving door positions and cutting openings in extruded wall solids.
+Construct wall models with scheduled openings by leveraging pre-prepared plan data and executing wall fabrication operations
 
 ## Possible Strategies
-1. Resolve door positions using the assembled plan
-2. Extrude walls from the wall network to create full-height solids
-3. Cut openings in the resulting wall solids
-4. Publish when `walls_with_openings` is confirmed
+1. Use pre-existing plan data (assembled_plan, wall_network) to generate full-height wall solids
+2. Resolve door positions in model coordinates
+3. Cut openings in wall solids to produce final output
 
 ## Retrieved Lessons
-- **floor-plan-assembly-publication-workflow**: Confirms that door positioning depends on the assembled plan and must precede wall cutting operations
-- **dependency-fp01-r11**: Validates that wall solid generation (extrude_walls) is a prerequisite for opening cuts
-- **dependency-fp01-r04**: Demonstrates that `extrude_walls` must precede `cut_openings` in the processing sequence
+- Plan preparation workflow (plan-preparation-workflow) provides essential plan data (assembled_plan, split_axes, wall_network) required for wall modeling
+- Wall model construction (dependency-fp01-r17) demonstrates the sequence: extrude walls → resolve door positions → cut openings
+- Wall opening fabrication (dependency-fp01-r05) confirms the dependency chain: wall_solids must precede door positioning and opening cuts
 
 ## Execution Checklist
-1. Confirm `assembled_plan` is available in starting_stock
-2. Execute `resolve_door_positions` to locate openings in model coordinates
-3. Execute `extrude_walls` using `wall_network` to generate `wall_solids`
-4. Execute `cut_openings` with `wall_solids` and `door_positions` to produce `walls_with_openings`
-5. Verify `walls_with_openings` appears in available_outputs
-6. Use `publish` only when all required outputs are confirmed
+1. Confirm presence of `wall_network` in inventory (already in starting_stock)
+2. Generate full-height wall solids using `extrude_walls` (produces `wall_solids`)
+3. Locate scheduled openings in model coordinates using `resolve_door_positions` (produces `door_positions`)
+4. Cut openings in wall solids using `cut_openings` (produces `walls_with_openings`)
+5. Verify `walls_with_openings` is in confirmed inventory
+6. Use `publish` to submit final deliverable
 
 ## Cautions
-- Do not attempt `cut_openings` without first generating `wall_solids`
-- Ensure `resolve_door_positions` completes successfully before cutting
-- Avoid reprocessing operations already present in starting_stock (e.g., skip `split_intersections` if `split_axes` is available)
-- Publication requires explicit confirmation of `walls_with_openings` in inventory
+- Ensure `wall_solids` is generated before resolving door positions
+- Verify `door_positions` are resolved before cutting openings
+- Do not repeat operations already present in starting_stock (e.g., plan preparation steps)
+- Confirm `walls_with_openings` is in inventory before final submission
+- Be mindful of remaining_calls (14) and work_units (12) constraints
 
 Current observations and environment feedback always override this skill.

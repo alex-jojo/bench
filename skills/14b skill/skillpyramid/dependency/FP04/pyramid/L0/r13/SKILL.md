@@ -1,24 +1,29 @@
 ---
 name: dependency-fp04-r13
 description: |
-  Provisional Skill: Resolve Door Positions Before Submission
+  Provisional Skill: Resolve Door Positions for Model Coordinates
 ---
 
-### Provisional Skill: Resolve Door Positions Before Submission
+### Provisional Skill: Resolve Door Positions for Model Coordinates
 
 **Supported Rule**:  
-To deliver door positions in model coordinates, the `resolve_door_positions` tool must be executed to generate the `door_positions` output. This step is required for submission via `publish`, as the terminal outcome shows that attempting to publish without `door_positions` results in rejection.
+To deliver the required `door_positions` output, the `resolve_door_positions` tool **must be executed**. This is the only operation that produces `door_positions` (as per tool definitions). The trajectory shows that the agent attempted to publish without this step, leading to a rejected submission (observation: `publication_rejected`). 
 
 **Applicability**:  
-- **Observed Conditions**: In trajectory R13, the `publish` action failed because `door_positions` was not in the confirmed inventory. The available outputs after step 4 included `room_boundaries` but not `door_positions`, indicating that `resolve_door_positions` was never invoked.  
-- **Required Input**: The `resolve_door_positions` tool likely depends on prior wall-related outputs (e.g., `wall_solids` or `wall_network`), which were produced in steps 3 and 1, respectively.  
+- **Required Input**: The tool likely depends on prior wall geometry (e.g., `wall_solids` or `wall_network`, which were produced in steps 3 and 1, respectively).  
+- **Execution Order**: `resolve_door_positions` should be called **after** wall solids are generated (`extrude_walls`) and **before** submission.  
 
-**Untested Possibility vs. Ruled-Out Cases**:  
-- **Ruled Out**: The evidence confirms that `door_positions` cannot be generated without explicitly calling `resolve_door_positions`. Other tools (e.g., `trace_rooms`, `extrude_walls`) do not produce this output.  
-- **Untested**: The exact timing of `resolve_door_positions` relative to other steps (e.g., whether it should precede or follow `trace_rooms`) remains unresolved.  
+**Observations from Trajectory R13**:  
+- The agent completed `weld_endpoints`, `build_wall_footprints`, `extrude_walls`, and `trace_rooms` but **skipped** `resolve_door_positions`.  
+- The inventory after step 4 included `wall_solids` and `room_boundaries`, but **not** `door_positions`, confirming the missing dependency.  
+- The failed publication (`process_score = 0.5`) validates that `door_positions` was absent from the inventory.  
 
-**Action Plan**:  
-1. Use `resolve_door_positions` after ensuring dependencies like `wall_solids` or `wall_network` are available.  
-2. Confirm `door_positions` is in the inventory before invoking `publish`.  
+**Untested Possibility**:  
+Whether `resolve_door_positions` could reuse earlier outputs like `split_axes` or `wall_axes` (available in starting_stock) instead of `wall_solids`. However, the evidence **rules out** omitting this step entirely, as no other tool produces `door_positions`.  
 
-**Cited Trajectory**: R13 (failed submission due to missing `door_positions`).
+**Alternative Explanations**:  
+- The agent might have assumed `door_positions` were in starting_stock, but the initial inventory explicitly lists only `assembled_plan`, `metric_mosaic`, etc., not `door_positions`.  
+- A misordering of steps (e.g., `resolve_door_positions` before `extrude_walls`) is invalid, as `extrude_walls` produces `wall_solids`, a likely prerequisite for positioning doors.  
+
+**Conclusion**:  
+The trajectory establishes that `resolve_door_positions` is a mandatory, unskippable step for this task. Future agents must execute it to satisfy the required output and enable successful publication.

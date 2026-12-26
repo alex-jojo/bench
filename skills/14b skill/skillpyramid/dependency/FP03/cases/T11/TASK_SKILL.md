@@ -1,32 +1,42 @@
-# Room Floor Slab Delivery
+# Floor Slab Delivery Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Deliver floor slabs for enclosed rooms by tracing room boundaries from the assembled plan and generating slabs using those boundaries.
+Construction-delivery task to generate floor slabs (`floor_slabs`) for every enclosed room using pre-assembled plans and calibrated metrics.
 
 ## Possible Strategies
-1. Confirm room boundaries via trace_rooms on assembled_plan
-2. Execute build_floor_slabs using room boundaries
-3. Verify floor_slabs in inventory
-4. Submit via publish when requirements met
+1. **Validate starting_stock**: Confirm `assembled_plan`, `east_metric`, and `west_metric` are available (already present per task instruction).
+2. **Generate wall geometry**: Process wall axes through extraction, splitting, and welding to form a wall network.
+3. **Derive room boundaries**: Use the wall network to trace enclosed rooms via `trace_rooms`.
+4. **Fabricate floor slabs**: Execute `build_floor_slabs` using confirmed room boundaries.
+5. **Finalize**: Submit via `publish` once `floor_slabs` is confirmed in inventory.
 
 ## Retrieved Lessons
-- **dependency-fp03-r20** confirms the core workflow pattern for delivering floor slabs when assembled_plan and calibration data are available
-- **calibrate-stitch-process-axes-trace-build** validates the sequence of tracing rooms before slab generation
-- **dependency-fp03-r10** emphasizes the dependency of floor slabs on room boundaries derived from the assembled plan
+- **dependency-fp03-r20** confirms that `weld_endpoints` and `trace_rooms` are required to derive `room_boundaries` when they are not in starting_stock.
+- **dependency-fp03-r07** establishes that `build_floor_slabs` must follow `trace_rooms` to ensure room boundaries are defined.
+- **dependency-fp03-r14** shows that wall-axis processing (extract → split → weld) is necessary when wall_network is not pre-existing.
 
 ## Execution Checklist
-1. [Check] Confirm assembled_plan is in starting_stock (already present)
-2. [Action] Execute trace_rooms to generate room_boundaries (if not already present)
-3. [Action] Execute build_floor_slabs using room_boundaries as input
-4. [Check] Verify floor_slabs appears in available_outputs
-5. [Action] Use publish when floor_slabs is confirmed in inventory
+1. **Check wall_axes availability**:
+   - If `wall_axes` is not in inventory, execute `extract_wall_axes` (costs 1 work unit).
+2. **Process wall intersections**:
+   - Execute `split_intersections` (costs 1 work unit) to generate `split_axes`.
+3. **Form wall network**:
+   - Execute `weld_endpoints` (costs 1 work unit) to produce `wall_network`.
+4. **Trace enclosed rooms**:
+   - Execute `trace_rooms` (costs 1 work unit) using `wall_network` to generate `room_boundaries`.
+5. **Build floor slabs**:
+   - Execute `build_floor_slabs` (costs 1 work unit) using `room_boundaries` as input.
+6. **Verify inventory**:
+   - Confirm `floor_slabs` is present in `available_outputs`.
+7. **Publish deliverable**:
+   - Execute `publish` (costs 0 work units) when all requirements are met.
 
 ## Cautions
-- Avoid re-running trace_rooms if room_boundaries already exist in inventory
-- Ensure work_units ≥ 1 before committing to build_floor_slabs
-- Do not attempt to publish before confirming floor_slabs is in inventory
-- Cannot reuse operations already marked as completed in episode_completed_operations
+- **Avoid redundant processing**: Do not re-run `calibrate_east_sheet` or `calibrate_west_sheet` (outputs already in starting_stock).
+- **Work unit constraints**: Ensure 5 work units remain for processing steps (current allocation: 12 units available).
+- **Inventory checks**: Confirm `assembled_plan` is used as input for wall-axis extraction (not explicitly required by tools but implied by `extract_wall_axes` description).
+- **Submission timing**: `publish` must wait until `floor_slabs` is confirmed (attempting earlier will fail).
 
 Current observations and environment feedback always override this skill.

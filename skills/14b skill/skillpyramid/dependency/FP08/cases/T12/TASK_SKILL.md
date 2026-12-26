@@ -1,35 +1,32 @@
-# Assemble Complete Floor-Plan Model
+# Floor-Plan Model Completion
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Architectural-model-completion: Deliver a `complete_model` with `floor_slabs` and `walls_with_openings` using preprocessed components from starting_stock.
+Generate a complete building model with walls and floors, reusing foundational wall network and room boundary generation
 
 ## Possible Strategies
-1. Process wall_network and room_boundaries (already in starting_stock)
-2. Generate wall_solids via extrude_walls using wall_footprints
-3. Build floor_slabs based on room_boundaries
-4. Cut openings in wall_solids using pre-resolved door_positions
-5. Confirm required outputs before submission
+Build floor slabs, extrude walls from footprints, cut openings using door positions, and publish when all components are assembled
 
 ## Retrieved Lessons
-- **assemble-complete-floor-plan-model**: Sequential processing of wall geometry (split_intersections → weld_endpoints) precedes floor slab generation.
-- **dependency-fp08-r20**: `build_floor_slabs` must precede `extrude_walls` to ensure spatial coherence.
-- **dependency-fp08-r05**: `resolve_door_positions` must precede `cut_openings` to align openings with model coordinates.
-- **dependency-fp08-r16**: Submission requires `floor_slabs` and `walls_with_openings` to be confirmed in inventory.
+- dependency-fp08-r16: Reuse existing wall network and room boundaries from starting stock
+- dependency-fp08-r05: Ensure door positions are resolved before cutting wall openings
+- wall-network-and-room-boundary-generation: Maintain geometric continuity between walls and room boundaries
 
 ## Execution Checklist
-- [ ] Confirm `wall_network` and `room_boundaries` are in starting_stock
-- [ ] Execute `build_floor_slabs` (requires `room_boundaries`)
-- [ ] Execute `extrude_walls` (requires `wall_footprints`)
-- [ ] Execute `cut_openings` (requires `wall_solids` and `door_positions`)
-- [ ] Verify `floor_slabs` and `walls_with_openings` are in available_outputs
-- [ ] Use `publish` only when both required outputs are confirmed
+1. Confirm wall_footprints exists in inventory (already present in starting_stock)
+2. Generate full-height wall solids by executing `extrude_walls` (requires wall_footprints)
+3. Verify wall_solids is confirmed in inventory
+4. Cut scheduled openings in wall_solids using `cut_openings` (requires door_positions from starting_stock)
+5. Confirm walls_with_openings is in inventory
+6. Build room floor slabs using `build_floor_slabs` (requires room_boundaries from starting_stock)
+7. Confirm floor_slabs is in inventory
+8. Use `publish` only when both floor_slabs and walls_with_openings are confirmed in inventory
 
 ## Cautions
-- Cannot reuse operations already in starting_stock (e.g., `stitch_sheets`, `calibrate_mosaic`)
-- Must ensure `door_positions` are correctly aligned with `wall_solids` before cutting
-- Submission requires exact output match to `complete_model` specification
-- Repeating operations or skipping dependencies permanently voids the candidate
+- Do not reprocess already-completed operations like stitch_sheets or calibrate_mosaic
+- Ensure door_positions are validated before cut_openings
+- Verify wall_solids exist before cutting openings
+- Only use `publish` when all required outputs are confirmed
 
 Current observations and environment feedback always override this skill.

@@ -1,29 +1,29 @@
-# Door Position Resolution
+# Door Position Calibration Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates for a floor plan deliverable using pre-prepared wall network data
+Resolve spatial coordinates of scheduled door openings using existing wall network data from a preprocessed floor plan
 
 ## Possible Strategies
-Leverage the pre-existing wall network and split axes data to map scheduled openings to model coordinates through the resolve_door_positions operation. Prioritize using already-confirmed outputs from starting_stock to minimize processing calls.
+Leverage preprocessed wall network and split axes data to directly calibrate door positions through the resolve_door_positions tool
 
 ## Retrieved Lessons
-- Wall network preparation establishes connected geometry required for accurate position mapping
-- Door position resolution depends on complete split_axes data from prior processing
-- Calibration fragments (east_metric/west_metric) should only be recalibrated if missing from starting_stock
+- dependency-fp05-r01: Confirmed that wall_network data is sufficient for door position resolution when assembled_plan is available
+- wall-network-construction: Validated that split_axes and wall_network are prerequisites for accurate coordinate resolution
+- dependency-fp05-r15: Demonstrated direct door position resolution from preprocessed plan data without requiring extrusion steps
 
 ## Execution Checklist
-1. [Inspect] Confirm wall_network and split_axes are present in available_outputs
-2. [Resolve Door Positions] Execute resolve_door_positions using existing wall network data
-3. [Verify Output] Confirm door_positions is in available_outputs
-4. [Publish] Use publish tool when door_positions is confirmed and all required resources are available
+1. Confirm availability of wall_network and assembled_plan in starting_stock
+2. Verify split_axes completeness through inspection
+3. Execute resolve_door_positions operation (requires wall_network and assembled_plan)
+4. Check for presence of door_positions in available_outputs
+5. Submit via publish tool when door_positions is confirmed
 
 ## Cautions
-- Ensure wall_network is fully connected before position resolution
-- Verify split_axes completeness for accurate coordinate mapping
-- Avoid recalibrating fragments if east_metric/west_metric already exist in starting_stock
-- Do not repeat processing steps already confirmed in starting_stock
-- Only use resolve_door_positions when wall_network is available and validated
+- Do not attempt to regenerate wall_network as it may consume work units unnecessarily
+- Ensure split_axes are fully processed before position resolution
+- Verify door_positions matches scheduled openings in assembled_plan
+- Avoid extrusion steps unless wall_solids are explicitly required
 
 Current observations and environment feedback always override this skill.

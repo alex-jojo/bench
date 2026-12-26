@@ -1,37 +1,30 @@
-# Resolve Door Positions in Model Coordinates
+# Resolve Door Positions from Wall Network
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate `door_positions` by leveraging existing wall network data and plan alignment to locate openings in model coordinates.
+Derive door positions in model coordinates using pre-existing wall network data and spatial calibration fragments.
 
 ## Possible Strategies
-1. Confirm availability of required inputs (`assembled_plan`, `wall_network`, `room_boundaries`)  
-2. Execute `resolve_door_positions` to generate `door_positions`  
-3. Validate output completeness  
-4. Submit final deliverable using `publish`
+1. Confirm wall_network and spatial metrics (east_metric/west_metric) are in inventory
+2. Execute resolve_door_positions to calculate door positions
+3. Validate output presence before submission
 
 ## Retrieved Lessons
-- **dependency-fp03-r03**: Requires `assembled_plan`, `wall_network`, and `room_boundaries` for positional context  
-- **dependency-fp03-r11**: Wall network (`wall_network`) provides spatial framework for door alignment  
-- **dependency-fp03-r15**: `resolve_door_positions` must precede `publish` to ensure deliverable readiness  
+- **complete-architectural-model-assembly**: Door position resolution is a final step dependent on wall network completeness
+- **dependency-fp03-r11**: Wall network preparation (split_intersections, weld_endpoints) is prerequisite for accurate door positioning
+- **dependency-fp03-r18**: Sequential processing ensures structural elements precede opening resolution
 
 ## Execution Checklist
-- **Check inventory for `room_boundaries`**:  
-  - If missing, execute `trace_rooms` to generate boundaries (critical for spatial constraints)  
-- **Verify `assembled_plan` and `wall_network` presence**:  
-  - These are prerequisites for coordinate alignment (already in starting stock)  
-- **Execute `resolve_door_positions`**:  
-  - Uses wall network and plan data to locate openings in model coordinates  
-- **Confirm `door_positions` generation**:  
-  - Validate output completeness before final submission  
-- **Publish deliverable**:  
-  - Use `publish` only when `door_positions` is confirmed in inventory  
+- [ ] Inspect available_outputs to confirm door_positions is not already present
+- [ ] Execute `resolve_door_positions` (requires wall_network and spatial calibration data)
+- [ ] Inspect available_outputs to confirm door_positions is now present
+- [ ] Use `publish` tool when all required outputs (door_positions) are confirmed
 
 ## Cautions
-- **Missing `room_boundaries`**: Triggers failure unless `trace_rooms` is executed first  
-- **Redundant processing**: Avoid repeating `resolve_door_positions` after `door_positions` is generated  
-- **Inventory dependency**: Requires `assembled_plan` and `wall_network` to be present (already satisfied by starting stock)  
-- **Submission timing**: `publish` must wait for explicit confirmation of `door_positions` in inventory  
+- Requires wall_network and spatial calibration data (east_metric/west_metric) to be in inventory
+- Tool is single-use and irreversible - cannot be repeated
+- Submission requires explicit verification of door_positions in inventory
+- Missing prerequisites voids the candidate
 
 Current observations and environment feedback always override this skill.

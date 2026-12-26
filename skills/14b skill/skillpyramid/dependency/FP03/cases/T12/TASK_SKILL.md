@@ -1,32 +1,35 @@
-# Construct-Complete-Floor-Plan-Model  
+# Assemble Complete Floor-Plan Model
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
-## Purpose  
-Model assembly for deliverables requiring both room floors (`floor_slabs`) and walls with scheduled door openings (`walls_with_openings`).  
+## Purpose
+Generate a complete floor-plan model (`complete_model`) with room floors (`floor_slabs`) and walls with door openings (`walls_with_openings`), leveraging pre-existing wall network and room boundary data.
 
-## Possible Strategies  
-1. Reuse pre-processed `room_boundaries` and `wall_footprints` from starting_stock.  
-2. Generate `floor_slabs` using `build_floor_slabs`.  
-3. Generate `wall_solids` via `extrude_walls` from `wall_footprints`.  
-4. Cut openings in `wall_solids` using `cut_openings` and pre-existing `door_positions`.  
-5. Confirm both `floor_slabs` and `walls_with_openings` are in inventory before publishing.  
+## Possible Strategies
+1. Use pre-existing `wall_network` and `room_boundaries` from starting_stock
+2. Generate `wall_solids` via extrusion if not already present
+3. Cut openings using pre-existing `door_positions`
+4. Build floor slabs using confirmed room boundaries
+5. Submit via `publish` when all required components are confirmed
 
-## Retrieved Lessons  
-- **dependency-fp03-r09**: Confirms `cut_openings` depends on `wall_solids` and `door_positions`.  
-- **dependency-fp03-r19**: Highlights `floor_slabs` and `walls_with_openings` as mandatory for `publish`.  
-- **dependency-fp03-r17**: Validates `cut_openings` must follow `extrude_walls`.  
+## Retrieved Lessons
+- **dependency-fp03-r14** confirms the sequence: extrude walls → cut openings → build floor slabs
+- **trace-rooms-for-room-boundaries** establishes that room boundaries must be generated from wall network before floor slabs
+- **dependency-fp03-r16** validates that door positions can be used directly for opening cuts if already available
 
-## Execution Checklist  
-1. **Check for floor_slabs**: If not in inventory, execute `build_floor_slabs` (requires `room_boundaries` from starting_stock).  
-2. **Generate wall_solids**: Run `extrude_walls` using `wall_footprints` (from starting_stock).  
-3. **Cut openings**: Execute `cut_openings` with `wall_solids` (from step 2) and `door_positions` (from starting_stock).  
-4. **Verify inventory**: Ensure `floor_slabs` and `walls_with_openings` are confirmed.  
-5. **Publish**: Use `publish` only when both required outputs are present.  
+## Execution Checklist
+1. Confirm `wall_network` and `room_boundaries` are present in starting_stock
+2. If `wall_solids` not in inventory, execute `extrude_walls` using `wall_footprints` (available in starting_stock)
+3. Execute `cut_openings` using `wall_solids` and pre-existing `door_positions` (from starting_stock)
+4. Execute `build_floor_slabs` using `room_boundaries` (from starting_stock)
+5. Verify presence of both `floor_slabs` and `walls_with_openings` in available_outputs
+6. Use `publish` to submit the complete model
 
-## Cautions  
-- Do not re-run `extrude_walls` or `cut_openings` (single-use operations).  
-- Ensure `door_positions` are valid before `cut_openings` (already present in starting_stock).  
-- If `room_boundaries` are missing, trace rooms via `trace_rooms` before `build_floor_slabs`.  
+## Cautions
+- Do not reprocess existing metrics (`east_metric`, `west_metric`, `assembled_plan`) already in starting_stock
+- Ensure `wall_network` is valid before extruding walls
+- Verify work_units (12 available) are sufficient for remaining operations
+- Repeating `trace_rooms` on the same `wall_network` will void the candidate
+- `publish` must only be used when both `floor_slabs` and `walls_with_openings` are confirmed
 
 Current observations and environment feedback always override this skill.

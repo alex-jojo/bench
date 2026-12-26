@@ -1,35 +1,31 @@
-# Wall Opening Fabrication
+# Wall Model with Scheduled Openings
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct wall solids with openings by generating a connected wall network, extruding walls, and cutting openings using door positions.
+Generate `walls_with_openings` by extruding walls into solids and cutting scheduled openings, requiring a validated wall network.
 
 ## Possible Strategies
-1. Reuse wall-network-preparation to generate connected wall network (`wall_network`)
-2. Extrude walls to full height using `extrude_walls`
-3. Resolve door positions with `resolve_door_positions`
-4. Cut openings in wall solids using `cut_openings`
+Construct wall network from axes data, extrude to solids, resolve door positions, then cut openings in sequence.
 
 ## Retrieved Lessons
-- wall-network-preparation: Generate connected wall network from assembled plan fragments
-- dependency-fp05-r14: Requires `wall_network` before extruding walls
-- dependency-fp05-r04: `extrude_walls` must precede `cut_openings`
-- dependency-fp05-r08: `resolve_door_positions` must precede `cut_openings`
+- **dependency-fp05-r04**: Requires extrude_walls and cut_openings after wall network construction
+- **wall-network-construction**: Connects endpoints and resolves intersections
 
 ## Execution Checklist
-1. [Verify] Confirm `assembled_plan`, `east_metric`, `west_metric`, `wall_axes`, and `split_axes` are in starting_stock
-2. [Process] Execute `weld_endpoints` on `wall_axes` to generate `wall_network` (if not already present)
-3. [Process] Run `extrude_walls` to create `wall_solids` from `wall_footprints` (assumed in starting_stock)
-4. [Process] Execute `resolve_door_positions` to locate openings in model coordinates
-5. [Process] Run `cut_openings` using `wall_solids` and `door_positions` to produce `walls_with_openings`
-6. [Verify] Confirm `walls_with_openings` is in available_outputs before using `publish`
+1. Confirm `split_axes` is available (present in starting_stock)
+2. If `wall_network` is not in inventory, execute `weld_endpoints` on `split_axes` to create connected wall framework
+3. Generate full-height wall solids using `extrude_walls` (requires `wall_network`) → produces `wall_solids`
+4. Locate scheduled openings in model coordinates using `resolve_door_positions` → produces `door_positions`
+5. Cut openings in wall solids using `cut_openings` (requires `wall_solids` and `door_positions`) → produces `walls_with_openings`
+6. Verify `walls_with_openings` is present in available_outputs
+7. Use `publish` when all required artifacts are confirmed
 
 ## Cautions
-- Do not repeat processing steps (single-use operations)
-- Ensure `wall_network` is complete before extruding walls
-- Verify metric calibrations (`east_metric`, `west_metric`) are finalized before cutting openings
-- `cut_openings` requires both `wall_solids` and `door_positions` as inputs
-- Avoid executing `build_floor_slabs` or `trace_rooms` unless required for dependent deliverables
+- Processing operations are single-use and irreversible
+- Must verify all inputs are available before executing steps
+- Cannot repeat operations already in starting_stock
+- Must follow dependency order: network → extrusion → positioning → cutting
+- `wall_network` must be validated before downstream operations
 
 Current observations and environment feedback always override this skill.

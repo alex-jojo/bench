@@ -1,43 +1,38 @@
-# Floor Slab Delivery Skill
+# Floor Slab Construction with Wall Network
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Deliver floor slabs for every enclosed room by assembling drawings, tracing rooms, and constructing slabs in the correct sequence.
+Construct floor slabs for all enclosed rooms by establishing a validated wall network, tracing room boundaries, and building slabs based on resolved structural geometry.
 
 ## Possible Strategies
-1. Assemble plan fragments using `stitch_sheets` to create an assembled_plan
-2. Extract wall axes with `extract_wall_axes` from the assembled plan
-3. Split axes at intersections using `split_intersections`
-4. Weld endpoints into a wall network with `weld_endpoints`
-5. Build wall footprints from the network using `build_wall_footprints`
-6. Trace rooms to identify boundaries with `trace_rooms`
-7. Construct floor slabs from room boundaries using `build_floor_slabs`
-8. Verify all required outputs are available before publishing
+1. Assemble drawing fragments into a unified plan
+2. Calibrate east and west sheets for metric alignment
+3. Construct wall network from axes and intersections
+4. Build wall footprints as structural foundation
+5. Trace room boundaries from wall network
+6. Generate floor slabs using room boundaries and wall footprints
 
 ## Retrieved Lessons
-- **dependency-fp05-r02**: Requires full sequence from sheet stitching to slab construction
-- **floor-plan-model-assembly**: Emphasizes wall network formation before room tracing
-- **dependency-fp05-r18**: Confirms room boundaries are critical prerequisite for slabs
-- **dependency-fp05-r07**: Validates that trace_rooms must precede build_floor_slabs
+- **Wall Network Dependency**: Requires complete wall network before slab construction (dependency-fp05-r18)
+- **Sequential Construction**: Wall footprints must precede room tracing (dependency-fp05-r07)
+- **Fragment Calibration**: East/west metric calibration is prerequisite for assembled plan (dependency-fp05-r02)
+- **Resource Management**: Must preserve work units for critical operations (dependency-fp05-r13)
 
 ## Execution Checklist
-1. **Confirm starting stock**: Ensure `source_sheets` is available (already confirmed)
-2. **Assemble plan**: Use `stitch_sheets` to create `assembled_plan` (required for calibration)
-3. **Extract axes**: Execute `extract_wall_axes` to get `wall_axes`
-4. **Split intersections**: Run `split_intersections` to produce `split_axes`
-5. **Weld endpoints**: Apply `weld_endpoints` to form `wall_network`
-6. **Build footprints**: Use `build_wall_footprints` with `wall_network` input
-7. **Trace rooms**: Execute `trace_rooms` to generate `room_boundaries`
-8. **Construct slabs**: Run `build_floor_slabs` using `room_boundaries`
-9. **Verify inventory**: Confirm `floor_slabs` is in available_outputs
-10. **Publish deliverable**: Use `publish` when all requirements are met
+- [ ] Confirm `assembled_plan` is available from starting stock
+- [ ] Execute `calibrate_east_sheet` and `calibrate_west_sheet` for metric alignment
+- [ ] Run `stitch_sheets` to create `assembled_plan`
+- [ ] [reuse skill: construct-wall-network] to generate `wall_network`
+- [ ] Use `build_wall_footprints` with `assembled_plan` and `wall_network`
+- [ ] Run `trace_rooms` to identify `room_boundaries`
+- [ ] Execute `build_floor_slabs` with `room_boundaries` and `wall_footprints`
+- [ ] Verify `floor_slabs` is in inventory before using `publish`
 
 ## Cautions
-- Missing any step (e.g., skipping `stitch_sheets`) will block downstream processing
-- Resource limits (12 work units) require efficient sequencing
-- Do not reorder steps like `trace_rooms` before `build_wall_footprints`
-- Inspect inventory after each operation using `inspect` tool
-- Ensure all prerequisites are met before executing each step
+- Cannot reuse completed steps like `split_intersections` or `weld_endpoints` after wall network construction
+- Requires `assembled_plan` as prerequisite; fails if missing
+- Resource limits may restrict parallel operations - prioritize critical path
+- Publication only allowed when `floor_slabs` is present in inventory
 
 Current observations and environment feedback always override this skill.
