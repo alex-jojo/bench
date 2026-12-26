@@ -285,16 +285,23 @@ This skill applies to work orders requiring integrated wall/floor models with do
 <trajectory_skill id="R14">
 
 
-### Provisional Skill: Wall Openings Workflow  
-**Rule:** To produce `walls_with_openings`, first trace rooms (`trace_rooms`) and resolve door positions (`resolve_door_positions`) to define openings, then apply `cut_openings` on existing `wall_solids`.  
-**Applicability:** Valid in cases where `wall_solids` are pre-existing (as in the trajectory) and door positions require explicit resolution.  
-**Unresolved Cases:**  
-- **Untested Possibility:** Could `cut_openings` operate without `resolve_door_positions` if openings are pre-defined elsewhere?  
-- **Evidence Rules Out:** Reusing `wall_solids` without `resolve_door_positions` would lack positional data for openings, as seen in the trajectory’s success依赖 on both steps.  
+### Skill: Sequential Processing for Walls with Openings  
+**Rule:** To produce `walls_with_openings`, first trace rooms (`trace_rooms`), then resolve door positions (`resolve_door_positions`), and finally cut openings (`cut_openings`). This sequence ensures wall solids (`wall_solids`) are prepared and door positions are determined before openings are cut.  
+
+**Applicability:**  
+- **Tested:** The trajectory (R14) confirms this sequence works under the given starting stock (including `wall_solids`).  
+- **Unresolved:** Alternative paths (e.g., skipping `trace_rooms` if door positions are resolved independently) are not ruled out, as this example does not cover all scenarios.  
+
 **Observations:**  
-- Trajectory R14 achieved `walls_with_openings` via `trace_rooms` → `resolve_door_positions` → `cut_openings`, with publication accepted.  
-- Alternative paths (e.g., direct `cut_openings` on `wall_solids` without prior steps) remain untested but are not invalidated here.  
-**Note:** This sequence is supported by the trajectory but does not establish a universal rule.
+- `trace_rooms` generates `room_boundaries`, which may indirectly inform door placement but is not strictly required for `cut_openings` (which depends on `wall_solids` and `door_positions`).  
+- `resolve_door_positions` produces `door_positions`, a prerequisite for `cut_openings`.  
+- `cut_openings` succeeds when `wall_solids` and `door_positions` are available, as seen in the trajectory.  
+
+**Ruled Out:**  
+- Reordering steps (e.g., cutting openings before resolving door positions) would fail due to missing inputs.  
+- Reusing incomplete outputs (e.g., `wall_network` without `wall_solids`) is invalid.  
+
+**Note:** This skill applies to cases where `wall_solids` and `door_positions` are available. Single examples cannot confirm universal rules, but the observed sequence is valid for the given context.
 </trajectory_skill>
 
 <trajectory_skill id="R15">

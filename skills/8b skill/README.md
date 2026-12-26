@@ -20,6 +20,6 @@ The other eight methods cover FP01–FP12 using twenty training trajectories per
 
 [FP01 SkillRefiner](skillrefiner/dependency/FP01/SKILL.md) uses the updated training histories. FP01, FP02, FP05, FP06 and FP09 reused verified summaries, proposals and audits from the updated run with JSON Schema decoding for the final merge.
 
-For FP08, [Qwen Twenty](qwen_twenty/dependency/FP08/SKILL.md) retains the original R14 output with a mixed-language phrase. Merge20 and SkillPyramid used a [regenerated R14](retry_inputs/qwen_twenty/dependency/FP08/individual_skills/R14.md) with the other 19 outputs. The [combined input](retry_inputs/qwen_twenty/dependency/FP08/INPUT.md) is intermediate evidence for those two runs.
+For FP08, [Qwen Twenty](qwen_twenty/dependency/FP08/SKILL.md), [Merge20](qwen_merge20/dependency/FP08/SKILL.md), [SkillPyramid](skillpyramid/dependency/FP08/) and [Top-5](bge_top5/dependency/FP08/) use the same twenty files, including the [regenerated R14](qwen_twenty/dependency/FP08/individual_skills/R14.md). The Top-5 refresh preserved all twelve case files. See the [version record](../VERSION_NOTES.md) for hashes and replay details.
 
 Use the [archive](../../archives/skills/README.md) for historical replay.

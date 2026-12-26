@@ -2,6 +2,8 @@
 
 Use the method directories below for new runs. Each published skill has one location for its writer, method, family and instance. An empty cell means that no current artifact has been published in this checkout. Keep these inputs unset. The [archive](../archives/skills/README.md) preserves earlier skills and their receipts for replay.
 
+The [version record](VERSION_NOTES.md) documents the FP08 input change, the Trace2Skill archive and three SkillRefiner format exceptions.
+
 ## Published instances
 
 | Method | [Qwen3-8B](8b%20skill/) | [Qwen3-14B](14b%20skill/) | [Qwen3-4B](4b%20skill/) | [Sol High](sol%20high/) | [Astra XHigh](Astra%20xhigh/) |
