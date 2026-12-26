@@ -1,0 +1,57 @@
+# L1 Skill Library
+
+## FP11-001
+
+build_wall_footprints with work_order_id 'floor-plan-FP11-training-R08' failed as candidate_void due to missing prerequisites 'wall_solids' and 'door_positions'. The action required these inputs to produce 'wall_footprints' but failed to complete, aligning with skill-defined dependencies. Starting_stock lacked these outputs, while 'source_sheets' and 'wall_axes' were available. Cross_feedback confirms multiple counterexamples where missing prerequisites directly caused candidate_void, consistent with the skill's 'candidate_void' rule. The failure reflects unresolved dependencies on intermediate outputs not present in the pre-call inventory. No contradictions exist in the evidence, but uncertainty remains about whether 'wall_solids' and 'door_positions' are strictly required or if alternative paths exist. The void status is justified by the absence of critical inputs, as per the skill's dependency rules.
+
+## FP11-002
+
+The action 'resolve_door_positions' with work_order_id 'floor-plan-FP11-training-R11' failed as a 'candidate_void', indicating missing prerequisites. Pre-call inventory included 'assembled_plan', 'east_metric', 'source_sheets', 'split_axes', 'wall_axes', 'wall_network', and 'west_metric'. The operation status was voided, reducing work_units by 1 and ending the work_order. The required output 'floor_slabs' was not produced, though 'wall_solids' and 'wall_openings' were present. The failure likely stems from unresolved dependencies in door positioning despite available wall data. Hypothesis: Missing wall axis alignment or door schedule data caused the void, as 'wall_axes' and 'split_axes' were insufficient for resolving door coordinates.
+
+## FP11-003
+
+The action 'stitch_sheets' requires the presence of 'east_metric', 'source_sheets', and 'west_metric' in available_outputs, along with sufficient work_units (≥12) to execute successfully. The hypothesis that its failure depends on missing inputs or resource depletion is supported by 7 out of 8 cases where 'candidate_void' was predicted, but the actual outcome was 'processing_completed' with 'assembled_plan' added. However, one case remains unobserved (counts: 0 consistent, 7 contradicted, 1 unknown). The action’s success is tied to the three metrics and work_units, but the system’s prediction of 'candidate_void' in some instances may reflect unconfirmed dependencies (e.g., unverified prerequisites or tool-specific constraints). No direct evidence of alternative causes or exceptions exists, leaving the exact conditions for 'candidate_void' uncertain. The hypothesis holds under the observed data, but unobserved cases retain ambiguity.
+
+## FP11-004
+
+resolve_door_positions was called with work_order_id 'floor-plan-FP11-training-R02', 'floor-plan-FP11-training-R03', etc., adding 'door_positions' to available_outputs in all cases. Each call reduced remaining_calls by 1 and work_units by 1. Immediate effect: 'door_positions' added (confirmed in 10 cases), with 5 cases submitting 'complete_model' (4 rejected, 1 accepted), 2 cases submitting 'door_positions' (both accepted), and 3 cases submitting 'walls_with_openings' (2 accepted, 1 rejected). Hypothesis: Pre-call inventory containing 'assembled_plan', 'east_metric', and 'source_sheets' enables 'resolve_door_positions' to add 'door_positions' when 'wall_axes' and 'split_axes' are present, with 'west_metric' as a shared dependency.
+
+## FP11-005
+
+The action 'calibrate_east_sheet' was executed four times across four work orders (R03, R07, R08, R19), each adding 'east_metric' to available_outputs and reducing remaining_calls and work_units by 1. In R03, publication was accepted (door_positions delivered), while R07 and R19 failed due to missing required outputs ('floor_slabs' and 'complete_model'). The action's success depends on prior outputs like 'source_sheets' and 'west_metric', but publication outcomes vary based on whether all required outputs (e.g., 'walls_with_openings', 'complete_model') are confirmed. The immediate effect is 'east_metric' added, with no removals. A hypothesis: publication acceptance requires all required outputs to be present in the inventory, as evidenced by R03's success and R07/R19's failures.
+
+## FP11-006
+
+The action 'build_floor_slabs' was executed eight times across eight distinct work orders (R01, R04, R09, R13, R14, R17, R18, R20), each time adding 'floor_slabs' to the available_outputs and reducing remaining_calls and work_units by 1. The tool's success depended on pre-existing starting_stock components like 'assembled_plan', 'east_metric', and 'source_sheets', which were confirmed in all cases. While five submissions (R01, R13, R14, R18, R20) accepted 'floor_slabs' as the required_output, three (R04, R09, R17) failed due to missing dependencies like 'walls_with_openings' or 'door_positions'. The hypothesis is that 'floor_slabs' can be reliably generated when starting_stock includes 'assembled_plan' and 'east_metric', and remaining_calls ≥ 1.
+
+## FP11-007
+
+The action `trace_rooms` consistently adds `room_boundaries` to the inventory, consuming 1 work unit per execution. It is a necessary prerequisite for `floor_slabs` and `door_positions`, as submissions for these outputs were accepted (e.g., R01, R03) after `room_boundaries` was added. However, `room_boundaries` is not a prerequisite for `complete_model` or `walls_with_openings`, as submissions for these were rejected (e.g., R02, R04), indicating missing inputs or conflicts. The hypothesis is supported by consistent inventory changes and submission outcomes, but uncertainty remains for cases where `candidate_void` or `publication_rejected` occurred, possibly due to unobserved dependencies. Key evidence: `room_boundaries` is always added when `trace_rooms` is executed, and its presence correlates with acceptance of `floor_slabs` and `door_positions`. For other outputs, missing prerequisites or conflicts likely explain rejections, but no definitive rule exists for these cases.
+
+## FP11-008
+
+The action 'split_intersections' was executed across 11 cases, adding 'split_axes' to available_outputs in each. Resource costs reduced work_units by 1 (from 12 to 8) and remaining_calls by 1 (from 14 to 10). Three work_orders (R01, R03, R20) submitted successfully (publication_accepted), while four (R04, R09, R15, R17, R19) failed (publication_rejected). The immediate effect confirmed 'split_axes' as a new output, with no removed items. A hypothesis: pre-call inventory with 'split_axes' missing and 'work_units' ≥12 predicts successful processing, but submission acceptance depends on required_output alignment with available_outputs.
+
+## FP11-009
+
+Extract wall axes from the plan, adding 'wall_axes' to available outputs and consuming 1 call/work unit. Success in all 9 cases, with 'wall_axes' confirmed in all post-processing states. No failures recorded. The operation's success depends on pre-existing 'source_sheets' and 'west_metric' in starting_stock, and its output is a prerequisite for subsequent wall modeling steps like 'cut_openings' and 'resolve_door_positions'. One case shows ambiguous prediction status (null), but 'wall_axes' is consistently added. No counterexamples or feedback contradict the skill's validity. Resource constraints and work order binding are untested in this scenario. The skill's success is tied to starting_stock inputs and downstream dependencies, with uncertainty remaining about the single unresolved case.
+
+## FP11-010
+
+The action 'build_wall_footprints' was successfully executed in five cases (R02, R05, R10, R14, R16) but failed in one (R18) due to missing inputs. The failure in R18 (candidate_void) contradicts the claim of success across six cases, as 'wall_footprints' was not added in that instance. The consistent addition of 'wall_footprints' in five cases confirms its availability when inputs (e.g., assembled_plan, east_metric, source_sheets, split_axes, wall_axes, wall_network, west_metric) are present. Resource depletion (work_units dropping from 12 to 6 in R18) may explain the failure, but this is unconfirmed. The action’s success depends on sufficient starting_stock, though the counterexample shows that missing inputs (e.g., source_sheets in R18) can void the candidate. Uncertainty remains about direct dependencies, as the failure in R18 could stem from incomplete starting_stock or resource limits, which are not explicitly stated in the evidence. The revised rule: 'build_wall_footprints' produces 'wall_footprints' only when all required starting_stock items are present and resources are sufficient.
+
+## FP11-011
+
+The 'weld_endpoints' action requires 'assembled_plan' and 'wall_axes' to be present in available_outputs for 'processing_completed' to occur. When these prerequisites are missing (e.g., in cases where starting_stock lacks 'assembled_plan' or 'wall_axes'), the action fails with 'candidate_void' or 'publication_rejected'. The action consumes 1 work unit and 1 call per execution, but resource limits (work_units dropping from 12 to 5) and inconsistent starting_stock (e.g., missing 'assembled_plan' in some cases) caused 9/13 executions to fail. While 10 cases aligned with 'processing_completed', 2 were contradicted by outcomes, and 1 remained uncertain. The final inventory confirmed 'wall_network', 'assembled_plan', and 'east_metric'/'west_metric', but unresolved dependencies in 7 cases (e.g., missing 'wall_axes' when 'publication_rejected') suggest unobserved constraints. The action's success depends on prior outputs being available, but the exact conditions for 7 'processing_completed' cases remain unclear.
+
+## FP11-012
+
+extrude_walls: Add wall_solids to available_outputs by processing the work_order_id 'floor-plan-FP11-training-R02' (case R02), consuming 1 remaining_call and 1 work_unit. This action produces 'wall_solids' in 6 distinct cases (R02, R05, R10, R14, R16, R18), adding it to available_outputs in all 6 instances. The immediate effect confirms 'wall_solids' is added to the inventory, with 6 cases showing this output present in the available_outputs set. The hypothesis is that the pre-call inventory containing 'assembled_plan', 'east_metric', and 'wall_axes' (shared across all 6 cases) enables the successful processing of 'extrude_walls' to generate 'wall_solids' in each case, with no missing prerequisites in the shared inventory.
+
+## FP11-013
+
+The action 'cut_openings' with work_order_id 'floor-plan-FP11-training-R02' added 'walls_with_openings' to available_outputs, reducing remaining_calls by 1 and work_units by 1. This operation succeeded in 6 cases, producing the output 'walls_with_openings' across 6 distinct work orders. The hypothesis is that if 'walls_with_openings' is in available_outputs and work_units ≥ 1, 'cut_openings' will complete without voiding the candidate.
+
+## FP11-014
+
+calibrate_west_sheet produces west_metric, consuming 1 call and 1 work unit. Four instances of this action added 'west_metric' to available_outputs, reducing remaining_calls from 14→13 and work_units from 12→11 across four work orders (R01, R06, R08, R17). The action's immediate effect is confirmed by state_diff records showing 'west_metric' added in all four cases, with no resource depletion errors. However, submission outcomes vary: one publish was accepted (R01) while two were rejected (R06, R17), indicating 'west_metric' is a prerequisite but not sufficient for deliverable acceptance.
