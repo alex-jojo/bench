@@ -1,0 +1,143 @@
+<trajectory_skill id="R12">
+
+
+### Skill: Device Configuration for Training Sessions with Remote Attendees
+
+**Supported Rules:**  
+When `training` is true, `presentation` is true, and `remote_attendees` is true, the following devices are required:  
+- **d** (Video conferencing terminal) for remote participation.  
+- **c** (Projector) for the presentation.  
+- **a** (Main lighting) and **e** (Lectern amplification) for presentation visibility and audio.  
+- **b** (Door occupancy sign) to indicate room usage.  
+
+**Applicability:**  
+This configuration applies to small groups (`large_meeting` = false) staying in one group (`breakout_groups` = false). The inclusion of **b** (door sign) is observed here but remains an untested possibility, as no other episodes confirm its necessity.  
+
+**Unresolved Cases:**  
+- Whether **b** is universally required for training sessions or context-specific.  
+- Whether other devices (e.g., **x** or **y**) might be excluded or included in similar scenarios.  
+
+**Evidence:**  
+Trajectory **R12** successfully enabled **a, b, c, d, e** under these conditions (`task_success` = true). However, a single example cannot establish rules for all cases.  
+
+**Exclusions:**  
+- **f** (Shared whiteboard link) and **x/y** (background music, decorative lights) are not required here, but their absence is not definitively ruled out without further data.
+</trajectory_skill>
+
+<trajectory_skill id="R15">
+
+
+### Provisional Skill for Training Session with Remote Attendees
+
+**Supported Rules:**
+- **Enable Main lighting (a)** always when the room is occupied, regardless of other conditions.
+- **Enable Door occupancy sign (b)** to indicate the room is in use, applicable for all sessions.
+- **Enable Video conferencing terminal (d)** when `remote_attendees` is true (some people join remotely).
+- **Enable Lectern amplification (e)** when `training` is true, even if no presentation is planned.
+
+**Applicability:**
+- This applies to a **training session** (`training=true`) with **remote attendees** (`remote_attendees=true`), **no presentation** (`presentation=false`), **small group** (`large_meeting=false`), and **no breakout groups** (`breakout_groups=false`).
+
+**Unresolved Alternatives:**
+- The inclusion of **Projector (c)** and **Background music (x)**/ **Decorative lights (y)** in the failed episode suggests they are **not required** for this configuration. However, their exclusion is not explicitly confirmed by the evidence, as the policy may vary for other attributes (e.g., `large_meeting` or `presentation`).
+- **Shared whiteboard link (f)** is not mentioned in the initial request or trajectory, so its necessity remains unresolved.
+
+**Evidence:**
+- **Inclusion:** `enable_device("e")` and `enable_device("d")` were rewarded (1 point), confirming their necessity for training and remote attendees.
+- **Exclusion:** `enable_device("c")`, `enable_device("x")`, and `enable_device("y")` earned 0 points, suggesting they are unnecessary in this context.
+- **Outcome:** The final on-list included incorrect devices (c, x, y), leading to `task_success=false`, despite correct steps for a, b, d, e.
+
+**Conclusion:**  
+For training sessions with remote attendees, **a, b, d, e** are required. Avoid enabling **c, x, y** unless other conditions (e.g., `large_meeting`, `presentation`) are met. Further testing is needed to confirm the exclusion of **c** and the exact role of **e** in non-presentation training.
+</trajectory_skill>
+
+<trajectory_skill id="R17">
+
+
+### Provisional Skill for Training Booking Setup
+
+**Supported Rules:**
+- **Enable projector (c)** when a presentation is planned (`presentation = true`), as seen in this episode (reward +1 for enabling c).
+- **Enable shared whiteboard link (f)** for presentations (`presentation = true`), confirmed by reward +1 when f was enabled.
+- **Enable lectern amplification (e)** for training sessions (`training = true`), as it was rewarded (+1) and likely necessary for audio in training.
+- **Avoid video conferencing terminal (d)** when `remote_attendees = false` (no remote joiners), as enabling d here earned a reward but may be unnecessary.
+
+**Observations:**
+- The episode included **decorative lights (y)** and **door occupancy sign (b)**, but these were not rewarded and may be optional or context-dependent (e.g., `large_meeting` or `breakout_groups` not triggered here).
+- **Main lighting (a)** was enabled but not explicitly tied to any attribute; its necessity is unresolved.
+
+**Unresolved Alternatives:**
+- Whether **door occupancy sign (b)** is required for training sessions (`training = true`) remains untested (enabled here but not confirmed by reward).
+- **Main lighting (a)** may be a default requirement or optional; the evidence does not rule it out but also does not confirm it as mandatory.
+
+**Excluded Possibilities:**
+- **Video conferencing terminal (d)** is **not required** when `remote_attendees = false`, as its inclusion here likely caused the task failure (extra device).
+
+**Cited Trajectory:**
+- Episode R17: Enabled devices `f, c, y, d, a, e, b` but failed, indicating over-enabling (e.g., d, y) or missing critical exclusions.
+</trajectory_skill>
+
+<trajectory_skill id="R18">
+
+
+### Provisional Skill: Training Setup with Remote Attendance
+
+**Supported Rules:**
+- **Enable Main lighting (a)**: Required for any session, regardless of attributes (observed in all steps).
+- **Enable Video conferencing terminal (d)**: Required when `remote_attendees` is true (confirmed in this case).
+- **Enable Lectern amplification (e)**: Required when `presentation` is true (linked to the presentation in the request).
+- **Enable Projector (c)**: Required for training sessions with presentations (observed here).
+- **Enable Door occupancy sign (b)**: Required when `large_meeting` is true (correlates with the "large group" description).
+
+**Applicability:**
+This setup applies when:
+- `training` is true (confirmed here).
+- `remote_attendees` is true (confirmed here).
+- `presentation` is true (confirmed here).
+- `large_meeting` is true (confirmed here).
+- `breakout_groups` is false (confirmed here, as attendees stay together).
+
+**Unresolved Alternatives:**
+- **Shared whiteboard link (f)**: Not enabled here, but its exclusion is untested. It may be required in scenarios with breakout groups (not present here) or other untested configurations.
+- **Background music (x)** or **Decorative lights (y)**: Not addressed in this episode; their relevance is unknown.
+- **Door occupancy sign (b)**: Its necessity for `large_meeting` is inferred but not explicitly validated in this case.
+
+**Evidence:**
+- Trajectory **R18** confirms success with devices **a, b, c, d, e** enabled under the described conditions.
+- No reward was given for redundant or incorrect enables, confirming the final list matched the required set.
+
+**Note:** A single example cannot establish universal rules. For instance, `large_meeting` might not always require `b`, and `presentation` might not always require `c` or `e`. Further data is needed to generalize.
+</trajectory_skill>
+
+<trajectory_skill id="R20">
+
+
+### Provisional Skill for Instance R20
+
+**Supported Rules and Observations**  
+- **Devices required in this case:** `a` (Main lighting), `b` (Door occupancy sign), `d` (Video conferencing terminal), `e` (Lectern amplification), and `f` (Shared whiteboard link).  
+- **Conditions observed:**  
+  - `training` = true  
+  - `breakout_groups` = true  
+  - `presentation` = false  
+  - `remote_attendees` = false  
+  - `large_meeting` = false  
+
+**Evidence-Based Inferences**  
+- **Device `f` (Shared whiteboard link):** Likely required due to `breakout_groups` = true. Breakout groups may necessitate collaborative tools like shared whiteboards.  
+- **Device `e` (Lectern amplification):** Likely required for `training` = true, as training sessions often involve audio support for instructors.  
+- **Device `d` (Video conferencing terminal):** Enabled despite `remote_attendees` = false. This suggests that `training` = true may override remote attendance status, or the policy enforces video conferencing for training sessions regardless of remote attendance.  
+- **Devices `a` (Main lighting) and `b` (Door occupancy sign):** Enabled in this case, but their inclusion is **unresolved**. No attributes directly correlate with their necessity here, and their presence could be due to other untested factors (e.g., venue defaults).  
+
+**Unresolved Cases and Alternatives**  
+- **Untested possibilities:**  
+  - Other attributes (e.g., `large_meeting` or `presentation`) might influence device requirements in different scenarios.  
+  - Devices `a` and `b` could be required in all bookings, but this remains unverified due to limited data.  
+- **Ruled out:**  
+  - No evidence supports the necessity of `c` (Projector) or `x/y` (Background/decorative lights) in this case.  
+
+**Conclusion**  
+This trajectory supports enabling `d`, `e`, and `f` when `training` = true and `breakout_groups` = true. `a` and `b` are included here but require further validation. The policy may enforce video conferencing (`d`) for training sessions regardless of remote attendance. Alternative explanations for `a` and `b` remain possible.  
+
+**Cited Trajectory:** R20 (task_success = true, on = ["a", "b", "d", "e", "f"]).
+</trajectory_skill>

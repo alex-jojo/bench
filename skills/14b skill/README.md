@@ -1,8 +1,12 @@
 # Qwen3-14B skills
 
-All nine methods cover the twelve Floor Plan instances. SkillRefiner also covers [state prediction R12](skillrefiner/state_prediction/R12/SKILL.md), bringing its total to 13. SkillState also covers [CU04](skillstate/L2/dependency/CU04/SKILL.md), [OL03](skillstate/L2/multi_select/OL03/SKILL.md) and [P12](skillstate/L2/state_prediction/P12/SKILL.md), bringing its total to 15.
+All nine methods cover 192 instances across 16 environments. The [baseline manifest](coverage.json) lists 1,536 groups. The [SkillState manifest](skillstate/coverage.json) lists 192 frozen L2 policies and their selected L1 libraries. Every method covers the same 48 instances per family.
 
-Other instances are unpublished for this version. See the [SkillState manifest](skillstate/coverage.json), [collection checksums](SHA256SUMS) and [archive](../../archives/skills/README.md).
+## W06 retrieval
+
+The [W06 Twenty set](qwen_twenty/dependency/W06/SKILL.md) includes the regenerated [R03](qwen_twenty/dependency/W06/individual_skills/R03.md). The [merged skill](qwen_merge20/dependency/W06/SKILL.md), [SkillPyramid](skillpyramid/dependency/W06/) and [Top-5 contexts](bge_top5/dependency/W06/cases/) all use this set. On December 26, Qwen3-Embedding-0.6B ranked the twenty skills again for all twelve public case openings. The five selected IDs and their order stayed the same for each case. All twelve context files matched their previous SHA-256 digests.
+
+See the [collection checksums](SHA256SUMS) and [archive](../../archives/skills/README.md).
 
 ## Selecting an input
 

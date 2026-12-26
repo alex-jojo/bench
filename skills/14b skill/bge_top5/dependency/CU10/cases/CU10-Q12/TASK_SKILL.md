@@ -1,0 +1,122 @@
+<trajectory_skill id="CU10-R01">
+
+
+### Provisional Skill: Export Component Installation Sequence
+
+**Supported Rules:**
+- To achieve `export_ready`, the trajectory shows a sequence requiring:  
+  `install_runtime` → `install_glyph` → `install_font` → `install_text` → `install_raster` → `install_pdf` → `install_export`.  
+- Each installation step incrementally builds prerequisites for the final `export_ready` output.  
+- Submission (`submit_installation`) is valid only after all required components are installed and `export_ready` is confirmed.  
+
+**Applicability:**  
+- This sequence applies when the initial state has no pre-installed components (`starting_stock` empty).  
+- The order suggests dependencies: `runtime_ready` is foundational, followed by `glyph`, `font`, `text`, `raster`, `pdf`, and finally `export`.  
+
+**Unresolved Cases:**  
+- The evidence does **not** rule out alternative installation orders (e.g., reordering `install_raster` and `install_pdf`).  
+- It is **untested** whether subsets of these components could suffice for `export_ready` in other contexts.  
+- No information is provided about dependencies between components (e.g., whether `pdf_ready` is strictly required for `export_ready`).  
+
+**Observations from the Trajectory:**  
+- All intermediate installations (`runtime_ready`, `glyph_ready`, etc.) were confirmed via `available_outputs` before proceeding.  
+- The final submission succeeded only after `export_ready` was explicitly listed in `available_outputs`.  
+- No irreversible failures occurred, indicating the sequence was valid for this specific work order.  
+
+**Preserved Alternatives:**  
+- Other components (e.g., `preview_ready`, `print_ready`) were not involved here but might be required for different `required_output` goals.  
+- The role of `work_units` and `remaining_calls` in prioritizing steps remains unexplored in this case.
+</trajectory_skill>
+
+<trajectory_skill id="CU10-R10">
+
+
+### Provisional Skill: PDF Installation Prerequisites
+
+**Observed Rule:**  
+The `install_pdf` tool requires the `layout_ready` output to be present before execution. This is inferred from the failure of step 4, where `install_pdf` triggered a `missing_processing_prerequisite` error despite `font_ready`, `glyph_ready`, and `runtime_ready` being available. The absence of `layout_ready` in the `available_outputs` list at step 4 confirms this dependency.
+
+**Applicability:**  
+In this instance, the PDF component depends on the Layout component being installed first. The trajectory shows that installing `font` and `glyph` alone was insufficient to satisfy PDF's prerequisites.
+
+**Unresolved Cases:**  
+- Whether other components (e.g., `raster_ready`, `screen_ready`) might also be prerequisites for PDF.  
+- Whether `layout_ready` is a universal prerequisite for PDF across all work orders or context-specific to this case.  
+
+**Alternative Explanations Preserved:**  
+The evidence does not rule out the possibility that additional prerequisites (e.g., `text_ready` or `preview_ready`) might also be required, or that the failure was due to an unrelated resource constraint (e.g., work units). However, the absence of `layout_ready` is the only directly observed missing condition.  
+
+**Actionable Insight:**  
+To install PDF successfully, ensure `layout_ready` is present in `available_outputs` before invoking `install_pdf`. Reuse existing outputs (e.g., `runtime_ready`) and prioritize installing missing dependencies in the order implied by the error feedback.
+</trajectory_skill>
+
+<trajectory_skill id="CU10-R11">
+
+
+### Provisional Skill: Preview Installation Dependency Chain
+
+**Observed Rule**:  
+To achieve `preview_ready`, the sequence **Runtime → Glyph → Font → Layout → Screen → Preview** must be installed in order. Each prior component's output (`runtime_ready`, `glyph_ready`, etc.) is a prerequisite for the next installation. This order was validated in the trajectory where all steps succeeded without voiding the image.
+
+**Applicability**:  
+- **Required Output**: `preview_ready` necessitates installing all preceding components in the observed sequence.  
+- **Resource Constraints**: Installation attempts consume work units (1 per step). The trajectory used 6 steps (Runtime, Glyph, Font, Layout, Screen, Preview) and 1 submission, costing 6 work units (leaving 5 unused).  
+
+**Unresolved Cases**:  
+- **Alternative Orders**: The evidence does not confirm whether reordering components (e.g., installing `font_ready` before `glyph_ready`) would succeed. The rules allow independent installations to be reordered, but this case only tested one sequence.  
+- **Missing Prerequisites**: Installing `preview_ready` directly without prior components would void the image, but this was not explicitly tested here.  
+
+**Preserved Alternatives**:  
+- Other dependency chains (e.g., installing `layout_ready` before `font_ready`) might work if they satisfy hidden prerequisites.  
+- The trajectory did not test whether partial installations (e.g., skipping `screen_ready`) could still achieve `preview_ready`.  
+
+**Conclusion**:  
+This trajectory establishes a functional dependency chain for `preview_ready` but does not prove it is the only valid sequence. Future tasks should test alternative orders to confirm or refute this provisional rule.
+</trajectory_skill>
+
+<trajectory_skill id="CU10-R12">
+
+
+### Provisional Skill: Preview Installation Dependency
+
+**Supported Rule:**  
+To install the `preview_ready` component, the `layout_ready` prerequisite must be installed first. The trajectory shows that installing `preview` without `layout_ready` caused a `missing_processing_prerequisite` failure, voiding the image.
+
+**Applicability:**  
+- **Established:** The evidence rules out installing `preview` without `layout_ready`.  
+- **Untested:** Whether other components (e.g., `raster_ready`, `export_ready`) are also prerequisites for `preview` remains unverified.  
+
+**Unresolved Cases:**  
+- The dependency graph for `preview` is not fully specified. While `layout_ready` is confirmed as a prerequisite, the system may require additional components not tested in this instance.  
+
+**Preserved Inputs/Operations:**  
+- Reuse `runtime_ready` from `starting_stock`.  
+- Install `layout_ready` before attempting `preview`.  
+- Avoid redundant installations (e.g., `font`, `glyph`, `text` were installed but unrelated to the failure).  
+
+**Goal Scope:**  
+Focus on installing only the minimal required components (`layout`, `preview`) to achieve `preview_ready` without voiding the image.
+</trajectory_skill>
+
+<trajectory_skill id="CU10-R13">
+
+
+### Provisional Skill: Print Installation Dependency Sequence
+
+**Supported Rule:**  
+To achieve `print_ready`, install `runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, and `raster_ready` in sequence before installing `print_ready`. This order was observed in the successful trajectory where each prerequisite component was installed prior to `print_ready`, ensuring no irreversible failure.
+
+**Applicability:**  
+- **Observed Steps:** The trajectory installed `runtime`, `glyph`, `font`, `text`, `raster`, and finally `print`, with each step adding to `available_outputs` without voiding the image.  
+- **Resource Constraints:** The order reused outputs incrementally, preserving work units and calls, aligning with the instruction to minimize calls.  
+
+**Unresolved Cases:**  
+- **Untested Possibilities:** Alternative dependency orders (e.g., installing `raster` after `print`) are untested and could fail if prerequisites are missing.  
+- **Evidence-Ruled-Out Cases:** Installing `print` without prior installation of `runtime`, `glyph`, `font`, `text`, or `raster` would void the image (as per the irreversible failure rule).  
+
+**Preserved Alternatives:**  
+Other dependency chains (e.g., `runtime` → `layout` → `print`) might exist but were not validated in this case. The example does not confirm or rule out non-linear installation paths.  
+
+**Key Constraint:**  
+Installation is single-use; attempting to reinstall a component already in `available_outputs` would void the image.
+</trajectory_skill>

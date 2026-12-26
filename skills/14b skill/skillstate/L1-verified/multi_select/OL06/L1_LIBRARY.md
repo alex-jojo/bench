@@ -1,0 +1,61 @@
+# L1 Skill Library
+
+## OL06-001
+
+The L1 skill involves selecting required section IDs based on employee attributes. Sections **c** (Training schedule) for cohort training, **d** (Equipment handover) for company equipment, **e** (Relocation support) for cross-city moves or support requests, and **f** (Remote access) for remote workers are required. Sections **a** and **b** (Appointment, Onboarding contact) are not tied to any fact and are not required. Task success depends on adding only these four sections without extras, as seen in cases where including **a** or **b** led to failure. The reward for adding **b** was 0 in some cases, confirming it is not required by policy.
+
+## OL06-002
+
+The L1 skill involves selecting the correct section IDs for onboarding based on the employee's specific facts, such as relocation status, equipment needs, and training attendance. The task requires adding sections like 'Training schedule' (c) when cohort training is required, 'Equipment handover' (d) if company equipment is issued, and 'Relocation support' (e) if requested. However, the examples show that even with correct additions (e.g., adding 'c' in R06, R09, R14), task success was not achieved, indicating other sections might be missing or incorrect. The skill emphasizes adhering to the policy's conditional logic, avoiding assumptions based on section names, and ensuring all required sections are included without duplicates before submission.
+
+## OL06-003
+
+The L1 skill involves identifying required onboarding sections based on employee attributes. Analysis of two cases reveals that sections **a (Appointment)**, **d (Equipment handover)**, **x (Referral award)**, and **y (Anniversary benefit)** are consistently added regardless of specific conditions. Section **c (Training schedule)** appears in both cases despite varying **cohort_training** status (false in R13, true in R16), suggesting it may be universally required. Section **e (Relocation support)** is added in both cases even when **cross_city_move** and **support_requested** are false (R13), indicating it might be mandatory irrespective of those facts. Section **b (Onboarding contact)** is included in R13 (where **normally_remote** is true) but excluded in R16 (where **normally_remote** is false), implying a conditional link. Section **f (Remote access)** is added in R16 (where **normally_remote** is false) but not in R13 (where **normally_remote** is true), suggesting an inverse relationship. These patterns highlight dependencies on **normally_remote**, **cohort_training**, and **company_equipment**, with some sections (e.g., **x**, **y**) being universally required. The observed data underscores the need to cross-reference catalog entries with employee attributes while acknowledging policy-driven exceptions.
+
+## OL06-004
+
+The L1 skill involves analyzing task events and conditions to determine the correct sections to add based on the provided facts and policy. Observations show that adding section 'e' (Relocation support) was allowed in both cases where support_requested was true, but it did not contribute to task success, indicating that other sections might have been incorrectly included or missing. The draft included unnecessary sections like 'x' and 'y' (Referral award, Anniversary benefit), which were not required by the task conditions. The skill requires verifying each section against the policy's fact dependencies, ensuring that only required sections are added without duplication, and understanding that submission failure may result from incomplete or incorrect section selection despite individual steps being valid.
+
+## OL06-005
+
+The L1 skill involves analyzing the provided task data to determine the correct sections required for onboarding based on the employee's attributes. By examining the condition_statistics and case_outcomes, it's clear that sections 'a' (Appointment), 'b' (Onboarding contact), 'e' (Relocation support), and 'f' (Remote access) are necessary. This is because 'e' corresponds to the 'support_requested' fact (true in both cases), and 'f' aligns with 'normally_remote' (true in both). Sections 'c' (Training schedule) and 'd' (Equipment handover) are incorrectly included in the cases, as 'cohort_training' is false and 'company_equipment' is false in R08. The skill requires identifying these dependencies and ensuring only relevant sections are added, avoiding unnecessary or incorrect selections like 'x' and 'y'.
+
+## OL06-006
+
+The L1 skill involves identifying required sections based on the five facts and policy, even when section names suggest relevance. In the observed cases, adding section `x` (Referral award) did not earn a reward, indicating it was not required by the task's conditions. The correct sections depend on facts like `support_requested` (e.g., `e` for relocation support if true), `company_equipment` (e.g., `d` if true), and `normally_remote` (e.g., `f` if true). The task requires checking each catalog entry independently against the facts and policy, as names may not align with requirements. The draft must include all required sections exactly once, and submissions fail if sections are missing, duplicated, or incorrect, as seen in the cases where `y` (Anniversary benefit) was added but task success remained false.
+
+## OL06-007
+
+The L1 skill involves analyzing the onboarding task to identify required sections based on employee attributes. In the provided cases, adding section 'y' (Anniversary benefit) was attempted but did not lead to task success, indicating missing required sections. The analysis shows that sections like 'd' (Equipment handover) and 'b' (Onboarding contact) may be conditionally required based on factors such as company_equipment (true) and normally_remote (varies). The skill requires cross-referencing the five facts (cohort_training, company_equipment, cross_city_move, support_requested, normally_remote) with the catalog to ensure all mandatory sections are included before submission. For example, in R06 (remote employee), 'f' (Remote access) was present, while in R16 (onsite), 'd' (Equipment handover) was added. The failure to complete the task highlights the need to verify that all policy-dependent sections are appended to the draft, as missing sections—even if seemingly unrelated—can prevent successful submission.
+
+## OL06-008
+
+The L1 skill involves identifying the required sections for an onboarding work order based on the employee's attributes. By analyzing the provided cases and their outcomes, we observe that the section 'Appointment' (a) is always required. 'Training schedule' (c) is added when cohort training is true. 'Equipment handover' (d) is consistently included regardless of company equipment status. 'Relocation support' (e) is triggered by cross-city moves. 'Remote access' (f) is universally included, and 'Referral award' (x) appears in most successful cases. The selection depends on mapping each section to the corresponding facts, ensuring that all required sections are added based on the employee's specific conditions.
+
+## OL06-009
+
+The L1 skill involves identifying the required section IDs for onboarding based on the employee's attributes. By analyzing the initial request and the five defined facts (e.g., relocation support, equipment issuance, cross-city move), the agent must select the correct sections from the catalog (e.g., 'b' for Onboarding contact when relocation support is requested). The task requires adding each required section exactly once, using the policy to determine dependencies on facts like `support_requested` (triggers section 'e') or `company_equipment` (triggers section 'd'). Observing rewarded steps (e.g., adding 'b' in multiple cases) and failed submissions (e.g., missing 'd' when equipment is issued) highlights the need to cross-check each fact against the catalog entries independently, ensuring no duplicates or omissions. The skill emphasizes precise conditional logic and adherence to the fixed policy, even when names of sections might seem intuitively linked to attributes.
+
+## OL06-010
+
+The L1 skill involves consistently adding section **c (Training schedule)** first in all cases, as it was rewarded every time it was added, regardless of other conditions like cohort_training status. Other sections like **d (Equipment handover)** and **e (Relocation support)** depend on specific attributes (e.g., company_equipment, support_requested, cross_city_move), but **c** is always required based on the observed pattern across all 14 cases, even when cohort_training was false (e.g., R08). This suggests that **c** is a mandatory section under the company's fixed policy, irrespective of the employee's training attendance.
+
+## OL06-011
+
+The L1 skill involves consistently adding the 'Equipment handover' section (ID: d) across all cases, as it is rewarded in every instance where it is added. This suggests that 'd' is a required section regardless of other factors. Other sections like 'Relocation support' (e), 'Remote access' (f), 'Referral award' (x), and 'Anniversary benefit' (y) are conditionally added based on specific employee attributes (e.g., cross_city_move, support_requested, normally_remote, company_equipment, cohort_training). However, the exact conditions for these sections are not explicitly defined in the data, requiring further analysis of individual case contexts to determine their necessity.
+
+## OL06-012
+
+The L1 skill involves selecting required section IDs based on employee attributes. Section 'a' (Appointment) is always required. Sections 'c' (Training schedule) and 'd' (Equipment handover) are added if the employee attends cohort training or receives company equipment, respectively. Section 'e' (Relocation support) is required when the employee moves from another city, regardless of relocation support requests. Other sections are not consistently required. The task requires adding each required section one at a time, ensuring no duplicates, and submitting the complete set for success.
+
+## OL06-013
+
+The L1 skill involves recognizing that the section 'f' (Remote access) is always required and must be added first, as it is consistently rewarded in all cases. Other sections like 'a' (Appointment), 'c' (Training schedule), 'd' (Equipment handover), 'e' (Relocation support), and 'x' (Referral award) are conditionally added based on specific attributes such as cross_city_move, support_requested, company_equipment, and cohort_training. The agent must ensure that each required section is added exactly once, avoiding duplicates or missing sections, and submit the draft only when all necessary sections are included.
+
+## OL06-014
+
+The L1 skill involves recognizing that adding the 'Referral award' section (x) is consistently rewarded whenever it is included in the draft, regardless of specific initial conditions. However, task success depends on the complete and correct combination of sections, which may include other elements like 'Anniversary benefit' (y) in some cases. The skill requires understanding that while 'x' is always a valid addition when triggered by the tool, the final submission must align with an unspoken policy that determines the exact required sections based on the employee's attributes, even if these connections are not explicitly stated in the provided data.
+
+## OL06-015
+
+The L1 skill involves identifying required section IDs for onboarding work orders by analyzing facts and policy. Section 'y' (Anniversary benefit) is consistently rewarded (1 point) across cases, indicating it is often required. However, task success (true) varies, suggesting other sections depend on specific facts. For example, 'd' (Equipment handover) may be required when company_equipment is true, 'e' (Relocation support) when support_requested or cross_city_move is true, 'c' (Training schedule) when cohort_training is true, 'f' (Remote access) when normally_remote is true, and 'x' (Referral award) may be conditionally required. The analysis shows that while 'y' is a common required section, the full set depends on the interplay of facts, and missing sections like 'd' in one case led to task failure despite adding 'y'. The policy does not explicitly map facts to sections, requiring inference from reward patterns and counterexamples.

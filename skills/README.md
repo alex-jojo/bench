@@ -6,17 +6,17 @@ Use the method directories below for new runs. Each published skill has one loca
 
 | Method | [Qwen3-8B](8b%20skill/) | [Qwen3-14B](14b%20skill/) | [Qwen3-4B](4b%20skill/) | [Sol High](sol%20high/) | [Astra XHigh](Astra%20xhigh/) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Qwen One | 192 | 12 | | | |
-| Qwen Twenty | 192 | 12 | | | |
-| Qwen Merge20 | 192 | 12 | | | |
-| Top-5 retrieval | 192 | 12 | | | |
-| SkillPyramid | 192 | 12 | | | |
-| SkillOpt v4 | 192 | 12 | | | |
-| SkillRefiner v5 (`instance_rules_v2`) | 192 | 13 | | | |
-| Trace2Skill (`success_evidence`) | 192 | 12 | | | |
-| SkillState L2 | 192 | 15 | | | |
+| Qwen One | 192 | 192 | | | |
+| Qwen Twenty | 192 | 192 | | | |
+| Qwen Merge20 | 192 | 192 | | | |
+| Top-5 retrieval | 192 | 192 | | | |
+| SkillPyramid | 192 | 192 | | | |
+| SkillOpt v4 | 192 | 192 | | | |
+| SkillRefiner v5 (`instance_rules_v2`) | 192 | 192 | | | |
+| Trace2Skill (`success_evidence`) | 192 | 192 | | | |
+| SkillState L2 | 192 | 192 | | | |
 
-These figures count published instances, independent of held-out scoring and experiment storage. Each Qwen plan covers 192 instances across 16 environments. Both active writers cover FP01–FP12 for all nine methods using [training histories with step rewards and cumulative progress](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142).
+These figures count published instances, independent of held-out scoring and experiment storage. Each Qwen plan covers 192 instances across 16 environments. Both active writers cover all 192 instances for each of the nine methods. FP01–FP12 use [training histories with step rewards and cumulative progress](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142).
 
 See the [8B](8b%20skill/coverage.json) and [14B](14b%20skill/coverage.json) manifests for the eight baseline methods. SkillState has separate [8B L1](8b%20skill/skillstate/coverage.json), [8B L2](8b%20skill/skillstate/L2/coverage.json) and [14B](14b%20skill/skillstate/coverage.json) manifests. Use the family as part of each key because different environments can share an instance ID.
 
