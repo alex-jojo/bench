@@ -1,6 +1,8 @@
 # Qwen3-14B skills
 
-All nine methods cover 192 instances across 16 environments. The [baseline manifest](coverage.json) lists 1,536 groups. The [SkillState manifest](skillstate/coverage.json) lists 192 frozen L2 policies and their selected L1 libraries. Every method covers the same 48 instances per family.
+Eight methods cover all 192 instances. [Trace2Skill](trace2skill/) has 180 current skills using `success_evidence`. The twelve [archived Floor Plan skills](../../archives/skills/2026-12-26/14b%20skill/trace2skill/) used the legacy success prompt. Leave FP01–FP12 unset for Trace2Skill.
+
+The [baseline manifest](coverage.json) lists 1,524 groups. The [SkillState manifest](skillstate/coverage.json) lists 192 frozen L2 policies and their selected L1 libraries.
 
 ## W06 retrieval
 
@@ -18,6 +20,6 @@ The [coverage file](coverage.json) lists the eight baseline methods. Each group 
 
 ## Floor Plan
 
-All nine methods cover FP01–FP12 using twenty training trajectories per instance with step rewards and cumulative progress from [revision 8803b996](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142).
+The other eight methods cover FP01–FP12 using twenty training trajectories per instance with step rewards and cumulative progress from [revision 8803b996](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142).
 
 For FP02, SkillPyramid reused the tree and eleven validated task skills from this run and regenerated [T11](skillpyramid/dependency/FP02/cases/T11/TASK_SKILL.md).

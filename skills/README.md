@@ -13,10 +13,10 @@ Use the method directories below for new runs. Each published skill has one loca
 | SkillPyramid | 192 | 192 | | | |
 | SkillOpt v4 | 192 | 192 | | | |
 | SkillRefiner v5 (`instance_rules_v2`) | 192 | 192 | | | |
-| Trace2Skill (`success_evidence`) | 192 | 192 | | | |
+| Trace2Skill (`success_evidence`) | 180 | 180 | | | |
 | SkillState L2 | 192 | 192 | | | |
 
-These figures count published instances, independent of held-out scoring and experiment storage. Each Qwen plan covers 192 instances across 16 environments. Both active writers cover all 192 instances for each of the nine methods. FP01–FP12 use [training histories with step rewards and cumulative progress](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142).
+These figures count published instances, independent of held-out scoring and experiment storage. Each Qwen plan covers 192 instances across 16 environments. Both writers cover all 192 instances for eight methods. Trace2Skill excludes FP01–FP12 for both writers. The [archived copies](../archives/skills/README.md) used the legacy success prompt and are available for historical replay only. For FP01–FP12, the other methods use [training histories with step rewards and cumulative progress](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142).
 
 See the [8B](8b%20skill/coverage.json) and [14B](14b%20skill/coverage.json) manifests for the eight baseline methods. SkillState has separate [8B L1](8b%20skill/skillstate/coverage.json), [8B L2](8b%20skill/skillstate/L2/coverage.json) and [14B](14b%20skill/skillstate/coverage.json) manifests. Use the family as part of each key because different environments can share an instance ID.
 
