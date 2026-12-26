@@ -66,6 +66,15 @@ class RulesOnlyReviewRegressions(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "Finding contradicts"):
             validate(self.case, self.review)
 
+    def test_reject_legacy_dimension_and_label(self):
+        self.review["dimensions"].insert(3, dict(name="Unclear wording", verdict="Not applicable"))
+        with self.assertRaisesRegex(AssertionError, "Missing dimensions"):
+            validate(self.case, self.review)
+        self.review["dimensions"].pop(3)
+        self.review["checks"][0]["findings"][0]["label"] = "Unclear wording"
+        with self.assertRaisesRegex(AssertionError, "Invalid finding"):
+            validate(self.case, self.review)
+
     def test_rule_derived_example_needs_no_origin_and_needs_rule_evidence(self):
         validate(self.case, self.review)
         self.review["checks"][0]["examples"][0]["feasibility_evidence"] = []

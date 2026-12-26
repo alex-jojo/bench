@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .codeowners import validate_example, validate_routing_features
 
-NAMES = ["Incomplete coverage", "Incorrect claim", "Overgeneralization", "Unclear wording", "Unresolved conflict"]
+NAMES = ["Incomplete coverage", "Incorrect claim", "Overgeneralization", "Unresolved conflict"]
 VERDICTS = {"Found", "Not found in this review", "Insufficient evidence", "Not applicable"}
 
 
@@ -104,6 +104,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", type=Path)
     parser.add_argument("review", type=Path)
+    parser.add_argument("--lite", action="store_true", help="Expect findings-only output for the same v3 input")
     args = parser.parse_args()
-    validate(json.loads(args.case.read_bytes()), json.loads(args.review.read_bytes()))
+    check = validate
+    if args.lite:
+        from .lite import validate_lite
+        check = validate_lite
+    check(json.loads(args.case.read_bytes()), json.loads(args.review.read_bytes()))
     print("Review validated.")

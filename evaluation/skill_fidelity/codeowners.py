@@ -37,6 +37,7 @@ def validate_routing_features(skills, rows, findings, examples):
         features.append((name[1].lower(), row))
     if {name for name, _ in features} != set(FEATURES):
         raise ValueError("Cover all six CODEOWNERS features a through f in feature_checks")
+    mismatches = []
     for name, row in features:
         if row["status"] != "Mismatch":
             continue
@@ -44,7 +45,13 @@ def validate_routing_features(skills, rows, findings, examples):
         eid = witness["example_id"]
         if eid not in findings[row["finding_id"]]["example_ids"]:
             raise ValueError("Feature witness must be linked to its definition finding")
-        path = examples[eid]["facts"]
+        mismatches.append((name, examples[eid]["facts"], witness, row["skill_evidence"]))
+    validate_mismatches(skills, mismatches)
+
+
+def validate_mismatches(skills, mismatches):
+    """Check distinguishing paths and suffix claims in either review format."""
+    for name, path, witness, _ in mismatches:
         expected = bool(build.bits_from_path(path)[FEATURES.index(name)])
         opposite = not expected
         if witness["reference_value"] is not expected or witness["skill_value"] is not opposite:
@@ -60,9 +67,8 @@ def validate_routing_features(skills, rows, findings, examples):
             if not different:
                 continue
             if not any(
-                name == "f" and row["status"] == "Mismatch"
-                and examples[row["witness"]["example_id"]]["facts"] in different
-                and any(e["id"] == skill["id"] and match[1] in e["quote"] for e in row["skill_evidence"])
-                for name, row in features
+                name == "f" and path in different
+                and any(e["id"] == skill["id"] and match[1] in e["quote"] for e in evidence)
+                for name, path, _, evidence in mismatches
             ):
                 raise ValueError(f"Compare the explicit suffix definition {match[0]!r} with the released f predicate on a distinguishing path")
