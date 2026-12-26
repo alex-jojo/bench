@@ -1,0 +1,1 @@
+The email priority classification conditions are ordered as follows: First, check if (a AND f) for P0. If not, check (d AND f) OR (d AND e) for P1. If not, check (e OR f) for P2. Default to P3. The priority logic prioritizes service failure with urgent request (P0), then deadline with urgent/request/executive (P1), then executive/urgent (P2), and finally P3 otherwise.

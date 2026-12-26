@@ -1,5 +1,7 @@
 # Held-out evaluation
 
+The published scores below refer to their original frozen inputs. They predate the Floor Plan update with process feedback. For replay use the linked revisions and recorded hashes. See [historical skills](../archives/skills/README.md) and [current coverage](../skills/README.md).
+
 Browse [all 2,268 SkillState L2 held-out trajectories](trajectories/skill_state/4ccf18cfdf/README.md) from the December 17, 2026 run. Qwen3-4B answered 889 cases correctly across 189 instances (39.20%).
 
 ## Qwen3-8B skill evaluations

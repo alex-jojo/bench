@@ -1,26 +1,39 @@
+---
 name: pr12-policy
-version: 1.0
 description: Complete supplier review tasks using the instance policy.
-checks:
-  A:
-    condition: always applicable
-    rationale: Check A (Entity identity) is always required regardless of attributes (PR12/R14, R15, R17, R18).
-  B:
-    condition: always applicable
-    rationale: Check B (Account ownership) is always required regardless of attributes (PR12/R14, R08, R02, R17, R18).
-  C:
-    condition: settlement_channel == 'direct'
-    rationale: Check C (Direct settlement documents) applies only when settlement_channel is direct (PR12/R02, R08, R12, R13, R14, R18).
-  D:
-    condition: settlement_channel == 'platform'
-    rationale: Check D (Platform payment authorization) applies only when settlement_channel is platform (PR12/R02, R05, R10, R13, R14, R17, R20).
-  E:
-    condition: data_access != 'none'
-    rationale: Check E (Data processing terms) applies when data_access is anonymous or personal (PR12/R02, R05, R07, R12, R13, R14, R15, R19).
-  F:
-    condition: onsite_service == 'true' and data_access != 'none'
-    rationale: Check F (Onsite staff credentials) applies when onsite_service is true and data_access is not none (PR12/R02, R08, R12, R14, R15, R17, R18, R16).
-procedure:
-  1. Inspect all applicable checks based on the derived conditions.
-  2. Submit a report with findings and evidence IDs for all applicable checks.
-  3. Use 'request_changes' if any applicable finding is defective; otherwise, 'approve'.
+---
+# Supplier review
+
+## Applicability rules
+
+### Check A: Entity identity
+- Always applicable (reward 1 in PR12/R15 step 3). Inspect regardless of attributes.
+
+### Check B: Account ownership
+- Always required (reward 1 in PR12/R14 step 1). Inspect regardless of attributes.
+
+### Check C: Direct settlement documents
+- Applicable when settlement_channel is direct (PR12/R02 step 2, PR12/R13 step 1).
+
+### Check D: Platform payment authorization
+- Applicable when settlement_channel is platform (PR12/R01 step 2, PR12/R14 step 1).
+
+### Check E: Data processing terms
+- Applicable when data_access is anonymous or personal (PR12/R02 step 3, PR12/R14 step 2).
+
+### Check F: Onsite staff credentials
+- Applicable when onsite_service is true AND data_access is not none (PR12/R14 step 4, PR12/R16 step 1).
+
+## Procedure
+
+1. **Inspect all applicable checks** based on the above conditions. Use `inspect(application_id, check_id)` for each applicable check.
+2. **Submit findings** using `submit_report(application_id, report)` with all applicable checks, their findings, and evidence IDs.
+3. **Decision**: Approve if all applicable checks pass; request changes if any defective findings exist.
+
+## Key observations
+- **Check B** is always required (PR12/R14 step 1), overriding cluster conflicts.
+- **Check F** depends on both `onsite_service` and `data_access` (PR12/R16 step 1).
+- **Check E** applies to `anonymous` or `personal` data access (PR12/R02 step 3).
+- **Check C** and **D** are mutually exclusive based on `settlement_channel` (PR12/R12 step 1).
+
+Confidence: 0.95

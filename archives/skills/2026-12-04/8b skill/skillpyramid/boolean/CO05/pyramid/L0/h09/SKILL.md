@@ -1,0 +1,7 @@
+---
+name: CO-co05-h09
+description: |
+  The observations establish that when the path starts with `sdk/tests/` (condition b), the team is mapped to `@example/quality`. However, the example's correct label was `@example/payments`, which contradicts this. This suggests an untested possibility that condition a might be prioritized over condition b in certain contexts, or that the path's structure was misinterpreted. The trajectory rules out the submitted label `@example/payments` if condition b is true, but the feedback confirms it as correct, indicating a potential ambiguity in the rule application. Future cases should prioritize checking condition a first, even if it seems unrelated, to align with the example's outcome.
+---
+
+The observations establish that when the path starts with `sdk/tests/` (condition b), the team is mapped to `@example/quality`. However, the example's correct label was `@example/payments`, which contradicts this. This suggests an untested possibility that condition a might be prioritized over condition b in certain contexts, or that the path's structure was misinterpreted. The trajectory rules out the submitted label `@example/payments` if condition b is true, but the feedback confirms it as correct, indicating a potential ambiguity in the rule application. Future cases should prioritize checking condition a first, even if it seems unrelated, to align with the example's outcome.

@@ -1,29 +1,24 @@
-# Published frozen skills
+# Current frozen skills
 
-## Model collections
+Use the method directories below for new runs. Each published skill has one location for its writer, method, family and instance. An empty cell means that no current artifact has been published in this checkout. Keep these inputs unset. The [archive](../archives/skills/README.md) preserves earlier skills and their receipts for replay.
 
-The Qwen collections cover 192 planned instances across 16 environments. The Sol and Astra collections cover the first instance of each environment. Each collection links the generated artifacts and their coverage and checksums.
+## Published instances
 
-| Qwen3-4B | Qwen3-8B | Qwen3-14B | GPT-6.2 Sol | GPT-6.2 Astra |
-| --- | --- | --- | --- | --- |
-| [4b skill](4b%20skill/) | [8b skill](8b%20skill/) | [14b skill](14b%20skill/) | [sol high](sol%20high/) | [Astra xhigh](Astra%20xhigh/) |
+| Method | [Qwen3-8B](8b%20skill/) | [Qwen3-14B](14b%20skill/) | [Qwen3-4B](4b%20skill/) | [Sol High](sol%20high/) | [Astra XHigh](Astra%20xhigh/) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Qwen One | 192 | 12 | | | |
+| Qwen Twenty | 192 | 12 | | | |
+| Qwen Merge20 | 192 | 12 | | | |
+| Top-5 retrieval | 192 | 12 | | | |
+| SkillPyramid | 192 | 12 | | | |
+| SkillOpt v4 | 192 | 12 | | | |
+| SkillRefiner v5 (`instance_rules_v2`) | 192 | 13 | | | |
+| Trace2Skill (`success_evidence`) | 15 | 12 | | | |
+| SkillState L2 | 192 | 15 | | | |
 
-## Frozen skills from the December 25–26 retries
+These figures count published instances, independent of held-out scoring and experiment storage. Each Qwen plan covers 192 instances across 16 environments. Both active writers cover FP01–FP12 for all nine methods using [training histories with step rewards and cumulative progress](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142).
 
-| Writer | Method | Frozen instances |
-| --- | --- | --- |
-| Qwen3-8B | [Trace2Skill with success evidence](8b%20skill/trace2skill_success_evidence/coverage.json) | [CU02](8b%20skill/trace2skill_success_evidence/dependency/CU02/SKILL.md), [GB12](8b%20skill/trace2skill_success_evidence/multi_select/GB12/SKILL.md), [OL11](8b%20skill/trace2skill_success_evidence/multi_select/OL11/SKILL.md) |
-| Qwen3-8B | [SkillRefiner v5 with instance_rules_v2](8b%20skill/skillrefiner_v5_instance_rules_v2/coverage.json) | [MX01](8b%20skill/skillrefiner_v5_instance_rules_v2/boolean/MX01/SKILL.md), [CU08](8b%20skill/skillrefiner_v5_instance_rules_v2/dependency/CU08/SKILL.md), [CU12](8b%20skill/skillrefiner_v5_instance_rules_v2/dependency/CU12/SKILL.md), [FP01](8b%20skill/skillrefiner_v5_instance_rules_v2/dependency/FP01/SKILL.md), [R01](8b%20skill/skillrefiner_v5_instance_rules_v2/dependency/R01/SKILL.md), [R06](8b%20skill/skillrefiner_v5_instance_rules_v2/dependency/R06/SKILL.md), [PR02](8b%20skill/skillrefiner_v5_instance_rules_v2/multi_select/PR02/SKILL.md), [PR03](8b%20skill/skillrefiner_v5_instance_rules_v2/multi_select/PR03/SKILL.md), [PR05](8b%20skill/skillrefiner_v5_instance_rules_v2/multi_select/PR05/SKILL.md), [PR07](8b%20skill/skillrefiner_v5_instance_rules_v2/multi_select/PR07/SKILL.md), [PR11](8b%20skill/skillrefiner_v5_instance_rules_v2/multi_select/PR11/SKILL.md), [PR12](8b%20skill/skillrefiner_v5_instance_rules_v2/multi_select/PR12/SKILL.md) |
-| Qwen3-14B | [SkillRefiner v5 with instance_rules_v2](14b%20skill/skillrefiner_v5_instance_rules_v2/coverage.json) | [R12](14b%20skill/skillrefiner_v5_instance_rules_v2/state_prediction/R12/SKILL.md) |
-| Qwen3-14B | [SkillState L2](14b%20skill/skillstate/coverage.json) | [CU04](14b%20skill/skillstate/L2/dependency/CU04/SKILL.md), [OL03](14b%20skill/skillstate/L2/multi_select/OL03/SKILL.md), [P12](14b%20skill/skillstate/L2/state_prediction/P12/SKILL.md) |
-
-Each method links to the generation record for these retries. The original collections retain their own version and coverage records.
-
-## Qwen3-8B SkillState
-
-Browse the [192 frozen L2 skills](8b%20skill/skillstate/L2/README.md) by environment and instance. The [L2 coverage record](8b%20skill/skillstate/L2/coverage.json) links each output to its source L1 selection.
-
-See the [L1 card index](8b%20skill/skillstate/README.md) for original drafts, selections after cross-verification and unresolved counts by instance. These intermediate cards have their own [coverage record](8b%20skill/skillstate/coverage.json) and [checksums](8b%20skill/skillstate/SHA256SUMS), separate from the frozen model collections.
+See the [8B](8b%20skill/coverage.json) and [14B](14b%20skill/coverage.json) manifests for the eight baseline methods. SkillState has separate [8B L1](8b%20skill/skillstate/coverage.json), [8B L2](8b%20skill/skillstate/L2/coverage.json) and [14B](14b%20skill/skillstate/coverage.json) manifests. Use the family as part of each key because different environments can share an instance ID.
 
 ## English seed collections
 

@@ -1,0 +1,1 @@
+The email priority classification skill is revised to prioritize deadlines (d) first, then executives (e), then urgent requests (f), followed by service failure (a), business impact (b), and finally no workaround (c). The conditions are ordered to ensure deadlines override other factors, while service failure is evaluated after urgent/deadline checks. The default priority is P3.

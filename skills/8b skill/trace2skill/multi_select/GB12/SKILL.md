@@ -8,23 +8,28 @@ description: Pack and seal an order under the current store's policy.
 
 Use the recorded evidence for this store.
 
-### Shelf item conditions
-- **a (Tea)**: Required when `gift_wrap` or `first_order` is true.
-- **b (Cookies)**: Required when `member` or `gift_wrap` is true.
-- **c (Birthday card)**: Required if `birthday` is true (regardless of `gift_wrap`).
-- **d (Tasting sample)**: Required **only** when `first_order` is true **and** `gift_wrap` is false.
-- **e (Decorative ribbon)**: Required if `gift_wrap` is true.
-- **f (Extra cushioning pad)**: Required if `courier` is true (gift_wrap does not trigger this).
-- **x (Brand sticker)**: Required if `member` is true.
-- **y (Coaster)**: **Never required** under any order profile.
+### Key Rules
+- **a (Tea)**: Required when `gift_wrap` is true **and** `member` is true, or when `member` is true **and** `gift_wrap` is false.
+- **b (Cookies)**: Required when `gift_wrap` is true **and** `member` is true, or when `member` is true **and** `gift_wrap` is false.
+- **c (Birthday card)**: Required when `birthday` is true. Excluded if `gift_wrap` is true.
+- **d (Tasting sample)**: Required if `gift_wrap` is true **or** `member` is true.
+- **e (Decorative ribbon)**: Required **if and only if** `gift_wrap` is true.
+- **f (Extra cushioning pad)**: Required if `gift_wrap` is true **or** `courier` is true.
+- **x (Brand sticker)**: Required if `gift_wrap` is true.
+- **y (Coaster)**: Required if `gift_wrap` is true **but** excluded if both `gift_wrap` and `birthday` are true.
+
+### Conditional Logic
+Check `gift_wrap` first for e, x, y, and f. Verify `birthday` before adding c. Prioritize `member` and `first_order` for a and b. Always include d if `member` is true.
 
 ## Procedure
 
-1. Check `gift_wrap`, `birthday`, `first_order`, `member`, and `courier` attributes.
-2. Apply inclusion rules in this order:
-   - If `gift_wrap` is true, pack a, b, e.
-   - If `birthday` is true, pack c.
-   - If `first_order` is true and `gift_wrap` is false, pack d.
-   - If `member` is true, pack x.
-   - If `courier` is true, pack f.
-3. Verify the box contains exactly one unit of each required item with no extras before sealing.
+1. **Check order attributes**: Evaluate `birthday`, `gift_wrap`, `member`, `first_order`, and `courier`.
+2. **Select required items**:
+   - If `birthday` is true and `gift_wrap` is false, include c (Birthday card).
+   - If `gift_wrap` is true, include e (Decorative ribbon), x (Brand sticker), and f (Cushioning pad). Add d (Tasting sample) if `member` is true.
+   - If `member` is true and `gift_wrap` is false, include a (Tea) and b (Cookies).
+   - If `first_order` is true and `gift_wrap` is true, include a (Tea).
+   - Exclude c (Birthday card) if `gift_wrap` is true.
+   - Other items (y, x, f) follow gift_wrap-specific rules.
+3. **Pack the selected items** using `pack(item)` for each required item.
+4. **Seal the box** with `seal()` only when all required items are included and no extras exist.

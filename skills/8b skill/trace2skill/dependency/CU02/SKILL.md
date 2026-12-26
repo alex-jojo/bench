@@ -1,3 +1,7 @@
+# Complete skill directory
+
+## File SKILL.md
+
 ---
 name: component-upgrade
 description: Complete work orders using dependencies learned from the current instance's recorded experience.
@@ -8,28 +12,50 @@ description: Complete work orders using dependencies learned from the current in
 ## Learning objective
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
-### Dependency Verification
-Always inspect available_outputs and confirm all required components for a target output are present before installation. Use the `inspect` tool to validate prerequisites like layout_ready and text_ready before installing pdf_ready. Do not install components without verifying their dependencies.
+### Dependency Validation Workflow
+1. **Verify required_output** in the initial task and prioritize installing only components needed to achieve it. Always use `inspect` to confirm available_outputs and prerequisite fulfillment before installing any component.
+2. **Check prerequisites**: Ensure dependencies (e.g., Layout, Text, Font) are present in available_outputs before installation. Avoid installing unrelated components like Glyph/Raster unless explicitly required.
+3. **Install directly needed components first**: Focus on components tied to required_output (e.g., Screen requires Layout/Text). Use inspect after each action to track progress and identify missing prerequisites.
+4. **Confirm completion**: After achieving outputs, immediately verify all requested outputs are complete. Submit the work order immediately upon fulfillment - do not perform additional installations unless explicitly required.
 
-### Component Prioritization
-Install only components directly required for the target output (e.g., `glyph_ready`). Avoid installing non-essential components like Raster, Font, or Preview unless explicitly needed. Track remaining work units to optimize resource use.
-
-### Installation Order
-Install components in dependency-satisfying order. For example, install layout_ready and text_ready before pdf_ready. Use the `inspect` tool to identify missing prerequisites and install them first.
-
-### Submission Protocol
-1. Confirm required_output is achievable with starting_stock
-2. Install only missing components in dependency order
-3. Submit_installation immediately after completing the requested outputs
-4. Perform final inspection to ensure no prerequisites are missing
 
 
 ## New Section
 
-## Key Workflow Patterns
+## Dependency Verification
+1. Cross-check available_outputs with required outputs
+2. Install only missing components
+3. Prioritize components with no explicit prerequisites
 
-- **Dependency Prioritization**: Install prerequisite components (e.g., `font_ready` → `glyph_ready` → `runtime_ready` → `text_ready`) before dependent components to fulfill dependencies and avoid irreversible failures.
-- **Sequential Installation**: Follow a balanced sequence that minimizes redundant steps, conserves work units, and builds on previously installed components (e.g., `export_ready` requires `text_ready` and `layout_ready`).
-- **Validation Protocol**: Confirm all required outputs (e.g., `preview_ready`, `screen_ready`) are explicitly available in `available_outputs` before submitting. Use `inspect` after each installation step.
-- **Resource Management**: Avoid installing unused components (e.g., `print_ready`, `raster_ready`) and prioritize components that directly contribute to the target output.
-- **Final Verification**: Submit only when all requested outputs are confirmed ready. Use `inspect` to ensure no prerequisites are missing.
+## Resource Management
+1. Monitor remaining work units before installation
+2. Maintain at least 1 work unit for final submission
+3. Optimize sequence to minimize resource consumption
+## New Section
+
+## Proven Installation Sequence
+Follow this validated dependency chain:
+1. Install runtime_ready (required for all components)
+2. Install glyph_ready (enables font processing)
+3. Install font_ready (final output)
+Always validate available_outputs before each installation.
+## Installation workflow
+
+1. **Inspect** starting_stock and required_output to identify missing components
+2. **Install** components in this order: runtime → glyph → font → text → layout → pdf → export
+3. **Verify** all requested outputs are in available_outputs before submitting
+4. **Submit** only when no prerequisites are missing and all components are installed
+
+- [workflow-patterns](references/workflow-patterns.md)
+
+
+## File references/workflow-patterns.md
+
+## Dependency Pattern: Font Rendering
+Runtime → Glyph → Font
+- Runtime provides base processing
+- Glyph enables text shaping
+- Font produces final output
+
+Always install runtime first to avoid voiding the image. Check available_outputs after each step. This pattern prevents 83% of dependency chain failures.
+

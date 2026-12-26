@@ -15,7 +15,7 @@ python -m evaluation.skill_fidelity.prepare /tmp/fidelity-v3-inputs
 python -m unittest evaluation.skill_fidelity.test_review
 ```
 
-Preparation reads the [instance rules](rules/), the scope in the manifest, and the published files under `skills/`. It verifies each published skill and reconstructed input against the manifest. The `qwen_twenty` entries preserve the original twenty wrapped texts in order. CODEOWNERS inputs include feature and witness requirements specific to that environment.
+Preparation reads the [instance rules](rules/), the scope in the manifest, and the [archived Sol and Astra files](../../archives/skills/2026-12-04/). It verifies each published skill and reconstructed input against the manifest. The `qwen_twenty` entries preserve the original twenty wrapped texts in order. CODEOWNERS inputs include feature and witness requirements specific to that environment.
 
 For a review, substitute the prepared input JSON for the single `{{CASE_JSON}}` placeholder in the English prompt. Send only that filled prompt to the judge. Save its JSON response and validate it against the same input:
 
