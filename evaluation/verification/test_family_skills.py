@@ -16,6 +16,31 @@ from verification.test_bool_downstream import FixtureEncoder, NATIVE, fixture_ru
 
 
 class FamilySkillsTest(unittest.TestCase):
+    def test_trace2skill_success_items_keep_instance_evidence(self):
+        from component_upgrade_env.skill_adapter import ComponentAdapter
+        from skill_experiments.family_inputs import ROOT, WORKSHOP
+        from skill_experiments.puzzle_adapter import PuzzleAdapter
+        from workflow_dependency_env.adapter import SuiteAdapter
+
+        # Exercise each active success template through its public training adapter.
+        adapters = {iid: bool_skills.evidence(iid) for iid in ("MX01", "CO01", "HT01", "OD01")}
+        for iid in ("GB01", "PR01", "MR01", "OL01"):
+            inputs = FamilyInputs("multi_select", iid, protocol="interactive")
+            adapters[iid] = bool_skills.multi_select_trace_inputs(inputs)
+        adapters["W01"] = SuiteAdapter(WORKSHOP)
+        adapters["CU01"] = ComponentAdapter(FamilyInputs("dependency", "CU01"))
+        adapters["P01"] = PuzzleAdapter(ROOT / "storage/datasets/puzzle12_short_v5")
+        for iid, adapter in adapters.items():
+            with self.subTest(instance=iid):
+                row = next(r for r in adapter.training(iid) if adapter.success(r))
+                system, user = adapter.analysis_messages(row)
+                memory = system["content"].split("## Section 2: Success Memory Items", 1)[1]
+                self.assertIn("same instance", memory)
+                self.assertIn("each **Content** field", memory)
+                self.assertIn("trajectory ID", memory)
+                self.assertNotIn("not a task-specific detail", system["content"])
+                self.assertNotIn("generalizable strategies", user["content"])
+
     def test_boolean_family_cli_matches_legacy_invocations(self):
         for iid in ("MX01", "OD01", "CO01", "HT01"):
             for command in (["trajectories"], ["messages", "--method", "qwen_one"],

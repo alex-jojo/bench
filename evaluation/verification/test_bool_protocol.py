@@ -75,7 +75,19 @@ class BooleanProtocolTest(unittest.TestCase):
                     method, ids = record["method"], tuple(record["history_ids"])
                     expected.remove((method, ids))
                     if method == "trace2skill":
-                        self.assertEqual(record["messages"], adapter.analysis_messages(by_id[ids[0]]))
+                        row = by_id[ids[0]]
+                        current = adapter.analysis_messages(row)
+                        if adapter.success(row):
+                            # The archive predates the change to success analysis. Both versions
+                            # must still carry the identical recorded submission and feedback.
+                            archived = record["messages"]
+                            self.assertIn("not a task-specific detail", archived[0]["content"])
+                            for system, user in (archived, current):
+                                self.assertEqual((system["role"], user["role"]), ("system", "user"))
+                                log = user["content"].split("<agent_log>", 1)[1].split("</agent_log>", 1)[0]
+                                self.assertEqual(json.loads(log), row)
+                        else:
+                            self.assertEqual(record["messages"], current)
                     else:
                         evidence_rows = [json.loads(line) for line in record["messages"][1]["content"].splitlines()]
                         self.assertEqual(evidence_rows, [by_id[ident] for ident in ids])
