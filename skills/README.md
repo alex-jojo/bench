@@ -13,7 +13,7 @@ Use the method directories below for new runs. Each published skill has one loca
 | SkillPyramid | 192 | 12 | | | |
 | SkillOpt v4 | 192 | 12 | | | |
 | SkillRefiner v5 (`instance_rules_v2`) | 192 | 13 | | | |
-| Trace2Skill (`success_evidence`) | 15 | 12 | | | |
+| Trace2Skill (`success_evidence`) | 192 | 12 | | | |
 | SkillState L2 | 192 | 15 | | | |
 
 These figures count published instances, independent of held-out scoring and experiment storage. Each Qwen plan covers 192 instances across 16 environments. Both active writers cover FP01–FP12 for all nine methods using [training histories with step rewards and cumulative progress](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142).

@@ -1,6 +1,6 @@
 # Qwen3-8B skills
 
-Eight methods cover all 192 instances. Trace2Skill covers 15 instances, comprising FP01–FP12, [CU02](trace2skill/dependency/CU02/SKILL.md), [GB12](trace2skill/multi_select/GB12/SKILL.md) and [OL11](trace2skill/multi_select/OL11/SKILL.md). The remaining 177 Trace2Skill inputs are unpublished for this version.
+All nine methods cover 192 instances across 16 environments. The 192 [Trace2Skill](trace2skill/) skills use the `success_evidence` prompt. The initial run at [revision 8d84c58e](https://github.com/alex-jojo/bench/commit/8d84c58e4b4f655d786fe5dfdda71dc5250cdc95) supplied 177 published skills. A retry supplied [CU02](trace2skill/dependency/CU02/SKILL.md), [GB12](trace2skill/multi_select/GB12/SKILL.md) and [OL11](trace2skill/multi_select/OL11/SKILL.md). The twelve Floor Plan skills use the updated histories described below.
 
 The [SkillState index](skillstate/README.md) links the drafts and selections for each [frozen L2 policy](skillstate/L2/README.md). Its [checksums](skillstate/SHA256SUMS) are separate from the [baseline checksums](SHA256SUMS).
 
