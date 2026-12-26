@@ -38,8 +38,14 @@ The family directories are `boolean`, `multi_select`, `dependency` and `state_pr
 
 For SkillPyramid, `pyramid/` contains the frozen instance tree. `cases/<case>/TASK_SKILL.md` contains the skill generated using that case's public opening. For the twenty-trajectory method, `individual_skills/` holds the individual texts and `SKILL.md` holds their frozen concatenation when available.
 
-[Coverage and source runs](coverage.json) record every planned group, including missing outputs, and the SkillRefiner format status separately from scoring. [SHA-256 checksums](SHA256SUMS) cover this index, the coverage record, the eight methods in the table and the success-evidence retry.
+[Coverage and source runs](coverage.json) record every planned group, including missing outputs, and the SkillRefiner format status separately from scoring. [SHA-256 checksums](SHA256SUMS) cover this index, the coverage record, the eight methods in the table and the two retry collections below.
 
 ## Trace2Skill with success evidence
 
 The December 25 retry used the success-evidence prompt at revision `8d84c58e4` for [CU02](trace2skill_success_evidence/dependency/CU02/SKILL.md), [GB12](trace2skill_success_evidence/multi_select/GB12/SKILL.md) and [OL11](trace2skill_success_evidence/multi_select/OL11/SKILL.md). The [retry record](trace2skill_success_evidence/coverage.json) includes the prompt and skill checksums for each instance. The [original Trace2Skill collection](trace2skill/) remains available separately.
+
+## SkillRefiner v5 with `instance_rules_v2`
+
+The December 26 run reused the verified summaries and proposals to generate a new final merge for each listed instance. The [generation record](skillrefiner_v5_instance_rules_v2/coverage.json) links each frozen skill to its format receipt. The [original collection](skillrefiner/) retains the earlier versions.
+
+[PR02](skillrefiner_v5_instance_rules_v2/multi_select/PR02/SKILL.md), [PR03](skillrefiner_v5_instance_rules_v2/multi_select/PR03/SKILL.md)

@@ -13,8 +13,9 @@ The Qwen collections cover 192 planned instances across 16 environments. The Sol
 | Writer | Method | Frozen instances |
 | --- | --- | --- |
 | Qwen3-8B | [Trace2Skill with success evidence](8b%20skill/trace2skill_success_evidence/coverage.json) | [CU02](8b%20skill/trace2skill_success_evidence/dependency/CU02/SKILL.md), [GB12](8b%20skill/trace2skill_success_evidence/multi_select/GB12/SKILL.md), [OL11](8b%20skill/trace2skill_success_evidence/multi_select/OL11/SKILL.md) |
+| Qwen3-8B | [SkillRefiner v5 with instance_rules_v2](8b%20skill/skillrefiner_v5_instance_rules_v2/coverage.json) | [PR02](8b%20skill/skillrefiner_v5_instance_rules_v2/multi_select/PR02/SKILL.md), [PR03](8b%20skill/skillrefiner_v5_instance_rules_v2/multi_select/PR03/SKILL.md) |
 | Qwen3-14B | [SkillRefiner v5 with instance_rules_v2](14b%20skill/skillrefiner_v5_instance_rules_v2/coverage.json) | [R12](14b%20skill/skillrefiner_v5_instance_rules_v2/state_prediction/R12/SKILL.md) |
-| Qwen3-14B | [SkillState L2](14b%20skill/skillstate/coverage.json) | [CU04](14b%20skill/skillstate/L2/dependency/CU04/SKILL.md), [OL03](14b%20skill/skillstate/L2/multi_select/OL03/SKILL.md) |
+| Qwen3-14B | [SkillState L2](14b%20skill/skillstate/coverage.json) | [CU04](14b%20skill/skillstate/L2/dependency/CU04/SKILL.md), [OL03](14b%20skill/skillstate/L2/multi_select/OL03/SKILL.md), [P12](14b%20skill/skillstate/L2/state_prediction/P12/SKILL.md) |
 
 Each method links to the generation record for these retries. The original collections retain their own version and coverage records.
 
