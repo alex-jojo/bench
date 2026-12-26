@@ -54,6 +54,14 @@ The December 25 retry used the success-evidence prompt at revision `8d84c58e4` f
 
 ## SkillRefiner v5 with `instance_rules_v2`
 
-The December 26 run reused the verified summaries and proposals to generate a new final merge for each listed instance. The [generation record](skillrefiner_v5_instance_rules_v2/coverage.json) links each frozen skill to its format receipt. The [original collection](skillrefiner/) retains the earlier versions.
+On December 26, Qwen3-8B regenerated the final merges for 12 instances using the verified summaries, proposals and audits. Ten merges passed in the first batch. Separate retries completed MX01 and R01. The [generation record](skillrefiner_v5_instance_rules_v2/coverage.json) lists the source run, checksum and format receipt for each instance.
 
-[PR02](skillrefiner_v5_instance_rules_v2/multi_select/PR02/SKILL.md), [PR03](skillrefiner_v5_instance_rules_v2/multi_select/PR03/SKILL.md)
+| Family | Frozen skills |
+| --- | --- |
+| Boolean | [MX01](skillrefiner_v5_instance_rules_v2/boolean/MX01/SKILL.md) |
+| Dependency | [CU08](skillrefiner_v5_instance_rules_v2/dependency/CU08/SKILL.md), [CU12](skillrefiner_v5_instance_rules_v2/dependency/CU12/SKILL.md), [FP01](skillrefiner_v5_instance_rules_v2/dependency/FP01/SKILL.md), [R01](skillrefiner_v5_instance_rules_v2/dependency/R01/SKILL.md), [R06](skillrefiner_v5_instance_rules_v2/dependency/R06/SKILL.md) |
+| Multi-select | [PR02](skillrefiner_v5_instance_rules_v2/multi_select/PR02/SKILL.md), [PR03](skillrefiner_v5_instance_rules_v2/multi_select/PR03/SKILL.md), [PR05](skillrefiner_v5_instance_rules_v2/multi_select/PR05/SKILL.md), [PR07](skillrefiner_v5_instance_rules_v2/multi_select/PR07/SKILL.md), [PR11](skillrefiner_v5_instance_rules_v2/multi_select/PR11/SKILL.md), [PR12](skillrefiner_v5_instance_rules_v2/multi_select/PR12/SKILL.md) |
+
+All 12 final merges passed validation. [PR05](skillrefiner_v5_instance_rules_v2/multi_select/PR05/FROZEN.json) retains the format status `partial` because the earlier audit trail includes one rejected proposal. This status describes generation only.
+
+The [original collection](skillrefiner/) remains available separately. The [FP01 retry](skillrefiner_v5_instance_rules_v2/dependency/FP01/SKILL.md) uses the earlier training histories. The [Floor Plan version with step rewards](skillrefiner/dependency/FP01/SKILL.md) uses the updated histories.
