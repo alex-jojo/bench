@@ -5,35 +5,52 @@ description: Complete work orders using dependencies learned from the current in
 # Workflow dependency skill
 
 ## Rules
-- **If** `assembled_plan` is not in starting_stock: 
-  1. Use `calibrate_east_sheet` and `calibrate_west_sheet` to produce `east_metric` and `west_metric`
-  2. Use `stitch_sheets` to create `assembled_plan`
-- **Always**: 
-  1. Use `extract_wall_axes` to produce `wall_axes`
-  2. Use `split_intersections` to create `split_axes`
-  3. Use `weld_endpoints` to generate `wall_network`
-  4. Use `build_wall_footprints` to produce `wall_footprints`
-  5. Use `extrude_walls` to create `wall_solids`
-  6. Use `trace_rooms` to generate `room_boundaries`
-  7. Use `resolve_door_positions` requiring `assembled_plan` (from stitch_sheets or starting_stock) and `room_boundaries` to produce `door_positions`
-  8. Use `cut_openings` requiring `wall_solids` and `door_positions` to create `walls_with_openings`
-  9. Use `build_floor_slabs` requiring `room_boundaries` to produce `floor_slabs`
-- **Only when** `floor_slabs` and `walls_with_openings` are available: 
-  1. Use `publish` to finalize deliverables
 
-## Prerequisites
-- `resolve_door_positions` requires `assembled_plan` (from stitch_sheets or starting_stock) and `room_boundaries`
-- `cut_openings` requires `wall_solids` (from extrude_walls) and `door_positions` (from resolve_door_positions)
-- `build_floor_slabs` requires `room_boundaries` (from trace_rooms)
-- `publish` requires `floor_slabs` and `walls_with_openings`
+### Starting Stock
+- `assembled_plan` (from stitch_sheets or starting_stock)
+- `wall_network` (from weld_endpoints or starting_stock)
+- `wall_footprints` (from build_wall_footprints)
+- `wall_solids` (from extrude_walls)
+- `east_metric`/`west_metric` (from calibrate_east_sheet/calibrate_west_sheet or starting_stock)
 
-## Acceptance
-- Terminal acceptance occurs only when `publish` is called with all required deliverables present
-- Calibration steps (calibrate_east_sheet, calibrate_west_sheet, stitch_sheets) are optional if `assembled_plan` is in starting_stock
+### Mandatory Operations
+1. **`build_floor_slabs`** requires:
+   - `trace_rooms` (from trace_rooms)
+   - `wall_network` (from weld_endpoints)
+   - `room_boundaries` (from trace_rooms)
 
-## Exceptions
-- `build_wall_footprints` is optional if wall_network is formed via weld_endpoints alone
-- `calibrate_mosaic` is not required if `assembled_plan` is available
+2. **`cut_openings`** requires:
+   - `wall_solids` (from extrude_walls)
+   - `door_positions` (from resolve_door_positions)
 
-## Confidence
-0.95
+3. **`resolve_door_positions`** requires:
+   - `split_axes` (from split_intersections)
+   - `room_boundaries` (from trace_rooms)
+
+4. **`publish`** requires:
+   - `resolve_door_positions`
+   - `build_floor_slabs`
+   - `cut_openings`
+   - `walls_with_openings` (from cut_openings)
+
+### Conditional Operations
+- `calibrate_east_sheet`/`calibrate_west_sheet` are required **only if** `assembled_plan` is not in starting_stock.
+- `split_intersections` is optional but required in workflows where `wall_network` is not pre-existing.
+- `trace_rooms` is mandatory for `build_floor_slabs` but may be skipped if `room_boundaries` are derived from other sources.
+
+### Terminal Acceptance
+- **Publication succeeds** only when:
+  - `walls_with_openings` is in inventory
+  - `floor_slabs` is in inventory
+  - `door_positions` is in inventory
+  - All prerequisites for `cut_openings` and `build_floor_slabs` are fulfilled
+
+### Rejected Scenarios
+- **Missing `walls_with_openings`** (e.g., FP03/R04, R08, R17) invalidates publication
+- **Missing `door_positions`** (e.g., FP03/R06, R15) prevents opening creation
+- **Missing `floor_slabs`** (e.g., FP03/R07, R10, R19) fails final deliverable
+
+### Unresolved Branches
+- `split_intersections` may be skipped if `wall_network` is pre-existing (low confidence: 0.7)
+- `calibrate_mosaic` is optional for publication (confirmed in FP03/R18)
+

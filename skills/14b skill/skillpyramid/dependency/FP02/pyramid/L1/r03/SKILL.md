@@ -1,37 +1,33 @@
 ---
 name: dependency-fp02-r03
 description: |
-  Provisional Skill: **Delegate Wall-Opening Fabrication to Shared Sequence**
+  Provisional Skill: Wall Model Construction with Reuse
 ---
 
-### Provisional Skill: **Delegate Wall-Opening Fabrication to Shared Sequence**
+# Wall Model Construction with Reuse
 
-**Supported Rules:**  
-- To produce `walls_with_openings`, delegate to the atomic sequence `extrude-walls-cut-openings-sequence`, which internally handles wall solid generation, door position resolution, and opening cuts.  
-- This skill applies when the required output is `walls_with_openings` and the inventory includes `wall_network` and `door_positions`.  
+## Purpose  
+Construct wall models with openings by first creating wall networks and then reusing the shared wall-opening fabrication process.
 
-**Unresolved Cases:**  
-- The evidence does not confirm whether `extrude-walls-cut-openings-sequence` depends on prior steps like `weld_endpoints` or `split_intersections`.  
-- No observation confirms whether `cut_openings` requires additional inputs beyond what the sequence handles.  
+## When to Use  
+When `wall_network` is available (via `extract_wall_axes` → `split_intersections` → `weld_endpoints`) and wall openings are required for deliverables.
 
-**Cited Trajectory:**  
-- **R03**: Submission failed due to missing `walls_with_openings`, despite having `door_positions` and `wall_network`.  
+## Inputs / Expected Context  
+- `wall_network` (produced by `extract_wall_axes` → `split_intersections` → `weld_endpoints`)  
+- `wall_footprints` (produced by `build_wall_footprints`)  
 
-**Alternative Explanations Preserved:**  
-- Untested: Could `extrude-walls-cut-openings-sequence` be skipped if `walls_with_openings` are already present in `starting_stock`?  
-- Evidence rules out: The sequence cannot produce `walls_with_openings` without `wall_network` and `door_positions`.  
+## Workflow  
+1. Execute `extract_wall_axes` → `split_intersections` → `weld_endpoints` to produce `wall_network`.  
+2. [reuse skill: generate-walls-with-openings | when: wall_footprints is available | provides: walls_with_openings]  
 
-## Workflow
-1. [reuse skill: extrude-walls-cut-openings-sequence | when: wall_network and door_positions available | provides: walls_with_openings]
+## Verification  
+Confirm `walls_with_openings` is in the inventory before proceeding to publication.  
 
-## Verification
-Confirm `walls_with_openings` is in the inventory after executing the sequence.
+## Constraints / Guardrails  
+- `wall_network` must be produced before reusing `generate-walls-with-openings`.  
+- `wall_footprints` must be available as input for `generate-walls-with-openings` (via `build_wall_footprints`).  
+- `generate-walls-with-openings` assumes `wall_solids` and `door_positions` are generated internally (via `extrude_walls` and `resolve_door_positions`).  
+- This skill does not handle `wall_solids` or `door_positions` generation; it delegates to `generate-walls-with-openings` for the full workflow.  
 
-## Constraints / Guardrails
-- Cannot be applied if `wall_network` or `door_positions` are missing
-- Requires sufficient work units to execute the sequence
-- Cannot reuse prior `walls_with_openings` (single-use constraint)
-
-## Inputs / Expected Context
-- `wall_network` (from weld_endpoints or similar operations)
-- `door_positions` (from resolve_door_positions or similar operations)
+## Output  
+`walls_with_openings` (wall solids with scheduled openings).

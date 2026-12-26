@@ -1,49 +1,29 @@
-# Wall Openings Workflow
+# Deliver Walls with Openings
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Deliver walls with all scheduled openings cut by sequentially processing wall networks, resolving door positions, and cutting openings.
+Deliver the walls with all scheduled openings cut by extruding wall networks, resolving door positions, and cutting openings in sequence.
 
 ## Possible Strategies
-1. **Trace Rooms**: Generate room boundaries from the wall network to define spatial relationships.
-2. **Resolve Door Positions**: Use wall network and room boundaries to locate openings.
-3. **Extrude Walls**: Convert wall footprints into full-height solids.
-4. **Cut Openings**: Apply resolved door positions to wall solids to produce final output.
+1. **Extrude Wall Network**: Generate full-height wall solids from the existing wall_network.
+2. **Resolve Door Positions**: Use split_axes and wall_axes to determine opening locations.
+3. **Cut Openings**: Apply resolved door positions to create walls_with_openings.
 
 ## Retrieved Lessons
-- **Dependency Chain**: `trace_rooms → resolve_door_positions → extrude_walls → cut_openings` ensures all prerequisites are met (dependency-fp07-r06).
-- **Wall Network Prerequisite**: `resolve_door_positions` requires both `wall_network` and `room_boundaries` (dependency-fp07-r12).
-- **Extrusion Necessity**: `cut_openings` depends on `wall_solids` from `extrude_walls` (dependency-fp07-r09).
+- **Extrusion Before Cutting**: `extrude_walls` must precede `cut_openings` to ensure wall solids exist (from dependency-fp07-r09).
+- **Split Axes Dependency**: `split_axes` and `wall_axes` from starting stock enable door position resolution (from dependency-fp07-r06).
+- **Inventory Completeness**: Starting stock includes `wall_network` and `split_axes`, avoiding redundant steps like `split_intersections` or `weld_endpoints` (from dependency-fp07-r19).
 
 ## Execution Checklist
-1. **Check Room Boundaries**:  
-   - If `room_boundaries` is missing, run `trace_rooms` to generate it.  
-   - **Input**: `wall_network` (available in starting stock).  
-   - **Output**: `room_boundaries`.  
-
-2. **Resolve Door Positions**:  
-   - Run `resolve_door_positions` using `wall_network` and `room_boundaries`.  
-   - **Input**: `wall_network` (starting stock), `room_boundaries` (from step 1).  
-   - **Output**: `door_positions`.  
-
-3. **Extrude Walls**:  
-   - Run `extrude_walls` to generate full-height wall solids.  
-   - **Input**: `wall_network` (starting stock).  
-   - **Output**: `wall_solids`.  
-
-4. **Cut Openings**:  
-   - Run `cut_openings` using `wall_solids` and `door_positions`.  
-   - **Input**: `wall_solids` (from step 3), `door_positions` (from step 2).  
-   - **Output**: `walls_with_openings` (required deliverable).  
-
-5. **Submit Result**:  
-   - Use `publish` only when `walls_with_openings` is confirmed in inventory.  
+- **Check Inventory**: Confirm `wall_network` and `split_axes` are present (starting stock includes both).  
+- **Extrude Walls**: Use `extrude_walls` to produce `wall_solids` (required for openings).  
+- **Resolve Door Positions**: Apply `resolve_door_positions` to generate `door_positions` using `split_axes` and `wall_axes`.  
+- **Cut Openings**: Execute `cut_openings` with `wall_solids` and `door_positions` to create `walls_with_openings`.  
+- **Publish**: Use `publish` only when `walls_with_openings` is confirmed in inventory.
 
 ## Cautions
-- **Missing Room Boundaries**: If `room_boundaries` are absent, `resolve_door_positions` fails. Trace rooms first.  
-- **Extrusion Dependency**: Skipping `extrude_walls` prevents `cut_openings` from executing.  
-- **Single-Use Rules**: Repeating steps (e.g., `resolve_door_positions`) voids the candidate.  
-- **Resource Limits**: Monitor work units (12 available) and calls (14 remaining) to avoid exceeding limits.  
-
+- **Avoid Redundancy**: Skip `split_intersections`/`weld_endpoints` since `wall_network` is already available.  
+- **Order Sensitivity**: Repeating `extrude_walls` or `cut_openings` voids the candidate.  
+- **Resource Management**: Extruding walls and cutting openings consumes 2 work units (12 available), leaving 10 for contingencies.  
 Current observations and environment feedback always override this skill.

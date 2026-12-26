@@ -1,38 +1,36 @@
-# Resolve Door Position Workflow
+# Door Position Calibration Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates for a floor plan when starting stock contains calibrated fragments (east_metric, west_metric) and source sheets.
+Resolve door positions in model coordinates by calibrating drawing fragments and reusing a standardized wall-network/room-boundary pipeline for foundational geometry processing.
 
 ## Possible Strategies
-1. Stitch source sheets into an assembled plan if not already available
-2. Process wall axes through splitting intersections and welding endpoints to form a connected wall network
-3. Build wall footprints and extrude walls to create solid geometry
-4. Trace room boundaries to define spatial enclosures
-5. Resolve door positions using wall network and room boundaries
-6. Verify door_positions is present in available_outputs before publication
+1. Stitch east/west fragments into a unified plan
+2. Process wall axes through shared pipeline to get room boundaries
+3. Resolve door positions using calibrated model coordinates
 
 ## Retrieved Lessons
-- From model-assembly-coordination: Must verify inventory completeness before executing publish, ensuring all interdependent components are processed in correct sequence
-- From dependency-fp07-r14: resolve_door_positions must precede cut_openings, and wall_solids must be available in starting_stock for this workflow
+- dependency-fp07-r11: Requires assembled_plan and room_boundaries as prerequisites for resolve_door_positions
+- dependency-fp07-r06: Confirms pipeline steps (split_intersections → weld_endpoints → build_wall_footprints → trace_rooms) must be completed before door positioning
+- dependency-fp07-r10: Shows resolve_door_positions must precede cut_openings in wall processing sequences
 
 ## Execution Checklist
-1. Check if assembled_plan exists in available_outputs. If not, execute stitch_sheets to register fragments
-2. Execute extract_wall_axes on assembled_plan to get wall_axes
-3. Split intersections in wall_axes to create split_axes
-4. Weld coincident endpoints to form wall_network
-5. Build wall footprints using build_wall_footprints
-6. Extrude walls to generate wall_solids
-7. Trace room boundaries with trace_rooms to define spatial enclosures
-8. Resolve door positions using resolve_door_positions
-9. Confirm door_positions is present in available_outputs
-10. Use publish only when door_positions is confirmed in inventory
+1. Confirm source_sheets, east_metric, and west_metric are in starting_stock
+2. Execute stitch_sheets to create assembled_plan
+3. Run extract_wall_axes to get wall_axes
+4. Split axes at crossings with split_intersections
+5. Join endpoints with weld_endpoints to create wall_network
+6. Build wall footprints with build_wall_footprints
+7. Trace rooms to get room_boundaries
+8. Resolve door positions with resolve_door_positions
+9. Verify door_positions is in inventory
+10. Use publish to submit deliverable
 
 ## Cautions
-- Avoid re-running completed processing steps as this voids the candidate
-- Ensure wall_solids is available before resolving door positions
-- Do not bypass trace_rooms if room boundaries are needed for accurate door positioning
-- Publication requires explicit verification of door_positions in inventory
+- Cannot bypass pipeline steps (split_intersections → weld_endpoints → build_wall_footprints → trace_rooms)
+- Must verify assembled_plan exists before resolving door positions
+- Ensure no duplicate processing of already-calibrated fragments
+- Monitor work_units to avoid exceeding resource limits (max 12 units available)
 
 Current observations and environment feedback always override this skill.

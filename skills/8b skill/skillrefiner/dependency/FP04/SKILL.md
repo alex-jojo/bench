@@ -5,20 +5,25 @@ description: Complete work orders using dependencies learned from the current in
 # Workflow dependency skill
 
 ## Rules
-- **build_floor_slabs** requires **room_boundaries** (from trace_rooms) and must be called after wall_solids are generated (via extrude_walls). Missing floor_slabs causes publication rejection (FP04/R07, R15).
-- **cut_openings** depends on **wall_solids** (from extrude_walls) and **door_positions** (from resolve_door_positions). Omitting cut_openings prevents walls_with_openings (FP04/R02, R17).
-- **resolve_door_positions** must precede cut_openings and publish (FP04/R06, R13, R101). Door_positions is a mandatory prerequisite for openings.
-- **weld_endpoints** generates **wall_network**, which is required for build_wall_footprints (FP04/R10). No alternative tools produce wall_network.
-- **trace_rooms** produces **room_boundaries**, directly enabling build_floor_slabs (FP04/R11, R16). Room_boundaries must exist before floor_slabs.
-- **extrude_walls** creates **wall_solids** needed for resolve_door_positions and cut_openings (FP04/R12, R20). Wall_solids must be present before door positioning.
-- **stitch_sheets** and **calibrate_mosaic** are optional unless east/west metric alignment is required (FP04/R01, R03). These are not mandatory for floor_slabs or walls_with_openings.
-- **publish** requires all deliverables: floor_slabs, walls_with_openings, and any assembled_plan (FP04/R01, R16). Missing components cause rejection.
+- **Calibrate_mosaic** must precede **extract_wall_axes** to ensure metric alignment for axis extraction (FP04/R01).
+- **extract_wall_axes** → **split_intersections** → **weld_endpoints** forms a required path to create **wall_network** (FP04/R03, FP04/R11).
+- **trace_rooms** requires **wall_network** and produces **room_boundaries**, which is a direct input to **build_floor_slabs** (FP04/R03, FP04/R11).
+- **extrude_walls** depends on **wall_network** (FP04/R10) and produces **wall_solids** required for **cut_openings**.
+- **resolve_door_positions** must execute before **cut_openings** to provide **door_positions** (FP04/R14, FP04/R19).
+- **cut_openings** requires both **wall_solids** and **door_positions** (FP04/R14, FP04/R19, FP04/R20).
+- **build_floor_slabs** must execute before **publish** for the **complete_model** deliverable (FP04/R04, FP04/R07, FP04/R18).
+- **publish** requires **floor_slabs**, **walls_with_openings**, and **assembled_plan** (FP04/R12, FP04/R16, FP04/R19).
 
-## Key Observations
-- FP04/R02/R17: Omitted cut_openings caused missing walls_with_openings, confirming its necessity.
-- FP04/R07/R15: Missing floor_slabs directly caused publication rejection, validating build_floor_slabs as mandatory.
-- FP04/R06/R13: resolve_door_positions is the sole tool for door_positions, required for cut_openings and publish.
-- FP04/R10: weld_endpoints is the only tool for wall_network, making it irreplaceable.
-- FP04/R16: build_floor_slabs must precede build_wall_footprints, showing independent workflows are possible.
+## Prerequisites
+- **walls_with_openings** depends on **wall_solids** (extrude_walls) and **door_positions** (resolve_door_positions).
+- **floor_slabs** requires **room_boundaries** from **trace_rooms**.
+- **wall_network** must be formed via **extract_wall_axes**, **split_intersections**, and **weld_endpoints**.
 
-Confidence: 0.95
+## Terminal Acceptance
+- **publish** is only valid when **floor_slabs**, **walls_with_openings**, and **assembled_plan** are in inventory.
+- **complete_model** deliverable is accepted only if all required outputs are present and no processing steps are missing.
+
+## Conflicts
+- **cut_openings** cannot execute without **resolve_door_positions** (FP04/R08, FP04/R17).
+- **build_floor_slabs** is mandatory for **complete_model** (FP04/R04, FP04/R07, FP04/R18).
+

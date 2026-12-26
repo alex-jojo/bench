@@ -1,47 +1,28 @@
 ---
 name: dependency-fp02-r04
 description: |
-  Provisional Skill: **Verify Complete Model Inventory Before Submission**
+  Provisional Skill: Floor Plan Completion Workflow with Atomic Wall Fabrication
 ---
 
-### Provisional Skill: **Verify Complete Model Inventory Before Submission**
+### Provisional Skill: Floor Plan Completion Workflow with Atomic Wall Fabrication
 
-**Supported Rules:**  
-- **Publishing requires all artifacts in `required_output` (e.g., `complete_model`)**. The trajectory shows that even with `floor_slabs`, `wall_network`, and `door_positions` present, `publish` failed, indicating missing components (likely `walls_with_openings` or `wall_footprints`).  
-- **Processing order matters**: `resolve_door_positions` must precede `cut_openings` to ensure openings align with calibrated positions.  
+**Supported Rule:**  
+To deliver a complete floor-plan model with rooms and door openings, **build_floor_slabs** must be executed after establishing room boundaries via **trace_rooms**, and **walls_with_openings** must be generated via [reuse skill: generate-walls-with-openings | when: wall_footprints available | provides: walls_with_openings].  
 
 **Applicability:**  
-- Use `inspect` to confirm inventory contains `floor_slabs`, `walls_with_openings`, and `room_boundaries` before `publish`.  
-- If `wall_solids` or `wall_footprints` are missing, invoke `extrude_walls` or `build_wall_footprints` first.  
-- [reuse skill: extrude-walls-cut-openings-sequence | when: wall_network and door_positions available | provides: walls_with_openings]
+- Observed in trajectory R04:  
+  - `trace_rooms` (step 3) produced `room_boundaries`, followed by `build_floor_slabs` (step 4) to create `floor_slabs`.  
+  - Missing `build_wall_footprints` prevented execution of `generate-walls-with-openings`, leaving `walls_with_openings` unproduced.  
+  - Submission failed because `walls_with_openings` (required for `complete_model`) was never generated.  
 
-**Unresolved Cases:**  
-- **Untested possibility**: Whether `metric_mosaic` (already in starting_stock) is required for `complete_model` validation.  
-- **Evidence rules out**: The failure to publish after `build_floor_slabs` confirms that floors alone are insufficient; walls with openings are mandatory.  
-
-**Trajectory Evidence:**  
-- **R04**: `publish` failed despite `floor_slabs` and `door_positions`, implying `walls_with_openings` (produced by `cut_openings`) was missing.  
-- **Starting_stock** included `split_axes` and `wall_axes`, but no `wall_solids` or `wall_footprints`, suggesting prior steps were skipped.  
+**Untested Possibility vs. Ruled-Out Cases:**  
+- **Untested:** Whether `build_wall_footprints` could have been executed earlier (e.g., before `trace_rooms`) to enable `generate-walls-with-openings`.  
+- **Ruled Out:** The assumption that `floor_slabs` alone suffices for `complete_model` (submission failed despite `floor_slabs` being present).  
 
 **Alternative Explanations:**  
-- The `complete_model` might require `metric_mosaic` calibration, but this was already in starting_stock.  
-- `cut_openings` may depend on `wall_solids` (from `extrude_walls`), which was never executed in this trajectory.
+- Missing `build_wall_footprints` likely stems from misinterpreting dependencies (e.g., assuming `wall_network`/`wall_axes` directly enable wall generation).  
+- `generate-walls-with-openings` requires `wall_footprints` as input; it does not produce `walls_with_openings` without this prerequisite.  
 
-## Workflow
-1. [reuse skill: extrude-walls-cut-openings-sequence | when: wall_network and door_positions available | provides: walls_with_openings]
-
-## Inputs / Expected Context
-- wall_network (from weld_endpoints or similar operations)
-- door_positions (from resolve_door_positions or similar operations)
-
-## Verification
-Confirm walls_with_openings is in the inventory after executing the reuse reference.
-
-## Constraints / Guardrails
-- Must execute extrude-walls-cut-openings-sequence when wall_network and door_positions are available
-- Cannot reuse wall_solids from prior processing (single-use constraint)
-- Requires sufficient work units to complete the sequence
-- Cannot be applied if wall_network or door_positions are missing
-
-## Output
-walls_with_openings (wall solids with scheduled openings cut)
+**Trajectory Evidence:**  
+- R04 steps 1–4 confirm `wall_network` and `door_positions` are insufficient for publication.  
+- The failed `publish` (step 5) validates that `walls_with_openings` is a required artifact not achieved in this instance.

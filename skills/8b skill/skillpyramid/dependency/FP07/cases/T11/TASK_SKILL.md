@@ -3,29 +3,31 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Construct floor slabs for all enclosed rooms using room boundaries and calibration data from the assembled plan.
+Construct floor slabs for every enclosed room by first identifying room boundaries and generating wall footprints, then producing the required `floor_slabs` deliverable.
 
 ## Possible Strategies
-1. Trace room boundaries from the assembled plan to define slab geometries
-2. Build floor slabs using the traced boundaries and existing calibration data
-3. Verify floor slabs are complete before final submission
+1. Use `assembled_plan` to trace room boundaries via `trace_rooms`
+2. Generate wall footprints using `build_wall_footprints` from room boundaries
+3. Construct floor slabs using `build_floor_slabs` with both spatial definitions
+4. Finalize with `publish` once all requirements are met
 
 ## Retrieved Lessons
-- **Room Boundary Dependency**: `trace_rooms` must complete before `build_floor_slabs` (dependency-fp07-r13)
-- **Calibration Context**: Starting stock includes pre-calibrated fragments (`east_metric`, `west_metric`) from `stitch_sheets` (dependency-fp07-r01)
-- **Submission Requirement**: `floor_slabs` must be confirmed in inventory before using `publish` (dependency-fp07-r02)
+- **Mandatory Final Step**: `build_floor_slabs` must occur before `publish` (dependency-fp07-r15)
+- **Dependency Chain**: Requires `trace_rooms` → `build_wall_footprints` → `build_floor_slabs` (dependency-fp07-r01)
+- **Critical Inputs**: Requires `room_boundaries` and `wall_footprints` for valid slab construction (dependency-fp07-r13)
 
 ## Execution Checklist
-1. **Verify Room Boundaries**: Check if `room_boundaries` exists in inventory
-   - If missing: Execute `trace_rooms` using `assembled_plan` as input
-2. **Construct Floor Slabs**: Run `build_floor_slabs` with `room_boundaries` and calibration data
-3. **Confirm Completion**: Use `inspect` to verify `floor_slabs` is in available_outputs
-4. **Final Submission**: Execute `publish` when all required outputs are confirmed
+1. **Confirm Inputs**: Ensure `assembled_plan` is available (starting stock includes this)
+2. **Trace Rooms**: Execute `trace_rooms` to generate `room_boundaries`
+3. **Build Wall Footprints**: Use `build_wall_footprints` with `room_boundaries` to create `wall_footprints`
+4. **Construct Floor Slabs**: Run `build_floor_slabs` using both `room_boundaries` and `wall_footprints`
+5. **Verify Completion**: Confirm `floor_slabs` is in inventory
+6. **Submit Deliverable**: Use `publish` to finalize work order
 
 ## Cautions
-- Requires `assembled_plan` and pre-calibrated fragments (`east_metric`, `west_metric`) in starting stock
-- Must complete `trace_rooms` before `build_floor_slabs` to avoid missing boundaries
-- Ensure no prior failed attempts to build floor slabs (single-use processing rule)
-- Monitor remaining calls and work units for resource constraints
+- Missing `room_boundaries` or `wall_footprints` will block slab construction
+- `build_floor_slabs` is single-use and cannot be reapplied
+- Must complete all prior steps before attempting `publish`
+- Starting stock lacks `wall_footprints` and `room_boundaries`, requiring full dependency chain
 
 Current observations and environment feedback always override this skill.

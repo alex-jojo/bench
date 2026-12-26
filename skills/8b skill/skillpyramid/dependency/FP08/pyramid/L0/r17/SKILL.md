@@ -1,17 +1,25 @@
 ---
 name: dependency-fp08-r17
 description: |
-  Skill: **Cut Openings After Extruding Walls**
+  Provisional Skill: **Cut Openings After Extruding Walls**
 ---
 
-### Skill: **Cut Openings After Extruding Walls**
-**Supported Rule**: To produce `walls_with_openings`, the `cut_openings` tool must be applied after `extrude_walls` to ensure wall solids are modified with scheduled openings.  
-**Applicability**: This rule applies when the target deliverable explicitly requires walls with openings (e.g., `walls_with_openings`), and `extrude_walls` has already generated `wall_solids`.  
-**Unresolved Case**: The trajectory (R17) failed to include `cut_openings`, leading to a rejected submission. This confirms that omitting this step invalidates the deliverable, but it does not rule out alternative paths (e.g., using `resolve_door_positions` first).  
-**Observations**:  
-- Step 5 produced `wall_solids` (extruded walls).  
-- Step 7 attempted `publish` without `walls_with_openings`, which was missing from the inventory.  
-- The absence of `cut_openings` in the trajectory directly correlates with the publication rejection.  
-**Alternative Explanation**: If `resolve_door_positions` had been used before `cut_openings`, it might have influenced opening placement, but this was not tested in the instance.  
+### Provisional Skill: **Cut Openings After Extruding Walls**  
+**Applicability**: When the target deliverable requires `walls_with_openings`, ensure `cut_openings` is executed after `extrude_walls` to produce the required output.  
 
-**Citation**: Trajectory R17 (steps 1–7) demonstrates that `cut_openings` is a required step for the deliverable, as its absence caused the submission to fail.
+**Observations**:  
+- In trajectory **R17**, the sequence reached `wall_solids` (via `extrude_walls`) but omitted `cut_openings`, leaving the required `walls_with_openings` unproduced.  
+- The final `publish` step failed due to missing `walls_with_openings`, confirming that this step is critical for the deliverable.  
+
+**Untested Possibility**:  
+- Could alternative steps (e.g., `resolve_door_positions` or `trace_rooms`) indirectly enable openings?  
+- **Evidence Rules Out**: No tool besides `cut_openings` produces `walls_with_openings`, and the deliverable explicitly requires it.  
+
+**Alternative Explanations**:  
+- If `cut_openings` is unavailable or invalid, other workflows might be needed, but this trajectory does not test such cases.  
+- The sequence up to `extrude_walls` is valid but incomplete without the final cutting step.  
+
+**Rule**:  
+If `wall_solids` is present and `walls_with_openings` is required, execute `cut_openings` next. This step is necessary but not sufficient on its own; ensure all prior dependencies (e.g., `wall_axes`, `wall_network`) are already fulfilled.  
+
+**Caveat**: This skill applies to this instance but does not generalize to all scenarios where `walls_with_openings` might be derived differently.

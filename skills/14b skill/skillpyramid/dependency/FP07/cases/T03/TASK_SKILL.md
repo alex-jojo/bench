@@ -1,32 +1,44 @@
-# Room Floor Slab Generation
+# Room Floor Slab Generation Pipeline  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+## Purpose  
+Generate floor slabs for enclosed rooms by reusing a standardized wall network/room boundary processing pipeline, then producing floor slabs from room boundaries.  
 
-## Purpose
-Generate floor slabs for enclosed rooms using pre-processed wall networks and plan data.
+## When to Use  
+When starting stock includes `assembled_plan`, `wall_axes`, `wall_network`, and `split_axes`, and `floor_slabs` are required for publication. Assumes prior calibration (`east_metric`, `west_metric`) and assembly (`assembled_plan`) are complete.  
 
-## Possible Strategies
-1. Confirm room boundaries are defined via `trace_rooms` if not already present in inventory.
-2. Execute `build_floor_slabs` using confirmed room boundaries.
-3. Verify deliverable completeness by confirming `floor_slabs` in inventory.
-4. Submit final output via `publish` tool.
+## Inputs / Expected Context  
+- `assembled_plan` (from stitch_sheets)  
+- `wall_axes` (from extract_wall_axes)  
+- `split_axes` (from split_intersections)  
+- `wall_network` (from weld_endpoints)  
+- `east_metric` and `west_metric` (from calibration, assumed complete)  
 
-## Retrieved Lessons
-- **dependency-fp07-r13**: Confirmed that `trace_rooms` is required to identify room boundaries before slab generation. Wall network integrity must be validated as it affects slab alignment.
-- **dependency-fp07-r18**: Established that `trace_rooms` is necessary when starting from `wall_axes` and `wall_network`. Room boundary identification is a required intermediate step for floor slab generation.
-- **dependency-fp07-r01**: Highlighted that slab construction depends on room boundaries derived from wall network processing. Redundant calibration or stitching steps are unnecessary when `assembled_plan` is pre-supplied.
+## Workflow  
+1. **Verify Room Boundaries**:  
+   - Use `inspect` to confirm `room_boundaries` is present in the inventory.  
+   - If missing, execute `trace_rooms` (requires `wall_network` and `assembled_plan`) to generate `room_boundaries`.  
 
-## Execution Checklist
-1. **Inspect inventory** to confirm presence of `room_boundaries`. If missing:
-   - Execute `trace_rooms` using `wall_network` from starting_stock.
-2. **Execute `build_floor_slabs`** to generate required output.
-3. **Verify** that `floor_slabs` is in confirmed inventory alongside `assembled_plan` from starting_stock.
-4. **Use `publish`** tool only when all required artifacts (`floor_slabs`, `assembled_plan`) are present.
+2. **Build Floor Slabs**:  
+   - Execute `build_floor_slabs` (requires `room_boundaries` as input) → produces `floor_slabs`.  
 
-## Cautions
-- Do not re-run `weld_endpoints` or `split_intersections` if `wall_network` is already in starting_stock.
-- Avoid recalibrating fragments (`calibrate_east_sheet`, `calibrate_west_sheet`) when `assembled_plan` is pre-supplied.
-- Ensure `trace_rooms` is executed only once; repeating it voids the candidate.
-- Confirm `room_boundaries` explicitly before slab construction to prevent misalignment.
+3. **Publish Final Output**:  
+   - Confirm `floor_slabs` is in the inventory.  
+   - Use `publish` to export the deliverable.  
+
+## Retrieved Lessons  
+- **wall-network-and-room-boundary-processing-pipeline**: Establishes standard processing flow from wall axes to room boundaries.  
+- **dependency-fp07-r13**: Demonstrates floor slab generation workflow with pipeline reuse.  
+- **dependency-fp07-r01**: Shows integration of wall network processing with floor slab construction.  
+
+## Execution Checklist  
+- [ ] Use `inspect` to confirm `room_boundaries` is in the inventory.  
+- [ ] If `room_boundaries` is missing, execute `trace_rooms` (requires `wall_network` and `assembled_plan`).  
+- [ ] Execute `build_floor_slabs` (requires `room_boundaries`).  
+- [ ] Use `publish` when `floor_slabs` is confirmed in the inventory.  
+
+## Cautions  
+- **Avoid Redundant Processing**: Do not rerun completed operations (e.g., `split_intersections`, `weld_endpoints`) as this voids the candidate.  
+- **Inventory Checks**: Always verify `room_boundaries` exists before executing `build_floor_slabs`.  
+- **Resource Constraints**: Prioritize efficiency due to limited work units (`work_units=12`) and calls (`remaining_calls=14`).  
 
 Current observations and environment feedback always override this skill.

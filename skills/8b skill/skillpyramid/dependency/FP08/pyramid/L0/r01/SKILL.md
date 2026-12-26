@@ -1,24 +1,21 @@
 ---
 name: dependency-fp08-r01
 description: |
-  Provisional Skill: **Resolving Door Positions Requires Wall Network and Room Boundaries**
+  Provisional Skill: Door Position Resolution Dependency
 ---
 
-### Provisional Skill: **Resolving Door Positions Requires Wall Network and Room Boundaries**
+### Provisional Skill: Door Position Resolution Dependency  
+**Supported Rule**: To deliver door positions (`door_positions`), the sequence must include calibrating the assembled mosaic (`calibrate_mosaic`), extracting wall axes (`extract_wall_axes`), splitting intersections (`split_intersections`), welding endpoints into a network (`weld_endpoints`), building wall footprints (`build_wall_footprints`), and tracing rooms (`trace_rooms`) before resolving door positions via `resolve_door_positions`.  
 
-**Supported Rules:**  
-In the observed trajectory (R01), the successful resolution of door positions (`resolve_door_positions`) occurred after completing `weld_endpoints`, `build_wall_footprints`, and `trace_rooms`. This implies that the tool `resolve_door_positions` depends on the existence of a coherent wall network (`wall_network`) and room boundaries (`room_boundaries`) to determine model coordinates for openings. The absence of prior steps like `extrude_walls` or `cut_openings` suggests that this instance did not require explicit wall solids or openings to locate doors, but rather relied on structural relationships between walls and rooms.
+**Applicability**: This order is validated in trajectory `R01` (FP08), where these steps incrementally build prerequisites for door position calculation. The final `publish` step succeeds only after `door_positions` is generated, confirming its necessity.  
 
-**Applicability:**  
-This workflow is valid when the following outputs are available:  
-- `wall_network` (from `weld_endpoints`)  
-- `wall_footprints` (from `build_wall_footprints`)  
-- `room_boundaries` (from `trace_rooms`)  
-These artifacts provide the spatial and structural context necessary for associating door positions with the model.  
+**Unresolved Cases**:  
+- **Alternative Paths**: Could `resolve_door_positions` be executed earlier if wall network data (`wall_network`) is precomputed? The evidence does not test this, so it remains untested.  
+- **Tool Redundancy**: Steps like `stitch_sheets` (producing `assembled_plan`) are included in starting_stock, but their role in this task is indirect. Their inclusion may depend on instance-specific requirements.  
 
-**Unresolved Cases:**  
-- **Alternative Path:** If `extrude_walls` or `cut_openings` were used, would `resolve_door_positions` still function? This trajectory does not test this possibility.  
-- **Generalization:** The skill assumes that wall footprints and room boundaries suffice for door positioning, but other configurations (e.g., fragmented plans, non-standard layouts) may require additional steps like calibrating fragments (`calibrate_east_sheet`, `calibrate_west_sheet`) or stitching sheets (`stitch_sheets`).  
+**Observations**:  
+- **Confirmed**: `door_positions` requires wall network and room boundaries as inputs (steps 4–6).  
+- **Rules Out**: Skipping `weld_endpoints` or `trace_rooms` would void the dependency chain, as seen in the irreversible failure of repeated operations.  
+- **Single-Example Limitation**: This trajectory does not establish universal rules; other instances may vary.  
 
-**Citation:**  
-Trajectory R01 demonstrates that `resolve_door_positions` can be executed after `build_wall_footprints` and `trace_rooms`, confirming its viability under these conditions. However, this does not preclude other valid workflows.
+**Citation**: Trajectory `R01` (FP08) demonstrates this sequence as successful, with `process_score` reaching 1.0 upon publication.

@@ -13,68 +13,57 @@ description: Complete work orders using dependencies learned from the current in
 Infer reusable processing and acceptance rules from the supplied work-order histories. Follow the public task/tool interface for the current work order.
 
 
-## Reference Materials
-For detailed workflow patterns, see: [Workflow Patterns](references/workflow-patterns.md) (use when resolving complex dependencies).
-
-
-## Inventory Reuse and Inspection
-1. Use `inspect` first to identify available_outputs in starting_stock.
-2. Reuse existing inventory items (e.g., `assembled_plan`, `wall_network`) to avoid redundant processing.
-3. Validate inventory completeness with `inspect` before calling `publish`.
-
-
-## Structural Processing Dependency Sequence
-Follow this sequence: `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `trace_rooms` → `resolve_door_positions` to build stable structural context before positional data resolution.
-
-
-## Prioritize Calibration for Coordinate Consistency
-Always execute `calibrate_mosaic` on the assembled_plan before structural analysis to ensure spatial alignment across dependent operations.
+## Reference: Workflow Patterns
+See [references/workflow-patterns.md](references/workflow-patterns.md) for detailed dependency diagrams and step-ordering rules.
 
 
 ## Validation Checkpoints
-
-1. **Inventory Audit**: Use `inspect` to cross-reference starting_stock with required deliverables
-2. **Dependency Map**: Create mental model of tool prerequisites (e.g., `cut_openings` requires `door_positions`)
-3. **Submission Readiness**: Only call `publish` when all artifacts are confirmed in inventory
-
-
-## Workflow Example: Wall Openings
-
-For deliverables requiring `walls_with_openings`:
-1. Verify `wall_footprints` exists in starting_stock
-2. Run `extrude_walls` → `resolve_door_positions` → `cut_openings`
-3. Confirm `walls_with_openings` in available_outputs
-4. Call `publish` only after all prerequisites are confirmed
+1. **Starting stock inspection**: Confirm reuse of `wall_network`, `split_axes`, or other pre-existing outputs
+2. **Dependency chain verification**: Ensure all upstream operations (e.g., `extrude_walls` for `cut_openings`) complete successfully
+3. **Final inventory confirmation**: Use `inspect` to verify all required artifacts (e.g., `walls_with_openings`, `metric_mosaic`) are explicitly listed in `available_outputs` before calling `publish`
 
 
-## Core Principles
+## Validate Submission Conditions
+- Before `publish`, confirm all required deliverables are in confirmed inventory:
+  - For `walls_with_openings`: Ensure `cut_openings` completes successfully
+  - For `metric_mosaic`: Verify both `calibrate_east_sheet` and `calibrate_west_sheet` succeed
+  - For room-based deliverables: Confirm `trace_rooms` completes before geometry-dependent outputs
+- Use `inspect` to validate inventory state if dependencies are unclear
 
-- **Reuse existing inventory**: Verify starting_stock for pre-existing artifacts before initiating new processing. Skip operations whose outputs are already present in the confirmed inventory.
-- **Chain dependencies explicitly**: Execute operations in an order that guarantees input availability for downstream tools. Example sequences:
-  - `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` (for wall openings)
-  - `weld_endpoints` → `split_axes` → `trace_rooms` (for room boundary detection)
-- **Prioritize deliverable requirements**: Skip non-essential operations (e.g., `calibrate_east_sheet`, `trace_rooms`) unless directly required for the target output.
+
+## Chain Dependent Operations
+- Execute operations in input-dependent sequences:
+  1. Structural foundation: `build_wall_footprints` → `extrude_walls` → `weld_endpoints` (forms complete `wall_network`)
+  2. Spatial modifiers: `resolve_door_positions` → `cut_openings` (requires completed `wall_solids`)
+  3. Drawing calibration: `stitch_sheets` → `calibrate_east_sheet`/`calibrate_west_sheet` → `calibrate_mosaic`
+- Verify each step's output is available for subsequent operations
+
+
+## Leverage Starting Stock
+- Inspect starting_stock first to identify pre-existing assets like `wall_network`, `split_axes`, and `floor_slabs`
+- Explicitly reuse available_outputs listed in starting_stock to avoid redundant processing
+- Focus only on missing dependencies for the target deliverable
+- Use `inspect` to confirm prior completion of operations like `weld_endpoints` or `stitch_sheets`
+
+
+## Structural Processing Sequence
+Process walls in this order: `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `trace_rooms`. This ensures geometric dependencies are resolved before room boundary identification and downstream operations.
+
+
+## Calibration Priority
+Prioritize calibrating the assembled drawing using `calibrate_mosaic` before spatial analysis. This establishes a consistent coordinate system for all subsequent operations.
 
 
 ## File references/workflow-patterns.md
 
----
-name: workflow-patterns
-description: Detailed examples of successful processing sequences and verification checks.
----
+# Workflow Patterns
 
-# Workflow Patterns Reference
+## Dependency Diagrams
+- **Wall Construction Chain**: `extrude_walls` → `resolve_door_positions` → `cut_openings` → `walls_with_openings`
+- **Floor Slab Generation**: `build_floor_slabs` → `floor_slabs`
+- **Room Boundaries**: `trace_rooms` → `room_boundaries`
 
-## Foundational Geometry Sequence
-1. `extract_wall_axes` → `split_intersections` → `weld_endpoints` → `extrude_walls`
-   *Creates a robust wall network for downstream operations*
-
-## Output Reuse Checklist
-- Always check `starting_stock` for pre-assembled items (e.g., `assembled_plan`, `metric_mosaic`)
-- Avoid reprocessing items already in confirmed inventory
-
-## Pre-Submission Verification
-1. Use `inspect` to list available_outputs and remaining resources
-2. Confirm all required deliverables (e.g., `floor_slabs`, `walls_with_openings`) are in confirmed inventory
-3. Only then call `publish` to finalize the work order
+## Sequence Rules
+- Always validate inventory with `inspect` before high-risk operations.
+- Map tool outputs to deliverables explicitly using tool descriptions.
 

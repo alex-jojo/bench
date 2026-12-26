@@ -1,31 +1,29 @@
 ---
 name: dependency-fp02-r19
 description: |
-  Delegate to extrude-walls-cut-openings-sequence to produce walls_with_openings
+  Cut Openings in Walls (Revised with Shared Subskill)
 ---
 
-# Cut Openings in Wall Solids After Extrusion
+# Cut Openings in Walls  
 
-## Purpose
-Delegate to the extrude-walls-cut-openings-sequence atomic operation to generate walls_with_openings as required by the work order.
+## Purpose  
+Delegate wall-opening fabrication to the shared subskill `generate-walls-with-openings` to ensure consistent production of `walls_with_openings`.  
 
-## When to Use
-When the inventory contains wall_network and door_positions, and walls_with_openings is required for submission.
+## When to Use  
+When `wall_footprints` are available and wall-opening fabrication is required for deliverables.  
 
-## Inputs / Expected Context
-- wall_network (from weld_endpoints or similar operations)
-- door_positions (from resolve_door_positions or similar operations)
+## Inputs / Expected Context  
+- `wall_footprints` (produced by `build_wall_footprints`)  
 
-## Workflow
-1. [reuse skill: extrude-walls-cut-openings-sequence | when: wall_network and door_positions available | provides: walls_with_openings]
+## Workflow  
+1. [reuse skill: generate-walls-with-openings | when: wall_solids and door_positions available | provides: walls_with_openings]  
 
-## Verification
-Confirm walls_with_openings is in the inventory after executing the sequence.
+## Verification  
+Check that `walls_with_openings` is present in the inventory as a prerequisite for `publish`.  
 
-## Constraints / Guardrails
-- Must execute extrude-walls-cut-openings-sequence before attempting submission
-- Requires sufficient work units to complete the sequence
-- Cannot be applied if wall_network or door_positions are missing
+## Constraints / Guardrails  
+- This skill assumes `wall_footprints` are already available; it does not handle their generation.  
+- Reusing `generate-walls-with-openings` with missing inputs will void the candidate.  
 
-## Output
-walls_with_openings (wall solids with scheduled openings cut)
+## Output  
+`walls_with_openings` (wall solids with scheduled openings), generated via the shared subskill.

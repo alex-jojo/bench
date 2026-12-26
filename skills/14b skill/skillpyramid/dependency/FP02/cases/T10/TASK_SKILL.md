@@ -1,33 +1,33 @@
-# Door Position Modeling Sequence
+# Resolve Door Positions in Model Coordinates
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Model-coordinate-resolution task to deliver `door_positions` from source_sheets through calibrated plan assembly and wall network derivation.
+Extract door positions in model coordinates (`door_positions`) from a floor plan starting with source sheets.
 
 ## Possible Strategies
-Follow the calibrated plan assembly workflow: stitch source sheets → calibrate mosaic → extract and process wall axes → resolve door positions using the resulting wall network.
+Assemble the plan from source sheets, extract and process wall geometry, then resolve door positions based on scheduled openings using the `resolve_door_positions` tool directly.
 
 ## Retrieved Lessons
-- dependency-fp02-r01: Requires `assembled_plan` calibration before wall-axis processing
-- dependency-fp02-r07: Wall network must be complete before resolving door positions
-- dependency-fp02-r18: Shared sequence confirms wall network prerequisites for door resolution
+- **dependency-fp02-r01**: Door position resolution depends on wall network processing (requires `wall_network` from `weld_endpoints`).
+- **dependency-fp02-r07**: Door positions require walls-with-openings generation, but this skill optimizes by using `resolve_door_positions` directly.
+- **dependency-fp02-r17**: Floor-plan assembly requires wall-opening fabrication, but this skill focuses only on door position extraction.
 
 ## Execution Checklist
-1. Confirm starting_stock contains source_sheets
-2. [stitch_sheets] to create assembled_plan from source_sheets
-3. [calibrate_mosaic] to produce metric_mosaic from assembled_plan
-4. [extract_wall_axes] to derive wall_axes from metric_mosaic
-5. [split_intersections] to process wall_axes into split_axes
-6. [weld_endpoints] to generate wall_network from split_axes
-7. [resolve_door_positions] to calculate door_positions using wall_network
-8. [inspect] to verify door_positions is in confirmed inventory
-9. [publish] when all required_output is confirmed
+1. **Stitch source sheets** to produce `assembled_plan` (using `stitch_sheets`) if not already in starting_stock.
+2. **Calibrate the plan** to ensure metric alignment (using `calibrate_mosaic`) to produce `metric_mosaic`.
+3. **Extract wall axes** (using `extract_wall_axes`) to produce `wall_axes`.
+4. **Split wall axes at intersections** (using `split_intersections`) to produce `split_axes`.
+5. **Weld endpoints into a wall network** (using `weld_endpoints`) to produce `wall_network`.
+6. **Build wall footprints** (using `build_wall_footprints`) to produce `wall_footprints`.
+7. **Extrude walls into full-height solids** (using `extrude_walls`) to produce `wall_solids`.
+8. **Resolve door positions** in model coordinates (using `resolve_door_positions`) to produce `door_positions`.
+9. **Publish** the deliverable only when `door_positions` is confirmed in inventory.
 
 ## Cautions
-- Wall network must be fully resolved before calling resolve_door_positions
-- Cannot reuse processing steps already in starting_stock
-- Single-use operations void candidates if repeated
-- Must complete all prerequisite processing before submission
+- Avoid repeating completed operations (e.g., re-running `stitch_sheets` or `calibrate_mosaic`).
+- Ensure `wall_network` is fully processed before resolving door positions.
+- Do not skip `extrude_walls` as `resolve_door_positions` depends on `wall_solids`.
+- If `assembled_plan` or `metric_mosaic` are missing, prioritize generating them before wall-axis extraction.
 
 Current observations and environment feedback always override this skill.

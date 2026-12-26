@@ -1,21 +1,19 @@
 ---
 name: dependency-fp07-r20
 description: |
-  Skill: Resolving Door Positions Requires Sequential Wall Preparation
+  Provisional Skill: Door Position Resolution Dependency
 ---
 
-### Skill: Resolving Door Positions Requires Sequential Wall Preparation  
-**Supported Rules:**  
-1. **Dependency Chain:** `resolve_door_positions` requires prior completion of `weld_endpoints` (to create `wall_network`), `build_wall_footprints`, and `trace_rooms` (to generate `room_boundaries`). This sequence was critical in trajectory R20 to produce `door_positions`.  
-2. **Inventory Prerequisites:** The initial inventory (`assembled_plan`, `split_axes`, `wall_axes`, `east_metric`, `west_metric`) must be combined with outputs from `weld_endpoints`, `build_wall_footprints`, and `trace_rooms` to enable `resolve_door_positions`.  
+### Provisional Skill: Door Position Resolution Dependency  
+**Rule:** To deliver `door_positions`, the workflow requires first creating a `wall_network` via `weld_endpoints`, then constructing `wall_footprints`, tracing `room_boundaries`, and finally resolving door positions with `resolve_door_positions`. This sequence ensures spatial alignment between walls and openings.  
 
-**Applicability:**  
-- Valid in cases where wall networks, footprints, and room boundaries are explicitly required for door placement (as in R20).  
-- **Untested Possibility:** Could `resolve_door_positions` bypass `trace_rooms` if room boundaries are inferred from other data?  
-- **Evidence Rules Out:** Missing `wall_network` or `room_boundaries` would prevent `resolve_door_positions` in this instance (confirmed by R20’s step 4 success).  
+**Observations Establish:**  
+- In trajectory **R20**, the successful completion of `weld_endpoints` (step 1) produced `wall_network`, a prerequisite for `resolve_door_positions` (step 4).  
+- The dependency chain `weld_endpoints → build_wall_footprints → trace_rooms → resolve_door_positions` was valid, as evidenced by the availability of intermediate outputs (`wall_network`, `wall_footprints`, `room_boundaries`) before step 4.  
+- The final `publish` action accepted `door_positions` as the required deliverable, confirming the workflow’s correctness for this instance.  
 
-**Unresolved Cases:**  
-- Alternative workflows might exist if `wall_network` or `room_boundaries` are derived differently.  
-- The role of `assembled_plan` and `split_axes` in door positioning remains unspecified.  
+**Untested Possibility:**  
+An alternative sequence might skip `trace_rooms` or reorder `build_wall_footprints` before `weld_endpoints`, but the evidence here rules out such deviations. This instance does not test whether `wall_footprints` alone could suffice for door positioning.  
 
-**Citation:** Trajectory R20 (steps 1–4) confirms the dependency chain; no contradictions observed.
+**Unresolved Case:**  
+If `wall_network` were missing, `resolve_door_positions` would fail. However, this trajectory confirms that `wall_network` is sufficient when combined with `wall_footprints` and `room_boundaries`. Other configurations (e.g., using only `wall_solids` or `split_axes`) remain untested.

@@ -1,40 +1,44 @@
-# Enclosed Room Floor Slab Generation
+# Floor Slab Generation for Enclosed Rooms  
 
-This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
+This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.  
 
-## Purpose
-Architectural floor plan generation focused on delivering floor slabs for enclosed rooms using source sheets as input.
+## Purpose  
+Generate `floor_slabs` for every enclosed room from source sheets in a construction workflow.  
 
-## Possible Strategies
-1. Calibrate drawing fragments (east/west sheets) and assemble them into a unified plan
-2. Build wall footprints from source sheets
-3. Extract and process wall axes to form continuous wall networks
-4. Trace room boundaries from wall networks
-5. Construct floor slabs based on room boundaries
+## Possible Strategies  
+Process source sheets into a calibrated plan, identify room boundaries via wall networks, and generate floor slabs using room definitions. Key steps include calibration, plan assembly, wall-axis processing, room tracing, and slab generation.  
 
-## Retrieved Lessons
-- **dependency-fp02-r02**: Confirmed that `room_boundaries` is a required prerequisite for `build_floor_slabs`
-- **dependency-fp02-r15**: Validated that `build_floor_slabs` must be executed after `extrude-walls-cut-openings-sequence` if walls_with_openings are needed
-- **dependency-fp02-r11**: Demonstrated the necessity of wall-axis processing (`extract_wall_axes` → `split_intersections` → `weld_endpoints`) before room tracing
+## Retrieved Lessons  
+- **dependency-fp02-r05**: Delivering floor slabs requires processing enclosed rooms from source sheets.  
+- **dependency-fp02-r11**: Floor slab generation depends on room boundary identification via wall-axis processing.  
+- **dependency-fp02-r15**: Floor slabs must be generated after wall-opening operations (even if not directly required).  
 
-## Execution Checklist
-1. [inspect] Verify starting_stock contains source_sheets
-2. [calibrate_east_sheet] Process east fragment
-3. [calibrate_west_sheet] Process west fragment
-4. [stitch_sheets] Register fragments in common frame
-5. [build_wall_footprints] Construct wall footprints from source sheets
-6. [extract_wall_axes] Extract wall axes across the plan
-7. [split_intersections] Split axes at crossings and junctions
-8. [weld_endpoints] Join coincident endpoints into wall network
-9. [trace_rooms] Identify enclosed rooms and their boundaries
-10. [build_floor_slabs] Generate floor slabs using room boundaries
-11. [publish] Export deliverable when floor_slabs is confirmed in inventory
+## Execution Checklist  
+1. **Calibrate source sheets**:  
+   - Use `calibrate_east_sheet` and `calibrate_west_sheet` to produce `east_metric` and `west_metric`.  
+   - Use `stitch_sheets` to register fragments into `assembled_plan`.  
 
-## Cautions
-- Avoid repeating calibration steps if source sheets are already processed
-- Ensure wall footprints are built before slab generation
-- Verify assembled_plan is complete before final submission
-- Cannot reuse prior wall_solids (single-use constraint)
-- Requires sufficient work units to complete all operations
+2. **Extract and process wall axes**:  
+   - Use `extract_wall_axes` on `assembled_plan` to produce `wall_axes`.  
+   - Use `split_intersections` to resolve crossings, producing `split_axes`.  
+
+3. **Form wall network**:  
+   - Use `weld_endpoints` to join coincident endpoints, producing `wall_network`.  
+
+4. **Identify room boundaries**:  
+   - Use `trace_rooms` on `wall_network` to produce `room_boundaries`.  
+
+5. **Generate floor slabs**:  
+   - Use `build_floor_slabs` with `room_boundaries` to produce `floor_slabs`.  
+
+6. **Verify deliverable completeness**:  
+   - Confirm `floor_slabs` is in inventory.  
+   - Use `publish` to submit the deliverable.  
+
+## Cautions  
+- Ensure source sheets are properly calibrated before assembly (`stitch_sheets` requires `east_metric` and `west_metric`).  
+- Avoid repeating operations (e.g., re-running `calibrate_east_sheet` if `east_metric` already exists).  
+- `build_floor_slabs` depends on `room_boundaries` and cannot proceed without it.  
+- Publication fails if `floor_slabs` is missing, even if other artifacts are present.  
 
 Current observations and environment feedback always override this skill.

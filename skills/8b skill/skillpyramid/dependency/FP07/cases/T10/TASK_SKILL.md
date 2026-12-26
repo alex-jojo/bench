@@ -1,35 +1,38 @@
-# Door Position Resolution Dependency
+# Door Position Resolution from Source Sheets
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates by establishing the required architectural dependencies and processing sequence
+Resolve scheduled door positions in model coordinates from fragmented architectural drawings using sequential processing of source sheets.
 
 ## Possible Strategies
-1. Assemble source sheets into a common coordinate system using stitching and calibration
-2. Extract and resolve wall axes/network to establish spatial relationships
-3. Generate wall solids with accurate geometry
-4. Locate scheduled openings in model coordinates using wall network and room boundaries
+1. Assemble fragmented source sheets into a unified plan
+2. Calibrate fragments for metric alignment
+3. Extract and process wall axes
+4. Construct wall network and extrude walls
+5. Cut openings based on door schedules
+6. Resolve door positions in model coordinates
 
 ## Retrieved Lessons
-- **Wall Network Dependency**: `resolve_door_positions` requires a complete wall network (`wall_network`) produced by `split_intersections` and `weld_endpoints`
-- **Geometry Foundation**: Wall solids (`wall_solids`) must be extruded from wall footprints before door positioning
-- **Room Boundaries**: Room boundaries (`room_boundaries`) from `trace_rooms` provide spatial context for door placement
-- **Coordinate Alignment**: Sheet calibration (`calibrate_east_sheet`, `calibrate_west_sheet`) ensures consistent metric systems
+- **Wall Extrusion Dependency**: `extrude_walls` must precede `cut_openings` to create wall solids (dependency-fp07-r09)
+- **Axis Processing**: `split_intersections` and `weld_endpoints` are required to form usable wall networks (dependency-fp07-r03)
+- **Calibration Independence**: `calibrate_east_sheet`/`calibrate_west_sheet` are not required if `assembled_plan` is already available (dependency-fp07-r03)
+- **Direct Resolution**: `resolve_door_positions` is the final step but requires `walls_with_openings` as input (dependency-fp07-r07)
 
 ## Execution Checklist
-1. Confirm `assembled_plan` exists (from `stitch_sheets`)  
-2. Verify `wall_network` is available (from `split_intersections`/`weld_endpoints`)  
-3. Ensure `wall_solids` are generated (from `extrude_walls`)  
-4. Validate `room_boundaries` are defined (from `trace_rooms`)  
-5. Execute `resolve_door_positions` when all prerequisites are met  
-6. Publish `door_positions` only after successful resolution  
+1. **Stitch Sheets**: `stitch_sheets` to create `assembled_plan` from source_sheets
+2. **Extract Axes**: `extract_wall_axes` to identify wall lines
+3. **Split Axes**: `split_intersections` to handle crossing lines
+4. **Weld Endpoints**: `weld_endpoints` to form continuous wall network
+5. **Extrude Walls**: `extrude_walls` to create 3D wall solids
+6. **Cut Openings**: `cut_openings` to mark door openings in walls
+7. **Resolve Positions**: `resolve_door_positions` to calculate model coordinates
+8. **Publish Output**: `publish` when `door_positions` is confirmed
 
 ## Cautions
-- Missing wall network voids door position resolution  
-- Incomplete geometry (e.g., unextruded walls) creates invalid coordinates  
-- Coordinate system mismatches between sheets cause positioning errors  
-- Skipping calibration steps results in inconsistent metrics  
-- Always inspect inventory before critical operations  
+- Missing any prerequisite output (e.g., `wall_solids`) will void the process
+- Calibration steps are unnecessary if `assembled_plan` is already available
+- Sequential execution is critical - reversing steps will fail
+- Always verify available_outputs before each action
 
 Current observations and environment feedback always override this skill.

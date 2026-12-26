@@ -1,29 +1,31 @@
-# Floor Slab Construction from Wall Network
+# Floor Slab Construction Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Generate floor slabs for all enclosed rooms using an existing wall network and room boundaries, following a validated sequential processing framework.
+Generate floor slabs for all enclosed rooms using pre-existing wall network data and room boundaries.
 
 ## Possible Strategies
-1. **Verify Wall Network Completeness**: Confirm `wall_network` is available from starting stock.
-2. **Trace Room Boundaries**: Use `trace_rooms` to generate `room_boundaries` from the wall network.
-3. **Build Floor Slabs**: Execute `build_floor_slabs` using room boundaries to create slabs for all enclosed spaces.
+1. Verify room boundaries are defined using `trace_rooms` if missing
+2. Construct floor slabs using `build_floor_slabs` with wall network data
+3. Finalize with `publish` once floor slabs are confirmed
 
 ## Retrieved Lessons
-- **Dependency-fp08-r12**: `trace_rooms` must precede `build_floor_slabs` to define slab boundaries.
-- **Complete-model-assembly-chain**: Sequential execution ensures structural integrity; skipping steps risks invalidating the candidate.
-- **Dependency-fp08-r08**: `build_floor_slabs` is explicitly required; its absence causes publication failure.
+- **Wall Network Dependency**: Requires complete `wall_network` from starting stock (already available)
+- **Room Boundary Requirement**: Must trace rooms (`trace_rooms`) to define `room_boundaries` before slab construction
+- **Sequential Construction**: Wall network → room boundaries → floor slabs (as per dependency-fp08-r13)
 
 ## Execution Checklist
-- **Confirm Inventory**: Ensure `wall_network` is present (starting stock includes this).
-- **Trace Rooms**: Execute `trace_rooms` to produce `room_boundaries` (required for slab construction).
-- **Build Slabs**: Run `build_floor_slabs` after room boundaries are defined.
-- **Verify Completion**: Check `floor_slabs` is in `available_outputs` before using `publish`.
+- [ ] **Inspect Inventory**: Confirm `wall_network` is present (from starting stock)
+- [ ] **Check Room Boundaries**: If `room_boundaries` missing, execute `trace_rooms`
+- [ ] **Build Floor Slabs**: Run `build_floor_slabs` using wall network data
+- [ ] **Verify Completion**: Confirm `floor_slabs` is in inventory
+- [ ] **Publish Deliverable**: Use `publish` when all required outputs (`floor_slabs`, `assembled_plan`, `metric_mosaic`) are available
 
 ## Cautions
-- **Missing Boundaries**: If `room_boundaries` are absent, `build_floor_slabs` will fail. Ensure `trace_rooms` completes successfully.
-- **Resource Limits**: Monitor remaining work units (12 available) and calls (14 remaining). `build_floor_slabs` costs 1 work unit.
-- **Order Sensitivity**: Do not omit `trace_rooms` before `build_floor_slabs`; this violates the validated dependency chain.
+- Assumes `wall_network` is complete (already in starting stock)
+- Requires `room_boundaries` for accurate slab placement; trace rooms if missing
+- Do not omit `trace_rooms` - floor slabs depend on room boundaries for alignment
+- Ensure all required outputs are present before using `publish`
 
 Current observations and environment feedback always override this skill.

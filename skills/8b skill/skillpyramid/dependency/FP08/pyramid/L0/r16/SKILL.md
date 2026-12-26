@@ -1,23 +1,29 @@
 ---
 name: dependency-fp08-r16
 description: |
-  Provisional Skill: Sequential Processing for Complete Model Assembly
+  Provisional Skill: Constructing a Complete Floor-Plan Model
 ---
 
-### Provisional Skill: Sequential Processing for Complete Model Assembly  
-**Supported Rules**:  
-1. **Extrude Walls First**: `extrude_walls` must precede `cut_openings` to generate `wall_solids`, which are required for openings.  
-2. **Room Boundaries Before Floors**: `trace_rooms` (producing `room_boundaries`) must occur before `build_floor_slabs` to define floor slab extents.  
-3. **Door Positions Dependency**: `resolve_door_positions` must precede `cut_openings` to provide coordinates for openings.  
-4. **Final Publication**: `publish` requires all artifacts (`assembled_plan`, `floor_slabs`, `walls_with_openings`, etc.) to be present.  
+### Provisional Skill: Constructing a Complete Floor-Plan Model  
+**Supported Rules:**  
+1. **Sequential Dependency:** To achieve the `complete_model` deliverable, the following operations must be executed in this order:  
+   - `extrude_walls` → `trace_rooms` → `build_floor_slabs` → `resolve_door_positions` → `cut_openings` → `publish`.  
+   - This sequence ensures wall solids (`wall_solids`) are available for room boundary tracing (`room_boundaries`), floor slabs (`floor_slabs`) are built, door positions (`door_positions`) are resolved, and openings are cut (`walls_with_openings`) before final publication.  
 
-**Observations**:  
-- Trajectory **R16** successfully completes the task by following this sequence, with no irreversible failures.  
-- `cut_openings` depends on `resolve_door_positions` and `wall_solids` (from `extrude_walls`), confirming dependencies.  
-- `build_floor_slabs` is applied after `trace_rooms`, aligning with room-boundary-defined floor areas.  
+2. **Intermediate Outputs as Prerequisites:**  
+   - `wall_solids` (from `extrude_walls`) is required for `trace_rooms` and subsequent steps.  
+   - `room_boundaries` (from `trace_rooms`) and `floor_slabs` (from `build_floor_slabs`) are critical for validating the completeness of the model.  
+   - `door_positions` (from `resolve_door_positions`) and `walls_with_openings` (from `cut_openings`) are necessary for the final `complete_model`.  
 
-**Unresolved Cases**:  
-- **Alternative Order**: Could `stitch_sheets` or `calibrate_mosaic` be inserted earlier? The evidence does not rule this out, as starting_stock includes `assembled_plan` and `metric_mosaic` pre-emptively.  
-- **Parallel Processing**: Might `calibrate_east_sheet`/`calibrate_west_sheet` be executed in parallel? The trajectory does not test this, so it remains untested.  
+**Applicability:**  
+This workflow applies to instances where the starting stock includes `assembled_plan`, `metric_mosaic`, `wall_axes`, `wall_network`, and `wall_footprints` (as in trajectory R16). It assumes the target deliverable requires full-height walls, room boundaries, floor slabs, and door openings.  
 
-**Applicability**: Valid for instances with starting_stock including `assembled_plan`, `metric_mosaic`, `split_axes`, `wall_axes`, `wall_footprints`, and `wall_network`. Not universally applicable without further testing.
+**Unresolved Cases:**  
+- **Alternative Sequences:** A different order (e.g., building floors before extruding walls) might fail due to missing dependencies (e.g., `wall_solids` required for `trace_rooms`). However, this trajectory does not test such alternatives.  
+- **Variability in Inputs:** If starting stock lacks `wall_network` or `split_axes`, the workflow might require additional steps (e.g., `weld_endpoints` or `split_intersections`), which are not tested here.  
+
+**Citations:**  
+- Trajectory R16 shows all steps succeed with the stated order, achieving a `process_score` of 1.0 and `task_success`: `true`.  
+- Observations confirm each step’s output is critical for the next (e.g., `wall_solids` enables `trace_rooms`, and `door_positions` enables `cut_openings`).  
+
+**Note:** This skill is provisional and applies only to the conditions observed in R16. Other workflows may require adjustments based on differing starting stocks or deliverable requirements.

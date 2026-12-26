@@ -1,38 +1,34 @@
 ---
 name: dependency-fp02-r01
 description: |
-  Provisional Skill: Door Position Workflow with Wall-Opening Fabrication
+  Provisional Skill: Resolve Door Positions via Wall Network Processing
 ---
 
-# Door Position Workflow with Wall-Opening Fabrication
+# Resolve Door Positions via Wall Network Processing
 
-## Purpose
-Deliver `door_positions` for a floor plan and optionally produce `walls_with_openings` by processing `assembled_plan` through a calibrated wall-axis workflow, delegating the extrusion and cutting sequence to a shared atomic operation.
+## Purpose  
+Derive door positions in model coordinates (`door_positions`) by calibrating the plan, processing wall axes, and reusing wall-opening generation logic.
 
-## When to Use
-When processing an `assembled_plan` to derive door positions and optionally fabricate walls with openings, ensuring metric consistency and connected wall networks.
+## When to Use  
+When `assembled_plan` is available and `wall_network` is required to resolve door locations in model coordinates.
 
-## Inputs / Expected Context
-- assembled_plan (from stitch_sheets or similar operations)
-- calibrate_mosaic must be executed first to ensure metric alignment
-- wall_network and door_positions are prerequisites for optional wall-opening fabrication
+## Inputs / Expected Context  
+- `assembled_plan` (from `stitch_sheets` or similar)  
+- `wall_footprints` (from prior wall definition steps)  
 
-## Workflow
-1. [reuse skill: calibrate-mosaic | when: assembled_plan available | provides: metric_mosaic]
-2. [reuse skill: extract-wall-axes | when: metric_mosaic available | provides: wall_axes]
-3. [reuse skill: split-intersections | when: wall_axes available | provides: split_axes]
-4. [reuse skill: weld-endpoints | when: split_axes available | provides: wall_network]
-5. [reuse skill: resolve-door-positions | when: wall_network available | provides: door_positions]
-6. [reuse skill: extrude-walls-cut-openings-sequence | when: wall_network and door_positions available | provides: walls_with_openings]
+## Workflow  
+1. Execute `calibrate_mosaic` to produce `metric_mosaic` for consistent scaling.  
+2. Run `extract_wall_axes` → `split_intersections` → `weld_endpoints` to generate `wall_network`.  
+3. [reuse skill: generate-walls-with-openings | when: wall_footprints are available | provides: walls_with_openings]  
+4. Submit via `publish` once `door_positions` is confirmed in inventory.  
 
-## Verification
-Confirm `door_positions` is in inventory after step 5. If `walls_with_openings` is required, verify it exists after step 6.
+## Verification  
+Confirm `door_positions` is in the inventory before proceeding to publication.  
 
-## Constraints / Guardrails
-- `calibrate_mosaic` must precede all wall-axis operations
-- `split_intersections` is optional if wall axes are non-intersecting
-- `extrude-walls-cut-openings-sequence` requires wall_network and door_positions as explicit inputs
-- Cannot reuse wall_solids from prior processing (single-use constraint)
+## Constraints / Guardrails  
+- `calibrate_mosaic` must precede wall-axis extraction to ensure metric alignment.  
+- Reusing `generate-walls-with-openings` assumes `wall_footprints` are available (not generated here).  
+- This skill does not handle wall-opening fabrication; it focuses on resolving door positions.  
 
-## Output
-door_positions (model coordinates of scheduled openings), optionally walls_with_openings (wall solids with scheduled openings cut)
+## Output  
+`door_positions` (model coordinates of scheduled openings).

@@ -1,21 +1,28 @@
 ---
 name: dependency-fp08-r18
 description: |
-  Provisional Skill: Wall Extrusion and Door Openings
+  Skill: Wall and Floor Completion Requires Door Openings and Floor Slabs
 ---
 
-### Provisional Skill: Wall Extrusion and Door Openings  
-**Supported Rule:**  
-To achieve the required deliverable (`complete_model`), wall extrusion (`extrude_walls`) must be followed by `cut_openings` and `resolve_door_positions` to incorporate scheduled door openings.  
+### Skill: Wall and Floor Completion Requires Door Openings and Floor Slabs  
+**Applicability**: When extruding walls to produce `wall_solids`, subsequent steps must include resolving door positions (`resolve_door_positions`) and cutting openings (`cut_openings`) to fulfill the `complete_model` requirement. Building floor slabs (`build_floor_slabs`) is also mandatory.  
 
-**Applicability:**  
-This rule applies in cases where the target deliverable explicitly requires door openings (e.g., `complete_model` in this instance). The trajectory `R18` failed because `cut_openings` and `resolve_door_positions` were omitted, leaving walls without openings.  
+**Observations**:  
+- Trajectory R18 achieved `wall_solids` but failed to publish due to missing `floor_slabs` and `walls_with_openings`.  
+- The `publish` step was rejected, confirming that `complete_model` requires all scheduled door openings and floor slabs.  
+- The sequence `extract_wall_axes → split_intersections → weld_endpoints → build_wall_footprints → extrude_walls` is valid but incomplete without door/opening steps.  
 
-**Unresolved Cases:**  
-- If the deliverable does not require door openings (e.g., a non-residential structure), this step may be unnecessary.  
-- Alternative workflows might use `stitch_sheets` or `calibrate_mosaic` to address gaps, but this trajectory’s failure rules out such substitutions for this instance.  
+**Untested Possibility**:  
+- Could `resolve_door_positions` and `cut_openings` be optional if door placements are inferred from `assembled_plan`?  
+- Could `build_floor_slabs` be omitted if floors are implied by `metric_mosaic`?  
 
-**Citation:**  
-Trajectory `R18` (step 6) failed publication due to missing door openings, despite `wall_solids` being present. This confirms that `cut_openings` and `resolve_door_positions` are prerequisites for `complete_model` in this context.  
+**Evidence Rules Out**:  
+- The rejection of `publish` in R18 confirms that `floor_slabs` and `walls_with_openings` are explicitly required for `complete_model`.  
+- Missing `door_positions` (a prerequisite for `cut_openings`) invalidates the workflow, as no tool in the trajectory addressed door scheduling.  
 
-**Note:** This rule is provisional and applies only to the observed conditions in `FP08`.
+**Alternative Explanations**:  
+- The absence of `resolve_door_positions` might stem from unrecorded prior steps (e.g., pre-existing door data).  
+- `build_floor_slabs` could be redundant if floors are derived from `metric_mosaic`, but this is unverified.  
+
+**Provisional Rule**:  
+After extruding walls (`wall_solids`), always execute `resolve_door_positions → cut_openings → build_floor_slabs` before publishing. This pattern aligns with R18’s failure and ensures compliance with the `complete_model` requirement.

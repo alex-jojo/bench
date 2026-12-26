@@ -1,37 +1,37 @@
 ---
 name: dependency-fp02-r09
 description: |
-  Revised Floor-Plan Model Assembly with Shared Wall-Opening Sequence
+  Floor-Plan Model Assembly Workflow with Shared Wall-Opening Fabrication
 ---
 
-# Floor-Plan Model Assembly with Shared Workflow
+# Floor-Plan Model Assembly Workflow
 
-## Purpose
-Assemble floor-plan models by reusing the standardized extrude-walls-cut-openings-sequence to generate walls_with_openings, then trace rooms and build floor slabs for final submission.
+## Purpose  
+Assemble a complete floor-plan model by integrating wall-opening fabrication, room boundary tracing, and floor slab generation, leveraging the shared `generate-walls-with-openings` atomic operation.
 
-## When to Use
-When preparing the complete_model deliverable and wall_network is available but walls_with_openings are not yet generated.
+## When to Use  
+When assembling a floor-plan model requiring walls_with_openings, room_boundaries, and floor_slabs, with pre-existing `assembled_plan` and `metric_mosaic` in inventory.
 
-## Inputs / Expected Context
-- wall_network (from weld_endpoints or equivalent operations)
+## Inputs / Expected Context  
+- `assembled_plan` (from `stitch_sheets`)  
+- `metric_mosaic` (from `calibrate_mosaic`)  
+- `wall_footprints` (from `build_wall_footprints`)  
 
-## Workflow
-1. [reuse skill: extrude-walls-cut-openings-sequence | when: wall_network available | provides: walls_with_openings]
-2. trace_rooms (room_boundaries)
-3. build_floor_slabs (floor_slabs)
-4. publish (complete_model)
+## Workflow  
+1. **[reuse skill: generate-walls-with-openings | when: wall_footprints available | provides: walls_with_openings]**  
+2. Run `trace_rooms` using `walls_with_openings` to generate `room_boundaries`.  
+3. Execute `build_floor_slabs` with `room_boundaries` as input to produce `floor_slabs`.  
+4. Validate `publish` prerequisites: `floor_slabs`, `walls_with_openings`, `assembled_plan`, and `metric_mosaic` must all be confirmed in inventory.  
 
-## Verification
-Confirm all of the following are in inventory:
-- walls_with_openings (from shared sequence)
-- room_boundaries (from trace_rooms)
-- floor_slabs (from build_floor_slabs)
+## Verification  
+- Confirm `walls_with_openings` is generated via the shared operation.  
+- Ensure `room_boundaries` and `floor_slabs` are present before submission.  
+- Verify `assembled_plan` and `metric_mosaic` are pre-existing in inventory.  
 
-## Constraints / Guardrails
-- Must execute extrude-walls-cut-openings-sequence before tracing rooms
-- Requires sufficient work units to complete the shared sequence
-- Cannot be applied if wall_network is missing
-- door_positions are generated internally by the shared sequence and not required as input
+## Constraints / Guardrails  
+- `generate-walls-with-openings` must complete before `trace_rooms` (room boundaries depend on wall geometry).  
+- `build_floor_slabs` cannot proceed without `room_boundaries`.  
+- `publish` is blocked if any required inventory item is missing.  
 
-## Output
-complete_model (floor-plan model with walls, rooms, and slabs ready for submission)
+## Output  
+`complete_model` (validated floor-plan model with walls, rooms, and slabs).

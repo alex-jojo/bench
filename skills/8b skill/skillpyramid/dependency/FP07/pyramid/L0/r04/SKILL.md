@@ -1,27 +1,22 @@
 ---
 name: dependency-fp07-r04
 description: |
-  Provisional Skill:
+  Skill: Wall Openings Require Extrusion and Cutting
 ---
 
-### Provisional Skill:  
-**Rule:** To produce `walls_with_openings`, the sequence `extrude_walls` → `resolve_door_positions` → `cut_openings` is required.  
+### Skill: Wall Openings Require Extrusion and Cutting  
+**Applicability**: When the target deliverable is `walls_with_openings`, the required processing sequence involves first generating full-height wall solids (`extrude_walls`) and then cutting openings using resolved door positions (`cut_openings`).  
 
-**Applicability:** This rule applies when the target deliverable is `walls_with_openings`, and the inventory includes `wall_footprints` (to enable `extrude_walls`) and no prior `walls_with_openings` (to avoid redundancy).  
+**Observations**:  
+- The trajectory failed to produce `walls_with_openings` because neither `extrude_walls` nor `cut_openings` were executed.  
+- The inventory included `wall_network`, `split_axes`, and `door_positions`, but these are prerequisites, not the final deliverable.  
+- `resolve_door_positions` was used, but without `wall_solids` (from `extrude_walls`), `cut_openings` could not complete.  
 
-**Observations:**  
-- In trajectory R04, `walls_with_openings` was never generated. The steps executed (`trace_rooms`, `build_floor_slabs`, `resolve_door_positions`, `publish`) omitted `extrude_walls` and `cut_openings`, which are prerequisites for the target output.  
-- The `resolve_door_positions` step produced `door_positions`, but without `wall_solids` (from `extrude_walls`), `cut_openings` could not proceed.  
-- The `publish` step failed because `walls_with_openings` was absent from the inventory.  
+**Untested Possibility**:  
+- Could `cut_openings` operate on pre-existing wall footprints (`wall_footprints`) instead of wall solids? The evidence does not confirm or refute this, as the trajectory did not attempt it.  
 
-**Untested Possibility:**  
-- Could `cut_openings` operate without `extrude_walls` (i.e., directly on `wall_footprints`)? The evidence does not confirm or refute this, as the trajectory did not attempt it.  
+**Rule**:  
+- `walls_with_openings` requires `extrude_walls` → `cut_openings`. This sequence is implied by tool dependencies but not explicitly validated in this instance.  
 
-**Rule Exclusion:**  
-- The trajectory rules out using `build_floor_slabs` or `trace_rooms` as direct pathways to `walls_with_openings`, as these steps did not contribute to the required output.  
-
-**Alternative Explanations:**  
-- If `wall_solids` were already present in the starting stock (not stated), `cut_openings` might have been viable. However, the starting stock lists `wall_footprints`, not `wall_solids`, implying `extrude_walls` is necessary.  
-- The failure could also stem from insufficient work units or call limits, but the rejection was explicitly tied to missing outputs.  
-
-**Citation:** Trajectory R04 (steps 1–4) demonstrates the necessity of `extrude_walls` and `cut_openings` for `walls_with_openings`, while excluding other steps.
+**Caveat**:  
+- A single failure does not prove this is the only valid path. Alternative workflows (e.g., modifying footprints directly) remain possible but untested.

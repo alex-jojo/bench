@@ -1,30 +1,25 @@
-# Door Position Resolution
+# Resolve Door Positions from Network
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Resolve door positions in model coordinates using pre-existing wall network and axis data to fulfill the target deliverable.
+Resolve door positions in model coordinates using pre-existing wall network and split axes from the assembled plan.
 
 ## Possible Strategies
-1. Confirm wall_network and split_axes are available from starting stock
-2. Execute resolve_door_positions to generate door_positions
-3. Verify door_positions meets quality standards
-4. Publish the final deliverable
+Leverage the existing wall_network and split_axes to determine door positions through direct calibration using the assembled_plan's metrics.
 
 ## Retrieved Lessons
-- From dependency-fp07-r12: resolve_door_positions requires wall_network and room_boundaries, but room_boundaries are not in starting stock
-- From dependency-fp07-r07: resolve_door_positions requires wall_axes and calibrated sheets (east_metric, west_metric) which are available
-- From sequential-processing-complete-model-assembly: resolve_door_positions must precede cut_openings and requires wall_network
+- **dependency-fp07-r03**: Use wall network and axes for door positioning without requiring additional calibration steps.
+- **dependency-fp07-r09**: Ensure wall extrusion and opening cuts are not needed here since the required outputs are already available in the starting stock.
 
 ## Execution Checklist
-- [ ] Inspect available_outputs to confirm wall_network and split_axes are present
-- [ ] Execute resolve_door_positions (requires wall_network and split_axes)
-- [ ] Verify door_positions is in confirmed inventory
-- [ ] Use publish tool when door_positions is available
+1. **Inspect Inventory**: Confirm that `wall_network` and `split_axes` are present in the inventory.
+2. **Resolve Door Positions**: Execute `resolve_door_positions` to generate `door_positions` using the `assembled_plan` metrics.
+3. **Publish Deliverable**: Use `publish` to submit the `door_positions` once it is available.
 
 ## Cautions
-- Requires wall_network and split_axes to be available; missing inputs will block processing
-- Ensure no prior attempts to resolve door_positions have been made (single-use rule)
-- Verify all required outputs are present before submission
+- Assumes `wall_network` contains necessary endpoints for accurate door positioning.
+- Requires `assembled_plan` for coordinate alignment; ensure it is present in the inventory.
+- No need for additional calibration steps as `assembled_plan` is already available.
 
 Current observations and environment feedback always override this skill.

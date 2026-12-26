@@ -1,37 +1,47 @@
 ---
 name: dependency-fp02-r06
 description: |
-  Wall Opening Fabrication Workflow with Reused Sequence
+  Provisional Skill: Wall Model Construction with Openings
 ---
 
-# Wall Opening Fabrication Workflow
+### Provisional Skill: Wall Model Construction with Openings
+
+**Observed Dependencies (from trajectory R06):**  
+1. **`split_intersections`** (on `wall_axes`) must precede **`weld_endpoints`** to form a connected wall network.  
+2. **`build_wall_footprints`** requires `wall_network` (from `weld_endpoints`) to generate wall base geometry.  
+3. **`extrude_walls`** depends on `wall_footprints` to create full-height wall solids.  
+4. **`resolve_door_positions`** must occur before **`cut_openings`** to define openings in model coordinates.  
+5. **`cut_openings`** on `wall_solids` (post-extrusion) produces the final `walls_with_openings` required for delivery.  
+
+**Applicability:**  
+- Starting inventory included `assembled_plan`, `wall_axes`, and `metric_mosaic`, bypassing calibration/sheet-stitching steps.  
+- Submission via **`publish`** is valid only when `walls_with_openings` is confirmed in inventory.  
+
+**Unresolved Cases:**  
+- Untested possibilities: Could `trace_rooms` or `build_floor_slabs` be omitted? (Not ruled out by this trajectory.)  
+- Alternative orders: Could `resolve_door_positions` precede `extrude_walls`? (Not validated here; depends on input availability.)  
+
+**Note:** This trajectory does not confirm universal rules (e.g., "always require `split_intersections` first"), only the sequence that succeeded in this case.
 
 ## Purpose
-Execute wall-opening fabrication by reusing the standardized extrude-walls-cut-openings-sequence to produce walls_with_openings.
+Delegate wall-opening generation to the shared `generate-walls-with-openings` skill, which encapsulates the sequence `extrude_walls` → `resolve_door_positions` → `cut_openings`.
 
 ## When to Use
-When processing wall axes through a trajectory requiring walls_with_openings, with wall_axes in starting_stock and prior calibration of drawing fragments.
+When `wall_footprints` (from `build_wall_footprints`) are available, to produce `walls_with_openings` for deliverables requiring wall openings.
 
 ## Inputs / Expected Context
-- wall_axes (from extract_wall_axes or similar operations)
-- assembled_plan and metric_mosaic (from prior calibration)
-- wall_network (generated via split_intersections → weld_endpoints → build_wall_footprints)
-- door_positions (from resolve_door_positions or similar operations)
+- `wall_footprints` (produced by `build_wall_footprints`)  
 
 ## Workflow
-1. [reuse skill: split-intersections | when: wall_axes available | provides: split_axes]
-2. [reuse skill: weld-endpoints | when: split_axes available | provides: wall_network]
-3. [reuse skill: build-wall-footprints | when: wall_network available | provides: wall_footprints]
-4. [reuse skill: extrude-walls-cut-openings-sequence | when: wall_network and door_positions available | provides: walls_with_openings]
+[reuse skill: generate-walls-with-openings | when: wall_footprints available | provides: walls_with_openings]
 
 ## Verification
-Confirm walls_with_openings is in inventory after executing the full workflow sequence.
+Confirm `walls_with_openings` is in the inventory before proceeding to publication.
 
 ## Constraints / Guardrails
-- Requires prior calibration of drawing fragments (assembled_plan and metric_mosaic)
-- Cannot reuse wall_solids from prior processing (single-use constraint)
-- Must maintain execution order: split_intersections → weld_endpoints → build_wall_footprints before invoking the shared sequence
-- Requires sufficient work units to complete all operations
+- `cut_openings` cannot be repeated; reusing it with missing inputs voids the candidate.  
+- This skill assumes `wall_footprints` are already available; it does not handle their generation.  
+- The shared `generate-walls-with-openings` skill ensures `extrude_walls` precedes `resolve_door_positions`.  
 
 ## Output
-walls_with_openings (wall solids with scheduled openings cut)
+`walls_with_openings` (wall solids with scheduled openings).

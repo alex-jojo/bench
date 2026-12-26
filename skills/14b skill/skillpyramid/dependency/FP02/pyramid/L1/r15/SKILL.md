@@ -1,33 +1,33 @@
 ---
 name: dependency-fp02-r15
 description: |
-  Provisional Skill: Build Floor Slabs for Enclosed Rooms
+  Ensure floor_slabs via build_floor_slabs after wall-opening generation
 ---
 
-# Build Floor Slabs for Enclosed Rooms
+# Floor Slab Dependency with Reuse
 
-## Purpose
-Execute the core workflow of generating floor slabs for enclosed rooms by reusing the extrude-walls-cut-openings-sequence atomic operation.
+## Purpose  
+Generate `floor_slabs` by reusing wall-opening fabrication and ensuring it precedes submission.  
 
-## When to Use
-When the required output is floor_slabs and the inventory contains wall_network and room_boundaries, but walls_with_openings are not yet available.
+## When to Use  
+When `floor_slabs` is required for deliverables, after wall-opening generation (`walls_with_openings`) but before submission.  
 
-## Inputs / Expected Context
-- wall_network (from weld_endpoints or similar operations)
-- room_boundaries (from trace_rooms or similar operations)
+## Inputs / Expected Context  
+- `walls_with_openings` (produced by `generate-walls-with-openings`)  
+- `wall_network` (from wall footprint assembly)  
+- `split_axes` (from wall axis extraction)  
 
-## Workflow
-1. [reuse skill: extrude-walls-cut-openings-sequence | when: wall_network available | provides: walls_with_openings]
-2. [reuse skill: build_floor_slabs | when: walls_with_openings and room_boundaries available | provides: floor_slabs]
+## Workflow  
+1. [reuse skill: generate-walls-with-openings | when: wall_solids and door_positions available | provides: walls_with_openings]  
+2. Execute `build_floor_slabs` using `walls_with_openings` and contextual wall data to produce `floor_slabs`.  
 
-## Verification
-Confirm floor_slabs is in the inventory after executing both steps in sequence.
+## Verification  
+Confirm `floor_slabs` is in the inventory before submission.  
 
-## Constraints / Guardrails
-- Must execute extrude-walls-cut-openings-sequence before build_floor_slabs
-- Cannot reuse walls_with_openings from prior processing (single-use constraint)
-- Requires sufficient work units to complete both operations
-- Cannot be applied if wall_network or room_boundaries are missing
+## Constraints / Guardrails  
+- `generate-walls-with-openings` must complete before invoking `build_floor_slabs`.  
+- Reusing `generate-walls-with-openings` ensures consistent wall-opening generation across workflows.  
+- `build_floor_slabs` depends on `walls_with_openings` and cannot proceed without it.  
 
-## Output
-floor_slabs (floor slabs for enclosed rooms)
+## Output  
+`floor_slabs` (room floor slabs required for deliverables).

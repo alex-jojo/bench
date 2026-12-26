@@ -1,47 +1,33 @@
 ---
 name: dependency-fp02-r02
 description: |
-  Provisional Skill: **Room Boundaries Enable Floor Slab Construction with Wall Openings**
+  Provisional Skill: Floor Slab Generation Dependency
 ---
 
-### Provisional Skill: **Room Boundaries Enable Floor Slab Construction with Wall Openings**
+# Provisional Skill: Floor Slab Generation Dependency
 
-**Supported Rule:**  
-To deliver floor slabs for enclosed rooms, the `trace_rooms` operation must first generate `room_boundaries` (observed in step 7 of trajectory R02). This output is required to trigger `build_floor_slabs` (which produces the target `floor_slabs`). The failure to submit in R02 occurred because `floor_slabs` were never generated, despite completing `trace_rooms`. The revised workflow now ensures wall-opening fabrication is completed before slab construction.
+## Purpose
+Ensure `floor_slabs` are generated after `room_boundaries` via `build_floor_slabs`, and reuse wall-opening fabrication logic where applicable.
 
-**Applicability:**  
-- **Required Precondition:** `room_boundaries` must be in the inventory before invoking `build_floor_slabs`.  
-- **Observed Dependency:** In R02, `trace_rooms` was executed (producing `room_boundaries`), but `build_floor_slabs` was omitted. This explains the missing `floor_slabs` and the rejected submission.  
-
-**Unresolved Cases:**  
-- The trajectory does not confirm whether `build_floor_slabs` requires additional inputs beyond `room_boundaries` (e.g., `walls_with_openings`).  
-- Alternative paths (e.g., reusing `wall_footprints` instead of `room_boundaries`) are not tested here.  
-
-**Evidence:**  
-- Trajectory R02 shows `trace_rooms` succeeded (step 7) but `build_floor_slabs` was never called.  
-- The submission failed because `floor_slabs` were absent from the inventory.  
-
-**Actionable Insight:**  
-In future tasks, after confirming `room_boundaries` via `trace_rooms`, invoke the `extrude-walls-cut-openings-sequence` to ensure `walls_with_openings` are available, then call `build_floor_slabs` to satisfy the deliverable.
-
-## Workflow
-1. Execute `trace_rooms` to generate `room_boundaries` (required input for floor slab construction).
-2. [reuse skill: extrude-walls-cut-openings-sequence | when: wall_network and door_positions available | provides: walls_with_openings]
-3. Invoke `build_floor_slabs` using `room_boundaries` and `walls_with_openings` as inputs.
+## When to Use
+When `room_boundaries` are present but `floor_slabs` are missing, and wall-opening generation is required for deliverables.
 
 ## Inputs / Expected Context
-- `wall_network` (from prior wall assembly operations)
-- `door_positions` (from door scheduling operations)
-- `room_boundaries` (from `trace_rooms`)
+- `room_boundaries` (produced by `trace_rooms`)
+- `wall_footprints` (produced by `build_wall_footprints`)
+
+## Workflow
+1. Execute `trace_rooms` to generate `room_boundaries`.
+2. [reuse skill: generate-walls-with-openings | when: wall_footprints available | provides: walls_with_openings]
+3. Call `build_floor_slabs` to produce `floor_slabs` from `room_boundaries`.
 
 ## Verification
-Confirm both `room_boundaries` and `walls_with_openings` are in the inventory before executing `build_floor_slabs`. Verify `floor_slabs` is generated and submitted.
+Confirm `floor_slabs` and `walls_with_openings` are in the inventory before publication.
 
 ## Constraints / Guardrails
-- Must execute `trace_rooms` before `extrude-walls-cut-openings-sequence`
-- Requires `wall_network` and `door_positions` to be available for the wall-opening sequence
-- Cannot reuse prior `walls_with_openings` (single-use constraint)
-- Requires sufficient work units to complete all operations
+- `build_floor_slabs` must be called explicitly after `trace_rooms` (no automatic derivation).
+- Reuse of `generate-walls-with-openings` assumes `wall_footprints` are already available.
+- This skill does not handle wall network assembly or door-position calibration.
 
 ## Output
-`floor_slabs` (room floor slabs, dependent on completed wall-opening sequence)
+`floor_slabs` (room floor slabs) and `walls_with_openings` (wall solids with openings).

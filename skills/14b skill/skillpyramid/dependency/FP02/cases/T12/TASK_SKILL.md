@@ -1,29 +1,45 @@
-# Complete Floor-Plan Model
+# Complete Floor-Plan Model Assembly
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Deliver `complete_model` by generating `floor_slabs` and `walls_with_openings` from existing wall footprints and door positions, ensuring all required outputs are confirmed before submission.
+Architectural-model-assembly: Deliver a complete floor-plan model with room floors and walls containing all scheduled door openings.
 
 ## Possible Strategies
-Leverage existing `wall_footprints` and `door_positions` to generate walls with openings and floor slabs through a sequence of extrusion, cutting, and slab construction, then verify inventory for submission.
+1. Confirm wall_solids are present (via extrude_walls if needed)
+2. Generate walls_with_openings using preprocessed door_positions
+3. Construct floor_slabs for room boundaries
+4. Validate all required model components are complete
 
 ## Retrieved Lessons
-- **dependency-fp02-r20** ensures `build_floor_slabs` precedes wall-opening fabrication if needed, but existing `wall_footprints` allow direct extrusion.
-- **dependency-fp02-r01** confirms `door_positions` must be integrated with wall-opening fabrication through `cut_openings`.
-- **dependency-fp02-r16** prioritizes floor slab and wall-opening generation as final steps, ensuring all required artifacts are present before submission.
-- **dependency-fp02-r04** verifies `complete_model` inventory requirements by confirming `walls_with_openings` and `floor_slabs` are present.
+- **dependency-fp02-r12**: Assembled plan components require coordinated wall-network and door-position processing
+- **generate-walls-with-openings**: Walls_with_openings requires wall_solids + door_positions as prerequisites
+- **dependency-fp02-r06**: Wall model construction depends on metric calibration and network topology
 
 ## Execution Checklist
-1. **Extrude walls** from `wall_footprints` to generate `wall_solids` (requires `extrude_walls`).
-2. **Cut scheduled openings** in `wall_solids` using `door_positions` to produce `walls_with_openings` (requires `cut_openings`).
-3. **Build floor slabs** using `room_boundaries` to generate `floor_slabs` (requires `build_floor_slabs`).
-4. **Verify inventory** contains `walls_with_openings` and `floor_slabs` before calling `publish`.
+1. **Verify wall_solids availability**:
+   - If not present, execute `extrude_walls` using existing `wall_footprints` from starting_stock
+   - Confirm `wall_solids` appears in inventory (via inspect)
+
+2. **Generate walls_with_openings**:
+   - Reuse [generate-walls-with-openings] skill when:
+     - `wall_solids` (from extrude_walls) is available
+     - `door_positions` (from starting_stock) is confirmed
+   - This step produces `walls_with_openings`
+
+3. **Construct floor slabs**:
+   - Execute `build_floor_slabs` (no inputs required)
+   - Confirm `floor_slabs` appears in inventory
+
+4. **Final validation**:
+   - Ensure `walls_with_openings` and `floor_slabs` are in confirmed inventory
+   - Verify all starting_stock artifacts (assembled_plan, room_boundaries, etc.) are present
+   - Execute `publish` only when all required outputs are confirmed
 
 ## Cautions
-- Avoid reprocessing existing `wall_footprints` or `door_positions` as they are already in starting_stock.
-- Ensure `extrude_walls` and `cut_openings` are executed in sequence to produce valid `walls_with_openings`.
-- Confirm sufficient `work_units` (12 available) to complete all operations.
-- Do not submit before both `floor_slabs` and `walls_with_openings` are confirmed in inventory.
+- Avoid reprocessing already-completed operations like extrude_walls or stitch_sheets
+- Verify resource constraints (work_units) before final submission
+- Do not repeat operations that would void the candidate (e.g., re-running build_floor_slabs)
+- Ensure door_positions are not regenerated if already present in starting_stock
 
 Current observations and environment feedback always override this skill.

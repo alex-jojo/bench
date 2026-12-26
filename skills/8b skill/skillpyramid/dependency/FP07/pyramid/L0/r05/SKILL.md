@@ -1,22 +1,19 @@
 ---
 name: dependency-fp07-r05
 description: |
-  Provisional Skill: Wall Openings Require Extrusion Before Cutting
+  Provisional Skill: Wall Openings Require Extrusion and Door Resolution
 ---
 
-### Provisional Skill: Wall Openings Require Extrusion Before Cutting  
+### Provisional Skill: Wall Openings Require Extrusion and Door Resolution  
+**Applicability**: When the target deliverable is `walls_with_openings`, the sequence must include `extrude_walls` to generate `wall_solids`, followed by `resolve_door_positions` to determine openings, and finally `cut_openings` to produce the required output.  
 
-**Supported Rules:**  
-1. **Extrude Walls First:** To produce `walls_with_openings`, the wall solids (`wall_solids`) must be generated via `extrude_walls` before applying `cut_openings`.  
-   - **Applicability:** This is inferred from the absence of `wall_solids` in the trajectory's available outputs (steps 1–6 only include `wall_network`, not `wall_solids`). The `cut_openings` tool requires wall solids as input, which were never created in this instance.  
-   - **Unresolved Case:** The trajectory skipped `extrude_walls`, suggesting an untested possibility that `wall_network` could directly enable `cut_openings`. However, the failure at `trace_rooms` (step 7) rules out this alternative, as the candidate was voided, indicating dependency on prior steps.  
+**Observations**:  
+- The trajectory failed at `trace_rooms` (step 7), which was unnecessary for the deliverable `walls_with_openings`.  
+- The missing steps `extrude_walls` and `cut_openings` were not executed, leaving the required output unproduced.  
+- `trace_rooms` was incorrectly applied, suggesting an untested possibility that room boundaries are prerequisite for openings. However, the evidence rules out this dependency for the current task.  
 
-2. **Trace Rooms is Irrelevant to Openings:** The `trace_rooms` step (step 7) was unnecessary for the target output `walls_with_openings`.  
-   - **Evidence:** The task failed after this step, and the required output `walls_with_openings` was never produced. This confirms that `trace_rooms` is unrelated to the deliverable and does not contribute to the workflow.  
+**Unresolved Cases**:  
+- The role of `trace_rooms` in other workflows (e.g., room-based designs) remains untested.  
+- Alternative paths (e.g., using `build_wall_footprints` instead of `stitch_sheets`) could yield different outcomes but are not validated here.  
 
-**Alternative Explanations:**  
-- **Missing Step:** The trajectory omitted `extrude_walls`, which could have generated `wall_solids` to enable `cut_openings`. This remains untested in this instance but is a logical prerequisite for the target output.  
-- **Invalid Path:** Using `trace_rooms` instead of `cut_openings` led to failure, confirming that `trace_rooms` is not part of the correct sequence for this task.  
-
-**Citation:**  
-- Trajectory R05: The failure at step 7 (voided candidate) and absence of `wall_solids` in available outputs (steps 1–6) establish that `extrude_walls` was missing. The use of `trace_rooms` instead of `cut_openings` is explicitly ruled out by the task failure.
+**Citation**: Trajectory `R05` (FP07) demonstrates that skipping `extrude_walls` and `cut_openings` prevents achieving the target, while `trace_rooms` is irrelevant to the deliverable.

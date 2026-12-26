@@ -1,42 +1,41 @@
-# Wall Opening Delivery Workflow
+# Wall Model with Openings Construction
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Model-assembly-delivery: Deliver walls_with_openings by executing required processing steps in dependency order.
+Architectural modeling to deliver walls with scheduled openings, using shared pipelines for wall network and room boundary processing.
 
 ## Possible Strategies
-1. Verify starting_stock contains necessary components (source_sheets, west_metric)
-2. Generate missing components through calibration and sheet stitching
-3. Process wall axes and endpoints to form wall network
-4. Build wall footprints and extrude walls
-5. Resolve door positions and cut openings
-6. Confirm deliverable in inventory before publication
+1. Calibrate missing drawing fragments (east_metric if absent)
+2. Stitch fragments into a unified plan
+3. Process wall axes through shared pipeline to form network topology
+4. Generate wall solids and locate door positions
+5. Cut openings in wall solids using resolved positions
 
 ## Retrieved Lessons
-- From dependency-fp07-r04: Extrude walls before cutting openings (extrude_walls must precede cut_openings)
-- From model-assembly-coordination: Verify inventory dependencies before processing (check available_outputs for required intermediates)
-- From dependency-fp07-r17: Ensure metric calibration and sheet registration if required (stitch_sheets requires both east_metric and west_metric)
+- **dependency-fp07-r06**: Shared pipeline reuse for wall networks and room boundaries ensures efficient processing of wall axes and footprints
+- **dependency-fp07-r11**: Calibration workflow aligns drawing fragments and ensures metric consistency before door positioning
+- **dependency-fp07-r16**: Completion workflow confirms required outputs (walls_with_openings and floor_slabs) must be verified before submission
 
 ## Execution Checklist
-1. [Check] Confirm starting_stock contains source_sheets and west_metric
-2. [If missing] Calibrate east fragment using calibrate_east_sheet to produce east_metric
-3. [If missing] Stitch sheets using stitch_sheets (requires both east_metric and west_metric) to produce assembled_plan
-4. [If missing] Extract wall axes using extract_wall_axes
-5. [If missing] Split intersections using split_intersections to produce split_axes
-6. [If missing] Weld endpoints using weld_endpoints to produce wall_network
-7. [If missing] Build wall footprints using build_wall_footprints
-8. [If missing] Extrude walls using extrude_walls to produce wall_solids
-9. [If missing] Resolve door positions using resolve_door_positions to produce door_positions
-10. [Execute] Cut openings using cut_openings (requires wall_solids and door_positions)
-11. [Verify] Confirm walls_with_openings is in available_outputs
-12. [Finalize] Use publish tool only when walls_with_openings is confirmed
+1. **Check Starting Stock**: Confirm west_metric is available (already present per task instruction)
+2. **Calibrate East Fragment**: If east_metric is missing, execute `calibrate_east_sheet`
+3. **Stitch Fragments**: Use `stitch_sheets` with source_sheets and calibrated metrics to produce assembled_plan
+4. **Extract Wall Axes**: Run `extract_wall_axes` to get wall_axes
+5. **Process Wall Network**: 
+   - Execute `split_intersections` → `weld_endpoints` → `build_wall_footprints` → `trace_rooms` 
+   - This creates wall_network and room_boundaries (shared pipeline)
+6. **Generate Wall Solids**: Use `extrude_walls` with wall_network to produce wall_solids
+7. **Resolve Door Positions**: Run `resolve_door_positions` using room_boundaries to get door_positions
+8. **Cut Openings**: Execute `cut_openings` with wall_solids and door_positions to produce walls_with_openings
+9. **Verify Inventory**: Confirm walls_with_openings is in available_outputs
+10. **Publish Deliverable**: Use `publish` when all required outputs are confirmed
 
 ## Cautions
-- Do not repeat completed operations (check episode_completed_operations)
-- Ensure both east_metric and west_metric are present before stitching sheets
-- Verify door_positions input exists before executing cut_openings
-- Publication requires explicit verification of walls_with_openings in inventory
-- Processing order must follow dependencies: calibration → sheet stitching → axes processing → wall network → wall generation → door positioning → opening cut
+- Avoid re-calibrating west_metric as it's already in starting_stock
+- Verify wall_network completion before extruding walls
+- Ensure door_positions are resolved before cutting openings
+- Do not repeat operations already in starting_stock (e.g., west_metric)
+- Submission via `publish` is only valid when walls_with_openings is confirmed in inventory
 
 Current observations and environment feedback always override this skill.

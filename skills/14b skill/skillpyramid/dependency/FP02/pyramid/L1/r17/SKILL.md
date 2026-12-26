@@ -1,36 +1,24 @@
 ---
 name: dependency-fp02-r17
 description: |
-  Provisional Skill: Floor-Plan Model Assembly with Reused Wall-Opening Sequence
+  Provisional Skill: Floor-Plan Model Assembly with Reused Wall-Opening Fabrication
 ---
 
-# Floor-Plan Model Assembly with Reused Wall-Opening Sequence
+### Provisional Skill: Floor-Plan Model Assembly
 
-## Purpose
-Deliver a complete floor-plan model with rooms, walls, and door openings by reusing a standardized wall-opening sequence.
+**Supported Rule**:  
+To deliver a complete floor-plan model with rooms and walls including door openings, **build wall footprints** → [reuse skill: generate-walls-with-openings | when: wall_solids and door_positions available | provides: walls_with_openings] → **trace rooms** → **build floor slabs** is a valid sequence when starting with `assembled_plan`, `door_positions`, and `wall_network` in the inventory. This sequence ensures all required artifacts (`walls_with_openings`, `room_boundaries`, `floor_slabs`) are produced before submission.
 
-## When to Use
-When starting_stock includes `assembled_plan`, `door_positions`, and `wall_network`, and the goal is to produce `walls_with_openings`, `floor_slabs`, and `room_boundaries`.
+**Applicability**:  
+- **Observations**: Trajectory R17 confirmed that these steps completed the deliverable with `publish` acceptance. The starting stock included `assembled_plan`, `door_positions`, and `wall_network`, which are prerequisites for `extrude_walls` (via `generate-walls-with-openings`) and `cut_openings` (via `generate-walls-with-openings`).  
+- **Dependencies**: `generate-walls-with-openings` requires `wall_network` (for `extrude_walls`) and `door_positions` (for `resolve_door_positions`). `trace_rooms` depends on `wall_axes` (already in starting stock).  
 
-## Inputs / Expected Context
-- `assembled_plan` (from `stitch_sheets` or similar operations)
-- `door_positions` (from `resolve_door_positions`)
-- `wall_network` (from `weld_endpoints` or similar operations)
+**Unresolved Cases**:  
+- **Untested Possibilities**: Alternative sequences (e.g., `stitch_sheets` → `calibrate_mosaic` first) might also work if starting stock differs.  
+- **Evidence-Ruled-Out Cases**: Repeating operations (e.g., re-running `build_wall_footprints`) would void the candidate, as confirmed by the "single-use" rule in the context.  
 
-## Workflow
-1. **Build wall footprints** (`build_wall_footprints`) to establish foundational wall geometry.  
-2. [reuse skill: extrude-walls-cut-openings-sequence | when: wall_network and door_positions available | provides: walls_with_openings]  
-3. **Trace enclosed rooms** (`trace_rooms`) to define room boundaries.  
-4. **Construct floor slabs** (`build_floor_slabs`) based on room boundaries.  
-5. **Publish** the final model once all required artifacts (`walls_with_openings`, `floor_slabs`, `room_boundaries`) are confirmed in inventory.  
+**Caveats**:  
+This rule applies only to instances where `assembled_plan`, `door_positions`, and `wall_network` are pre-existing. Other starting stocks may require `stitch_sheets` or `calibrate_east/west_sheet` first.  
 
-## Verification
-Confirm `walls_with_openings`, `floor_slabs`, and `room_boundaries` are in the inventory before publishing.
-
-## Constraints / Guardrails
-- Cannot reuse prior `wall_solids` (single-use constraint)
-- Requires sufficient work units to complete all operations
-- Must follow sequence: `build_wall_footprints` → `extrude-walls-cut-openings-sequence` → `trace_rooms` → `build_floor_slabs`
-
-## Output
-Final floor-plan model with `walls_with_openings`, `floor_slabs`, and `room_boundaries` confirmed in inventory.
+**Trajectory Reference**:  
+- R17: Steps 1–6 confirmed the sequence, with `process_score` reaching 1.0 upon successful `publish`.

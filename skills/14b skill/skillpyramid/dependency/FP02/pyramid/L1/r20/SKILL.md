@@ -1,54 +1,36 @@
 ---
 name: dependency-fp02-r20
 description: |
-  Provisional Skill: Floor-Plan Model Completion with Reused Wall-Opening Sequence
+  Provisional Skill: Floor-Plan Model Assembly Workflow (with shared wall-opening generation)
 ---
 
-### Provisional Skill: Floor-Plan Model Completion with Reused Wall-Opening Sequence
+# Floor-Plan Model Assembly Workflow
 
-**Established Rules from Observations (Trajectory R20):**  
-1. **Sequence Dependency**:  
-   - `build_floor_slabs` must precede `build_wall_footprints` and the wall-opening sequence to ensure foundational elements are in place before wall construction.  
-   - The wall-opening sequence (`extrude-walls-cut-openings-sequence`) must be called after `build_wall_footprints` to ensure wall_network is available.  
+## Purpose  
+Assemble a complete floor-plan model with walls, floors, and openings by integrating foundational construction and shared wall-opening generation.
 
-2. **Required Artifacts for Submission**:  
-   - The deliverable `complete_model` requires:  
-     - `floor_slabs` (produced by `build_floor_slabs`).  
-     - `walls_with_openings` (produced by `extrude-walls-cut-openings-sequence`).  
-   - All intermediate outputs (e.g., `wall_solids`, `door_positions`) must be confirmed in inventory before calling `publish`.  
+## When to Use  
+When `assembled_plan`, `wall_network`, and `room_boundaries` are in `starting_stock`, and wall-opening generation requires `walls_with_openings` for deliverable completeness.
 
-3. **Irreversible Processing**:  
-   - Repeating any step (e.g., re-running `build_floor_slabs`) voids the candidate.  
-   - Steps like `extrude-walls-cut-openings-sequence` consume work units and cannot be skipped.  
+## Inputs / Expected Context  
+- `assembled_plan` (from `stitch_sheets`)  
+- `wall_network` (from `weld_endpoints`)  
+- `room_boundaries` (from `trace_rooms`)  
+- `starting_stock` artifacts (e.g., `floor_slabs`, `wall_footprints`)  
 
-**Untested Possibilities**:  
-- Could `resolve_door_positions` be deferred until after `extrude_walls`? (Not ruled out, but trajectory R20 resolved positions before extrusion.)  
-- Might `stitch_sheets` or `calibrate_mosaic` be required for `assembled_plan`? (Starting stock included `assembled_plan`, so untested.)  
+## Workflow  
+1. Execute `build_floor_slabs` (no inputs) to create the room floor slabs.  
+2. Execute `build_wall_footprints` (no inputs) to construct the wall footprints.  
+3. [reuse skill: generate-walls-with-openings | when: wall_footprints available | provides: walls_with_openings]  
 
-**Evidence-Ruled-Out Cases**:  
-- Repeating `build_wall_footprints` after `extrude-walls-cut-openings-sequence` would void the candidate (per trajectory R20’s irreversible failure rule).  
-- Submitting before `walls_with_openings` is confirmed would fail (trajectory R20 only called `publish` after all required outputs were present).  
+## Verification  
+Confirm `walls_with_openings`, `floor_slabs`, and all `starting_stock` artifacts are in inventory before invoking `publish`.
 
-**Alternative Explanations Preserved**:  
-- The order of `split_intersections` and `weld_endpoints` might vary if `wall_network` were not pre-existing in starting stock.  
-- `calibrate_east_sheet`/`calibrate_west_sheet` may be optional if `metric_mosaic` is already validated.  
+## Constraints / Guardrails  
+- `build_floor_slabs` must precede `extrude_walls` (via the reused skill).  
+- Repeating operations (e.g., re-running `build_floor_slabs`) voids the candidate.  
+- `publish` succeeds only when `walls_with_openings`, `floor_slabs`, and all `starting_stock` artifacts are confirmed in inventory.  
+- Untested: Whether `trace_rooms` or `split_intersections` could be omitted if `room_boundaries` and `split_axes` are already in `starting_stock`.  
 
-This skill applies to instance `FP02` and similar floor-plan tasks requiring slab/wall construction with openings. Further testing is needed to confirm generalizability.
-
-## Workflow
-1. [reuse skill: build_floor_slabs | when: initial state | provides: floor_slabs]
-2. [reuse skill: build_wall_footprints | when: floor_slabs available | provides: wall_network]
-3. [reuse skill: extrude-walls-cut-openings-sequence | when: wall_network available | provides: walls_with_openings]
-
-## Verification
-Confirm `walls_with_openings` is in the inventory after executing the wall-opening sequence.
-
-## Constraints / Guardrails
-- Must execute `build_floor_slabs` before `build_wall_footprints` and the wall-opening sequence
-- Cannot reuse `wall_solids` from prior processing (single-use constraint)
-- Requires sufficient work units to complete the wall-opening sequence
-- Cannot be applied if `wall_network` is missing
-- The wall-opening sequence must be called in its entirety as an atomic operation
-
-## Inputs / Expected Context
-- wall_network (from weld_endpoints or similar operations)
+## Output  
+Complete floor-plan model with `floor_slabs`, `walls_with_openings`, and all `starting_stock` artifacts confirmed in inventory.

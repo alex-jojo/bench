@@ -3,30 +3,53 @@
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Assemble a complete floor-plan model (complete_model) containing room floors and walls with all scheduled door openings from source sheets.
+Construction-modeling task to deliver a complete_model containing room floors and walls with all scheduled door openings, using source_sheets as starting_stock.
 
 ## Possible Strategies
-Coordinate interdependent operations: calibrate drawing fragments, construct floor slabs, resolve door positions before cutting openings, and verify all required outputs before submission.
+1. Calibrate drawing fragments to establish metric alignment
+2. Process wall axes through a standardized pipeline to define room boundaries
+3. Build structural elements (floors and walls) in sequence with required dependencies
+4. Integrate door openings after resolving their model coordinates
 
 ## Retrieved Lessons
-- **dependency-fp07-r16** confirms floor slabs must be built after room boundaries are traced, and door positions must be resolved before cutting openings.
-- **model-assembly-coordination** emphasizes inventory verification and the sequence: axes processing → wall network → room tracing → component generation.
-- **dependency-fp07-r14** explicitly requires resolving door positions before cutting openings to ensure accurate placement.
-- **model-assembly-workflow** outlines the full sequence: wall axes processing → wall network → room boundaries → floor slabs → door positions → wall openings.
+- **Wall Network Pipeline**: Use split_intersections → weld_endpoints → build_wall_footprints → trace_rooms to generate room_boundaries (from wall-network-and-room-boundary-processing-pipeline)
+- **Floor Slab Dependency**: build_floor_slabs requires room_boundaries as input (from dependency-fp07-r16)
+- **Door Position Sequence**: resolve_door_positions must precede cut_openings (from dependency-fp07-r06)
+- **Submission Requirements**: publish only when floor_slabs and walls_with_openings are both confirmed (from dependency-fp07-r16)
 
 ## Execution Checklist
-1. **Verify source_sheets availability** and calibrate fragments using `stitch_sheets` and `calibrate_mosaic` if needed.
-2. **Process wall axes**: Use `extract_wall_axes` → `split_intersections` → `weld_endpoints` to create a connected wall network.
-3. **Trace room boundaries** using `trace_rooms` to define spatial enclosures.
-4. **Build floor slabs** using `build_floor_slabs` based on room boundaries.
-5. **Resolve door positions** with `resolve_door_positions` to map openings to model coordinates.
-6. **Cut openings** in wall solids using `cut_openings` (requires pre-existing `wall_solids` from starting_stock).
-7. **Verify inventory** contains `floor_slabs`, `walls_with_openings`, and `metric_mosaic` before executing `publish`.
+1. [Inspect starting_stock] Confirm source_sheets availability
+2. Calibrate fragments:
+   - calibrate_east_sheet (if east_metric not in inventory)
+   - calibrate_west_sheet (if west_metric not in inventory)
+3. Stitch fragments:
+   - stitch_sheets (requires east_metric + west_metric)
+4. Extract wall axes:
+   - extract_wall_axes
+5. Process wall network:
+   - split_intersections (requires wall_axes + assembled_plan)
+   - weld_endpoints (requires split_axes)
+   - build_wall_footprints (requires wall_network)
+   - trace_rooms (requires wall_footprints)
+6. Build floor slabs:
+   - build_floor_slabs (requires room_boundaries)
+7. Resolve door positions:
+   - resolve_door_positions (requires room_boundaries)
+8. Prepare wall solids:
+   - extrude_walls (if wall_solids not in starting_stock)
+9. Cut openings:
+   - cut_openings (requires wall_solids + door_positions)
+10. Final verification:
+    - Confirm inventory contains floor_slabs and walls_with_openings
+11. Submit:
+    - publish (only when all required outputs are confirmed)
 
 ## Cautions
-- Avoid repeating completed operations (e.g., re-running `extrude_walls` if `wall_solids` already exist).
-- Ensure `resolve_door_positions` is executed before `cut_openings` to prevent misaligned openings.
-- Confirm all required outputs (`floor_slabs`, `walls_with_openings`, `metric_mosaic`) are explicitly listed in available_outputs before submission.
-- Respect single-use processing constraints to prevent order voiding.
+- Never repeat operations that have already been completed (single-use processing)
+- Ensure assembled_plan is fully calibrated before wall processing
+- Verify door_positions are resolved before cutting openings
+- Maintain inventory state checks between operations
+- If wall_solids are missing from starting_stock, extrude_walls becomes mandatory
+- Resource constraints: 12 work_units available, 14 remaining calls
 
 Current observations and environment feedback always override this skill.

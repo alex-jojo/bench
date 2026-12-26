@@ -1,44 +1,33 @@
-# Wall Openings Sequential Processing
+# Wall Openings Workflow
 
 This skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.
 
 ## Purpose
-Orchestrate the sequential execution of wall extrusion, door position resolution, and opening cutting to deliver walls_with_openings.
+Deliver walls with all scheduled openings cut by sequentially extruding walls from a network, resolving door positions using axis data, and cutting openings.
 
 ## Possible Strategies
-1. **Extrude Wall Network**: Convert `wall_network` to `wall_solids` using `extrude_walls`  
-2. **Resolve Door Positions**: Use `split_axes` and `wall_axes` to determine door placements via `resolve_door_positions`  
-3. **Cut Openings**: Apply `cut_openings` to `wall_solids` using `door_positions`  
+1. **Build Wall Footprints**: Since `wall_footprints` is not in the starting stock, use `build_wall_footprints` to generate it.
+2. **Extrude Walls**: Use `extrude_walls` with `wall_footprints` (newly created) and `wall_network` (from starting stock) to produce `wall_solids`.
+3. **Resolve Door Positions**: Leverage `split_axes` (from starting stock) to determine door positions via `resolve_door_positions`.
+4. **Cut Openings**: Apply door positions to `wall_solids` using `cut_openings` to produce `walls_with_openings`.
+5. **Publish**: Submit the final deliverable once `walls_with_openings` is confirmed in inventory.
 
 ## Retrieved Lessons
-- **Extrusion Dependency**: `extrude_walls` is required to generate `wall_solids` before openings can be cut (dependency-fp08-r04)  
-- **Positioning Sequence**: `resolve_door_positions` must occur after `split_intersections` and before `cut_openings` (dependency-fp08-r05)  
-- **Inventory Validation**: Starting stock includes `wall_network` and `split_axes` to satisfy prerequisites (complete-model-assembly-chain)  
+- **dependency-fp08-r06**: Prioritize axis processing (`split_intersections`, `extract_wall_axes`) and extrusion before openings. However, `split_axes` is already in starting stock, so `split_intersections` is skipped.
+- **dependency-fp08-r18**: Confirms `resolve_door_positions` and `cut_openings` are mandatory for `walls_with_openings`. `build_floor_slabs` is omitted as it is not required for this task.
+- **dependency-fp08-r16**: Validates the sequence `extrude_walls → resolve_door_positions → cut_openings` for achieving `walls_with_openings`.
 
 ## Execution Checklist
-1. **Verify Prerequisites**:  
-   - Confirm `wall_network` and `split_axes` are in `available_outputs`  
-   - Check `wall_solids` is not already present (avoid redundant processing)  
-
-2. **Extrude Walls**:  
-   - Execute `extrude_walls` (1 work unit)  
-   - Verify `wall_solids` appears in `available_outputs`  
-
-3. **Resolve Door Positions**:  
-   - Execute `resolve_door_positions` (1 work unit)  
-   - Confirm `door_positions` is in `available_outputs`  
-
-4. **Cut Openings**:  
-   - Execute `cut_openings` (1 work unit)  
-   - Validate `walls_with_openings` appears in `available_outputs`  
-
-5. **Final Submission**:  
-   - Use `publish` when all required outputs (`walls_with_openings`, `assembled_plan`, `metric_mosaic`) are confirmed  
+- **Check for `wall_footprints`**: If missing, execute `build_wall_footprints` (costs 1 work unit).
+- **Extrude Walls**: Run `extrude_walls` only if `wall_footprints` (from `build_wall_footprints`) and `wall_network` (from starting stock) are present (costs 1 work unit).
+- **Resolve Door Positions**: Use `resolve_door_positions` with `split_axes` (from starting stock) to generate `door_positions` (costs 1 work unit).
+- **Cut Openings**: Apply `cut_openings` to `wall_solids` (from `extrude_walls`) and `door_positions` (from previous step) to produce `walls_with_openings` (costs 1 work unit).
+- **Publish**: Call `publish` only when `walls_with_openings` is confirmed in inventory (costs 0 work units).
 
 ## Cautions
-- **Work Unit Limit**: Total of 3 work units will be consumed (1 for each step)  
-- **Prerequisite Sensitivity**: Missing any step (e.g., skipping `extrude_walls`) permanently voids the candidate  
-- **Inventory Lock**: Starting stock includes `wall_network` and `split_axes` but does not contain `walls_with_openings`  
-- **Tool Specificity**: `cut_openings` requires both `wall_solids` and `door_positions` as inputs  
+- **Work Unit Limit**: Ensure sufficient work units (12 available) for four operations (`build_wall_footprints`, `extrude_walls`, `resolve_door_positions`, `cut_openings`). Remaining work units: 8.
+- **Dependency Checks**: Verify `wall_network` and `split_axes` are present in starting stock before proceeding.
+- **No Room Tracing**: `trace_rooms` is omitted as it is not required for this task.
+- **No Calibration Needed**: `metric_mosaic` and `assembled_plan` from starting stock bypass the need for `calibrate_mosaic` or `stitch_sheets`.
 
 Current observations and environment feedback always override this skill.

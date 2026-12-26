@@ -21,11 +21,11 @@ On December 17 and 18, 2026 (UTC+8), Qwen3-8B generated all 192 [SkillRefiner](s
 
 ## Floor Plan process feedback
 
-The December 25–26 run at [revision 8803b996](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142) used the 20 public training trajectories per instance with step rewards and cumulative progress. It published 92 method and instance pairs, including 12 [SkillState](skillstate/L2/coverage.json) libraries. The [coverage record](coverage.json) identifies updated groups by `source_run`. These files record generation only.
+The December 25–26 runs at [revision 8803b996](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142) cover all 108 combinations of nine methods and 12 Floor Plan instances (FP01–FP12), including 12 [SkillState](skillstate/L2/coverage.json) libraries. Each instance has 20 public training trajectories with step rewards and cumulative progress. The [coverage record](coverage.json) identifies the source run for each of the other eight methods. These records cover generation only.
 
-The update covers FP01–FP12 for Qwen One, Qwen Twenty, SkillOpt and Top-5. Merge20 excludes FP08, SkillPyramid excludes FP07 and FP08, and Trace2Skill excludes FP11. SkillRefiner and all excluded groups retain their previous publication status.
+For FP01, FP02, FP05, FP06 and FP09, SkillRefiner reused the verified summaries, proposals and audits. Only the final merge used JSON Schema decoding. The prompt and sampling settings stayed the same.
 
-The frozen FP08 Qwen Twenty set preserves the original R14 output, including a mixed-language phrase. The subsequent Merge20 and SkillPyramid retries use a regenerated R14 input.
+For FP08, the frozen [Qwen Twenty set](qwen_twenty/dependency/FP08/SKILL.md) retains the original R14 output, including a mixed-language phrase. Merge20 and SkillPyramid used a [regenerated R14 skill](retry_inputs/qwen_twenty/dependency/FP08/individual_skills/R14.md) and the other 19 original skills. The [combined retry input](retry_inputs/qwen_twenty/dependency/FP08/SKILL.md) preserves that exact set.
 
 | Method | What it contains | Complete groups | Partial groups | Unavailable groups |
 | --- | --- | ---: | ---: | ---: |
@@ -46,7 +46,7 @@ The family directories are `boolean`, `multi_select`, `dependency` and `state_pr
 
 For SkillPyramid, `pyramid/` contains the frozen instance tree. `cases/<case>/TASK_SKILL.md` contains the skill generated using that case's public opening. For the twenty-trajectory method, `individual_skills/` holds the individual texts and `SKILL.md` holds their frozen concatenation when available.
 
-[Coverage and source runs](coverage.json) record every planned group, including missing outputs, and the SkillRefiner format status separately from scoring. [SHA-256 checksums](SHA256SUMS) cover this index, the coverage record, the eight methods in the table and the two retry collections below.
+[Coverage and source runs](coverage.json) record every planned group, including missing outputs, and the SkillRefiner format status separately from scoring. [SHA-256 checksums](SHA256SUMS) cover this index, the coverage record, the eight methods in the table and the retry inputs and collections.
 
 ## Trace2Skill with success evidence
 
