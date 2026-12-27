@@ -2,6 +2,17 @@
 
 ## December 27, 2026
 
+### Trace2Skill Floor Plan replacements for Qwen3-8B and Qwen3-14B
+
+Both writers now cover all 192 Trace2Skill instances. The FP01–FP12 histories include step rewards and cumulative progress. Both writers used the `success_evidence` templates from [77c46643f](https://github.com/alex-jojo/bench/commit/77c46643f10a1ec4546fc65657616ef129106745).
+
+| Writer and manifest | Replacement batch | Frozen skills | Verified analysis requests | Successful trajectories |
+| --- | --- | ---: | ---: | ---: |
+| [Qwen3-8B](8b%20skill/coverage.json) | `trace2skill-fp12-evidence-8b-154-c9veDz8c` | 12 | 240 | 120 |
+| [Qwen3-14B](14b%20skill/coverage.json) | `trace2skill-fp12-evidence-14b-154-zj35iINw` | 12 | 240 | 120 |
+
+All 480 recorded requests matched their expected messages. All 240 success requests used the new prompt. Each published file matches its frozen SHA-256 digest. The [archived copies](../archives/skills/README.md) remain available for historical replay only. Held-out scores are tracked separately.
+
 ### Qwen3-4B FP07 and MR04
 
 Use the regenerated FP07 R03 and MR04 R20 for Qwen Twenty, Qwen Merge20, SkillPyramid and Top-5. The original two files contained mixed-language text. Each replacement used the original induction request. The other nineteen files in each set retained their original bytes. The [4B manifest](4b%20skill/coverage.json) lists the previous hashes, new source runs and downstream input hashes for revision `q4-repair-fp07-mr04-9ca1b63e`.
@@ -46,7 +57,7 @@ The [8B manifest](8b%20skill/coverage.json) records the source batches and retri
 
 The initial success-evidence runs used the earlier Floor Plan histories. The later FP01–FP12 runs used updated histories with the legacy success prompt. The manifests had labeled all 24 outputs `success_evidence`. A check of all 240 success requests confirmed the legacy prompt.
 
-[Commit 77c46643f](https://github.com/alex-jojo/bench/commit/77c46643f10a1ec4546fc65657616ef129106745) updated the default templates. [Commit dc975dc3e](https://github.com/alex-jojo/bench/commit/dc975dc3e3c951b5c32553a52c6a5bcff08e456f) archived the [8B](../archives/skills/2026-12-26/8b%20skill/trace2skill/coverage.json) and [14B](../archives/skills/2026-12-26/14b%20skill/trace2skill/coverage.json) outputs. Each writer retained 180 current Trace2Skill instances at that revision. The 24 replacements need both the updated Floor Plan histories and the `success_evidence` prompt. Verify the actual requests before counting the replacements as current.
+[Commit 77c46643f](https://github.com/alex-jojo/bench/commit/77c46643f10a1ec4546fc65657616ef129106745) updated the default templates. [Commit dc975dc3e](https://github.com/alex-jojo/bench/commit/dc975dc3e3c951b5c32553a52c6a5bcff08e456f) archived the [8B](../archives/skills/2026-12-26/8b%20skill/trace2skill/coverage.json) and [14B](../archives/skills/2026-12-26/14b%20skill/trace2skill/coverage.json) outputs. Each writer retained 180 current Trace2Skill instances at that revision. The December 27 replacement runs restored the twelve missing instances for each writer.
 
 ### Other methods
 

@@ -2,7 +2,7 @@
 
 Use the method directories below for new runs. Each published skill has one location for its writer, method, family and instance. An empty cell means that no current artifact has been published in this checkout. Keep these inputs unset. The [archive](../archives/skills/README.md) preserves earlier skills and their receipts for replay.
 
-The [version record](VERSION_NOTES.md) documents the 4B and 8B input replacements, the Trace2Skill archive and SkillRefiner format checks.
+The [version record](VERSION_NOTES.md) documents input replacements for all three Qwen3 writers, the Trace2Skill archive and SkillRefiner format checks.
 
 ## Published instances
 
@@ -15,10 +15,10 @@ The [version record](VERSION_NOTES.md) documents the 4B and 8B input replacement
 | SkillPyramid | 192 | 192 | 36 | | |
 | SkillOpt v4 | 192 | 192 | 12 | | |
 | SkillRefiner v5 (`instance_rules_v2`) | 192 | 192 | 35 | | |
-| Trace2Skill (`success_evidence`) | 180 | 180 | 192 | | |
+| Trace2Skill (`success_evidence`) | 192 | 192 | 192 | | |
 | SkillState L2 | 192 | 192 | 24 | | |
 
-These figures count published instances independently of held-out scoring. The benchmark has 192 instances across 16 environments. Qwen3-4B covers all 192 for five methods and a subset for the other four. Qwen3-8B and Qwen3-14B each cover all 192 for eight methods. Their Trace2Skill sets exclude FP01–FP12 because the [archived copies](../archives/skills/README.md) used the legacy success prompt. Qwen3-4B includes all twelve Floor Plan instances for every method, with [training histories that include step rewards and cumulative progress](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142).
+These figures count published instances independently of held-out scoring. The benchmark has 192 instances across 16 environments. Qwen3-4B covers all 192 for five methods and a subset for the other four. Qwen3-8B and Qwen3-14B each cover all 192 instances for all nine methods. All three Qwen3 writers cover FP01–FP12 for every method, using [training histories that include step rewards and cumulative progress](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142).
 
 See the [4B](4b%20skill/coverage.json), [8B](8b%20skill/coverage.json) and [14B](14b%20skill/coverage.json) manifests for the eight baseline methods. SkillState has separate [4B L1](4b%20skill/skillstate/coverage.json), [4B L2](4b%20skill/skillstate/L2/coverage.json), [8B L1](8b%20skill/skillstate/coverage.json), [8B L2](8b%20skill/skillstate/L2/coverage.json) and [14B](14b%20skill/skillstate/coverage.json) manifests. Use the family as part of each key because different environments can share an instance ID.
 
