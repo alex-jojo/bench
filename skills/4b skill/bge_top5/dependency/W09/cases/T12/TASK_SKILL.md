@@ -1,0 +1,104 @@
+<trajectory_skill id="R05">
+
+
+**Provisional Skill:**  
+The trajectory confirms that **forming the core** (`form_core`) and **assembling the unit** (`assemble_unit`) are necessary steps to produce the qualified `product-luma`, given the pre-existing `treated_core` in the starting stock. The successful submission via `finish_work_order` validates that these two outputs suffice for acceptance, as no further processing (e.g., `shape_joint`, `tune_unit`, or `package_unit`) is required in this case.  
+
+**Observed Conditions:**  
+- `treated_core` is already available (starting stock).  
+- `form_core` and `assemble_unit` are executed in sequence, producing required outputs.  
+- Inspection (`inspect`) confirms the validity of `form_core` but does not explicitly require additional steps.  
+- The product meets acceptance criteria with only `form_core` and `assemble_unit`, bypassing other potential operations.  
+
+**Untested Possibility vs. Ruled-Out Case:**  
+- **Untested:** The trajectory does not confirm whether **shaping the joint** (`shape_joint`) or **tuning the unit** (`tune_unit`) would be required in alternative scenarios. These steps are legally permissible but not triggered here.  
+- **Ruled-Out:** The need for **packaging** (`package_unit`) is explicitly unnecessary in this case, as the product is submitted directly via `finish_work_order` without packaging.  
+
+**Alternative Explanations:**  
+- The success of `finish_work_order` could hypothetically depend on unobserved intermediate steps (e.g., calibration or activation), but the trajectory does not evidence these.  
+- The absence of `shape_joint` or `tune_unit` does not definitively disprove their utility in other instances, as the current case’s acceptance rules are fixed.  
+
+**Supported Rules:**  
+- `form_core` and `assemble_unit` are required for `product-luma` acceptance.  
+- `treated_core` is pre-supplied, eliminating the need for `form_core` as a prerequisite.  
+- `finish_work_order` is valid when `product-luma` outputs (`form_core`, `assemble_unit`) are complete.
+</trajectory_skill>
+
+<trajectory_skill id="R06">
+
+
+**Provisional Skill:**  
+The work order for "Product acceptance" is completed by first shaping the joint (`shape_joint`), calibrating the bench (`calibrate_bench`), and submitting the product via `finish_work_order`. The required output `product-vela` is achieved through the combination of `output:shape_joint`, `output:calibrate_bench`, and the pre-existing `output:activate_joint`.  
+
+**Observed Rules:**  
+- `finish_work_order` is valid when the workpiece meets the target (confirmed by terminal success).  
+- `shape_joint` and `calibrate_bench` are sufficient to fulfill the product acceptance criteria in this case.  
+
+**Untested Possibility:**  
+The necessity of additional steps (e.g., `form_core`, `treat_core`, or `assemble_unit`) for `product-vela` remains unconfirmed. The trajectory does not include these, but the success of the current path suggests they may be optional or dependent on specific acceptance rules not explicitly stated.  
+
+**Ruled-Out Explanation:**  
+The absence of `form_core` or `treat_core` in the trajectory does not invalidate the product’s acceptance, as the success of `finish_work_order` confirms the target is met via the observed steps. Alternative paths (e.g., using `assemble_unit` or `package_unit`) are not required here.  
+
+**Alternative Explanations:**  
+- The acceptance criteria for `product-vela` may depend on a subset of outputs, not all.  
+- The calibration and shaping steps could be part of a broader process, but their sufficiency is validated in this instance.
+</trajectory_skill>
+
+<trajectory_skill id="R07">
+
+
+**Provisional Skill:**  
+The trajectory confirms that the sequence of processing steps `activate_joint`, `shape_joint`, `calibrate_bench`, and `tune_unit` is required to produce the `output:tune_unit` target, given the starting stock includes `output:form_core`, `output:assemble_unit`, and `output:treat_core`. The successful submission via `finish_work_order` validates that these steps are sufficient and necessary for the deliverable.  
+
+**Observed Rules:**  
+- **Dependencies:** `tune_unit` requires `output:activate_joint`, `output:shape_joint`, and `output:calibrate_bench` (implicitly via their production).  
+- **Starting Stock:** `output:form_core`, `output:assemble_unit`, and `output:treat_core` are pre-supplied but not explicitly required for the target.  
+- **Ordering:** Steps must follow `activate_joint` → `shape_joint` → `calibrate_bench` → `tune_unit` to ensure intermediate outputs are available for subsequent steps.  
+
+**Unresolved Cases:**  
+- **Untested Possibility:** Could `calibrate_bench` be omitted if `output:calibrate_bench` is already in the starting stock? The trajectory includes it, but the starting stock does not list it, so its absence would require verification.  
+- **Ruled Out:** `treat_core` or `form_core` are not needed for the target, as their outputs are not required by the acceptance rules for `output:tune_unit`.  
+
+**Alternative Explanations:**  
+The success of the work order could theoretically rely on alternative paths (e.g., skipping `calibrate_bench` if it’s redundant), but the trajectory’s steps are the minimal required to meet the target. No evidence supports or rules out such alternatives.
+</trajectory_skill>
+
+<trajectory_skill id="R08">
+
+
+**Provisional Skill:**  
+The trajectory establishes that the sequence of processing steps—`activate_joint`, `shape_joint`, `calibrate_bench`, `tune_unit`, and `package_unit`—along with the pre-existing starting stock (`treated_core`, `formed_core`, `assemble_unit`) satisfies the delivery order's acceptance rules. The successful delivery (`deliver`) confirms that all required outputs (`activate_joint`, `shape_joint`, `calibrate_bench`, `tune_unit`, `package_unit`) are produced in the correct order, leveraging reusable intermediate outputs.  
+
+**Observed Conditions:**  
+- The work order ends with `deliver`, indicating the product meets acceptance criteria.  
+- All required outputs for delivery are generated via the specified processing steps, with no missing prerequisites.  
+- Starting stock (`treated_core`, `formed_core`, `assemble_unit`) is reused, reducing the need for additional processing.  
+
+**Untested Possibility vs. Ruled-Out Case:**  
+- **Untested:** Could the `calibrate_bench` step be omitted if the `shape_joint` and `tune_unit` steps inherently ensure fixture alignment? The trajectory includes `calibrate_bench`, but no evidence rules out its necessity.  
+- **Ruled-Out:** The `form_core` and `treat_core` outputs are pre-present in starting stock, so no processing is required for them.  
+
+**Alternative Explanations:**  
+- The order of `activate_joint` and `shape_joint` could theoretically vary, but the trajectory’s success does not confirm or deny this.  
+- The `assemble_unit` output (pre-existing) may or may not interact with other steps, but its presence is not tied to the final delivery outcome in this case.
+</trajectory_skill>
+
+<trajectory_skill id="R18">
+
+
+**Provisional Skill:**  
+The work order requires completing all outputs in the product-luma acceptance rule to qualify for submission. The trajectory confirms that `treat_core`, `shape_joint`, `calibrate_bench`, and `form_core` were successfully executed, but the final submission failed due to incomplete processing.  
+
+**Observed Conditions:**  
+- `output:activate_joint` (starting stock) and `output:treat_core` were produced.  
+- `output:shape_joint`, `output:calibrate_bench`, and `output:form_core` were added via processing.  
+- The `finish_work_order` submission was rejected (`publication_rejected`), indicating missing outputs in the product-luma acceptance criteria.  
+
+**Untested Possibility vs. Evidence:**  
+- **Untested:** Could `tune_unit` or `assemble_unit` be skipped if the product-luma acceptance rule is satisfied via alternative paths?  
+- **Evidence Rules Out:** The trajectory did not include `assemble_unit` or `package_unit`, which are likely required for product-luma acceptance (as no final product output was generated).  
+
+**Alternative Explanation:**  
+The rejection may stem from incomplete processing (e.g., missing `assemble_unit` or `tune_unit`) rather than a tool failure, as the `finish_work_order` tool was used without verifying all acceptance rules. The evidence does not confirm whether `product-luma` acceptance depends on specific outputs beyond the ones already produced.
+</trajectory_skill>

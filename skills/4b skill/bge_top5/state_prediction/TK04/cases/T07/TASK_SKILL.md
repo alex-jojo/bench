@@ -1,0 +1,144 @@
+<trajectory_skill id="H07">
+
+
+**Skill Output:**  
+Based on the trajectory H07, the following rules are supported:  
+
+1. **V1 (A/B):**  
+   - **HIGH (A > B):** Delta [1, 0] (A increases by 1, B remains unchanged).  
+   - **EQUAL/LOW:** Unverified.  
+
+2. **V2 (B/C):**  
+   - **HIGH (B > C):** Delta [-1, +1] (B decreases by 1, C increases by 1).  
+   - **EQUAL (B = C):** Delta [+1, +1] (both increase by 1).  
+   - **LOW (B < C):** Unverified.  
+
+3. **V3 (C/D):**  
+   - **HIGH (C > D):** Delta [0, 0] (no change to C or D).  
+   - **EQUAL/LOW:** Unverified.  
+
+**Unresolved Cases:**  
+- V1's EQUAL/LOW comparisons.  
+- V2's LOW comparisons.  
+- V3's EQUAL/LOW comparisons.  
+
+**Evidence:**  
+- Trajectory H07 confirms V2's HIGH and EQUAL rules.  
+- V1's HIGH rule is validated in step 3.  
+- V3's HIGH rule is confirmed in step 5.  
+
+**Note:** No single example establishes universal rules for unresolved cases. Alternative explanations remain possible.
+</trajectory_skill>
+
+<trajectory_skill id="H09">
+
+
+**Skill Output:**
+
+Based on the provided trajectory, the following rules are inferred for the valves and their comparison cases:
+
+1. **V1 (A & B):**
+   - **LOW (A < B):** Delta = [0, +1, 0, 0]  
+     *Applies when A < B. B increases by 1, others unchanged.*
+
+2. **V2 (B & C):**
+   - **HIGH (B > C):** Delta = [-1, +1, +1, 0]  
+     *Applies when B > C. B decreases by 1, C increases by 1, others unchanged.*
+   - **EQUAL (B = C):** Delta = [0, +1, +1, 0]  
+     *Applies when B = C. Both B and C increase by 1, others unchanged.*
+
+3. **V3 (C & D):**
+   - **HIGH (C > D):** Delta = [0, 0, 0, +1]  
+     *Applies when C > D. D increases by 1, others unchanged.*
+
+**Unverified Cases:**
+- **V1** in **HIGH (A > B)** or **EQUAL (A = B)**: No evidence in the trajectory.
+- **V2** in **LOW (B < C)**: No evidence in the trajectory.
+- **V3** in **EQUAL (C = D)** or **LOW (C < D)**: No evidence in the trajectory.
+
+**Discrepancy Note:**  
+In the second step (V2 opened with B=9, C=8 → HIGH), the after-state shows A increases from 4 to 5, which contradicts the rule that V2 only affects B and C. This suggests either an error in the trajectory or an unaccounted delta for A. However, based on the given data, the rules above are derived from the observed patterns. Unresolved cases remain due to insufficient evidence.
+</trajectory_skill>
+
+<trajectory_skill id="H10">
+
+
+**Skill Output:**  
+Based on trajectory H10, the following rules are supported:  
+1. **V2 (B & C):** When **EQUAL** (B = C), the delta is `[0, +1, +1, 0]`.  
+   - Example: Before `[5,7,7,10]`, V2 increases B and C by 1 → `[5,8,8,10]`.  
+
+2. **V1 (A & B):** When **LOW** (A < B), the delta is `[0, +1, 0, 0]`.  
+   - Example: Before `[5,8,8,10]`, V1 increases B by 1 → `[5,9,8,10]`.  
+
+**Unconfirmed Cases:**  
+- Other comparison cases for V1 (e.g., HIGH, EQUAL) or V2 (e.g., HIGH, LOW) are untested.  
+- V3 (C & D) has no observed behavior in this trajectory.  
+
+**Evidence:**  
+- Trajectory H10 confirms V2’s EQUAL case and V1’s LOW case.  
+- No rules are ruled out; all other cases remain unresolved.  
+
+**Note:** A single example cannot establish universal rules. Further trajectories are needed to validate or refute untested scenarios.
+</trajectory_skill>
+
+<trajectory_skill id="H17">
+
+
+**Skill Output:**  
+Based on the trajectory H17, the following rules are established:  
+
+1. **Valve V2**  
+   - **Comparison: EQUAL (B = C)** → Delta: `[0, +1, +1, 0]` (B and C increase by 1, others unchanged).  
+   - **Comparison: HIGH (B > C)** → Delta: `[1, -1, +1, 0]` (A increases by 1, B decreases by 1, C increases by 1, D unchanged).  
+
+2. **Valve V1**  
+   - **Comparison: HIGH (A > B)** → Delta: `[+1, 0, -1, +1]` (A increases by 1, C decreases by 1, D increases by 1, B unchanged).  
+
+**Unverified Cases:**  
+- **Valve V2** in **LOW (B < C)**: No evidence in the trajectory.  
+- **Valve V1** in **EQUAL (A = B)** or **LOW (A < B)**: No evidence.  
+- **Valve V3** (C and D): No steps in the trajectory.  
+
+**Observations:**  
+- The rules for V2 and V1 in specific comparison cases are confirmed by the trajectory.  
+- The budget was exhausted (reward 0), but individual steps followed the inferred rules.  
+- No contradictions in the steps, but untested cases (e.g., V2 LOW, V1 EQUAL/LOW, V3) remain unresolved.  
+
+**Reservations:**  
+- Rules for untested cases cannot be generalized.  
+- The delta for V2 in HIGH case affects all tanks, not just B and C, as per the problem's "four-tank change" rule.
+</trajectory_skill>
+
+<trajectory_skill id="H20">
+
+
+**Skill Output:**
+
+Based on the trajectory, the following rules are established for valve actions and comparison cases:
+
+1. **V1 (A & B):**  
+   - **Comparison: LOW (A < B)** → Delta: `[0, +1, 0, 0]`  
+     (Observed in step 2: A=7, B=8 → B increases by 1, A remains same).
+
+2. **V2 (B & C):**  
+   - **Comparison: HIGH (B > C)** → Delta: `[1, -1, +1, 0]`  
+     (Observed in step 1: B=9, C=5 → B decreases by 1, C increases by 1, A increases by 1).  
+   - **Comparison: LOW (B < C)** → Delta: `[0, 0, 0, +1]`  
+     (Observed in steps 5–7: B=6, C=7 → D increases by 1).
+
+3. **V3 (C & D):**  
+   - **Comparison: HIGH (C > D)** or **EQUAL (C = D)** → Delta: `[0, 0, 0, 0]`  
+     (Observed in steps 3 and 4: C=6, D=5 or 6 → no changes).
+
+**Unverified Cases:**  
+- **V3 (C < D):** No data exists in the trajectory to determine this case.  
+- **V2 (C = D):** No step in the trajectory involves V2 with B and C equal, so this case remains untested.  
+
+**Trajectory Evidence:**  
+- **ID H20:** The sequence of valve actions and resulting states align with the inferred rules.  
+- **Goal Not Reached:** The final state `[8,6,7,9]` does not match the goal `[8,11,11,5]`, indicating the budget was exhausted (reward=0).  
+
+**Conclusion:**  
+The rules for V1 and V2 are fully supported by the trajectory. For V3, the delta is zero for all observed cases, but untested scenarios (e.g., C < D) remain unresolved.
+</trajectory_skill>

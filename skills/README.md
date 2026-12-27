@@ -2,25 +2,25 @@
 
 Use the method directories below for new runs. Each published skill has one location for its writer, method, family and instance. An empty cell means that no current artifact has been published in this checkout. Keep these inputs unset. The [archive](../archives/skills/README.md) preserves earlier skills and their receipts for replay.
 
-The [version record](VERSION_NOTES.md) documents the FP08 input change, the Trace2Skill archive and three SkillRefiner format exceptions.
+The [version record](VERSION_NOTES.md) documents the 4B and 8B input replacements, the Trace2Skill archive and SkillRefiner format checks.
 
 ## Published instances
 
 | Method | [Qwen3-8B](8b%20skill/) | [Qwen3-14B](14b%20skill/) | [Qwen3-4B](4b%20skill/) | [Sol High](sol%20high/) | [Astra XHigh](Astra%20xhigh/) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Qwen One | 192 | 192 | | | |
-| Qwen Twenty | 192 | 192 | | | |
-| Qwen Merge20 | 192 | 192 | | | |
-| Top-5 retrieval | 192 | 192 | | | |
-| SkillPyramid | 192 | 192 | | | |
-| SkillOpt v4 | 192 | 192 | | | |
-| SkillRefiner v5 (`instance_rules_v2`) | 192 | 192 | | | |
-| Trace2Skill (`success_evidence`) | 180 | 180 | | | |
-| SkillState L2 | 192 | 192 | | | |
+| Qwen One | 192 | 192 | 192 | | |
+| Qwen Twenty | 192 | 192 | 192 | | |
+| Qwen Merge20 | 192 | 192 | 192 | | |
+| Top-5 retrieval | 192 | 192 | 192 | | |
+| SkillPyramid | 192 | 192 | 36 | | |
+| SkillOpt v4 | 192 | 192 | 12 | | |
+| SkillRefiner v5 (`instance_rules_v2`) | 192 | 192 | 35 | | |
+| Trace2Skill (`success_evidence`) | 180 | 180 | 192 | | |
+| SkillState L2 | 192 | 192 | 24 | | |
 
-These figures count published instances, independent of held-out scoring and experiment storage. Each Qwen plan covers 192 instances across 16 environments. Both writers cover all 192 instances for eight methods. Trace2Skill excludes FP01–FP12 for both writers. The [archived copies](../archives/skills/README.md) used the legacy success prompt and are available for historical replay only. For FP01–FP12, the other methods use [training histories with step rewards and cumulative progress](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142).
+These figures count published instances independently of held-out scoring. The benchmark has 192 instances across 16 environments. Qwen3-4B covers all 192 for five methods and a subset for the other four. Qwen3-8B and Qwen3-14B each cover all 192 for eight methods. Their Trace2Skill sets exclude FP01–FP12 because the [archived copies](../archives/skills/README.md) used the legacy success prompt. Qwen3-4B includes all twelve Floor Plan instances for every method, with [training histories that include step rewards and cumulative progress](https://github.com/alex-jojo/bench/commit/8803b996ef1ccb6483bc7e949f5bfcacdbc79142).
 
-See the [8B](8b%20skill/coverage.json) and [14B](14b%20skill/coverage.json) manifests for the eight baseline methods. SkillState has separate [8B L1](8b%20skill/skillstate/coverage.json), [8B L2](8b%20skill/skillstate/L2/coverage.json) and [14B](14b%20skill/skillstate/coverage.json) manifests. Use the family as part of each key because different environments can share an instance ID.
+See the [4B](4b%20skill/coverage.json), [8B](8b%20skill/coverage.json) and [14B](14b%20skill/coverage.json) manifests for the eight baseline methods. SkillState has separate [4B L1](4b%20skill/skillstate/coverage.json), [4B L2](4b%20skill/skillstate/L2/coverage.json), [8B L1](8b%20skill/skillstate/coverage.json), [8B L2](8b%20skill/skillstate/L2/coverage.json) and [14B](14b%20skill/skillstate/coverage.json) manifests. Use the family as part of each key because different environments can share an instance ID.
 
 ## English seed collections
 

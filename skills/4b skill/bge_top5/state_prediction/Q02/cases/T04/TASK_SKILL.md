@@ -1,0 +1,169 @@
+<trajectory_skill id="H03">
+
+
+**Skill Output:**  
+The rearrangement rules for the keys are as follows:  
+- **K3 (Red, "BOTH_LEFT")**: Swap the two Red cards in the first three positions.  
+- **K1 (Blue, "BOTH_RIGHT")**: Swap the two Blue cards in the right half (positions 4–6).  
+- **K2 (Green, "BOTH_LEFT")**: Move the second Green card to the end of the queue.  
+
+**Supported Rules:**  
+1. **K3 (Red)**: When both Red cards are in the left half (positions 1–3), swap them.  
+   - Example: Initial queue `["R84", "G64", "R30", ...]` → `["R30", "R84", "G64", ...]`.  
+
+2. **K1 (Blue)**: When both Blue cards are in the right half (positions 4–6), swap them.  
+   - Example: Queue `["G98", "G64", "B65", "B96", ...]` → `["G98", "G64", "B65", "B96", ...]` (no change if already swapped).  
+
+3. **K2 (Green)**: When both Green cards are in the left half (positions 1–3), move the second Green card to the end.  
+   - Example: Queue `["G98", "G64", ...]` → `["G98", "...", "G64"]`.  
+
+**Unresolved Cases:**  
+- **K1 (Blue)**: When Blue cards are split (one in left, one in right), the rule is unclear from the given steps.  
+- **K2 (Green)**: When Green cards are split, the rule is not fully determined.  
+
+**Evidence from Trajectory H03:**  
+- The final goal state matches the last step’s after state, confirming the rules for K1 and K2 apply correctly.  
+- Pressing K3 twice on the initial queue swaps the Reds, and K1 swaps Blues in the right half.  
+
+**Conclusion:**  
+The rules for K3, K1 (BOTH_RIGHT), and K2 (BOTH_LEFT) are supported by the trajectory. Other cases (e.g., SPLIT for K1 or K2) require further evidence.
+</trajectory_skill>
+
+<trajectory_skill id="H06">
+
+
+**Skill Output:**
+
+The supported rules for key presses are as follows:
+
+1. **K1 (B)**: When both B cards are **split** (one in each half), swap their positions.  
+   - Example: In step 1, B cards at positions 3 and 5 (split) → swapped to 4 and 5.  
+   - Example: In step 2, B cards at 4 and 5 (split) → swapped to 3 and 4.  
+   - **Unresolved case**: In step 5, B cards at 3 and 5 (split) → no change, contradicting the swap rule.  
+
+2. **K2 (G)**: When both G cards are **BOTH_LEFT** (positions 1–3), move the **second G** to the end of the queue.  
+   - Example: Step 3, G cards at 1 and 2 → G7 (second G) moved to position 6.  
+
+3. **K3 (R)**: When both R cards are **BOTH_RIGHT** (positions 4–6), move the **first R** to the front of the queue.  
+   - Example: Step 4, R cards at 4 and 5 → R16 (first R) moved to position 1.  
+
+**Unverified Possibility**:  
+The rule for K1 (B) when split may not always swap the cards (e.g., step 5), suggesting an exception or alternative behavior. However, the evidence from steps 1–2 supports the swap rule, while step 5 remains unexplained.  
+
+**Cited Trajectories**:  
+- **H06**: Steps 1–2 (K1), 3 (K2), 4 (K3), 5–6 (K1/K3).  
+- **Observations**: Consistent swapping for K1 (B) in split cases, movement of G/R in same-half scenarios.  
+
+**Conclusion**:  
+The rules for K2 (G) and K3 (R) are well-supported, but K1 (B)’s split-case behavior is inconsistent in step 5, requiring further evidence to resolve.
+</trajectory_skill>
+
+<trajectory_skill id="H12">
+
+
+```markdown
+### Skill: Key Rearrangement Rules Based on Color and Branch
+
+**Rules:**
+- **K1 (B):**
+  - **SPLIT**: Swap the left card with the right card (move left card to right half).
+  - **BOTH_LEFT**: Swap the two cards.
+  - **BOTH_RIGHT**: Swap the two cards.
+
+- **K2 (G):**
+  - **SPLIT**: Swap the right card with the left card (move right card to left half).
+  - **BOTH_LEFT**: Swap the two cards.
+  - **BOTH_RIGHT**: Swap the two cards.
+
+- **K3 (R):**
+  - **SPLIT**: Swap the right card with the left card (move right card to left half).
+  - **BOTH_LEFT**: Swap the two cards.
+  - **BOTH_RIGHT**: Swap the two cards.
+
+**Applicability:**
+- **K1 (B)**: Applied in steps 2 and 3 (SPLIT and BOTH_RIGHT).
+- **K2 (G)**: Applied in steps 1 and 6 (SPLIT and SPLIT).
+- **K3 (R)**: Applied in step 4 (BOTH_RIGHT).
+
+**Unresolved Cases:**
+- The rule for **K2 (G)** in step 1 (SPLIT) results in no visible change in the queue, suggesting a possible alternative explanation (e.g., the rule may involve moving the right card to the left half, but in this case, the G cards remain in their positions). This requires further evidence to confirm.
+
+**Trajectory ID:** H12  
+**Observations:**  
+- **K1 (B)** swaps cards in SPLIT and BOTH_RIGHT branches.  
+- **K2 (G)** swaps cards in SPLIT and moves the right card to the left half.  
+- **K3 (R)** swaps cards in BOTH_RIGHT and moves the right card to the left half.  
+- The terminal reward confirms the goal was reached within the budget, validating the rules' effectiveness.
+```
+</trajectory_skill>
+
+<trajectory_skill id="H14">
+
+
+**Skill Output:**  
+The key press rules for the instance are as follows:  
+
+- **K1 (B):**  
+  - **BOTH_LEFT:** Swap the two B cards.  
+  - **BOTH_RIGHT:** Move the left B card to the front (position 1), and the right B card remains in position 6.  
+  - **SPLIT:** Move the left B card to position 4, and the right B card to position 5.  
+
+- **K2 (G):**  
+  - **BOTH_RIGHT:** Move the left G card to the front (position 1), and the right G card remains in position 6.  
+  - **SPLIT:** Leave the G cards unchanged.  
+
+- **K3 (R):**  
+  - **BOTH_LEFT:** Swap the two R cards.  
+
+**Supported Rules:**  
+- K1's rules are confirmed by steps where B cards were in both halves and split positions.  
+- K2's rules are validated by steps where G cards were in the right half and split.  
+- K3's rule for BOTH_LEFT is supported by the final step where R cards were swapped.  
+
+**Unresolved Cases:**  
+- The rule for K1's SPLIT (moving B cards to positions 4 and 5) is derived from a single step and may not generalize to all SPLIT cases.  
+- The rule for K2's SPLIT (leaving G cards unchanged) is based on one step and may not hold in other SPLIT scenarios.  
+
+**Trajectory Evidence:**  
+- **H14**: Steps 1–5 demonstrate the rules for K1, K2, and K3.  
+- **K1 (B)**: Step 2 (SPLIT) and step 3 (BOTH_RIGHT) confirm the rules.  
+- **K2 (G)**: Step 1 (BOTH_RIGHT) and step 4 (SPLIT) validate the rules.  
+- **K3 (R)**: Step 5 (BOTH_LEFT) confirms the swap rule.  
+
+**Terminal Outcome:**  
+The trajectory ends with a reward of 0, indicating the goal was not reached within the budget. Transitions in failed episodes (e.g., K1's step 3) show correct individual steps, but the overall goal was not achieved.
+</trajectory_skill>
+
+<trajectory_skill id="H15">
+
+
+**Skill Output:**  
+The key actions for K1 (B), K2 (G), and K3 (R) follow distinct rules based on the positions of their respective color cards:  
+
+1. **K1 (B):**  
+   - **BOTH_LEFT:** When both B cards are in positions 1–3, swap them with the two G cards in positions 4–6.  
+   - **SPLIT:** Swap the B cards (one in 1–3, one in 4–6).  
+   - **BOTH_RIGHT:** Swap the B cards with the two G cards in positions 1–3.  
+
+2. **K2 (G):**  
+   - **SPLIT:** Swap the G cards (one in 1–3, one in 4–6).  
+   - **BOTH_LEFT:** No change (cards remain in 1–3).  
+   - **BOTH_RIGHT:** Swap the G cards with the two B cards in positions 1–3.  
+
+3. **K3 (R):**  
+   - **SPLIT:** Swap the R cards (one in 1–3, one in 4–6).  
+   - **BOTH_LEFT:** Move the R cards to positions 4–6 (swap with G cards in 4–6).  
+   - **BOTH_RIGHT:** Move the R cards to positions 1–3 (swap with G cards in 1–3).  
+
+**Unresolved Cases:**  
+- **K1 (B) in BOTH_LEFT:** The rule assumes swapping with G cards, but the trajectory shows no direct swap in the third step. This could be due to other factors (e.g., overlapping actions).  
+- **K2 (G) in BOTH_LEFT:** The rule states no change, but the second step shows no movement, which aligns with this.  
+
+**Evidence:**  
+- Trajectory H15 confirms K3 swaps R cards in SPLIT cases (steps 1, 4).  
+- K1 swaps B cards with G cards in BOTH_LEFT (step 5).  
+- K2 swaps G cards in SPLIT (step 2).  
+
+**Conclusion:**  
+The rules are validated by the observed transitions, but the exact mechanics for BOTH_LEFT/BOTH_RIGHT for K1 and K2 require further testing.
+</trajectory_skill>

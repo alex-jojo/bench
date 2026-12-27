@@ -1,5 +1,24 @@
 # Skill version decisions
 
+## December 27, 2026
+
+### Qwen3-4B FP07 and MR04
+
+Use the regenerated FP07 R03 and MR04 R20 for Qwen Twenty, Qwen Merge20, SkillPyramid and Top-5. The original two files contained mixed-language text. Each replacement used the original induction request. The other nineteen files in each set retained their original bytes. The [4B manifest](4b%20skill/coverage.json) lists the previous hashes, new source runs and downstream input hashes for revision `q4-repair-fp07-mr04-9ca1b63e`.
+
+| Replacement | Individual SHA-256 | Combined SHA-256 |
+| --- | --- | --- |
+| [FP07 R03](4b%20skill/qwen_twenty/dependency/FP07/individual_skills/R03.md) | `d650f269b05bfbbfe9aeec78d584597b62a2236bb9233ca7639d154d6c2e1c89` | `fb06c1d4dfee91e53d486046a968285522bcfc0a3bce08ede5de6e9434d27ff6` |
+| [MR04 R20](4b%20skill/qwen_twenty/multi_select/MR04/individual_skills/R20.md) | `24f192bea7a47bcd18341e2e5e7eb9c0bf41e738c87006faf01d23245019e770` | `504d375afd4b6a05d15b28e748c9e2ed0c7bb1ee6aa72e2709b98cb599df5df7` |
+
+The writer regenerated both Merge20 skills and both SkillPyramid trees with twelve case skills per instance. Recomputing Top-5 for all 24 cases changed eight context files. In FP07, R03 dropped out of T02, T06 and T10. In MR04, R20 remained in Q01, Q02, Q03, Q05 and Q08. The ranking stayed the same for Q03 and changed for the other four.
+
+### Qwen3-4B prompt and format checks
+
+The Trace2Skill check covered 3,840 analysis requests across 192 instances. All 1,920 successful training examples used the success evidence prompt, including the 120 Floor Plan successes.
+
+Of 35 SkillRefiner v5 instances, 34 had complete intermediate format coverage. [CO01](4b%20skill/skillrefiner/boolean/CO01/FROZEN.json) had one rejected proposal out of six. Its final merge passed validation under `instance_rules_v2`. This format check is independent of held-out scoring.
+
 ## December 26, 2026
 
 ### Qwen3-8B Floor Plan FP08

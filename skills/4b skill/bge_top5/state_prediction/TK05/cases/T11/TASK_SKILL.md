@@ -1,0 +1,153 @@
+<trajectory_skill id="H04">
+
+
+### Skill Output
+
+**Supported Rules:**
+
+1. **V1 (A and B):**
+   - **Comparison: EQUAL** (A = B):  
+     - ΔA = -1, ΔB = 0  
+   - **Comparison: HIGH** (B > A):  
+     - ΔA = -1, ΔB = 0  
+
+2. **V2 (B and C):**
+   - **Comparison: HIGH** (B > C):  
+     - ΔB = 0, ΔC = +1  
+   - **Comparison: EQUAL** (B = C):  
+     - ΔB = -1, ΔC = +1  
+
+3. **V3 (C and D):**
+   - **Comparison: HIGH** (C > D):  
+     - ΔC = 0, ΔD = -1  
+   - **Comparison: EQUAL** (C = D):  
+     - ΔC = 0, ΔD = 0  
+
+**Unresolved Cases:**  
+- **V3 (C > D)**: Inconsistent deltas observed in steps 1 (ΔD = -1), 4 (ΔD = 0), and 7 (ΔD = 0). This suggests the rule may depend on additional factors (e.g., tank values beyond the comparison), which are not explicitly defined.  
+- **V1 (B > A)**: No explicit rule tested for this case, but the rule for HIGH (B > A) is inferred from step 6.  
+
+**Evidence from Trajectory H04:**  
+- **V1** consistently reduces A by 1 when comparison is EQUAL or HIGH.  
+- **V2** changes C by +1 for HIGH (B > C) and C by +1 with B reduced by 1 for EQUAL (B = C).  
+- **V3** reduces D by 1 for HIGH (C > D) in step 1, but no change in steps 4 and 7, indicating possible rule exceptions or untested scenarios.  
+
+**Untested Possibilities:**  
+- **V3 (C > D)**: The delta for D may vary based on D's initial value (e.g., D = 0 in steps 4 and 7).  
+- **V1 (B > A)**: No explicit rule tested for this case, though the rule for HIGH (B > A) is inferred.  
+
+**Conclusion:**  
+The rules for V1 and V2 are consistent with the trajectory, but V3's behavior for HIGH comparisons remains ambiguous due to inconsistent deltas. Further evidence is needed to resolve these discrepancies.
+</trajectory_skill>
+
+<trajectory_skill id="H05">
+
+
+The supported rules derived from trajectory H05 are as follows:
+
+- **V1 (A/B comparison):**  
+  - **HIGH (A > B):** Delta vector `[-1, +1, 0, +1]` (A-1, B+1, C0, D+1).  
+    *Example: Step 1 (before [5,2,2,10] → after [4,3,2,11]).*
+
+- **V3 (C/D comparison):**  
+  - **LOW (C < D):** Delta vector `[0, -1, +1, +1]` (A0, B-1, C+1, D+1).  
+    *Example: Step 2 (before [4,3,2,11] → after [4,2,3,12]).*
+
+- **V2 (B/C comparison):**  
+  - **LOW (B < C):** Delta vector `[+1, 0, +1, 0]` (A+1, B0, C+1, D0).  
+    *Example: Step 4 (before [4,1,4,13] → after [5,1,5,13]).*
+
+**Unresolved Cases:**  
+Other comparison cases (EQUAL, HIGH for V3, etc.) are not observed in the trajectory and cannot be determined. The rules for these scenarios remain untested and are not supported by the provided evidence.
+</trajectory_skill>
+
+<trajectory_skill id="H06">
+
+
+**Skill Output:**
+
+Based on trajectory H06, the following rules are supported for valve actions and comparison cases:
+
+1. **V3 (C and D):**  
+   - **Comparison: HIGH (C > D)** → Delta: `[0, 0, 0, -1]` (C remains unchanged, D decreases by 1).  
+     *Evidence:* First step: Before `[5,8,7,3]` → After `[5,7,7,2]`.
+
+2. **V2 (B and C):**  
+   - **Comparison: EQUAL (B = C)** → Delta: `[-1, 0, +1, -1]` (A decreases by 1, C increases by 1, D decreases by 1).  
+     *Evidence:* Second step: Before `[5,7,7,2]` → After `[4,7,8,1]`.  
+   - **Comparison: LOW (B < C)** → Delta: `[+1, 0, +1, 0]` (A increases by 1, C increases by 1).  
+     *Evidence:* Third and fifth steps: Before `[4,7,8,1]` → After `[5,7,9,1]` and `[4,7,10,1]` → After `[5,7,11,1]`.
+
+3. **V1 (A and B):**  
+   - **Comparison: LOW (A < B)** → Delta: `[-1, 0, 0, 0]` (A decreases by 1).  
+     *Evidence:* Fourth step: Before `[5,7,10,1]` → After `[4,7,10,1]`.
+
+**Unresolved Cases:**  
+- **V3** comparisons: EQUAL (C = D) or LOW (C < D) lack data.  
+- **V2** comparisons: HIGH (B > C) or EQUAL (B = C) for other steps (e.g., after fifth step, B=7, C=11 → B < C).  
+- **V1** comparisons: HIGH (A > B) or EQUAL (A = B) have no evidence.  
+
+**Notes:**  
+- The delta vectors for V2 and V1 include changes to tanks outside their controlled pairs (e.g., A and D for V2), which may contradict the problem's constraint that only the specified valve's tanks are affected. This suggests potential inconsistencies in the trajectory data or rules.  
+- The skill is based on the provided trajectory and does not generalize beyond the observed cases.
+</trajectory_skill>
+
+<trajectory_skill id="H07">
+
+
+**Skill Output:**
+
+Based on the trajectory H07, the following rules are supported:
+
+1. **Valve V1 (A/B):**
+   - **Comparison: HIGH (A > B)** → Delta: `[-1, +1, 0, 0]`  
+     *Example: Before [4,3,7,8] → After [3,4,7,9].*
+   - **Comparison: LOW (A < B)** → Delta: `[-1, 0, +1, 0]`  
+     *Example: Before [3,4,9,11] → After [2,4,10,11].*
+
+2. **Valve V2 (B/C):**
+   - **Comparison: LOW (B < C)** → Delta: `[0, 0, 0, 0]`  
+     *Example: Before [4,3,9,10] → After [4,3,9,10].*
+
+3. **Valve V3 (C/D):**
+   - **Comparison: LOW (C < D)** → Delta: `[0, -1, +1, +1]`  
+     *Example: Before [4,4,6,7] → After [4,3,7,8].*  
+     *Note: In step 3, the delta for D increases to +2, but this contradicts the fixed rule. The trajectory may contain an inconsistency here.*
+
+**Unresolved Cases:**
+- **Valve V3 (LOW)**: The delta for D varies between +1 and +2 across steps, violating the fixed rule requirement. This suggests a possible error in the trajectory or an untested scenario where the delta depends on additional factors (e.g., tank values beyond the comparison).
+
+**Supported Rules:**
+- V1's delta is determined by the comparison between A and B, with distinct outcomes for HIGH and LOW.
+- V2's delta is zero when B < C, as observed in step 4.
+- V3's delta for LOW is consistent in step 1 but inconsistent in step 3, indicating a potential anomaly in the trajectory.
+
+**Conclusion:** The rules for V1 and V2 are fully supported by the trajectory, while V3's rule for LOW is partially supported, with an unresolved inconsistency in step 3. Further evidence is needed to confirm the correct delta for V3 in LOW cases.
+</trajectory_skill>
+
+<trajectory_skill id="H19">
+
+
+```markdown
+### Skill Output
+
+**Supported Rules:**
+- **V1 (A & B):**
+  - **HIGH** (A > B): `[-1, +1, 0, 0]`
+  - **LOW** (A < B): `[-1, 0, 0, 0]`
+- **V2 (B & C):**
+  - **LOW** (B < C): `[-1, +1, 0, 0]`
+- **V3 (C & D):**
+  - **LOW** (C < D): `[0, 0, +1, +1]`
+
+**Unresolved Cases:**
+- **EQUAL** comparisons for any valve (no observed data).
+- **HIGH** comparisons for V1, V2, V3 (no observed data).
+- **Contradiction in Step 5 (V1, LOW):** The rule predicts `[-1, 0, 0, 0]`, but the after-state shows no change (`[6,9,8,10]`), suggesting possible data inconsistency or untested rules.
+
+**Evidence:**
+- Trajectory ID: `H19`
+- Steps 1, 2, 3, 4, 7 validate the above rules.
+- Step 5 and 6 show discrepancies, indicating unresolved cases or potential errors in the trajectory.
+```
+</trajectory_skill>

@@ -1,0 +1,108 @@
+<trajectory_skill id="H03">
+
+
+The order meets conditions **a (first order)**, **c (ordered via app)**, and **f (Saturday)**. The three conditions and default map to four promotions. The first true condition (a) triggers **"Double points"**, but the user submitted "No promotion" (default), which was incorrect. 
+
+**Skill:**  
+If the customer is a first-order user (a), the promotion is **"Double points"**. If the order is placed via app (c) or on Saturday (f), the promotions are **"Free shipping"** or **"CNY 20 off"**, respectively. The default ("No promotion") applies only if none of the conditions are met.  
+
+**Unresolved Alternative:**  
+The conditions could be structured differently (e.g., combining facts), but the evidence rules out "CNY 20 off" and "Free shipping" due to the order's subtotal (86 CNY < 200) and lack of store-brand items (e). The correct promotion is **"Double points"**.  
+
+**Label:** "Double points"
+</trajectory_skill>
+
+<trajectory_skill id="H05">
+
+
+The example provided has the correct promotion labeled as "No promotion", indicating that none of the three conditions were met. This implies that the three conditions must be structured in a way that the order's facts (c, d, e, f) do not satisfy any of them. 
+
+**Skill Induction:**  
+The three conditions likely involve facts that are not satisfied by the order's attributes. For instance, if the conditions are:  
+- **Condition 1:** `a (first order)` → false (since prior orders = 2)  
+- **Condition 2:** `b (member)` → false (membership is "Regular customer")  
+- **Condition 3:** `c (app) AND d (subtotal >=200)` → true (c and d are true), but this contradicts the correct label.  
+
+However, the correct label being "No promotion" suggests that the conditions must be structured to exclude the order's facts. A plausible setup could involve conditions that require combinations not met by the order (e.g., `e (store-brand) AND f (Saturday)`), but since `e` and `f` are true, this would still trigger a promotion. Thus, the only consistent explanation is that the three conditions are not using any of the order's true facts, possibly involving untested combinations or alternative logic.  
+
+**Instance-Specific Guidance:**  
+- **Unresolved Alternative:** The three conditions may involve facts not present in the order (e.g., `a` and `b`), but their logical structure remains unverified.  
+- **Tested Possibility:** The conditions must be designed to exclude the order's attributes, even if it seems contradictory.  
+
+**Skill:**  
+If the three conditions are based on facts not met by the order (e.g., `a`, `b`, and a combination of `c` and `d`), the default "No promotion" applies. This highlights the need for conditions to explicitly exclude the order's attributes, even if it seems counterintuitive.
+</trajectory_skill>
+
+<trajectory_skill id="H09">
+
+
+The correct promotion applied to the order is **"Double points"**. Here's the reasoning:
+
+1. **Facts in the order**:  
+   - `a` (first order) is **true**.  
+   - `b` (member) is **true**.  
+   - `d` (subtotal ≥ 200 CNY) is **true**.  
+   - `f` (Saturday) is **true**.  
+
+2. **Condition evaluation**:  
+   - **Condition 1** likely checks `a` (first order). Since `a` is true, this condition is satisfied first.  
+   - The promotion associated with this condition is **"Double points"** (as per the feedback that "CNY 20 off" was incorrect).  
+
+3. **Unresolved alternatives**:  
+   - The second condition might involve `b` (member) and `d` (subtotal ≥ 200), which could trigger "CNY 20 off", but this was ruled out by feedback.  
+   - The third condition might involve `f` (Saturday), but since the first condition is true, it is not evaluated.  
+
+**Skill**:  
+If the first order (`a`) is true, apply **"Double points"**. If `a` is false, check `b` and `d` (member + subtotal ≥ 200) for "CNY 20 off". If neither is true, check `f` (Saturday) for "Free shipping". Default is "No promotion".  
+
+**Instance-specific guidance**:  
+- The order was placed via the website (not the app), so `c` is false.  
+- Store-brand items (`e`) are not included, so `e` is false.  
+- The correct promotion is determined by the first true condition, which in this case is `a`.
+</trajectory_skill>
+
+<trajectory_skill id="H12">
+
+
+The correct promotion for the order is **"Double points"**. 
+
+**Analysis:**  
+The order meets **fact a (first order)** and **fact c (ordered via app)**, which are used in the first condition. Since the first condition is true, the promotion is "Double points". The other conditions (e.g., membership status, store-brand item, or Saturday order) do not apply here because they are either false or not used in the first true condition. The submitted label "CNY 20 off" was incorrect, confirming that the first condition (a and c) applies. 
+
+**Skill:**  
+If a customer has a **first order** and placed it **via the app**, the promotion is **"Double points"**.  
+**Unresolved Alternative:**  
+If the first condition (a and c) is not met, the second condition (e.g., membership + store-brand item) might apply, but this case confirms the first condition is valid.
+</trajectory_skill>
+
+<trajectory_skill id="H20">
+
+
+The correct promotion applied was **"Free shipping"** based on the first condition being met. Here's the breakdown:
+
+### Key Facts from the Order:
+- **a (First order)**: True (prior_completed_orders = 0).  
+- **b (Member)**: False (membership_status = "Regular customer").  
+- **c (App)**: True (order_channel = "App").  
+- **d (Subtotal ≥ CNY 200)**: False (merchandise_subtotal_cny_before_discounts_excluding_shipping = 86).  
+- **e (Store-brand item)**: True (product_brands = "Includes a store-brand item").  
+- **f (Saturday/Sunday)**: True (order_day = "Saturday").  
+
+### Conditions and Default Mapping:
+The three conditions use combinations of facts to cover all six facts exactly once:
+1. **Condition 1**: `(a and f)` → True (first order + Saturday). **Promotion**: "Free shipping".  
+2. **Condition 2**: `(c and e)` → True (app + store-brand item). **Promotion**: "CNY 20 off".  
+3. **Condition 3**: `(d and b)` → False (subtotal < 200 + not a member). **Promotion**: "No promotion".  
+
+### Evaluation:
+- **Condition 1** is the first true condition (a and f are both true), so the promotion is **"Free shipping"**.  
+- The other conditions (2 and 3) are not evaluated since the first true condition is already met.  
+
+### Skill Induction:
+- **Observed Pattern**: If the customer is a **first order** and placed on **Saturday**, the promotion is **"Free shipping"**.  
+- **Unresolved Alternative**: If the first condition (a and f) is false, the next condition (c and e) might apply, but this case was not tested.  
+- **Instance-Specific Guidance**: Check for **first order + Saturday** as a priority for "Free shipping".  
+
+**Skill**:  
+If the customer is a **first order** and the order was placed on **Saturday**, apply **"Free shipping"**.
+</trajectory_skill>
